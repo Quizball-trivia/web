@@ -12,11 +12,12 @@ const NONE: SeenQuestion[] = [];
 
 /** The question whose answer is on screen now, if there is one. */
 export function shownQuestion(state: MatchState, locale: string): SeenQuestion | null {
-  if (state.mcq && state.battleStep !== 'mcq') return { id: state.mcq.question.id, prompt: state.mcq.question.prompt };
+  // A number tiebreak keeps the duel's first question in the state, so it is looked at first.
   if (state.numeric?.result) {
     const { id, prompt } = state.numeric.question;
     return { id, prompt: prompt[locale] ?? prompt.en ?? '' };
   }
+  if (state.mcq && state.battleStep !== 'mcq') return { id: state.mcq.question.id, prompt: state.mcq.question.prompt };
   return null;
 }
 

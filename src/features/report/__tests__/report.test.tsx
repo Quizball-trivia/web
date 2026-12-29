@@ -212,6 +212,9 @@ describe("what a report is about", () => {
     noteQuestion("a", { battleStep: "duel", mcq: null, numeric: { result: null, question: { id: "n1", prompt: { en: "How many?" } } } } as unknown as MatchState, "en");
     expect(questionsSeen("a")).toEqual([{ id: "q1", prompt: "Who wore the Marrow Bay shirt?" }]);
     expect(questionsSeen("b")).toEqual([]);
+    // The tiebreak's answer is out: it is added, though the first question is still in the state.
+    noteQuestion("a", { ...shown, battleStep: "numericReveal", numeric: { result: { winner: null }, question: { id: "n1", prompt: { en: "How many?" } } } } as unknown as MatchState, "en");
+    expect(questionsSeen("a").map((q) => q.id)).toEqual(["q1", "n1"]);
   });
 });
 
