@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { getServerReach } from '@/lib/realtime/connection-health';
 import { trackEvent } from '@/lib/posthog';
-import { newTrace, traceReason, traceWanted, type AnswerTrace } from './zoneMatch.answerTrace';
+import { isRefusal, newTrace, traceReason, traceWanted, type AnswerTrace } from './zoneMatch.answerTrace';
 import { LATE_ANSWER_MS, type MatchState } from './zoneMatch.machine';
 
 const GAP_CHECK_MS = 100;
@@ -48,7 +48,8 @@ export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
   useEffect(() => {
     const trace = open.current;
     if (!error || !trace || trace.sentMs === null) return;
-    if (!refused || (refused.type === 'answer' && refused.key === trace.key)) trace.error = error;
+    // A refusal without its command is about one already settled, not this answer.
+    if (refused ? refused.type === 'answer' && refused.key === trace.key : !isRefusal(error)) trace.error = error;
   }, [error, refused]);
 
   useEffect(() => {

@@ -29,9 +29,12 @@ export const newTrace = (key: number, openAt: number, closeAt: number, now: numb
   sentMs: null, retries: 0, error: null, gapMs: 0, hidden: false,
 });
 
+/** The server's no to one command, as opposed to a fault of the room. */
+export const isRefusal = (code: string): boolean => /^(rejected$|stale|not_open$|withdrawn$)/.test(code);
+
 export function traceReason(t: AnswerTrace, answered: boolean): AnswerTraceReason {
   if (answered) return 'answered';
-  if (t.sentMs !== null) return t.error === null ? 'no_reply' : /^(rejected$|stale)/.test(t.error) ? 'refused' : 'server_error';
+  if (t.sentMs !== null) return t.error === null ? 'no_reply' : isRefusal(t.error) ? 'refused' : 'server_error';
   if (t.presses === 0) return 'no_press';
   if ((t.lastPressMs ?? 0) < 0) return 'pressed_early';
   if ((t.pressMs ?? 0) > t.closeAt - t.openAt) return 'pressed_late';
