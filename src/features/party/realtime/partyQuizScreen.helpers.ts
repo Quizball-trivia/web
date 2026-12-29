@@ -97,7 +97,7 @@ export function isUsableScoreAnchor(element: HTMLElement): boolean {
 const MEDAL_STYLE: Record<1 | 2 | 3, { border: string; pillBg: string; glow: string; tint: string; selfGlow: string }> = {
   1: { border: 'border-brand-gold', pillBg: 'bg-brand-gold text-surface-page', glow: '0 1.76px 6.334px 1.32px rgba(255,215,0,0.3)', tint: 'bg-brand-gold/[0.08]', selfGlow: '0 0 18px rgba(255,215,0,0.55), 0 0 36px rgba(255,215,0,0.25)' },
   2: { border: 'border-brand-silver', pillBg: 'bg-brand-silver text-surface-page', glow: '0 1.76px 6.334px 1.32px rgba(199,203,209,0.3)', tint: 'bg-brand-silver/[0.08]', selfGlow: '0 0 18px rgba(199,203,209,0.5), 0 0 36px rgba(199,203,209,0.22)' },
-  3: { border: 'border-brand-bronze', pillBg: 'bg-brand-bronze', glow: '0 1.76px 6.334px 1.32px rgba(205,127,50,0.3)', tint: 'bg-brand-bronze/[0.08]', selfGlow: '0 0 18px rgba(205,127,50,0.55), 0 0 36px rgba(205,127,50,0.25)' },
+  3: { border: 'border-brand-bronze', pillBg: 'bg-brand-bronze text-surface-page', glow: '0 1.76px 6.334px 1.32px rgba(205,127,50,0.3)', tint: 'bg-brand-bronze/[0.08]', selfGlow: '0 0 18px rgba(205,127,50,0.55), 0 0 36px rgba(205,127,50,0.25)' },
 };
 export const MEDAL_HEX: Record<1 | 2 | 3, string> = { 1: '#FDB301', 2: '#C7CBD1', 3: '#CD7F32' };
 export type RankPalette = 'party' | 'medals';
@@ -116,7 +116,7 @@ export function getRankStyle(rank: number, palette: RankPalette = 'medals'): {
     case 1:
       return {
         border: 'border-brand-green',
-        pillBg: 'bg-brand-green',
+        pillBg: 'bg-brand-green text-surface-page',
         glow: '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)',
         tint: 'bg-brand-green/[0.08]',
         selfGlow: '0 0 18px rgba(56,182,14,0.55), 0 0 36px rgba(56,182,14,0.25)',
@@ -140,7 +140,7 @@ export function getRankStyle(rank: number, palette: RankPalette = 'medals'): {
     case 4:
       return {
         border: 'border-brand-orange',
-        pillBg: 'bg-brand-orange',
+        pillBg: 'bg-brand-orange text-surface-page',
         glow: '0 1.76px 6.334px 1.32px rgba(255,150,0,0.25)',
         tint: 'bg-brand-orange/[0.08]',
         selfGlow: '0 0 18px rgba(255,150,0,0.55), 0 0 36px rgba(255,150,0,0.25)',
@@ -156,7 +156,7 @@ export function getRankStyle(rank: number, palette: RankPalette = 'medals'): {
     default:
       return {
         border: 'border-brand-purple',
-        pillBg: 'bg-brand-purple',
+        pillBg: 'bg-brand-purple text-surface-page',
         glow: '0 1.76px 6.334px 1.32px rgba(206,130,255,0.25)',
         tint: 'bg-brand-purple/[0.08]',
         selfGlow: '0 0 18px rgba(206,130,255,0.55), 0 0 36px rgba(206,130,255,0.25)',

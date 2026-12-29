@@ -36,7 +36,7 @@ function Tile({ card, mine, reduced }: { card: Card; mine: boolean; reduced: boo
       {failed
         ? <span className="flex size-full items-center justify-center font-poppins text-2xl font-black text-white/70">{card.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2)}</span>
         : <img src={card.img} alt="" draggable={false} onError={() => setFailed(true)} className={cn("size-full object-cover object-top", boom && "brightness-50 saturate-0")} />}
-      {good && <span className={cn("absolute inset-x-0 bottom-0 flex justify-center py-0.5", mine ? "bg-brand-green" : "bg-tictactoe")}><Check className="size-6" strokeWidth={4} /></span>}
+      {good && <span className={cn("absolute inset-x-0 bottom-0 flex justify-center py-0.5", mine ? "bg-brand-green text-play-ink" : "bg-tictactoe")}><Check className="size-6" strokeWidth={4} /></span>}
       {(boom || (shown && card.fits === false)) && <span className="absolute inset-0 flex items-center justify-center bg-brand-red/50"><Bomb className="size-14" strokeWidth={2.5} /></span>}
     </motion.div>
   );

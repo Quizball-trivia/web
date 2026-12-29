@@ -110,7 +110,7 @@ function Board({ view, snapshot, room, locale, error }: { view: SharedPlayerView
           {view.myLast && (
             <motion.p key={view.myLast.attempt} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: view.myLast.kind === "ok" ? 0 : [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }}
               className={cn("flex items-center gap-1.5 text-sm font-bold", view.myLast.kind === "ok" ? "text-white" : "text-brand-red-light")}>
-              {view.myLast.kind === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5" strokeWidth={3} /></span>}
+              {view.myLast.kind === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-play-ink" strokeWidth={3} /></span>}
               {view.myLast.kind === "ok" ? g.got(view.myLast.text) : view.myLast.surnameNeeded ? nameChainCopy(locale).surname(view.myLast.text) : g.wrong(view.myLast.text)}
             </motion.p>
           )}
@@ -260,7 +260,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: SharedPlaye
             const won = r.winners.includes(me);
             return (
               <li key={r.round} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm">
-                <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", won ? "bg-brand-green" : "bg-line/80")}>{won ? <Check className="size-3.5" strokeWidth={3} /> : <X className="size-3 text-white/70" />}</span>
+                <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", won ? "bg-brand-green" : "bg-line/80")}>{won ? <Check className="size-3.5 text-play-ink" strokeWidth={3} /> : <X className="size-3 text-white/70" />}</span>
                 <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] font-semibold">{r.clubs[0].name} × {r.clubs[1].name}</span>
                 <span className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs text-white/70">{r.answers[me] ?? r.answers.find((a) => a !== null) ?? r.examples[0]}</span>
               </li>

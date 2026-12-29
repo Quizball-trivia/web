@@ -10,7 +10,7 @@ import type { Seat, UltimoDuelView } from "./duel.views";
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 /** This game's pair, as approved for it: you in brand green, the rival in brand blue. */
 const SIDE = {
-  me: { solid: "bg-brand-green", chip: "border-brand-green/60 bg-brand-green/20" },
+  me: { solid: "bg-brand-green text-play-ink", chip: "border-brand-green/60 bg-brand-green/20" },
   rival: { solid: "bg-brand-blue", chip: "border-brand-blue/70 bg-brand-blue/25" },
 } as const;
 
@@ -62,7 +62,7 @@ export function UltimoDuelBoard({ view, mySeat, names, copy, finished, secondsLe
           <div className="flex items-center justify-between">
             <p className="text-sm font-black" style={poppins}>{view.turn === mySeat ? copy.yourTurn : copy.theirTurn(names[view.turn])}</p>
             <span className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-white/70">{c.errors}</span>
+              <span className="text-xs font-bold opacity-90">{c.errors}</span>
               {Array.from({ length: 3 }, (_, i) => (
                 <span key={i} className={cn("size-2.5 rounded-full", i < view.misses ? "bg-tictactoe ring-2 ring-white/80" : "bg-line/80")} />
               ))}

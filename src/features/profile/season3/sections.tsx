@@ -250,7 +250,7 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
   );
 }
 
-const RESULT_BG = { Win: "bg-brand-green", Draw: "bg-line/80", Loss: "bg-tictactoe" } as const;
+const RESULT_BG = { Win: "bg-brand-green", Draw: "bg-line/80", Loss: "bg-brand-red-soft" } as const;
 
 function useResultLetter() {
   const { t } = useLocale();

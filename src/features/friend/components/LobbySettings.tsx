@@ -842,7 +842,7 @@ export function LobbySettings({
         {mode === 'ranked_sim' && (
           <div className="p-5 rounded-xl bg-line/30 flex flex-col items-center text-center gap-2.5">
             <div className="size-14 rounded-full bg-brand-orange flex items-center justify-center">
-              <Trophy className="size-7 text-white" strokeWidth={2.5} />
+              <Trophy className="size-7 text-play-ink" strokeWidth={2.5} />
             </div>
             <h4
               className="text-brand-orange"
@@ -885,7 +885,7 @@ export function LobbySettings({
               "size-9 shrink-0 rounded-lg flex items-center justify-center",
               isPublic ? "bg-brand-green" : "bg-surface-card-tint"
             )}>
-              {isPublic ? <Eye className="size-4 text-white" /> : <EyeOff className="size-4 text-brand-slate" />}
+              {isPublic ? <Eye className="size-4 text-play-ink" /> : <EyeOff className="size-4 text-brand-slate" />}
             </div>
             <div className="min-w-0 text-start [overflow-wrap:anywhere]">
               <div

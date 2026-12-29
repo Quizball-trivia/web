@@ -69,7 +69,7 @@ function DeltaChip({ delta }: { delta?: number }) {
 /** Minimal placement pill, fully filled like the kind badges: solid green
  *  inside the cut, solid yellow on the bubble, solid red outside. */
 const PILL_FILL: Record<ZoneTone, { bg: string; main: string; dim: string; delta: string }> = {
-  safe: { bg: 'bg-brand-green', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
+  safe: { bg: 'bg-brand-green', main: 'text-black', dim: 'text-black/80', delta: 'text-black' },
   bubble: { bg: 'bg-brand-yellow', main: 'text-black', dim: 'text-black/60', delta: 'text-black' },
   out: { bg: 'bg-tictactoe', main: 'text-white', dim: 'text-white/70', delta: 'text-white' },
 };

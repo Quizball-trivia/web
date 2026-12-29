@@ -362,16 +362,16 @@ function PlayerSide({
           {info.recentForm.slice(0, 3).map((result, idx) => (
             <span
               key={idx}
-              className={`flex items-center justify-center text-white ${
+              className={`flex items-center justify-center ${
                 isVertical
                   ? 'size-7 rounded-md text-xs'
                   : 'size-5 rounded text-xs sm:size-7 sm:rounded-md sm:text-xs'
               } ${
                 result === 'W'
-                  ? 'bg-brand-green'
+                  ? 'bg-brand-green text-play-ink'
                   : result === 'L'
-                    ? 'bg-tictactoe'
-                    : 'bg-brand-slate'
+                    ? 'bg-tictactoe text-white'
+                    : 'bg-brand-slate text-play-ink'
               }`}
               style={poppins}
               title={result === 'W' ? 'Win' : result === 'L' ? 'Loss' : 'Draw'}

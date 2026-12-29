@@ -406,8 +406,8 @@ export function SquadSpinLive({ backHref = "/play", client, sample, onPractice }
             <div className="lg:sticky lg:top-4">
               <AnimatePresence>
                 {settled && (
-                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-xl px-4 py-3 text-center text-white lg:mt-0", state.status === "cashed" ? "bg-brand-green" : "bg-brand-blue")}>
-                    <p className="text-xs font-black text-white" style={poppins}>{state.status === "cashed" ? t("squadSpin.banked") : lastMiss === "late" ? t("squadSpin.late") : t("squadSpin.lost")}</p>
+                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-xl px-4 py-3 text-center text-white lg:mt-0", state.status === "cashed" ? "bg-brand-green text-play-ink" : "bg-brand-blue")}>
+                    <p className="text-xs font-black" style={poppins}>{state.status === "cashed" ? t("squadSpin.banked") : lastMiss === "late" ? t("squadSpin.late") : t("squadSpin.lost")}</p>
                     <p className="mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-black tabular-nums" style={poppins}><CoinIcon size={20} />{(state.status === "cashed" ? state.payout_coins ?? 0 : 0).toLocaleString(locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "ar" ? "ar-SA-u-nu-latn" : locale === "id" ? "id-ID" : locale === "fr" ? "fr-FR" : locale === "el" ? "el-GR" : locale === "pt" ? "pt-BR" : undefined)}</p>
                     {state.status === "lost" && state.reveal && state.reveal.answers.length > 0 && (
                       <div className="mt-3">

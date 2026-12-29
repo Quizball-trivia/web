@@ -76,12 +76,12 @@ function SortableItem({
         } ${isDragging ? 'scale-[1.02] shadow-xl' : ''}`}
       >
         <div
-          className={`font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-xl text-white sm:h-16 sm:w-24 ${
+          className={`font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-xl sm:h-16 sm:w-24 ${
             isRevealed
               ? isCorrect
-                ? 'bg-brand-green '
-                : 'bg-tictactoe '
-              : 'bg-brand-green '
+                ? 'bg-brand-green text-play-ink'
+                : 'bg-tictactoe text-white'
+              : 'bg-brand-green text-play-ink'
           }`}
           style={{
             fontWeight: 700,

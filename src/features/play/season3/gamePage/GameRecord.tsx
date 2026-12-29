@@ -379,7 +379,7 @@ function PlayerFace({ player }: { player: HistoryPlayer }) {
 }
 
 type Tone = "win" | "loss" | "draw" | "none";
-const TONE_BG: Record<Tone, string> = { win: "bg-brand-green", loss: "bg-tictactoe", draw: "bg-line/80", none: "bg-line/50" };
+const TONE_BG: Record<Tone, string> = { win: "bg-brand-green text-play-ink", loss: "bg-tictactoe", draw: "bg-line/80", none: "bg-line/50" };
 
 /** One row of the recent list: the leaderboard's row, with the profile's result strip on its left edge. */
 function Row({ tone, children, ...rest }: { tone: Tone; children: React.ReactNode } & Record<`data-${string}`, string>) {

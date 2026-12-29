@@ -262,10 +262,10 @@ export function StageResult({ locale, board, keep, youId, youThrough, wasPlaying
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-          className={cn('rounded-3xl px-5 py-6 text-center', youThrough ? 'bg-brand-green' : 'bg-tictactoe')}
+          className={cn('rounded-3xl px-5 py-6 text-center', youThrough ? 'bg-brand-green text-play-ink' : 'bg-tictactoe text-white')}
         >
           <div className="font-poppins text-3xl font-black">{youThrough ? copy.through : copy.out}</div>
-          <div className="mt-1 font-poppins text-sm font-bold text-white">{youThrough ? copy.throughSub(keep) : copy.outSub}</div>
+          <div className="mt-1 font-poppins text-sm font-bold">{youThrough ? copy.throughSub(keep) : copy.outSub}</div>
         </motion.div>
       )}
       <CutBoard board={board} keep={keep} youId={youId} locale={locale} />

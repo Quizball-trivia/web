@@ -40,7 +40,7 @@ function Section({ title, intro, children, id }: { title: string; intro?: string
 function Mark({ right }: { right: boolean }) {
   return (
     <span className={cn("flex size-5 items-center justify-center rounded-full", right ? "bg-brand-green" : "bg-tictactoe")}>
-      {right ? <Check className="size-3 text-white" strokeWidth={3.5} /> : <X className="size-3 text-white" strokeWidth={3.5} />}
+      {right ? <Check className="size-3 text-play-ink" strokeWidth={3.5} /> : <X className="size-3 text-white" strokeWidth={3.5} />}
     </span>
   );
 }

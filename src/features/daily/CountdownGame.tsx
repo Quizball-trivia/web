@@ -547,7 +547,7 @@ export function CountdownBoard({
         <div className="bg-surface-card rounded-xl p-6 px-8">
           <div className="flex items-center gap-3">
             <div className="size-12 rounded-full bg-brand-green-light flex items-center justify-center">
-              <Check className="size-6 text-white" />
+              <Check className="size-6 text-play-ink" />
             </div>
             <div>
               <div className="text-sm text-brand-slate">{t('dailyGames.correctExclaim')}</div>

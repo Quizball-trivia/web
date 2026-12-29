@@ -127,7 +127,7 @@ function Board({ view, snapshot, room, locale, error }: { view: NameChainView; s
         {feedback && f && (
           <motion.p key={`${f.epoch}-${f.attempt}`} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: feedback.tone === "ok" ? 0 : [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }}
             className={cn("flex items-center gap-1.5 text-sm font-bold", feedback.tone === "ok" ? "text-white" : "text-brand-red-light")}>
-            {feedback.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5" strokeWidth={3} /></span>}
+            {feedback.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-play-ink" strokeWidth={3} /></span>}
             {feedback.text}
           </motion.p>
         )}

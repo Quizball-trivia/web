@@ -363,8 +363,8 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
               </motion.div>
             )}
             {settled && !(partner && state.status === "expired") && (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-xl px-4 py-3 text-center text-white", partner && "lg:col-start-2 lg:row-start-1 lg:mt-0", state.status === "cashed" ? "bg-brand-green" : "bg-brand-blue")}>
-                <p className="text-xs font-black text-white" style={poppins}>{state.status === "cashed" ? t("triviaMines.banked") : state.status === "lost" ? t("triviaMines.tackled") : t("triviaMines.refunded")}</p>
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-xl px-4 py-3 text-center text-white", partner && "lg:col-start-2 lg:row-start-1 lg:mt-0", state.status === "cashed" ? "bg-brand-green text-play-ink" : "bg-brand-blue")}>
+                <p className="text-xs font-black" style={poppins}>{state.status === "cashed" ? t("triviaMines.banked") : state.status === "lost" ? t("triviaMines.tackled") : t("triviaMines.refunded")}</p>
                 <p className="mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-black tabular-nums" style={poppins}>{coin(20)}{(state.status === "cashed" ? state.payout_coins ?? 0 : state.status === "expired" ? state.stake_coins : 0).toLocaleString(numberLocale)}</p>
                 <button type="button" data-testid="trivia-mines-finish" onClick={() => { if (partner) partner.onFinished(state); else { setState(null); setError(null); } }} className="font-poppins mt-3 h-12 w-full rounded-xl bg-brand-yellow text-base font-black text-black transition-all active:translate-y-[2px]">
                   {partner ? partner.labels.finish : t("triviaMines.playAgain")}

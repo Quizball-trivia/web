@@ -773,7 +773,7 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
           className="absolute inset-0 z-40 grid place-items-center px-4"
         >
           <div className="w-full max-w-sm overflow-hidden rounded-xl bg-surface-page shadow-2xl">
-            <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-brand-green' : 'bg-tictactoe')}>
+            <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-brand-green text-play-ink' : 'bg-tictactoe')}>
               <motion.span
                 initial={{ scale: 0.4, rotate: -20 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -785,7 +785,7 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
                   : <X className="size-7 text-brand-red" strokeWidth={3.5} />}
               </motion.span>
               <p className="mt-2 font-poppins text-2xl font-black leading-none">{verdict}</p>
-              <p className="mt-1.5 font-poppins text-sm font-semibold text-white">{fill(passed ? copy.stands : copy.off, { name: resolved.playerName })}</p>
+              <p className="mt-1.5 font-poppins text-sm font-semibold">{fill(passed ? copy.stands : copy.off, { name: resolved.playerName })}</p>
             </div>
             {resolved.questions && resolved.correct && (
               <div className="divide-y divide-line px-4">
@@ -796,7 +796,7 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
                   return (
                     <div key={question.kind} className="flex items-center gap-3 py-3 text-left">
                       <span className={cn('grid size-6 shrink-0 place-items-center rounded-full', ok ? 'bg-brand-green' : 'bg-tictactoe')}>
-                        {ok ? <Check className="size-3.5 text-white" strokeWidth={3.5} /> : <X className="size-3.5 text-white" strokeWidth={3.5} />}
+                        {ok ? <Check className="size-3.5 text-play-ink" strokeWidth={3.5} /> : <X className="size-3.5 text-white" strokeWidth={3.5} />}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-poppins text-xs font-semibold text-white/70">{copy[question.kind]}</p>

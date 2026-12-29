@@ -178,7 +178,7 @@ export function PartyQuizQuestionPanel({
                           animate={{ scale: 1 }}
                           className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-brand-green-light ring-2 ring-surface-page-alt"
                         >
-                          <svg viewBox="0 0 12 12" className="size-2.5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <svg viewBox="0 0 12 12" className="size-2.5 text-play-ink" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M2 6l3 3 5-5" />
                           </svg>
                         </motion.div>

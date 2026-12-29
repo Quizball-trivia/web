@@ -3,7 +3,7 @@
 export const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
 /** One colour per seat, in seat order: tokens, avatars, owner dots, the turn banner. */
-export const SEAT_TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-cyan", "bg-tictactoe", "bg-brand-gold-deep"];
+export const SEAT_TONES = ["bg-brand-blue", "bg-brand-orange text-play-ink", "bg-brand-purple text-play-ink", "bg-brand-cyan text-play-ink", "bg-tictactoe", "bg-brand-gold-deep text-play-ink"];
 export const seatTone = (seat: number) => SEAT_TONES[seat % SEAT_TONES.length];
 
 /** Each square kind wears a brand colour, like a board game's colour groups: a strip on top. */

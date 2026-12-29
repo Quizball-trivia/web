@@ -121,7 +121,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
         {settled && (
           <div className="mt-4 rounded-2xl bg-raised px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
             <p className="flex items-center gap-2 text-2xl font-black" style={poppins}>
-              <span className={cn("flex size-7 items-center justify-center rounded-full", settled.reason === "found" ? "bg-brand-green" : "bg-line/80")}>{settled.reason === "found" ? <Check className="size-4" strokeWidth={3} /> : <X className="size-4" />}</span>
+              <span className={cn("flex size-7 items-center justify-center rounded-full", settled.reason === "found" ? "bg-brand-green" : "bg-line/80")}>{settled.reason === "found" ? <Check className="size-4 text-play-ink" strokeWidth={3} /> : <X className="size-4" />}</span>
               {settled.reason === "found" ? gd.found : gd.missed}
             </p>
             {settled.found && <p className="mt-2 text-sm font-semibold">{gd.yourAnswer(settled.found)}</p>}
@@ -168,7 +168,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
         {state.results.map((r, i) => (
           <li key={i} className="rounded-xl border border-line px-3 py-2 text-sm">
             <div className="flex items-center gap-2">
-              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", r.found ? "bg-brand-green" : "bg-line/80")}>{r.found ? <Check className="size-3.5" strokeWidth={3} /> : <X className="size-3 text-white/70" />}</span>
+              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", r.found ? "bg-brand-green" : "bg-line/80")}>{r.found ? <Check className="size-3.5 text-play-ink" strokeWidth={3} /> : <X className="size-3 text-white/70" />}</span>
               <span className="min-w-0 flex-1 truncate font-semibold">{r.clubs ? `${(r.clubs[0].name[lang] ?? r.clubs[0].name.en)} × ${(r.clubs[1].name[lang] ?? r.clubs[1].name.en)}` : `#${i + 1}`}</span>
               <span className="shrink-0 truncate text-xs text-white/70">{r.found ?? gd.notFound}</span>
             </div>

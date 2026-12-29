@@ -241,7 +241,7 @@ function FeedbackLine({ locale, feedback }: { locale: Locale; feedback: Feedback
         {feedback && (
           <motion.p key={feedback.id} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: feedback.kind === "ok" ? 0 : [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }}
             className={cn("flex items-center gap-1.5 text-sm font-bold", feedback.kind === "ok" ? "text-white" : feedback.kind === "ambiguous" ? "text-brand-yellow" : "text-brand-red-light")}>
-            {feedback.kind === "ok" && <><span className="flex size-5 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5" strokeWidth={3} /></span>{feedback.text}</>}
+            {feedback.kind === "ok" && <><span className="flex size-5 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-play-ink" strokeWidth={3} /></span>{feedback.text}</>}
             {feedback.kind === "wrong" && c.feedback.wrong(feedback.text, feedback.misses, MAX_MISSES)}
             {feedback.kind === "repeat" && c.feedback.repeat(feedback.text, feedback.misses, MAX_MISSES)}
             {feedback.kind === "ambiguous" && c.feedback.ambiguous(feedback.text)}

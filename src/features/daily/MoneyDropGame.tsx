@@ -847,7 +847,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                         transition={{ duration: 2, repeat: Infinity }}
                       >
                         <div className="flex items-center justify-between">
-                          <OptionRow index={index} option={option} color={{ ...color, light: "bg-brand-green-light", text: "text-white" }} textClass="text-brand-green-light" />
+                          <OptionRow index={index} option={option} color={{ ...color, light: "bg-brand-green-light", text: "text-play-ink" }} textClass="text-brand-green-light" />
                           {betAmount > 0 && (
                             <span className="text-sm lg:text-base font-black text-brand-green-light shrink-0 ml-2">+{formatMoney(betAmount)}</span>
                           )}
@@ -918,7 +918,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                         <OptionRow
                           index={index}
                           option={option}
-                          color={isCorrect ? { ...color, light: "bg-brand-green-light", text: "text-white" } : betAmount > 0 ? { ...color, light: "bg-tictactoe", text: "text-white" } : color}
+                          color={isCorrect ? { ...color, light: "bg-brand-green-light", text: "text-play-ink" } : betAmount > 0 ? { ...color, light: "bg-tictactoe", text: "text-white" } : color}
                           textClass={isCorrect ? "text-brand-green-light" : betAmount > 0 ? "text-brand-red-soft" : "text-brand-slate"}
                         />
                         {betAmount > 0 && (

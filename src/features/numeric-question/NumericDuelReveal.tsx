@@ -104,12 +104,12 @@ export function NumericDuelReveal({ answer, unit, precision, names, guesses, dif
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.1, type: 'spring', stiffness: 260, damping: 18 }}
-        className={cn('w-full rounded-xl px-5 py-4 text-center', winner === 'player' ? 'bg-brand-green' : 'bg-line/50')}
+        className={cn('w-full rounded-xl px-5 py-4 text-center', winner === 'player' ? 'bg-brand-green text-play-ink' : 'bg-line/50 text-white')}
       >
-        <div className="text-xl text-white" style={poppins}>
+        <div className="text-xl" style={poppins}>
           {winnerLabels[winner]}
         </div>
-        <div className="mt-1 text-xs text-white/70" style={poppins}>
+        <div className="mt-1 text-xs opacity-90" style={poppins}>
           {t(REASON_KEY[reason])}
         </div>
       </motion.div>

@@ -218,7 +218,7 @@ export function MoneyDropBoard({
                 transition={{ duration: 2, repeat: Infinity }}
               >
                 <div className="flex items-center justify-between">
-                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-brand-green-light', text: 'text-white' }} textClass="text-brand-green-light" />
+                  <OptionRow index={index} option={option.label} color={{ ...color, light: 'bg-brand-green-light', text: 'text-play-ink' }} textClass="text-brand-green-light" />
                   {betAmount > 0 && (
                     <span className="ml-2 shrink-0 text-sm font-black text-brand-green-light">+{betAmount}</span>
                   )}

@@ -102,7 +102,7 @@ export function NoteToast({ note, top }: { note: TttState['note']; top: number }
   if (!shown) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3 font-poppins" style={{ top }} role="status">
-      <span className={cn('rounded-full px-3 py-1 text-xs font-bold text-white shadow-lg', shown.tone === 'bad' ? 'bg-brand-red-deep' : shown.tone === 'good' ? 'bg-brand-green' : 'bg-surface-page/85')}>{shown.text}</span>
+      <span className={cn('rounded-full px-3 py-1 text-xs font-bold text-white shadow-lg', shown.tone === 'bad' ? 'bg-brand-red-deep' : shown.tone === 'good' ? 'bg-brand-green text-play-ink' : 'bg-surface-page/85')}>{shown.text}</span>
     </div>
   );
 }
