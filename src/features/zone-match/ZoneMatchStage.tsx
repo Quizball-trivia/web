@@ -35,6 +35,7 @@ import {
   activeCards,
   attackNumber,
   attacksLeft,
+  LATE_ANSWER_MS,
   roundOpening,
   sabotageOn,
   type Category,
@@ -902,7 +903,8 @@ export function McqPanel({
   const reading = !revealed && now < mcq.startedAt;
   // Time Wasting: their clock runs out early, and answers after it are refused.
   const myDeadline = mcq.deadline - (mcq.squeeze?.player ?? 0);
-  const expired = !revealed && now > myDeadline;
+  // The server takes an answer a moment past the clock, so a tap at zero still goes out.
+  const closed = !revealed && now > myDeadline + LATE_ANSWER_MS;
   const round = state.shootout ? penaltyRound(state.shootout) : null;
   const shownLeft = timeLeft === null ? null : Math.min(timeLeft, Math.max(0, Math.ceil((myDeadline - now) / 1000)));
   const nowRef = useRef(now);
@@ -1047,6 +1049,7 @@ export function McqPanel({
             // At the reveal the time is over: the step's own clock would count up again.
             timeRemaining={state.shootout ? (revealed ? 0 : shownLeft) : null}
             showOptions={!dark && !reading}
+            answersOpen={revealed || mine !== null || (!reading && !closed)}
             selectedAnswer={toView(mine)}
             answerStates={answerStates}
             opponentAnswer={revealed ? theirView : mine !== null ? toView(theirs) : null}
@@ -1055,7 +1058,7 @@ export function McqPanel({
               // One answer per question: once yours is locked (or on its way) a tap sends nothing. Only Second Ball's
               // retry on another option goes out. Tagged with this question: the outgoing one stays tappable while a
               // Substitution flips it away.
-              if (real === undefined || reading || expired || revealed || !canAnswer(mcq, real)) return;
+              if (real === undefined || reading || closed || revealed || !canAnswer(mcq, real)) return;
               onAnswer(real, mcq.question.id);
             }}
           />
