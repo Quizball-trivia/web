@@ -9,9 +9,10 @@ import { toast } from "sonner";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
-import { EMOTE_FACE, EMOTE_SETS, EMOTE_TEXT, isEmoteFace } from "@/features/emotes/emotes";
 import { useBuyer } from "@/features/store/coins/LinePreview";
+import { cn } from "@/lib/utils";
 import { TOXIC, TOXIC_CELEBRATIONS, TOXIC_EMOTES, type ToxicItem } from "./catalog";
+import { EmoteLines } from "./EmoteLines";
 import { useToxicText } from "./ToxicContents";
 import { ToxicPackButton } from "./ToxicPackButton";
 import { ToxicStage } from "./ToxicStage";
@@ -46,7 +47,7 @@ export function ToxicSheet({ item, state, onClose }: { item: ToxicItem; state: T
         className="relative flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-xl border-[3px] border-b-0 text-white sm:rounded-xl sm:border-b-[3px] md:max-w-[640px]" style={{ borderColor: "transparent", backgroundColor: TOXIC.floor }}>
         <ModalCloseButton onClose={onClose} />
         <div className="min-h-0 overflow-y-auto">
-          <div className="h-[min(46dvh,340px)] w-full md:h-[400px]">
+          <div className={cn("w-full", item.kind === "emotes" ? "h-[min(32dvh,260px)] md:h-[340px]" : "h-[min(46dvh,340px)] md:h-[400px]")}>
             <ToxicStage show={item.kind === "emotes" ? { kind: "emotes", id: item.id } : { kind: "art", id: item.id }} customization={buyer} />
           </div>
           <div className="space-y-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
@@ -54,11 +55,7 @@ export function ToxicSheet({ item, state, onClose }: { item: ToxicItem; state: T
               <h2 className="text-xl leading-tight" style={heavy}>{name}</h2>
               <p className="mt-1 text-sm font-medium leading-snug text-white/70">{item.kind === "emotes" ? t("store.toxic.emotesSub") : when}</p>
             </div>
-            {item.kind === "emotes" && (
-              <ul className="flex flex-wrap gap-1.5" data-toxic-lines>
-                {EMOTE_SETS[item.id].map((kind) => <li key={kind} className={isEmoteFace(kind) ? "text-4xl leading-none" : "rounded-xl bg-white px-2.5 py-1.5 text-xs leading-tight text-black"} style={heavy}>{isEmoteFace(kind) ? <span role="img" aria-label={t(EMOTE_TEXT[kind])}>{EMOTE_FACE[kind]}</span> : t(EMOTE_TEXT[kind])}</li>)}
-              </ul>
-            )}
+            {item.kind === "emotes" && <EmoteLines id={item.id} />}
             {is === "equipped" || (owned && item.kind !== "goal") ? (
               <p className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-line/50 px-4 py-2 text-center text-sm leading-tight" style={{ ...heavy, color: TOXIC.main }} data-toxic-owned>
                 <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />{t(is === "equipped" ? "cosmetics.equipped" : item.kind === "emotes" ? "store.toxic.ready" : "store.toxic.auto")}
