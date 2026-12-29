@@ -381,6 +381,24 @@ describe("the campaign builder", () => {
     expect(window.localStorage.getItem("qb-ads-plan")).toBeNull();
   });
 
+  it("leaves a newer plan from another tab alone when it uses its own", async () => {
+    window.sessionStorage.clear();
+    const plan = { placementId: "boards", market: "br", budgetCents: 75000, days: null, at: Date.now() - 1000 };
+    window.localStorage.setItem("qb-ads-plan", JSON.stringify(plan));
+    vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+    // The other tab stores its plan while this one is still loading the prices.
+    vi.mocked(adsApi.catalogue).mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      window.localStorage.setItem("qb-ads-plan", JSON.stringify({ ...plan, market: "gb", at: plan.at + 500 }));
+      return catalogue;
+    });
+    renderWith(withStatus("active", 100000), <BuilderScreen />);
+    expect(await screen.findByRole("heading", { name: "Countries" })).toBeInTheDocument();
+    expect(JSON.parse(window.sessionStorage.getItem("qb-ads-draft")!).markets).toEqual(["br"]);
+    expect(JSON.parse(window.localStorage.getItem("qb-ads-plan")!).market).toBe("gb");
+    window.localStorage.clear();
+  });
+
   it("drops a placement the catalogue no longer sells from a kept draft", async () => {
     store({ ...draft, lines: [...draft.lines, { placementId: "daily" }] });
     const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));

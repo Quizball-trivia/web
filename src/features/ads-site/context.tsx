@@ -154,7 +154,11 @@ export function AdsSiteProvider({ base, staging, company = "QuizBall", initialIn
     draft,
     setDraft: (next) => {
       setDraftState(next); save(session, DRAFT_KEY, next);
-      if (next && plan) { setPlan(null); save(local, PLAN_KEY, null); }
+      if (next && plan) {
+        setPlan(null);
+        // Another tab may have stored a newer plan since: only the one this draft replaces goes.
+        if (load<Plan>(local, PLAN_KEY)?.at === plan.at) save(local, PLAN_KEY, null);
+      }
     },
     plan,
     rememberPlan: (next) => {
