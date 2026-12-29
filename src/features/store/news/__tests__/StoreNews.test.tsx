@@ -153,6 +153,8 @@ it("opened elsewhere before the telling: not counted, no card", async () => {
 it("knows Georgia by the profile, else by the clock", () => {
   expect(inGeorgia("GE")).toBe(true);
   expect(inGeorgia("ES")).toBe(false);
+  // The fake clock brings its own Intl.
+  vi.useRealTimers();
   vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({ timeZone: "Asia/Tbilisi" } as Intl.ResolvedDateTimeFormatOptions);
   expect(inGeorgia(null)).toBe(true);
   vi.restoreAllMocks();
