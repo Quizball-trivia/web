@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CardSpec, CreativeDraft } from "../api/adsTypes";
 import { DEFAULT_BRAND } from "../context";
+import { placementCopy } from "../lib/copy";
 import { fitImage } from "../lib/inputs";
 import { OptionalPart } from "./OptionalPart";
 import { GameMock, MOCK_PLACEMENTS } from "./GameMock";
@@ -172,12 +173,15 @@ const BOARD_VIEWS: View[] = [
 const TIFO_VIEW: View = { id: "tifo", label: "Kick-off tifo", group: "In the crowd", live: "tifo" };
 const SCREEN_LABEL: Record<string, string> = { result: "Full-time card", home: "Home billboard", queue: "Matchmaking screen", daily: "Daily game" };
 
-/** What there is to look at for a set of placements, in the order a player meets them. */
+const KNOWN = ["boards", "tifo", ...MOCK_PLACEMENTS];
+
+/** What there is to look at for a set of placements, in the order a player meets them. One this site does not know yet is shown as a card in the game. */
 function viewsFor(placements: string[]): View[] {
   return [
     ...(placements.includes("boards") ? BOARD_VIEWS : []),
     ...(placements.includes("tifo") ? [TIFO_VIEW] : []),
     ...MOCK_PLACEMENTS.filter((id) => placements.includes(id)).map((id) => ({ id, label: SCREEN_LABEL[id] ?? id, group: "Game screens", screen: id })),
+    ...placements.filter((id) => !KNOWN.includes(id)).map((id) => ({ id, label: placementCopy(id).name, group: "Game screens", screen: id })),
   ];
 }
 

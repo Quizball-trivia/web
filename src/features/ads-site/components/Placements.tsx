@@ -10,7 +10,6 @@ import { STEP, newDraft } from "../lib/draft";
 import { num, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { PlacementArt } from "./PlacementArt";
-import { MOCK_PLACEMENTS } from "./GameMock";
 import { StageBox } from "./Stage";
 import { Modal } from "./ui";
 
@@ -108,7 +107,7 @@ export function OfferDialog({ offer, catalogue, creative, onClose }: { offer: Of
   const caption = placement.id === "tifo" ? "The crowd spelling your name in your two colours, live in the game’s own stadium. We send the final version for your approval before it runs." : undefined;
 
   // A phone screen is tall and narrow: the facts stand beside it instead of under it.
-  const onPhone = MOCK_PLACEMENTS.includes(placement.id);
+  const onPhone = placement.kind !== "board" && placement.id !== "tifo";
 
   const start = () => {
     if (session.status !== "ready" || !session.account) { rememberPlan({ placementId: placement.id, market: null, budgetCents: null, days: null }); router.push(href(PLAN_SIGNUP)); return; }

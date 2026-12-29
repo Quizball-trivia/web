@@ -63,10 +63,12 @@ export function BudgetCalculator({ catalogue, market: preferred, signedIn }: { c
             : rule === "BUDGET_TOO_HIGH" ? <FieldNote>Online budgets go up to {usd(catalogue.pricing.maxBudgetCents)}. For a larger budget, contact us.</FieldNote>
             : <FieldNote tone="mute">Budgets from {usd(catalogue.pricing.minBudgetCents)} to {usd(catalogue.pricing.maxBudgetCents)}. Based on the public price list.</FieldNote>}
         </div>
-        <A
-          className="btn primary lg" to={signedIn ? "/app/campaigns/new" : PLAN_SIGNUP}
-          onClick={() => rememberPlan({ placementId: boards.id, market: market.code, budgetCents: rule ? null : budgetCents, days: estimate?.days ?? null })}
-        >Plan this campaign</A>
+        {budgetCents === null || rule ? <button type="button" className="btn primary lg" disabled aria-describedby={noteId}>Plan this campaign</button> : (
+          <A
+            className="btn primary lg" to={signedIn ? "/app/campaigns/new" : PLAN_SIGNUP}
+            onClick={() => rememberPlan({ placementId: boards.id, market: market.code, budgetCents, days: estimate?.days ?? null })}
+          >Plan this campaign</A>
+        )}
       </div>
       <div className="answer" aria-live="polite">
         <span className="eyebrow">Estimate · {boards.name} · {market.name}</span>

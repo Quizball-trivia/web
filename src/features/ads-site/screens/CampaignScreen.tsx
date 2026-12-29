@@ -419,7 +419,7 @@ export function CampaignScreen({ campaignId }: { campaignId: string }) {
           )}
           <div className="row">
             <button type="button" className="btn primary" disabled={act.isPending} onClick={() => act.mutate("cancel")}>{act.isPending ? "Cancelling…" : live ? "Stop campaign" : "Cancel the campaign"}</button>
-            <button type="button" className="btn ghost" onClick={() => setConfirmCancel(false)}>{live ? "Keep running" : "Keep campaign"}</button>
+            <button type="button" className="btn ghost" onClick={() => setConfirmCancel(false)}>Keep campaign</button>
           </div>
         </Modal>
       ) : null}

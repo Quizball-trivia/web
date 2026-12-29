@@ -11,7 +11,7 @@ import { Modal } from "./ui";
 
 type OpenOptions = { needCents?: number };
 const TopUpContext = createContext<(options?: OpenOptions) => void>(() => {});
-/** Opens the "Add funds" dialog; `needCents` pre-fills what a campaign is short of. */
+/** Opens the "Add funds" dialog; `needCents` pre-fills what a campaign or a proposal is short of. */
 export const useTopUp = () => useContext(TopUpContext);
 
 const PRESETS = [5_000, 10_000, 25_000, 50_000, 100_000];
@@ -90,7 +90,7 @@ function TopUpDialog({ needCents, onClose }: { needCents: number; onClose: () =>
 
   return (
     <Modal title="Add funds" onClose={onClose} as="form" onSubmit={() => { if (valid && aid && !pay.isPending) pay.mutate(); }}>
-      {needCents ? <p className="muted">Your balance is {usd(needCents)} short of this campaign&apos;s budget.</p> : null}
+      {needCents ? <p className="muted">Your balance is {usd(needCents)} short of the amount needed.</p> : null}
       <div className="chips" role="group" aria-label="Amount">
         {PRESETS.map((preset) => (
           <button type="button" className="chip" key={preset} aria-pressed={amount === preset && !custom} onClick={() => { setAmount(preset); setCustom(""); }}>

@@ -166,8 +166,10 @@ export function AdsSiteProvider({ base, staging, company = "QuizBall", initialIn
       setDraftState(null); save(session, DRAFT_KEY, null);
       const stored = load<InviteMemo>(local, INVITE_KEY);
       if (since === undefined || !stored?.at || stored.at < since) { setInvite(null); save(local, INVITE_KEY, null); }
-      const kept = load<Plan>(local, PLAN_KEY);
-      if (since === undefined || !kept?.at || kept.at < since) { setPlan(null); save(local, PLAN_KEY, null); }
+      // Decided on the plan in use, which may never have reached storage.
+      const mine = (item: Plan | null) => since !== undefined && !!item?.at && item.at >= since;
+      setPlan((current) => (mine(current) ? current : null));
+      if (!mine(load<Plan>(local, PLAN_KEY))) save(local, PLAN_KEY, null);
     },
   }), [brand, invite, draft, plan]);
 

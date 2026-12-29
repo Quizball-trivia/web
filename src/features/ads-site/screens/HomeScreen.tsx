@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import type { Catalogue, Traffic } from "../api/adsTypes";
 import { A, useAdsMemory, type InviteMemo } from "../context";
 import { useCatalogue } from "../hooks";
-import { impressionsFor, lowestCpm } from "../lib/budget";
+import { fromCpm, impressionsFor } from "../lib/budget";
 import { compactMillions, dayRangeYear, dayYearLabel, money, num, percent, sig, usd } from "../lib/format";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
@@ -135,7 +135,8 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
 
   const traffic = catalogue?.traffic ?? null;
   const boards = catalogue?.placements.find((placement) => placement.kind === "board") ?? null;
-  const anyFrom = lowestCpm(catalogue);
+  // The sentence sells the stadium boards, so the price is theirs, not the cheapest placement's.
+  const boardsFrom = boards ? fromCpm(boards) : null;
   const stadiumMatches = boards ? Object.values(boards.weeklyImpressions).reduce((sum, value) => sum + value, 0) : 0;
   const market = catalogue?.markets.find((item) => item.code === invite?.market) ?? null;
   const credit = invite?.creditCents ?? catalogue?.credits.pilotDefaultCents ?? 0;
@@ -173,7 +174,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
             <div>
               <p className="lead">
                 QuizBall is a football trivia game played in a live 3D stadium. Book the stadium boards by country and date, and pay only for viewable impressions
-                {anyFrom !== null ? <>, from {usd(anyFrom)} per 1,000</> : null}.
+                {boardsFrom !== null ? <>, from {usd(boardsFrom)} per 1,000</> : null}.
               </p>
               <div className="row">
                 <A className="btn yellow lg" to={cta}>{ctaLabel}</A>

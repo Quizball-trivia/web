@@ -6,6 +6,8 @@ import { AdsApiError, adsApi } from "../api/adsApi";
 import type { AdvertiserAccount, Billing, Campaign, CampaignDetail, Catalogue, Proposal, Quote, Report } from "../api/adsTypes";
 import { GameMock } from "../components/GameMock";
 import { OptionalPart } from "../components/OptionalPart";
+import { StageBox } from "../components/Stage";
+import { AreaChart } from "../components/ui";
 import { AppShell } from "../components/Shell";
 import { AdsSiteProvider, useAdsMemory } from "../context";
 import { BillingScreen } from "../screens/BillingScreen";
@@ -108,9 +110,9 @@ describe("public prices", () => {
     expect(document.body.textContent).not.toMatch(/slot|share of|a week in one country|promise|shortfall/i);
   });
 
-  it("opens the home page on the lowest real price and works out what a budget buys", () => {
+  it("opens the home page on the lowest price of the stadium boards and works out what a budget buys", () => {
     renderWith(signedOut, <HomeScreen catalogue={catalogue} />);
-    expect(screen.getByText(/pay only for viewable impressions\s*, from \$4 per 1,000/)).toBeInTheDocument();
+    expect(screen.getByText(/pay only for viewable impressions\s*, from \$14 per 1,000/)).toBeInTheDocument();
     // $500 in Türkiye (the biggest audience) on the boards at $24 per 1,000.
     const result = screen.getByText("Estimate · Stadium boards · Türkiye").parentElement!;
     expect(result.textContent).toContain("about 21,000");
@@ -358,6 +360,9 @@ describe("the campaign builder", () => {
   it("starts from the budget and country estimated on the home page, in place of an older draft", async () => {
     window.localStorage.clear();
     const home = renderWith(signedOut, <HomeScreen catalogue={catalogue} />);
+    // A budget that cannot run does not start a plan.
+    fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "5" } });
+    expect(screen.getByRole("button", { name: "Plan this campaign" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "750" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Country" }), { target: { value: "br" } });
     const plan = screen.getByRole("link", { name: "Plan this campaign" });
@@ -631,6 +636,20 @@ describe("creative previews", () => {
     expect(screen.getByRole("img", { name: "Daily game presented with Lumo Mobile" })).toBeInTheDocument();
     expect(screen.getByText("With Lumo Mobile · Sponsored")).toBeInTheDocument();
     expect(screen.queryByText("An offer")).toBeNull();
+  });
+
+  it("still shows a preview for a placement this site does not know yet", () => {
+    render(<StageBox placements={["season"]} creative={null} />);
+    expect(screen.getByRole("img", { name: /Play page with a sponsored card/ })).toBeInTheDocument();
+  });
+
+  it("reads out the day picked with the arrow keys", () => {
+    render(<AreaChart rows={[{ date: "2026-12-01", value: 10 }, { date: "2026-12-02", value: 20 }]} label="Views" unit="views" />);
+    const chart = screen.getByRole("img", { name: /^Views/ });
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    expect(screen.getByRole("status")).toHaveTextContent("2 Dec: 20 views");
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    expect(screen.getByRole("status")).toHaveTextContent("1 Dec: 10 views");
   });
 
   it("loses only the part that breaks, never the page", () => {

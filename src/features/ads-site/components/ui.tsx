@@ -86,6 +86,8 @@ function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
 /** One series by day, with a read-out under the pointer or the arrow keys, and an optional dashed guide (an even daily pace). */
 export function AreaChart({ rows, label, unit, height = 240, format, guide, series }: ChartProps) {
   const [hover, setHover] = useState<number | null>(null);
+  /** The day was picked with the arrow keys: it is also read out. */
+  const [byKey, setByKey] = useState(false);
   const [host, width] = useWidth();
   if (!rows.length) return <p className="muted small">No days to chart yet.</p>;
   const write = format ?? num;
@@ -116,6 +118,7 @@ export function AreaChart({ rows, label, unit, height = 240, format, guide, seri
         tabIndex={0}
         aria-label={`${label}. Latest: ${write(rows[last].value)} ${unit} on ${dayLabel(rows[last].date)}.`}
         onPointerMove={(event) => {
+          setByKey(false);
           const px = event.clientX - event.currentTarget.getBoundingClientRect().left;
           setHover(Math.max(0, Math.min(last, Math.round(((px - L) / (width - L - R)) * last))));
         }}
@@ -125,6 +128,7 @@ export function AreaChart({ rows, label, unit, height = 240, format, guide, seri
           const way = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
           if (!way) return;
           event.preventDefault();
+          setByKey(true);
           setHover((current) => Math.max(0, Math.min(last, (current ?? last) + (current === null ? 0 : way))));
         }}
       >
@@ -153,6 +157,7 @@ export function AreaChart({ rows, label, unit, height = 240, format, guide, seri
           <span>{dayLabel(shown.date)}</span><b>{write(shown.value)}</b> {unit}
         </div>
       ) : null}
+      <span className="sr-only" role="status">{shown && byKey ? `${dayLabel(shown.date)}: ${write(shown.value)} ${unit}` : ""}</span>
     </div>
   );
 }

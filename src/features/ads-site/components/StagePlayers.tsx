@@ -28,6 +28,8 @@ function useFootballer(look: AvatarCustomization, seed: number) {
   const built = useMemo(() => {
     const avatar = buildToonAvatar(body.scene, look, seed);
     avatar.object.scale.setScalar(SIZE);
+    // The shirt print is extra: without it he plays in the plain shirt.
+    avatar.ready.catch(() => undefined);
     return { object: avatar.object, clips: new FootballClipPlayer(avatar.object, body.animations) };
   }, [body, look, seed]);
   useEffect(() => () => { built.clips.stop(); disposeBuiltObject(built.object); }, [built]);

@@ -133,7 +133,8 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
   const [wants, setWants] = useState<string[]>(["cup"]);
   const [budget, setBudget] = useState(LEAD_BUDGETS[1]);
   const [notes, setNotes] = useState("");
-  const [sent, setSent] = useState(false);
+  /** The address the last request went out with; the field may be edited afterwards. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const companyValue = company ?? session.account?.advertiser.name ?? invite?.company ?? "";
   const emailValue = email ?? session.user?.email ?? "";
@@ -142,11 +143,12 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
   // Signed in with an ad account: the request is kept with the account, so it shows under "Your requests".
   const aid = session.status === "ready" ? session.account?.advertiser.id ?? null : null;
   const send = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const lead = { company: companyValue.trim(), email: emailValue.trim(), wants, budget, notes: notes.trim() };
-      return aid ? adsApi.sendOwnLead(aid, lead) : adsApi.sendLead(lead);
+      await (aid ? adsApi.sendOwnLead(aid, lead) : adsApi.sendLead(lead));
+      return lead.email;
     },
-    onSuccess: () => { setSent(true); setNotes(""); void queryClient.invalidateQueries({ queryKey: ["ads", "leads"] }); },
+    onSuccess: (address) => { setSentTo(address); setNotes(""); void queryClient.invalidateQueries({ queryKey: ["ads", "leads"] }); },
   });
 
   return (
@@ -180,9 +182,9 @@ export function CustomDealsScreen({ catalogue: initial }: { catalogue: Catalogue
           <label className="f">Details (optional)
             <textarea className="in" rows={3} maxLength={2000} placeholder="Countries, dates, objectives, prizes" value={notes} onChange={(event) => setNotes(event.target.value)} />
           </label>
-          {sent ? <div className="note good" role="status">Request sent. We will reply to {emailValue || "your email"}, usually within two working days.</div> : null}
+          {sentTo !== null ? <div className="note good" role="status">Request sent. We will reply to {sentTo || "your email"}, usually within two working days.</div> : null}
           {send.error ? <div className="note bad" role="alert">{errorText(send.error, "The request could not be sent. Try again, or write to nika@quizball.io.")}</div> : null}
-          <div><button className="btn primary" disabled={send.isPending}>{send.isPending ? "Sending…" : sent ? "Send another request" : "Send request"}</button></div>
+          <div><button className="btn primary" disabled={send.isPending}>{send.isPending ? "Sending…" : sentTo !== null ? "Send another request" : "Send request"}</button></div>
         </form>
         <div className="stack" style={{ gap: 20 }}>
           <div className="card">

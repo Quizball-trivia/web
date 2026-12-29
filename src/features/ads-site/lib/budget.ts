@@ -3,18 +3,12 @@
  * show before anybody is signed in, and the small helpers of the campaign builder. Everything an advertiser is
  * charged or told to expect for a real campaign comes from the API's quote; nothing here replaces it.
  */
-import type { Catalogue, CataloguePlacement, Market, Pricing, Quote, QuoteDates, QuoteProblem, QuoteProblemCode } from "../api/adsTypes";
+import type { CataloguePlacement, Market, Pricing, Quote, QuoteDates, QuoteProblem, QuoteProblemCode } from "../api/adsTypes";
 import { addDays, daysInclusive, isoDay } from "./format";
 
 /** The lowest price per 1,000 of one placement across the countries, or null when it has none. */
 export function fromCpm(placement: CataloguePlacement): number | null {
   const prices = Object.values(placement.cpmCents).filter((price) => price > 0);
-  return prices.length ? Math.min(...prices) : null;
-}
-
-/** The lowest price per 1,000 in the whole catalogue. */
-export function lowestCpm(catalogue: Catalogue | null | undefined): number | null {
-  const prices = (catalogue?.placements ?? []).map(fromCpm).filter((price): price is number => price !== null);
   return prices.length ? Math.min(...prices) : null;
 }
 
