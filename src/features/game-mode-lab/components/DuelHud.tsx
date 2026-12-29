@@ -42,7 +42,7 @@ export function DuelHud({
         value={oppValue}
         active={turn === "opp"}
         accent={accent}
-        avatarClass="bg-brand-red-soft"
+        avatarClass="bg-tictactoe"
         thinking={oppThinking}
         alignRight
       />
@@ -86,7 +86,7 @@ function SidePanel({
         {initial}
       </div>
       <div className={cn("min-w-0 flex-1", alignRight && "text-right")}>
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-slate-light">
+        <div className="text-xs font-semibold text-brand-slate-light">
           {label}
         </div>
         {thinking ? (

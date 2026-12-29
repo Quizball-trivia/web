@@ -52,7 +52,7 @@ export function QualifierLeaderboard({
   return (
     <section>
       <div className="mb-4 flex items-center justify-center gap-2">
-        <h2 className="font-poppins text-lg font-black uppercase tracking-wide text-white">
+        <h2 className="font-poppins text-lg font-black text-white">
           {title ?? t('weekendLeague.standings')}
         </h2>
         {live && <LiveBadge />}
@@ -67,9 +67,9 @@ export function QualifierLeaderboard({
       {/* Points, not QP or RP: these are scored inside the weekend games. */}
       <LeaderboardTable entries={shown} pointsLabel={t('weekendLeague.colPoints')} eventMode={false} />
 
-      <div className="mt-2 flex items-center gap-2 rounded-[10px] bg-brand-gold/10 px-4 py-1.5">
+      <div className="mt-2 flex items-center gap-2 rounded-lg bg-brand-gold/10 px-4 py-1.5">
         <span className="h-px flex-1 bg-brand-gold/40" />
-        <span className="font-poppins text-[10px] font-black uppercase tracking-widest text-brand-gold">
+        <span className="font-poppins text-xs font-black text-brand-gold">
           {t('weekendLeague.topQualify', { count: PLAYOFF_CUTOFF })}
         </span>
         <span className="h-px flex-1 bg-brand-gold/40" />
@@ -78,7 +78,7 @@ export function QualifierLeaderboard({
       {/* Pin the viewer's row when they're below the shown window */}
       {youBelowFold && you && (
         <>
-          <div className="py-1.5 text-center font-poppins text-lg leading-none text-white/25">···</div>
+          <div className="py-1.5 text-center font-poppins text-lg leading-none text-white/50">···</div>
           <LeaderboardTable entries={[you]} pointsLabel={t('weekendLeague.colPoints')} eventMode={false} />
         </>
       )}

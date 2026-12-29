@@ -22,11 +22,11 @@ export function ClubTile({ club }: { club: ClubView | null }) {
   const name = club?.name ?? "· · ·";
   return (
     <motion.div key={club?.key ?? "hidden"} data-club={club?.key} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: 0.25 }}
-      className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-3 py-4 text-center shadow-lg shadow-black/25">
+      className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl bg-line/30 px-3 py-4 text-center shadow-lg shadow-black/25">
       {club
         ? <span className="flex size-24 items-center justify-center rounded-2xl bg-white p-2.5"><ClubCrest club={club} className="size-full" /></span>
-        : <span className="flex size-24 items-center justify-center text-6xl font-black text-white/35" style={poppins}>?</span>}
-      <span className={cn("break-words font-black uppercase leading-tight", club ? "text-white" : "text-white/35", name.length > 16 ? "text-xs" : "text-sm")} style={poppins}>{name}</span>
+        : <span className="flex size-24 items-center justify-center text-6xl font-black text-white/50" style={poppins}>?</span>}
+      <span className={cn("break-words font-black leading-tight", club ? "text-white" : "text-white/50", name.length > 16 ? "text-xs" : "text-sm")} style={poppins}>{name}</span>
     </motion.div>
   );
 }

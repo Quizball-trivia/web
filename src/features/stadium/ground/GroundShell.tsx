@@ -39,7 +39,7 @@ function withCut<M extends THREE.Material>(material: M, cut: Cut): M {
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vWorldXZ;\nuniform vec3 uCut;')
-      .replace('void main() {', 'void main() {\n  if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
+      .replace('void main() {', 'void main() {\n if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
   };
   return material;
 }
@@ -217,7 +217,7 @@ function LedBand({ geometry, faces, high, speed, live, clock, cut }: { geometry:
   );
 }
 
-const RING_FACES: [[string, string, string], [string, string, string]] = [['#1c56b8', '#ffffff', 'QUIZBALL   ●   QUIZBALL   ●   '], ['#f1f4ff', '#1b2f7a', 'GOAL!   ●   GOAL!   ●   ']];
+const RING_FACES: [[string, string, string], [string, string, string]] = [['#1c56b8', '#ffffff', 'QUIZBALL ● QUIZBALL ● '], ['#f1f4ff', '#1b2f7a', 'GOAL! ● GOAL! ● ']];
 type Band = Pick<Parameters<typeof LedBand>[0], 'live' | 'clock' | 'cut'> & { ground: Ground };
 function ScreenRing({ ground, ...rest }: Band) {
   const geometry = useMemo(() => {
@@ -261,7 +261,7 @@ function Ribbons({ ground, ...rest }: Band) {
   }, [ground, high]);
   const faces = useMemo<[[string, string, string], [string, string, string]]>(() => {
     const { back, text } = ground.ribbon!;
-    return [[back, text, 'QUIZBALL      ●      QUIZBALL      ●      '], [text, back, 'GOAL!    ●    GOAL!    ●    GOAL!    ●    ']];
+    return [[back, text, 'QUIZBALL ● QUIZBALL ● '], [text, back, 'GOAL! ● GOAL! ● GOAL! ● ']];
   }, [ground]);
   return <LedBand geometry={geometry} faces={faces} high={high} speed={1.4} {...rest} />;
 }

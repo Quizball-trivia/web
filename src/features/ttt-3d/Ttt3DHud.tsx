@@ -16,11 +16,11 @@ import { SERIES_WINS, TURN_MS, turnDeadline, usedNames, type Seat, type TttState
 function SeatChip({ name, look, color, wins, active, align }: { name: string; look: AvatarCustomization; color: string; wins: number; active: boolean; align: 'left' | 'right' }) {
   return (
     <div className={cn('flex min-w-0 flex-1 basis-0 items-center gap-2', align === 'right' && 'flex-row-reverse text-right')}>
-      <span className={cn('grid size-9 shrink-0 sm:size-10 place-items-center overflow-hidden rounded-full border-[3px] bg-black/30 transition-shadow', active && 'shadow-[0_0_0_3px_rgba(255,255,255,0.35)]')} style={{ borderColor: color }}>
+      <span className={cn('grid size-9 shrink-0 sm:size-10 place-items-center overflow-hidden rounded-full border-[3px] bg-black/30 transition-shadow', active && '')} style={{ borderColor: color }}>
         <AvatarDisplay customization={look} size="xs" className="size-8 sm:size-9" />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-xs font-extrabold uppercase leading-tight text-white sm:text-sm">{name}</span>
+        <span className="block truncate text-xs font-extrabold leading-tight text-white sm:text-sm">{name}</span>
         <span className={cn('mt-0.5 flex gap-1', align === 'right' && 'justify-end')} aria-label={`${wins} won`}>
           {Array.from({ length: SERIES_WINS }, (_, i) => (
             <span key={i} className="block size-2 rounded-full border border-white/60" style={{ background: i < wins ? color : 'transparent' }} />
@@ -47,7 +47,7 @@ function TurnClock({ state, color }: { state: TttState; color: string }) {
     <span className="relative grid size-10 place-items-center" role="timer" aria-label={`${Math.ceil(left / 1000)} seconds left`}>
       <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
         <circle cx="18" cy="18" r={r} fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.18)" strokeWidth="3" />
-        <circle cx="18" cy="18" r={r} fill="none" stroke={left < 5000 ? '#FF4B4B' : color} strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - k)} style={{ transition: 'stroke-dashoffset 0.25s linear' }} />
+        <circle cx="18" cy="18" r={r} fill="none" stroke={left < 5000 ? '#FF6660' : color} strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - k)} style={{ transition: 'stroke-dashoffset 0.25s linear' }} />
       </svg>
       <span className="relative text-sm font-black tabular-nums text-white">{Math.ceil(left / 1000)}</span>
     </span>
@@ -70,17 +70,17 @@ export function TopBar({
   const turnText = state.status === 'intro' ? 'Walk-on…' : state.status === 'won' ? (state.winner === 'you' ? 'Three in a row!' : 'Rival got three') : state.status === 'drawn' ? 'Board drawn' : state.turn === 'you' ? 'Your turn' : "Rival's turn";
   return (
     <div ref={barRef} className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-[max(10px,env(safe-area-inset-top))] font-poppins">
-      <div className="pointer-events-auto mx-auto flex max-w-[720px] items-center justify-between gap-2 rounded-2xl border border-white/10 bg-surface-page/75 px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md">
+      <div className="pointer-events-auto mx-auto flex max-w-[720px] items-center justify-between gap-2 rounded-2xl bg-surface-page/75 px-3 py-2 backdrop-blur-md">
         <SeatChip name={names.you} look={looks.you} color={colors.you} wins={state.series.you} active={state.turn === 'you' && state.status === 'play'} align="left" />
         <div className="flex shrink-0 flex-col items-center gap-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-brand-slate-light">Game {state.series.game} · best of 3</span>
+          <span className="text-xs font-bold text-brand-slate-light">Game {state.series.game} · best of 3</span>
           <div className="flex items-center gap-2">
             <span className="text-lg font-black tabular-nums text-white" aria-label="Series score">
               {state.series.you}–{state.series.rival}
             </span>
             <TurnClock state={state} color={colors[state.turn]} />
           </div>
-          <span className="text-[10px] font-extrabold uppercase text-white" aria-live="polite">
+          <span className="text-xs font-extrabold text-white" aria-live="polite">
             {turnText}
           </span>
         </div>
@@ -102,7 +102,7 @@ export function NoteToast({ note, top }: { note: TttState['note']; top: number }
   if (!shown) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3 font-poppins" style={{ top }} role="status">
-      <span className={cn('rounded-full px-3 py-1 text-xs font-bold text-white shadow-lg', shown.tone === 'bad' ? 'bg-brand-red-deep' : shown.tone === 'good' ? 'bg-brand-green' : 'bg-surface-page/85')}>{shown.text}</span>
+      <span className={cn('rounded-full px-3 py-1 text-xs font-bold text-white shadow-lg', shown.tone === 'bad' ? 'bg-brand-red-deep' : shown.tone === 'good' ? 'bg-brand-green text-play-ink' : 'bg-surface-page/85')}>{shown.text}</span>
     </div>
   );
 }
@@ -128,7 +128,7 @@ function NameSheet({ board, cell, used, onSubmit, onCancel }: { board: TttBoard;
         <p className="text-xs font-bold text-white">
           Name a player: <span style={{ color: row.color }}>{row.label}</span> × <span style={{ color: col.color }}>{col.label}</span>
         </p>
-        <button type="button" onClick={onCancel} className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Pick another square">
+        <button type="button" onClick={onCancel} className="grid size-8 shrink-0 place-items-center rounded-full bg-line/50 text-white hover:bg-line/80" aria-label="Pick another square">
           <X className="size-4" />
         </button>
       </div>
@@ -140,16 +140,16 @@ function NameSheet({ board, cell, used, onSubmit, onCancel }: { board: TttBoard;
           placeholder="Type a name…"
           aria-label="Player name"
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 rounded-xl border-2 border-white/20 bg-black/40 px-3 text-sm font-semibold text-white outline-none placeholder:text-white/40 focus:border-brand-cyan"
+          className="h-11 min-w-0 flex-1 rounded-xl border-2 border-line bg-raised px-3 text-sm font-semibold text-white outline-none placeholder:text-white/50 focus:border-brand-cyan"
         />
-        <button type="submit" disabled={!text.trim()} className="h-11 shrink-0 rounded-xl bg-brand-green px-4 text-sm font-extrabold uppercase text-white disabled:opacity-40">
+        <button type="submit" disabled={!text.trim()} className="h-12 shrink-0 rounded-xl bg-brand-yellow px-4 text-sm font-extrabold text-play-ink disabled:opacity-40">
           Play
         </button>
       </div>
       {options.length > 0 && (
         <div className="flex flex-wrap gap-1.5" aria-label="Suggestions">
           {options.map((name) => (
-            <button key={name} type="button" onClick={() => onSubmit(name)} className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20">
+            <button key={name} type="button" onClick={() => onSubmit(name)} className="rounded-full bg-line/50 px-2.5 py-1 text-xs font-semibold text-white hover:bg-line/80">
               {name}
             </button>
           ))}
@@ -201,7 +201,7 @@ export function BottomBar({
             <p className="text-xs font-semibold text-brand-slate-light">{series}</p>
           </div>
         </div>
-        <button type="button" onClick={onNext} className="h-11 shrink-0 rounded-xl bg-brand-green px-4 text-sm font-extrabold uppercase text-white">
+        <button type="button" onClick={onNext} className="h-12 shrink-0 rounded-xl bg-brand-yellow px-4 text-sm font-extrabold text-play-ink">
           {state.series.over ? 'Play again' : 'Next board'}
         </button>
       </div>
@@ -214,10 +214,10 @@ export function BottomBar({
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 text-sm font-bold text-white">{hint}</p>
         <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={onSkip} disabled={!yours} className="flex h-10 items-center gap-1 rounded-xl bg-white/10 px-3 text-xs font-extrabold uppercase text-white hover:bg-white/20 disabled:opacity-35">
+          <button type="button" onClick={onSkip} disabled={!yours} className="flex h-10 items-center gap-1 rounded-xl bg-line/50 px-3 text-xs font-extrabold text-white hover:bg-line/80 disabled:opacity-35">
             <SkipForward className="size-4" /> Skip
           </button>
-          <button type="button" onClick={onDraw} disabled={!yours || drawCooling} className="flex h-10 items-center gap-1 rounded-xl bg-white/10 px-3 text-xs font-extrabold uppercase text-white hover:bg-white/20 disabled:opacity-35">
+          <button type="button" onClick={onDraw} disabled={!yours || drawCooling} className="flex h-10 items-center gap-1 rounded-xl bg-line/50 px-3 text-xs font-extrabold text-white hover:bg-line/80 disabled:opacity-35">
             <Flag className="size-4" /> Draw
           </button>
         </div>
@@ -226,7 +226,7 @@ export function BottomBar({
   }
   return (
     <div ref={barRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))] font-poppins">
-      <div className="pointer-events-auto mx-auto max-w-[720px] rounded-2xl border border-white/10 bg-surface-page/80 p-3 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md">{body}</div>
+      <div className="pointer-events-auto mx-auto max-w-[720px] rounded-2xl bg-surface-page/80 p-3 backdrop-blur-md">{body}</div>
     </div>
   );
 }

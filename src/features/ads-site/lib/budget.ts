@@ -3,18 +3,12 @@
  * show before anybody is signed in, and the small helpers of the campaign builder. Everything an advertiser is
  * charged or told to expect for a real campaign comes from the API's quote; nothing here replaces it.
  */
-import type { Catalogue, CataloguePlacement, Market, Pricing, Quote, QuoteDates, QuoteProblem, QuoteProblemCode } from "../api/adsTypes";
+import type { CataloguePlacement, Market, Pricing, Quote, QuoteDates, QuoteProblem, QuoteProblemCode } from "../api/adsTypes";
 import { addDays, daysInclusive, isoDay } from "./format";
 
 /** The lowest price per 1,000 of one placement across the countries, or null when it has none. */
 export function fromCpm(placement: CataloguePlacement): number | null {
   const prices = Object.values(placement.cpmCents).filter((price) => price > 0);
-  return prices.length ? Math.min(...prices) : null;
-}
-
-/** The lowest price per 1,000 in the whole catalogue. */
-export function lowestCpm(catalogue: Catalogue | null | undefined): number | null {
-  const prices = (catalogue?.placements ?? []).map(fromCpm).filter((price): price is number => price !== null);
   return prices.length ? Math.min(...prices) : null;
 }
 
@@ -57,7 +51,7 @@ export function budgetEstimate(placement: CataloguePlacement, market: string, bu
 
 export type PriceGroup = { cpmCents: number; markets: Market[] };
 
-/** The countries a placement is sold in, grouped by price, dearest first; inside a group the bigger audience comes first. */
+/** The countries a placement is sold in, grouped by price, dearest first; inside a group the bigger audience comes first and "every other country" last. */
 export function priceGroups(placement: CataloguePlacement, markets: Market[]): PriceGroup[] {
   const groups = new Map<number, Market[]>();
   for (const market of markets) {
@@ -67,7 +61,7 @@ export function priceGroups(placement: CataloguePlacement, markets: Market[]): P
   }
   return [...groups.entries()]
     .sort((a, b) => b[0] - a[0])
-    .map(([cpmCents, list]) => ({ cpmCents, markets: [...list].sort((a, b) => b.weekVisitors - a.weekVisitors) }));
+    .map(([cpmCents, list]) => ({ cpmCents, markets: [...list].sort((a, b) => Number(a.code === "row") - Number(b.code === "row") || b.weekVisitors - a.weekVisitors) }));
 }
 
 const PRESETS = [5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000];

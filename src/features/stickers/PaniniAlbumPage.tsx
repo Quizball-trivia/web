@@ -16,7 +16,7 @@ export function PaniniAlbumPage() {
   const album = usePlayerAlbum(user?.id ?? "", user?.country ?? null);
   return (
     <div className="mx-auto max-w-5xl px-4 pb-16 pt-4 font-poppins text-white md:px-0 md:pt-8" data-panini-album>
-      <Link href="/store#stickers" className="mb-4 inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white/70 hover:bg-white/10">
+      <Link href="/store#stickers" className="mb-4 inline-flex items-center gap-1 rounded-full bg-line/30 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-line/50">
         <ChevronLeft className="size-4" aria-hidden />{t("stickers.backToStore")}
       </Link>
       {album ? (
@@ -25,11 +25,11 @@ export function PaniniAlbumPage() {
           <AlbumBrowser album={album} className="mt-5" />
         </>
       ) : process.env.NEXT_PUBLIC_NATIVE_APP === "1" && user && !query.isLoading ? (
-        <button type="button" className="block rounded-xl bg-white/10 p-4" onClick={() => void query.refetch()}>
+        <button type="button" className="block rounded-xl bg-line/50 p-4" onClick={() => void query.refetch()}>
           {t("common.tryAgain")}
         </button>
       ) : (
-        <p className="mt-6 text-white/60">{t("common.loading")}</p>
+        <p className="mt-6 text-white/70">{t("common.loading")}</p>
       )}
     </div>
   );

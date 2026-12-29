@@ -178,7 +178,7 @@ export function PitchHtmlActors({
                 y: { duration: 1.4, repeat: Infinity, ease: 'easeInOut' },
                 default: { duration: 0.18 },
               }}
-              className="pointer-events-none absolute left-1/2 bottom-full mb-1.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-brand-yellow font-fun text-base font-black leading-none text-surface-page shadow-[0_2px_6px_rgba(0,0,0,0.35)] sm:size-9 sm:text-lg"
+              className="pointer-events-none absolute left-1/2 bottom-full mb-1.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-brand-yellow font-fun text-base font-black leading-none text-surface-page sm:size-9 sm:text-lg"
             >
               ?
             </motion.div>
@@ -202,7 +202,7 @@ export function PitchHtmlActors({
                 times: [0, KICK_DELAY_S / (KICK_DELAY_S + 0.5), (KICK_DELAY_S + 0.08) / (KICK_DELAY_S + 0.5), 1],
                 ease: [0.36, 0, 0.66, 1],
               }}
-              className="pointer-events-none absolute left-1/2 bottom-full mb-1.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-brand-yellow font-fun text-base font-black leading-none text-surface-page shadow-[0_2px_6px_rgba(0,0,0,0.35)] sm:size-9 sm:text-lg"
+              className="pointer-events-none absolute left-1/2 bottom-full mb-1.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-brand-yellow font-fun text-base font-black leading-none text-surface-page sm:size-9 sm:text-lg"
             >
               ?
             </motion.div>
@@ -226,7 +226,7 @@ export function PitchHtmlActors({
                 times: [0, CORRECT_KICK_DELAY_S / (CORRECT_KICK_DELAY_S + 0.45), (CORRECT_KICK_DELAY_S + 0.06) / (CORRECT_KICK_DELAY_S + 0.45), 1],
                 ease: [0.36, 0, 0.66, 1],
               }}
-              className="pointer-events-none absolute left-1/2 bottom-full mb-1.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-brand-yellow font-fun text-base font-black leading-none text-surface-page shadow-[0_2px_6px_rgba(0,0,0,0.35)] sm:size-9 sm:text-lg"
+              className="pointer-events-none absolute left-1/2 bottom-full mb-1.5 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-brand-yellow font-fun text-base font-black leading-none text-surface-page sm:size-9 sm:text-lg"
             >
               ?
             </motion.div>
@@ -250,7 +250,7 @@ export function PitchHtmlActors({
             transform: 'translate(-50%, -50%)',
           }}
         >
-          <div className="absolute inset-[-18%] rounded-full bg-white/10 blur-sm" />
+          <div className="absolute inset-[-18%] rounded-full bg-line/50 blur-sm" />
           <img
             src={PITCH_BALL_IMAGE_URL}
             alt=""

@@ -30,10 +30,10 @@ function Center({ children, className }: { children: ReactNode; className?: stri
 function Caption({ top, bottom, color = '#FFFFFF' }: { top: string; bottom?: string; color?: string }) {
   return (
     <motion.div className="mt-4 text-center" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
-      <p className="text-[18px] font-extrabold uppercase leading-tight" style={{ color }}>
+      <p className="text-xl font-extrabold leading-tight" style={{ color }}>
         {top}
       </p>
-      {bottom && <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">{bottom}</p>}
+      {bottom && <p className="mt-0.5 text-xs font-bold text-white/70">{bottom}</p>}
     </motion.div>
   );
 }
@@ -87,7 +87,7 @@ export function GoatBeat({ game }: { game: GoatGame }) {
   return (
     <Center>
       <div className="relative aspect-square" style={{ width: 'min(64vw, 260px, calc(100dvh - 420px))' }} data-goat-board={game}>
-        <div className="absolute inset-0 overflow-hidden rounded-[18px]">
+        <div className="absolute inset-0 overflow-hidden rounded-xl">
           <GameBoard game={game} ticking={step >= 1} />
         </div>
         {step >= 1 && (
@@ -96,7 +96,7 @@ export function GoatBeat({ game }: { game: GoatGame }) {
           </motion.div>
         )}
         {step >= 2 && (
-          <Slam className="absolute -bottom-[9%] -right-[9%] aspect-square w-[42%] text-[14px]" rotate={-12}>
+          <Slam className="absolute -bottom-[9%] -right-[9%] aspect-square w-[42%] text-sm" rotate={-12}>
             <GoatStamp bottom={g.name} className="size-full rounded-full bg-[#070D1F]" />
           </Slam>
         )}
@@ -369,7 +369,7 @@ export function GrandSlamBeat({ you }: { you: You }) {
       <CardBox>
         <MomentCard kind="ten" you={you} tag={0} scene filled={dropped} stamped={dated} figure={<KitFill you={you} delay={KIT_AT} />} />
       </CardBox>
-      <p className="mt-3 text-[13px] font-extrabold uppercase tabular-nums tracking-[0.14em]" style={{ color: dropped === 10 ? '#F1CB70' : 'rgba(255,255,255,0.6)' }}>
+      <p className="mt-3 text-sm font-extrabold tabular-nums" style={{ color: dropped === 10 ? '#F1CB70' : 'rgba(255,255,255,0.6)' }}>
         GOAT · {dropped} / 10
       </p>
     </Center>
@@ -459,7 +459,7 @@ export function EveryTitleBeat({ you }: { you: You }) {
   return (
     <Center>
       <div className="relative w-[min(80vw,300px)]" style={{ height: n * rowH + 40 }}>
-        <motion.p className="absolute inset-x-0 top-0 flex justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-white/55" animate={{ opacity: stacked ? 0 : 1 }}>
+        <motion.p className="absolute inset-x-0 top-0 flex justify-between text-xs font-bold text-white/70" animate={{ opacity: stacked ? 0 : 1 }}>
           <span>Title index · S3</span>
           <span className="tabular-nums text-white">{joined ? 29 : 28} / 29</span>
         </motion.p>
@@ -471,25 +471,25 @@ export function EveryTitleBeat({ you }: { you: You }) {
           return (
             <motion.div
               key={t}
-              className="absolute inset-x-0 flex h-[28px] items-center gap-2 rounded-[6px] bg-[#16244A] pr-3 text-[12px] font-extrabold uppercase"
+              className="absolute inset-x-0 flex h-[28px] items-center gap-2 rounded-lg bg-[#16244A] pr-3 text-xs font-extrabold"
               initial={last ? { x: '110%', top: listY, opacity: 0 } : { top: listY }}
               animate={labelled ? { top: stackY, opacity: 0, scale: 0.7 } : stacked ? { top: stackY, x: 0, opacity: 1, rotate: (i - n / 2) * 0.8 } : { top: listY, x: 0, opacity: 1 }}
               transition={stacked ? { delay: labelled ? 0 : (n - i) * 0.03, duration: 0.35, ease: [0.4, 0, 0.2, 1] } : { type: 'spring', stiffness: 320, damping: 26 }}
               style={{ zIndex: i }}
             >
-              <span className="h-full w-1.5 rounded-l-[6px]" style={{ backgroundColor: STRIP_COLORS[i] }} />
+              <span className="h-full w-1.5 rounded-l-lg" style={{ backgroundColor: STRIP_COLORS[i] }} />
               <span className="flex-1 truncate">{t}</span>
-              {last ? <span className="text-[10px] text-[#F1CB70]">New</span> : <span className="text-[10px] text-white/40">S3</span>}
+              {last ? <span className="text-xs text-[#F1CB70]">New</span> : <span className="text-xs text-white/50">S3</span>}
             </motion.div>
           );
         })}
         {labelled && (
           <div className="absolute inset-x-0 flex flex-col items-center [perspective:600px]" style={{ top: (n * rowH) / 2 - 30 }}>
-            <motion.p className="text-[30px] font-extrabold uppercase leading-none" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
+            <motion.p className="text-3xl font-extrabold leading-none" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
               {you.nick}
             </motion.p>
             <motion.div className="mt-2" style={{ transformOrigin: '50% 0%' }} initial={{ rotateX: -95, opacity: 0 }} animate={{ rotateX: [-95, 12, 0], opacity: 1 }} transition={{ delay: 0.2, duration: 0.6, times: [0, 0.7, 1], opacity: { delay: 0.2, duration: 0.05 } }} data-label-fold>
-              <WovenTitleLabel text="Name on the Shirt" className="text-[19px]" />
+              <WovenTitleLabel text="Name on the Shirt" className="text-xl" />
             </motion.div>
           </div>
         )}
@@ -521,25 +521,25 @@ export function EverPresentBeat({ you }: { you: You }) {
   return (
     <Center className="justify-start pt-[3vh]">
       <motion.div className="w-[min(88vw,560px)]" animate={figure ? { scale: 0.8, opacity: 0.85 } : { scale: 1, opacity: 1 }} transition={{ duration: 0.35 }}>
-        <p className="mb-2 flex justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
+        <p className="mb-2 flex justify-between text-xs font-bold text-white/70">
           <span>Season 3 calendar</span>
           <span className="tabular-nums text-white">
             {ticked ? SEASON_DAYS : <motion.span>{day}</motion.span>} / {SEASON_DAYS}
           </span>
         </p>
-        <div className="relative h-[52px] overflow-hidden rounded-[10px] bg-white/[0.04]">
+        <div className="relative h-[52px] overflow-hidden rounded-lg bg-line/30">
           <motion.div className="absolute right-[6px] top-[6px] flex" style={{ x, gap: DAY_GAP }}>
             {Array.from({ length: SEASON_DAYS }, (_, i) => {
               const last = i === SEASON_DAYS - 1;
               return (
-                <div key={i} className="relative grid shrink-0 place-items-center rounded-[7px] text-[11px] font-extrabold" style={{ width: DAY, height: DAY, backgroundColor: last ? (ticked ? '#0E9A97' : 'transparent') : '#2D7A3E', color: '#FFFFFF', border: last && !ticked ? '1.5px dashed rgba(255,255,255,0.4)' : undefined }}>
+                <div key={i} className="relative grid shrink-0 place-items-center rounded-lg text-xs font-extrabold" style={{ width: DAY, height: DAY, backgroundColor: last ? (ticked ? '#0E9A97' : 'transparent') : '#2D7A3E', color: '#FFFFFF', border: last && !ticked ? '1.5px dashed rgba(255,255,255,0.4)' : undefined }}>
                   {last ? (
                     ticked ? (
                       <svg viewBox="0 0 20 20" className="size-6" aria-hidden>
                         <motion.path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.25 }} />
                       </svg>
                     ) : (
-                      <span className="text-white/50">{i + 1}</span>
+                      <span className="text-white/70">{i + 1}</span>
                     )
                   ) : (
                     i + 1
@@ -598,7 +598,7 @@ export function LockerBeat({ you }: { you: You }) {
                       <LockerDoor name={mine ? d.slice(0, 7) : d.toUpperCase()} className="size-full" />
                     </motion.div>
                   </div>
-                  <span className="max-w-full truncate text-[8px] font-extrabold uppercase tracking-[0.06em] text-white/55">{mine ? 'You' : d}</span>
+                  <span className="max-w-full truncate text-[8px] font-extrabold text-white/70">{mine ? 'You' : d}</span>
                 </div>
               );
             })}
@@ -629,13 +629,13 @@ export function RoadBeat({ you }: { you: You }) {
         {!card ? (
           <motion.div key="road" className="w-[min(84vw,420px)]" exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.2 }}>
             <div className="relative h-[90px]">
-              <div className="absolute inset-x-[8%] top-[44px] h-1.5 rounded-full bg-white/15" />
+              <div className="absolute inset-x-[8%] top-[44px] h-1.5 rounded-full bg-line/80" />
               <motion.div className="absolute left-[8%] top-[44px] h-1.5 rounded-full bg-[#2B9A4A]" initial={{ width: '63%' }} animate={{ width: '84%' }} transition={{ delay: 0.1, duration: 0.6, ease: [0.4, 0, 0.2, 1] }} />
               {levels.map((l, i) => {
                 const end = l === 50;
                 return (
                   <div key={l} className="absolute top-[30px] flex -translate-x-1/2 flex-col items-center" style={{ left: `${8 + i * 21}%` }}>
-                    <div className="grid size-[34px] place-items-center overflow-hidden rounded-full text-[11px] font-extrabold" style={{ backgroundColor: end ? '#F4F1EA' : i < 4 ? '#2B9A4A' : '#24335F', color: end ? '#111317' : '#FFFFFF' }}>
+                    <div className="grid size-[34px] place-items-center overflow-hidden rounded-full text-xs font-extrabold" style={{ backgroundColor: end ? '#F4F1EA' : i < 4 ? '#2B9A4A' : '#24335F', color: end ? '#111317' : '#FFFFFF' }}>
                       {end ? (
                         <svg viewBox="0 0 12 12" className="size-full" aria-hidden>
                           {Array.from({ length: 16 }, (_, k) => ((k % 4) + Math.floor(k / 4)) % 2 === 0 ? <rect key={k} x={(k % 4) * 3} y={Math.floor(k / 4) * 3} width="3" height="3" fill="#111317" /> : null)}
@@ -644,11 +644,11 @@ export function RoadBeat({ you }: { you: You }) {
                         l
                       )}
                     </div>
-                    <span className="mt-1 text-[9px] font-bold text-white/50">{end ? 'LV 50' : ''}</span>
+                    <span className="mt-1 text-[9px] font-bold text-white/70">{end ? 'LV 50' : ''}</span>
                   </div>
                 );
               })}
-              <motion.div className="absolute top-[22px] z-10 -translate-x-1/2 rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold uppercase text-[#0E1B3D]" initial={{ left: '71%' }} animate={{ left: '92%' }} transition={{ delay: 0.1, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}>
+              <motion.div className="absolute top-[22px] z-10 -translate-x-1/2 rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#0E1B3D]" initial={{ left: '71%' }} animate={{ left: '92%' }} transition={{ delay: 0.1, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}>
                 You
               </motion.div>
             </div>
@@ -672,8 +672,8 @@ export function RoadBeat({ you }: { you: You }) {
 
 export function BadgeChecklist({ stamped, live = true }: { stamped: boolean; live?: boolean }) {
   return (
-    <div className="relative w-[min(78vw,300px)] rounded-[12px] bg-[#F3EBD6] p-3 text-[#0B1220]" data-badge-checklist>
-      <p className="flex justify-between text-[10px] font-extrabold uppercase tracking-[0.14em]">
+    <div className="relative w-[min(78vw,300px)] rounded-xl bg-[#F3EBD6] p-3 text-[#0B1220]" data-badge-checklist>
+      <p className="flex justify-between text-xs font-extrabold">
         <span>Badge checklist · S3</span>
         <span className="tabular-nums">100</span>
       </p>
@@ -745,7 +745,7 @@ export function PerfectBeat({ you }: { you: You }) {
               {sealed && (
                 <motion.div className="mt-4 flex flex-col items-center" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
                   <MarbleSeal />
-                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">Outside {ground}</p>
+                  <p className="mt-1.5 text-xs font-bold text-white/70">Outside {ground}</p>
                 </motion.div>
               )}
             </div>

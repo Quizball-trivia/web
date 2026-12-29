@@ -57,20 +57,20 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
 
   return (
     <section className="mt-7 text-left" aria-label={copy.title}>
-      <h2 className="px-1 font-poppins text-sm font-black uppercase tracking-wide text-white/75">{copy.title}</h2>
-      <p className="mt-1 px-1 text-xs font-semibold text-white/60">{copy.body}</p>
+      <h2 className="px-1 font-poppins text-sm font-black text-white/70">{copy.title}</h2>
+      <p className="mt-1 px-1 text-xs font-semibold text-white/70">{copy.body}</p>
       {shown.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {shown.map((entry, at) => (
             <button key={entry.matchId} type="button" aria-pressed={at === index} onClick={() => { setPicked(at); setCell(null); }}
-              className={cn('rounded-full px-3.5 py-2 font-poppins text-xs font-bold', at === index ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white/75')}>
+              className={cn('rounded-full px-3.5 py-2 font-poppins text-xs font-bold', at === index ? 'bg-brand-yellow text-black' : 'bg-line/50 text-white/70')}>
               {fillReview(copy.board, at + 1)}
             </button>
           ))}
         </div>
       )}
       <p className={cn('mt-3 px-1 text-sm font-bold', calledOff ? 'text-white/70' : !board.winnerUserId ? 'text-brand-yellow' : board.winnerUserId === selfUserId ? 'text-brand-green' : 'text-brand-red-soft')}>{outcome}</p>
-      <div dir="ltr" className="mt-2 grid grid-cols-4 gap-1.5 rounded-[22px] bg-black/25 p-2">
+      <div dir="ltr" className="mt-2 grid grid-cols-4 gap-1.5 rounded-xl bg-black/25 p-2">
         <span />
         {board.board.columns.map((column) => <Clue key={column.id} label={criterionLabel(column, locale)} />)}
         {board.board.rows.flatMap((row, r) => [
@@ -83,14 +83,14 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
               <button key={cellIndex} type="button" aria-expanded={cell === cellIndex} onClick={() => setCell(cell === cellIndex ? null : cellIndex)}
                 aria-label={`${criterionLabel(row, locale)} × ${criterionLabel(column, locale)}`}
                 className={cn('flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 p-1',
-                  claim ? (mine ? 'border-brand-cyan bg-brand-cyan/20' : 'border-brand-red-soft bg-brand-red-soft/15') : 'border-white/10 bg-white/5',
+                  claim ? (mine ? 'border-brand-cyan bg-brand-cyan/20' : 'border-brand-red-soft bg-brand-red-soft/15') : 'border-line bg-line/30',
                   cell === cellIndex && 'ring-2 ring-brand-yellow')}>
                 {claim ? (
                   <>
                     <FootballGridPortrait source={claim.imageUrl} playerId={claim.footballPlayerId} className="size-9" />
-                    <span className="line-clamp-2 w-full break-words text-center text-[10px] font-bold leading-tight text-white">{claim.displayName}</span>
+                    <span className="line-clamp-2 w-full break-words text-center text-xs font-bold leading-tight text-white">{claim.displayName}</span>
                   </>
-                ) : <span aria-hidden="true" className="text-xl font-bold text-white/40">+</span>}
+                ) : <span aria-hidden="true" className="text-xl font-bold text-white/50">+</span>}
               </button>
             );
           }),
@@ -109,7 +109,7 @@ export function GridSeriesReview({ last, boards, answers, selfUserId, onRequestR
 }
 
 function Clue({ label }: { label: string }) {
-  return <span className="grid min-w-0 place-items-center rounded-2xl bg-white/10 p-1 text-center text-[10px] font-bold leading-tight text-white [overflow-wrap:anywhere]"><span className="line-clamp-4">{label}</span></span>;
+  return <span className="grid min-w-0 place-items-center rounded-2xl bg-line/50 p-1 text-center text-xs font-bold leading-tight text-white [overflow-wrap:anywhere]"><span className="line-clamp-4">{label}</span></span>;
 }
 
 function CellAnswers({ answers, title, ask }: { answers: FootballGridAnswersPayload | undefined; title: string; ask: () => void }) {
@@ -132,13 +132,13 @@ function CellAnswers({ answers, title, ask }: { answers: FootballGridAnswersPayl
   const players = answers?.players ?? [];
   const visible = all ? players : players.slice(0, 12);
   return (
-    <div className="mt-3 rounded-[22px] border border-white/10 bg-black/25 p-3">
+    <div className="mt-3 rounded-xl bg-black/25 p-3">
       <h3 className="text-sm font-bold text-white">{title}</h3>
       {!ready && !failed && <p role="status" className="mt-2 text-sm text-white/70">{copy.loading}</p>}
       {failed && (
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <p role="alert" className="text-sm text-white/80">{copy.failed}</p>
-          <button type="button" onClick={() => { setTimedOut(false); setAttempt(attempt + 1); }} className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white">{copy.retry}</button>
+          <p role="alert" className="text-sm text-white/70">{copy.failed}</p>
+          <button type="button" onClick={() => { setTimedOut(false); setAttempt(attempt + 1); }} className="rounded-full bg-line/80 px-4 py-2 text-sm font-bold text-white">{copy.retry}</button>
         </div>
       )}
       {answers && ready && (
@@ -146,14 +146,14 @@ function CellAnswers({ answers, title, ask }: { answers: FootballGridAnswersPayl
           <p className="mt-1 text-xs font-semibold text-white/70">{fillReview(copy.allAnswers, answers.total)}</p>
           <ul className={cn('mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3', all && 'max-h-80 overflow-y-auto')}>
             {visible.map((player) => (
-              <li key={player.playerId} className="flex min-w-0 items-center gap-2 rounded-2xl bg-white/5 p-1.5">
+              <li key={player.playerId} className="flex min-w-0 items-center gap-2 rounded-2xl bg-line/30 p-1.5">
                 <FootballGridPortrait source={player.imageUrl} playerId={player.playerId} className="size-9 shrink-0" />
                 <span className="min-w-0 text-xs font-bold leading-tight text-white [overflow-wrap:anywhere]">{localizedPlayerName(locale, player.name, player)}</span>
               </li>
             ))}
           </ul>
           {!all && players.length > visible.length && (
-            <button type="button" onClick={() => setAll(true)} className="mt-3 w-full rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold text-white">{copy.showAll}</button>
+            <button type="button" onClick={() => setAll(true)} className="mt-3 w-full rounded-2xl bg-line/50 px-4 py-3 text-sm font-bold text-white">{copy.showAll}</button>
           )}
           {(all || players.length <= visible.length) && answers.total > players.length && <p className="mt-2 text-center text-xs font-semibold text-white/70">{fillReview(copy.moreAnswers, answers.total - players.length)}</p>}
         </>

@@ -84,7 +84,7 @@ export function DetectiveCard({
   const chip = (k: ClueKey, size: 'lg' | 'md' | 'sm' = 'md', hint?: string) => (
     <span className="flex flex-col items-center gap-0.5">
       <LockChip cost={costs[k]} enabled={can(k)} size={size} onClick={() => onReveal(k)} label={t(priceUnit === 'points' ? 'Reveal {clue} for {n} pts' : 'Reveal {clue} for {n} coins', { clue: clueName(k), n: costs[k] })} />
-      {hint && <span className="font-poppins text-[8px] font-black uppercase tracking-wider text-fut-ink/55">{hint}</span>}
+      {hint && <span className="font-poppins text-[8px] font-black text-fut-ink/55">{hint}</span>}
     </span>
   );
   const frame = over ? (solved ? '0 0 0 2px #38B60E, 0 20px 50px rgba(56,182,14,0.4)' : '0 0 0 2px #FB3101, 0 20px 50px rgba(251,49,1,0.32)') : '0 18px 44px rgba(0,0,0,0.55)';
@@ -94,14 +94,14 @@ export function DetectiveCard({
     // Fixed-height inner layout: below ~300px the frame would clip the stat
     // rows, so keep a floor and let very narrow screens scroll instead.
     <div className="relative mx-auto w-full min-w-[300px] max-w-[336px] select-none" style={{ aspectRatio: '300 / 424' }}>
-      <div className="absolute inset-0 overflow-hidden rounded-[22px]" style={{ background: GOLD_BG, boxShadow: frame }}>
+      <div className="absolute inset-0 overflow-hidden rounded-xl" style={{ background: GOLD_BG, boxShadow: frame }}>
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(116deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.32) 78%, rgba(255,255,255,0) 100%)', mixBlendMode: 'soft-light' }} />
-        <div aria-hidden className="pointer-events-none absolute inset-[5px] rounded-[17px] border border-fut-border/25" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)' }} />
+        <div aria-hidden className="pointer-events-none absolute inset-[5px] rounded-xl border border-fut-border/25" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)' }} />
 
         {/* the edition is free information on quizball.io; the partner game withholds it until the card is resolved */}
         {card.editionLabel && (
           <div className="absolute right-3.5 top-3.5 z-30">
-            <span className="rounded-lg bg-fut-badge/85 px-3 py-1.5 font-poppins text-[15px] font-black uppercase tracking-wider text-fut-gold-light shadow-sm">{card.editionLabel}</span>
+            <span className="rounded-lg bg-fut-badge/85 px-3 py-1.5 font-poppins text-base font-black text-fut-gold-light shadow-sm">{card.editionLabel}</span>
           </div>
         )}
 
@@ -124,10 +124,10 @@ export function DetectiveCard({
           {/* rating / identity column */}
           <div className="relative z-20 flex w-[96px] flex-col items-center pl-3.5 pt-5 text-fut-ink">
             <Slot revealed={is('rating')} h={48} locked={chip('rating', 'lg', 'OVR')}>
-              <span className="font-poppins text-[49px] font-black leading-[0.82] tracking-tight">{card.overall}</span>
+              <span className="font-poppins text-6xl font-black leading-[0.82]">{card.overall}</span>
             </Slot>
             <Slot revealed={is('position')} h={30} locked={chip('position', 'sm', t('POS'))}>
-              <span className="font-poppins text-[18px] font-black uppercase leading-none tracking-wide">{card.position}</span>
+              <span className="font-poppins text-xl font-black leading-none">{card.position}</span>
             </Slot>
             <span className="my-2 h-px w-10 bg-fut-ink/40" />
             <Slot revealed={is('nation')} h={40} locked={chip('nation', 'md', t('NATION'))}>
@@ -150,9 +150,9 @@ export function DetectiveCard({
           <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fut-ink/45 to-transparent" />
           <AnimatePresence mode="wait" initial={false}>
             {over ? (
-              <motion.span key="name" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="truncate px-2 font-poppins text-[21px] font-black uppercase tracking-wide text-fut-ink-deep">{card.name}</motion.span>
+              <motion.span key="name" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="truncate px-2 font-poppins text-xl font-black text-fut-ink-deep">{card.name}</motion.span>
             ) : (
-              <motion.span key="masked" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-poppins text-[23px] font-black tracking-[0.5em] text-fut-ink/45">? ? ?</motion.span>
+              <motion.span key="masked" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-poppins text-3xl font-black text-fut-ink/45">? ? ?</motion.span>
             )}
           </AnimatePresence>
         </div>
@@ -165,12 +165,12 @@ export function DetectiveCard({
                 <div key={k} className="flex h-[26px] items-center gap-1.5">
                   <span className="flex w-[52px] justify-end">
                     {is(k) ? (
-                      <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} className="font-poppins text-[23px] font-black leading-none tabular-nums">{card.stats[k]}</motion.span>
+                      <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} className="font-poppins text-3xl font-black leading-none tabular-nums">{card.stats[k]}</motion.span>
                     ) : (
                       chip(k, 'sm')
                     )}
                   </span>
-                  <span className="font-poppins text-[12px] font-bold uppercase tracking-wide text-fut-ink/85">{STAT_SHORT[k]}</span>
+                  <span className="font-poppins text-xs font-bold text-fut-ink/85">{STAT_SHORT[k]}</span>
                 </div>
               ))}
             </div>
@@ -196,13 +196,13 @@ function Slot({ revealed, locked, h, children }: { revealed: boolean; locked: Re
 }
 
 function SlotLabel({ children }: { children: React.ReactNode }) {
-  return <span className="max-w-[86px] truncate text-center font-poppins text-[9px] font-bold uppercase leading-none tracking-wide text-fut-ink/80">{children}</span>;
+  return <span className="max-w-[86px] truncate text-center font-poppins text-[9px] font-bold leading-none text-fut-ink/80">{children}</span>;
 }
 
 /** A locked slot: lock icon + coin price. Pulses while affordable, dims when not. */
 function LockChip({ cost, enabled, onClick, label, size = 'md', icon: Icon = Lock }: { cost: number; enabled: boolean; onClick: () => void; label: string; size?: 'lg' | 'md' | 'sm'; icon?: typeof Lock }) {
   const reduceMotion = useReducedMotion();
-  const dims = size === 'lg' ? 'h-[34px] px-2.5 text-[13px]' : size === 'md' ? 'h-[27px] px-2 text-[11px]' : 'h-[22px] px-1.5 text-[10px]';
+  const dims = size === 'lg' ? 'h-[34px] px-2.5 text-sm' : size === 'md' ? 'h-[27px] px-2 text-xs' : 'h-[22px] px-1.5 text-xs';
   const iconCls = size === 'lg' ? 'size-4' : 'size-3';
   return (
     <motion.button
@@ -213,7 +213,7 @@ function LockChip({ cost, enabled, onClick, label, size = 'md', icon: Icon = Loc
       whileTap={enabled ? { scale: 0.92 } : undefined}
       animate={enabled ? { boxShadow: reduceMotion ? '0 0 10px rgba(255,213,74,0.6)' : ['0 0 6px rgba(255,213,74,0.35)', '0 0 12px rgba(255,213,74,0.7)', '0 0 6px rgba(255,213,74,0.35)'] } : { boxShadow: '0 0 0 rgba(0,0,0,0)' }}
       transition={reduceMotion ? { duration: 0.2 } : { duration: 1.4, repeat: Infinity }}
-      className={`inline-flex items-center gap-1 rounded-[6px] border-2 font-poppins font-black tabular-nums ${dims} ${enabled ? 'border-brand-yellow bg-fut-badge/85 text-brand-yellow' : 'border-dashed border-fut-ink/40 bg-fut-ink/12 text-fut-ink/60'}`}
+      className={`inline-flex items-center gap-1 rounded-lg border-2 font-poppins font-black tabular-nums ${dims} ${enabled ? 'border-brand-yellow bg-fut-badge/85 text-brand-yellow' : 'border-dashed border-fut-ink/40 bg-fut-ink/12 text-fut-ink/60'}`}
     >
       <Icon className={iconCls} /> {cost}
     </motion.button>
@@ -224,5 +224,5 @@ function Face({ card }: { card: DetectiveCardData }) {
   const [failed, setFailed] = useState(false);
   const src = card.faceUrl;
   if (!src || failed) return <div className="absolute bottom-0 right-2"><Silhouette height={224} /></div>;
-  return <motion.img key="face" src={src} alt="" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }} onError={() => setFailed(true)} className="absolute bottom-0 right-1 h-[236px] w-auto object-contain drop-shadow-[0_8px_10px_rgba(60,44,8,0.4)]" />;
+  return <motion.img key="face" src={src} alt="" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }} onError={() => setFailed(true)} className="absolute bottom-0 right-1 h-[236px] w-auto object-contain" />;
 }

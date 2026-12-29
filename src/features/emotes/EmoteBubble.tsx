@@ -23,7 +23,7 @@ export function EmoteBubble({ kind, call, size, compact = false, tail = 'down', 
 }) {
   const { t } = useLocale();
   if (kind && isEmoteFace(kind)) {
-    return <span role="img" aria-label={t(EMOTE_TEXT[kind])} className="block leading-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.5)]" style={{ fontSize: Math.round(size * 0.5) }}>{EMOTE_FACE[kind]}</span>;
+    return <span role="img" aria-label={t(EMOTE_TEXT[kind])} className="block leading-none " style={{ fontSize: Math.round(size * 0.5) }}>{EMOTE_FACE[kind]}</span>;
   }
   const words = kind ? t(EMOTE_TEXT[kind]) : call ?? '';
   const paper = !kind || isFreeWord(kind) ? '#FFE500' : '#FFFFFF';
@@ -33,7 +33,7 @@ export function EmoteBubble({ kind, call, size, compact = false, tail = 'down', 
   const text = Math.floor(Math.min(Math.max(compact ? 9 : 13, Math.min(22, size * 0.135)), (wide - 32) / (longest * 0.72)));
   return (
     <span
-      className="relative block w-max break-words rounded-2xl border-[3px] border-black px-3 py-2 text-center leading-[1.15] text-black shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+      className="relative block w-max break-words rounded-2xl border-[3px] border-black px-3 py-2 text-center leading-[1.15] text-black"
       style={{ ...heavy, backgroundColor: paper, fontSize: text, maxWidth: wide, textWrap: 'balance' }}
       dir="auto"
     >

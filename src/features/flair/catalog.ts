@@ -109,7 +109,7 @@ export const STORE_FRAME_BY_ID = Object.fromEntries(STORE_FRAMES.map((f) => [f.i
 
 export const RARITY_LABEL: Record<FrameRarity, string> = { starter: "Starter", common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" };
 export const RARITY_TEXT: Record<FrameRarity, string> = {
-  starter: "text-white/60",
+  starter: "text-white/70",
   common: "text-brand-slate-light",
   rare: "text-brand-blue-light",
   epic: "text-brand-purple",

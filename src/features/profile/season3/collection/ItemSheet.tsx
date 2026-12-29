@@ -16,7 +16,7 @@ import { entryName, getItHref, howLine, ownedLine, serialLine } from "./entry";
 import { ItemThumb } from "./ItemThumb";
 import type { Progress } from "./progress";
 
-const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1.1 } as const;
+const H = { fontFamily: "'Poppins', sans-serif", lineHeight: 1.1 } as const;
 
 /**
  * Tap any collection item: a bigger (moving) preview, name, tier, how many own it, its serial, how to get it, and
@@ -42,33 +42,33 @@ export function ItemSheet({ entry, owner, isSelf, progress = null, how = null, c
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
       {entry && (
-        <DialogContent className="max-h-[min(90dvh,640px)] gap-0 overflow-y-auto border-white/10 bg-surface-play-card p-0 text-white sm:max-w-[400px]" data-item-sheet={entry.key}>
-          <div className={cn("relative flex items-center justify-center overflow-hidden rounded-t-2xl bg-white/[0.04] px-6 py-4", compactPreview ? "h-[110px]" : "h-[220px]")}>
+        <DialogContent className="max-h-[min(90dvh,640px)] gap-0 overflow-y-auto border-line bg-surface-play-card p-0 text-white sm:max-w-[400px]" data-item-sheet={entry.key}>
+          <div className={cn("relative flex items-center justify-center overflow-hidden rounded-t-2xl bg-line/30 px-6 py-4", compactPreview ? "h-[110px]" : "h-[220px]")}>
             {art ?? <ItemThumb entry={entry} owner={owner} still={false} />}
           </div>
           <div className="space-y-3 px-5 pb-5 pt-4">
             <div>
               <div className="flex items-center gap-2">
                 {entry.rarity && entry.rarity !== "starter" && <RarityDot rarity={entry.rarity} inline label={t(`store.rarity.${entry.rarity}` as MessageKey)} />}
-                <span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">
+                <span className="font-poppins text-xs font-bold text-white/70">
                   {[entry.rarity && entry.rarity !== "starter" ? t(`store.rarity.${entry.rarity}` as MessageKey) : null, t(`profileCollection.collection.slots.${entry.slot}` as MessageKey), entry.earnedOnly && entry.kind === "item" ? t("profileCollection.collection.earnedOnly") : null, entry.owned ? null : t("profileCollection.collection.notOwned")].filter(Boolean).join(" · ")}
                 </span>
               </div>
-              <DialogTitle className="mt-1.5 text-[20px] uppercase text-white" style={H}>{entryName(entry, copy, locale)}</DialogTitle>
+              <DialogTitle className="mt-1.5 text-xl text-white" style={H}>{entryName(entry, copy, locale)}</DialogTitle>
             </div>
             {(serialLine(entry, t, locale) || ownedLine(entry, t, locale)) && (
               <div className="flex flex-wrap gap-2" data-item-sheet-rarity>
                 {serialLine(entry, t, locale) && (
-                  <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 font-poppins text-[12px] font-bold text-[#E9C85B]" data-item-serial>{serialLine(entry, t, locale)}</span>
+                  <span className="rounded-full bg-[#D4AF37]/15 px-2.5 py-1 font-poppins text-xs font-bold text-[#E9C85B]" data-item-serial>{serialLine(entry, t, locale)}</span>
                 )}
                 {ownedLine(entry, t, locale) && (
-                  <span className="rounded-full bg-white/[0.07] px-2.5 py-1 font-poppins text-[12px] font-semibold text-white/80" data-item-owned>{ownedLine(entry, t, locale)}</span>
+                  <span className="rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-semibold text-white/70" data-item-owned>{ownedLine(entry, t, locale)}</span>
                 )}
               </div>
             )}
             <div>
-              <div className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/45">{t("profileCollection.collection.howToGet")}</div>
-              <DialogDescription className="mt-1 font-poppins text-[14px] leading-snug text-white/85">{how ?? howLine(entry, t, locale)}</DialogDescription>
+              <div className="font-poppins text-xs font-bold text-white/50">{t("profileCollection.collection.howToGet")}</div>
+              <DialogDescription className="mt-1 font-poppins text-sm leading-snug text-white">{how ?? howLine(entry, t, locale)}</DialogDescription>
             </div>
             {!(isSelf ? entry.owned : entry.kind === "item" && entry.viewerOwns) && <ViewerProgress progress={progress} />}
             <SheetAction entry={entry} isSelf={isSelf} onClose={onClose} />
@@ -86,11 +86,11 @@ function ViewerProgress({ progress }: { progress: Progress | null }) {
   const pct = Math.min(100, (100 * progress.value) / progress.target);
   return (
     <div data-item-progress>
-      <div className="flex items-baseline justify-between font-poppins text-[11px] font-bold uppercase tracking-wide text-white/45">
+      <div className="flex items-baseline justify-between font-poppins text-xs font-bold text-white/50">
         <span>{t("profileCollection.collection.yourProgress")}</span>
-        <span className="tabular-nums text-white/80">{progress.value.toLocaleString(locale)} / {progress.target.toLocaleString(locale)}</span>
+        <span className="tabular-nums text-white/70">{progress.value.toLocaleString(locale)} / {progress.target.toLocaleString(locale)}</span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/50">
         <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -105,7 +105,7 @@ function SheetAction({ entry, isSelf, onClose }: { entry: CollectionEntry; isSel
   if (viewerHolds) {
     const label = isSelf ? "profileCollection.collection.inYourCollection" : entry.owned ? "profileCollection.collection.youOwn" : "profileCollection.collection.youOwnIt";
     return (
-      <div className="flex h-11 items-center justify-center gap-2 rounded-[12px] bg-brand-green/15 font-poppins text-[13px] font-bold uppercase text-brand-green" data-item-you-own>
+      <div className="flex h-11 items-center justify-center gap-2 rounded-xl bg-raised font-poppins text-sm font-bold text-brand-green" data-item-you-own>
         <Check className="size-4" aria-hidden />
         {t(label)}
       </div>
@@ -115,7 +115,7 @@ function SheetAction({ entry, isSelf, onClose }: { entry: CollectionEntry; isSel
   if (!href) return null;
   const label = entry.kind === "item" ? t("profileCollection.collection.getIt") : t("profileCollection.collection.seeCabinet");
   return (
-    <Link href={href} onClick={onClose} className="flex h-11 items-center justify-center rounded-[12px] bg-brand-yellow font-poppins text-[13px] font-bold uppercase text-surface-page transition-opacity hover:opacity-90" data-item-get-it>
+    <Link href={href} onClick={onClose} className="flex h-11 items-center justify-center rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-surface-page transition-opacity hover:opacity-90" data-item-get-it>
       {label}
     </Link>
   );

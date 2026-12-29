@@ -14,11 +14,11 @@ export function KarmaCardView({ karma, className }: { karma: Karma; className?: 
     : score >= KARMA_GREEN ? t("karma.howGood")
       : t("karma.howBack", { n: KARMA_GREEN - score });
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl bg-white/[0.05] px-4 py-3 text-start font-poppins", className)} data-karma-card={karma.band}>
+    <div className={cn("flex items-center gap-3 rounded-2xl bg-line/30 px-4 py-3 text-start font-poppins", className)} data-karma-card={karma.band}>
       <KarmaBadge band={karma.band} size={28} />
       <div className="min-w-0">
-        <p className="text-sm font-bold text-white">{t("karma.title")} <span className="tabular-nums">{score}</span> <span className="font-semibold text-white/65">· {t(`karma.${karma.band}` as const)}</span></p>
-        <p className="text-xs text-white/65">{means}</p>
+        <p className="text-sm font-bold text-white">{t("karma.title")} <span className="tabular-nums">{score}</span> <span className="font-semibold text-white/70">· {t(`karma.${karma.band}` as const)}</span></p>
+        <p className="text-xs text-white/70">{means}</p>
       </div>
     </div>
   );

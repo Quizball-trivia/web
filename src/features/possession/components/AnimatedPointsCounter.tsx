@@ -78,14 +78,14 @@ export function AnimatedPointsCounter({
       animate={isAnimating ? { scale: [1, 1.12, 1], opacity: [0.9, 1, 1] } : { scale: 1, opacity: 1 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className={cn(
-        'flex items-baseline gap-1 text-[11px] font-black uppercase tracking-[0.16em]',
+        'flex items-baseline gap-1 text-xs font-black ',
         align === 'right' ? 'justify-end' : 'justify-start'
       )}
     >
-      <span className={cn('tabular-nums transition-colors duration-300', isAnimating ? accentClassName : 'text-white/60')}>
+      <span className={cn('tabular-nums transition-colors duration-300', isAnimating ? accentClassName : 'text-white/70')}>
         {displayValue}
       </span>
-      <span className="text-white/35">{label}</span>
+      <span className="text-white/50">{label}</span>
     </motion.div>
   );
 }

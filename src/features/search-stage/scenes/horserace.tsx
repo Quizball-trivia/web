@@ -39,7 +39,7 @@ function Runner({ side, steps, hop, won }: { side: Side; steps: number; hop: num
     >
       <motion.span
         key={hop}
-        className="grid size-[min(9cqw,3rem)] place-items-center rounded-full border-[3px] border-white font-poppins text-white shadow-[0_6px_16px_rgba(0,0,0,.45)]"
+        className="grid size-[min(9cqw,3rem)] place-items-center rounded-full border-[3px] border-white font-poppins text-white"
         style={{ background: SIDE_COLOR[side], boxShadow: won ? `0 0 22px ${SIDE_COLOR[side]}` : undefined }}
         initial={false}
         animate={hop > 0 ? { y: [0, -12, 0, -7, 0], rotate: [0, -8, 0, -5, 0] } : { y: 0 }}
@@ -114,7 +114,7 @@ function HorseraceProp({ api, running, reduced }: SceneProps) {
         <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-white/50" />
         <div className="absolute inset-y-0 left-[86%] w-[3.5%]" style={{ background: 'repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 100% 14%' }} />
         {Array.from({ length: FINISH - 1 }, (_, k) => (
-          <div key={k} className="absolute inset-y-[8%] w-px bg-white/25" style={{ left: `${((laneX(k + 1) - 4) / 92) * 100}%` }} />
+          <div key={k} className="absolute inset-y-[8%] w-px bg-line/80" style={{ left: `${((laneX(k + 1) - 4) / 92) * 100}%` }} />
         ))}
       </div>
       {SIDES.map((side) => (
@@ -126,7 +126,7 @@ function HorseraceProp({ api, running, reduced }: SceneProps) {
         const hit = scored?.hole === i ? scored : null;
         return (
           <div key={h.worth} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${h.x * 100}%`, top: `${HOLE_Y * 100}%`, width: `${h.size * 100}%` }}>
-            <div className="relative aspect-square rounded-full border-[3px] border-white/30 bg-[radial-gradient(circle,#02040A_45%,#141B2E)] shadow-[inset_0_6px_12px_rgba(0,0,0,0.8)]" />
+            <div className="relative aspect-square rounded-full border-[3px] border-line bg-[radial-gradient(circle,#02040A_45%,#051A32)]" />
             <span className="absolute left-1/2 top-[108%] -translate-x-1/2 font-poppins text-[min(4cqw,1.15rem)] font-black leading-none text-brand-yellow">{h.worth}</span>
             <AnimatePresence>
               {hit && (

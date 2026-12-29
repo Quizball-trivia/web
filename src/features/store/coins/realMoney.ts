@@ -236,7 +236,7 @@ export function offerContents(offer: unknown): OfferContentLine[] | null {
 
 /**
  * The bundles on sale. Drawn from each bundle's offer when it describes its lines (an item sold only inside a bundle,
- * like the Season Set's Season 3 Ball, is never listed on its own), else from the catalogue (every item listed).
+ * like the Season Set's Season 3 Ball, is never listed on its own), else from the catalogue (every item listed, or one of the Toxic Cards).
  * `offers`: the real-money offers by slug (a guest has none: the catalogue then).
  */
 export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<string, RealMoneyOffer>): ChestView[] {
@@ -287,7 +287,8 @@ export function chestsFrom(products: StoreProductDTO[], offers?: ReadonlyMap<str
 
       const lines: ItemLine[] = [];
       for (const raw of metadata.contents) {
-        const line = isRecord(raw) && typeof raw.slug === "string" ? itemLine(bySlug.get(raw.slug)) : null;
+        // The Toxic Cards are never listed one by one: without an offer (signed out) their slugs say what they are.
+        const line = isRecord(raw) && typeof raw.slug === "string" ? itemLine(bySlug.get(raw.slug)) ?? (tier === "toxic_cards" ? lineFromSlug(raw.slug) : null) : null;
         if (!line) return [];
         lines.push(line);
       }

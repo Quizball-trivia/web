@@ -24,7 +24,7 @@ import { HonourTile, ItemTile } from "./ItemTile";
 import { PlayOneProvider } from "./playOne";
 import { closestFirst, useViewerProgress, type Progress } from "./progress";
 
-const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
+const H = { fontFamily: "'Poppins', sans-serif", lineHeight: 1 } as const;
 const GRID = "grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7";
 const HONOUR_GRID = "grid grid-cols-2 gap-1.5 lg:grid-cols-3";
 const HONOURS: ReadonlySet<CollectionSlot> = new Set(["title", "badge"]);
@@ -69,12 +69,12 @@ export function CollectionTab({ ownerId, ownerName, owner, isSelf, summary, head
       {summary && (
         <div className="mb-4" data-collection-count>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[22px] tabular-nums text-white md:text-[26px]" style={H}>
+            <span className="text-xl tabular-nums text-white md:text-3xl" style={H}>
               {t("profileCollection.collection.collectibles", { owned: summary.owned.toLocaleString(locale), total: summary.total.toLocaleString(locale) })}
             </span>
-            {left > 0 && <span className="font-poppins text-[13px] font-semibold text-white/55">{t("profileCollection.collection.toEarn", { n: left.toLocaleString(locale) })}</span>}
+            {left > 0 && <span className="font-poppins text-sm font-semibold text-white/70">{t("profileCollection.collection.toEarn", { n: left.toLocaleString(locale) })}</span>}
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line/50" aria-hidden>
             <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${summary.total > 0 ? (100 * summary.owned) / summary.total : 0}%` }} />
           </div>
         </div>
@@ -89,7 +89,7 @@ export function CollectionTab({ ownerId, ownerName, owner, isSelf, summary, head
           <div className="space-y-4">
             {album && <AlbumSection album={album} />}
             {slots.length === 0 ? (
-              <p className="rounded-[12px] bg-white/[0.03] px-4 py-3 font-poppins text-[13px] text-white/50" data-collection-state="empty">
+              <p className="rounded-xl bg-line/30 px-4 py-3 font-poppins text-sm text-white/70" data-collection-state="empty">
                 {isSelf ? t("profileCollection.collection.emptySelf") : t("profileCollection.collection.emptyOther")}
               </p>
             ) : slots.map((s) => (
@@ -108,7 +108,7 @@ function ScopeToggle({ scope, onChange }: { scope: CollectionScope; onChange: (s
   const { t } = useLocale();
   const options = ["all", "owned"] as const;
   return (
-    <div className="inline-flex rounded-full bg-white/[0.07] p-0.5" role="radiogroup" aria-label={t("profileCollection.collection.show")} data-collection-scope>
+    <div className="inline-flex rounded-full bg-line/50 p-0.5" role="radiogroup" aria-label={t("profileCollection.collection.show")} data-collection-scope>
       {options.map((s, i) => (
         <button key={s} type="button" role="radio" aria-checked={scope === s} tabIndex={scope === s ? 0 : -1} onClick={() => onChange(s)}
           onKeyDown={(e) => {
@@ -119,7 +119,7 @@ function ScopeToggle({ scope, onChange }: { scope: CollectionScope; onChange: (s
             (e.currentTarget.parentElement?.children[options.indexOf(next)] as HTMLElement | undefined)?.focus();
           }}
           data-collection-scope-option={s}
-          className={cn("h-8 rounded-full px-4 font-poppins text-[12px] font-bold transition-colors", scope === s ? "bg-white text-surface-page" : "text-white/70 hover:text-white")}>
+          className={cn("h-8 rounded-full px-4 font-poppins text-xs font-bold transition-colors", scope === s ? "bg-white text-surface-page" : "text-white/70 hover:text-white")}>
           {t(s === "all" ? "profileCollection.collection.scopeAll" : "profileCollection.collection.scopeOwned")}
         </button>
       ))}
@@ -182,7 +182,7 @@ function SlotSection({ slot, scope, ownerId, ownerName, owner, isSelf, counts, p
   const toGo = (n: number) => t("profileCollection.collection.toEarn", { n: n.toLocaleString(locale) });
 
   const preview = !near || query.isLoading ? (
-    <div className="h-[44px] w-[220px] animate-pulse rounded-[8px] bg-white/[0.04]" />
+    <div className="h-[44px] w-[220px] animate-pulse rounded-lg bg-line/30" />
   ) : (
     <Preview items={items} owner={owner} honours={honours} />
   );
@@ -193,14 +193,14 @@ function SlotSection({ slot, scope, ownerId, ownerName, owner, isSelf, counts, p
         {refused ? (
           <Hidden visibility={refused} name={ownerName} kind="collection" />
         ) : query.isError ? (
-          <div className="flex items-center gap-3 rounded-[12px] bg-white/[0.04] px-4 py-3" data-collection-state="failed">
-            <p className="font-poppins text-[13px] text-white/70">{t("profileCollection.collection.failed")}</p>
-            <button type="button" onClick={() => void query.refetch()} className="h-8 rounded-full bg-white/[0.08] px-4 font-poppins text-[11px] font-bold uppercase text-white">
+          <div className="flex items-center gap-3 rounded-xl bg-line/30 px-4 py-3" data-collection-state="failed">
+            <p className="font-poppins text-sm text-white/70">{t("profileCollection.collection.failed")}</p>
+            <button type="button" onClick={() => void query.refetch()} className="h-8 rounded-full bg-line/50 px-4 font-poppins text-xs font-bold text-white">
               {t("profileCollection.collection.retry")}
             </button>
           </div>
         ) : items.length === 0 ? (
-          <p className="rounded-[12px] bg-white/[0.03] px-4 py-3 font-poppins text-[13px] text-white/50" data-collection-state="empty">
+          <p className="rounded-xl bg-line/30 px-4 py-3 font-poppins text-sm text-white/70" data-collection-state="empty">
             {isSelf ? t("profileCollection.collection.emptySelf") : t("profileCollection.collection.emptyOther")}
           </p>
         ) : (
@@ -225,16 +225,16 @@ function Preview({ items, owner, honours }: { items: CollectionEntry[]; owner: A
         <span key={e.key} className={cn("shrink-0", !e.owned && "opacity-40 grayscale")}>
           {honours ? (
             e.kind === "title" && e.title ? (
-              <span className="inline-flex max-w-[150px] rounded-full bg-white/[0.05] px-2.5 py-1.5"><TitleChip title={e.title} /></span>
+              <span className="inline-flex max-w-[150px] rounded-full bg-line/30 px-2.5 py-1.5"><TitleChip title={e.title} /></span>
             ) : (
               <span className="block size-[44px]"><ItemThumb entry={e} owner={owner} /></span>
             )
           ) : (
-            <span className="block size-[44px] rounded-[8px] bg-white/[0.04] p-0.5"><ItemThumb entry={e} owner={owner} /></span>
+            <span className="block size-[44px] rounded-lg bg-line/30 p-0.5"><ItemThumb entry={e} owner={owner} /></span>
           )}
         </span>
       ))}
-      {items.length > shown.length && <span className="ml-1 font-poppins text-[11px] font-bold text-white/50">+{items.length - shown.length}</span>}
+      {items.length > shown.length && <span className="ml-1 font-poppins text-xs font-bold text-white/70">+{items.length - shown.length}</span>}
     </div>
   );
 }
@@ -242,7 +242,7 @@ function Preview({ items, owner, honours }: { items: CollectionEntry[]; owner: A
 function Chip({ onClick, children, data }: { onClick: () => void; children: React.ReactNode; data: string }) {
   return (
     <button type="button" onClick={onClick} data-collection-chip={data}
-      className="h-8 shrink-0 whitespace-nowrap rounded-full bg-white/[0.07] px-3.5 font-poppins text-[12px] font-bold text-white/75 transition-colors hover:bg-white/[0.11] hover:text-white">
+      className="h-8 shrink-0 whitespace-nowrap rounded-full bg-line/50 px-3.5 font-poppins text-xs font-bold text-white/70 transition-colors hover:bg-line/50 hover:text-white">
       {children}
     </button>
   );
@@ -256,9 +256,9 @@ export function Hidden({ visibility, name, kind }: { visibility: string; name: s
     ? (friends ? "profileCollection.collection.friendsOnly" : "profileCollection.collection.private")
     : (friends ? "profileCollection.playStats.friendsOnly" : "profileCollection.playStats.private");
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[16px] bg-white/[0.04] px-5 py-10 text-center" data-profile-hidden={kind}>
-      <span className="flex size-10 items-center justify-center rounded-full bg-white/[0.07] text-white/60"><Lock className="size-4" aria-hidden /></span>
-      <p className="max-w-[320px] font-poppins text-[14px] text-white/70">{t(key, { name })}</p>
+    <div className="flex flex-col items-center gap-3 rounded-xl bg-line/30 px-5 py-10 text-center" data-profile-hidden={kind}>
+      <span className="flex size-10 items-center justify-center rounded-full bg-line/50 text-white/70"><Lock className="size-4" aria-hidden /></span>
+      <p className="max-w-[320px] font-poppins text-sm text-white/70">{t(key, { name })}</p>
     </div>
   );
 }

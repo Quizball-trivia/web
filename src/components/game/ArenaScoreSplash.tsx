@@ -51,9 +51,8 @@ export function ArenaScoreSplash({
           style={{
             color: '#FFE500',
             fontFamily: "'Poppins', sans-serif",
-            fontWeight: 900,
+            fontWeight: 700,
             fontSize: 'clamp(36px, 5vw, 64px)',
-            textTransform: 'uppercase',
             WebkitTextStroke: '2px #000000',
             paintOrder: 'stroke fill',
             whiteSpace: 'nowrap',

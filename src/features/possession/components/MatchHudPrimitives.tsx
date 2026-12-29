@@ -20,7 +20,7 @@ export function MatchHudIconButton({
     <button
       type={type}
       className={cn(
-        'flex size-8 items-center justify-center rounded-full border border-brand-blue/55 bg-brand-blue/25 text-white shadow-[0_8px_26px_rgba(31,81,255,0.28)] backdrop-blur-md transition-colors hover:border-brand-blue/80 hover:bg-brand-blue/35 sm:size-10',
+        'flex size-8 items-center justify-center rounded-full bg-raised text-white backdrop-blur-md transition-colors hover:border-brand-blue/80 hover:bg-brand-blue/35 sm:size-10',
         className,
       )}
       {...props}

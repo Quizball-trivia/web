@@ -26,7 +26,7 @@ const KNOCKS: Record<string, number> = { classic: 3, heart: 2, aeroplane: 1, sha
 const MANAGERS = [
   { name: RIVAL.name, look: RIVAL.look, tifo: RIVAL.tifo, colors: RIVAL.colors, num: 12, mine: false },
   { name: YOU.name, look: YOU.look, tifo: "", colors: YOU.colors, num: 7, mine: true },
-  { name: THIRD.name, look: THIRD.look, tifo: "hoops", colors: ["#1645FF", "#FFE500"] as [string, string], num: 3, mine: false },
+  { name: THIRD.name, look: THIRD.look, tifo: "hoops", colors: ["#0643FB", "#FFE500"] as [string, string], num: 3, mine: false },
 ];
 const XI = [[50, 10], [24, 30], [76, 30], [50, 46], [22, 62], [78, 62], [50, 84]];
 
@@ -35,7 +35,7 @@ function Paddle({ sig, num, mine }: { sig: TifoSignature; num: number; mine: boo
     <div className="flex flex-col items-center">
       <div className={cn("relative overflow-hidden rounded-full border-[3px] shadow-lg", mine ? "size-[52px] border-brand-yellow" : "size-[40px] border-white/80")}>
         <TifoPatch sig={sig} cols={sig.sprite ? 18 : 8} rows={sig.sprite ? 13 : 8} gap={false} className="size-full" />
-        <span className="absolute inset-x-0 bottom-0 bg-black/60 text-center text-[9px] font-black leading-[13px] text-white">{String(num).padStart(2, "0")}</span>
+        <span className="absolute inset-x-0 bottom-0 bg-black/60 text-center text-xs font-black leading-[13px] text-white">{String(num).padStart(2, "0")}</span>
       </div>
       <span className={cn("rounded-b-md bg-[#6B4A2B]", mine ? "h-6 w-2" : "h-5 w-1.5")} />
     </div>
@@ -109,18 +109,18 @@ export function AuctionScene({ items, mode, replay, onReplay }: SceneProps & { o
       <div ref={setBox} className="absolute inset-0 flex flex-col px-3 pt-4" style={{ background: "radial-gradient(circle at 20% 0%, rgba(28,176,246,0.18), transparent 55%), radial-gradient(circle at 90% 100%, rgba(56,182,14,0.14), transparent 50%)" }}>
         {screen === "showdown" && (
           <div className="flex flex-1 flex-col">
-            <p className="text-center text-[11px] font-black uppercase tracking-[0.25em] text-white/60">Auction · 3 managers</p>
-            <p className="mt-1 text-center text-2xl font-black uppercase" style={poppins}>Ready to bid</p>
+            <p className="text-center text-xs font-black text-white/70">Auction · 3 managers</p>
+            <p className="mt-1 text-center text-2xl font-black" style={poppins}>Ready to bid</p>
             <div className="mt-24 grid grid-cols-3 gap-2">
               {MANAGERS.map((mgr, i) => (
                 <div key={mgr.name} className="relative flex flex-col items-center">
                   <div ref={(el) => { paddles.current[i] = el; }} className="absolute -top-[86px] z-10" style={{ opacity: 0, perspective: 400 }}>
                     <Paddle sig={sigs[i]} num={mgr.num} mine={mgr.mine} />
                   </div>
-                  <div className={cn("flex w-full flex-col items-center rounded-2xl border-2 bg-black/30 px-1 pb-2 pt-3", mgr.mine ? "border-brand-yellow" : "border-white/20")}>
+                  <div className={cn("flex w-full flex-col items-center rounded-2xl border-2 bg-black/30 px-1 pb-2 pt-3", mgr.mine ? "border-brand-yellow" : "border-line")}>
                     <DuelAvatar customization={mgr.look} size="md" />
-                    <p className={cn("mt-1.5 w-full truncate text-center text-[11px] font-black", mgr.mine ? "text-brand-yellow" : "text-white/85")}>{mgr.mine ? "YOU" : mgr.name}</p>
-                    <span className="mt-1 rounded-full bg-black/60 px-2 text-[10px] font-black text-white">€350M</span>
+                    <p className={cn("mt-1.5 w-full truncate text-center text-xs font-black", mgr.mine ? "text-brand-yellow" : "text-white")}>{mgr.mine ? "YOU" : mgr.name}</p>
+                    <span className="mt-1 rounded-full bg-black/60 px-2 text-xs font-black text-white">€350M</span>
                   </div>
                 </div>
               ))}
@@ -129,23 +129,23 @@ export function AuctionScene({ items, mode, replay, onReplay }: SceneProps & { o
         )}
         {screen === "reveal" && (
           <div className="flex flex-1 flex-col items-center">
-            <span className="flex size-[84px] items-center justify-center rounded-full border-4 border-[#FF4B4B] bg-white/10 text-2xl font-black text-white/80">ÁP</span>
-            <p className="mt-2 text-center text-[1.5rem] font-black uppercase leading-tight" style={poppins}>{AUCTION_LOT.name}</p>
-            <span className="mt-2 rounded-[8px] bg-[#FF4B4B] px-2.5 py-1 text-[10px] font-black uppercase text-black">FWD</span>
+            <span className="flex size-[84px] items-center justify-center rounded-full border-4 border-[#FF6660] bg-line/50 text-2xl font-black text-white/70">ÁP</span>
+            <p className="mt-2 text-center text-3xl font-black leading-tight" style={poppins}>{AUCTION_LOT.name}</p>
+            <span className="mt-2 rounded-lg bg-[#FF6660] px-2.5 py-1 text-xs font-black text-black">FWD</span>
             <div className="relative mt-4 flex items-stretch gap-3">
-              <div className="rounded-[16px] bg-brand-yellow px-5 py-3 text-center text-black">
-                <p className="text-[10px] font-black uppercase text-black/60">True value</p>
+              <div className="rounded-xl bg-brand-yellow px-5 py-3 text-center text-black">
+                <p className="text-xs font-black text-black/60">True value</p>
                 <p className="text-2xl font-black tabular-nums" style={poppins}>€95M</p>
               </div>
-              <div className="relative rounded-[16px] bg-brand-green px-5 py-3 text-center">
-                <p className="text-[10px] font-black uppercase text-white/70">Sold to you</p>
+              <div className="relative rounded-xl bg-brand-green px-5 py-3 text-center">
+                <p className="text-xs font-black text-white/70">Sold to you</p>
                 <p className="text-2xl font-black tabular-nums" style={poppins}>€{AUCTION_LOT.price}M</p>
                 <div className="absolute -right-6 -top-9 scale-75"><Paddle sig={sig} num={7} mine /></div>
               </div>
             </div>
-            <span className="mt-3 rounded-full bg-brand-green px-3 py-1 text-[11px] font-black uppercase text-white">Bargain</span>
+            <span className="mt-3 rounded-full bg-brand-green px-3 py-1 text-xs font-black text-play-ink">Bargain</span>
             <div className="relative mt-4 h-[120px] w-full">
-              <span className="absolute bottom-3 left-1/2 h-[14px] w-[70px] -translate-x-1/2 rounded-[50%] border-2 border-black/40 bg-[#7A4E2C] shadow-md" aria-hidden />
+              <span className="absolute bottom-3 left-1/2 h-[14px] w-[70px] -translate-x-1/2 rounded-full border-2 border-black/40 bg-[#7A4E2C] shadow-md" aria-hidden />
               <div ref={ring} className="pointer-events-none absolute bottom-[-12px] left-1/2 size-16 -translate-x-1/2 rounded-full border-4" style={{ borderColor: beatSig.accent, opacity: 0 }} />
               <div ref={gavel} className="pointer-events-none absolute bottom-[22px] left-[calc(50%-80px)] h-[60px] w-[96px]" style={{ opacity: 0, transformOrigin: "6px 30px" }} aria-hidden>
                 <svg viewBox="0 0 96 60" className="size-full overflow-visible">
@@ -155,7 +155,7 @@ export function AuctionScene({ items, mode, replay, onReplay }: SceneProps & { o
                   <rect x="64" y="42" width="26" height="5" fill={beatSig.accent} />
                 </svg>
               </div>
-              <div ref={stamp} className="pointer-events-none absolute right-6 top-2 flex items-center gap-1 rounded-lg border-[3px] bg-black/85 px-2 py-1 text-[15px] font-black uppercase" style={{ borderColor: beatSig.accent, opacity: 0, ...poppins }}>
+              <div ref={stamp} className="pointer-events-none absolute right-6 top-2 flex items-center gap-1 rounded-lg border-[3px] bg-black/85 px-2 py-1 text-base font-black" style={{ borderColor: beatSig.accent, opacity: 0, ...poppins }}>
                 <Icon className="size-4" style={{ color: beatSig.accent }} strokeWidth={3} /> Sold
               </div>
             </div>
@@ -163,12 +163,12 @@ export function AuctionScene({ items, mode, replay, onReplay }: SceneProps & { o
         )}
         {screen === "results" && (
           <div className="flex flex-1 flex-col">
-            <p className="text-center text-[11px] font-black uppercase tracking-[0.25em] text-white/60">Final standings</p>
-            <p className="mt-1 text-center text-2xl font-black uppercase text-brand-yellow" style={poppins}>Most profit: you</p>
+            <p className="text-center text-xs font-black text-white/70">Final standings</p>
+            <p className="mt-1 text-center text-2xl font-black text-brand-yellow" style={poppins}>Most profit: you</p>
             <div className="mt-3 flex gap-3">
               <div className="relative h-[250px] w-[150px] shrink-0 overflow-hidden rounded-xl bg-cover bg-center ring-2 ring-brand-yellow" style={{ backgroundImage: "url(/assets/stadium-green-vertical.webp)" }}>
                 {XI.map(([x, y], k) => (
-                  <span key={k} className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[9px] font-black text-black ring-2 ring-black/30" style={{ left: `${x}%`, top: `${y}%` }}>
+                  <span key={k} className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xs font-black text-black ring-2 ring-black/30" style={{ left: `${x}%`, top: `${y}%` }}>
                     {PLAYERS[(k * 3 + 2) % 16].split(" ")[1].slice(0, 3).toUpperCase()}
                   </span>
                 ))}
@@ -177,9 +177,9 @@ export function AuctionScene({ items, mode, replay, onReplay }: SceneProps & { o
                 <LockerRig customization={YOU.look} ball={items.ball} onRig={onRig} rest={rest} />
               </div>
             </div>
-            <ol className="mt-3 space-y-1.5 text-[13px] font-bold">
+            <ol className="mt-3 space-y-1.5 text-sm font-bold">
               {[["1", YOU.name, "+€61M"], ["2", THIRD.name, "+€38M"], ["3", RIVAL.name, "−€12M"]].map(([r, n, p]) => (
-                <li key={r} className={cn("flex items-center gap-2 rounded-xl px-3 py-1.5", r === "1" ? "bg-brand-yellow/20 ring-1 ring-brand-yellow" : "bg-white/[0.05]")}>
+                <li key={r} className={cn("flex items-center gap-2 rounded-xl px-3 py-1.5", r === "1" ? "bg-brand-yellow/20 ring-1 ring-brand-yellow" : "bg-line/30")}>
                   <span className="w-4 font-black">{r}</span><span className="flex-1 truncate">{n}</span><span className="tabular-nums">{p}</span>
                 </li>
               ))}

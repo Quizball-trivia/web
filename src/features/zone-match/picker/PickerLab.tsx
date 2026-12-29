@@ -94,18 +94,18 @@ function Tile({ card, loadout, onOpen, size = 52, wide = false }: { card: CardDe
       className={cn(
         'relative flex flex-col items-center gap-1 rounded-2xl p-1.5 pb-2 text-center transition',
         wide ? 'w-[88px] shrink-0' : 'w-full',
-        selected ? 'bg-brand-yellow/15 ring-2 ring-brand-yellow' : 'bg-white/[0.05] ring-1 ring-white/10 hover:bg-white/[0.09]',
+        selected ? 'bg-brand-yellow/15 ring-2 ring-brand-yellow' : 'bg-line/30 ring-1 ring-line hover:bg-line/50',
         blocked && 'opacity-45',
       )}
     >
       <PlaystyleBadge id={card.id} size={size} showName={false} selected={selected} unaffordable={blocked && card.energy > loadout.left} />
-      <span className="line-clamp-2 min-h-[2.2em] w-full text-[10px] uppercase leading-tight text-white [overflow-wrap:anywhere]" style={poppins}>
+      <span className="line-clamp-2 min-h-[2.2em] w-full text-xs leading-tight text-white [overflow-wrap:anywhere]" style={poppins}>
         {text.name}
       </span>
-      <span className="line-clamp-2 min-h-[2.1em] text-[8.5px] font-black uppercase leading-[1.05]" style={{ color: TYPE_INK[card.type] }}>
+      <span className="line-clamp-2 min-h-[2.1em] text-xs font-black leading-[1.05]" style={{ color: TYPE_INK[card.type] }}>
         {text.short}
       </span>
-      {selected && <span className="absolute right-1 top-1 rounded-full bg-brand-yellow px-1 text-[9px] font-black text-surface-page">✓</span>}
+      {selected && <span className="absolute right-1 top-1 rounded-full bg-brand-yellow px-1 text-xs font-black text-surface-page">✓</span>}
     </button>
   );
 }
@@ -120,13 +120,13 @@ function DetailSheet({ id, loadout, onClose }: { id: CardId | null; loadout: Loa
         <>
           <motion.div className="fixed inset-0 z-[80] bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
-            className="fixed inset-x-0 bottom-0 z-[81] mx-auto max-w-[480px] rounded-t-[28px] bg-[#0f1824] p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-white/10"
+            className="fixed inset-x-0 bottom-0 z-[81] mx-auto max-w-[480px] rounded-t-xl bg-[#0f1824] p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-line"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 36 }}
           >
-            <button type="button" onClick={onClose} className="absolute right-4 top-4 rounded-full bg-white/10 p-1.5" aria-label={c.common.close}>
+            <button type="button" onClick={onClose} className="absolute right-4 top-4 rounded-full bg-line/50 p-1.5" aria-label={c.common.close}>
               <X className="size-4" />
             </button>
             <SheetBody card={card} loadout={loadout} onDone={onClose} />
@@ -149,38 +149,38 @@ function SheetBody({ card, loadout, onDone }: { card: CardDef; loadout: Loadout;
       <div className="flex items-center gap-4">
         <PlaystyleBadge id={card.id} size={84} showName={false} selected={selected} />
         <div className="min-w-0">
-          <div className="text-[11px] font-black uppercase tracking-[0.15em]" style={{ color: theme.color }}>
+          <div className="text-xs font-black" style={{ color: theme.color }}>
             {c.cardTypes[card.type]}
           </div>
-          <div className="text-2xl uppercase leading-tight" style={poppins}>
+          <div className="text-2xl leading-tight" style={poppins}>
             {text.name}
           </div>
-          <div className="mt-0.5 flex items-center gap-1 text-sm font-black uppercase" style={{ color: TYPE_INK[card.type] }}>
+          <div className="mt-0.5 flex items-center gap-1 text-sm font-black" style={{ color: TYPE_INK[card.type] }}>
             {text.short} · <Zap className="size-3.5 fill-brand-yellow text-brand-yellow" />
             <span className="text-brand-yellow">{card.energy}</span>
           </div>
         </div>
       </div>
-      <PlaystyleRules card={card} className="rounded-2xl bg-white/[0.05] p-3 text-sm" />
+      <PlaystyleRules card={card} className="rounded-2xl bg-line/30 p-3 text-sm" />
       {selected ? (
-        <button type="button" onClick={() => (loadout.remove(card.id), onDone())} className="flex h-12 items-center justify-center gap-2 rounded-[14px] bg-white/10 uppercase hover:bg-white/15" style={poppins}>
+        <button type="button" onClick={() => (loadout.remove(card.id), onDone())} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-line/50 hover:bg-line/80" style={poppins}>
           <Trash2 className="size-4" /> {c.loadout.removeFromLoadout}
         </button>
       ) : !blocker ? (
-        <button type="button" onClick={() => (loadout.add(card.id), onDone())} className="flex h-12 items-center justify-center gap-2 rounded-[14px] bg-brand-green uppercase hover:bg-brand-green-deep" style={poppins}>
+        <button type="button" onClick={() => (loadout.add(card.id), onDone())} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-yellow hover:bg-brand-yellow-deep" style={poppins}>
           <Plus className="size-5" strokeWidth={3} /> {c.loadout.addToLoadout}
         </button>
       ) : (
         <div className="flex flex-col gap-2">
-          <div className="text-center text-xs text-white/60">{deckBlockerText(c, loadout.deck, card.id, blocker)}</div>
+          <div className="text-center text-xs text-white/70">{deckBlockerText(c, loadout.deck, card.id, blocker)}</div>
           {swaps.length > 0 && (
             <>
-              <div className="text-[11px] font-black uppercase tracking-wide text-white/50">{c.loadout.swapFor}</div>
+              <div className="text-xs font-black text-white/70">{c.loadout.swapFor}</div>
               <div className="grid grid-cols-3 gap-2">
                 {swaps.map((out) => (
-                  <button key={out} type="button" onClick={() => (loadout.swap(out, card.id), onDone())} className="flex flex-col items-center gap-1 rounded-2xl bg-white/[0.06] p-2 ring-1 ring-white/10 hover:bg-white/10">
+                  <button key={out} type="button" onClick={() => (loadout.swap(out, card.id), onDone())} className="flex flex-col items-center gap-1 rounded-2xl bg-line/30 p-2 ring-1 ring-line hover:bg-line/50">
                     <PlaystyleBadge id={out} size={40} showName={false} />
-                    <span className="flex items-center gap-1 text-[10px] uppercase" style={poppins}>
+                    <span className="flex items-center gap-1 text-xs" style={poppins}>
                       <Repeat className="size-3" /> {c.cards[out].name}
                     </span>
                   </button>
@@ -197,10 +197,10 @@ function SheetBody({ card, loadout, onDone }: { card: CardDef; loadout: Loadout;
 function Budget({ loadout }: { loadout: Loadout }) {
   const spent = LOADOUT_BUDGET - loadout.left;
   return (
-    <div className="flex w-fit items-center gap-1 rounded-full bg-white/10 px-2 py-1">
+    <div className="flex w-fit items-center gap-1 rounded-full bg-line/50 px-2 py-1">
       <Zap className="size-3.5 fill-brand-yellow text-brand-yellow" />
       {Array.from({ length: LOADOUT_BUDGET }, (_, i) => (
-        <span key={i} className={cn('h-2.5 w-1.5 rounded-sm', i < spent ? 'bg-brand-yellow' : 'bg-white/20')} />
+        <span key={i} className={cn('h-2.5 w-1.5 rounded-sm', i < spent ? 'bg-brand-yellow' : 'bg-line/80')} />
       ))}
       <span className="ml-1 text-xs font-black">
         {spent}/{LOADOUT_BUDGET}
@@ -219,7 +219,7 @@ function SlotRow({ loadout, onOpen, size = 46 }: { loadout: Loadout; onOpen: (id
             <PlaystyleBadge id={id} size={size} showName={false} selected />
           </button>
         ) : (
-          <span key={i} className="grid place-items-center rounded-xl border-2 border-dashed border-white/20 text-sm font-black text-white/30" style={{ width: size, height: size }}>
+          <span key={i} className="grid place-items-center rounded-xl border-2 border-dashed border-line text-sm font-black text-white/50" style={{ width: size, height: size }}>
             {i + 1}
           </span>
         ),
@@ -232,16 +232,16 @@ function FindBar({ loadout, onFindMatch, loading = false }: { loadout: Loadout; 
   const { c } = useZoneCopy();
   const ready = loadout.deck.length > 0;
   return (
-    <div className="sticky bottom-0 z-30 -mx-4 mt-auto border-t border-white/10 bg-surface-page/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur">
+    <div className="sticky bottom-0 z-30 -mx-4 mt-auto border-t border-line bg-surface-page/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur">
       <div className="flex gap-2">
-        <button type="button" onClick={() => loadout.set([])} className="rounded-[14px] bg-white/10 px-4 text-sm uppercase hover:bg-white/15" style={poppins}>
+        <button type="button" onClick={() => loadout.set([])} className="rounded-xl bg-line/50 px-4 text-sm hover:bg-line/80" style={poppins}>
           {c.loadout.auto}
         </button>
         <button
           type="button"
           disabled={!ready || loading}
           onClick={onFindMatch}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-brand-green uppercase text-white hover:bg-brand-green-deep disabled:bg-white/10 disabled:text-white/40"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep disabled:bg-line/50 disabled:text-white/50"
           style={poppins}
         >
           {loading ? (
@@ -268,7 +268,7 @@ function Filters({ value, onChange }: { value: CardType | 'all'; onChange: (v: C
           key={t}
           type="button"
           onClick={() => onChange(t)}
-          className={cn('shrink-0 rounded-full px-3 py-1.5 text-[11px] font-black uppercase', value === t ? 'bg-white text-surface-page' : 'bg-white/10 text-white/80')}
+          className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-black ', value === t ? 'bg-white text-surface-page' : 'bg-line/50 text-white/70')}
           style={t !== 'all' && value !== t ? { color: TYPE_INK[t] } : undefined}
         >
           {t === 'all' ? c.common.all : c.cardTypes[t]}
@@ -294,17 +294,17 @@ function Presets({ loadout }: { loadout: Loadout }) {
   return (
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
       {STARTER_DECKS.map((p) => (
-        <button key={p.id} type="button" onClick={() => loadout.set(p.cards)} className="flex shrink-0 items-center gap-2 rounded-2xl bg-white/[0.06] px-3 py-2 text-left ring-1 ring-white/10 hover:bg-white/10">
+        <button key={p.id} type="button" onClick={() => loadout.set(p.cards)} className="flex shrink-0 items-center gap-2 rounded-2xl bg-line/30 px-3 py-2 text-left ring-1 ring-line hover:bg-line/50">
           <div className="flex -space-x-2">
             {p.cards.slice(0, 3).map((id) => (
               <PlaystyleBadge key={id} id={id} size={26} showName={false} showCost={false} />
             ))}
           </div>
           <div>
-            <div className="text-[11px] uppercase leading-tight" style={poppins}>
+            <div className="text-xs leading-tight" style={poppins}>
               {c.starterDecks[p.id].name}
             </div>
-            <div className="text-[9.5px] text-white/50">{c.starterDecks[p.id].tagline}</div>
+            <div className="text-xs text-white/70">{c.starterDecks[p.id].tagline}</div>
           </div>
         </button>
       ))}
@@ -315,7 +315,7 @@ function Presets({ loadout }: { loadout: Loadout }) {
 function Title({ children, loadout }: { children: ReactNode; loadout: Loadout }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <h1 className="text-lg uppercase leading-tight" style={poppins}>
+      <h1 className="text-lg leading-tight" style={poppins}>
         {children}
       </h1>
       <Budget loadout={loadout} />
@@ -332,8 +332,8 @@ function VariantGrid() {
   return (
     <>
       <Title loadout={loadout}>Pick your playstyles</Title>
-      <div className="flex items-center justify-between rounded-2xl bg-white/[0.04] p-2">
-        <span className="text-[11px] font-black uppercase text-white/50">Your loadout</span>
+      <div className="flex items-center justify-between rounded-2xl bg-line/30 p-2">
+        <span className="text-xs font-black text-white/70">Your loadout</span>
         <SlotRow loadout={loadout} onOpen={setOpen} size={40} />
       </div>
       <Filters value={filter} onChange={setFilter} />
@@ -352,17 +352,17 @@ function VariantRows() {
   return (
     <>
       <Title loadout={loadout}>Pick your playstyles</Title>
-      <div className="flex items-center justify-between rounded-2xl bg-white/[0.04] p-2">
-        <span className="text-[11px] font-black uppercase text-white/50">Your loadout</span>
+      <div className="flex items-center justify-between rounded-2xl bg-line/30 p-2">
+        <span className="text-xs font-black text-white/70">Your loadout</span>
         <SlotRow loadout={loadout} onOpen={setOpen} size={40} />
       </div>
       {TYPES.map((type) => (
         <section key={type} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
-            <span className="text-sm uppercase" style={{ ...poppins, color: CARD_TYPE_THEME[type].color }}>
+            <span className="text-sm" style={{ ...poppins, color: CARD_TYPE_THEME[type].color }}>
               {zoneMatchCopy('en').cardTypes[type]}
             </span>
-            <span className="text-[10px] uppercase text-white/40">swipe →</span>
+            <span className="text-xs text-white/50">swipe →</span>
           </div>
           <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {CARDS.filter((c) => isPlaystyleUnlocked(c.id) && c.type === type).map((card) => (
@@ -400,39 +400,39 @@ function VariantSlots() {
             key={i}
             type="button"
             onClick={() => setPicking(i)}
-            className={cn('flex flex-col items-center gap-1 rounded-2xl p-2.5', id ? 'bg-brand-yellow/10 ring-2 ring-brand-yellow/70' : 'border-2 border-dashed border-white/25')}
+            className={cn('flex flex-col items-center gap-1 rounded-2xl p-2.5', id ? 'bg-brand-yellow/10 ring-2 ring-brand-yellow/70' : 'border-2 border-dashed border-line')}
           >
-            {id ? <PlaystyleBadge id={id} size={52} showName={false} selected /> : <Plus className="my-3 size-7 text-white/50" />}
-            <span className="text-[10px] uppercase" style={poppins}>
+            {id ? <PlaystyleBadge id={id} size={52} showName={false} selected /> : <Plus className="my-3 size-7 text-white/70" />}
+            <span className="text-xs" style={poppins}>
               {id ? CARD_BY_ID[id].name : `Slot ${i + 1}`}
             </span>
           </button>
         ))}
       </div>
-      <p className="text-center text-xs text-white/50">Tap a slot to fill it — only playstyles that fit are offered</p>
+      <p className="text-center text-xs text-white/70">Tap a slot to fill it — only playstyles that fit are offered</p>
       <FindBar loadout={loadout} />
       <AnimatePresence>
         {picking !== null && (
           <>
             <motion.div className="fixed inset-0 z-[80] bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPicking(null)} />
             <motion.div
-              className="fixed inset-x-0 bottom-0 z-[81] mx-auto flex max-h-[78dvh] max-w-[480px] flex-col rounded-t-[28px] bg-[#0f1824] p-4 pb-[calc(env(safe-area-inset-bottom)+16px)] ring-1 ring-white/10"
+              className="fixed inset-x-0 bottom-0 z-[81] mx-auto flex max-h-[78dvh] max-w-[480px] flex-col rounded-t-xl bg-[#0f1824] p-4 pb-[calc(env(safe-area-inset-bottom)+16px)] ring-1 ring-line"
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 380, damping: 36 }}
             >
               <div className="mb-3 flex items-center justify-between">
-                <span className="uppercase" style={poppins}>
+                <span className="" style={poppins}>
                   {replacing ? `Replace ${CARD_BY_ID[replacing].name}` : `Slot ${picking + 1}`}
                 </span>
                 <div className="flex gap-2">
                   {replacing && (
-                    <button type="button" onClick={() => (loadout.remove(replacing), setPicking(null))} className="rounded-full bg-white/10 px-3 py-1 text-xs uppercase">
+                    <button type="button" onClick={() => (loadout.remove(replacing), setPicking(null))} className="rounded-full bg-line/50 px-3 py-1 text-xs">
                       Empty slot
                     </button>
                   )}
-                  <button type="button" onClick={() => setPicking(null)} className="rounded-full bg-white/10 p-1.5" aria-label="Close">
+                  <button type="button" onClick={() => setPicking(null)} className="rounded-full bg-line/50 p-1.5" aria-label="Close">
                     <X className="size-4" />
                   </button>
                 </div>
@@ -474,8 +474,8 @@ function VariantCarousel() {
   return (
     <>
       <Title loadout={loadout}>Pick your playstyles</Title>
-      <div className="flex items-center justify-between rounded-2xl bg-white/[0.04] p-2">
-        <span className="text-[11px] font-black uppercase text-white/50">Your loadout</span>
+      <div className="flex items-center justify-between rounded-2xl bg-line/30 p-2">
+        <span className="text-xs font-black text-white/70">Your loadout</span>
         <SlotRow loadout={loadout} onOpen={(id) => setIndex(CARDS.findIndex((c) => c.id === id))} size={40} />
       </div>
       <div
@@ -488,7 +488,7 @@ function VariantCarousel() {
           touch.current = null;
         }}
       >
-        <button type="button" onClick={() => go(-1)} className="rounded-full bg-white/10 p-2" aria-label="Previous">
+        <button type="button" onClick={() => go(-1)} className="rounded-full bg-line/50 p-2" aria-label="Previous">
           <ChevronLeft className="size-5" />
         </button>
         <div className="relative min-h-[420px] flex-1 overflow-hidden">
@@ -500,20 +500,20 @@ function VariantCarousel() {
               animate={{ x: 0, opacity: 1, rotate: 0 }}
               exit={{ x: -dir * 220, opacity: 0, rotate: -dir * 6 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="absolute inset-0 rounded-[26px] p-4 ring-1 ring-white/10"
+              className="absolute inset-0 rounded-xl p-4 ring-1 ring-line"
               style={{ background: `linear-gradient(170deg, ${CARD_TYPE_THEME[card.type].color}44, #0f1824 55%)` }}
             >
               <SheetBody card={card} loadout={loadout} onDone={() => undefined} />
             </motion.div>
           </AnimatePresence>
         </div>
-        <button type="button" onClick={() => go(1)} className="rounded-full bg-white/10 p-2" aria-label="Next">
+        <button type="button" onClick={() => go(1)} className="rounded-full bg-line/50 p-2" aria-label="Next">
           <ChevronRight className="size-5" />
         </button>
       </div>
       <div className="flex justify-center gap-1">
         {CARDS.map((c, i) => (
-          <button key={c.id} type="button" onClick={() => setIndex(i)} className={cn('h-1.5 rounded-full transition-all', i === index ? 'w-5 bg-white' : loadout.deck.includes(c.id) ? 'w-1.5 bg-brand-yellow' : 'w-1.5 bg-white/25')} aria-label={c.name} />
+          <button key={c.id} type="button" onClick={() => setIndex(i)} className={cn('h-1.5 rounded-full transition-all', i === index ? 'w-5 bg-white' : loadout.deck.includes(c.id) ? 'w-1.5 bg-brand-yellow' : 'w-1.5 bg-line/80')} aria-label={c.name} />
         ))}
       </div>
       <FindBar loadout={loadout} />
@@ -529,13 +529,13 @@ function VariantPresets() {
   return (
     <>
       <Title loadout={loadout}>Pick your playstyles</Title>
-      <div className="text-[11px] font-black uppercase tracking-wide text-white/50">Quick loadouts</div>
+      <div className="text-xs font-black text-white/70">Quick loadouts</div>
       <Presets loadout={loadout} />
-      <div className="flex items-center justify-between rounded-2xl bg-white/[0.04] p-2">
-        <span className="text-[11px] font-black uppercase text-white/50">Your loadout</span>
+      <div className="flex items-center justify-between rounded-2xl bg-line/30 p-2">
+        <span className="text-xs font-black text-white/70">Your loadout</span>
         <SlotRow loadout={loadout} onOpen={setOpen} size={40} />
       </div>
-      <div className="text-[11px] font-black uppercase tracking-wide text-white/50">Or build your own</div>
+      <div className="text-xs font-black text-white/70">Or build your own</div>
       <Grid loadout={loadout} onOpen={setOpen} cols={5} />
       <FindBar loadout={loadout} />
       <DetailSheet id={open} loadout={loadout} onClose={() => setOpen(null)} />
@@ -585,13 +585,13 @@ export function PlaystylePicker({
       <div className="flex items-start gap-3 sm:gap-5">
         <FutCard seat={seat} width={wide ? 200 : 118} slots={loadout.slots} reaction={loadout.reaction} shineKey={loadout.shine} />
         <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
-          <h1 className={cn('uppercase leading-tight', wide ? 'text-3xl' : 'text-lg')} style={poppins}>
+          <h1 className={cn('leading-tight', wide ? 'text-3xl' : 'text-lg')} style={poppins}>
             {c.common.pickYourPlaystyles}
           </h1>
           <Budget loadout={loadout} />
           <SlotRow loadout={loadout} onOpen={setOpen} size={wide ? 58 : 42} />
           {loadout.deck.length > 0 && (
-            <button type="button" onClick={loadout.clear} className="self-start text-[11px] uppercase text-white/50 underline">
+            <button type="button" onClick={loadout.clear} className="self-start text-xs text-white/70 underline">
               {c.loadout.clear}
             </button>
           )}
@@ -622,7 +622,7 @@ export function PickerLab() {
   const [variant, setVariant] = useState<(typeof VARIANTS)[number]['id']>('F');
   const active = useMemo(() => VARIANTS.find((v) => v.id === variant)!, [variant]);
   return (
-    <div className="min-h-dvh bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover text-white">
+    <div className="min-h-dvh bg-surface-page-alt text-white">
       <div className="sticky top-0 z-[90] bg-black/80 px-3 py-2 backdrop-blur">
         <div className="mx-auto flex max-w-[480px] gap-1.5 overflow-x-auto [scrollbar-width:none]">
           {VARIANTS.map((v) => (
@@ -630,13 +630,13 @@ export function PickerLab() {
               key={v.id}
               type="button"
               onClick={() => setVariant(v.id)}
-              className={cn('shrink-0 rounded-full px-3 py-1.5 text-[11px] font-black uppercase', variant === v.id ? 'bg-brand-yellow text-surface-page' : 'bg-white/10')}
+              className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-black ', variant === v.id ? 'bg-brand-yellow text-surface-page' : 'bg-line/50')}
             >
               {v.label}
             </button>
           ))}
         </div>
-        <div className="mx-auto mt-1 max-w-[480px] text-[10px] text-white/50">{active.about}</div>
+        <div className="mx-auto mt-1 max-w-[480px] text-xs text-white/70">{active.about}</div>
       </div>
       <div key={variant} className="mx-auto flex min-h-[calc(100dvh-64px)] max-w-[480px] flex-col gap-3 px-4 pt-3">
         <active.View />

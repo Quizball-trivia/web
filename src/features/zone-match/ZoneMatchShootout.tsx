@@ -30,7 +30,7 @@ import { useZoneTime, ZoneNow, ZoneTime } from './zoneMatch.clock';
 
 /** Between the HUD and the question's space: the "You shoot" line, over the stand behind the players. */
 const ROLE_BAND = 40;
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 800 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const swapSide = (side: DuelSide) => otherZoneSide(side);
 
 /** What the open question (four long answers stacked) takes below the 2D pitch, leaving a short screen a strip of it. */
@@ -167,7 +167,7 @@ export function ZoneMatchShootout({
       <AnimatePresence>
         {so.step === 'mcq' && (
           <motion.div key={`role-${kickKey}`} className={cn('absolute z-20 flex', sideways ? 'left-16' : 'inset-x-0 top-[104px] justify-center')} style={sideways ? { top: hudHeight + 4 } : undefined} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <span data-under-score className={cn('px-4 py-1.5 uppercase shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-[10px] leading-tight' : 'rounded-full text-xs tracking-wider', youShoot ? 'bg-brand-blue' : 'bg-brand-red-soft')} style={poppins}>
+            <span data-under-score className={cn('px-4 py-1.5 shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-xs leading-tight' : 'rounded-full text-xs ', youShoot ? 'bg-brand-blue' : 'bg-tictactoe')} style={poppins}>
               {youShoot ? c.shootout.youShoot : fill(c.shootout.themShoot, { name: opponent.name })}
             </span>
           </motion.div>
@@ -186,7 +186,7 @@ export function ZoneMatchShootout({
             key={kickKey}
             ref={cardRef}
             className={cn(
-              'pointer-events-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-[26px] border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md',
+              'pointer-events-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-xl border border-line backdrop-blur-md',
               sideways ? SIDEWAYS_CARD : desktop && !flat ? 'mx-auto max-w-[min(576px,calc(100vw-480px))]' : 'mx-auto max-w-xl',
             )}
             style={{ background: STEP_CARD_BG }}
@@ -221,7 +221,7 @@ export function ZoneMatchShootout({
             // Its own quick fade: on the entrance's timing it would hang over the next question.
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
           >
-            <span data-under-score className={cn('text-5xl uppercase italic drop-shadow-[0_4px_0_rgba(0,0,0,0.35)] sm:text-7xl', lastKick.result === 'goal' ? 'text-brand-yellow' : 'text-white')} style={poppins}>
+            <span data-under-score className={cn('text-5xl italic drop-shadow-[0_4px_0_rgba(0,0,0,0.35)] sm:text-7xl', lastKick.result === 'goal' ? 'text-brand-yellow' : 'text-white')} style={poppins}>
               {lastKick.result === 'goal' ? c.shootout.goal : lastKick.result === 'saved' ? c.shootout.saved : c.shootout.missed}
             </span>
           </motion.div>
@@ -243,30 +243,30 @@ function ShootoutIntro({ opponent, score, opener, secondsLeft, now }: { opponent
   const pips = (
     <div className="flex gap-1.5">
       {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className="size-2.5 rounded-full bg-white/40" />
+        <span key={i} className="size-2.5 rounded-full bg-line/80" />
       ))}
     </div>
   );
   return (
     <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-surface-page/85 px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} onUpdate={drawEveryFrame}>
       <motion.div className="w-full max-w-md text-center" initial={{ y: 16, scale: 0.96 }} animate={{ y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
-        <div className="text-[11px] font-black uppercase tracking-[0.25em] text-white/60">{fill(c.shootout.afterFullTime, { a: score, b: score })}</div>
-        <h1 className="mt-1 text-5xl uppercase italic text-white sm:text-6xl" style={poppins}>
+        <div className="text-xs font-black text-white/70">{fill(c.shootout.afterFullTime, { a: score, b: score })}</div>
+        <h1 className="mt-1 text-5xl italic text-white sm:text-6xl" style={poppins}>
           {c.shootout.penalties}
         </h1>
         <div className="mx-auto mt-2 h-1 w-20 rounded-full bg-brand-yellow" />
         <div className="mt-6 grid grid-cols-2 gap-3">
           {(['player', 'opponent'] as const).map((side) => (
-            <div key={side} className={cn('flex flex-col items-center gap-2 rounded-2xl px-3 py-3', side === 'player' ? 'bg-brand-blue' : 'bg-brand-red-soft')}>
-              <span className="max-w-full truncate text-sm uppercase text-white" style={poppins}>
+            <div key={side} className={cn('flex flex-col items-center gap-2 rounded-2xl px-3 py-3', side === 'player' ? 'bg-brand-blue' : 'bg-tictactoe')}>
+              <span className="max-w-full truncate text-sm text-white" style={poppins}>
                 {side === 'player' ? c.common.you : opponent.name}
               </span>
               {pips}
-              {opener === side && <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-black uppercase text-surface-page">{c.shootout.shootsFirst}</span>}
+              {opener === side && <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-xs font-black text-surface-page">{c.shootout.shootsFirst}</span>}
             </div>
           ))}
         </div>
-        <p className="mt-5 text-sm text-white/85">
+        <p className="mt-5 text-sm text-white">
           {rulesBefore}<span className="text-brand-yellow">{c.shootout.rulesFaster}</span>{rulesAfter}
         </p>
         <motion.div key={count} className="mt-5 text-4xl text-brand-yellow" style={poppins} initial={{ scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>

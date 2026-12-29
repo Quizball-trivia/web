@@ -18,28 +18,28 @@ export function StreakStrip({ days, wonToday, onOpen }: {
   const line = tr(wonToday ? "streak.skyDone" : "streak.skyNeed");
   const body = (
     <>
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", running ? "bg-brand-yellow/15" : "bg-white/[0.06]")} aria-hidden>
-        <Flame className={cn("size-5", running ? "fill-brand-yellow text-brand-yellow" : "text-white/40")} />
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", running ? "bg-brand-yellow/15" : "bg-line/30")} aria-hidden>
+        <Flame className={cn("size-5", running ? "fill-brand-yellow text-brand-yellow" : "text-white/50")} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
-        <span className="truncate font-poppins text-[15px] font-bold leading-tight text-white" data-streak-days={days}>
+        <span className="truncate font-poppins text-base font-bold leading-tight text-white" data-streak-days={days}>
           {running ? tr("rewards.streak", { count: days }) : tr("streak.kicker")}
         </span>
-        <span className={cn("flex items-center gap-1 font-poppins text-[13px] font-semibold leading-tight", wonToday ? "text-brand-green-light" : running ? "text-brand-yellow" : "text-white/65")}>
+        <span className={cn("flex items-center gap-1 font-poppins text-sm font-semibold leading-tight", wonToday ? "text-brand-green-light" : running ? "text-brand-yellow" : "text-white/70")}>
           {wonToday && <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden />}
           <span className="truncate">{line}</span>
         </span>
       </span>
-      {onOpen && <ChevronRight className="size-4 shrink-0 text-white/40 transition-colors group-hover:text-white/70" aria-hidden />}
+      {onOpen && <ChevronRight className="size-4 shrink-0 text-white/50 transition-colors group-hover:text-white/70" aria-hidden />}
     </>
   );
-  const shell = "group flex w-full items-center gap-3 rounded-[12px] bg-white/[0.05] px-3 py-2.5 md:px-4";
+  const shell = "group flex w-full items-center gap-3 rounded-xl bg-line/30 px-3 py-2.5 md:px-4";
   if (!onOpen) return <div className={shell} data-streak-strip>{body}</div>;
   return (
     <button
       type="button"
       onClick={(e) => onOpen(e.currentTarget)}
-      className={cn(shell, "outline-none transition-colors hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-brand-yellow")}
+      className={cn(shell, "outline-none transition-colors hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-brand-yellow")}
       data-streak-strip
     >
       {body}

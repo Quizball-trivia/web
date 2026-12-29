@@ -69,12 +69,12 @@ export function HiLoBoard({ step, picked, onCall }: { step: HiLoStep; picked: Ca
   ];
   return (
     <div>
-      <p className="mb-3 text-center font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">
+      <p className="mb-3 text-center font-poppins text-xs font-black text-brand-yellow">
         {STAT_LABEL[step.stat]} · {step.kind === 'seasons' ? t('next season') : editionLabel(step.a.edition)}
       </p>
       <div className="flex items-stretch justify-center gap-3">
         <Side card={step.a} value={va} label={step.kind === 'seasons' ? editionLabel(step.a.edition) : step.a.name} />
-        <div className="flex items-center font-poppins text-sm font-black text-white/30">VS</div>
+        <div className="flex items-center font-poppins text-sm font-black text-white/50">VS</div>
         <Side card={step.b} hideOverall={!revealed} value={revealed ? vb : null} label={step.kind === 'seasons' ? editionLabel(step.b.edition) : step.b.name} tone={revealed ? (ok ? GREEN : RED) : undefined} />
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2">
@@ -82,7 +82,7 @@ export function HiLoBoard({ step, picked, onCall }: { step: HiLoStep; picked: Ca
           const isPick = picked === b.id;
           const bg = isPick ? (ok ? GREEN : RED) : 'rgba(22,69,255,0.6)';
           return (
-            <motion.button key={b.id} type="button" disabled={revealed} onClick={() => onCall(b.id)} whileTap={revealed ? undefined : { scale: 0.96 }} animate={{ backgroundColor: bg, opacity: revealed && !isPick ? 0.45 : 1 }} className="flex h-14 flex-col items-center justify-center rounded-2xl font-poppins text-xs font-black uppercase tracking-wider text-white">
+            <motion.button key={b.id} type="button" disabled={revealed} onClick={() => onCall(b.id)} whileTap={revealed ? undefined : { scale: 0.96 }} animate={{ backgroundColor: bg, opacity: revealed && !isPick ? 0.45 : 1 }} className="flex h-14 flex-col items-center justify-center rounded-2xl font-poppins text-xs font-black text-white">
               <b.icon className="size-5" />
               {b.label}
             </motion.button>
@@ -97,7 +97,7 @@ function Side({ card, value, label, tone, hideOverall = false }: { card: FifaCar
   return (
     <div className="flex flex-col items-center gap-2">
       <MiniFutCard card={card} size="md" showEdition={false} hideOverall={hideOverall} />
-      <span className="max-w-[124px] truncate font-poppins text-[11px] font-black uppercase tracking-wide text-white/70">{label}</span>
+      <span className="max-w-[124px] truncate font-poppins text-xs font-black text-white/70">{label}</span>
       <motion.span key={value ?? 'q'} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-poppins text-4xl font-black tabular-nums" style={{ color: tone ?? (value === null ? 'rgba(255,255,255,0.3)' : GOLD) }}>
         {value ?? '?'}
       </motion.span>

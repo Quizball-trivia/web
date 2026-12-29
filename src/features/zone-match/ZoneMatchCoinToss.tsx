@@ -28,7 +28,7 @@ import { useHomeGround } from './useHomeGround';
 export type CoinFace = 'heads' | 'tails';
 
 const other = (face: CoinFace): CoinFace => (face === 'heads' ? 'tails' : 'heads');
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 /** The stage is the call, the flip and the result: the result keeps at least this long before kick-off. */
 const RESULT_MS = 1200;
@@ -261,7 +261,7 @@ function LandingBurst({ coin }: { coin: number }) {
   return (
     <div className="pointer-events-none absolute left-0 top-0" aria-hidden>
       <motion.div
-        className="absolute rounded-[50%] border-2 border-white/50"
+        className="absolute rounded-full border-2 border-line"
         style={{ width: coin * 1.2, height: coin * 0.36, left: -coin * 0.6, top: -coin * 0.18 }}
         initial={{ scale: 0.4, opacity: 0.9 }}
         animate={{ scale: 2.2, opacity: 0 }}
@@ -288,7 +288,7 @@ function LandingBurst({ coin }: { coin: number }) {
         return (
           <motion.div
             key={`s${i}`}
-            className="absolute size-[5px] rounded-full bg-brand-yellow shadow-[0_0_8px_2px_rgba(255,229,0,0.75)]"
+            className="absolute size-[5px] rounded-full bg-brand-yellow"
             initial={{ x: 0, y: 0, opacity: 1 }}
             animate={{ x: dir * spread, y: [0, -coin * (0.45 + (i % 3) * 0.2), coin * 0.05], opacity: [1, 1, 0] }}
             transition={{ duration: 0.7, ease: 'easeOut', times: [0, 0.45, 1] }}
@@ -336,7 +336,7 @@ function Stands({ L, still }: { L: Layout; still: boolean }) {
           FLASHES.map(([x, y], i) => (
             <motion.div
               key={i}
-              className="absolute size-[3px] rounded-full bg-white shadow-[0_0_6px_2px_rgba(255,255,255,0.8)]"
+              className="absolute size-[3px] rounded-full bg-white"
               style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 1, 0] }}
@@ -345,12 +345,12 @@ function Stands({ L, still }: { L: Layout; still: boolean }) {
           ))}
       </div>
       {/* LED boards along the far touchline. */}
-      <div className="absolute inset-x-0 bottom-0 h-[10px] bg-gradient-to-r from-brand-blue/70 via-brand-cyan/60 to-brand-blue/70 shadow-[0_0_18px_rgba(28,176,246,0.45)]" />
+      <div className="absolute inset-x-0 bottom-0 h-[10px] bg-gradient-to-r from-brand-blue/70 via-brand-cyan/60 to-brand-blue/70" />
       {/* Floodlights. */}
       {[0.06, 0.94].map((x) => (
         <div key={x} className="absolute" style={{ left: `${x * 100}%`, top: top * 0.35 }}>
           <div className="absolute -left-[60px] -top-[60px] size-[120px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,252,230,0.55), rgba(255,252,230,0.08) 45%, transparent 70%)' }} />
-          <div className="absolute -left-[12px] -top-[5px] h-[10px] w-[24px] rounded-[3px] shadow-[0_0_24px_8px_rgba(255,250,220,0.7)]" style={{ backgroundColor: LAMP }} />
+          <div className="absolute -left-[12px] -top-[5px] h-[10px] w-[24px] rounded-[3px]" style={{ backgroundColor: LAMP }} />
         </div>
       ))}
     </div>
@@ -453,14 +453,14 @@ function Captain({ seat, side, face, L, outcome }: { seat: RevealSeat; side: Due
         aria-hidden
       />
       <motion.div
-        className="pointer-events-none absolute rounded-[50%]"
+        className="pointer-events-none absolute rounded-full"
         style={{ left: x - L.capW * 0.7, width: L.capW * 1.4, top: L.feetY - L.capW * 0.16, height: L.capW * 0.32, background: `radial-gradient(closest-side, ${tone}, transparent)` }}
         initial={{ opacity: 0 }}
         animate={{ opacity: outcome === 'won' ? 0.9 : 0 }}
         transition={{ duration: 0.5 }}
         aria-hidden
       />
-      <div className="pointer-events-none absolute rounded-[50%] bg-black/55 blur-[6px]" style={{ left: x - L.capW * 0.4, width: L.capW * 0.8, top: L.feetY - 8, height: 14 }} aria-hidden />
+      <div className="pointer-events-none absolute rounded-full bg-black/55 blur-[6px]" style={{ left: x - L.capW * 0.4, width: L.capW * 0.8, top: L.feetY - 8, height: 14 }} aria-hidden />
       <motion.div
         className="absolute"
         style={{ left: x - L.capW / 2, top: L.feetY - L.capH, width: L.capW, height: L.capH }}
@@ -486,10 +486,10 @@ function Captain({ seat, side, face, L, outcome }: { seat: RevealSeat; side: Due
         >
           <CoinArt face={face} className="size-7 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]" />
           <div className="min-w-0 text-left leading-tight">
-            <div className="truncate text-[13px] uppercase text-white sm:text-sm" style={poppins}>
+            <div className="truncate text-sm text-white sm:text-sm" style={poppins}>
               {side === 'player' ? c.common.you : seat.name}
             </div>
-            <div className={cn('text-[10px] font-black uppercase tracking-wider', outcome === 'won' ? 'text-white/85' : 'text-brand-yellow/90')}>{c.coin[face]}</div>
+            <div className={cn('text-xs font-black ', outcome === 'won' ? 'text-white' : 'text-brand-yellow/90')}>{c.coin[face]}</div>
           </div>
         </motion.div>
       </div>
@@ -518,7 +518,7 @@ function RingCount({ seconds, total, size = 30, className }: { seconds: number; 
           style={{ transition: 'stroke-dashoffset 0.25s linear' }}
         />
       </svg>
-      <span className="relative text-[13px] leading-none" style={poppins}>{Math.max(0, Math.ceil(seconds))}</span>
+      <span className="relative text-sm leading-none" style={poppins}>{Math.max(0, Math.ceil(seconds))}</span>
     </span>
   );
 }
@@ -696,7 +696,7 @@ export function CoinToss({
 
           {/* The coin's shadow on the grass: small and faint while the coin is high. */}
           <motion.div
-            className="pointer-events-none absolute rounded-[50%] bg-black/70 blur-[5px]"
+            className="pointer-events-none absolute rounded-full bg-black/70 blur-[5px]"
             style={{ left: L.w / 2 - L.coin * 0.45, width: L.coin * 0.9, top: L.groundY - L.coin * 0.11, height: L.coin * 0.22, scale: shadowScale, opacity: shadowOpacity }}
             aria-hidden
           />
@@ -709,7 +709,7 @@ export function CoinToss({
           {/* The coin. */}
           <div className="absolute" style={{ left: L.w / 2 - L.coin / 2, top: L.hoverY - L.coin / 2, width: L.coin, height: L.coin, perspective: 900 }}>
             <motion.div
-              className="pointer-events-none absolute -inset-x-[6%] -inset-y-[30%] rounded-[50%]"
+              className="pointer-events-none absolute -inset-x-[6%] -inset-y-[30%] rounded-full"
               style={{ y, background: 'radial-gradient(closest-side, rgba(255,214,70,0.55), rgba(255,214,70,0))', filter: 'blur(6px)' }}
               initial={false}
               animate={{ opacity: flying ? 0.9 : 0, scaleY: flying ? 1.5 : 1 }}
@@ -731,11 +731,11 @@ export function CoinToss({
 
           {/* Headline. */}
           <div className="absolute inset-x-0 top-0 flex flex-col items-center px-4 pt-6 sm:pt-8" aria-live="polite">
-            <div className="text-[11px] font-black uppercase tracking-[0.28em] text-brand-yellow sm:text-xs">{c.coin.title}</div>
+            <div className="text-xs font-black text-brand-yellow sm:text-xs">{c.coin.title}</div>
             {settled ? (
               <motion.div
                 key="banner"
-                className={cn('mt-2 max-w-full rounded-2xl px-5 py-2 text-2xl uppercase leading-tight text-white shadow-[0_8px_30px_rgba(0,0,0,0.35)] sm:text-4xl', youStart ? 'bg-brand-blue' : 'bg-brand-red-soft')}
+                className={cn('mt-2 max-w-full rounded-2xl px-5 py-2 text-2xl leading-tight text-white sm:text-4xl', youStart ? 'bg-brand-blue' : 'bg-tictactoe')}
                 style={poppins}
                 initial={reduce ? false : { scale: 0.6, opacity: 0, y: -10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -744,18 +744,18 @@ export function CoinToss({
                 {youStart ? c.coin.youKickOff : fill(c.coin.themKickOff, { name: theirName })}
               </motion.div>
             ) : (
-              <h1 className="mt-1 text-[26px] uppercase leading-tight sm:text-4xl" style={poppins}>
+              <h1 className="mt-1 text-3xl leading-tight sm:text-4xl" style={poppins}>
                 {flipped ? c.coin.flipping : fill(c.coin.yourSide, { face: c.coin[yourFace] })}
               </h1>
             )}
-            <p className="mt-2 max-w-md text-[13px] text-white/70 sm:text-sm">
+            <p className="mt-2 max-w-md text-sm text-white/70 sm:text-sm">
               {settled
                 ? youStart
                   ? fill(c.coin.youFirst, { face: c.coin[face] })
                   : fill(c.coin.themFirst, { face: c.coin[face], name: theirName })
                 : c.coin.sideRule}
             </p>
-            {kit && <p className="mt-2 max-w-full text-[15px] font-bold sm:text-lg">{stadiumName(kit.ground.id as HomeStadiumId, locale)}</p>}
+            {kit && <p className="mt-2 max-w-full text-base font-bold sm:text-lg">{stadiumName(kit.ground.id as HomeStadiumId, locale)}</p>}
           </div>
 
           {/* Controls: flip, then the count to kick-off. */}
@@ -765,7 +765,7 @@ export function CoinToss({
                 type="button"
                 onClick={() => { if (!tooLate()) flip(); }}
                 data-zm-coin-flip
-                className="flex items-center gap-2.5 rounded-full bg-brand-yellow py-2 pl-2 pr-6 text-base uppercase text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#070B16]"
+                className="flex items-center gap-2.5 rounded-full bg-brand-yellow py-2 pl-2 pr-6 text-base text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#070B16]"
                 style={poppins}
               >
                 <RingCount seconds={callLeft} total={Math.max(1, windowMs / 1000)} size={34} />

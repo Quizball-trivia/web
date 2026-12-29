@@ -2,9 +2,9 @@
    Quizball brand colours; you play in blue, the rival in red, shots and first-time chances in yellow. */
 .root {
   --you: hsl(var(--brand-blue));
-  --you-lift: #6684ff;
+  --you-lift: #7FA4FF;
   --rival: hsl(var(--brand-red-soft));
-  --rival-lift: #ff8a8a;
+  --rival-lift: #FF6660;
   --gold: hsl(var(--brand-yellow));
   --ok: hsl(var(--brand-green-light));
   --bad: hsl(var(--brand-red-light));
@@ -20,9 +20,8 @@
 .stage { position: relative; perspective: 1600px; perspective-origin: 50% 0%; container-type: inline-size; }
 .board {
   position: relative; container-type: inline-size; aspect-ratio: 9 / 12; width: 100%; max-width: 100%;
-  transform: rotateX(var(--tilt)); transform-origin: 50% 100%; border-radius: 14px; overflow: hidden;
+  transform: rotateX(var(--tilt)); transform-origin: 50% 100%; border-radius: 16px; overflow: hidden;
   background: var(--grass-edge); user-select: none; -webkit-user-select: none;
-  box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 .pitch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 .bands { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -59,7 +58,7 @@
 .editOk::after { width: 18%; height: 18%; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
 .cell[data-chip]::before {
   content: attr(data-chip); position: absolute; left: 50%; top: -14%; transform: translateX(-50%); z-index: 4;
-  font: 800 max(8px, 1.9cqi) / 1 "Poppins", sans-serif; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+  font: 800 max(8px, 1.9cqi) / 1 "Poppins", sans-serif; letter-spacing: 0.03em; white-space: nowrap;
   color: var(--ink); background: #fff; padding: 2px 5px; border-radius: 4px; pointer-events: none;
 }
 .fl[data-chip]::before { background: var(--card); }
@@ -89,7 +88,7 @@
   transition: transform 0.25s var(--ease), filter 0.25s, opacity 0.25s;
 }
 .away .puck { background: var(--rival); }
-.gk .puck { background: #141b33; box-shadow: inset 0 0 0 2px var(--you-lift), 0 4px 6px -2px rgba(0, 0, 0, 0.55); }
+.gk .puck { background: #051A32; box-shadow: inset 0 0 0 2px var(--you-lift), 0 4px 6px -2px rgba(0, 0, 0, 0.55); }
 .gk.away .puck { box-shadow: inset 0 0 0 2px var(--rival-lift), 0 4px 6px -2px rgba(0, 0, 0, 0.55); }
 .puck b { font: 800 max(10px, 3.6cqi) / 1 "Poppins", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
 .tag { position: absolute; left: 50%; bottom: -1%; transform: translateX(-50%); font: 700 max(7px, 1.7cqi) / 1 "Poppins", sans-serif; letter-spacing: 0.04em; color: #fff; background: rgba(6, 10, 28, 0.8); border-radius: 3px; padding: 2px 4px; }

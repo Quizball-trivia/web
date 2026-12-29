@@ -64,22 +64,22 @@ export function SearchScoutReel({ self, deck, startedAt, opponent, opponentDeck,
   const reelCards = opponent ? [...seats, ...seats, ...seats, opponent] : [...seats, ...seats];
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#0b1220] px-4 font-poppins text-white">
-      <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: 'repeating-linear-gradient(115deg, #13203a 0 60px, #0b1220 60px 120px)' }} />
+    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#03101F] px-4 font-poppins text-white">
+      <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: 'repeating-linear-gradient(115deg, #13203a 0 60px, #03101F 60px 120px)' }} />
       <AnimatePresence mode="wait">
         {!versus ? (
           <motion.div key="search" exit={{ opacity: 0, scale: 0.96 }} className="relative flex flex-col items-center gap-6">
             <div className="text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-yellow">Ranked · Kick Off</p>
-              <h1 className="mt-1 text-3xl font-black uppercase">{landed ? 'Opponent found!' : 'Scouting opponents'}</h1>
+              <p className="text-xs font-bold text-brand-yellow">Ranked · Kick Off</p>
+              <h1 className="mt-1 text-3xl font-black">{landed ? 'Opponent found!' : 'Scouting opponents'}</h1>
               <p className="mt-1 font-mono text-lg text-white/70">{clockText(seconds)}</p>
             </div>
             <div className="flex items-center gap-6 sm:gap-12">
               <div className="flex flex-col items-center gap-2">
                 <FutCard seat={self} width={CARD_W} slots={[deck[0] ?? null, deck[1] ?? null, deck[2] ?? null]} shineKey={seconds % 4 === 0 ? seconds : 0} />
-                <span className="text-xs font-bold uppercase text-white/60">You</span>
+                <span className="text-xs font-bold text-white/70">You</span>
               </div>
-              <span className="text-4xl font-black italic text-white/30">VS</span>
+              <span className="text-4xl font-black italic text-white/50">VS</span>
               <div className="flex flex-col items-center gap-2">
                 <div className="relative overflow-hidden rounded-2xl" style={{ width: CARD_W + 24, height: CARD_H + 12, maskImage: 'linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent)' }}>
                   <div ref={strip} className="absolute left-3 top-1.5 flex flex-col" style={{ gap: GAP, filter: landed ? 'none' : 'blur(1.5px)' }}>
@@ -89,7 +89,7 @@ export function SearchScoutReel({ self, deck, startedAt, opponent, opponentDeck,
                   </div>
                   {landed && <motion.div initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.6 }} className="absolute inset-0 bg-white" />}
                 </div>
-                <span className="text-xs font-bold uppercase text-white/60">{landed && opponent ? opponent.name : '???'}</span>
+                <span className="text-xs font-bold text-white/70">{landed && opponent ? opponent.name : '???'}</span>
               </div>
             </div>
             {!landed && <CancelButton onCancel={onCancel} />}

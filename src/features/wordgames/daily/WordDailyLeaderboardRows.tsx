@@ -31,13 +31,13 @@ class RowsBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 function RowsPlaceholder({ count, pointsLabel }: { count: number; pointsLabel?: string }) {
   const { t } = useLocale();
   return <div role="status" aria-label={t("common.loading")}>
-    <div aria-hidden="true" className="grid grid-cols-12 gap-2 px-3 pb-3 text-[10px] font-fun font-black uppercase tracking-[0.18em] text-white/45">
+    <div aria-hidden="true" className="grid grid-cols-12 gap-2 px-3 pb-3 text-xs font-fun font-black text-white/50">
       <div className="col-span-2 text-center">{t("leaderboard.colRank")}</div>
       <div className="col-span-5 text-left">{t("leaderboard.colPlayer")}</div>
       <div className="col-span-3 text-center">{t("leaderboard.colTier")}</div>
       <div className="col-span-2 text-center">{pointsLabel ?? t("leaderboard.colRP")}</div>
     </div>
-    <div aria-hidden="true" className="animate-pulse rounded-[10px] border-2 border-brand-green/25 bg-white/5" style={{ height: count * 83 + 3 }} />
+    <div aria-hidden="true" className="animate-pulse rounded-lg border-2 border-brand-green/25 bg-line/30" style={{ height: count * 83 + 3 }} />
   </div>;
 }
 
@@ -47,7 +47,7 @@ export function WordDailyLeaderboardRows(props: Props) {
   const [attempt, setAttempt] = useState(() => ({ Table: loaded ?? lazy(() => wordLeaderboardTableCode.load()), number: 0 }));
   const retry = () => setAttempt(previous => ({ Table: loaded ?? lazy(() => wordLeaderboardTableCode.load()), number: previous.number + 1 }));
   return <RowsBoundary key={attempt.number} fallback={
-    <div role="alert" className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm text-white/75">
+    <div role="alert" className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">
       <p>{t("errors.EXTERNAL_SERVICE_ERROR")}</p>
       <button type="button" onClick={retry} className="mt-3 rounded-xl bg-brand-yellow px-4 py-2 font-bold text-black">{t("common.tryAgain")}</button>
     </div>

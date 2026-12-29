@@ -27,7 +27,7 @@ export function OptionSearch({ b }: { b: Browse }) {
           b={b}
           onSelect={detail.open}
           empty={
-            <div className="-mx-3 divide-y divide-white/[0.06] lg:mx-0" data-min-categories>
+            <div className="-mx-3 divide-y divide-line lg:mx-0" data-min-categories>
               {slots.map((s) => <CategoryRow key={s} b={b} slot={s} onOpen={nav.open} />)}
             </div>
           }

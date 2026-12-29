@@ -67,15 +67,15 @@ export function FutCard({
 
   const frame =
     highlight === 'correct'
-      ? '0 0 0 2px #38B60E, 0 20px 50px rgba(56,182,14,0.4)'
+      ? '0 0 0 2px #4BC81E, 0 20px 50px rgba(56,182,14,0.4)'
       : highlight === 'reveal'
-        ? '0 0 0 2px #FB3101, 0 20px 50px rgba(251,49,1,0.32)'
+        ? '0 0 0 2px #FF6660, 0 20px 50px rgba(251,49,1,0.32)'
         : '0 18px 44px rgba(0,0,0,0.55)';
 
   return (
     <div className="relative mx-auto w-full max-w-[336px] select-none" style={{ aspectRatio: '300 / 424' }}>
       <div
-        className="absolute inset-0 overflow-hidden rounded-[22px]"
+        className="absolute inset-0 overflow-hidden rounded-xl"
         style={{ background: GOLD_BG, boxShadow: frame }}
       >
         {/* metallic diagonal sheen */}
@@ -89,11 +89,11 @@ export function FutCard({
           }}
         />
         {/* inner bevel */}
-        <div aria-hidden className="pointer-events-none absolute inset-[5px] rounded-[17px] border border-[#7c5e1e]/25" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)' }} />
+        <div aria-hidden className="pointer-events-none absolute inset-[5px] rounded-xl border border-[#7c5e1e]/25" />
 
         {/* edition badge — the "which FIFA" tag, shown prominently */}
         <div className="absolute right-3.5 top-3.5 z-30">
-          <span className="rounded-lg bg-[#3a2c08]/85 px-3 py-1.5 font-poppins text-[15px] font-black uppercase tracking-wider text-[#f4e3a2] shadow-sm">
+          <span className="rounded-lg bg-[#3a2c08]/85 px-3 py-1.5 font-poppins text-base font-black text-[#f4e3a2] shadow-sm">
             {card.editionLabel}
           </span>
         </div>
@@ -107,8 +107,8 @@ export function FutCard({
 
           {/* rating / identity column */}
           <div className="relative z-20 flex w-[92px] flex-col items-center pl-3.5 pt-5 text-[#33270a]">
-            <span className="font-poppins text-[49px] font-black leading-[0.82] tracking-tight">{card.overall}</span>
-            <span className="mt-1 font-poppins text-[18px] font-black uppercase leading-none tracking-wide">
+            <span className="font-poppins text-6xl font-black leading-[0.82]">{card.overall}</span>
+            <span className="mt-1 font-poppins text-xl font-black leading-none">
               {card.position || '—'}
             </span>
             <span className="my-2 h-px w-10 bg-[#33270a]/40" />
@@ -137,7 +137,7 @@ export function FutCard({
                 key="name"
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="truncate px-2 font-poppins text-[21px] font-black uppercase tracking-wide text-[#241b05]"
+                className="truncate px-2 font-poppins text-xl font-black text-[#241b05]"
               >
                 {card.name}
               </motion.span>
@@ -146,7 +146,7 @@ export function FutCard({
                 key="masked"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="font-poppins text-[23px] font-black tracking-[0.5em] text-[#33270a]/45"
+                className="font-poppins text-3xl font-black text-[#33270a]/45"
               >
                 ? ? ?
               </motion.span>
@@ -160,8 +160,8 @@ export function FutCard({
             <div key={i} className={`flex flex-col gap-2 ${i === 0 ? 'pr-6' : 'border-l border-[#33270a]/25 pl-6'}`}>
               {col.map(([label, value]) => (
                 <div key={label} className="flex items-baseline gap-1.5">
-                  <span className="w-8 text-right font-poppins text-[23px] font-black leading-none tabular-nums">{value}</span>
-                  <span className="font-poppins text-[12px] font-bold uppercase tracking-wide text-[#33270a]/85">{label}</span>
+                  <span className="w-8 text-right font-poppins text-3xl font-black leading-none tabular-nums">{value}</span>
+                  <span className="font-poppins text-xs font-bold text-[#33270a]/85">{label}</span>
                 </div>
               ))}
             </div>
@@ -196,7 +196,7 @@ function Portrait({ card, reveal }: { card: FutCardData; reveal: boolean }) {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
             onError={() => setFailedSrc(src)}
-            className="absolute bottom-0 right-1 h-[236px] w-auto object-contain drop-shadow-[0_8px_10px_rgba(60,44,8,0.4)]"
+            className="absolute bottom-0 right-1 h-[236px] w-auto object-contain"
             style={{ imageRendering: 'auto' }}
           />
         ) : (
@@ -246,12 +246,12 @@ function IdentitySlot({
               aria-label={mt('Reveal clue')}
               animate={{ boxShadow: ['0 0 6px rgba(255,213,74,0.4)', '0 0 12px rgba(255,213,74,0.7)', '0 0 6px rgba(255,213,74,0.4)'] }}
               transition={{ duration: 1.4, repeat: Infinity }}
-              className="flex h-[27px] w-[36px] items-center justify-center rounded-[5px] border-2 border-brand-yellow bg-brand-yellow/25 active:scale-95"
+              className="flex h-[27px] w-[36px] items-center justify-center rounded-lg border-2 border-brand-yellow bg-brand-yellow/25 active:scale-95"
             >
               <Lock className="size-3.5 text-[#33270a]" />
             </motion.button>
           ) : (
-            <div className="flex h-[25px] w-[34px] items-center justify-center rounded-[5px] border border-dashed border-[#33270a]/40 bg-[#33270a]/12">
+            <div className="flex h-[25px] w-[34px] items-center justify-center rounded-lg border border-dashed border-[#33270a]/40 bg-[#33270a]/12">
               <motion.span animate={{ opacity: [0.35, 0.7, 0.35] }} transition={{ duration: 1.6, repeat: Infinity }}>
                 <Lock className="size-3.5 text-[#33270a]/70" aria-label={mt('Hidden clue')} />
               </motion.span>
@@ -265,7 +265,7 @@ function IdentitySlot({
 
 function SlotLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="max-w-[86px] truncate text-center font-poppins text-[9px] font-bold uppercase leading-none tracking-wide text-[#33270a]/80">
+    <span className="max-w-[86px] truncate text-center font-poppins text-[9px] font-bold leading-none text-[#33270a]/80">
       {children}
     </span>
   );
@@ -276,7 +276,7 @@ function NationFlag({ code }: { code: string }) {
   const src = code ? footballGridAssetUrl(`/assets/football-grid/flags/${code}.svg`) : null;
   if (!src) return null;
   return (
-    <span className="block overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgba(0,0,0,0.35)]" style={{ width: 34, height: 23 }}>
+    <span className="block overflow-hidden rounded-[3px]" style={{ width: 34, height: 23 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" width={68} height={46} className="block h-full w-full object-cover" />
     </span>
@@ -291,7 +291,7 @@ export function LeagueBadge({ league }: { league: string }) {
     return <img src={src} alt="" className="h-[28px] w-auto max-w-[50px] object-contain" />;
   }
   return (
-    <span className="flex h-[20px] items-center font-poppins text-[9px] font-black uppercase leading-tight text-[#33270a]">
+    <span className="flex h-[20px] items-center font-poppins text-[9px] font-black leading-tight text-[#33270a]">
       {leagueShort(league)}
     </span>
   );

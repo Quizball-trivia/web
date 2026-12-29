@@ -14,7 +14,7 @@ import { COLLECTION_LAYOUT_PREVIEW, asTabLayout } from "@/features/collection-la
 import { useHasNewUnlocks, useOpenCollectionRequest } from "@/features/unlock/newUnlocks";
 import { NewDot } from "@/features/unlock/NewDot";
 
-const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
+const H = { fontFamily: "'Poppins', sans-serif", lineHeight: 1 } as const;
 
 // Opened on demand: the profile's first paint carries neither.
 const CollectionTab = dynamic(() => import("./CollectionTab").then((m) => m.CollectionTab), { ssr: false, loading: () => <TabSkeleton /> });
@@ -28,7 +28,7 @@ const TABS: readonly Tab[] = ["overview", "collection", "stats"];
 const asTab = (v: string | null): Tab => (TABS as readonly string[]).includes(v ?? "") ? (v as Tab) : "overview";
 
 function TabSkeleton() {
-  return <div className="h-[280px] animate-pulse rounded-[16px] bg-white/[0.04]" />;
+  return <div className="h-[280px] animate-pulse rounded-xl bg-line/30" />;
 }
 
 /**
@@ -99,7 +99,7 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
   return (
     <TabsContext.Provider value={{ album, openAlbum }}>
     <OwnerClubContext.Provider value={ownerClub}>
-      <div className="mt-6 flex gap-1 border-b border-white/10 lg:mt-8" role="tablist" aria-label={t("profileCollection.tabs.label")} data-profile-tabs>
+      <div className="mt-6 flex gap-1 border-b border-line lg:mt-8" role="tablist" aria-label={t("profileCollection.tabs.label")} data-profile-tabs>
         {TABS.map((id, i) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls={tab === id ? `profile-tab-${id}` : undefined} id={`profile-tabbtn-${id}`}
             tabIndex={tab === id ? 0 : -1} onClick={() => pick(id)}
@@ -112,8 +112,8 @@ export function ProfileTabs({ ownerId, ownerName, owner, ownerClub = null, owner
               document.getElementById(`profile-tabbtn-${next}`)?.focus();
             }}
             data-profile-tab={id}
-            className={cn("-mb-px min-h-11 min-w-0 border-b-2 px-2 py-2 text-[12px] [overflow-wrap:anywhere] sm:px-3.5 sm:text-[13px] uppercase transition-colors md:px-5 md:text-[14px]",
-              tab === id ? "border-brand-yellow text-white" : "border-transparent text-white/55 hover:text-white")}
+            className={cn("-mb-px min-h-11 min-w-0 border-b-2 px-2 py-2 text-xs [overflow-wrap:anywhere] sm:px-3.5 sm:text-sm transition-colors md:px-5 md:text-sm",
+              tab === id ? "border-brand-yellow text-white" : "border-transparent text-white/70 hover:text-white")}
             style={H}>
             {t(`profileCollection.tabs.${id}`)}
             {id === "collection" && hasNew && <NewDot className="ml-1.5 inline-block align-middle" />}

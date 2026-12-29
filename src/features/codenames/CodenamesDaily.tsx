@@ -81,9 +81,9 @@ export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, sur
   // No daily board to open (before the first one, or a guest on it): the extra boards are the game.
   const onlyPractice = Boolean(daily.versions && daily.authReady && !day);
   const invite = daily.guestLockedOut && (
-    <div className="rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
-      <p className="text-sm text-white/90">{d.guestToday}</p>
-      <DailySignIn game={game} placement={practice === "left" ? "intro" : "end"} className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black uppercase text-black">{d.playToday}</DailySignIn>
+    <div className="rounded-2xl border border-raised bg-raised px-4 py-3">
+      <p className="text-sm text-white">{d.guestToday}</p>
+      <DailySignIn game={game} placement={practice === "left" ? "intro" : "end"} className="mt-2 inline-flex h-9 items-center rounded-full bg-brand-yellow px-4 text-xs font-black text-black">{d.playToday}</DailySignIn>
     </div>
   );
   if (practice === "on" || (onlyPractice && practice === "unasked")) {
@@ -104,7 +104,7 @@ export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, sur
   const play = solo && hasBoard && day ? (
     <CodenamesPlayView locale={locale} number={number} state={solo} pending={busy} onFlip={flip} selected={pick?.cardId ?? null} onSelect={select}
       notice={(daily.notice || note) && (
-        <p role="status" data-codenames-notice className="mt-2 rounded-xl bg-white/[0.08] px-3 py-2 text-center text-xs font-semibold text-white/85">
+        <p role="status" data-codenames-notice className="mt-2 rounded-xl bg-line/50 px-3 py-2 text-center text-xs font-semibold text-white">
           {daily.notice ? d.notices[daily.notice] : c.staleNotes[note!]}
         </p>
       )}
@@ -118,7 +118,7 @@ export function CodenamesDaily({ locale, onExit, onEvent, initialDay, onDay, sur
   return (
     <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void daily.play()} onExit={onExit} play={play} end={end} wide
       secondary={
-        <button type="button" data-codenames-practice onClick={openPractice} className="min-h-12 w-full rounded-full bg-white/10 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-white/15" style={poppins}>
+        <button type="button" data-codenames-practice onClick={openPractice} className="min-h-12 w-full rounded-full bg-line/50 px-4 py-2 text-sm font-bold text-white hover:bg-line/80" style={poppins}>
           {c.words.practiceTag}
         </button>
       } />

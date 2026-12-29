@@ -25,11 +25,11 @@ function GameStrip({ value, onChange }: { value: string; onChange: (slug: string
         const on = g.slug === value;
         return (
           <button key={g.slug} type="button" onClick={() => onChange(g.slug)} aria-pressed={on} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 md:w-[84px]">
-            <span className={cn("relative aspect-square w-full overflow-hidden rounded-[12px] bg-surface-play-card p-1.5 ring-2 ring-offset-2 ring-offset-surface-page transition", on ? "ring-brand-green-light" : "ring-transparent opacity-60 hover:opacity-100")}>
+            <span className={cn("relative aspect-square w-full overflow-hidden rounded-xl bg-surface-play-card p-1.5 ring-2 ring-offset-2 ring-offset-surface-page transition", on ? "ring-brand-green-light" : "ring-transparent opacity-60 hover:opacity-100")}>
               <DemoModeArt slug={g.slug} className="size-full" sizes="92px" />
               {g.tier && <span className="absolute bottom-0.5 right-0.5 flex size-5 items-center justify-center rounded-full bg-black/70">{(() => { const { Icon, color } = tierConfig[g.tier]; return <Icon weight="fill" className={cn("size-3.5", color)} />; })()}</span>}
             </span>
-            <span className={cn("line-clamp-2 text-center font-poppins text-[9px] font-bold uppercase leading-tight tracking-wide md:text-[10px]", on ? "text-white" : "text-white/50")}>{g.title}</span>
+            <span className={cn("line-clamp-2 text-center font-poppins text-xs font-bold leading-tight md:text-xs", on ? "text-white" : "text-white/70")}>{g.title}</span>
           </button>
         );
       })}
@@ -46,7 +46,7 @@ export function TablesView({ switcher, initialSlug, onBack }: { switcher: "strip
   const userEntry = myEntryFor(game);
 
   const tabs = switcher === "back" ? (
-    <button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-3 py-1.5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/80 hover:bg-white/[0.12]">
+    <button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-1 rounded-full bg-line/50 px-3 py-1.5 font-poppins text-xs font-bold text-white/70 hover:bg-line/50">
       <ChevronLeft className="size-4" />All tables
     </button>
   ) : switcher === "strip" ? (
@@ -63,7 +63,7 @@ export function TablesView({ switcher, initialSlug, onBack }: { switcher: "strip
       />
       {MY_GAMES.slice(0, 4).map((g) => (
         <button key={g.slug} type="button" onClick={() => setSlug(g.slug)}
-          className={cn("font-poppins inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-[10px] font-bold uppercase tracking-wide md:text-[11px]", g.slug === slug ? "bg-brand-orange text-black" : "bg-white/[0.07] text-white/60 hover:bg-white/[0.12]")}>
+          className={cn("font-poppins inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-xs font-bold md:text-xs", g.slug === slug ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50")}>
           <span className="size-5 overflow-hidden rounded-full"><DemoModeArt slug={g.slug} className="size-full" sizes="20px" /></span>{g.title}
         </button>
       ))}
@@ -118,23 +118,23 @@ export function TablesOverview() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-4 font-fun md:py-8">
       <div>
-        <h1 className="text-2xl uppercase text-white md:text-4xl" style={poppins}>Tables</h1>
-        <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">Every game has its own {name.toLowerCase()} table · season 3</p>
+        <h1 className="text-2xl text-white md:text-4xl" style={poppins}>Tables</h1>
+        <p className="mt-1 font-poppins text-xs font-bold text-white/70">Every game has its own {name.toLowerCase()} table · season 3</p>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {MY_GAMES.map((g) => (
-          <button key={g.slug} type="button" onClick={() => setSlug(g.slug)} className="overflow-hidden rounded-[16px] bg-surface-card/40 text-left transition-colors hover:bg-surface-card/60">
+          <button key={g.slug} type="button" onClick={() => setSlug(g.slug)} className="overflow-hidden rounded-xl bg-surface-card/40 text-left transition-colors hover:bg-surface-card/60">
             <div className="flex items-center gap-3 p-3">
               <span className="aspect-video w-20 shrink-0 overflow-hidden rounded-lg"><DemoModeArt slug={g.slug} className="size-full" sizes="80px" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-poppins text-[13px] font-semibold uppercase text-white">{g.title}</span>
+                <span className="block truncate font-poppins text-sm font-semibold text-white">{g.title}</span>
                 <TierChip game={g} />
               </span>
               <span className="text-right">
                 <span className="block text-xl leading-none tabular-nums text-brand-yellow" style={poppins}>#{g.rank.toLocaleString()}</span>
-                <span className="font-poppins text-[9px] font-bold uppercase tracking-wide text-white/45">you</span>
+                <span className="font-poppins text-xs font-bold text-white/50">you</span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-white/40" />
+              <ChevronRight className="size-4 shrink-0 text-white/50" />
             </div>
             <div className="px-2 pb-2"><LeaderboardTable entries={boardFor(g).slice(0, 3)} pointsLabel="RP" compact /></div>
           </button>
@@ -144,9 +144,9 @@ export function TablesOverview() {
         <SectionHead title="Other tables" hint="Play 3 matches to get on one" />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
           {unranked.map((g) => (
-            <button key={g.slug} type="button" onClick={() => setSlug(g.slug)} className="flex items-center gap-2 rounded-lg bg-white/[0.05] p-1.5 text-left hover:bg-white/[0.08]">
+            <button key={g.slug} type="button" onClick={() => setSlug(g.slug)} className="flex items-center gap-2 rounded-lg bg-line/30 p-1.5 text-left hover:bg-line/50">
               <span className="aspect-video w-12 shrink-0 overflow-hidden rounded"><DemoModeArt slug={g.slug} className="size-full" sizes="48px" /></span>
-              <span className="line-clamp-2 font-poppins text-[10px] font-bold uppercase leading-tight text-white/75">{g.title}</span>
+              <span className="line-clamp-2 font-poppins text-xs font-bold leading-tight text-white/70">{g.title}</span>
             </button>
           ))}
         </div>
@@ -159,21 +159,21 @@ export function TablesOverview() {
 
 function StreakCard() {
   return (
-    <div className="rounded-[20px] bg-surface-card/40 p-4 backdrop-blur-sm md:p-5">
+    <div className="rounded-xl bg-surface-card/40 p-4 backdrop-blur-sm md:p-5">
       <div className="flex items-center gap-3">
         <Flame className="size-10 shrink-0 fill-brand-orange text-brand-orange" />
         <div className="min-w-0 flex-1">
-          <div className="text-3xl leading-none text-white" style={poppins}>{STREAK.current}<span className="ml-1.5 text-sm uppercase text-white/70">day streak</span></div>
-          <p className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55 md:text-[11px]">Play any game&apos;s daily to keep it</p>
+          <div className="text-3xl leading-none text-white" style={poppins}>{STREAK.current}<span className="ml-1.5 text-sm text-white/70">day streak</span></div>
+          <p className="mt-1 font-poppins text-xs font-bold text-white/70 md:text-xs">Play any game&apos;s daily to keep it</p>
         </div>
         <div className="text-right">
-          <div className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">Best</div>
+          <div className="font-poppins text-xs font-bold text-white/70">Best</div>
           <div className="text-2xl leading-none text-brand-yellow" style={poppins}>{STREAK.best}</div>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-14 gap-1" style={{ gridTemplateColumns: "repeat(14, minmax(0, 1fr))" }}>
         {STREAK.lastDays.map((on, i) => (
-          <span key={i} className={cn("h-4 rounded-[4px] md:h-5", on ? "bg-brand-orange" : "bg-white/[0.08]", i === STREAK.lastDays.length - 1 && "ring-2 ring-white ring-offset-1 ring-offset-surface-page")} />
+          <span key={i} className={cn("h-4 rounded-[4px] md:h-5", on ? "bg-white text-black" : "bg-line/50", i === STREAK.lastDays.length - 1 && "ring-2 ring-white ring-offset-1 ring-offset-surface-page")} />
         ))}
       </div>
     </div>
@@ -183,10 +183,10 @@ function StreakCard() {
 function ProfileHeader() {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex size-16 items-center justify-center rounded-full bg-brand-blue text-xl text-white ring-4 ring-white/10 md:size-20" style={poppins}>NQ</div>
+      <div className="flex size-16 items-center justify-center rounded-full bg-brand-blue text-xl text-white ring-4 ring-line md:size-20" style={poppins}>NQ</div>
       <div>
-        <h1 className="text-2xl uppercase leading-none text-white md:text-4xl" style={poppins}>{ME.username}</h1>
-        <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">Georgia · FC Barcelona · Level 34</p>
+        <h1 className="text-2xl leading-none text-white md:text-4xl" style={poppins}>{ME.username}</h1>
+        <p className="mt-1 font-poppins text-xs font-bold text-white/70">Georgia · FC Barcelona · Level 34</p>
       </div>
     </div>
   );
@@ -202,14 +202,14 @@ export function ProfileShields() {
       <ProfileHeader />
       <StreakCard />
       <div>
-        <SectionHead title={`My ${name.toLowerCase()}`} hint={`${ranked.length} of ${GAMES.length} games`} right={<span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-brand-yellow">All tables ›</span>} />
+        <SectionHead title={`My ${name.toLowerCase()}`} hint={`${ranked.length} of ${GAMES.length} games`} right={<span className="font-poppins text-xs font-bold text-brand-yellow">All tables ›</span>} />
         <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 scrollbar-hide md:grid md:grid-cols-5 md:overflow-visible">
           {ranked.map((g) => (
-            <button key={g.slug} type="button" onClick={() => open(g.slug)} className="flex w-[118px] shrink-0 flex-col items-center rounded-[16px] bg-surface-card/40 p-3 text-center md:w-auto">
+            <button key={g.slug} type="button" onClick={() => open(g.slug)} className="flex w-[118px] shrink-0 flex-col items-center rounded-xl bg-surface-card/40 p-3 text-center md:w-auto">
               <TierShield game={g} size={72} />
-              <span className="mt-2 line-clamp-2 font-poppins text-[11px] font-semibold uppercase leading-tight text-white">{g.title}</span>
+              <span className="mt-2 line-clamp-2 font-poppins text-xs font-semibold leading-tight text-white">{g.title}</span>
               <TierChip game={g} className="mt-1 flex-wrap justify-center" />
-              <span className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">#{g.rank.toLocaleString()} world</span>
+              <span className="mt-1 font-poppins text-xs font-bold text-white/70">#{g.rank.toLocaleString()} world</span>
             </button>
           ))}
         </div>
@@ -231,30 +231,30 @@ export function ProfileList() {
         <ProfileHeader />
         <StreakCard />
       </div>
-      <div className="overflow-hidden rounded-[20px] bg-surface-card/40">
+      <div className="overflow-hidden rounded-xl bg-surface-card/40">
         <div className="flex items-center justify-between px-4 pt-4 md:px-5">
-          <h2 className="text-base uppercase text-white md:text-xl" style={poppins}>{name} by game</h2>
-          <span className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">Season 3</span>
+          <h2 className="text-base text-white md:text-xl" style={poppins}>{name} by game</h2>
+          <span className="font-poppins text-xs font-bold text-white/50">Season 3</span>
         </div>
-        <div className="mt-2 divide-y divide-white/[0.06]">
+        <div className="mt-2 divide-y divide-line">
           {ranked.map((g) => (
-            <button key={g.slug} type="button" onClick={() => open(g.slug)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-white/[0.03] md:px-5">
+            <button key={g.slug} type="button" onClick={() => open(g.slug)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-line/30 md:px-5">
               <span className="aspect-video w-16 shrink-0 overflow-hidden rounded-md md:w-20"><DemoModeArt slug={g.slug} className="size-full" sizes="80px" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-poppins text-[12px] font-semibold uppercase text-white md:text-sm">{g.title}</span>
+                <span className="block truncate font-poppins text-xs font-semibold text-white md:text-sm">{g.title}</span>
                 <TierChip game={g} />
               </span>
               <span className="text-right">
                 <span className="block text-base leading-none tabular-nums text-white md:text-lg" style={poppins}>#{g.rank.toLocaleString()}</span>
-                <span className="font-poppins text-[9px] font-bold uppercase tracking-wide text-white/45">world</span>
+                <span className="font-poppins text-xs font-bold text-white/50">world</span>
               </span>
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-1.5 px-4 pb-4 pt-3 md:px-5">
-          <span className="mr-1 self-center font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">Not ranked yet</span>
-          {unranked.slice(0, 8).map((g) => <span key={g.slug} className="rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/60">{g.title}</span>)}
-          <span className="rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/40">+{unranked.length - 8}</span>
+          <span className="mr-1 self-center font-poppins text-xs font-bold text-white/50">Not ranked yet</span>
+          {unranked.slice(0, 8).map((g) => <span key={g.slug} className="rounded-full bg-line/30 px-2.5 py-1 font-poppins text-xs font-bold text-white/70">{g.title}</span>)}
+          <span className="rounded-full bg-line/30 px-2.5 py-1 font-poppins text-xs font-bold text-white/50">+{unranked.length - 8}</span>
         </div>
       </div>
       <ProfileStatsNote />
@@ -271,15 +271,15 @@ export function ProfileBadges() {
   const month = Array.from({ length: 35 }, (_, i) => (i < 12 ? (i * 7) % 5 !== 0 : true) && i !== 30);
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-4 font-fun md:py-8">
-      <div className="rounded-[20px] bg-surface-card/40 p-4 md:p-6">
+      <div className="rounded-xl bg-surface-card/40 p-4 md:p-6">
         <div className="flex items-center gap-3">
-          <div className="flex size-16 items-center justify-center rounded-full bg-brand-blue text-xl text-white ring-4 ring-white/10 md:size-20" style={poppins}>NQ</div>
+          <div className="flex size-16 items-center justify-center rounded-full bg-brand-blue text-xl text-white ring-4 ring-line md:size-20" style={poppins}>NQ</div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl uppercase leading-none text-white md:text-4xl" style={poppins}>{ME.username}</h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-2.5 py-1 text-sm text-brand-orange" style={poppins}><Flame className="size-4 fill-brand-orange" />{STREAK.current}</span>
+              <h1 className="text-2xl leading-none text-white md:text-4xl" style={poppins}>{ME.username}</h1>
+              <span className="inline-flex items-center gap-1 rounded-full bg-raised px-2.5 py-1 text-sm text-white/70" style={poppins}><Flame className="size-4 fill-brand-orange" />{STREAK.current}</span>
             </div>
-            <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">Georgia · FC Barcelona · Level 34</p>
+            <p className="mt-1 font-poppins text-xs font-bold text-white/70">Georgia · FC Barcelona · Level 34</p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -287,43 +287,43 @@ export function ProfileBadges() {
             const { Icon, color } = tierConfig[g.tier!];
             return (
               <button key={g.slug} type="button" onClick={() => open(g.slug)} title={`${g.title} · ${g.tier}`} className="relative">
-                <span className="block size-11 overflow-hidden rounded-[12px] bg-surface-play-card p-1 ring-1 ring-white/10 md:size-12"><DemoModeArt slug={g.slug} className="size-full" sizes="48px" /></span>
+                <span className="block size-11 overflow-hidden rounded-xl bg-surface-play-card p-1 ring-1 ring-line md:size-12"><DemoModeArt slug={g.slug} className="size-full" sizes="48px" /></span>
                 <span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full bg-black ring-2 ring-surface-page"><Icon weight="fill" className={cn("size-3", color)} /></span>
               </button>
             );
           })}
-          <span className="ml-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">{ranked.length} {name.toLowerCase()} games</span>
+          <span className="ml-1 font-poppins text-xs font-bold text-white/50">{ranked.length} {name.toLowerCase()} games</span>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <button type="button" onClick={() => open(best.slug)} className="relative overflow-hidden rounded-[20px] p-4 text-left md:p-5" style={{ backgroundColor: "#0F1F26" }}>
+        <button type="button" onClick={() => open(best.slug)} className="relative overflow-hidden rounded-xl p-4 text-left md:p-5" style={{ backgroundColor: "#051A32" }}>
           <div className="flex items-center gap-4">
             <TierShield game={best} size={70} />
             <div className="min-w-0">
-              <div className="font-poppins text-[10px] font-black uppercase tracking-[0.14em] text-brand-yellow">Best {name.toLowerCase()}</div>
-              <div className="mt-1 truncate text-xl uppercase leading-none text-white md:text-2xl" style={poppins}>{best.title}</div>
+              <div className="font-poppins text-xs font-black text-brand-yellow">Best {name.toLowerCase()}</div>
+              <div className="mt-1 truncate text-xl leading-none text-white md:text-2xl" style={poppins}>{best.title}</div>
               <div className="mt-1.5"><TierChip game={best} /></div>
-              <div className="mt-2 text-3xl leading-none tabular-nums text-white" style={poppins}>#{best.rank}<span className="ml-1.5 text-xs uppercase text-white/55">world</span></div>
+              <div className="mt-2 text-3xl leading-none tabular-nums text-white" style={poppins}>#{best.rank}<span className="ml-1.5 text-xs text-white/70">world</span></div>
             </div>
           </div>
         </button>
-        <div className="rounded-[20px] bg-surface-card/40 p-4 md:p-5">
+        <div className="rounded-xl bg-surface-card/40 p-4 md:p-5">
           <div className="flex items-center justify-between">
-            <span className="text-base uppercase text-white" style={poppins}>November</span>
-            <span className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">Best streak {STREAK.best}</span>
+            <span className="text-base text-white" style={poppins}>November</span>
+            <span className="font-poppins text-xs font-bold text-white/70">Best streak {STREAK.best}</span>
           </div>
           <div className="mt-3 grid grid-cols-7 gap-1">
-            {month.map((on, i) => <span key={i} className={cn("h-6 rounded-[4px] md:h-7", i > 12 ? "bg-white/[0.04]" : on ? "bg-brand-orange" : "bg-white/[0.08]", i === 12 && "ring-2 ring-white")} />)}
+            {month.map((on, i) => <span key={i} className={cn("h-6 rounded-[4px] md:h-7", i > 12 ? "bg-line/30" : on ? "bg-white text-black" : "bg-line/50", i === 12 && "ring-2 ring-white")} />)}
           </div>
         </div>
       </div>
 
       <div className="space-y-1.5">
         {ranked.slice(1).map((g) => (
-          <button key={g.slug} type="button" onClick={() => open(g.slug)} className="flex w-full items-center gap-3 rounded-xl bg-white/[0.04] p-2 pr-3 text-left hover:bg-white/[0.07]">
+          <button key={g.slug} type="button" onClick={() => open(g.slug)} className="flex w-full items-center gap-3 rounded-xl bg-line/30 p-2 pr-3 text-left hover:bg-line/50">
             <span className="aspect-video w-14 shrink-0 overflow-hidden rounded-md"><DemoModeArt slug={g.slug} className="size-full" sizes="56px" /></span>
-            <span className="min-w-0 flex-1 truncate font-poppins text-[12px] font-semibold uppercase text-white">{g.title}</span>
+            <span className="min-w-0 flex-1 truncate font-poppins text-xs font-semibold text-white">{g.title}</span>
             <TierChip game={g} />
             <span className="w-16 text-right text-sm tabular-nums text-white" style={poppins}>#{g.rank.toLocaleString()}</span>
           </button>
@@ -336,7 +336,7 @@ export function ProfileBadges() {
 
 function ProfileStatsNote() {
   return (
-    <p className="rounded-[12px] border border-dashed border-white/15 px-4 py-3 font-poppins text-[11px] uppercase tracking-wide text-white/45">
+    <p className="rounded-xl border border-dashed border-line px-4 py-3 font-poppins text-xs text-white/50">
       The rest of today&apos;s profile stays as it is below this (rank card, win/draw/loss, recent matches, trophies).
     </p>
   );

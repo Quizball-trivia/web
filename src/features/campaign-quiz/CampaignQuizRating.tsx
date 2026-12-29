@@ -175,12 +175,12 @@ export function CampaignQuizRating({ slug, initialRating, locale = 'en' }: Campa
     <section
       id="quiz-rating"
       aria-labelledby="quiz-rating-heading"
-      className="scroll-mt-24 rounded-[24px] border-0 bg-brand-blue px-5 py-7 text-center sm:px-8"
+      className="scroll-mt-24 rounded-xl border-0 bg-raised px-5 py-7 text-center sm:px-8"
     >
       <h2 id="quiz-rating-heading" className="text-xl font-black text-white">
         {copy.heading}
       </h2>
-      <p className="mt-1 text-sm font-semibold text-white/75">
+      <p className="mt-1 text-sm font-semibold text-white/70">
         {aggregate.count > 0 && aggregate.average !== null
           ? `${formatCampaignNumber(aggregate.average, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${copy.outOf} · ${formatCampaignNumber(aggregate.count, locale)} ${
               locale === 'ru'
@@ -209,7 +209,7 @@ export function CampaignQuizRating({ slug, initialRating, locale = 'en' }: Campa
                 className={`size-8 ${
                   filled
                     ? 'fill-brand-yellow text-brand-yellow'
-                    : 'fill-transparent text-white/55'
+                    : 'fill-transparent text-white/70'
                 }`}
                 aria-hidden
               />
@@ -219,7 +219,7 @@ export function CampaignQuizRating({ slug, initialRating, locale = 'en' }: Campa
       </div>
 
       {message ? (
-        <p role="status" className="mt-3 text-sm font-semibold text-white/65">
+        <p role="status" className="mt-3 text-sm font-semibold text-white/70">
           {message}
         </p>
       ) : null}

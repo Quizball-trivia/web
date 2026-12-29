@@ -289,11 +289,11 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
   const playNowMemberHref = game.modeId === "grid" ? "/tic-tac-toe?source=matchmaking&pack=european" : "/auction";
   return (
     <PublicPageFrame>
-      <nav aria-label={locale === "it" ? "Percorso di navigazione" : locale === "ar" ? "مسار التنقل" : locale === "id" ? "Jejak navigasi" : "Breadcrumb"} className="text-xs font-semibold uppercase tracking-wide text-white/55">
+      <nav aria-label={locale === "it" ? "Percorso di navigazione" : locale === "ar" ? "مسار التنقل" : locale === "id" ? "Jejak navigasi" : "Breadcrumb"} className="text-xs font-semibold text-white/70">
         <ol className="flex items-center gap-1">
           <li><Link href={`/${locale}`} className="hover:text-white">{home.nav.games}</Link></li>
           <li aria-hidden><ChevronRight className="size-3" /></li>
-          <li className="text-white/85" aria-current="page">{copy.title}</li>
+          <li className="text-white" aria-current="page">{copy.title}</li>
         </ol>
       </nav>
 
@@ -302,18 +302,18 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
           DOM order keeps the board right after the hero. */}
       <section className="mt-4 grid items-start gap-8 md:grid-cols-[1.2fr_1fr] md:grid-rows-[auto_1fr]">
         <div className="md:col-start-1 md:row-start-1">
-          <h1 className="text-3xl font-black uppercase leading-tight md:text-5xl">{copy.title}</h1>
-          <p className="mt-4 text-base leading-relaxed text-white/80 md:text-lg">{copy.intro}</p>
+          <h1 className="text-3xl font-black leading-tight md:text-5xl">{copy.title}</h1>
+          <p className="mt-4 text-base leading-relaxed text-white/70 md:text-lg">{copy.intro}</p>
           {crossLinkHref && crossLinkGame && <BuscaminasBanner locale={locale} href={crossLinkHref} target={crossLinkGame.modeId === "triviaMines" ? "triviaMines" : "buscaminas"} />}
           <p className="mt-3 text-sm font-semibold text-brand-yellow">{fullGame ? fullGame.label : botPlay ? labels.playNowLabel : game.guest === "demo" ? (isCoinSample ? labels.coinLabel : isDaily ? labels.guestDaily : labels.guest) : home.cards.accountRequired}</p>
           {botPlay ? (
             <section aria-label={labels.playNow} className="mt-6 flex flex-col items-start gap-3">
-              <PlayNowLink modeId={game.modeId} locale={locale} guestHref={playNowGuestHref} memberHref={playNowMemberHref} className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-brand-green text-white hover:bg-brand-green-deep px-8 text-base font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-70">
+              <PlayNowLink modeId={game.modeId} locale={locale} guestHref={playNowGuestHref} memberHref={playNowMemberHref} className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep px-8 text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-70">
                 {labels.playNow}
               </PlayNowLink>
-              <p className="text-sm text-white/75">{labels.playNowNote}</p>
+              <p className="text-sm text-white/70">{labels.playNowNote}</p>
               {game.modeId === "grid" && (
-                <Link href="/tic-tac-toe/local" className="inline-flex min-h-11 items-center rounded-full border border-white/25 px-5 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+                <Link href="/tic-tac-toe/local" className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm font-bold text-white transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
                   {labels.samePhone}
                 </Link>
               )}
@@ -321,7 +321,7 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
           ) : game.guest === "demo" && game.demoSlug ? (
             <PublicGameEmbed modeId={game.modeId} demoSlug={game.demoSlug} locale={locale} pagePath={path} playPath={game.playPath} engineEmitsEvents={engineEmitsEvents(game.demoSlug)} practiceLocalised={!game.practiceLocales || game.practiceLocales.includes(locale)} copy={{ start: fullGame ? fullGame.start : isCoinSample ? labels.coinStart : isDaily ? labels.startDaily : labels.start, note: fullGame ? fullGame.note : isCoinSample ? labels.coinNote : isDaily ? labels.noteDaily : labels.note, exit: labels.exit, english: labels.english, title: copy.title }} />
           ) : (
-            <SignInLink placement="game_page_hero" modeId={game.modeId} returnTo={game.playPath} className="mt-6 inline-flex h-14 items-center justify-center rounded-full bg-brand-yellow px-8 text-base font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{home.nav.signIn}</SignInLink>
+            <SignInLink placement="game_page_hero" modeId={game.modeId} returnTo={game.playPath} className="mt-6 inline-flex h-14 items-center justify-center rounded-xl bg-brand-yellow px-8 text-base font-bold text-black hover:bg-brand-yellow-deep">{home.nav.signIn}</SignInLink>
           )}
         </div>
         <div className="md:col-start-2 md:row-span-2 md:row-start-1">
@@ -331,12 +331,12 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
             </div>
           )}
           {botPlay && (
-            <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-brand-blue p-5">
-              <h2 className="text-lg font-bold uppercase">{labels.ranked}</h2>
+            <section aria-label={labels.ranked} className="mt-6 rounded-2xl bg-surface p-5">
+              <h2 className="text-lg font-bold">{labels.ranked}</h2>
               {SEASON_3_ENABLED ? (
-                <AccessText guest={<p className="mt-2 text-sm text-white/85">{guestRankCopy[locale].practice}</p>} member={null} />
-              ) : <p className="mt-2 text-sm text-white/85">{labels.rankedText}</p>}
-              <SignInLink href={SEASON_3_ENABLED ? SIGN_UP_PATH : undefined} memberLabel={labels.ranked} placement="game_page_ranked" modeId={game.modeId} returnTo={game.playPath} className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{SEASON_3_ENABLED ? guestRankCopy[locale].signup : labels.ranked}</SignInLink>
+                <AccessText guest={<p className="mt-2 text-sm text-white">{guestRankCopy[locale].practice}</p>} member={null} />
+              ) : <p className="mt-2 text-sm text-white">{labels.rankedText}</p>}
+              <SignInLink href={SEASON_3_ENABLED ? SIGN_UP_PATH : undefined} memberLabel={labels.ranked} placement="game_page_ranked" modeId={game.modeId} returnTo={game.playPath} className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand-yellow px-6 text-sm font-bold text-black hover:bg-brand-yellow-deep">{SEASON_3_ENABLED ? guestRankCopy[locale].signup : labels.ranked}</SignInLink>
             </section>
           )}
           {(game.modeId === "ranked" || game.modeId === "grid" || game.modeId === "auction") && <PublicPageBoard modeId={game.modeId} locale={locale} playPath={game.playPath} />}
@@ -351,25 +351,25 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
 
       {details.length > 0 && (
         <section className="mt-12 max-w-3xl">
-          <h2 className="text-xl font-bold uppercase md:text-2xl">{labels.details}</h2>
-          {details.map((paragraph) => <p key={paragraph} className="mt-3 text-sm leading-relaxed text-white/75 md:text-base">{paragraph}</p>)}
+          <h2 className="text-xl font-bold md:text-2xl">{labels.details}</h2>
+          {details.map((paragraph) => <p key={paragraph} className="mt-3 text-sm leading-relaxed text-white/70 md:text-base">{paragraph}</p>)}
           {!season3Auction && <p className="mt-3 text-sm font-semibold text-brand-yellow">{copy.reward}</p>}
         </section>
       )}
 
       {season3Auction ? null : botPlay ? (
         <section className="mt-12 max-w-3xl">
-          <h2 className="text-lg font-bold uppercase">{labels.training}</h2>
-          <p className="mt-2 text-sm text-white/75">{labels.trainingText}</p>
+          <h2 className="text-lg font-bold">{labels.training}</h2>
+          <p className="mt-2 text-sm text-white/70">{labels.trainingText}</p>
           {game.demoSlug && (
             <PublicGameEmbed variant="inline" modeId={game.modeId} demoSlug={game.demoSlug} locale={locale} pagePath={path} playPath={game.playPath} engineEmitsEvents={engineEmitsEvents(game.demoSlug)} practiceLocalised={!game.practiceLocales || game.practiceLocales.includes(locale)} copy={{ start: isCoinSample ? labels.coinStart : isDaily ? labels.startDaily : labels.start, note: isCoinSample ? labels.coinNote : isDaily ? labels.noteDaily : labels.note, exit: labels.exit, english: labels.english, title: copy.title }} />
           )}
         </section>
       ) : (
-        <section className="mt-12 max-w-3xl rounded-2xl bg-brand-blue p-5">
-          <h2 className="text-lg font-bold uppercase">{fullGame ? fullGame.account : competitive ? labels.compete : isDaily || isCoinSample ? labels.accountDaily : labels.account}</h2>
-          <p className="mt-2 text-sm text-white/85">{fullGame ? fullGame.accountText : competitive ? labels.competeText : isCoinSample ? labels.coinAccountText : isDaily ? labels.accountTextDaily : labels.accountText}</p>
-          <SignInLink placement="game_page_account" modeId={game.modeId} returnTo={fullGame ? "/play" : game.playPath} className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{labels.member}</SignInLink>
+        <section className="mt-12 max-w-3xl rounded-2xl bg-surface p-5">
+          <h2 className="text-lg font-bold">{fullGame ? fullGame.account : competitive ? labels.compete : isDaily || isCoinSample ? labels.accountDaily : labels.account}</h2>
+          <p className="mt-2 text-sm text-white">{fullGame ? fullGame.accountText : competitive ? labels.competeText : isCoinSample ? labels.coinAccountText : isDaily ? labels.accountTextDaily : labels.accountText}</p>
+          <SignInLink placement="game_page_account" modeId={game.modeId} returnTo={fullGame ? "/play" : game.playPath} className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand-yellow px-6 text-sm font-bold text-black hover:bg-brand-yellow-deep">{labels.member}</SignInLink>
         </section>
       )}
 
@@ -378,8 +378,8 @@ export function PublicGameScreen({ game, locale }: { game: PublicGame; locale: S
 
       <section className="mt-12">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-xl font-bold uppercase md:text-2xl">{labels.related}</h2>
-          <Link href={`/${locale}`} className="text-sm font-bold uppercase tracking-wide text-brand-yellow hover:underline">{labels.all}</Link>
+          <h2 className="text-xl font-bold md:text-2xl">{labels.related}</h2>
+          <Link href={`/${locale}`} className="text-sm font-bold text-brand-yellow hover:underline">{labels.all}</Link>
         </div>
         <div className="mt-4"><PublicCardGrid games={related} locale={locale} surface="public_game" deferArtwork /></div>
       </section>

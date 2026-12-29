@@ -81,7 +81,7 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
     return (
       <>
         <TopBar brand={game.brand(locale)} seconds={seconds} exitLabel={shared.leave} onExit={() => setLeaving(true)}
-          right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums">{view.scores[mySeat]} – {view.scores[mySeat === 0 ? 1 : 0]}</span>} />
+          right={<span className="shrink-0 text-xs font-black text-white/70 tabular-nums">{view.scores[mySeat]} – {view.scores[mySeat === 0 ? 1 : 0]}</span>} />
         <div className="mt-3 flex flex-1 flex-col" data-duel-ranked={game.id} data-duel-phase={view.phase}>
           {game.board({
             view, mySeat, names: [seats[0]?.name ?? "—", seats[1]?.name ?? "—"], avatars: [seats[0].avatar, seats[1].avatar],
@@ -107,7 +107,7 @@ export function duelRankedScreens<V extends DuelRankedView, C>(game: {
       <Frame lang={locale}>
         <div className="flex flex-1 flex-col px-4 pb-6 pt-4">
           <div className="mt-4 text-center">
-            <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{game.brand(locale).join(" ")}</p>
+            <p className="text-xs font-black opacity-75">{game.brand(locale).join(" ")}</p>
             <ResultSeats seats={seats} me={me} rival={rival} youLabel={shared.you}
               heading={firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}
               outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}

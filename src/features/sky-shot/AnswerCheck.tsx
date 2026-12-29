@@ -33,7 +33,7 @@ export function AnswerCheck({ text, copy, immediate = false, notice, clockLine }
         <span className="absolute inset-0 rounded-full border-4 border-black/10" />
         <span className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-brand-blue motion-reduce:animate-none" />
         <motion.span animate={lookingUp && !reduce ? { x: [0, 3, 0, -3, 0], y: [-3, 0, 3, 0, -3] } : { x: 0, y: 0 }} transition={lookingUp && !reduce ? { duration: 1.4, repeat: Infinity, ease: "linear" } : undefined}>
-          <Search className="size-5 text-brand-blue" strokeWidth={3} />
+          <Search className="size-5 text-info" strokeWidth={3} />
         </motion.span>
       </span>
       <span className="min-w-0 flex-1">

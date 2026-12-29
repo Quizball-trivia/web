@@ -66,7 +66,7 @@ function SceneFill({ id }: { id: StadiumId }) {
   );
 }
 
-const H2 = 'mb-4 mt-10 text-sm font-extrabold uppercase text-white/60 first:mt-0';
+const H2 = 'mb-4 mt-10 text-sm font-extrabold text-white/70 first:mt-0';
 
 function Card({ el, className }: { el: ReactNode; className: string }) {
   return <CompletionCard frame={el} look={LOOK} tierLabel="GOAT" rpLabel="3410RP" className={className} />;
@@ -93,12 +93,12 @@ export function CompletionPreview() {
       <h2 className={H2}>Completion frames · 300 px</h2>
       <div className="flex flex-wrap gap-6" data-completion-frames>
         {FRAMES.map((f) => (
-          <figure key={f.id} className="flex flex-col items-center gap-2 rounded-xl bg-white/5 p-3" data-frame={f.id}>
+          <figure key={f.id} className="flex flex-col items-center gap-2 rounded-xl bg-line/30 p-3" data-frame={f.id}>
             <Card el={f.make()} className="w-[300px]" />
             <div className="flex w-full items-end justify-between gap-3">
-              <figcaption className="text-xs font-bold text-white/75">
+              <figcaption className="text-xs font-bold text-white/70">
                 {f.frame}
-                <span className="block font-semibold text-white/45">{f.award}</span>
+                <span className="block font-semibold text-white/50">{f.award}</span>
               </figcaption>
               <Card el={f.make()} className="w-[40px]" />
             </div>
@@ -114,40 +114,40 @@ export function CompletionPreview() {
       </div>
 
       <h2 className={H2}>At 40 px (leaderboard row), results last</h2>
-      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white/5 p-4" data-completion-40>
+      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-line/30 p-4" data-completion-40>
         {FRAMES.map((f) => (
           <div key={f.id} className="flex flex-col items-center gap-1">
             <Card el={f.make()} className="w-[40px]" />
-            <span className="text-[9px] font-bold uppercase text-white/50">{f.id}</span>
+            <span className="text-[9px] font-bold text-white/70">{f.id}</span>
           </div>
         ))}
-        <div className="mx-2 h-16 w-px bg-white/15" />
+        <div className="mx-2 h-16 w-px bg-line/80" />
         <div className="flex flex-col items-center gap-1">
           <GoldenBallCard className="w-[40px]" />
-          <span className="text-[9px] font-bold uppercase text-white/50">g. ball</span>
+          <span className="text-[9px] font-bold text-white/70">g. ball</span>
         </div>
       </div>
 
       <h2 className={H2}>Results vs completion</h2>
-      <div className="flex flex-wrap items-start gap-8 rounded-xl bg-white/5 p-5" data-results-vs>
+      <div className="flex flex-wrap items-start gap-8 rounded-xl bg-line/30 p-5" data-results-vs>
         <figure className="flex flex-col items-center gap-2">
           <GoldenBallCard className="w-[300px]" />
-          <figcaption className="text-center text-xs font-bold text-white/75">
+          <figcaption className="text-center text-xs font-bold text-white/70">
             Results · Golden Ball
-            <span className="block font-semibold text-white/45">metal, engraved plate, medallion, trophy in hand</span>
+            <span className="block font-semibold text-white/50">metal, engraved plate, medallion, trophy in hand</span>
           </figcaption>
         </figure>
         <figure className="flex flex-col items-center gap-2">
           <Card el={<AlbumFrame />} className="w-[300px]" />
-          <figcaption className="text-center text-xs font-bold text-white/75">
+          <figcaption className="text-center text-xs font-bold text-white/70">
             Completion · Collector
-            <span className="block font-semibold text-white/45">paper and cloth, woven tag at the bottom-left</span>
+            <span className="block font-semibold text-white/50">paper and cloth, woven tag at the bottom-left</span>
           </figcaption>
         </figure>
       </div>
 
       <h2 className={H2}>In HonourCard via frameOverride (tier layout), with a flag</h2>
-      <div className="flex flex-wrap items-end gap-4 rounded-xl bg-white/5 p-4" data-completion-override>
+      <div className="flex flex-wrap items-end gap-4 rounded-xl bg-line/30 p-4" data-completion-override>
         {FRAMES.map((f) => (
           <HonourCard key={f.id} frame={OVERRIDE_REF} frameOverride={f.make()} look={LOOK} tierLabel="GOAT" rpLabel="3410RP" country="GE" className="w-[150px]" />
         ))}
@@ -193,7 +193,7 @@ export function CompletionPreview() {
           <WovenTitleLabel text="Name on the Shirt" className="text-lg" />
           <div className="flex flex-col items-center gap-1 rounded-lg bg-[#13232B] px-4 py-3">
             <span className="text-sm font-extrabold">{NICK}</span>
-            <WovenTitleLabel text="Name on the Shirt" className="text-[11px]" />
+            <WovenTitleLabel text="Name on the Shirt" className="text-xs" />
           </div>
         </Mark>
         <Mark title="“100” seal" sub="100 badges · on the badge checklist">
@@ -220,11 +220,11 @@ export function CompletionPreview() {
 
 function Mark({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
-    <figure className="flex flex-col items-center gap-4 rounded-xl bg-white/5 p-4" data-mark={title}>
+    <figure className="flex flex-col items-center gap-4 rounded-xl bg-line/30 p-4" data-mark={title}>
       {children}
-      <figcaption className="mt-auto text-center text-xs font-bold text-white/75">
+      <figcaption className="mt-auto text-center text-xs font-bold text-white/70">
         {title}
-        <span className="block font-semibold text-white/45">{sub}</span>
+        <span className="block font-semibold text-white/50">{sub}</span>
       </figcaption>
     </figure>
   );
@@ -242,7 +242,7 @@ function CrestSizes() {
           <PageCrest code={p.code} name={p.name} accent={p.accent} compact className="w-6 shrink-0" />
           <PageCrest code={p.code} name={p.name} accent={p.accent} className="w-12 shrink-0" />
           <PageCrest code={p.code} name={p.name} accent={p.accent} className="w-40 shrink-0" />
-          <span className="pb-1 font-poppins text-[11px] font-bold uppercase text-white/60">{'invented' in p ? `${p.name} (invented fallback)` : p.name}</span>
+          <span className="pb-1 font-poppins text-xs font-bold text-white/70">{'invented' in p ? `${p.name} (invented fallback)` : p.name}</span>
         </div>
       ))}
     </div>

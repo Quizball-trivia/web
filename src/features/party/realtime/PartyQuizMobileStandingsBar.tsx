@@ -61,7 +61,7 @@ export function PartyQuizMobileStandingsBar({
             >
               <span
                 className={cn(
-                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-black tabular-nums text-white',
+                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-black tabular-nums text-white',
                   rankStyle.pillBg,
                 )}
                 style={{ boxShadow: rankStyle.glow }}
@@ -80,8 +80,8 @@ export function PartyQuizMobileStandingsBar({
                 />} />
                 {player.isSelf && (
                   <span
-                    className="absolute -top-1.5 -right-1.5 -rotate-[8deg] rounded-md bg-brand-orange px-1 py-[1px] text-white shadow-[0_1px_3px_rgba(0,0,0,0.35)] font-poppins font-black uppercase"
-                    style={{ fontSize: 7, letterSpacing: '0.06em', lineHeight: 1 }}
+                    className="absolute -top-1.5 -right-1.5 -rotate-[8deg] rounded-md bg-brand-orange px-1 py-[1px] text-play-ink font-poppins font-black"
+                    style={{ fontSize: 7, lineHeight: 1 }}
                   >
                     {t('common.you')}
                   </span>
@@ -93,7 +93,7 @@ export function PartyQuizMobileStandingsBar({
                     animate={{ scale: 1 }}
                     className="absolute -right-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full bg-brand-green-light ring-2 ring-surface-page-alt"
                   >
-                    <svg viewBox="0 0 12 12" className="size-2 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg viewBox="0 0 12 12" className="size-2 text-play-ink" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M2 6l3 3 5-5" />
                     </svg>
                   </motion.div>
@@ -103,7 +103,7 @@ export function PartyQuizMobileStandingsBar({
                 {player.username}
               </span>
               {isDropped && (
-                <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-white/70">
+                <span className="rounded-full bg-line/50 px-1.5 py-0.5 text-xs font-black text-white/70">
                   {player.statusLabel ?? t('partyResults.dropped')}
                 </span>
               )}
@@ -118,7 +118,7 @@ export function PartyQuizMobileStandingsBar({
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.8, y: -4 }}
                     transition={{ duration: 0.22 }}
-                    className="text-[10px] font-black text-brand-green-light"
+                    className="text-xs font-black text-brand-green-light"
                   >
                     +{player.roundDelta}
                   </motion.span>

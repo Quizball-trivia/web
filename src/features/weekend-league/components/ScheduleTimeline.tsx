@@ -21,7 +21,7 @@ const STATUS_BY_PHASE: Record<LeaguePhase, [StageStatus, StageStatus, StageStatu
 function Dot({ status, onGold }: { status: StageStatus; onGold: boolean }) {
   if (status === 'done') {
     return (
-      <span className="flex size-7 items-center justify-center rounded-full bg-brand-green text-white">
+      <span className="flex size-7 items-center justify-center rounded-full bg-brand-green text-play-ink">
         <Check className="size-4" strokeWidth={3} />
       </span>
     );
@@ -42,7 +42,7 @@ function Dot({ status, onGold }: { status: StageStatus; onGold: boolean }) {
       </motion.span>
     );
   }
-  return <span className="flex size-7 items-center justify-center rounded-full border-2 border-white/20 bg-surface-card-deep" />;
+  return <span className="flex size-7 items-center justify-center rounded-full border-2 border-line bg-surface-card-deep" />;
 }
 
 /** Friday → Saturday → Sunday stage rail, highlighting the current stage. */
@@ -81,15 +81,15 @@ export function ScheduleTimeline({
           return (
             <div key={stage.title} className="flex flex-1 flex-col items-center">
               <div className="flex w-full items-center">
-                <span className={`h-0.5 flex-1 rounded-full ${i === 0 ? 'opacity-0' : statuses[i - 1] === 'done' ? 'bg-brand-green' : onGold ? 'bg-black/15' : 'bg-white/12'}`} />
+                <span className={`h-0.5 flex-1 rounded-full ${i === 0 ? 'opacity-0' : statuses[i - 1] === 'done' ? 'bg-brand-green' : onGold ? 'bg-black/15' : 'bg-line/50'}`} />
                 <Dot status={status} onGold={onGold} />
-                <span className={`h-0.5 flex-1 rounded-full ${i === stages.length - 1 ? 'opacity-0' : status === 'done' ? 'bg-brand-green' : onGold ? 'bg-black/15' : 'bg-white/12'}`} />
+                <span className={`h-0.5 flex-1 rounded-full ${i === stages.length - 1 ? 'opacity-0' : status === 'done' ? 'bg-brand-green' : onGold ? 'bg-black/15' : 'bg-line/50'}`} />
               </div>
               <div className="mt-2 text-center">
-                <div className={`font-poppins text-[11px] font-black uppercase tracking-wide ${emphasized ? (onGold ? 'text-black/85' : 'text-white') : onGold ? 'text-black/40' : 'text-white/45'}`}>
+                <div className={`font-poppins text-xs font-black ${emphasized ? (onGold ? 'text-black/85' : 'text-white') : onGold ? 'text-black/40' : 'text-white/50'}`}>
                   {stage.title}
                 </div>
-                <div className={`font-poppins text-[10px] font-semibold ${emphasized ? (onGold ? 'text-black/60' : 'text-white/70') : onGold ? 'text-black/30' : 'text-white/30'}`}>
+                <div className={`font-poppins text-xs font-semibold ${emphasized ? (onGold ? 'text-black/60' : 'text-white/70') : onGold ? 'text-black/30' : 'text-white/50'}`}>
                   {stage.when}
                 </div>
               </div>
@@ -100,7 +100,7 @@ export function ScheduleTimeline({
       <LocalTimeNote
         kickoffMs={qualifierMs}
         timeZone={timeZone}
-        className={`mt-2.5 text-center font-poppins text-[10px] font-semibold ${onGold ? 'text-black/55' : 'text-white/50'}`}
+        className={`mt-2.5 text-center font-poppins text-xs font-semibold ${onGold ? 'text-black/55' : 'text-white/70'}`}
       />
     </div>
   );

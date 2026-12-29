@@ -22,14 +22,14 @@ export function HowItWorks() {
   };
   return (
     <section>
-      <h2 className="mb-3 font-poppins text-lg font-black uppercase tracking-wide text-white">
+      <h2 className="mb-3 font-poppins text-lg font-black text-white">
         {t('weekendLeague.howItWorks')}
       </h2>
       <div className="grid gap-2.5 sm:grid-cols-3">
         {STEPS.map((step) => (
           <div
             key={step.n}
-            className="rounded-2xl border-2 border-white/12 p-4"
+            className="rounded-2xl border-2 border-line p-4"
           >
             <div className="mb-2 flex items-center gap-2">
               <span className="flex size-7 items-center justify-center rounded-full bg-brand-blue font-poppins text-sm font-black text-white">
@@ -37,8 +37,8 @@ export function HowItWorks() {
               </span>
               <span className="text-xl leading-none">{step.icon}</span>
             </div>
-            <div className="font-poppins text-sm font-black uppercase text-white">{t(step.titleKey)}</div>
-            <p className="mt-1 font-poppins text-[12px] font-medium leading-snug text-white/60">
+            <div className="font-poppins text-sm font-black text-white">{t(step.titleKey)}</div>
+            <p className="mt-1 font-poppins text-xs font-medium leading-snug text-white/70">
               {t(step.bodyKey, when[step.n])}
             </p>
           </div>
@@ -47,7 +47,7 @@ export function HowItWorks() {
       <LocalTimeNote
         kickoffMs={kickoff.qualifierMs}
         timeZone={timeZone}
-        className="mt-2.5 px-1 font-poppins text-[11px] font-medium text-white/50"
+        className="mt-2.5 px-1 font-poppins text-xs font-medium text-white/70"
       />
     </section>
   );

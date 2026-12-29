@@ -48,19 +48,19 @@ export function StickerFace({ s, sweepDelay, shine = false }: { s: PackSticker; 
           {foil && <div className="absolute inset-0" style={{ background: foil }} />}
         </div>
         <span
-          className="absolute left-[4cqw] top-[4cqw] rounded-[2cqw] px-[2.6cqw] py-[0.9cqw] font-poppins text-[8.4cqw] font-extrabold leading-none tracking-[0.04em]"
+          className="absolute left-[4cqw] top-[4cqw] rounded-[2cqw] px-[2.6cqw] py-[0.9cqw] font-poppins text-[8.4cqw] font-extrabold leading-none"
           style={{ background: s.finish === "extra" ? "#F4D77C" : "#F4F1EA", color: s.finish === "extra" ? "#2A1D00" : "#111" }}
         >
           {s.code}
         </span>
         {s.finish === "extra" && (
-          <div className="absolute right-[-15cqw] top-[10cqw] w-[56cqw] rotate-45 bg-[#E2B53A] py-[1cqw] text-center font-poppins text-[5.4cqw] font-extrabold uppercase leading-none tracking-[0.2em] text-[#2A1D00]">
+          <div className="absolute right-[-15cqw] top-[10cqw] w-[56cqw] rotate-45 bg-[#E2B53A] py-[1cqw] text-center font-poppins text-[5.4cqw] font-extrabold leading-none text-[#2A1D00]">
             Extra
           </div>
         )}
         <div className="absolute inset-x-0 bottom-0 flex h-[28%] flex-col justify-center gap-[1.8cqw] border-t-[1.1cqw] px-[5cqw]" style={{ borderColor: s.accent }}>
           <div className={`line-clamp-2 font-poppins font-extrabold leading-[1.08] text-white ${s.name.length > 18 ? "text-[7.6cqw]" : "text-[9.2cqw]"}`}>{s.name}</div>
-          <div className="truncate font-poppins text-[6.6cqw] font-semibold uppercase leading-none tracking-[0.08em]" style={{ color: s.finish === "base" ? "rgba(255,255,255,0.5)" : s.finish === "extra" ? "#F4D77C" : "#C9D6E2" }}>
+          <div className="truncate font-poppins text-[6.6cqw] font-semibold leading-none" style={{ color: s.finish === "base" ? "rgba(255,255,255,0.5)" : s.finish === "extra" ? "#F4D77C" : "#C9D6E2" }}>
             {SUB[s.finish](s, labels)}
           </div>
         </div>
@@ -87,7 +87,7 @@ export function StickerBack() {
       <div className="relative flex size-full flex-col items-center justify-center gap-[3cqw] overflow-hidden rounded-[3.5cqw] bg-[#14224A]">
         <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(135deg,rgba(255,229,0,0.09) 0 5cqw,transparent 5cqw 10cqw)" }} />
         <div className="relative flex size-[32cqw] items-center justify-center rounded-full border-[1.8cqw] border-brand-yellow bg-[#0B1430] font-poppins text-[12cqw] font-extrabold text-brand-yellow">S3</div>
-        <div className="relative font-poppins text-[6.6cqw] font-extrabold uppercase tracking-[0.22em] text-white/75">Shmanini</div>
+        <div className="relative font-poppins text-[6.6cqw] font-extrabold text-white/70">Shmanini</div>
       </div>
     </div>
     </div>

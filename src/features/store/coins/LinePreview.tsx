@@ -40,7 +40,7 @@ export function LinePreview({ line, tall = false }: { line: ChestLine; tall?: bo
   const { copy, locale } = useFlairCopy();
   if (line.kind === "coins") return <div className="grid size-full place-items-center"><CoinIcon size={120} /></div>;
   const show = toxicShowOf(line);
-  if (show) return <ToxicStage show={show} customization={buyer} className="rounded-[10px]" />;
+  if (show) return <ToxicStage show={show} customization={buyer} className="rounded-lg" />;
   if (line.kind === "jersey") {
     return (
       <div className="flex size-full items-center justify-center [container-type:size]" data-line-preview={line.slug}>

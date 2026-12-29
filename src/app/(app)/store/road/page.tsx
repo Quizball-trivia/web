@@ -18,7 +18,7 @@ export default function SeasonRoadPage() {
   return (
     <div className="min-h-screen pb-20">
       <div className="container mx-auto max-w-5xl px-4 py-6 md:px-0 md:py-8">
-        <Link href="/store" className="mb-4 inline-flex items-center gap-1 font-poppins text-[13px] font-semibold uppercase tracking-wide text-white/70 hover:text-white">
+        <Link href="/store" className="mb-4 inline-flex items-center gap-1 font-poppins text-sm font-semibold text-white/70 hover:text-white">
           <ChevronIcon dir="left" className="size-3.5" />
           {t("navigation.store")}
         </Link>

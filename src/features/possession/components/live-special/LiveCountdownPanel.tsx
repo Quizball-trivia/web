@@ -31,7 +31,7 @@ function CountdownAnswerChip({ answer, tone }: { answer: string; tone: 'green' |
       ? 'border-brand-green/35 bg-brand-green/15 text-white'
       : 'border-brand-green/30 bg-brand-green/10 text-brand-green';
   return (
-    <span className={`inline-flex min-w-0 max-w-full items-center rounded-[7px] border px-2 py-1 text-[11px] font-fun font-black ${toneClass}`}>
+    <span className={`inline-flex min-w-0 max-w-full items-center rounded-lg border px-2 py-1 text-xs font-fun font-black ${toneClass}`}>
       <span className="min-w-0 [overflow-wrap:anywhere]">{answer}</span>
     </span>
   );
@@ -49,8 +49,8 @@ function CountdownAnswerGroup({
   if (answers.length === 0) return null;
   return (
     <div className="space-y-1.5">
-      <div className="text-[10px] font-fun font-black uppercase tracking-[0.2em] text-white/45">
-        {label} <span className="text-white/30">({answers.length})</span>
+      <div className="text-xs font-fun font-black text-white/50">
+        {label} <span className="text-white/50">({answers.length})</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {answers.map((answer) => (
@@ -258,24 +258,20 @@ export function LiveCountdownPanel({
               placeholder={t('possession.typeYourAnswerPlaceholder')}
               disabled={inputLocked}
               aria-label={t('possession.typeYourAnswerAriaLabel')}
-              className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none disabled:opacity-50"
-              style={{
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                boxShadow: '0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)',
-              }}
+              className="font-poppins h-14 w-full rounded-xl border-none bg-raised px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/70 focus:outline-none disabled:opacity-50"
+             
             />
             <button
               type="button"
               onClick={submitGuess}
               disabled={inputLocked || !guess.trim()}
               aria-label={t('possession.submitAnswer')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex size-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent"
+              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-line/50 disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <Send className="size-4" />
             </button>
           </div>
-          <p className="mt-1.5 flex items-center gap-1 text-[10px] font-fun font-black uppercase tracking-[0.18em] text-white/40">
+          <p className="mt-1.5 flex items-center gap-1 text-xs font-fun font-black text-white/50">
 
             {t('possession.autoMatchesTip')}
           </p>
@@ -285,12 +281,12 @@ export function LiveCountdownPanel({
       {/* Answers found list — single soft container */}
       <div className="px-1.5 sm:px-0">
         <div className="mb-2 flex items-center justify-between gap-2 px-1">
-          <h3 className="text-[11px] font-fun font-black uppercase tracking-[0.22em] text-white/55">
+          <h3 className="text-xs font-fun font-black text-white/70">
             {roundResolved ? t('possession.answerResults') : t('possession.answersFound')}
           </h3>
         </div>
         {(roundResolved ? revealedAnswers : foundAnswers).length === 0 ? (
-          <p className="py-6 text-center text-xs font-fun font-black uppercase tracking-[0.18em] text-white/30">
+          <p className="py-6 text-center text-xs font-fun font-black text-white/50">
             {roundResolved ? t('possession.noAnswersFoundRound') : ''}
           </p>
         ) : (
@@ -301,12 +297,12 @@ export function LiveCountdownPanel({
                   <CountdownAnswerGroup label={t('possession.you')} answers={countdownAnswerBreakdown.playerAnswers} tone="green" />
                   <CountdownAnswerGroup label={t('possession.opponent')} answers={countdownAnswerBreakdown.opponentAnswers} tone="red" />
                   {countdownAnswerBreakdown.unclaimedAnswers.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-fun font-black uppercase tracking-[0.18em] text-white/35">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-fun font-black text-white/50">
                       <span>{t('possession.moreCorrectAnswersUnfound', { n: countdownAnswerBreakdown.unclaimedAnswers.length })}</span>
                       <button
                         type="button"
                         onClick={() => setShowAllCorrectAnswers((current) => !current)}
-                        className="rounded-[7px] border border-brand-green/30 px-2 py-1 text-[10px] font-fun font-black uppercase tracking-[0.14em] text-brand-green transition-colors hover:bg-brand-green/10"
+                        className="rounded-lg border border-line px-2 py-1 text-xs font-fun font-black text-brand-green transition-colors hover:bg-brand-green/10"
                       >
                         {showAllCorrectAnswers ? t('possession.hideAll') : t('possession.seeAll')}
                       </button>
@@ -330,7 +326,7 @@ export function LiveCountdownPanel({
                     <CountdownAnswerChip key={answer.id} answer={answer.display} tone="green" />
                   ))}
                   {revealedAnswerGroups.length > 8 && (
-                    <span className="rounded-[7px] border border-white/10 px-2 py-1 text-[11px] font-fun font-black text-white/45">
+                    <span className="rounded-lg border border-line px-2 py-1 text-xs font-fun font-black text-white/50">
                       +{revealedAnswerGroups.length - 8} more
                     </span>
                   )}
@@ -344,7 +340,7 @@ export function LiveCountdownPanel({
                   key={answer}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="rounded-[8px] border border-brand-green/20 bg-transparent px-3 py-2 text-sm font-fun font-black text-brand-green"
+                  className="rounded-lg border border-line bg-transparent px-3 py-2 text-sm font-fun font-black text-brand-green"
                 >
                   {answer}
                 </motion.div>

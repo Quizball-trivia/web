@@ -169,11 +169,11 @@ export function QuizBoard({ backHref }: { backHref?: string } = {}) {
       {phase === 'idle' ? (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <div className="text-5xl">🎛️</div>
-          <div className="font-poppins text-xl font-black uppercase text-brand-purple">{t('Quiz Board')}</div>
-          <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/60">
+          <div className="font-poppins text-xl font-black text-white/70">{t('Quiz Board')}</div>
+          <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/70">
             {t('Nine tiles, three value tiers. Answer to bank the tile and keep control — miss and the AI can steal. Highest bank wins.')}
           </p>
-          <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-purple font-poppins text-lg font-black uppercase tracking-wide text-black">
+          <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-raised font-poppins text-lg font-black text-white">
             {t('Start game')}
           </button>
         </motion.div>
@@ -228,7 +228,7 @@ export function QuizBoard({ backHref }: { backHref?: string } = {}) {
                   you={youBank}
                   ai={aiBank}
                   action={
-                    <button type="button" onClick={start} className="mt-1 h-12 w-full rounded-2xl bg-brand-purple font-poppins text-base font-black uppercase text-black">
+                    <button type="button" onClick={start} className="mt-1 h-12 w-full rounded-2xl bg-raised font-poppins text-base font-black text-white">
                       {t('New board')}
                     </button>
                   }

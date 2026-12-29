@@ -43,7 +43,7 @@ export function ObjectivesPanel({ level, onStart, isOpen, objectives = [] }: Obj
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
-      className="md:h-auto h-full flex flex-col bg-card/95 backdrop-blur-md md:rounded-2xl border-l md:border-2 border-border/50  overflow-hidden"
+      className="md:h-auto h-full flex flex-col bg-card/95 backdrop-blur-md md:rounded-2xl border-l md:border-2 border-border/50 overflow-hidden"
     >
       {/* Header with decorative header image substitute or gradient */}
       <div className="relative h-32 bg-gradient-to-br from-primary/20 via-purple-500/10 to-blue-500/20 p-6 flex flex-col justify-end">
@@ -53,7 +53,7 @@ export function ObjectivesPanel({ level, onStart, isOpen, objectives = [] }: Obj
            </Badge>
         </div>
         <h2 className="text-2xl font-black text-foreground leading-none">{level.name}</h2>
-        <p className="text-xs text-muted-foreground font-medium mt-1 uppercase tracking-wide">{t("career.missionObjectives")}</p>
+        <p className="text-xs text-muted-foreground font-medium mt-1">{t("career.missionObjectives")}</p>
       </div>
 
       <ScrollArea className="flex-1 p-6">
@@ -107,7 +107,7 @@ export function ObjectivesPanel({ level, onStart, isOpen, objectives = [] }: Obj
                             {obj.description}
                          </p>
                          {obj.reward && !obj.isCompleted && (
-                            <span className="inline-flex items-center gap-1 text-[10px] text-yellow-500 font-bold mt-1 bg-yellow-500/10 px-1.5 py-0.5 rounded">
+                            <span className="inline-flex items-center gap-1 text-xs text-yellow-500 font-bold mt-1 bg-yellow-500/10 px-1.5 py-0.5 rounded">
                                <Crown className="size-2.5" />
                                {obj.reward}
                             </span>

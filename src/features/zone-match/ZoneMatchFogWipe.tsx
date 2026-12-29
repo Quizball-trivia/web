@@ -206,7 +206,7 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
 
   return (
     <motion.div
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 overflow-hidden rounded-[22px]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 overflow-hidden rounded-xl"
       style={{ top }}
       initial={{ opacity: 0 }}
       animate={{ opacity: lifted ? 0 : 1 }}
@@ -217,7 +217,7 @@ export function FogWipe({ panelRef, seed }: { panelRef: RefObject<HTMLDivElement
       {!wiped && (
         <div className="absolute inset-0 grid place-items-center">
           <motion.div
-            className="flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white"
+            className="flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 text-sm font-bold text-white"
             animate={{ x: [-14, 14, -14] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
           >

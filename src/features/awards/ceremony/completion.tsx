@@ -81,7 +81,7 @@ function MiniCard({ kind, you, figure }: { kind: CardKind; you: You; figure?: Re
 }
 
 function TitleChip({ text }: { text: string }) {
-  return <span className="grid h-[22px] place-items-center rounded-[4px] bg-[#F3EBD6] px-1 text-[7px] font-extrabold uppercase leading-none tracking-[0.06em] text-[#13234F]">{text}</span>;
+  return <span className="grid h-[22px] place-items-center rounded-[4px] bg-[#F3EBD6] px-1 text-[7px] font-extrabold leading-none text-[#13234F]">{text}</span>;
 }
 
 /** Each during-season award's unlock: its bar, card, beat and rewards (the rewards with their art and where they show). */
@@ -215,11 +215,11 @@ export function specOf(award: AwardDef, you: You, page: AlbumPage | null): Spec 
         hero: (card) => (
           <div className="flex flex-col items-center">
             {card}
-            <p className="mt-2 max-w-full truncate text-[15px] font-extrabold uppercase leading-none">{you.nick}</p>
-            <WovenTitleLabel text="Name on the Shirt" className="mt-1 text-[11px]" />
+            <p className="mt-2 max-w-full truncate text-base font-extrabold leading-none">{you.nick}</p>
+            <WovenTitleLabel text="Name on the Shirt" className="mt-1 text-xs" />
           </div>
         ),
-        rewards: [{ icon: <WovenTitleLabel text="Aa" className="text-[11px]" />, name: 'Name on the Shirt', where: 'A woven-label title under your name, everywhere · only Every Title players have it', action: 'wear', equip: EQUIP.title('every-title') }],
+        rewards: [{ icon: <WovenTitleLabel text="Aa" className="text-xs" />, name: 'Name on the Shirt', where: 'A woven-label title under your name, everywhere · only Every Title players have it', action: 'wear', equip: EQUIP.title('every-title') }],
       };
     case 'ever-present':
       return {
@@ -387,8 +387,8 @@ export function CompletionMoment({ award, you, onDone, respec }: {
         data-phase={shown}
       >
         <header className="shrink-0 px-5 pt-[max(18px,env(safe-area-inset-top))] text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/55">{summary ? (award.milestone ? 'Milestone · Season 3' : 'Unlocked · Season 3') : `Season 3 · ${FAMILY_NAME[spec.family]}`}</p>
-          <h2 className="mt-0.5 text-[26px] font-extrabold uppercase leading-tight">{award.name}</h2>
+          <p className="text-xs font-bold text-white/70">{summary ? (award.milestone ? 'Milestone · Season 3' : 'Unlocked · Season 3') : `Season 3 · ${FAMILY_NAME[spec.family]}`}</p>
+          <h2 className="mt-0.5 text-3xl font-extrabold leading-tight">{award.name}</h2>
           {!summary && <NotchBar label={spec.bar.label} of={spec.bar.of} from={spec.bar.from} to={spec.bar.to} ink={ink} />}
         </header>
 
@@ -407,7 +407,7 @@ export function CompletionMoment({ award, you, onDone, respec }: {
               <div className="@container" style={{ width: STAGE_CARD_W }}>
                 {hero(<Sewing kind={spec.card} family={spec.tag} card={card} />)}
               </div>
-              <motion.p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/55" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
+              <motion.p className="mt-5 text-xs font-bold text-white/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
                 Sewn onto your card
               </motion.p>
             </motion.div>
@@ -417,7 +417,7 @@ export function CompletionMoment({ award, you, onDone, respec }: {
 
         {!summary && (
           <footer className="flex h-14 shrink-0 items-center justify-center pb-[env(safe-area-inset-bottom)]">
-            <button type="button" autoFocus onClick={(e) => (e.stopPropagation(), setSkipped(true))} className="h-10 rounded-full px-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/45 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60" data-completion-skip>
+            <button type="button" autoFocus onClick={(e) => (e.stopPropagation(), setSkipped(true))} className="h-10 rounded-full px-5 text-xs font-bold text-white/50 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60" data-completion-skip>
               Tap to skip
             </button>
           </footer>
@@ -434,12 +434,12 @@ function NotchBar({ label, of: total, from, to, ink }: { label: string; of: numb
   const full = p >= 1;
   return (
     <div className="mx-auto mt-3 w-full max-w-[340px]" data-notch-bar>
-      <div className="flex items-baseline justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/55">
+      <div className="flex items-baseline justify-between gap-3 text-xs font-bold text-white/70">
         <span className="truncate">{label}</span>
         <span className="shrink-0 tabular-nums text-white">{from && to ? (full ? to : from) : `${full ? total : total - 1} / ${total}`}</span>
       </div>
       <div className="mt-1.5 flex items-center gap-[3px]">
-        {total > n && <span className="pr-0.5 text-[10px] font-bold leading-none text-white/35">…</span>}
+        {total > n && <span className="pr-0.5 text-xs font-bold leading-none text-white/50">…</span>}
         {Array.from({ length: n }, (_, i) => (
           <span key={i} className="relative h-2 flex-1 overflow-hidden rounded-[2px]" style={{ backgroundColor: i < n - 1 ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.14)' }}>
             {i === n - 1 && <span className="absolute inset-y-0 left-0 block" style={{ width: `${p * 100}%`, backgroundColor: ink }} />}
@@ -493,20 +493,20 @@ function Summary({ award, spec, you, hero, short, reduce, onDone }: { award: Awa
           <div className="@container">{hero}</div>
         </motion.div>
         <div className="flex w-full max-w-[380px] flex-col">
-          <motion.p className="text-[12px] leading-snug text-white/65" {...fade(0)} data-summary-earned>
+          <motion.p className="text-xs leading-snug text-white/70" {...fade(0)} data-summary-earned>
             <span className="font-bold text-white">Earned:</span> {award.how}
           </motion.p>
           <ul className="mt-3 flex flex-col gap-2" data-summary-rewards>
             {spec.rewards.map((r, i) => {
               const on = !!r.equip?.on(loadout);
               return (
-                <motion.li key={r.name} className="flex items-center gap-3 rounded-[12px] bg-white/[0.06] py-2 pl-2 pr-2.5" {...fade(i + 1)} data-reward={r.name}>
+                <motion.li key={r.name} className="flex items-center gap-3 rounded-xl bg-line/30 py-2 pl-2 pr-2.5" {...fade(i + 1)} data-reward={r.name}>
                   <span className="grid h-11 w-12 shrink-0 place-items-center overflow-hidden">{r.icon}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-extrabold uppercase leading-tight">{r.name}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-white/55">{r.where}</span>
+                    <span className="block truncate text-sm font-extrabold leading-tight">{r.name}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-white/70">{r.where}</span>
                   </span>
-                  <button type="button" onClick={() => act(r)} aria-pressed={r.equip ? on : undefined} className={cn('flex h-8 shrink-0 items-center gap-1 rounded-full px-3.5 text-[11px] font-bold uppercase tracking-[0.06em] outline-none focus-visible:ring-2 focus-visible:ring-white/70', on ? 'bg-white/10 text-white' : 'bg-white text-[#0E1B3D] hover:opacity-90')} data-reward-action={r.action} data-on={on || undefined}>
+                  <button type="button" onClick={() => act(r)} aria-pressed={r.equip ? on : undefined} className={cn('flex h-8 shrink-0 items-center gap-1 rounded-full px-3.5 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-white/70', on ? 'bg-line/50 text-white' : 'bg-white text-[#0E1B3D] hover:opacity-90')} data-reward-action={r.action} data-on={on || undefined}>
                     {on && <Check className="size-3.5" strokeWidth={3} />}
                     {ACTION_LABEL[r.action][on ? 1 : 0]}
                   </button>
@@ -515,17 +515,17 @@ function Summary({ award, spec, you, hero, short, reduce, onDone }: { award: Awa
             })}
           </ul>
           <motion.div className="mt-4 flex gap-2" {...fade(spec.rewards.length + 1)}>
-            <button type="button" onClick={() => openCabinet(award.id, onDone)} className="h-10 flex-1 rounded-full bg-white/10 text-[11px] font-bold uppercase tracking-[0.1em] hover:bg-white/15" data-summary-view>
+            <button type="button" onClick={() => openCabinet(award.id, onDone)} className="h-10 flex-1 rounded-full bg-line/50 text-xs font-bold hover:bg-line/80" data-summary-view>
               View in cabinet
             </button>
-            <button type="button" autoFocus onClick={onDone} className="h-10 flex-1 rounded-full bg-brand-yellow text-[11px] font-bold uppercase tracking-[0.1em] text-[#0E1B3D] hover:opacity-90" data-summary-done>
+            <button type="button" autoFocus onClick={onDone} className="h-10 flex-1 rounded-xl bg-brand-yellow text-xs font-bold text-[#0E1B3D] hover:opacity-90" data-summary-done>
               Done
             </button>
           </motion.div>
           {award.id === 'perfect-season' && spec.statueStrip !== false && (
-            <motion.div className="mt-4 flex items-center gap-3 rounded-[12px] bg-white/[0.04] p-2" {...fade(spec.rewards.length + 2)}>
-              <StatueAtGate look={you.look} className="!w-[120px] shrink-0 !rounded-[6px]" />
-              <MarbleSeal className="text-[10px]" />
+            <motion.div className="mt-4 flex items-center gap-3 rounded-xl bg-line/30 p-2" {...fade(spec.rewards.length + 2)}>
+              <StatueAtGate look={you.look} className="!w-[120px] shrink-0 !rounded-lg" />
+              <MarbleSeal className="text-xs" />
             </motion.div>
           )}
         </div>
@@ -533,7 +533,7 @@ function Summary({ award, spec, you, hero, short, reduce, onDone }: { award: Awa
       <AnimatePresence>
         {toast && (
           <motion.div className="pointer-events-none fixed inset-x-0 bottom-6 z-[97] flex justify-center px-4" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }} role="status">
-            <span className="rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#0E1B3D]">{toast}</span>
+            <span className="rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0E1B3D]">{toast}</span>
           </motion.div>
         )}
       </AnimatePresence>

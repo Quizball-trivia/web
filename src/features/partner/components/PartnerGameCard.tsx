@@ -42,7 +42,7 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
           className={cn("size-full transition-transform duration-300", state === "playable" ? "group-hover:scale-[1.04]" : "opacity-30")}
         />
         {state === "playable" ? (
-          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2 py-1 font-poppins text-[10px] font-bold uppercase leading-none text-black">
+          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2 py-1 font-poppins text-xs font-bold leading-none text-black">
             {statusLabel}
           </span>
         ) : (
@@ -50,9 +50,9 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
             {state === "done" ? (
               <CheckCircle2 className="size-6 text-brand-green-light" aria-hidden />
             ) : (
-              <Lock className="size-5 text-white/80" aria-hidden />
+              <Lock className="size-5 text-white/70" aria-hidden />
             )}
-            <span className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white">{statusLabel}</span>
+            <span className="font-poppins text-xs font-bold text-white">{statusLabel}</span>
             {state === "done" && tile.lastResult && (
               <span data-testid="partner-game-earned" className="font-poppins text-xl font-bold tabular-nums leading-tight text-brand-yellow">
                 {copy.earnedPoints(formatPartnerPoints(tile.lastResult.score, locale))}
@@ -62,16 +62,16 @@ export function PartnerGameCard({ tile, locale, index, fill = false }: { tile: P
         )}
       </div>
       <div className="flex flex-1 flex-col p-2.5">
-        <h3 className={cn("line-clamp-2 font-poppins text-[12px] font-semibold uppercase", state === "playable" ? "text-white" : "text-white/70")}>
+        <h3 className={cn("line-clamp-2 font-poppins text-xs font-semibold ", state === "playable" ? "text-white" : "text-white/70")}>
           {title}
         </h3>
         {state === "done" ? (
-          <p className="mt-auto flex items-center gap-1 pt-2 font-poppins text-[10px] text-brand-yellow">
+          <p className="mt-auto flex items-center gap-1 pt-2 font-poppins text-xs text-brand-yellow">
             <Clock3 className="size-3" aria-hidden /> {copy.comeBackTomorrow}
           </p>
         ) : (
           // The line stays without a cap so every card in a row keeps the same height.
-          <p className="mt-auto pt-2 font-poppins text-[10px] text-white/60">
+          <p className="mt-auto pt-2 font-poppins text-xs text-white/70">
             {tile.maxScore !== null ? copy.upToPoints(formatPartnerPoints(tile.maxScore, locale)) : "\u00a0"}
           </p>
         )}

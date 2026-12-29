@@ -51,16 +51,16 @@ function Row({ seat, info, me, active, maxDarts, legsToWin, name, locale }: { se
   const out = done && me;
   return (
     <li data-d501-seat={info.seat} data-active={active || undefined}
-      className={cn("relative flex items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", done ? (me ? "bg-brand-green text-black" : "bg-brand-blue ring-2 ring-brand-yellow") : active ? (me ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue") : "bg-white/[0.05]", info.status === "withdrawn" && "opacity-50")}>
-      {active && !out && <motion.span layoutId="d501-throw" className={cn("absolute -left-1.5 top-1/2 size-3 -translate-y-1/2 rounded-full", me ? "bg-brand-green" : "bg-brand-blue")} aria-hidden />}
+      className={cn("relative flex items-center gap-2.5 rounded-2xl px-3 py-2 transition-colors", done ? (me ? "bg-friends text-white" : "bg-tictactoe ring-2 ring-brand-yellow") : active ? (me ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue") : "bg-line/30", info.status === "withdrawn" && "opacity-50")}>
+      {active && !out && <motion.span layoutId="d501-throw" className={cn("absolute -left-1.5 top-1/2 size-3 -translate-y-1/2 rounded-full", me ? "bg-friends" : "bg-tictactoe")} aria-hidden />}
       <DuelAvatar customization={seat.avatar} size="xs" />
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-xs font-bold", out ? "text-black/80" : "text-white/80")}>{name}</p>
+        <p className={cn("truncate text-xs font-bold", out ? "text-black/80" : "text-white/70")}>{name}</p>
         <div className="mt-1 flex items-center gap-2">
           <span className="flex gap-1" aria-hidden>
-            {Array.from({ length: legsToWin }, (_, i) => <span key={i} className={cn("size-2 rounded-full", i < info.legsWon ? "bg-brand-yellow" : out ? "bg-black/20" : "bg-white/20")} />)}
+            {Array.from({ length: legsToWin }, (_, i) => <span key={i} className={cn("size-2 rounded-full", i < info.legsWon ? "bg-brand-yellow" : out ? "bg-black/20" : "bg-line/80")} />)}
           </span>
-          <span className={cn("flex items-center gap-0.5 text-[10px] font-bold tabular-nums", out ? "text-black/60" : "text-white/45")} aria-hidden><Target className="size-3" aria-hidden />{maxDarts - info.dartsUsed}</span>
+          <span className={cn("flex items-center gap-0.5 text-xs font-bold tabular-nums", out ? "text-black/60" : "text-white/50")} aria-hidden><Target className="size-3" aria-hidden />{maxDarts - info.dartsUsed}</span>
           <span className="sr-only">{c.legsDetail(info.legsWon)} · {c.dartsLeft(Math.max(0, maxDarts - info.dartsUsed))}</span>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   const window_ = thrower && thrower.remaining > 0 ? checkoutWindow(thrower.remaining) : null;
   const top = (
     <TopBar wrap brand={t.brand} seconds={view.phase === "turn" ? secs : null} exitLabel={c.leave} onExit={() => setLeaving(true)}
-      right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{t.legOf(view.leg + 1, view.legs)}</span>} />
+      right={<span className="shrink-0 text-xs font-black text-white/70">{t.legOf(view.leg + 1, view.legs)}</span>} />
   );
   const board = (
     <ol className="mt-3 space-y-1.5">
@@ -113,17 +113,17 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   );
   const turnSeat = view.turn !== null ? seatOf(view.turn) : null;
   const turnCard = view.phase === "turn" && view.turn !== null && (
-    <div data-d501-turn={myTurn ? "me" : "other"} className={cn("mt-3 rounded-2xl px-4 py-2.5 text-white shadow-lg shadow-black/20", myTurn ? "bg-brand-green" : "bg-brand-blue")}>
-      <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>
+    <div data-d501-turn={myTurn ? "me" : "other"} className={cn("mt-3 rounded-2xl px-4 py-2.5 text-white shadow-lg shadow-black/20", myTurn ? "bg-friends" : "bg-tictactoe")}>
+      <div className="flex min-w-0 items-center gap-2 text-sm font-black leading-snug" style={poppins}>
         {!myTurn && turnSeat && <DuelAvatar customization={turnSeat.avatar} size="xs" />}
         <span className={cn("min-w-0 flex-1 truncate", myTurn && "text-black")}>{myTurn ? t.yourTurn : t.seatTurn(nameOf(view.turn))}</span>
         {thrower && <span className={cn("shrink-0 text-lg tabular-nums", myTurn && "text-black")}>{thrower.remaining}</span>}
       </div>
-      <p className={cn("mt-1 flex items-center gap-1.5 text-xs font-bold", myTurn ? "text-black/75" : "text-white/80")}>
+      <p className={cn("mt-1 flex items-center gap-1.5 text-xs font-bold", myTurn ? "text-black/75" : "text-white/70")}>
         <Target className="size-3.5 shrink-0" aria-hidden />{window_ ? t.window(window_.low, window_.high) : t.maxHint}
-        {window_ && view.outs != null && <span className={cn("ml-auto shrink-0 rounded-full px-2 py-0.5 text-[11px]", myTurn ? "bg-black/15" : "bg-white/15")}>{t.outs(view.outs)}</span>}
+        {window_ && view.outs != null && <span className={cn("ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs", myTurn ? "bg-black/15" : "bg-line/80")}>{t.outs(view.outs)}</span>}
       </p>
-      {onSet && thrower && <p className={cn("mt-1 text-xs font-bold tabular-nums", myTurn ? "text-black/75" : "text-white/80")}>{t.dartsLeft(Math.max(0, view.maxDarts - thrower.dartsUsed))}</p>}
+      {onSet && thrower && <p className={cn("mt-1 text-xs font-bold tabular-nums", myTurn ? "text-black/75" : "text-white/70")}>{t.dartsLeft(Math.max(0, view.maxDarts - thrower.dartsUsed))}</p>}
       <TimeBar className="mt-2" share={msLeft / view.turnMs} urgent={msLeft <= 5_000} />
     </div>
   );
@@ -138,10 +138,10 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   );
   const legHeadline = view.legEnd?.winner === me ? t.legWonYou : view.legEnd?.winner != null ? t.legWon(nameOf(view.legEnd.winner)) : t.legOut;
   const legEnd = view.phase === "legEnd" && view.legEnd && (
-    <section aria-live="polite" aria-label={legHeadline} className={cn("mt-3 rounded-2xl px-4 py-3 shadow-lg shadow-black/20", view.legEnd.winner === me ? "bg-brand-green text-black" : "bg-brand-blue text-white")}>
+    <section aria-live="polite" aria-label={legHeadline} className={cn("mt-3 rounded-2xl px-4 py-3 shadow-lg shadow-black/20", view.legEnd.winner === me ? "bg-friends text-white" : "bg-tictactoe text-white")}>
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-xl font-black" style={poppins}>{legHeadline}</p>
-        <p className="shrink-0 text-xs font-bold uppercase tracking-wide opacity-75">{t.legOf(view.leg + 1, view.legs)}</p>
+        <p className="shrink-0 text-xs font-bold opacity-75">{t.legOf(view.leg + 1, view.legs)}</p>
       </div>
       {view.legEnd.reason === "darts" && <p className="mt-1 text-sm font-semibold opacity-80">{t.legNoCheckout}</p>}
       {!duel && view.legEnd.winner !== null && <span {...scoreSourceAttr(view.legEnd.winner)} className="mt-2 inline-block rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black" style={poppins}>+1</span>}
@@ -226,12 +226,12 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
         <div className="mt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
+          <p className="text-xs font-black opacity-75">{t.brand.join(" ")}</p>
           <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
             heading={firsts.length > 1 ? c.draw : won ? c.won : c.lost}
             outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}
             scores={[view.seats[me].legsWon, view.seats[rival].legsWon]} />
-          <p className="mt-1 text-xs font-bold uppercase tracking-wide opacity-70">{t.legsStat}</p>
+          <p className="mt-1 text-xs font-bold opacity-70">{t.legsStat}</p>
           {seats[rival]?.status === "withdrawn" && <p className="mt-2 text-sm opacity-80">{c.rivalLeft}</p>}
           {forfeitLine(rank, locale) && <p className="mt-2 text-sm opacity-80">{forfeitLine(rank, locale)}</p>}
         </div>
@@ -239,9 +239,9 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
         {view.legLog && view.legLog.length > 0 && (
           <ul data-d501-legs className="mt-4 space-y-1.5">
             {view.legLog.map((leg, i) => (
-              <li key={i} className="grid grid-cols-[1fr_auto_1fr] items-center rounded-xl bg-white/[0.07] px-4 py-2 text-center tabular-nums" style={poppins}>
+              <li key={i} className="grid grid-cols-[1fr_auto_1fr] items-center rounded-xl bg-line/50 px-4 py-2 text-center tabular-nums" style={poppins}>
                 <span className={cn("text-lg font-black", leg.winner === me ? "text-brand-green-light" : "text-white/70")}>{leg.left[me]}</span>
-                <span className="text-xs font-bold uppercase text-white/60">{t.legOf(i + 1, view.legs)}</span>
+                <span className="text-xs font-bold text-white/70">{t.legOf(i + 1, view.legs)}</span>
                 <span className={cn("text-lg font-black", leg.winner === rival ? "text-white" : "text-white/70")}>{leg.left[rival]}</span>
               </li>
             ))}
@@ -249,10 +249,10 @@ export function D501Results({ view, snapshot, locale, onRoom, onExit }: { view: 
         )}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
-            <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
+            <div key={seat} className="rounded-2xl border border-line px-3 py-3">
               <p className="truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].leftTotal}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.leftAll}</p>
+              <p className="text-xs font-bold text-white/70">{t.leftAll}</p>
             </div>
           ))}
         </div>

@@ -57,7 +57,7 @@ const COUNTRIES: Record<string, readonly [string, string]> = {
   PE: ["#D91023", "#6B0F16"], DE: ["#FFCE00", "#141414"], PT: ["#D5202F", "#0B5A2B"], IT: ["#2F7FD0", "#0B2A66"], FR: ["#D8202F", "#1B2F78"], NL: ["#F26522", "#1B2F78"],
   UY: ["#74B4EA", "#141414"], MA: ["#C1272D", "#0B4A2B"], HR: ["#D71920", "#1F3FA0"], JP: ["#D5202F", "#0F2F8C"], NG: ["#0F9A4E", "#0B3A20"],
 };
-const PLAIN = ["#BA02E8", "#3B0764"] as const;
+const PLAIN = ["#0643FB", "#0D2A4A"] as const;
 
 /** Home nations are not ISO countries: the browser has no names for them. */
 const HOME_NATIONS: Record<string, MessageKey> = {

@@ -129,10 +129,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showPartyDropoutBanner && partyDropout && (
         <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-orange bg-brand-orange/10 ${card}`}>
+          <div className={`rounded-2xl bg-surface ${card}`}>
             <div className={`flex ${rowLayout}`}>
               <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-orange/20 text-brand-orange flex items-center justify-center`}>
+                <div className={`${iconSize} rounded-full bg-raised text-white flex items-center justify-center`}>
                   <Gamepad2 className={iconGlyph} />
                 </div>
                 <div>
@@ -142,7 +142,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
               </div>
               <Button
                 size="sm"
-                className={`${btnH} bg-brand-orange text-white hover:bg-brand-orange-light`}
+                className={`${btnH} bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep`}
                 onClick={handleDismissPartyDropout}
               >
                 {t('appShell.dismiss')} {isDesktop && xIcon}
@@ -154,10 +154,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showCompletedMatchBanner && (
         <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-green bg-brand-green/10 ${card}`}>
+          <div className={`rounded-2xl bg-surface ${card}`}>
             <div className={`flex ${rowLayout}`}>
               <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-green/20 text-brand-green flex items-center justify-center`}>
+                <div className={`${iconSize} rounded-full bg-raised text-white flex items-center justify-center`}>
                   <Gamepad2 className={iconGlyph} />
                 </div>
                 <div>
@@ -174,14 +174,14 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
               <div className={buttonRow}>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-green text-white hover:bg-brand-green-deep`}
+                  className={`${btnH} ${buttonExtra} bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep`}
                   onClick={handleViewCompletedMatch}
                 >
                   {t('appShell.viewResults')} {isDesktop && arrow}
                 </Button>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  className={`${btnH} ${buttonExtra} bg-raised text-white hover:bg-line`}
                   onClick={handleDismissCompletedMatch}
                 >
                   {completedDismissLabel} {isDesktop && xIcon}
@@ -194,10 +194,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showDraftBanner && (
         <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-orange bg-brand-orange/10 ${card}`}>
+          <div className={`rounded-2xl bg-surface ${card}`}>
             <div className={`flex ${rowLayout}`}>
               <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-orange/20 text-brand-orange flex items-center justify-center`}>
+                <div className={`${iconSize} rounded-full bg-raised text-white flex items-center justify-center`}>
                   <Gamepad2 className={iconGlyph} />
                 </div>
                 <div>
@@ -209,7 +209,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
               </div>
               <Button
                 size="sm"
-                className={`${btnH} bg-brand-orange text-white hover:bg-brand-orange-light`}
+                className={`${btnH} bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep`}
                 onClick={handleReturnToDraft}
               >
                 {t('appShell.returnToDraft')} {isDesktop && arrow}
@@ -221,10 +221,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showRejoinBanner && (
         <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-yellow bg-brand-yellow/10 ${card}`}>
+          <div className={`rounded-2xl bg-surface ${card}`}>
             <div className={`flex ${rowLayout}`}>
               <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-yellow/20 text-brand-yellow flex items-center justify-center`}>
+                <div className={`${iconSize} rounded-full bg-raised text-white flex items-center justify-center`}>
                   <Gamepad2 className={iconGlyph} />
                 </div>
                 <div>
@@ -248,7 +248,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 </Button>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  className={`${btnH} ${buttonExtra} bg-raised text-white hover:bg-line`}
                   onClick={handleForfeitRejoin}
                 >
                   {t('appShell.forfeit')} {isDesktop && xIcon}
@@ -265,10 +265,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showLobbyBanner && (
         <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-green bg-brand-green/10 ${card}`}>
+          <div className={`rounded-2xl bg-surface ${card}`}>
             <div className={`flex ${rowLayout}`}>
               <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-green/20 text-brand-green flex items-center justify-center`}>
+                <div className={`${iconSize} rounded-full bg-raised text-white flex items-center justify-center`}>
                   <Gamepad2 className={iconGlyph} />
                 </div>
                 <div>
@@ -280,7 +280,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                     {t('appShell.code')}{' '}
                     <span className="font-mono font-bold text-white">{lobbyCode || '...'}</span>
                     {showReconnecting && (
-                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2 py-0.5 text-[10px] font-semibold text-brand-yellow">
+                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2 py-0.5 text-xs font-semibold text-brand-yellow">
                         {t('appShell.reconnecting')}
                       </span>
                     )}
@@ -290,7 +290,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
               <div className={buttonRow}>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-green text-white hover:bg-brand-green-deep`}
+                  className={`${btnH} ${buttonExtra} bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep`}
                   onClick={handleReturnToLobby}
                   disabled={leavingLobby || !lobbyCode}
                 >
@@ -298,7 +298,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 </Button>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  className={`${btnH} ${buttonExtra} bg-raised text-white hover:bg-line`}
                   disabled={leavingLobby}
                   onClick={handleLeaveLobby}
                 >
@@ -312,10 +312,10 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
 
       {showRankedLobbyBanner && (
         <div className={pad}>
-          <div className={`rounded-2xl border-2 border-brand-blue bg-brand-blue/10 ${card}`}>
+          <div className={`rounded-2xl bg-surface ${card}`}>
             <div className={`flex ${rowLayout}`}>
               <div className="flex items-center gap-3">
-                <div className={`${iconSize} rounded-full bg-brand-blue/20 text-brand-blue flex items-center justify-center`}>
+                <div className={`${iconSize} rounded-full bg-raised text-white flex items-center justify-center`}>
                   <Gamepad2 className={iconGlyph} />
                 </div>
                 <div>
@@ -327,7 +327,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                       ? <>{t('appShell.opponentFound')}<span className="text-white">{draftOpponent.username}</span></>
                       : t(rankedDescKey)}
                     {showReconnecting && (
-                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2 py-0.5 text-[10px] font-semibold text-brand-yellow">
+                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2 py-0.5 text-xs font-semibold text-brand-yellow">
                         {t('appShell.reconnecting')}
                       </span>
                     )}
@@ -337,7 +337,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
               <div className={buttonRow}>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-blue text-white hover:bg-brand-blue/90`}
+                  className={`${btnH} ${buttonExtra} bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep`}
                   disabled={leavingLobby}
                   onClick={handleReturnToRankedLobby}
                 >
@@ -345,7 +345,7 @@ export function AppShellBanners({ variant, vm }: AppShellBannersProps) {
                 </Button>
                 <Button
                   size="sm"
-                  className={`${btnH} ${buttonExtra} bg-brand-red-soft text-white hover:bg-brand-red-soft/90`}
+                  className={`${btnH} ${buttonExtra} bg-raised text-white hover:bg-line`}
                   disabled={leavingLobby}
                   onClick={handleLeaveLobby}
                 >

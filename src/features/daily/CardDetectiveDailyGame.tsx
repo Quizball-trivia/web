@@ -213,7 +213,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white">
+    <div className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white">
       <DailyChallengeHeader
         onQuit={() => setShowQuit(true)}
         currentIndex={index}
@@ -248,12 +248,12 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
                 style={{ transformPerspective: 900 }}
               >
                 {status === "play" && (
-                  <p data-card-detective-budget-note className="mt-1 flex items-center gap-1.5 font-poppins text-[10px] font-semibold text-white/45">
+                  <p data-card-detective-budget-note className="mt-1 flex items-center gap-1.5 font-poppins text-xs font-semibold text-white/50">
                     <Lightbulb aria-hidden className="size-3 shrink-0 text-sky-300" />
                     {t("Hint budget resets every card · separate from your coins")}
                   </p>
                 )}
-                <div className="mb-2 mt-1 flex items-center justify-between font-poppins text-[11px] font-black uppercase tracking-wider text-white/55">
+                <div className="mb-2 mt-1 flex items-center justify-between font-poppins text-xs font-black text-white/70">
                   <span>{status === "play" ? t("Tap a lock to buy that clue") : solved ? t("Solved") : t("Revealed")}</span>
                   <span className="text-brand-yellow">{t("Today {n} pts", { n: score })}</span>
                 </div>
@@ -273,10 +273,10 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
                     <div className="space-y-2.5">
                       <NameInput onSubmit={guess} autoFocus={false} />
                       <div className="flex items-center justify-between">
-                        <span className="font-poppins text-[11px] font-black uppercase tracking-wider" style={{ color: wrong ? "#FB3101" : "rgba(255,255,255,0.4)" }}>
+                        <span className="font-poppins text-xs font-black" style={{ color: wrong ? "#FF6660" : "rgba(255,255,255,0.4)" }}>
                           {wrong ? t("Not {name} · −{n} pts", { name: wrong, n: session.wrongGuessCost }) : t("Correct now = {n} pts", { n: coins })}
                         </span>
-                        <button type="button" onClick={giveUp} className="inline-flex items-center gap-1 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45 underline-offset-2 hover:underline">
+                        <button type="button" onClick={giveUp} className="inline-flex items-center gap-1 font-poppins text-xs font-black text-white/50 underline-offset-2 hover:underline">
                           <Flag className="size-3.5" /> {t("Give up")}
                         </button>
                       </div>
@@ -287,12 +287,12 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
                       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: reduceMotion ? 0 : 0.25, type: "spring", stiffness: 260, damping: 24 }}
-                      className="rounded-2xl bg-white/[0.06] px-4 py-3 text-center font-poppins"
+                      className="rounded-2xl bg-line/30 px-4 py-3 text-center font-poppins"
                     >
                       <p className="text-lg font-black leading-tight text-white">{card.name}</p>
                       <p className="mt-0.5 text-sm font-semibold text-white/70">{solved ? t("Nice — +{p}", { p: coins }) : t("No points on a surrendered card")}</p>
                       {review && (
-                        <div className="mt-3 flex items-stretch justify-center gap-2 text-[11px] font-black uppercase tracking-wider">
+                        <div className="mt-3 flex items-stretch justify-center gap-2 text-xs font-black">
                           <span className="flex flex-1 items-center justify-center rounded-xl bg-black/20 px-2 py-2 text-white/70">
                             {review.bought === 0 ? t("No hints bought") : t("Hints bought: {n}", { n: review.bought })}
                           </span>
@@ -302,7 +302,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
                               initial={reduceMotion ? false : { scale: 0.7, opacity: 0 }}
                               animate={{ scale: 1, opacity: 1 }}
                               transition={{ delay: reduceMotion ? 0 : 0.5, type: "spring", stiffness: 320, damping: 16 }}
-                              className="flex flex-1 items-center justify-center rounded-xl bg-brand-green/20 px-2 py-2 text-brand-green-light"
+                              className="flex flex-1 items-center justify-center rounded-xl bg-raised px-2 py-2 text-brand-green-light"
                             >
                               {t("+{n} pts saved by skipping hints", { n: review.saved })}
                             </motion.span>
@@ -315,7 +315,7 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
                         // The review replaces the name input: keep keyboard focus on the way forward.
                         autoFocus
                         onClick={nextCard}
-                        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-1 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-black hover:brightness-110"
+                        className="mt-3 inline-flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-brand-yellow text-sm font-black text-play-ink hover:brightness-110"
                       >
                         {index + 1 >= total ? t("See results") : t("Next card")} <ChevronRight aria-hidden className="size-4" />
                       </button>
@@ -343,10 +343,10 @@ export function CardDetectiveDailyGame({ session, onBack, onComplete, practice =
         challengeType={session.challengeType}
         scoreValue={t("{n} pts", { n: (final?.coins ?? 0).toLocaleString() })}
         friendAction={final && final.solved > 0 && final.saved > 0 ? (
-          <div data-card-detective-saved-total className="rounded-[18px] bg-black/18 px-5 py-4 font-poppins">
-            <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{t("Points saved through deduction")}</p>
+          <div data-card-detective-saved-total className="rounded-xl bg-black/18 px-5 py-4 font-poppins">
+            <p className="text-xs font-semibold text-white/70">{t("Points saved through deduction")}</p>
             <p className="mt-1 text-3xl font-black leading-none text-brand-green-light">+{final.saved.toLocaleString()}</p>
-            <p className="mt-1 text-xs font-medium text-white/60">{t("Across {n} solved cards", { n: final.solved })}</p>
+            <p className="mt-1 text-xs font-medium text-white/70">{t("Across {n} solved cards", { n: final.solved })}</p>
           </div>
         ) : undefined}
         onDone={(nextPath) => onComplete(final?.coins ?? 0, nextPath, final?.outcomes ?? [])}

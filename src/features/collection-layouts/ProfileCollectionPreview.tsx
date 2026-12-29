@@ -60,7 +60,7 @@ export function ProfileCollectionPreview({ layout, owner }: { layout: TabLayout;
     <PreviewProvider layout={layout} owner={owner}>
       {(data) => (
         <div data-collection-layout={layout} data-profile-collection>
-          {data.loading ? <div className="h-[320px] animate-pulse rounded-[18px] bg-white/[0.04]" /> : layout === "a" ? <OptionCabinet /> : <OptionBento />}
+          {data.loading ? <div className="h-[320px] animate-pulse rounded-xl bg-line/30" /> : layout === "a" ? <OptionCabinet /> : <OptionBento />}
         </div>
       )}
     </PreviewProvider>
@@ -86,11 +86,11 @@ export function LayoutSwitcher({ current }: { current: TabLayout | null }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[84px] z-40 flex flex-col items-center gap-2 px-4 xl:bottom-5 xl:left-[256px]" data-layout-switcher>
       {current && <OwnSwitcher />}
-      <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-[#0B171D]/95 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur [scrollbar-width:none]">
-        <span className="shrink-0 pl-2.5 pr-1 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">Preview</span>
+      <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-[#0B171D]/95 p-1 backdrop-blur [scrollbar-width:none]">
+        <span className="shrink-0 pl-2.5 pr-1 font-poppins text-xs font-bold text-white/50">Preview</span>
         {opts.map((o) => (
           <button key={o.label} type="button" onClick={() => pick(o.id)} aria-pressed={current === o.id}
-            className={cn("h-8 shrink-0 whitespace-nowrap rounded-full px-3 font-poppins text-[11.5px] font-bold transition-colors", current === o.id ? "bg-white text-surface-page" : "text-white/65 hover:text-white")}>
+            className={cn("h-8 shrink-0 whitespace-nowrap rounded-full px-3 font-poppins text-xs font-bold transition-colors", current === o.id ? "bg-white text-surface-page" : "text-white/70 hover:text-white")}>
             {o.label}
           </button>
         ))}
@@ -112,13 +112,13 @@ export function OwnSwitcher({ floating = false }: { floating?: boolean }) {
   };
   const opts: { id: SimLevel | "real"; label: string }[] = [{ id: "real", label: "Real" }, ...SIM_LEVELS];
   const bar = (
-    <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-[#0B171D]/95 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur [scrollbar-width:none]" data-own-switcher>
-      <span className="shrink-0 pl-2.5 pr-1 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">Owns</span>
+    <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-[#0B171D]/95 p-1 backdrop-blur [scrollbar-width:none]" data-own-switcher>
+      <span className="shrink-0 pl-2.5 pr-1 font-poppins text-xs font-bold text-white/50">Owns</span>
       {opts.map((o) => {
         const on = (sim ?? "real") === o.id;
         return (
           <button key={o.id} type="button" onClick={() => pick(o.id)} aria-pressed={on} data-own={o.id}
-            className={cn("h-8 shrink-0 whitespace-nowrap rounded-full px-3 font-poppins text-[11.5px] font-bold transition-colors", on ? "bg-brand-yellow text-surface-page" : "text-white/65 hover:text-white")}>
+            className={cn("h-8 shrink-0 whitespace-nowrap rounded-full px-3 font-poppins text-xs font-bold transition-colors", on ? "bg-white text-black" : "text-white/70 hover:text-white")}>
             {o.label}
           </button>
         );

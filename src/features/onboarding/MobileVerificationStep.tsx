@@ -193,12 +193,12 @@ export function MobileVerificationStep({
           )}
         </div>
 
-        <h1 className="mt-6 text-center font-poppins text-[28px] font-semibold uppercase leading-none md:text-[40px]">
+        <h1 className="mt-6 text-center font-poppins text-3xl font-bold leading-none md:text-4xl">
           {step === 'phone'
             ? t('mobileVerificationExperiment.title')
             : t('mobileVerificationExperiment.codeTitle')}
         </h1>
-        <p className="mt-3 text-center font-poppins text-[13px] font-semibold leading-snug text-white/65 md:text-[15px]">
+        <p className="mt-3 text-center font-poppins text-sm font-semibold leading-snug text-white/70 md:text-base">
           {step === 'phone'
             ? t('mobileVerificationExperiment.description')
             : t('mobileVerificationExperiment.codeDescription', {
@@ -206,19 +206,19 @@ export function MobileVerificationStep({
               })}
         </p>
 
-        <div className="mt-8 rounded-[24px] bg-brand-blue p-5 md:p-7">
+        <div className="mt-8 rounded-xl bg-surface p-5 md:p-7">
           <form
             className="space-y-4"
             onSubmit={step === 'phone' ? handleSendCode : handleVerifyCode}
           >
             {step === 'phone' ? (
               <label className="block">
-                <span className="mb-2 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+                <span className="mb-2 block font-poppins text-xs font-semibold text-white/70">
                   {t('mobileVerificationExperiment.phoneLabel')}
                 </span>
                 <div className="flex items-stretch gap-2">
-                  <div className="flex h-[56px] shrink-0 items-center gap-2 rounded-[18px] border-2 border-white/15 bg-white/10 px-3 font-poppins text-base font-semibold text-white/80">
-                    <Phone className="size-4 text-white/45" />
+                  <div className="flex h-[56px] shrink-0 items-center gap-2 rounded-xl border-2 border-line bg-line/50 px-3 font-poppins text-base font-semibold text-white/70">
+                    <Phone className="size-4 text-white/50" />
                     +995
                   </div>
                   <Input
@@ -236,17 +236,17 @@ export function MobileVerificationStep({
                       setError(null);
                     }}
                     placeholder="5XX XXX XXX"
-                    className="h-[56px] flex-1 rounded-[18px] border-2 border-white/15 bg-white/10 font-poppins text-base font-semibold tracking-wide text-white placeholder:text-white/40 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+                    className="h-[56px] flex-1 rounded-xl border-2 border-line bg-raised font-poppins text-base font-semibold text-white placeholder:text-white/50 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
                     disabled={busy}
                   />
                 </div>
-                <p className="mt-2 font-poppins text-xs text-white/50">
+                <p className="mt-2 font-poppins text-xs text-white/70">
                   {t('mobileVerificationExperiment.phoneHint')}
                 </p>
               </label>
             ) : (
               <label className="block">
-                <span className="mb-2 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+                <span className="mb-2 block font-poppins text-xs font-semibold text-white/70">
                   {t('welcome.otpLabel')}
                 </span>
                 <Input
@@ -259,14 +259,14 @@ export function MobileVerificationStep({
                     setError(null);
                   }}
                   placeholder={t('welcome.otpPlaceholder')}
-                  className="h-[56px] rounded-[18px] border-2 border-white/15 bg-white/10 text-center font-poppins text-lg font-bold tracking-[0.5em] text-white placeholder:tracking-normal placeholder:text-white/40 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="h-[56px] rounded-xl border-2 border-line bg-raised text-center font-poppins text-lg font-bold text-white placeholder:text-white/50 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
                   disabled={busy}
                 />
               </label>
             )}
 
             {notice ? (
-              <p className="rounded-[16px] bg-white/10 px-4 py-3 text-center font-poppins text-xs font-semibold leading-snug text-white/85">
+              <p className="rounded-xl bg-line/50 px-4 py-3 text-center font-poppins text-xs font-semibold leading-snug text-white">
                 {notice}
               </p>
             ) : null}
@@ -283,7 +283,7 @@ export function MobileVerificationStep({
                 || (step === 'phone' && phoneDigits.length === 0)
                 || (step === 'otp' && otp.length === 0)
               }
-              className="h-[56px] w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep disabled:opacity-60"
+              className="h-[56px] w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:opacity-60"
             >
               {busy ? (
                 <Loader2 className="size-5 animate-spin" aria-label={t('onboarding.saving')} />
@@ -300,21 +300,21 @@ export function MobileVerificationStep({
               type="button"
               disabled={busy}
               onClick={handleChangeNumber}
-              className="mt-4 w-full text-center font-poppins text-xs font-semibold uppercase text-white/70 transition-colors hover:text-white disabled:opacity-50"
+              className="mt-4 w-full text-center font-poppins text-xs font-semibold text-white/70 transition-colors hover:text-white disabled:opacity-50"
             >
               {t('mobileVerificationExperiment.changeNumber')}
             </button>
           ) : null}
         </div>
 
-        <p className="mt-5 text-center font-poppins text-[12px] font-medium leading-snug text-white/50 md:text-[13px]">
+        <p className="mt-5 text-center font-poppins text-xs font-medium leading-snug text-white/70 md:text-sm">
           {t('mobileVerificationExperiment.privacyNote')}
         </p>
         <button
           type="button"
           disabled={busy}
           onClick={() => void handleSkip()}
-          className="mt-5 text-center font-poppins text-sm font-semibold uppercase text-white/70 transition-colors hover:text-white disabled:opacity-50"
+          className="mt-5 text-center font-poppins text-sm font-semibold text-white/70 transition-colors hover:text-white disabled:opacity-50"
         >
           {t('mobileVerificationExperiment.skip')}
         </button>

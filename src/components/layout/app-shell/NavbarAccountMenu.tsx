@@ -36,7 +36,7 @@ export function NavbarAccountMenu({ variant, username, level, onRequestLogout }:
           data-qb-profile-trigger={variant}
           aria-label={showNew ? `${label}, ${t("profileCollection.collection.newItems")}` : label}
           title={label}
-          className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-white outline-none transition-colors hover:bg-white/[0.14] focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-white/[0.14]"
+          className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 text-white outline-none transition-colors hover:bg-line/80 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-line/80"
         >
           <Menu className="size-[18px]" aria-hidden />
           {showNew && <NewDot className="absolute -right-0.5 -top-0.5" />}

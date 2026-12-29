@@ -357,7 +357,7 @@ export function WlLiveFlowView({
     return (
       <Immersive>
         <Shell onExit={onExit}>
-          <div className="font-poppins text-lg font-black uppercase text-white">
+          <div className="font-poppins text-lg font-black text-white">
             {t('weekendLeague.gNotEntered')}
           </div>
         </Shell>
@@ -396,7 +396,7 @@ export function WlLiveFlowView({
           <button
             type="button"
             onClick={onExit}
-            className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+            className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-xs font-bold text-white/50 hover:text-white"
           >
             <LogOut className="size-4" /> {t('weekendLeague.gQuit')}
           </button>
@@ -421,7 +421,7 @@ export function WlLiveFlowView({
           <button
             type="button"
             onClick={onExit}
-            className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+            className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-xs font-bold text-white/50 hover:text-white"
           >
             <LogOut className="size-4" /> {t('weekendLeague.gQuit')}
           </button>
@@ -508,12 +508,12 @@ export function LateJoinBanner({ untilMs, pending, onJoin }: {
     <motion.div
       initial={{ y: -60, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed inset-x-0 top-3 z-50 mx-auto w-[calc(100%-24px)] max-w-md rounded-2xl border-2 border-brand-green bg-surface-card-deep p-4 shadow-[0_8px_28px_rgba(0,0,0,0.5)]"
+      className="fixed inset-x-0 top-3 z-50 mx-auto w-[calc(100%-24px)] max-w-md rounded-2xl bg-surface-card-deep p-4"
     >
-      <div className="font-poppins text-[15px] font-black uppercase text-white" style={poppins}>
+      <div className="font-poppins text-base font-black text-white" style={poppins}>
         {t('weekendLeague.lateJoinTitle')}
       </div>
-      <p className="mt-1 font-poppins text-[12px] font-semibold text-white/65">
+      <p className="mt-1 font-poppins text-xs font-semibold text-white/70">
         {t('weekendLeague.lateJoinBody')}
       </p>
       <div className="mt-3 flex items-center gap-3">
@@ -521,11 +521,11 @@ export function LateJoinBanner({ untilMs, pending, onJoin }: {
           type="button"
           disabled={pending}
           onClick={onJoin}
-          className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand-green font-poppins text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90 disabled:opacity-60"
+          className="flex h-12 flex-1 items-center justify-center rounded-xl bg-brand-yellow font-poppins text-sm font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90 disabled:opacity-60"
         >
           {t('weekendLeague.lateJoinCta')}
         </button>
-        <span className="font-poppins text-[14px] font-black tabular-nums text-brand-yellow">
+        <span className="font-poppins text-sm font-black tabular-nums text-brand-yellow">
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
         </span>
       </div>
@@ -562,7 +562,7 @@ function SpectatorBoardRail({ board }: { board: WlBoardRow[] }) {
   return (
     <aside className="fixed right-4 top-20 z-40 hidden w-80 xl:block">
       <div className="mb-2 flex items-center justify-between px-1">
-        <span className="font-poppins text-[12px] font-black uppercase tracking-wide text-white">
+        <span className="font-poppins text-xs font-black text-white">
           {t('weekendLeague.gStandingsTitle')}
         </span>
         <LiveBadge />
@@ -611,7 +611,7 @@ function PlayerRankRail({
 function ConnectionDot({ connected }: { connected: boolean }) {
   if (connected) return null;
   return (
-    <span className="fixed right-3 top-3 z-50 size-2.5 animate-pulse rounded-full bg-brand-red-soft" />
+    <span className="fixed right-3 top-3 z-50 size-2.5 animate-pulse rounded-full bg-tictactoe" />
   );
 }
 
@@ -661,12 +661,12 @@ function Shell({ children, onExit }: { children: React.ReactNode; onExit: () => 
   const SHELL_EXIT_LABEL = t('weekendLeague.gQuit');
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center px-4 py-5 text-center font-fun">
-      <div className="w-full rounded-[24px] border-2 border-white/10 bg-surface-card-deep p-6">
+      <div className="w-full rounded-xl border-2 border-line bg-surface-card-deep p-6">
         {children}
         <button
           type="button"
           onClick={onExit}
-          className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+          className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-xs font-bold text-white/50 hover:text-white"
         >
           <LogOut className="size-4" /> {SHELL_EXIT_LABEL}
         </button>
@@ -761,13 +761,13 @@ function ScreenBody({
       }
       return (
         <div className="mx-auto w-full max-w-2xl px-4 py-10">
-          <div className="rounded-[24px] bg-brand-cyan/[0.08] p-8 text-center">
+          <div className="rounded-xl bg-raised p-8 text-center">
             <div className="mb-3 flex justify-center"><LiveBadge /></div>
-            <div className="font-poppins text-xl font-black uppercase text-white" style={poppins}>
+            <div className="font-poppins text-xl font-black text-white" style={poppins}>
               {t('weekendLeague.gWaitingNext')}
             </div>
             {role === 'spectator' && (
-              <p className="mt-2 font-poppins text-[12px] font-semibold text-white/50">
+              <p className="mt-2 font-poppins text-xs font-semibold text-white/70">
                 {t('weekendLeague.gSpectatorDelayHint')}
               </p>
             )}
@@ -775,7 +775,7 @@ function ScreenBody({
             <button
               type="button"
               onClick={onExit}
-              className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+              className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-xs font-bold text-white/50 hover:text-white"
             >
               <LogOut className="size-4" /> {t('weekendLeague.gQuit')}
             </button>
@@ -912,9 +912,9 @@ function ScreenBody({
     case 'cancelled':
       return (
         <div className="mx-auto w-full max-w-2xl px-4 py-10">
-          <div className="rounded-[24px] border-2 border-white/10 bg-surface-card-deep p-6 text-center">
-            <div className="font-poppins text-xl font-black uppercase text-white">{t('weekendLeague.gCancelledTitle')}</div>
-            <p className="mt-2 font-poppins text-[13px] font-semibold text-white/60">{t('weekendLeague.gCancelledBody')}</p>
+          <div className="rounded-xl border-2 border-line bg-surface-card-deep p-6 text-center">
+            <div className="font-poppins text-xl font-black text-white">{t('weekendLeague.gCancelledTitle')}</div>
+            <p className="mt-2 font-poppins text-sm font-semibold text-white/70">{t('weekendLeague.gCancelledBody')}</p>
           </div>
         </div>
       );
@@ -946,17 +946,17 @@ function SpectatorGameResult({
   // countdown keeps ticking so a spectator is never staring at a static list.
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-6 text-center">
-      <div className="font-poppins text-3xl font-black uppercase text-brand-green-light" style={poppins}>
+      <div className="font-poppins text-3xl font-black text-brand-green-light" style={poppins}>
         {t('weekendLeague.gGameComplete', { n: result.game_index + 1 })}
       </div>
       {result.advanced != null && (
-        <p className="mt-1 font-poppins text-[13px] font-black uppercase tracking-wide text-white/70">
+        <p className="mt-1 font-poppins text-sm font-black text-white/70">
           {t('weekendLeague.gAdvanceCount', { n: result.advanced })}
         </p>
       )}
       {breakUntilMs != null && (
         <div className="mt-3">
-          <div className="mb-1 font-poppins text-[11px] font-black uppercase tracking-widest text-white/60">
+          <div className="mb-1 font-poppins text-xs font-black text-white/70">
             {t('weekendLeague.gGameStartsIn', { n: result.game_index + 2 })}
           </div>
           <BreakCountdown deadlineMs={breakUntilMs} />
@@ -968,7 +968,7 @@ function SpectatorGameResult({
       <button
         type="button"
         onClick={onExit}
-        className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/40 hover:text-white"
+        className="mx-auto mt-6 flex items-center gap-1.5 font-poppins text-xs font-bold text-white/50 hover:text-white"
       >
         <LogOut className="size-4" /> {t('weekendLeague.gQuit')}
       </button>
@@ -1277,14 +1277,14 @@ function QuestionScreen({
         {spectator && spectatorBoard != null && spectatorBoard.length > 0 && (
           <div className="mt-6 xl:hidden">
             <div className="mb-1 flex items-center justify-center gap-2">
-              <span className="font-poppins text-[12px] font-black uppercase tracking-wide text-white">
+              <span className="font-poppins text-xs font-black text-white">
                 {t('weekendLeague.gStandingsTitle')}
               </span>
               <LiveBadge />
             </div>
             {/* Full top-24 in a COMPACT scrollbox, like the desktop rail — the
                 uncut 5-row strip read as "the board is cut off" (owner). */}
-            <div className="max-h-60 overflow-y-auto rounded-[16px]">
+            <div className="max-h-60 overflow-y-auto rounded-xl">
               <BoardStrip board={spectatorBoard} selfUserId={null} rows={24} />
             </div>
           </div>
@@ -1298,7 +1298,7 @@ function AnswerFeedback({ ack }: { ack: { accepted: boolean; correct?: boolean; 
   const { t } = useLocale();
   if (!ack.accepted) {
     return (
-      <div className="mt-4 text-center font-poppins text-[13px] font-bold uppercase text-white/50">
+      <div className="mt-4 text-center font-poppins text-sm font-bold text-white/70">
         {t('weekendLeague.gLocked')}
       </div>
     );
@@ -1307,7 +1307,7 @@ function AnswerFeedback({ ack }: { ack: { accepted: boolean; correct?: boolean; 
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
-      className={`mt-4 text-center font-poppins text-xl font-black uppercase ${ack.correct ? 'text-brand-green-light' : 'text-brand-red-soft'}`}
+      className={`mt-4 text-center font-poppins text-xl font-black ${ack.correct ? 'text-brand-green-light' : 'text-brand-red-soft'}`}
       style={poppins}
     >
       {ack.correct ? t('weekendLeague.gCorrect') : t('weekendLeague.gWrong')}
@@ -1478,7 +1478,7 @@ function HigherLowerQuestion({
     <span>
       {pick(q[side === 'left' ? 'left_name' : 'right_name'], locale)}
       {showValues && Number.isFinite(side === 'left' ? left : right) && (
-        <span className="mt-1 block font-poppins text-[13px] font-bold tabular-nums opacity-70">
+        <span className="mt-1 block font-poppins text-sm font-bold tabular-nums opacity-70">
           {side === 'left' ? left : right}
         </span>
       )}
@@ -1658,16 +1658,16 @@ function RevealScreen({
       : answer.correct === true ? 'correct' : 'wrong';
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
-    <div className="rounded-[24px] p-6 text-center">
+    <div className="rounded-xl p-6 text-center">
       {verdict !== 'neutral' && (
         <div
-          className={`mx-auto flex size-14 items-center justify-center rounded-full ${verdict === 'correct' ? 'bg-brand-green' : 'bg-brand-red-soft'} text-white`}
+          className={`mx-auto flex size-14 items-center justify-center rounded-full ${verdict === 'correct' ? 'bg-brand-green' : 'bg-tictactoe'} text-white`}
         >
           {verdict === 'correct' ? <Check className="size-8" strokeWidth={3} /> : <span className="font-poppins text-2xl font-black">✕</span>}
         </div>
       )}
       <div
-        className={`mt-3 font-poppins text-3xl font-black uppercase ${
+        className={`mt-3 font-poppins text-3xl font-black ${
           verdict === 'correct' ? 'text-brand-green-light' : verdict === 'wrong' ? 'text-brand-red-soft' : 'text-white'
         }`}
         style={poppins}
@@ -1680,11 +1680,11 @@ function RevealScreen({
         </div>
       )}
       {verdict !== 'correct' && answerText && (
-        <div className="mt-2 font-poppins text-[14px] font-semibold text-white/70">
+        <div className="mt-2 font-poppins text-sm font-semibold text-white/70">
           {t('weekendLeague.gCorrectAnswer')} <span className="text-brand-green-light">{answerText}</span>
         </div>
       )}
-      <div className="mt-2 font-poppins text-[12px] font-semibold text-white/45">
+      <div className="mt-2 font-poppins text-xs font-semibold text-white/50">
         {t('weekendLeague.gAnsweredCount', { n: reveal.answered })}
       </div>
       {/* Full top-24, scrolled by the Immersive layer that already owns
@@ -1740,21 +1740,21 @@ export function BoardStrip({
   const showYouRow = you != null && !top.some((r) => r.user_id === you.user_id);
   return (
     <div className="mx-auto mt-5 w-full max-w-sm text-left">
-      <div className="overflow-hidden rounded-[10px] border-2 border-brand-green">
+      <div className="overflow-hidden rounded-lg border-2 border-brand-green">
         <div className="divide-y divide-brand-green/25">
           {top.map((row) => (
             <BoardRowView key={row.user_id} row={row} isYou={row.user_id === selfUserId} />
           ))}
           {showYouRow && (
             <>
-              <div className="py-0.5 text-center font-poppins text-[11px] font-bold text-white/30">⋯</div>
+              <div className="py-0.5 text-center font-poppins text-xs font-bold text-white/50">⋯</div>
               <BoardRowView row={you} isYou />
             </>
           )}
         </div>
       </div>
       {you == null && selfUserId != null && (
-        <div className="mt-2 text-center font-poppins text-[13px] font-black uppercase text-white/80">
+        <div className="mt-2 text-center font-poppins text-sm font-black text-white/70">
           {t('weekendLeague.gYourRank')}{labelColon(locale)}{' '}
           <span className="tabular-nums text-brand-yellow">
             {yourRankFallback != null ? `#${yourRankFallback}` : '24+'}
@@ -1768,7 +1768,7 @@ export function BoardStrip({
 /** Podium palette — the same gold / silver / bronze the leaderboard uses.
  *  Rendered as a FILLED badge: tinted text alone (silver especially) barely
  *  separates from white on a dark row. */
-const MEDAL_COLORS: Record<number, string> = { 1: '#FFD700', 2: '#C7CBD1', 3: '#CD7F32' };
+const MEDAL_COLORS: Record<number, string> = { 1: '#FDB301', 2: '#C7CBD1', 3: '#CD7F32' };
 
 function BoardRowView({ row, isYou }: { row: WlBoardRow; isYou: boolean }) {
   const { t } = useLocale();
@@ -1776,12 +1776,12 @@ function BoardRowView({ row, isYou }: { row: WlBoardRow; isYou: boolean }) {
   return (
     <div
       className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${
-        isYou ? 'bg-brand-green text-white' : 'text-white hover:bg-white/[0.03]'
+        isYou ? 'bg-raised text-white' : 'text-white hover:bg-line/30'
       }`}
     >
       {medal ? (
         <span
-          className="flex size-9 shrink-0 items-center justify-center rounded-full font-poppins text-base font-black tabular-nums text-black shadow-[0_0_12px_rgba(0,0,0,0.35)]"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full font-poppins text-base font-black tabular-nums text-black"
           style={{ ...poppins, backgroundColor: medal }}
         >
           {row.rank}
@@ -1791,7 +1791,7 @@ function BoardRowView({ row, isYou }: { row: WlBoardRow; isYou: boolean }) {
           #{row.rank}
         </span>
       )}
-      <span className="flex-1 truncate font-fun text-sm font-black uppercase">
+      <span className="flex-1 truncate font-fun text-sm font-black">
         {isYou ? t('weekendLeague.gYou') : (row.nickname ?? t('weekendLeague.gPlayerN', { n: row.rank }))}
       </span>
       <span className="font-poppins text-base font-black tabular-nums" style={poppins}>

@@ -79,11 +79,11 @@ export function SwapDesk({ data: initial, startWith = null, onClose }: { data: S
       <div className="fixed inset-0 z-[96] flex flex-col bg-[#050A18] font-poppins text-white" role="dialog" aria-modal="true" aria-label={t("stickers.swapTitle")} data-swap-desk={stage.kind}>
         <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <div>
-            <h2 className="text-[18px] font-extrabold uppercase tracking-[0.06em]">{t("stickers.swapTitle")}</h2>
-            <p className="text-[12px] font-semibold text-white/55" data-swap-spares={data.spares}>{t("stickers.swapSubtitle", { count: String(data.spares), base: String(data.swapCost.base), shiny: String(data.swapCost.shiny) })}</p>
+            <h2 className="text-xl font-extrabold">{t("stickers.swapTitle")}</h2>
+            <p className="text-xs font-semibold text-white/70" data-swap-spares={data.spares}>{t("stickers.swapSubtitle", { count: String(data.spares), base: String(data.swapCost.base), shiny: String(data.swapCost.shiny) })}</p>
           </div>
           {stage.kind !== "swapping" && (
-            <button type="button" onClick={onClose} aria-label={t("common.close")} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/15">
+            <button type="button" onClick={onClose} aria-label={t("common.close")} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80">
               <X className="size-5" aria-hidden />
             </button>
           )}
@@ -110,24 +110,24 @@ function Choose({ data, spares, onPick }: { data: StickerAlbum; spares: number; 
   const missing = data.stickers.filter((s) => s.finish !== "extra" && !data.owned[s.id]);
   const pages = new Map<string, StickerView[]>();
   for (const s of missing) pages.set(s.page, [...(pages.get(s.page) ?? []), s]);
-  if (missing.length === 0) return <p className="mt-10 text-center text-white/60">{t("stickers.swapNothingMissing")}</p>;
+  if (missing.length === 0) return <p className="mt-10 text-center text-white/70">{t("stickers.swapNothingMissing")}</p>;
   return (
     <div className="mx-auto max-w-[980px]">
-      <p className="mb-4 text-[13px] text-white/65">{t("stickers.swapChoose")}</p>
+      <p className="mb-4 text-sm text-white/70">{t("stickers.swapChoose")}</p>
       {[...pages.entries()].map(([page, list]) => (
         <section key={page} className="mb-5">
-          <h3 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-white/80">{localName(list[0]!.pageName, locale)}</h3>
+          <h3 className="mb-2 text-sm font-bold text-white/70">{localName(list[0]!.pageName, locale)}</h3>
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-6">
             {list.map((s) => {
               const cost = costOf(s, data);
               const can = spares >= cost;
               return (
                 <button key={s.id} type="button" disabled={!can} onClick={() => onPick(s)} data-swap-pick={s.id}
-                  className={cn("group relative text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-[8px]", !can && "cursor-not-allowed")}>
+                  className={cn("group relative text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-lg", !can && "cursor-not-allowed")}>
                   <span className={cn("block aspect-[3/4] transition", can ? "opacity-90 group-hover:opacity-100" : "opacity-35 grayscale")}>
                     <StickerFace s={toPackSticker(s, false, locale)} />
                   </span>
-                  <span className={cn("absolute -right-1.5 -top-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold", can ? "bg-brand-yellow text-black" : "bg-white/15 text-white/70")}>
+                  <span className={cn("absolute -right-1.5 -top-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold", can ? "bg-brand-yellow text-black" : "bg-line/80 text-white/70")}>
                     <Repeat2 className="size-3" aria-hidden />{cost}
                   </span>
                 </button>
@@ -147,23 +147,23 @@ function Confirm({ data, target, spares, onBack, onSwap }: { data: StickerAlbum;
   const can = spares >= cost;
   return (
     <div className="mx-auto flex max-w-[560px] flex-col items-center text-center" data-swap-confirm={target.id}>
-      <div className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-brand-yellow">{t("stickers.swapYouGet")}</div>
+      <div className="text-xs font-extrabold text-brand-yellow">{t("stickers.swapYouGet")}</div>
       <div className="mt-3 aspect-[3/4] w-[min(52vw,210px)]"><StickerFace s={toPackSticker(target, true, locale)} /></div>
-      <div className="mt-3 text-[18px] font-extrabold">{localName(target.name, locale)}</div>
-      <div className="text-[12px] font-bold uppercase tracking-[0.12em] text-white/55">{target.code} · {localName(target.pageName, locale)}</div>
-      <div className="mt-6 text-[12px] font-extrabold uppercase tracking-[0.16em] text-white/70">{t("stickers.swapYouGive", { count: String(cost) })}</div>
+      <div className="mt-3 text-xl font-extrabold">{localName(target.name, locale)}</div>
+      <div className="text-xs font-bold text-white/70">{target.code} · {localName(target.pageName, locale)}</div>
+      <div className="mt-6 text-xs font-extrabold text-white/70">{t("stickers.swapYouGive", { count: String(cost) })}</div>
       <div className="mt-3 flex flex-wrap justify-center gap-1.5" data-swap-going={going.length}>
         {going.map((s, i) => (
           <span key={`${s.id}-${i}`} className="block aspect-[3/4] w-[54px] sm:w-[62px]"><StickerFace s={toPackSticker(s, false, locale)} /></span>
         ))}
       </div>
-      <p className="mt-3 max-w-[420px] text-[12px] text-white/50">{t("stickers.swapWhich")}</p>
+      <p className="mt-3 max-w-[420px] text-xs text-white/70">{t("stickers.swapWhich")}</p>
       <div className="mt-6 flex w-full flex-col items-center gap-3">
         <button type="button" disabled={!can} onClick={onSwap} data-swap-go
-          className="inline-flex h-12 w-full max-w-[300px] items-center justify-center gap-2 rounded-[14px] bg-brand-yellow text-[15px] font-extrabold uppercase text-black hover:bg-brand-yellow-deep disabled:opacity-40">
+          className="inline-flex h-12 w-full max-w-[300px] items-center justify-center gap-2 rounded-xl bg-brand-yellow text-base font-extrabold text-black hover:bg-brand-yellow-deep disabled:opacity-40">
           <Repeat2 className="size-5" aria-hidden />{t("stickers.swapFor", { count: String(cost) })}
         </button>
-        <button type="button" onClick={onBack} className="text-[13px] font-semibold text-white/65 hover:text-white">{t("stickers.swapPickOther")}</button>
+        <button type="button" onClick={onBack} className="text-sm font-semibold text-white/70 hover:text-white">{t("stickers.swapPickOther")}</button>
       </div>
     </div>
   );
@@ -205,9 +205,9 @@ function Exchange({ data, target, spent, done, reduce, onAnother, onClose, canAn
   return (
     <div className="flex flex-col items-center pt-[6vh] text-center" data-swap-exchange={done ? "done" : "swapping"}>
       <div className="relative" style={{ width: CARD_W + 120, height: CARD_H + 40 }}>
-        <div className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center rounded-[12px] border-2 border-dashed border-white/25 bg-white/[0.03]"
+        <div className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-line/30"
           style={{ width: CARD_W, height: CARD_H, marginLeft: -CARD_W / 2, marginTop: -CARD_H / 2 }}>
-          <span className="font-poppins text-[22px] font-extrabold text-white/35">{target.code}</span>
+          <span className="font-poppins text-xl font-extrabold text-white/50">{target.code}</span>
         </div>
 
         {spent.map((s, i) => (
@@ -235,13 +235,13 @@ function Exchange({ data, target, spent, done, reduce, onAnother, onClose, canAn
 
       {done ? (
         <motion.div className="mt-6 flex flex-col items-center gap-3" initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75 }}>
-          <div className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-brand-yellow">{t("stickers.swapDone")}</div>
-          <div className="text-[20px] font-extrabold">{localName(target.name, locale)}</div>
-          <div className="mt-1 rounded-[12px] bg-white/[0.05] px-3 py-2.5" data-swap-page>
-            <div className="mb-2 flex items-center justify-between gap-6 text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
+          <div className="text-xs font-extrabold text-brand-yellow">{t("stickers.swapDone")}</div>
+          <div className="text-xl font-extrabold">{localName(target.name, locale)}</div>
+          <div className="mt-1 rounded-xl bg-line/30 px-3 py-2.5" data-swap-page>
+            <div className="mb-2 flex items-center justify-between gap-6 text-xs font-bold text-white/70">
               <span>{localName(target.pageName, locale)}</span>
               <span className="tabular-nums">
-                <span className="text-white/40">{before}</span> → <span className="text-white">{before + 1}</span> / {page.length}
+                <span className="text-white/50">{before}</span> → <span className="text-white">{before + 1}</span> / {page.length}
               </span>
             </div>
             <div className="flex gap-1.5">
@@ -253,17 +253,17 @@ function Exchange({ data, target, spent, done, reduce, onAnother, onClose, canAn
               ) : (data.owned[s.id] ?? 0) > 0 ? (
                 <span key={s.id} className="block h-[46px] w-[34px]"><StickerFace s={toPackSticker(s, false, locale)} /></span>
               ) : (
-                <span key={s.id} className="block h-[46px] w-[34px] rounded-[4px] border border-dashed border-white/20" />
+                <span key={s.id} className="block h-[46px] w-[34px] rounded-[4px] border border-dashed border-line" />
               ))}
             </div>
           </div>
           {canAnother && (
-            <button type="button" onClick={onAnother} data-swap-another className="mt-2 h-11 w-[260px] rounded-[14px] bg-white/10 text-[14px] font-bold uppercase hover:bg-white/15">{t("stickers.swapAnother")}</button>
+            <button type="button" onClick={onAnother} data-swap-another className="mt-2 h-11 w-[260px] rounded-xl bg-line/50 text-sm font-bold hover:bg-line/80">{t("stickers.swapAnother")}</button>
           )}
-          <button type="button" onClick={onClose} data-swap-close className="h-12 w-[260px] rounded-[14px] bg-brand-yellow text-[15px] font-extrabold uppercase text-black hover:bg-brand-yellow-deep">{t("stickers.swapBackToAlbum")}</button>
+          <button type="button" onClick={onClose} data-swap-close className="h-12 w-[260px] rounded-xl bg-brand-yellow text-base font-extrabold text-black hover:bg-brand-yellow-deep">{t("stickers.swapBackToAlbum")}</button>
         </motion.div>
       ) : (
-        <div className="mt-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white/60">
+        <div className="mt-6 text-sm font-bold text-white/70">
           {t("stickers.swapping")} <span className="tabular-nums text-white" data-swap-count>{landed} / {n}</span>
         </div>
       )}

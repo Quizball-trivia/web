@@ -268,10 +268,10 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
   return (
     <div className="mx-auto flex max-w-md flex-col pb-6 lg:max-w-3xl">
       <div className="mb-2 mt-2 flex items-center justify-between gap-3">
-        <button type="button" aria-label={copy.quit} onClick={() => setShowQuit(true)} className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+        <button type="button" aria-label={copy.quit} onClick={() => setShowQuit(true)} className="flex size-9 items-center justify-center rounded-full bg-line/50 text-white hover:bg-line/80">
           <X className="size-5" aria-hidden />
         </button>
-        <span className="font-poppins text-xs font-semibold uppercase tracking-wider text-white/70">
+        <span className="font-poppins text-xs font-semibold text-white/70">
           {t("Card {n}/{total}", { n: Math.max(1, cardNumber), total: play?.cardCount ?? 10 })}
         </span>
         <span className="font-poppins text-sm font-semibold text-brand-yellow" data-testid="cd-score">
@@ -294,7 +294,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
             style={{ transformPerspective: 900 }}
             className="lg:grid lg:grid-cols-[336px_minmax(0,1fr)] lg:items-center lg:gap-x-8"
           >
-            <div className="mb-2 flex items-center justify-between font-poppins text-[11px] font-semibold uppercase tracking-wider text-white/55 lg:col-span-2">
+            <div className="mb-2 flex items-center justify-between font-poppins text-xs font-semibold text-white/70 lg:col-span-2">
               <span>{shown ? (shown.solved ? t("Solved") : t("Revealed")) : t("Tap a lock to buy that clue")}</span>
               {!shown && current && <span className="text-brand-yellow" data-testid="cd-card-points">{copy.cardPoints(current.points)}</span>}
             </div>
@@ -312,7 +312,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
             </div>
             <div className="mt-4 lg:mt-0">
               {shown ? (
-                <p className="text-center font-poppins text-sm font-semibold text-white/75">
+                <p className="text-center font-poppins text-sm font-semibold text-white/70">
                   {shown.solved ? copy.solvedFor(shown.points) : t("It was {name}", { name: shown.card.name })}
                 </p>
               ) : (
@@ -333,17 +333,17 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
                       autoComplete="off"
                       spellCheck={false}
                       data-testid="cd-guess-input"
-                      className="h-14 w-full rounded-[14px] bg-brand-blue px-5 pr-14 text-center font-poppins text-base font-semibold text-white outline-none placeholder:normal-case placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:opacity-50"
+                      className="h-14 w-full rounded-xl bg-raised px-5 pr-14 text-center font-poppins text-base font-semibold text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:opacity-50"
                     />
-                    <button type="submit" aria-label={copy.send} disabled={busy || !guessText.trim()} className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white/85 hover:bg-white/10 disabled:opacity-40">
+                    <button type="submit" aria-label={copy.send} disabled={busy || !guessText.trim()} className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-white hover:bg-line/50 disabled:opacity-40">
                       <Send className="size-4" aria-hidden />
                     </button>
                   </form>
                   <div className="flex items-center justify-between">
-                    <span className={`font-poppins text-[11px] font-semibold uppercase tracking-wider ${wrong ? "text-brand-red" : "text-white/40"}`}>
+                    <span className={`font-poppins text-xs font-semibold ${wrong ? "text-brand-red" : "text-white/50"}`}>
                       {wrong ? copy.wrongGuess(wrong, play?.wrongGuessCost ?? 15) : copy.correctNow(current?.points ?? 0)}
                     </span>
-                    <button type="button" onClick={giveUp} disabled={busy || phase !== "play"} data-testid="cd-give-up" className="inline-flex items-center gap-1 font-poppins text-[11px] font-semibold uppercase tracking-wider text-white/50 underline-offset-2 hover:underline disabled:opacity-40">
+                    <button type="button" onClick={giveUp} disabled={busy || phase !== "play"} data-testid="cd-give-up" className="inline-flex items-center gap-1 font-poppins text-xs font-semibold text-white/50 underline-offset-2 hover:underline disabled:opacity-40">
                       <FlagIcon className="size-3.5" aria-hidden /> {t("Give up")}
                     </button>
                   </div>

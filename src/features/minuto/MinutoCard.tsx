@@ -41,7 +41,7 @@ function TeamBadge({ team, size = "md" }: { team: MinutoTeam; size?: "sm" | "md"
   const src = team.crest ? footballGridStorageImageUrl(team.crest) : resolveClubCrestByName(team.name.en)?.logo ?? null;
   if (!src || failedSrc === src) {
     const initials = team.name.en.split(/\s+/).filter((w) => !/^(fc|cf|ac|sc|afc|club)$/i.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-    const text = { sm: "text-[10px]", md: "text-base lg:text-xl", fluid: "text-[5cqw]" }[size];
+    const text = { sm: "text-xs", md: "text-base lg:text-xl", fluid: "text-[5cqw]" }[size];
     return <span aria-hidden className={cn("flex items-center justify-center rounded-full bg-surface-page font-black text-white", crestBox, text)} style={poppins}>{initials}</span>;
   }
   return <img src={src} alt="" aria-hidden className={cn("object-contain drop-shadow", crestBox)} onError={() => setFailedSrc(src)} />;
@@ -55,7 +55,7 @@ function Scoreline({ goal }: { goal: MinutoGoalCard }) {
       <span className="flex flex-col items-center leading-none">
         {/* An en dash: a hyphen would make "2-0" one number, which Arabic cannot mirror with the teams. */}
         <span>{goal.score[0]}–{goal.score[1]}</span>
-        {goal.pens && <span className="mt-1 text-[10px] font-bold text-white/70 min-[400px]:hidden">({goal.pens[0]}) ({goal.pens[1]})</span>}
+        {goal.pens && <span className="mt-1 text-xs font-bold text-white/70 min-[400px]:hidden">({goal.pens[0]}) ({goal.pens[1]})</span>}
       </span>
       {goal.pens && <span className="hidden text-base text-white/70 min-[400px]:inline lg:text-2xl">({goal.pens[1]})</span>}
     </span>
@@ -77,16 +77,16 @@ export function GoalCard({ goal, locale, minute, className }: { goal: MinutoGoal
       <div className={w("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 min-[400px]:gap-2 lg:gap-6")}>
         <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
           <TeamBadge team={goal.home} />
-          <span className={w("line-clamp-3 w-full hyphens-auto break-words text-[13px] font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl")} style={poppins}>{nameFor(goal.home.name, locale)}</span>
+          <span className={w("line-clamp-3 w-full hyphens-auto break-words text-sm font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl")} style={poppins}>{nameFor(goal.home.name, locale)}</span>
         </div>
         <Scoreline goal={goal} />
         <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
           <TeamBadge team={goal.away} />
-          <span className={w("line-clamp-3 w-full hyphens-auto break-words text-[13px] font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl")} style={poppins}>{nameFor(goal.away.name, locale)}</span>
+          <span className={w("line-clamp-3 w-full hyphens-auto break-words text-sm font-black leading-tight min-[360px]:text-sm min-[400px]:text-base lg:text-2xl")} style={poppins}>{nameFor(goal.away.name, locale)}</span>
         </div>
       </div>
       <div className="mt-3 flex flex-col items-center gap-2">
-        <p className={w("text-center text-[11px] font-bold uppercase tracking-wide text-surface-page/55 lg:text-sm")} style={poppins}>
+        <p className={w("text-center text-xs font-bold text-surface-page/55 lg:text-sm")} style={poppins}>
           {stageLine(goal, locale)}{goal.aet ? ` · ${c.aet}` : ""}
         </p>
         <div className="flex min-w-0 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -97,7 +97,7 @@ export function GoalCard({ goal, locale, minute, className }: { goal: MinutoGoal
             animate={{ scale: 1 }}
             className={cn(
               "shrink-0 rounded-lg border-2 px-2 py-0.5 text-lg font-black tabular-nums lg:text-2xl",
-              minute ? "border-brand-orange bg-brand-orange text-white" : "border-dashed border-brand-orange bg-brand-orange/10 text-brand-orange",
+              minute ? "border-brand-orange bg-brand-orange text-play-ink" : "border-dashed border-brand-orange bg-brand-orange/10 text-brand-orange",
             )}
             style={poppins}
             aria-label={minute ? formatMinute(minute) : undefined}
@@ -105,10 +105,10 @@ export function GoalCard({ goal, locale, minute, className }: { goal: MinutoGoal
             {minute ? formatMinute(minute) : "??'"}
           </motion.span>
           <span className={w("line-clamp-2 min-w-0 break-words text-center text-base font-black leading-tight min-[400px]:text-lg lg:text-2xl")} style={poppins}>{nameFor(goal.scorer.name, locale)}</span>
-          {goal.penalty && <span className={w("shrink-0 text-[11px] font-bold uppercase text-surface-page/50 lg:text-sm")}>({c.penalty})</span>}
+          {goal.penalty && <span className={w("shrink-0 text-xs font-bold text-surface-page/50 lg:text-sm")}>({c.penalty})</span>}
         </div>
       </div>
-      <p className={w("mt-1 text-center text-[11px] font-semibold text-surface-page/50 lg:text-sm")}>{c.goalOf(goal.scoreAfter[0], goal.scoreAfter[1])}</p>
+      <p className={w("mt-1 text-center text-xs font-semibold text-surface-page/50 lg:text-sm")}>{c.goalOf(goal.scoreAfter[0], goal.scoreAfter[1])}</p>
     </div>
   );
 }
@@ -126,36 +126,36 @@ export function GoalPicture({ goal, locale, minute = null, className }: { goal: 
   const scorer = nameFor(goal.scorer.name, locale);
   const stamp = minute && (
     <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-      className="absolute bottom-[3cqw] right-[3cqw] rounded-[2.5cqw] bg-brand-orange px-[2.5cqw] py-[1cqw] text-[7cqw] font-black leading-none tabular-nums text-white shadow-xl" style={poppins}>
+      className="absolute bottom-[3cqw] right-[3cqw] rounded-[2.5cqw] bg-brand-orange px-[2.5cqw] py-[1cqw] text-[7cqw] font-black leading-none tabular-nums text-play-ink shadow-xl" style={poppins}>
       {formatMinute(minute)}
     </motion.span>
   );
   if (photo && failedPhoto !== photo) {
     return (
-      <figure className={cn("@container relative flex aspect-video w-full flex-col overflow-hidden rounded-3xl bg-black ring-1 ring-white/10", className)}>
+      <figure className={cn("@container relative flex aspect-video w-full flex-col overflow-hidden rounded-3xl bg-black ring-1 ring-line", className)}>
         {/* Any shape fits whole and centred; a blurred copy fills the sides (a portrait photo is not cut to a torso). */}
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <img src={photo} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-xl" />
           <img src={photo} alt={scorer} className="relative size-full object-contain object-center" onError={() => setFailedPhoto(photo)} />
           {stamp}
         </div>
-        <figcaption className="shrink-0 break-words px-2 py-1 text-[9px] leading-tight text-white/80">{credit}</figcaption>
+        <figcaption className="shrink-0 break-words px-2 py-1 text-xs leading-tight text-white/70">{credit}</figcaption>
       </figure>
     );
   }
   const scorerSide = goal.side;
   return (
-    <div className={cn("@container relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-3xl bg-game-art-night bg-[url('/assets/stadium-green.webp')] bg-cover bg-center ring-1 ring-white/10", className)}>
+    <div className={cn("@container relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-3xl bg-game-art-night bg-[url('/assets/stadium-green.webp')] bg-cover bg-center ring-1 ring-line", className)}>
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
       <div className="relative grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[3cqw] px-[4cqw]">
         <div className={cn("flex justify-center transition-opacity", scorerSide === "home" ? "opacity-100" : "opacity-60")}><TeamBadge team={goal.home} size="fluid" /></div>
         <div className="flex flex-col items-center gap-[1.5cqw]">
           {face && failedFace !== face ? (
-            <img src={face} alt={scorer} onError={() => setFailedFace(face)} className="size-[28cqw] rounded-full bg-white/15 object-cover shadow-2xl ring-[0.8cqw] ring-brand-orange" />
+            <img src={face} alt={scorer} onError={() => setFailedFace(face)} className="size-[28cqw] rounded-full bg-line/80 object-cover shadow-2xl ring-[0.8cqw] ring-brand-orange" />
           ) : (
-            <span aria-hidden className="flex size-[28cqw] items-center justify-center rounded-full bg-white/15 text-[12cqw] ring-[0.8cqw] ring-brand-orange">⚽</span>
+            <span aria-hidden className="flex size-[28cqw] items-center justify-center rounded-full bg-line/80 text-[12cqw] ring-[0.8cqw] ring-brand-orange">⚽</span>
           )}
-          <span className="max-w-[34cqw] truncate rounded-full bg-black/55 px-[2cqw] py-[0.6cqw] text-[2.6cqw] font-black uppercase tracking-wide text-white" style={poppins}>{scorer}</span>
+          <span className="max-w-[34cqw] truncate rounded-full bg-black/55 px-[2cqw] py-[0.6cqw] text-[2.6cqw] font-black text-white" style={poppins}>{scorer}</span>
         </div>
         <div className={cn("flex justify-center transition-opacity", scorerSide === "away" ? "opacity-100" : "opacity-60")}><TeamBadge team={goal.away} size="fluid" /></div>
       </div>

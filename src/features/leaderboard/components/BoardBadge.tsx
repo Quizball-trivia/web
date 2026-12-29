@@ -18,9 +18,9 @@ interface BoardBadgeProps {
 export function BoardBadge({ kind, value, className }: BoardBadgeProps) {
   const club = useBoardClub(kind === "club" ? value : null);
   if (kind === "country") {
-    return <CountryFlag code={value} className={cn("rounded-[2px] text-[20px]", className)} />;
+    return <CountryFlag code={value} className={cn("rounded-[2px] text-xl", className)} />;
   }
-  if (!club) return <Shield className={cn("size-6 text-white/40", className)} aria-hidden />;
+  if (!club) return <Shield className={cn("size-6 text-white/50", className)} aria-hidden />;
   return <CrestDisc src={club.logo} className={cn("size-7", className)} />;
 }
 

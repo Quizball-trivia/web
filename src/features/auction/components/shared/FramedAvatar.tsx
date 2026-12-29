@@ -37,7 +37,7 @@ export function FramedAvatar({
   if (!filled) {
     return (
       <div
-        className="rounded-[10px] border border-dashed border-white/15 bg-white/[0.03]"
+        className="rounded-lg border border-dashed border-line bg-line/30"
         style={{ width, height }}
       />
     );
@@ -56,12 +56,12 @@ export function FramedAvatar({
       )}
       {rp != null && (
         <div
-          className="absolute left-[13%] top-[10%] z-20 text-center font-black leading-none text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
+          className="absolute left-[13%] top-[10%] z-20 text-center font-black leading-none text-white"
           style={{ fontSize: Math.round(width * 0.14) }}
         >
           {rp}
           <div
-            className="mt-0.5 font-bold uppercase tracking-wide text-white/80"
+            className="mt-0.5 font-bold text-white/70"
             style={{ fontSize: Math.round(width * 0.055) }}
           >
             {t('leaderboard.colRP')}

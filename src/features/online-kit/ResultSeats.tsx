@@ -43,7 +43,7 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
           {won && (
             <>
               <div aria-hidden className="absolute inset-0 rounded-full bg-brand-yellow/15 blur-xl" />
-              <svg aria-hidden viewBox="0 0 48 32" className="absolute left-1/2 top-[3%] z-10 w-[30%] -translate-x-1/2 fill-brand-yellow drop-shadow-[0_0_9px_#ffe50080]">
+              <svg aria-hidden viewBox="0 0 48 32" className="absolute left-1/2 top-[3%] z-10 w-[30%] -translate-x-1/2 fill-brand-yellow">
                 <path d="M4 26 2 7 14 16 24 3 34 16 46 7 44 26Z" />
                 <rect x="4" y="27.5" width="40" height="3.5" rx="1.75" />
               </svg>
@@ -51,7 +51,7 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
           )}
           <CardRig customization={seat.avatar ?? {}} ballId={seat.flair?.ball ?? null} frame={PORTRAIT_POSE} className={cn("w-full", index === rival && "-scale-x-100")} />
         </div>
-        <span dir="auto" className="w-full truncate text-center text-sm font-black uppercase">{index === me ? youLabel : seat.name}</span>
+        <span dir="auto" className="w-full truncate text-center text-sm font-black">{index === me ? youLabel : seat.name}</span>
         <SeatFlairTitle flair={seat.flair} className="mt-1 justify-center rounded-full bg-black/55 px-2 py-[3px]" />
       </div>
     );
@@ -67,11 +67,11 @@ export function ResultSeats({ seats, me, rival, youLabel, outcome, scores, headi
   };
   return (
     <div className="@container mx-auto w-full max-w-2xl text-center font-poppins text-white" data-duel-result-seats>
-      {heading && <h2 className={cn("break-words text-3xl font-black uppercase", outcome === "win" ? "text-brand-green" : outcome === "loss" ? "text-brand-red" : "text-brand-yellow")}>{heading}</h2>}
+      {heading && <h2 className={cn("break-words text-3xl font-black", outcome === "win" ? "text-brand-green" : outcome === "loss" ? "text-brand-red" : "text-brand-yellow")}>{heading}</h2>}
       <div className="grid grid-cols-2 items-center gap-x-3 @md:grid-cols-[1fr_auto_1fr]">
         {player(me)}
         {scores && (
-          <div className="scoreline col-span-2 row-start-1 mx-auto mt-3 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[20px] bg-brand-blue px-5 py-2 text-2xl font-bold tabular-nums @md:col-span-1 @md:col-start-2 @md:text-3xl">
+          <div className="scoreline col-span-2 row-start-1 mx-auto mt-3 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl bg-raised px-5 py-2 text-2xl font-bold tabular-nums @md:col-span-1 @md:col-start-2 @md:text-3xl">
             {scores[0]}<span>:</span>{scores[1]}
           </div>
         )}

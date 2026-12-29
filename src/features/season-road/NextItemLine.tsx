@@ -41,13 +41,13 @@ export function NextItemLine({ progress, xpPerGame, bar = true, className }: { p
   const { lead, detail, fraction, complete } = useNextItemText(progress, xpPerGame);
   return (
     <div className={cn("min-w-0", className)} data-road-next-item={progress.nextItem?.level ?? "none"}>
-      <p className="font-poppins text-[13px] font-semibold leading-snug text-white sm:text-[15px]">
+      <p className="font-poppins text-sm font-semibold leading-snug text-white sm:text-base">
         <span>{lead}</span>
-        {detail && <span className="text-white/60"> · {detail}</span>}
+        {detail && <span className="text-white/70"> · {detail}</span>}
       </p>
       {bar && !complete && (
         <div
-          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line/50"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}

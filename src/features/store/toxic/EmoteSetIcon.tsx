@@ -1,11 +1,11 @@
 import { EMOTE_FACE, EMOTE_SETS, isEmoteFace, type EmoteSetId } from "@/features/emotes/emotes";
-import { TOXIC } from "./catalog";
+import { TOXIC_ART } from "./catalog";
 
 /** A set of emotes as one picture: a speech bubble with how many lines there are, or the faces themselves. */
 export function EmoteSetIcon({ id, size }: { id: EmoteSetId; size: number }) {
   const faces = EMOTE_SETS[id].filter(isEmoteFace);
   return (
-    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-[10px]" style={{ width: size, height: size, backgroundColor: TOXIC.deep }} aria-hidden>
+    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg" style={{ width: size, height: size, backgroundColor: TOXIC_ART.deep }} aria-hidden>
       {faces.length > 0 ? (
         <span className="grid grid-cols-2 place-items-center leading-none" style={{ fontSize: size * 0.34, gap: size * 0.04 }}>
           {faces.slice(0, 4).map((face) => <span key={face}>{EMOTE_FACE[face]}</span>)}

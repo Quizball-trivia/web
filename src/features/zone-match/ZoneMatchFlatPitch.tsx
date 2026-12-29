@@ -15,7 +15,7 @@ export const FLAT_PITCH_SHARE = '38%';
 export function ZoneMatchFlatPitch({ pitch, top, bottom, beside = false }: { pitch: PitchVisualizationProps; top: number; bottom: number; beside?: boolean }) {
   const free = `(100dvh - ${top + (beside ? 0 : bottom) + 16}px)`;
   return (
-    <div className="absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" data-zm-flat-pitch>
+    <div className="absolute inset-0 bg-surface-page-alt" data-zm-flat-pitch>
       <div
         dir="ltr"
         className="absolute left-0 flex items-center justify-center px-3"

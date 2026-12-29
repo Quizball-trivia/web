@@ -33,7 +33,7 @@ const useShortPhone = () => useSyncExternalStore(watchShortPhone, () => window.m
 const record = (s: SeasonResult) => `${s.w}–${s.d}–${s.l}`;
 const POS_ORDER: Pos[] = ["GK", "DEF", "MID", "FWD"];
 type PickerTab = Pos | "ALL";
-const POS_CHIP: Record<Pos, string> = { GK: "bg-brand-yellow text-surface-page", DEF: "bg-brand-blue text-white", MID: "bg-brand-green text-white", FWD: "bg-brand-red-soft text-white" };
+const POS_CHIP: Record<Pos, string> = { GK: "bg-brand-yellow text-surface-page", DEF: "bg-brand-blue text-white", MID: "bg-brand-green text-play-ink", FWD: "bg-brand-red-soft text-play-ink" };
 
 // ── Intro ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -53,12 +53,12 @@ export function DraftIntro({ locale, number, league, formation = "4-3-3", best, 
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
       <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-8">
       <div>
-      <GameStartArt slug="football-draft" className="mt-3  lg:mt-0" />
-      <p className="mt-3 text-3xl font-black uppercase leading-none" style={poppins}>{c.brand[0]} <span className="text-brand-green-light">{c.brand[1]}</span></p>
-      <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>#{number} · {c.tag}</p>
+      <GameStartArt slug="football-draft" className="mt-3 lg:mt-0" />
+      <p className="mt-3 text-3xl font-black leading-none" style={poppins}>{c.brand[0]} <span>{c.brand[1]}</span></p>
+      <p className="mt-2 text-sm font-bold text-white/70" style={poppins}>#{number} · {c.tag}</p>
       </div>
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-      <div className="mt-4 rounded-2xl bg-brand-yellow/10 px-4 py-3 ring-1 ring-brand-yellow/40 lg:mt-0">
+      <div className="mt-4 rounded-2xl bg-surface px-4 py-3 lg:mt-0">
         <div className="flex items-center gap-3">
           <Coins className="size-7 shrink-0 text-brand-yellow" aria-hidden />
           <div className="min-w-0">
@@ -66,12 +66,12 @@ export function DraftIntro({ locale, number, league, formation = "4-3-3", best, 
             <p className="mt-1 text-sm font-bold leading-tight text-white">{c.budgetHint(BUDGET.total)}</p>
           </div>
         </div>
-        <p className="mt-2 text-xs font-medium leading-snug text-white/75">{c.budgetRule}</p>
+        <p className="mt-2 text-xs font-medium leading-snug text-white/70">{c.budgetRule}</p>
       </div>
-      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2.5">
+      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-line/30 px-3 py-2.5">
         <Trophy className="size-5 shrink-0 text-brand-gold" aria-hidden />
         <div className="min-w-0">
-          <p className="text-sm"><span className="text-white/60">{c.leagueOfDay}: </span><span className="font-bold">{league.name}</span></p>
+          <p className="text-sm"><span className="text-white/70">{c.leagueOfDay}: </span><span className="font-bold">{league.name}</span></p>
           <p className="text-xs text-white/70">{c.dailySetup(formation)} · {c.perfectTarget(league.games)}</p>
           {(best || nextDaily) && <p className="mt-0.5 text-xs font-semibold text-brand-green-light">{[best && c.personalBest(best), nextDaily && c.nextDaily(nextDaily)].filter(Boolean).join(" · ")}</p>}
         </div>
@@ -86,7 +86,7 @@ export function DraftIntro({ locale, number, league, formation = "4-3-3", best, 
         </div>
       </div>
       </div>
-      <ul className="mt-5 space-y-2 pb-2 text-sm leading-snug text-white/85 lg:col-start-1">
+      <ul className="mt-5 space-y-2 pb-2 text-sm leading-snug text-white lg:col-start-1">
         {c.rules.map((line) => <li key={line} className="flex gap-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-green-light" />{line}</li>)}
       </ul>
       </div>
@@ -97,12 +97,12 @@ export function DraftIntro({ locale, number, league, formation = "4-3-3", best, 
 /** Free play and friends: choose what to play. The daily has no such screen because everyone plays the same setup. */
 export interface DraftSetupValues { leagueId: string; era: Era; formation: FormationId; variant: Variant; seats: number }
 const CHIP = "rounded-2xl px-3 py-2.5 text-sm font-black transition-colors";
-const chipTone = (on: boolean) => (on ? "bg-brand-green/15 text-white ring-2 ring-brand-green" : "bg-surface-card text-white/85 hover:bg-white/10");
+const chipTone = (on: boolean) => (on ? "bg-brand-green/15 text-white ring-2 ring-brand-green" : "bg-surface-card text-white hover:bg-line/50");
 
 function SetupRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70" style={poppins}>{label}</legend>
+      <legend className="mb-1.5 text-xs font-bold text-white/70" style={poppins}>{label}</legend>
       {children}
     </fieldset>
   );
@@ -117,7 +117,7 @@ export function DraftSetup({ locale, leagues, values, friends, onChange, onStart
   return (
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
-      <h2 className="mt-4 text-2xl font-black uppercase" style={poppins}>{c.setupTitle}</h2>
+      <h2 className="mt-4 text-2xl font-black" style={poppins}>{c.setupTitle}</h2>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <SetupRow label={c.setLeague}>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -147,7 +147,7 @@ export function DraftSetup({ locale, leagues, values, friends, onChange, onStart
           </SetupRow>
         )}
       </div>
-      {friends && <p className="mt-4 text-xs leading-snug text-white/80">{c.friendsRule}</p>}
+      {friends && <p className="mt-4 text-xs leading-snug text-white/70">{c.friendsRule}</p>}
       <div className="sticky -bottom-6 z-10 -mx-4 mt-auto bg-surface-page-alt px-4 pb-6 pt-3 lg:static lg:mx-0 lg:bg-transparent lg:px-0">
         <GreenButton onClick={onStart}>{c.start}</GreenButton>
       </div>
@@ -166,7 +166,7 @@ function FormationMark({ id }: { id: FormationId }) {
 // ── Pitch ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Rating tiers in brand colours: yellow stars, green good, blue the rest. */
-export const tierBg = (r: number) => (r >= 85 ? "bg-brand-yellow text-surface-page" : r >= 75 ? "bg-brand-green text-white" : "bg-brand-blue text-white");
+export const tierBg = (r: number) => (r >= 85 ? "bg-brand-yellow text-surface-page" : r >= 75 ? "bg-brand-green text-play-ink" : "bg-brand-blue text-white");
 
 export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, onEmptySlot, className, academy, compact, goals, tight, signing = null, lineup = false }: {
   slots: Slot[]; picks: (Pick | null)[]; highlight?: string[]; hideRatings?: boolean; onSlot?: (slotId: string) => void; className?: string; academy: string;
@@ -185,7 +185,7 @@ export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, 
 }) {
   const reduce = useReducedMotion();
   return (
-    <div className={cn("relative w-full overflow-hidden rounded-2xl ring-1 ring-white/15", className ?? "aspect-[3/3.4]")}>
+    <div className={cn("relative w-full overflow-hidden rounded-2xl ring-1 ring-line", className ?? "aspect-[3/3.4]")}>
       {/* The Ranked 1.0 turf (the Auction pitch uses the same asset): goals top and bottom. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/assets/stadium-green-vertical.webp" alt="" aria-hidden draggable={false} className="absolute inset-0 size-full object-fill" />
@@ -198,16 +198,16 @@ export function DraftPitch({ slots, picks, highlight = [], hideRatings, onSlot, 
         const arrives = lineup ? 0.15 + ((90 - slot.y) / 90) * 0.9 + (slot.x / 100) * 0.12 : 0;
         const body = (
           <>
-            {goal != null && <motion.span key={goal} initial={reduce ? false : { scale: 0.4, y: 6, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 500, damping: 20 }} className="absolute inset-x-0 -top-4 z-10 mx-auto w-fit rounded-full bg-brand-green-light px-1.5 py-px text-[10px] font-black tabular-nums text-surface-page shadow" style={poppins}>{goal}&apos;</motion.span>}
+            {goal != null && <motion.span key={goal} initial={reduce ? false : { scale: 0.4, y: 6, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 500, damping: 20 }} className="absolute inset-x-0 -top-4 z-10 mx-auto w-fit rounded-full bg-brand-green-light px-1.5 py-px text-xs font-black tabular-nums text-surface-page shadow" style={poppins}>{goal}&apos;</motion.span>}
             <AnimatePresence mode="popLayout" initial={lineup}>
               <motion.span key={p ? p.player.id : "empty"} initial={reduce ? false : { scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 16, delay: p ? arrives : 0 }}
-                className={cn("mx-auto flex items-center justify-center rounded-full font-black tabular-nums shadow-[0_3px_10px_rgba(0,0,0,0.45)]", compact ? "size-7 text-[10px]" : tight ? "size-8 text-xs" : cn("size-10", !p && slot.label.length > 2 ? "text-[11px]" : "text-sm"),
-                  p ? (p.academy ? "bg-white/30 text-white ring-2 ring-white/60" : cn(hideRatings ? "bg-brand-green text-white" : tierBg(r), "ring-2 ring-white"))
-                    : lit ? "border-[3px] border-brand-yellow bg-brand-yellow/25 text-brand-yellow" : "border-2 border-dashed border-white/70 bg-black/25 text-white")} style={poppins}>
+                className={cn("mx-auto flex items-center justify-center rounded-full font-black tabular-nums", compact ? "size-7 text-xs" : tight ? "size-8 text-xs" : cn("size-10", !p && slot.label.length > 2 ? "text-xs" : "text-sm"),
+                  p ? (p.academy ? "bg-line/80 text-white ring-2 ring-white/60" : cn(hideRatings ? "bg-brand-green text-play-ink" : tierBg(r), "ring-2 ring-white"))
+                    : lit ? "border-[3px] border-white bg-raised text-white" : "border-2 border-dashed border-white/70 bg-black/25 text-white")} style={poppins}>
                 {p ? (hideRatings ? "✓" : r) : slot.label}
               </motion.span>
             </AnimatePresence>
-            {!compact && p && <motion.span key={p.player.id} initial={reduce || !arrives ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: arrives, duration: 0.15 }} className={cn("mx-auto block max-w-full truncate rounded-full bg-black/60 px-1.5 py-px font-bold leading-tight text-white", tight ? "mt-0.5 text-[9px]" : "mt-1 text-[10px]")}>{p.academy ? academy : surname(p.player.name)}</motion.span>}
+            {!compact && p && <motion.span key={p.player.id} initial={reduce || !arrives ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: arrives, duration: 0.15 }} className={cn("mx-auto block max-w-full truncate rounded-full bg-black/60 px-1.5 py-px font-bold leading-tight text-white", tight ? "mt-0.5 text-xs" : "mt-1 text-xs")}>{p.academy ? academy : surname(p.player.name)}</motion.span>}
           </>
         );
         const style = { left: `${slot.x}%`, top: `${slot.y}%` };
@@ -230,7 +230,7 @@ function DestinationTag({ c, player, slots, picks, target }: { c: DraftText; pla
   const dest = destination(player, slots, picks, target);
   if (!dest) return null;
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums", dest.offPosition ? "bg-brand-yellow text-surface-page" : "bg-white/10 text-white/80")} style={poppins} title={dest.offPosition ? c.closePosition(dest.penalty) : undefined}>
+    <span className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-black tabular-nums", dest.offPosition ? "bg-brand-yellow text-surface-page" : "bg-line/50 text-white/70")} style={poppins} title={dest.offPosition ? c.closePosition(dest.penalty) : undefined}>
       → {dest.slot.label}{dest.offPosition && ` −${dest.penalty}`}
     </span>
   );
@@ -244,11 +244,11 @@ function PosTabs({ c, players, slots, picks, taken, pos, onPos, maxPrice }: { c:
   return (
     <div role="tablist" aria-label={c.squad} className="grid grid-cols-5 gap-1.5">
       <button type="button" role="tab" aria-selected={pos === "ALL"} onClick={() => onPos("ALL")}
-        className={cn("flex h-10 items-center justify-center rounded-xl text-xs font-black transition-colors", pos === "ALL" ? "bg-white text-surface-page" : "bg-surface-card text-white/80")} style={poppins}>{c.all}</button>
+        className={cn("flex h-10 items-center justify-center rounded-xl text-xs font-black transition-colors", pos === "ALL" ? "bg-white text-surface-page" : "bg-surface-card text-white/70")} style={poppins}>{c.all}</button>
       {tabs.map((t) => (
         <button key={t.at} type="button" role="tab" aria-selected={pos === t.at} onClick={() => onPos(t.at)} disabled={t.open === 0}
-          className={cn("relative flex h-10 items-center justify-center gap-1 rounded-xl text-xs font-black transition-colors disabled:opacity-30", pos === t.at ? POS_CHIP[t.at] : "bg-surface-card text-white/80")} style={poppins}>
-          {c.posShort[t.at]}<span className={cn("rounded-full px-1 text-[10px] tabular-nums", pos === t.at ? "bg-black/20" : "bg-white/10")}>{t.open === 0 ? "✓" : t.count}</span>
+          className={cn("relative flex h-10 items-center justify-center gap-1 rounded-xl text-xs font-black transition-colors disabled:opacity-30", pos === t.at ? POS_CHIP[t.at] : "bg-surface-card text-white/70")} style={poppins}>
+          {c.posShort[t.at]}<span className={cn("rounded-full px-1 text-xs tabular-nums", pos === t.at ? "bg-black/20" : "bg-line/50")}>{t.open === 0 ? "✓" : t.count}</span>
         </button>
       ))}
     </div>
@@ -275,10 +275,10 @@ export function SquadList({ c, players, slots, picks, taken, variant, pos, onPos
   const academySlot = maxPrice === null ? null : openSlots.find((x) => x.id === target) ?? openSlots.find((x) => x.pos === pos) ?? openSlots[0] ?? null;
   const academyRow = academySlot && onAcademy && (
     <li key="academy">
-      <button type="button" disabled={disabled} onClick={() => onAcademy(academySlot.id)} className={cn("flex w-full items-center gap-2.5 rounded-xl border border-dashed border-white/25 bg-surface-card/60 px-2.5 text-left hover:bg-brand-blue/25", phone ? "py-1" : "py-1.5")}>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/20 text-sm font-black tabular-nums" style={poppins}>{ACADEMY_RATING}</span>
+      <button type="button" disabled={disabled} onClick={() => onAcademy(academySlot.id)} className={cn("flex w-full items-center gap-2.5 rounded-xl border border-dashed border-line bg-surface-card/60 px-2.5 text-left hover:bg-brand-blue/25", phone ? "py-1" : "py-1.5")}>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-line/80 text-sm font-black tabular-nums" style={poppins}>{ACADEMY_RATING}</span>
         <span className="min-w-0 flex-1 truncate text-sm font-bold">{c.academyKid}</span>
-        <span className="flex shrink-0 flex-col items-end gap-0.5"><span className="text-xs font-black text-brand-green-light" style={poppins}>{c.free}</span><span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-black text-white/80" style={poppins}>→ {academySlot.label}</span></span>
+        <span className="flex shrink-0 flex-col items-end gap-0.5"><span className="text-xs font-black text-brand-green-light" style={poppins}>{c.free}</span><span className="rounded-md bg-line/50 px-1.5 py-0.5 text-xs font-black text-white/70" style={poppins}>→ {academySlot.label}</span></span>
       </button>
     </li>
   );
@@ -300,19 +300,19 @@ export function SquadList({ c, players, slots, picks, taken, variant, pos, onPos
           const open = signable(p);
           return (
             <motion.li key={p.id} initial={reduce ? false : { opacity: 0, rotateX: -90 }} animate={{ opacity: 1, rotateX: 0 }} transition={{ delay: Math.min(i, 9) * 0.045, type: "spring", stiffness: 340, damping: 22 }} style={{ transformPerspective: 500 }}>
-              <div className={cn("flex items-center gap-2 rounded-xl px-2.5 transition-colors", phone ? "py-1" : "py-1.5", open ? "bg-surface-card/90 hover:bg-brand-blue/25" : "bg-white/[0.02] opacity-60")}>
+              <div className={cn("flex items-center gap-2 rounded-xl px-2.5 transition-colors", phone ? "py-1" : "py-1.5", open ? "bg-surface-card/90 hover:bg-brand-blue/25" : "bg-line/30 opacity-60")}>
                 <button type="button" disabled={!open} onClick={() => onSelect(p.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left disabled:cursor-not-allowed">
                   <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums shadow-md", hidden ? "bg-brand-blue/40 text-white" : tierBg(rated(p)))} style={poppins}>{hidden ? "?" : rated(p)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block truncate text-sm font-bold", !open && "text-white/40 line-through decoration-white/30")}>{p.name}</span>
-                    <span className="line-clamp-2 text-[11px] leading-tight text-white/65">{tooDear(p) ? c.tooExpensive : !open ? unavailable(c, p, picks, takenBy) : hidden ? [p.pos, ...(p.alt ?? [])].map((x) => c.posShort[x]).join(" / ") : phone ? shortStat(c, p).join(" · ") : statLine(c, p)}</span>
+                    <span className={cn("block truncate text-sm font-bold", !open && "text-white/50 line-through decoration-white/30")}>{p.name}</span>
+                    <span className="line-clamp-2 text-xs leading-tight text-white/70">{tooDear(p) ? c.tooExpensive : !open ? unavailable(c, p, picks, takenBy) : hidden ? [p.pos, ...(p.alt ?? [])].map((x) => c.posShort[x]).join(" / ") : phone ? shortStat(c, p).join(" · ") : statLine(c, p)}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-0.5">
                     {maxPrice !== null && <span className={cn("text-sm font-black tabular-nums", priceTone(priceOf(p), tooDear(p), each))} style={poppins}>{euros(priceOf(p))}</span>}
                     {open && <DestinationTag c={c} player={p} slots={slots} picks={picks} target={target} />}
                   </span>
                 </button>
-                {!hidden && <button type="button" onClick={() => onWhy(p)} aria-label={c.ratingWhy} className="flex size-10 shrink-0 items-center justify-center rounded-full text-white/45 hover:bg-white/10 hover:text-white"><Info className="size-4" /></button>}
+                {!hidden && <button type="button" onClick={() => onWhy(p)} aria-label={c.ratingWhy} className="flex size-10 shrink-0 items-center justify-center rounded-full text-white/50 hover:bg-line/50 hover:text-white"><Info className="size-4" /></button>}
               </div>
             </motion.li>
           );
@@ -328,8 +328,8 @@ function FaceDown({ at, lively, phone }: { at: number; lively: boolean; phone?: 
   const reduce = useReducedMotion();
   return (
     <li aria-hidden className={cn("relative flex items-center gap-2.5 overflow-hidden rounded-xl bg-surface-card/70 px-2.5", phone ? "h-11" : "h-12")} style={{ opacity: 1 - at * 0.085 }}>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-blue/50 text-sm font-black text-white/60" style={poppins}>?</span>
-      <span className="h-2.5 rounded-full bg-white/10" style={{ width: `${34 + ((at * 17) % 26)}%` }} />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-raised text-sm font-black text-white/70" style={poppins}>?</span>
+      <span className="h-2.5 rounded-full bg-line/50" style={{ width: `${34 + ((at * 17) % 26)}%` }} />
       {lively && !reduce && <motion.span className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent" initial={{ left: "-40%" }} animate={{ left: "120%" }} transition={{ duration: 0.75, delay: at * 0.06, repeat: Infinity, ease: "linear" }} />}
     </li>
   );
@@ -365,13 +365,13 @@ export function RatingSheet({ c, player, spin, teams, onClose }: { c: DraftText;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label={c.ratingWhy} onClick={onClose}>
       <div className="w-full max-w-md rounded-t-3xl bg-surface-card p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/50" style={poppins}>{c.ratingWhy}</p>
+        <p className="text-xs font-bold text-white/70" style={poppins}>{c.ratingWhy}</p>
         <div className="mt-2 flex items-center gap-3">
           <span className="flex size-12 items-center justify-center rounded-xl bg-brand-gold text-lg font-black text-surface-page" style={poppins}>{player.rating}</span>
           <div className="min-w-0"><p className="truncate font-black" style={poppins}>{player.name}</p><p className="text-xs text-white/70">{spin.club} · {spin.season} · {statLine(c, player)}</p></div>
         </div>
         <ul className="mt-4 space-y-1.5 text-sm">
-          {rows.map(([label, v]) => <li key={label} className="flex justify-between rounded-lg bg-white/[0.05] px-3 py-2"><span className="text-white/75">{label}</span><span className="font-black tabular-nums">{label === c.whyBase ? v : v < 0 ? `−${-v}` : `+${v}`}</span></li>)}
+          {rows.map(([label, v]) => <li key={label} className="flex justify-between rounded-lg bg-line/30 px-3 py-2"><span className="text-white/70">{label}</span><span className="font-black tabular-nums">{label === c.whyBase ? v : v < 0 ? `−${-v}` : `+${v}`}</span></li>)}
         </ul>
         <QuietButton onClick={onClose} className="mt-4">{c.close}</QuietButton>
       </div>
@@ -468,7 +468,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
             </div>
           )}
           <div className={cn("lg:hidden", armed && "hidden")}>
-            <p className={cn("mb-1.5 text-center text-[11px] font-semibold text-white/70", short && "hidden")} aria-live="polite">{hint}</p>
+            <p className={cn("mb-1.5 text-center text-xs font-semibold text-white/70", short && "hidden")} aria-live="polite">{hint}</p>
             <SquadList phone shared={shared} short={short} roomBelow={!!notice} budget={budget} onAcademy={armed || rolling || waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab}
               target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor || rolling} />
           </div>
@@ -477,12 +477,12 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
               <div className="grid grid-cols-2 gap-2">
                 {(["club", "season"] as const).map((kind) => (
                   <motion.button key={kind} type="button" aria-label={kind === "club" ? c.newClub : c.newSeason} whileTap={{ scale: 0.96 }} onClick={() => onRespin(kind)} disabled={rolling || (respins === 0 && respinCost === null)}
-                    className={cn("flex min-w-0 items-center justify-center gap-1.5 rounded-full bg-brand-blue px-2 text-xs font-black text-white shadow-lg hover:bg-brand-blue/90 disabled:opacity-40", short ? "h-9" : "h-10")} style={poppins}>
+                    className={cn("flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-raised px-2 text-xs font-black text-white shadow-lg hover:bg-line disabled:opacity-40", short ? "h-9" : "h-10")} style={poppins}>
                     <RefreshCw className={cn("size-3.5 shrink-0", rolling && "animate-spin")} aria-hidden /><span className="min-w-0 truncate">{kind === "club" ? c.newClub : c.newSeason}</span>
                   </motion.button>
                 ))}
               </div>
-              <p className="flex flex-wrap items-center justify-center gap-x-2 text-[11px] font-semibold text-white/75">
+              <p className="flex flex-wrap items-center justify-center gap-x-2 text-xs font-semibold text-white/70">
                 <span className="font-black text-white" style={poppins}>{respins > 0 ? c.respinsLeft(respins) : respinCost !== null ? c.respinCoins(respinCost) : c.respinsLeft(0)}</span>
                 <span>{c.respinShared}</span>
                 {coins !== null && <span className="inline-flex items-center gap-1 font-black text-brand-yellow tabular-nums" style={poppins}><Coins className="size-3.5" aria-hidden />{coins}</span>}
@@ -494,7 +494,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
         </div>
         <div className="hidden lg:block">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-sm font-black uppercase" style={poppins}>{c.squad}</h2>
+            <h2 className="text-sm font-black" style={poppins}>{c.squad}</h2>
             <p className="text-xs text-white/70">{hint}</p>
           </div>
           <SquadList budget={budget} onAcademy={armed || rolling || waitingFor ? undefined : onAcademy} c={c} players={players} slots={slots} picks={myPicks} taken={taken} variant={variant} pos={pos} onPos={changeTab} target={target} onSelect={choose} onWhy={setWhy} disabled={!!waitingFor || rolling} />
@@ -505,7 +505,7 @@ export function DraftBoard({ locale, slots, spin, league, variant, round, seats,
         <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.15 }} className={cn("pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4", armed ? "bottom-20 lg:bottom-4" : "bottom-4")} role="status">
           <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-full bg-white py-1.5 pl-4 pr-1.5 text-sm font-bold text-surface-page shadow-xl">
             <span className="min-w-0 truncate">{c.signed(surname(undoName))}</span>
-            <button type="button" onClick={onUndo} className="h-9 shrink-0 rounded-full bg-brand-blue px-4 text-xs font-black uppercase text-white" style={poppins}>{c.undo}</button>
+            <button type="button" onClick={onUndo} className="h-10 shrink-0 rounded-xl bg-raised px-4 text-xs font-black text-white" style={poppins}>{c.undo}</button>
           </div>
         </motion.div>
       )}
@@ -524,14 +524,14 @@ function WalletStrip({ c, money, total }: { c: DraftText; money: { left: number;
   if (seen.left !== money.left) setSeen((x) => ({ left: money.left, cost: x.left - money.left, n: x.n + 1 }));
   const spentShare = Math.min(1, Math.max(0, (total - money.left) / total));
   return (
-    <div className="mt-2 rounded-xl bg-white/[0.05] px-3 py-1.5" role="status" aria-live="polite">
+    <div className="mt-2 rounded-xl bg-line/30 px-3 py-1.5" role="status" aria-live="polite">
       <div className="flex items-baseline justify-between gap-2 text-xs font-bold tabular-nums" style={poppins}>
         <span className="relative shrink-0 text-base font-black text-brand-yellow">{euros(left)}
           {seen.cost > 0 && !reduce && <motion.span key={seen.n} aria-hidden className="absolute left-full top-0 ml-2 whitespace-nowrap text-brand-red-light" initial={{ opacity: 0, y: 6 }} animate={{ opacity: [0, 1, 1, 0], y: -6 }} transition={{ duration: 1.3, times: [0, 0.15, 0.7, 1] }}>−{euros(seen.cost)}</motion.span>}
         </span>
-        {money.open > 0 && <span className="min-w-0 truncate text-right text-white/80">{c.eachPlace(money.each)}</span>}
+        {money.open > 0 && <span className="min-w-0 truncate text-right text-white/70">{c.eachPlace(money.each)}</span>}
       </div>
-      <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-line/50" aria-hidden>
         <motion.div className="h-full rounded-full bg-brand-yellow" initial={false} animate={{ width: `${spentShare * 100}%` }} transition={{ duration: reduce ? 0 : 0.35 }} />
       </div>
     </div>
@@ -545,7 +545,7 @@ function ProgressStrip({ picks, hidden }: { picks: (Pick | null)[]; hidden: bool
     <div className="mt-2 grid grid-cols-11 gap-1" aria-hidden>
       {picks.map((_, i) => {
         const p = done[i];
-        return <motion.span key={i} initial={false} animate={{ scaleY: p ? 1 : 0.6 }} className={cn("h-1.5 origin-bottom rounded-full", p ? (hidden ? "bg-brand-green" : p.academy ? "bg-white/40" : tierBg(effective(p)).split(" ")[0]) : "bg-white/15")} />;
+        return <motion.span key={i} initial={false} animate={{ scaleY: p ? 1 : 0.6 }} className={cn("h-1.5 origin-bottom rounded-full", p ? (hidden ? "bg-brand-green" : p.academy ? "bg-line/80" : tierBg(effective(p)).split(" ")[0]) : "bg-line/80")} />;
       })}
     </div>
   );
@@ -559,10 +559,10 @@ function SeatChip({ seat, slots, c, hidden, tight, onOpen }: { seat: BoardSeat; 
   useEffect(() => { if (seat.active) self.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }, [seat.active]);
   return (
     <button ref={self} type="button" onClick={onOpen} aria-label={seat.me ? c.yourTeam : c.teamOf(seat.name)} className={cn("flex min-w-[8.5rem] flex-1 items-center gap-2 rounded-2xl px-2.5 text-left", tight ? "py-1" : "py-2", seat.active ? (seat.me ? "bg-brand-green/15 ring-2 ring-brand-green" : "bg-brand-blue/25 ring-2 ring-brand-blue") : "bg-surface-card")}>
-      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
+      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-line/80" />}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-xs font-bold text-white/80">{seat.me ? c.you : seat.name}{seat.note ? ` · ${seat.note}` : ""}</span>
-        <span className="block text-lg font-black leading-none tabular-nums" style={poppins}>{hidden ? `${n}/11` : <>{n ? Math.round(team.overall) : "–"}<span className="ml-1 text-[10px] font-bold text-white/70">{n}/11</span></>}</span>
+        <span className="block truncate text-xs font-bold text-white/70">{seat.me ? c.you : seat.name}{seat.note ? ` · ${seat.note}` : ""}</span>
+        <span className="block text-lg font-black leading-none tabular-nums" style={poppins}>{hidden ? `${n}/11` : <>{n ? Math.round(team.overall) : "–"}<span className="ml-1 text-xs font-bold text-white/70">{n}/11</span></>}</span>
       </span>
     </button>
   );
@@ -577,8 +577,8 @@ export function TeamSheet({ c, name, me, slots, picks, hidden, seconds, onPlay, 
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center" role="dialog" aria-modal aria-label={title} onClick={onClose}>
       <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface-card p-4 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="min-w-0 text-sm font-black uppercase" style={poppins}>{title}</h2>
-          {!hidden && picks.some(Boolean) && <span className="shrink-0 text-xs font-bold text-white/80">{c.teamRating} <span className="text-lg font-black tabular-nums text-white" style={poppins}>{Math.round(team.overall)}</span></span>}
+          <h2 className="min-w-0 text-sm font-black" style={poppins}>{title}</h2>
+          {!hidden && picks.some(Boolean) && <span className="shrink-0 text-xs font-bold text-white/70">{c.teamRating} <span className="text-lg font-black tabular-nums text-white" style={poppins}>{Math.round(team.overall)}</span></span>}
         </div>
         {seconds != null && <p role="timer" className="mt-2 rounded-xl bg-brand-yellow px-3 py-1.5 text-center text-xs font-black text-surface-page" style={poppins}>{c.yourTurn} · {seconds} s</p>}
         <DraftPitch slots={slots} picks={picks} hideRatings={hidden} academy={c.academy} className="mt-3 aspect-[4/3.6]" />
@@ -609,16 +609,16 @@ export function XiReady({ locale, slots, picks, variant, undoName, onUndo, onPla
   return (
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
-      <h2 className={cn("text-center font-black uppercase", short ? "mt-2 text-xl" : "mt-4 text-2xl")} style={poppins}>{c.xiReady}</h2>
+      <h2 className={cn("text-center font-black", short ? "mt-2 text-xl" : "mt-4 text-2xl")} style={poppins}>{c.xiReady}</h2>
       {notice && <p role="status" className="mt-2 rounded-xl bg-surface-card px-3 py-2 text-center text-xs font-semibold text-white ring-1 ring-brand-yellow/60">{notice}</p>}
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
         <DraftPitch lineup slots={slots} picks={picks} hideRatings={hidden} academy={c.academy} tight={short} className={short ? "h-[14.5rem]" : "aspect-[4/3.6]"} />
         {!hidden && <LineBars c={c} team={lines(slots, picks)} />}
       </div>
       {(variant === "budget" || (prediction && !hidden)) && (
-        <div className="mt-3 space-y-1 rounded-2xl bg-white/[0.05] px-4 py-3 text-center">
+        <div className="mt-3 space-y-1 rounded-2xl bg-line/30 px-4 py-3 text-center">
           {variant === "budget" && <p className="text-sm font-black text-brand-yellow tabular-nums" style={poppins}>{c.spent(spentOn(picks), budget)}</p>}
-          {prediction && !hidden && <p className="text-sm font-semibold text-white/85">{c.forecast(prediction.position, prediction.points, prediction.titlePct)}</p>}
+          {prediction && !hidden && <p className="text-sm font-semibold text-white">{c.forecast(prediction.position, prediction.points, prediction.titlePct)}</p>}
         </div>
       )}
       <div className="mt-auto space-y-2 pt-4">
@@ -638,7 +638,7 @@ function SeasonAwards({ c, seed, season, slots, picks }: { c: DraftText; seed: s
   const keeper = picks[slots.findIndex((x) => x.pos === "GK")];
   const award = (label: string, who: string, value: string) => (
     <div className="min-w-0 rounded-xl bg-black/20 px-2.5 py-2">
-      <p className="truncate text-[10px] font-bold uppercase tracking-wide text-brand-yellow" style={poppins}>{label}</p>
+      <p className="truncate text-xs font-bold text-brand-yellow" style={poppins}>{label}</p>
       <p className="truncate text-sm font-bold">{who}</p>
       <p className="text-xs text-white/70">{value}</p>
     </div>
@@ -656,7 +656,7 @@ function SeasonAwards({ c, seed, season, slots, picks }: { c: DraftText; seed: s
           {ranked.map((x) => (
             <li key={x.slotId} className="flex items-center gap-2 rounded-lg px-2 py-1">
               <span className="min-w-0 flex-1 truncate">{nameOf(x.slotId)}</span>
-              <span className="shrink-0 text-xs text-white/80 tabular-nums">{c.goals(x.goals)} · {c.assists(x.assists)}</span>
+              <span className="shrink-0 text-xs text-white/70 tabular-nums">{c.goals(x.goals)} · {c.assists(x.assists)}</span>
             </li>
           ))}
         </ol>
@@ -707,20 +707,20 @@ export function SeasonResultView({ locale, number, season, slots, picks, league,
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
           {challenge && (
-            <p role="status" className={cn("rounded-2xl px-4 py-3 text-center text-sm font-black", versus > 0 ? "bg-brand-green text-white" : versus < 0 ? "bg-surface-card text-white ring-1 ring-brand-red-soft" : "bg-brand-yellow text-surface-page")} style={poppins}>
+            <p role="status" className={cn("rounded-2xl px-4 py-3 text-center text-sm font-black", versus > 0 ? "bg-brand-green text-play-ink" : versus < 0 ? "bg-surface-card text-white ring-1 ring-brand-red-soft" : "bg-brand-yellow text-surface-page")} style={poppins}>
               {versus > 0 ? c.challengeWon(challenge.from, targetRecord) : versus < 0 ? c.challengeLost(challenge.from, targetRecord) : c.challengeLevel(challenge.from, targetRecord)}
             </p>
           )}
           <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
             className={cn("relative overflow-hidden rounded-3xl px-5 py-5 text-center shadow-xl", perfect ? "bg-brand-yellow text-surface-page" : "bg-gradient-to-br from-brand-blue to-surface-card text-white")}>
             {(perfect || season.finish === "champions") && <Confetti />}
-            <p className={cn("text-xs font-bold uppercase tracking-[0.12em]", perfect ? "text-surface-page/70" : "text-white/70")} style={poppins}>{league.name} · {c.record}</p>
+            <p className={cn("text-xs font-bold", perfect ? "text-surface-page/70" : "text-white/70")} style={poppins}>{league.name} · {c.record}</p>
             <p className="mt-1 flex items-baseline justify-center gap-1 text-6xl font-black tabular-nums leading-none" style={poppins}>
               <CountUp to={season.w} className={perfect ? "" : "text-brand-green-light"} /><span className="opacity-50">–</span><CountUp to={season.d} /><span className="opacity-50">–</span><CountUp to={season.l} className={perfect ? "" : "text-brand-red-light"} />
             </p>
-            <p className={cn("mt-1 text-[11px] font-bold", perfect ? "text-surface-page/60" : "text-white/70")}>{c.w} · {c.d} · {c.l} · {season.points} {c.pts}</p>
+            <p className={cn("mt-1 text-xs font-bold", perfect ? "text-surface-page/60" : "text-white/70")}>{c.w} · {c.d} · {c.l} · {season.points} {c.pts}</p>
             <motion.p initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.9 }}
-              className={cn("mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-black", perfect ? "bg-surface-page text-brand-yellow" : season.finish === "champions" ? "bg-brand-yellow text-surface-page" : season.finish === "relegation" ? "bg-brand-red-soft text-white" : season.finish === "europe" ? "bg-brand-green text-white" : "bg-white/15")} style={poppins}>
+              className={cn("mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-black", perfect ? "bg-surface-page text-brand-yellow" : season.finish === "champions" ? "bg-brand-yellow text-surface-page" : season.finish === "relegation" ? "bg-brand-red-soft text-play-ink" : season.finish === "europe" ? "bg-brand-green text-play-ink" : "bg-line/80")} style={poppins}>
               {(perfect || season.finish === "champions") && <Crown className="size-4" aria-hidden />}{c.finish[season.finish]} · {c.position(season.position)}
             </motion.p>
             {coinsEarned > 0 && <motion.p initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.2, type: "spring" }} className={cn("mt-3 flex items-center justify-center gap-1.5 text-sm font-black", perfect ? "text-surface-page" : "text-brand-yellow")} style={poppins}><Coins className="size-4" aria-hidden />{c.coinsEarned(coinsEarned)}</motion.p>}
@@ -741,7 +741,7 @@ export function SeasonResultView({ locale, number, season, slots, picks, league,
           {variant === "knowledge" && <PicksReveal c={c} slots={slots} picks={picks} />}
           {prediction && (
             <div className="rounded-2xl bg-surface-card px-4 py-3 text-sm">
-              <p className="font-semibold text-white/85">{c.forecast(prediction.position, prediction.points, prediction.titlePct)}</p>
+              <p className="font-semibold text-white">{c.forecast(prediction.position, prediction.points, prediction.titlePct)}</p>
               <p className={cn("mt-0.5 font-black", season.points >= prediction.points ? "text-brand-green-light" : "text-brand-red-light")} style={poppins}>{c.againstForecast(season.points - prediction.points)}</p>
             </div>
           )}
@@ -749,18 +749,18 @@ export function SeasonResultView({ locale, number, season, slots, picks, league,
           {challenge && onPlayTarget && <GreenButton onClick={onPlayTarget}>{c.playMatch}</GreenButton>}
           {season.weak && (
             <div className="rounded-2xl bg-surface-card px-4 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-red-light" style={poppins}>{c.weakLink}</p>
+              <p className="text-xs font-bold text-brand-red-light" style={poppins}>{c.weakLink}</p>
               <p className="mt-0.5 text-sm">{c.weakLinkLine(season.weak)}</p>
             </div>
           )}
           {losses.length > 0 && (
             <div>
-              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white/70" style={poppins}>{c.losses}</p>
+              <p className="mb-1.5 text-xs font-bold text-white/70" style={poppins}>{c.losses}</p>
               <ul className="space-y-1.5">
                 {losses.map((m) => (
                   <li key={m.round} className="rounded-xl bg-surface-card px-3 py-2 text-sm">
                     <span className="font-black tabular-nums" style={poppins}>{m.gf}–{m.ga}</span> <span className="text-white/70">{m.home ? c.vs : "@"} {m.opponent.name}</span>
-                    <span className="block text-xs text-white/75">{m.reason && c.reason(m.reason, m.opponent.name)}</span>
+                    <span className="block text-xs text-white/70">{m.reason && c.reason(m.reason, m.opponent.name)}</span>
                   </li>
                 ))}
               </ul>
@@ -786,7 +786,7 @@ export function SeasonResultView({ locale, number, season, slots, picks, league,
 function Expandable({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group rounded-2xl bg-surface-card">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-black uppercase [&::-webkit-details-marker]:hidden" style={poppins}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-black [&::-webkit-details-marker]:hidden" style={poppins}>
         {title}<ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="px-3 pb-3">{children}</div>
@@ -815,7 +815,7 @@ function SeasonDetails({ c, season }: { c: DraftText; season: SeasonResult }) {
         <ol className="space-y-0.5 text-sm">
           {season.matches.map((m) => (
             <li key={m.round} className="flex items-center gap-2 rounded-lg px-2 py-1">
-              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-black", m.gf > m.ga ? "bg-brand-green text-white" : m.gf === m.ga ? "bg-white/20 text-white" : "bg-brand-red-soft text-white")} style={poppins}>{m.gf > m.ga ? c.w : m.gf === m.ga ? c.d : c.l}</span>
+              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded text-xs font-black", m.gf > m.ga ? "bg-brand-green text-play-ink" : m.gf === m.ga ? "bg-line/80 text-white" : "bg-brand-red-soft text-play-ink")} style={poppins}>{m.gf > m.ga ? c.w : m.gf === m.ga ? c.d : c.l}</span>
               <span className="min-w-0 flex-1 truncate">{m.home ? c.vs : "@"} {m.opponent.name}</span>
               <span className="shrink-0 font-black tabular-nums" style={poppins}>{m.gf}–{m.ga}</span>
             </li>
@@ -834,10 +834,10 @@ function ChallengeCompare({ c, slots, mine, target }: { c: DraftText; slots: Slo
   return (
     <section className="rounded-2xl bg-surface-card p-3">
       <div className="grid grid-cols-2 gap-2">
-        <div className="min-w-0"><p className="mb-1 text-center text-xs font-bold text-white/80">{c.you}</p><DraftPitch slots={slots} picks={mine} academy={c.academy} compact /></div>
-        <div className="min-w-0"><p className="mb-1 truncate text-center text-xs font-bold text-white/80">{target.from}</p><DraftPitch slots={slots} picks={target.picks} academy={c.academy} compact /></div>
+        <div className="min-w-0"><p className="mb-1 text-center text-xs font-bold text-white/70">{c.you}</p><DraftPitch slots={slots} picks={mine} academy={c.academy} compact /></div>
+        <div className="min-w-0"><p className="mb-1 truncate text-center text-xs font-bold text-white/70">{target.from}</p><DraftPitch slots={slots} picks={target.picks} academy={c.academy} compact /></div>
       </div>
-      <h3 className="mb-1.5 mt-3 text-sm font-black uppercase" style={poppins}>{c.compareTitle}</h3>
+      <h3 className="mb-1.5 mt-3 text-sm font-black" style={poppins}>{c.compareTitle}</h3>
       <ol className="space-y-1.5">
         {rounds.map((r) => {
           const a = inRound(mine, r), b = inRound(target.picks, r);
@@ -845,10 +845,10 @@ function ChallengeCompare({ c, slots, mine, target }: { c: DraftText; slots: Slo
           const same = a && b && a.club === b.club && a.season === b.season;
           return (
             <li key={r} className="rounded-xl bg-black/20 px-2.5 py-1.5">
-              <p className="truncate text-[11px] font-semibold text-white/70">{same ? `${a!.club} ${a!.season}` : c.compareRespun}</p>
+              <p className="truncate text-xs font-semibold text-white/70">{same ? `${a!.club} ${a!.season}` : c.compareRespun}</p>
               <div className="mt-0.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-sm">
                 <span className={cn("truncate font-bold", ra > rb && "text-brand-green-light")}>{label(a)} <span className="tabular-nums">{a ? ra : ""}</span></span>
-                <span className="text-xs text-white/50">{c.vs}</span>
+                <span className="text-xs text-white/70">{c.vs}</span>
                 <span className={cn("truncate text-right font-bold", rb > ra && "text-brand-green-light")}><span className="tabular-nums">{b ? rb : ""}</span> {label(b)}</span>
               </div>
             </li>
@@ -863,7 +863,7 @@ function ChallengeCompare({ c, slots, mine, target }: { c: DraftText; slots: Slo
 function PicksReveal({ c, slots, picks }: { c: DraftText; slots: Slot[]; picks: (Pick | null)[] }) {
   return (
     <section className="rounded-2xl bg-surface-card p-3">
-      <h3 className="mb-2 text-sm font-black uppercase" style={poppins}>{c.revealTitle}</h3>
+      <h3 className="mb-2 text-sm font-black" style={poppins}>{c.revealTitle}</h3>
       <ul className="space-y-1.5">
         {slots.map((slot, i) => {
           const p = picks[i];
@@ -872,7 +872,7 @@ function PicksReveal({ c, slots, picks }: { c: DraftText; slots: Slot[]; picks: 
           const missed = !p.academy && p.best && p.best.rating > r;
           return (
             <li key={slot.id} className="flex items-start gap-2.5 text-sm">
-              <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-black tabular-nums", p.academy ? "bg-white/20 text-white" : tierBg(r))} style={poppins}>{r}</span>
+              <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-black tabular-nums", p.academy ? "bg-line/80 text-white" : tierBg(r))} style={poppins}>{r}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{slot.label} · {p.academy ? c.academy : p.player.name}</span>
                 {!p.academy && <span className="block text-xs text-white/70">{p.club} {p.season} · {missed ? c.revealBest(p.best!.name, p.best!.rating) : c.revealTop}</span>}
@@ -892,10 +892,10 @@ export function ChallengeIntro({ locale, target, league, onStart, onExit }: { lo
   return (
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
-      <div className="my-auto rounded-3xl bg-gradient-to-br from-brand-blue to-surface-card px-5 py-8 text-center shadow-xl">
-        <p className="text-sm font-black uppercase tracking-[0.08em] text-white/80" style={poppins}>{c.challengeTitle(target.from)}</p>
+      <div className="my-auto rounded-3xl bg-surface px-5 py-8 text-center shadow-xl">
+        <p className="text-sm font-black text-white/70" style={poppins}>{c.challengeTitle(target.from)}</p>
         <p className="mt-3 text-6xl font-black tabular-nums leading-none" style={poppins}>{rec}</p>
-        <p className="mx-auto mt-4 max-w-xs text-sm text-white/85">{c.challengeBody(rec, league.name, variantName(c, target.variant))}</p>
+        <p className="mx-auto mt-4 max-w-xs text-sm text-white">{c.challengeBody(rec, league.name, variantName(c, target.variant))}</p>
       </div>
       <GreenButton onClick={onStart}>{c.challengeStart}</GreenButton>
     </div>
@@ -916,7 +916,7 @@ function CountUp({ to, className }: { to: number; className?: string }) {
   return <span className={className}>{reduce ? to : n}</span>;
 }
 
-const CONFETTI = ["bg-brand-yellow", "bg-brand-green-light", "bg-brand-blue", "bg-white", "bg-brand-red-soft"];
+const CONFETTI = ["bg-brand-yellow", "bg-brand-green-light", "bg-brand-blue", "bg-white", "bg-tictactoe"];
 export function Confetti() {
   const reduce = useReducedMotion();
   if (reduce) return null;
@@ -934,12 +934,12 @@ function LineBars({ c, team }: { c: DraftText; team: Lines }) {
   const rows: [string, number][] = [[c.lineNames.att, team.att], [c.lineNames.mid, team.mid], [c.lineNames.def, team.def], [c.lineNames.gk, team.gk]];
   return (
     <div className="rounded-2xl bg-surface-card px-4 py-3">
-      <div className="mb-2 flex items-baseline justify-between"><span className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/70" style={poppins}>{c.teamRating}</span><span className="text-2xl font-black tabular-nums" style={poppins}>{Math.round(team.overall)}</span></div>
+      <div className="mb-2 flex items-baseline justify-between"><span className="text-xs font-bold text-white/70" style={poppins}>{c.teamRating}</span><span className="text-2xl font-black tabular-nums" style={poppins}>{Math.round(team.overall)}</span></div>
       <ul className="space-y-1.5">
         {rows.map(([label, v]) => (
           <li key={label} className="grid grid-cols-[6.5rem_1fr_2rem] items-center gap-2 text-xs">
-            <span className="truncate text-white/80">{label}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-black/30"><span className={cn("block h-full rounded-full", v >= 85 ? "bg-brand-gold" : v >= 75 ? "bg-brand-green" : "bg-white/40")} style={{ width: `${Math.max(0, Math.min(1, (v - 50) / 47)) * 100}%` }} /></span>
+            <span className="truncate text-white/70">{label}</span>
+            <span className="h-2 overflow-hidden rounded-full bg-black/30"><span className={cn("block h-full rounded-full", v >= 85 ? "bg-brand-gold" : v >= 75 ? "bg-brand-green" : "bg-line/80")} style={{ width: `${Math.max(0, Math.min(1, (v - 50) / 47)) * 100}%` }} /></span>
             <span className="text-right font-black tabular-nums" style={poppins}>{Math.round(v)}</span>
           </li>
         ))}
@@ -1009,32 +1009,32 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
   };
   const legRow = (i: 0 | 1, s: [number, number]) => (
     <div className={cn("rounded-xl px-2 py-1.5 text-center", !over && i === leg ? "bg-brand-blue" : "bg-surface-card")}>
-      <p className="text-[11px] font-bold leading-tight text-white/75">{c.legN(i + 1)} · {(i === 0) !== secondTeam ? c.legHome : c.legAway}</p>
-      <p className={cn("scoreline text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/30")} style={poppins}>{s[0]}–{s[1]}</p>
+      <p className="text-xs font-bold leading-tight text-white/70">{c.legN(i + 1)} · {(i === 0) !== secondTeam ? c.legHome : c.legAway}</p>
+      <p className={cn("scoreline text-xl font-black tabular-nums leading-tight", !over && i > leg && "text-white/50")} style={poppins}>{s[0]}–{s[1]}</p>
     </div>
   );
   const pitches = (
     <div className="mt-5 grid grid-cols-2 gap-3">
-      <div><p className="mb-1 text-center text-xs font-bold text-white/60">{c.you}</p><DraftPitch slots={slots} picks={me.picks} academy={c.academy} compact /></div>
-      <div><p className="mb-1 truncate text-center text-xs font-bold text-white/60">{rival.name}</p><DraftPitch slots={slots} picks={rival.picks} academy={c.academy} compact /></div>
+      <div><p className="mb-1 text-center text-xs font-bold text-white/70">{c.you}</p><DraftPitch slots={slots} picks={me.picks} academy={c.academy} compact /></div>
+      <div><p className="mb-1 truncate text-center text-xs font-bold text-white/70">{rival.name}</p><DraftPitch slots={slots} picks={rival.picks} academy={c.academy} compact /></div>
     </div>
   );
   return (
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
-      <p className="mt-5 text-center text-xs font-bold uppercase tracking-[0.12em] text-white/55" style={poppins}>{c.matchDay}</p>
+      <p className="mt-5 text-center text-xs font-bold text-white/70" style={poppins}>{c.matchDay}</p>
       {over ? (
         <ResultSeats seats={[me, rival]} me={0} rival={1} youLabel={c.you}
           outcome={won ? "win" : "loss"} scores={[score[0], score[1]]} heading={won ? c.youWin : c.youLose}>
-          <p className="text-xs font-bold uppercase text-white/60">{c.onTotal}</p>
+          <p className="text-xs font-bold text-white/70">{c.onTotal}</p>
         </ResultSeats>
       ) : (
         <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
           <SeatHead seat={me} c={c} />
           <div className="text-center">
             <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="scoreline text-5xl font-black tabular-nums" style={poppins}>{score[0]}–{score[1]}</motion.p>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{c.onTotal}</p>
-            {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-[10px] font-black tabular-nums", legOver ? "bg-white/15 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
+            <p className="text-xs font-bold text-white/70" style={poppins}>{c.onTotal}</p>
+            {!over && <p className={cn("mt-1 inline-block rounded px-1.5 text-xs font-black tabular-nums", legOver ? "bg-line/80 text-white" : "bg-brand-green-light text-surface-page")} style={poppins}>{legOver ? c.ft : `${minute}'`}</p>}
           </div>
           <SeatHead seat={rival} c={c} />
         </div>
@@ -1053,15 +1053,15 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
         </>
       ) : (
         <>
-          {match.penalties && <p className="mt-1 text-center text-sm font-bold text-white/80">{c.penalties(match.penalties[0], match.penalties[1])}<span className="block text-xs font-medium text-white/65">{c.penaltiesNote}</span></p>}
-          {resultNote && <p className="mt-1 text-center text-sm font-semibold text-white/80">{resultNote}</p>}
+          {match.penalties && <p className="mt-1 text-center text-sm font-bold text-white/70">{c.penalties(match.penalties[0], match.penalties[1])}<span className="block text-xs font-medium text-white/70">{c.penaltiesNote}</span></p>}
+          {resultNote && <p className="mt-1 text-center text-sm font-semibold text-white/70">{resultNote}</p>}
           <ul className="mt-5 space-y-2">
             {match.battles.map((b) => (
               <li key={b.key} className="rounded-2xl bg-surface-card px-4 py-3">
-                <p className="text-xs font-bold text-white/75">{label[b.key]}</p>
+                <p className="text-xs font-bold text-white/70">{label[b.key]}</p>
                 <div className="mt-1.5 grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
                   <span className={cn("text-xl font-black tabular-nums", b.winner === 0 ? "text-brand-green-light" : "text-white/70")} style={poppins}>{Math.round(b.mine)}</span>
-                  <span className="relative h-2 overflow-hidden rounded-full bg-brand-blue/50"><span className="absolute inset-y-0 left-0 rounded-full bg-brand-green" style={{ width: `${(b.mine / (b.mine + b.theirs)) * 100}%` }} /></span>
+                  <span className="relative h-2 overflow-hidden rounded-full bg-raised"><span className="absolute inset-y-0 left-0 rounded-full bg-brand-green" style={{ width: `${(b.mine / (b.mine + b.theirs)) * 100}%` }} /></span>
                   <span className={cn("text-right text-xl font-black tabular-nums", b.winner === 1 ? "text-white" : "text-white/70")} style={poppins}>{Math.round(b.theirs)}</span>
                 </div>
               </li>
@@ -1079,7 +1079,7 @@ export function MatchDayView({ locale, match, me, rival, slots, seed, secondTeam
 function SeatHead({ seat, c }: { seat: BoardSeat; c: DraftText }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-1">
-      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="sm" /> : <span className="size-12 rounded-full bg-white/15" />}
+      {seat.avatar ? <DuelAvatar flair={seat.flair} customization={seat.avatar} size="sm" /> : <span className="size-12 rounded-full bg-line/80" />}
       <p className="w-full truncate text-center text-xs font-bold">{seat.me ? c.you : seat.name}</p>
     </div>
   );
@@ -1097,16 +1097,16 @@ export function RoomTable({ locale, rows, slots, initialTeam = null, againLabel,
   return (
     <div className="flex flex-1 flex-col">
       <TopBar brand={c.brand} exitLabel={c.exit} onExit={onExit} wrap />
-      <h2 className="mt-5 text-center text-xl font-black uppercase" style={poppins}>{c.finalTable}</h2>
+      <h2 className="mt-5 text-center text-xl font-black" style={poppins}>{c.finalTable}</h2>
       <ol className="mt-4 space-y-2">
         {rows.map((r, i) => (
           <li key={r.seat.name} className={cn("relative flex items-center gap-3 rounded-2xl px-3 py-2.5", r.seat.me ? "bg-brand-green/15 ring-1 ring-brand-green" : "bg-surface-card")}>
             <button type="button" onClick={() => setTeamSeat(r.seat.name)} aria-label={r.seat.me ? c.yourTeam : c.teamOf(r.seat.name)} className="absolute inset-0 z-[1] rounded-2xl" />
-            <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-black", medal[i] ?? "bg-white/10")} style={poppins}>{i + 1}</span>
-            {r.seat.avatar ? <DuelAvatar flair={r.seat.flair} customization={r.seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{r.seat.me ? c.you : r.seat.name}</p><p className="text-[11px] text-white/70">{c.teamRating} {Math.round(r.team)} · {c.finish[r.season.finish]}</p></div>
+            <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-black", medal[i] ?? "bg-line/50")} style={poppins}>{i + 1}</span>
+            {r.seat.avatar ? <DuelAvatar flair={r.seat.flair} customization={r.seat.avatar} size="xs" /> : <span className="size-8 rounded-full bg-line/80" />}
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{r.seat.me ? c.you : r.seat.name}</p><p className="text-xs text-white/70">{c.teamRating} {Math.round(r.team)} · {c.finish[r.season.finish]}</p></div>
             <SeatFriendButton friendId={r.seat.friendId} name={r.seat.name} className="relative z-10 w-9 shrink-0 sm:w-24 sm:justify-end" />
-            <div className="min-w-[82px] text-end"><p className="text-lg font-black tabular-nums" style={poppins}>{record(r.season)}</p><p className="text-[11px] text-white/70 tabular-nums">{r.season.points} {c.pts}</p></div>
+            <div className="min-w-[82px] text-end"><p className="text-lg font-black tabular-nums" style={poppins}>{record(r.season)}</p><p className="text-xs text-white/70 tabular-nums">{r.season.points} {c.pts}</p></div>
           </li>
         ))}
       </ol>
@@ -1130,22 +1130,22 @@ export function DraftLeaderboard({ locale, rows, title, compact, onOpen }: {
     <section className="min-w-0 rounded-2xl bg-surface-card p-3">
       <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <Shield className="size-4 text-brand-green-light" aria-hidden />
-        <h3 className="min-w-0 flex-1 basis-40 text-sm font-black uppercase" style={poppins}>{title ?? c.board}</h3>
+        <h3 className="min-w-0 flex-1 basis-40 text-sm font-black" style={poppins}>{title ?? c.board}</h3>
       </div>
       <ol className="space-y-1">
         {[...rows.slice(0, compact ? 5 : 10), ...rows.slice(compact ? 5 : 10).filter((r) => r.me)].map((r) => (
           <li key={`${r.rank}-${r.name}`}>
             {(() => {
               const body = (<>
-            <span className={cn("text-center font-black tabular-nums", r.rank === 1 ? "text-brand-gold" : r.rank === 2 ? "text-brand-silver" : r.rank === 3 ? "text-brand-bronze" : "text-white/55")} style={poppins}>{r.rank}</span>
-            {r.avatar ? <DuelAvatar customization={r.avatar} size="xs" /> : <span className="size-8 rounded-full bg-white/15" />}
+            <span className={cn("text-center font-black tabular-nums", r.rank === 1 ? "text-brand-gold" : r.rank === 2 ? "text-brand-silver" : r.rank === 3 ? "text-brand-bronze" : "text-white/70")} style={poppins}>{r.rank}</span>
+            {r.avatar ? <DuelAvatar customization={r.avatar} size="xs" /> : <span className="size-8 rounded-full bg-line/80" />}
             <span className="min-w-0 truncate font-bold">{r.me ? `${r.name} (${c.boardYou})` : r.name}</span>
             <span className="font-black tabular-nums" style={poppins}>{r.season.w}–{r.season.d}–{r.season.l}</span>
             <span className="w-14 text-right text-xs text-white/70 tabular-nums">{r.season.points} {c.pts}</span>
           </>);
               const row = cn("grid w-full grid-cols-[2rem_auto_1fr_auto_auto] items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm", r.me ? "bg-brand-green/15" : "");
               return onOpen && (r.picks || r.userId) && !r.me
-                ? <button type="button" onClick={() => onOpen(r)} aria-label={c.teamOf(r.name)} className={cn(row, "transition-colors hover:bg-white/10")}>{body}</button>
+                ? <button type="button" onClick={() => onOpen(r)} aria-label={c.teamOf(r.name)} className={cn(row, "transition-colors hover:bg-line/50")}>{body}</button>
                 : <div className={row}>{body}</div>;
             })()}
           </li>

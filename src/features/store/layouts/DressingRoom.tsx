@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { STORE_SECTION_TITLE, isStoreSectionId } from "../search/storeSearch";
 import { useStoreSearchQuery } from "../search/StoreSearchProvider";
-import { TOXIC } from "../toxic/catalog";
 import css from "./dressingRoom.module.css";
 import { STORE_ALIAS, openStoreSection, readStoreHash, subscribeStoreHash, toStoreRoom, writeStoreHash } from "./storeHash";
 import { STORE_ICON } from "./StoreIcons";
@@ -149,26 +148,24 @@ export function DressingRoom({ sections, present, counts, header, customization 
                 {groups.map((g) => {
                   const Icon = STORE_ICON[g.icon];
                   const active = g === group;
-                  const toxic = g.id === "toxic";
                   return (
                     <button key={g.id} type="button" aria-pressed={active} data-store-group={g.id} onClick={() => choose(g.ids[0]!)}
-                      className={cn("flex h-11 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-3 font-poppins text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
-                        active ? (toxic ? "text-black focus-visible:ring-black" : "bg-white text-black focus-visible:ring-brand-blue") : toxic ? "" : "bg-white/[0.08] text-white hover:bg-white/15")}
-                      style={toxic ? (active ? { backgroundColor: TOXIC.main } : { backgroundColor: TOXIC.floor, color: TOXIC.main }) : undefined}>
+                      className={cn("flex h-11 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 font-poppins text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                        active ? "bg-white text-black focus-visible:ring-brand-blue" : "bg-raised text-white hover:bg-line")}>
                       {Icon && <Icon className="size-5 shrink-0" />}{t(g.title)}
                     </button>
                   );
                 })}
               </div>
               {group && group.ids.length > 1 && (
-                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-5 overflow-x-auto border-b border-white/15")} data-store-chips={group.id}>
+                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-5 overflow-x-auto border-b border-line")} data-store-chips={group.id}>
                   {group.ids.map((id) => {
                     const active = id === shown;
                     return (
                       <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={active ? "true" : undefined}
-                        className={cn("flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] font-poppins text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
-                          active ? "border-brand-yellow text-white" : "border-transparent text-white/70 hover:text-white")}>
-                        {titleOf(id)}{counts[id] ? <span className="text-[11px] text-white/50">{counts[id]}</span> : null}
+                        className={cn("flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                          active ? "border-white text-white" : "border-transparent text-white/70 hover:text-white")}>
+                        {titleOf(id)}{counts[id] ? <span className="text-xs text-white/50">{counts[id]}</span> : null}
                       </button>
                     );
                   })}

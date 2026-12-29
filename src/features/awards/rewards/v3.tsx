@@ -55,7 +55,7 @@ export function HeroArtView({ k, you }: { k: HeroArt; you: You }): ReactNode {
     case 'badge-end':
       return <BadgeEndQuilt className="w-[300px] max-w-full" />;
     case 'roll-call':
-      return <RollCallLabel text="Name on the Shirt" className="text-[16px]" />;
+      return <RollCallLabel text="Name on the Shirt" className="text-base" />;
     case 'matchday-tape':
       return (
         <span className="flex items-center gap-3">
@@ -73,7 +73,7 @@ export function HeroArtView({ k, you }: { k: HeroArt; you: You }): ReactNode {
     case 'finish-tape':
       return <FinishTapeOnTurf className="w-[220px]" />;
     case 'finished-ground':
-      return <span className="relative block aspect-[5/3] w-[320px] max-w-full overflow-hidden rounded-[10px]"><FinishedGroundArt /></span>;
+      return <span className="relative block aspect-[5/3] w-[320px] max-w-full overflow-hidden rounded-lg"><FinishedGroundArt /></span>;
   }
 }
 
@@ -83,8 +83,8 @@ function Preview({ title, o, you, onClose }: { title: string; o: StageOpts; you:
   return (
     <div ref={ref} role="dialog" aria-modal="true" aria-label={`${title} preview`} className="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-3 bg-[#070D1F]/95 p-4 font-poppins" onKeyDown={(e) => e.key === 'Escape' && onClose()} data-v3-preview={title}>
       <div className="flex w-full max-w-[900px] items-center justify-between">
-        <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-white/70">{title} · in the showdown</p>
-        <button type="button" onClick={onClose} aria-label="Close" data-autofocus className="grid size-10 place-items-center rounded-full bg-white/10 hover:bg-white/15">
+        <p className="text-xs font-extrabold text-white/70">{title} · in the showdown</p>
+        <button type="button" onClick={onClose} aria-label="Close" data-autofocus className="grid size-10 place-items-center rounded-full bg-line/50 hover:bg-line/80">
           <X className="size-4" />
         </button>
       </div>
@@ -97,22 +97,22 @@ function Preview({ title, o, you, onClose }: { title: string; o: StageOpts; you:
 
 function HeroRow({ h, head, you, onPreview }: { h: HeroReward; head: ReactNode; you: You; onPreview: (h: HeroReward) => void }) {
   return (
-    <article className="rounded-[16px] bg-white/[0.05] p-3 md:p-4" data-reward-award={h.award} data-v3>
+    <article className="rounded-xl bg-line/30 p-3 md:p-4" data-reward-award={h.award} data-v3>
       {head}
-      <div className="mt-3 grid min-h-[220px] place-items-center overflow-x-auto rounded-[14px] bg-black/25 p-3" data-v3-hero={h.art}>
+      <div className="mt-3 grid min-h-[220px] place-items-center overflow-x-auto rounded-xl bg-black/25 p-3" data-v3-hero={h.art}>
         <HeroArtView k={h.art} you={you} />
       </div>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 max-w-[620px]">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="text-[16px] font-extrabold uppercase leading-tight text-[#FFE500]">{h.name}</span>
-            {h.plus && <span className="text-[12px] font-bold text-white/70">{h.plus}</span>}
-            <span className="rounded-full border border-white/25 px-2 py-px text-[9.5px] font-bold uppercase text-white/70">{h.slot}</span>
+            <span className="text-base font-extrabold leading-tight text-[#FFE500]">{h.name}</span>
+            {h.plus && <span className="text-xs font-bold text-white/70">{h.plus}</span>}
+            <span className="rounded-full border border-line px-2 py-px text-[9.5px] font-bold text-white/70">{h.slot}</span>
           </p>
-          <p className="mt-1 text-[12px] leading-snug text-white/70">{h.looks}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-white/50">Shows: {h.where}</p>
+          <p className="mt-1 text-xs leading-snug text-white/70">{h.looks}</p>
+          <p className="mt-0.5 text-xs leading-snug text-white/70">Shows: {h.where}</p>
         </div>
-        <button type="button" onClick={() => onPreview(h)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-yellow px-4 text-[11px] font-bold uppercase tracking-wide text-[#0E1B3D]" data-v3-preview-btn={h.award}>
+        <button type="button" onClick={() => onPreview(h)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-yellow px-4 text-xs font-bold text-[#0E1B3D]" data-v3-preview-btn={h.award}>
           <Eye className="size-3.5" strokeWidth={2.5} /> Preview
         </button>
       </div>
@@ -136,15 +136,15 @@ export function useV3() {
 export function Stacks({ you }: { you: You }) {
   return (
     <section className="mt-10" data-v3-stacks>
-      <h2 className="text-[13px] font-extrabold uppercase tracking-[0.14em]">Stacked players</h2>
-      <p className="mb-3 mt-0.5 text-[11px] text-white/50">Everything they earned, in their half of the VS intro: recognisable before you read a word.</p>
+      <h2 className="text-sm font-extrabold">Stacked players</h2>
+      <p className="mb-3 mt-0.5 text-xs text-white/70">Everything they earned, in their half of the VS intro: recognisable before you read a word.</p>
       <div className="grid gap-4 lg:grid-cols-2">
         {STACKS.map((s) => (
           <figure key={s.id} data-v3-stack={s.id}>
             <RewardStageFit o={s.o} you={you} />
             <figcaption className="mt-1.5">
-              <span className="block text-[13px] font-extrabold uppercase">{s.title}</span>
-              <span className="block text-[11px] text-white/55">{s.line}</span>
+              <span className="block text-sm font-extrabold">{s.title}</span>
+              <span className="block text-xs text-white/70">{s.line}</span>
             </figcaption>
           </figure>
         ))}
@@ -157,12 +157,12 @@ export function Stacks({ you }: { you: You }) {
 export function HeroGallery({ you }: { you: You }) {
   return (
     <section className="mt-10" data-v3-gallery>
-      <h2 className="text-[13px] font-extrabold uppercase tracking-[0.14em]">Every hero, large</h2>
+      <h2 className="text-sm font-extrabold">Every hero, large</h2>
       <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {HEROES.map((h) => (
-          <div key={h.award} className="flex min-w-0 flex-col items-center gap-2 rounded-[14px] bg-white/[0.04] p-3" data-v3-gallery-item={h.art}>
+          <div key={h.award} className="flex min-w-0 flex-col items-center gap-2 rounded-xl bg-line/30 p-3" data-v3-gallery-item={h.art}>
             <div className="grid min-h-[220px] w-full place-items-center overflow-hidden"><HeroArtView k={h.art} you={you} /></div>
-            <p className="text-[12px] font-extrabold uppercase">{h.name} <span className="font-bold text-white/45">· {h.slot.split(' · ')[0]}</span></p>
+            <p className="text-xs font-extrabold">{h.name} <span className="font-bold text-white/50">· {h.slot.split(' · ')[0]}</span></p>
           </div>
         ))}
       </div>

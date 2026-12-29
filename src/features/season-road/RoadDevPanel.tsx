@@ -33,13 +33,13 @@ export function RoadDevPanel({ className }: { className?: string }) {
   if (process.env.NODE_ENV === "production") return null;
   return (
     <div className={className} data-road-dev-panel>
-      <div className="rounded-2xl border border-dashed border-white/20 bg-black/20 p-3 font-poppins text-[12px] text-white/75">
+      <div className="rounded-2xl border border-dashed border-line bg-black/20 p-3 font-poppins text-xs text-white/70">
         <p className="mb-2 font-semibold text-white">
           Placeholder Season Pass XP (dev): {xp.toLocaleString("en")} XP · Level {devLevelForXp(xp)}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
-            <button key={p.label} type="button" onClick={() => setPlaceholderXp(p.xp)} className="rounded-full bg-white/[0.08] px-2.5 py-1 hover:bg-white/[0.16]">
+            <button key={p.label} type="button" onClick={() => setPlaceholderXp(p.xp)} className="rounded-full bg-line/50 px-2.5 py-1 hover:bg-line/80">
               {p.label}
             </button>
           ))}

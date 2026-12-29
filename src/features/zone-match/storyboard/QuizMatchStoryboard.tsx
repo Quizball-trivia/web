@@ -19,14 +19,14 @@ type Device = 'phone' | 'desktop';
 const DEVICE: Record<Device, { w: number; h: number }> = { phone: { w: 390, h: 844 }, desktop: { w: 1280, h: 800 } };
 
 const STATUS: Record<StepStatus, { label: string; className: string }> = {
-  live: { label: 'Live', className: 'bg-brand-green text-white' },
+  live: { label: 'Live', className: 'bg-brand-green text-play-ink' },
   prototype: { label: 'Prototype', className: 'bg-brand-yellow text-black' },
-  missing: { label: 'Missing', className: 'bg-brand-red text-white' },
+  missing: { label: 'Missing', className: 'bg-brand-red text-play-ink' },
 };
 
 function StatusChip({ status, small = false }: { status: StepStatus; small?: boolean }) {
   return (
-    <span className={cn('inline-flex shrink-0 items-center rounded-full font-black uppercase tracking-wide', small ? 'px-1.5 text-[9px] leading-4' : 'px-2.5 py-0.5 text-[11px]', STATUS[status].className)}>
+    <span className={cn('inline-flex shrink-0 items-center rounded-full font-black ', small ? 'px-1.5 text-xs leading-4' : 'px-2.5 py-0.5 text-xs', STATUS[status].className)}>
       {STATUS[status].label}
     </span>
   );
@@ -118,32 +118,32 @@ function Board({ initialStep, initialDevice }: { initialStep: string | null; ini
 
   return (
     <div className="flex h-dvh flex-col bg-surface-page font-poppins text-white md:flex-row" data-story-board>
-      <aside ref={railRef} className="hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-white/10 md:flex">
-        <div className="sticky top-0 z-10 border-b border-white/10 bg-surface-page px-4 py-3">
-          <div className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-yellow">Dev · /dev/quiz-match</div>
-          <h1 className="text-lg font-black uppercase leading-tight">Kick Off storyboard</h1>
-          <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] text-white/60">
+      <aside ref={railRef} className="hidden w-[300px] shrink-0 flex-col overflow-y-auto border-r border-line md:flex">
+        <div className="sticky top-0 z-10 border-b border-line bg-surface-page px-4 py-3">
+          <div className="text-xs font-black text-brand-yellow">Dev · /dev/quiz-match</div>
+          <h1 className="text-lg font-black leading-tight">Kick Off storyboard</h1>
+          <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs text-white/70">
             {(Object.keys(counts) as StepStatus[]).map((s) => (
               <span key={s} className="inline-flex items-center gap-1"><StatusChip status={s} small /> {counts[s]}</span>
             ))}
-            <span className="text-white/40">· {STEPS.length} steps</span>
+            <span className="text-white/50">· {STEPS.length} steps</span>
           </div>
         </div>
         <nav className="flex flex-col gap-3 p-2 pb-6">
           {CHAPTERS.map((chapter) => (
             <div key={chapter.id}>
-              <div className="px-2 pb-1 text-[10px] font-black uppercase tracking-[0.14em] text-white/45">{chapter.id} · {chapter.title}</div>
+              <div className="px-2 pb-1 text-xs font-black text-white/50">{chapter.id} · {chapter.title}</div>
               <ul>
                 {STEPS.filter((s) => s.chapter === chapter.id).map((s) => {
                   const i = STEPS.indexOf(s);
                   return (
                     <li key={s.id}>
                       <button type="button" onClick={() => go(i)} data-story-step={s.id}
-                        className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] leading-tight', i === index ? 'bg-white/15 font-bold' : 'text-white/75 hover:bg-white/5')}>
-                        <span className="w-8 shrink-0 tabular-nums text-white/40">{stepNumber(s)}</span>
+                        className={cn('flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs leading-tight', i === index ? 'bg-line/80 font-bold' : 'text-white/70 hover:bg-line/30')}>
+                        <span className="w-8 shrink-0 tabular-nums text-white/50">{stepNumber(s)}</span>
                         <span className="min-w-0 flex-1">{s.title}</span>
-                        {s.status !== 'live' && <span className={cn('size-2 shrink-0 rounded-full', s.status === 'prototype' ? 'bg-brand-yellow' : 'bg-brand-red')} />}
-                        {s.dual && <span className="shrink-0 text-[9px] text-white/35">2×</span>}
+                        {s.status !== 'live' && <span className={cn('size-2 shrink-0 rounded-full', s.status === 'prototype' ? 'bg-brand-yellow' : 'bg-tictactoe')} />}
+                        {s.dual && <span className="shrink-0 text-xs text-white/50">2×</span>}
                       </button>
                     </li>
                   );
@@ -155,11 +155,11 @@ function Board({ initialStep, initialDevice }: { initialStep: string | null; ini
       </aside>
 
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="shrink-0 border-b border-white/10 px-4 py-3">
+        <header className="shrink-0 border-b border-line px-4 py-3">
           <div className="md:hidden">
             <label className="sr-only" htmlFor="story-step">Step</label>
             <select id="story-step" value={step.id} onChange={(e) => go(STEPS.findIndex((s) => s.id === e.target.value))}
-              className="mb-2 h-10 w-full rounded-lg bg-white/10 px-2 text-[13px] font-bold text-white">
+              className="mb-2 h-10 w-full rounded-lg bg-line/50 px-2 text-sm font-bold text-white">
               {CHAPTERS.map((chapter) => (
                 <optgroup key={chapter.id} label={`${chapter.id} · ${chapter.title}`} className="bg-neutral-900">
                   {STEPS.filter((s) => s.chapter === chapter.id).map((s) => (
@@ -170,21 +170,21 @@ function Board({ initialStep, initialDevice }: { initialStep: string | null; ini
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="text-[12px] font-black tabular-nums text-white/45">{stepNumber(step)} · {index + 1}/{STEPS.length}</span>
-            <h2 className="min-w-0 text-[15px] font-black uppercase leading-tight md:text-lg" data-story-title>{step.title}</h2>
+            <span className="text-xs font-black tabular-nums text-white/50">{stepNumber(step)} · {index + 1}/{STEPS.length}</span>
+            <h2 className="min-w-0 text-base font-black leading-tight md:text-lg" data-story-title>{step.title}</h2>
             <StatusChip status={step.status} />
-            {step.dual && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-white/70">You | Opponent</span>}
+            {step.dual && <span className="rounded-full bg-line/50 px-2 py-0.5 text-xs font-bold text-white/70">You | Opponent</span>}
           </div>
-          <p className="mt-1 max-w-4xl text-[12px] leading-snug text-white/70 md:text-[13px]" data-story-caption>{step.caption}</p>
-          <p className="mt-0.5 truncate font-mono text-[10px] text-white/35">{step.file}</p>
+          <p className="mt-1 max-w-4xl text-xs leading-snug text-white/70 md:text-sm" data-story-caption>{step.caption}</p>
+          <p className="mt-0.5 truncate font-mono text-xs text-white/50">{step.file}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <ToolButton onClick={() => go(index - 1)} disabled={index === 0} label="Prev"><ChevronLeft className="size-4" /></ToolButton>
             <ToolButton onClick={() => go(index + 1)} disabled={index === STEPS.length - 1} label="Next"><ChevronRight className="size-4" /></ToolButton>
             <ToolButton onClick={() => setReplay((n) => n + 1)} label="Replay"><RotateCcw className="size-4" /></ToolButton>
-            <div className="ml-auto flex rounded-full bg-white/10 p-0.5">
+            <div className="ml-auto flex rounded-full bg-line/50 p-0.5">
               {(['phone', 'desktop'] as const).map((d) => (
                 <button key={d} type="button" onClick={() => setDevice(d)} data-story-device={d}
-                  className={cn('inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-bold uppercase', device === d ? 'bg-white text-black' : 'text-white/70')}>
+                  className={cn('inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-bold ', device === d ? 'bg-white text-black' : 'text-white/70')}>
                   {d === 'phone' ? <Smartphone className="size-3.5" /> : <Monitor className="size-3.5" />}{d}
                 </button>
               ))}
@@ -200,7 +200,7 @@ function Board({ initialStep, initialDevice }: { initialStep: string | null; ini
 function ToolButton({ onClick, disabled, label, children }: { onClick: () => void; disabled?: boolean; label: string; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} data-story-tool={label.toLowerCase()}
-      className="inline-flex h-8 items-center gap-1 rounded-full bg-white/10 px-3 text-[11px] font-bold uppercase hover:bg-white/15 disabled:opacity-35">
+      className="inline-flex h-8 items-center gap-1 rounded-full bg-line/50 px-3 text-xs font-bold hover:bg-line/80 disabled:opacity-35">
       {children}{label}
     </button>
   );
@@ -222,11 +222,11 @@ function Stage({ step, device, replay }: { step: StoryStep; device: Device; repl
         <div className="flex justify-center" style={{ gap: GAP * scale }}>
           {seats.map((as) => (
             <div key={as} className="flex flex-col items-center">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-white/60" style={{ height: LABEL_H }}>
-                <span className={cn('size-2 rounded-full', as === 'you' ? 'bg-brand-blue' : 'bg-brand-red')} />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-white/70" style={{ height: LABEL_H }}>
+                <span className={cn('size-2 rounded-full', as === 'you' ? 'bg-brand-blue' : 'bg-tictactoe')} />
                 {as === 'you' ? `You · ${SEATS.player.name}` : `Opponent · ${SEATS.opponent.name}`}
               </div>
-              <div className="overflow-hidden rounded-[14px] ring-1 ring-white/15" style={{ width: w * scale, height: h * scale }}>
+              <div className="overflow-hidden rounded-xl ring-1 ring-line" style={{ width: w * scale, height: h * scale }}>
                 <iframe
                   key={`${step.id}-${as}-${device}-${replay}`}
                   title={`${step.title} — ${as}`}

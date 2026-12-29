@@ -94,18 +94,18 @@ export function LeaderboardPreview({ scenario, member, game: linkedGame }: { sce
 
   return (
     <>
-      <p className="bg-brand-blue px-3 py-1.5 text-center text-[10px] font-black uppercase tracking-wide text-white">
+      <p className="bg-brand-blue px-3 py-1.5 text-center text-xs font-black text-white">
         {guest ? "Preview · sample data · signed-out view" : "Preview · sample data · signed-in view"}{" · "}
         <Link href={`/dev/leaderboard?s=${scenario}${guest ? "&as=member" : ""}${start.games ? `&game=${game}` : ""}`} className="underline">
           {guest ? "show signed-in view" : "show signed-out view"}
         </Link>
       </p>
-      <nav className="sticky top-0 z-40 flex gap-1.5 overflow-x-auto border-b border-white/10 bg-black/80 px-3 py-2 backdrop-blur">
+      <nav className="sticky top-0 z-40 flex gap-1.5 overflow-x-auto border-b border-line bg-black/80 px-3 py-2 backdrop-blur">
         {Object.entries(SCENARIOS).map(([id, item]) => (
           <Link
             key={id}
             href={`/dev/leaderboard?s=${id}${member ? "&as=member" : ""}`}
-            className={`shrink-0 rounded-md px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${id === scenario ? "bg-brand-orange text-black" : "bg-white/10 text-white/70 hover:bg-white/20"}`}
+            className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-black ${id === scenario ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/80"}`}
           >
             {item.label}
           </Link>
@@ -155,7 +155,7 @@ export function TrophiesPreview() {
   const [open, setOpen] = useState(true);
   return (
     <div className="mx-auto max-w-3xl space-y-3 px-4 py-6 font-fun">
-      <p className="text-xl uppercase text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600 }}>Profile achievements</p>
+      <p className="text-xl text-white" style={{ fontFamily: "'Poppins', sans-serif", }}>Profile achievements</p>
       <BoardTrophyCard trophy={{ season: 3, kind: "club", key: "fc-barcelona" }} place={1} />
       <BoardTrophyCard trophy={{ season: 3, kind: "country", key: "GE" }} place={2} />
       <BoardTrophyCard trophy={{ season: 2, kind: "club", key: "liverpool" }} place={3} />

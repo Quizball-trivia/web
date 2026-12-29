@@ -32,11 +32,11 @@ export function StadiumTour({ id, name, partyAt = 0 }: { id: HomeStadiumId; name
   const [painted, setPainted] = useState(false);
   return (
     <div className="flex w-full flex-col items-center gap-3" data-stadium-preview={id} data-stadium-live={(painted && !failed) || undefined}>
-      <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[16px] bg-surface-page">
+      <div className="relative aspect-[16/11] w-full overflow-hidden rounded-xl bg-surface-page">
         <StadiumPhoto id={id} size="wide" title={name} />
         {kit && (
           <SceneGuard onFail={() => setFailed(true)} className={cn("absolute inset-0 cursor-grab transition-opacity duration-300 active:cursor-grabbing", !painted && "pointer-events-none opacity-0")}>
-            <div className="h-full w-full rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" tabIndex={painted ? 0 : -1} role="group" aria-label={`${name}: ${t("store.stadiumLook")}`} data-look-round>
+            <div className="h-full w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" tabIndex={painted ? 0 : -1} role="group" aria-label={`${name}: ${t("store.stadiumLook")}`} data-look-round>
               <kit.Tour kit={kit} view={view} partyAt={partyAt} onPainted={() => setPainted(true)} />
             </div>
           </SceneGuard>
@@ -46,13 +46,13 @@ export function StadiumTour({ id, name, partyAt = 0 }: { id: HomeStadiumId; name
         <div className={cn("flex flex-wrap items-center justify-center gap-1.5", !painted && "invisible")} role="group" aria-label={name}>
           {VIEWS.map(([v, label]) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} data-stadium-view={v}
-              className={cn("min-h-10 rounded-full px-4 text-[13px] font-semibold transition-colors", view === v ? "bg-white text-surface-page" : "bg-white/[0.08] text-white/80 hover:bg-white/15 hover:text-white")}>
+              className={cn("min-h-10 rounded-full px-4 text-sm font-semibold transition-colors", view === v ? "bg-white text-surface-page" : "bg-line/50 text-white/70 hover:bg-line/80 hover:text-white")}>
               {t(label)}
             </button>
           ))}
         </div>
       )}
-      {kit && <p className={cn("text-[13px] font-medium text-white/60", !painted && "invisible")}>{t("store.stadiumLook")}</p>}
+      {kit && <p className={cn("text-sm font-medium text-white/70", !painted && "invisible")}>{t("store.stadiumLook")}</p>}
     </div>
   );
 }

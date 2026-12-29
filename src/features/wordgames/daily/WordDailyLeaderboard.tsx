@@ -72,20 +72,20 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
   return (
     <section aria-label={heading} className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold uppercase">{heading} {shownDay && <span className="text-white/60">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
-        {board && board.players > 0 && <span className="text-xs text-white/60">{c.players(board.players)}</span>}
+        <h2 className="text-lg font-bold">{heading} {shownDay && <span className="text-white/70">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
+        {board && board.players > 0 && <span className="text-xs text-white/70">{c.players(board.players)}</span>}
       </div>
       {board === undefined ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-64 animate-pulse rounded-2xl bg-line/30" />
       ) : entries.length === 0 ? (
-        <p className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm text-white/75">{c.empty}</p>
+        <p className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">{c.empty}</p>
       ) : (
         <WordDailyLeaderboardRows entries={meOutside ? [...entries, meOutside] : entries} currentUserId={myId} pointsLabel={pointsLabel ?? wordDailyCopy(locale).points} compact />
       )}
-      {pointsHint && entries.length > 0 && <p className="mt-2 text-xs text-white/60">{pointsHint}</p>}
+      {pointsHint && entries.length > 0 && <p className="mt-2 text-xs text-white/70">{pointsHint}</p>}
       {authStatus !== "authenticated" && authStatus !== "loading" && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-blue px-4 py-3">
-          <p className="text-sm font-semibold text-white/90">{c.join}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
+          <p className="text-sm font-semibold text-white">{c.join}</p>
           <DailySignIn game={game} placement={`leaderboard_${placement}`}>{c.joinButton}</DailySignIn>
         </div>
       )}

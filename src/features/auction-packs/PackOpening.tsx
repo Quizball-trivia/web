@@ -62,11 +62,11 @@ function SnowBurst({ count, distance, delay = 0, seed = 0 }: { count: number; di
             transition={{ duration: 1.5 + rand(i, seed + 5) * 0.7, delay, ease: "easeOut", times: [0, 0.35, 1] }}
           >
             {star ? (
-              <svg viewBox="0 0 20 20" className="size-full drop-shadow-[0_0_4px_rgba(255,255,255,0.8)]">
+              <svg viewBox="0 0 20 20" className="size-full">
                 <path d="M10 0v20M1.3 5l17.4 10M1.3 15 18.7 5M10 3 7.5 1M10 3l2.5-2M10 17l-2.5 2M10 17l2.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
               </svg>
             ) : (
-              <span className="block size-full rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]" />
+              <span className="block size-full rounded-full bg-white" />
             )}
           </motion.span>
         );
@@ -78,8 +78,8 @@ function SnowBurst({ count, distance, delay = 0, seed = 0 }: { count: number; di
 function CardBack({ slug }: { slug: string }) {
   const color = packLook(slug).color;
   return (
-    <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl ring-2 ring-white/30 [backface-visibility:hidden]" style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${color} 75%, white), ${color} 55%, color-mix(in oklab, ${color} 55%, black))` }}>
-      <PackEmblem slug={slug} className="h-16 w-16 opacity-90 drop-shadow-[0_3px_6px_rgba(0,0,0,0.35)]" />
+    <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl ring-2 ring-line [backface-visibility:hidden]" style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${color} 75%, white), ${color} 55%, color-mix(in oklab, ${color} 55%, black))` }}>
+      <PackEmblem slug={slug} className="h-16 w-16 opacity-90" />
       <span className="absolute inset-x-0 top-0 h-3 bg-white/85 [clip-path:polygon(0_0,100%_0,100%_60%,88%_100%,74%_55%,58%_95%,42%_50%,26%_90%,12%_45%,0_80%)]" />
     </div>
   );
@@ -90,15 +90,15 @@ function CardFace({ card, compact }: { card: Auction2Footballer; compact: boolea
   return (
     <div
       className={`absolute inset-0 flex flex-col items-center overflow-hidden rounded-2xl px-1.5 ${compact ? "gap-1 pb-2 pt-2.5" : "gap-1.5 pb-2.5 pt-3"} [backface-visibility:hidden] [transform:rotateY(180deg)] ${
-        gold ? "bg-gradient-to-b from-brand-yellow/30 via-surface-darkest to-surface-darkest ring-2 ring-brand-yellow shadow-[0_0_26px_rgba(255,229,0,0.45)]" : "bg-gradient-to-b from-brand-blue/45 to-surface-darkest ring-2 ring-white/25"
+        gold ? "bg-gradient-to-b from-brand-yellow/30 via-surface-darkest to-surface-darkest ring-2 ring-brand-yellow" : "bg-gradient-to-b from-brand-blue/45 to-surface-darkest ring-2 ring-line"
       }`}
     >
       {gold && <span className="pointer-events-none absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.25),transparent_55%)]" />}
       {card.rating !== undefined && (
         <span className="absolute left-1.5 top-1.5"><RatingChip rating={card.rating} size="sm" /></span>
       )}
-      <FootballerPhoto footballer={card} size={compact ? 46 : 64} className="mt-2 ring-2 ring-white/20" />
-      <b className={`line-clamp-2 min-h-[2.2em] text-center font-black leading-tight text-white ${compact ? "text-[11px]" : "text-[12px]"}`}>{card.name}</b>
+      <FootballerPhoto footballer={card} size={compact ? 46 : 64} className="mt-2 ring-2 ring-line" />
+      <b className={`line-clamp-2 min-h-[2.2em] text-center font-black leading-tight text-white ${compact ? "text-xs" : "text-xs"}`}>{card.name}</b>
       <CardPositions footballer={card} small />
       {card.version && <VersionTag version={card.version} size="sm" />}
     </div>
@@ -167,7 +167,7 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
   }, [packs, stage, still, open]);
 
   if (typeof document === "undefined") return null;
-  const color = first ? packLook(first.slug).color : "#1645FF";
+  const color = first ? packLook(first.slug).color : "#0643FB";
   const revealed = stage === "cards" || stage === "done";
   const narrow = window.innerWidth < 640;
   const short = window.innerHeight < 620;
@@ -193,12 +193,12 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
           aria-label={bundle ? t("auctionPacks.unlockedAll", { count: packs.length }) : t("auctionPacks.unlocked", { pack: first.title })}
           data-pack-opening={stage}
           className="fixed inset-0 z-[100] flex flex-col items-center overflow-y-auto overflow-x-hidden px-4 pb-14 pt-4"
-          style={{ background: "radial-gradient(120% 70% at 50% 0%, #1645FF 0%, #0B2390 38%, #06103D 70%, #030817 100%)" }}
+          style={{ background: "radial-gradient(120% 70% at 50% 0%, #0643FB 0%, #0B2390 38%, #06103D 70%, #030817 100%)" }}
           onClick={() => (stage === "sealed" ? open() : undefined)}
         >
           {/* Winter night: falling snow, a frosted edge and a drift along the bottom. */}
           <Snowfall count={70} className="!fixed" />
-          <span aria-hidden="true" className="pointer-events-none fixed inset-0 shadow-[inset_0_0_120px_rgba(200,220,255,0.28)]" />
+          <span aria-hidden="true" className="pointer-events-none fixed inset-0" />
           <svg aria-hidden="true" viewBox="0 0 400 40" preserveAspectRatio="none" className="pointer-events-none fixed inset-x-0 bottom-0 h-16 w-full opacity-90">
             <path d="M0 22C40 8 70 26 110 16s70-14 110 0 60 14 100 2 50-8 80 4v18H0z" fill="#e8f0ff" />
             <path d="M0 30c50-10 90 6 140-2s80-10 130 0 80 6 130-4v16H0z" fill="#fff" />
@@ -308,7 +308,7 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
                 })}
                 {revealed && (
                   <motion.span
-                    className="absolute left-1/2 top-1/2 -ml-[60px] -mt-[36px] w-[120px] text-center text-[56px] font-black leading-none text-brand-yellow drop-shadow-[0_4px_18px_rgba(255,229,0,0.5)] sm:text-[72px]"
+                    className="absolute left-1/2 top-1/2 -ml-[60px] -mt-[36px] w-[120px] text-center text-6xl font-black leading-none text-brand-yellow sm:text-7xl"
                     initial={{ scale: 0, rotate: -20 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ type: "spring", stiffness: 220, damping: 12, delay: 0.5 }}
@@ -356,13 +356,13 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
 
           <div className={`relative flex flex-col items-center text-center ${short ? "mt-3" : "mt-6 min-h-[132px]"}`}>
             {stage === "sealed" && (
-              <motion.span className="rounded-full bg-white/10 px-4 py-2 text-sm font-black uppercase tracking-[0.16em] text-white ring-1 ring-white/25" animate={{ opacity: [0.5, 1, 0.5], scale: [1, 1.04, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
+              <motion.span className="rounded-full bg-line/50 px-4 py-2 text-sm font-black text-white ring-1 ring-line" animate={{ opacity: [0.5, 1, 0.5], scale: [1, 1.04, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
                 {t("auctionPacks.tapToOpen")}
               </motion.span>
             )}
             {stage === "done" && (
               <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className={`flex flex-col items-center ${short ? "gap-2.5" : "gap-4"}`}>
-                <h2 className={`font-black leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] ${short ? "text-[22px]" : "text-[26px] sm:text-[32px]"}`}>
+                <h2 className={`font-black leading-tight text-white ${short ? "text-xl" : "text-3xl sm:text-3xl"}`}>
                   {bundle ? t("auctionPacks.unlockedAll", { count: packs.length }) : t("auctionPacks.unlocked", { pack: first.title })}
                 </h2>
                 <div className="flex flex-wrap items-center justify-center gap-3">
@@ -371,7 +371,7 @@ export function PackOpening({ packs, cards, onPlay, onClose }: PackOpeningProps)
                       {t("auctionPacks.playIt")}
                     </button>
                   )}
-                  <button type="button" onClick={onClose} data-pack-done="" className={`h-12 rounded-2xl px-6 text-base font-black transition-transform active:scale-[0.98] ${onPlay && !bundle ? "bg-white/15 text-white" : "bg-brand-yellow text-black"}`}>
+                  <button type="button" onClick={onClose} data-pack-done="" className={`h-12 rounded-2xl px-6 text-base font-black transition-transform active:scale-[0.98] ${onPlay && !bundle ? "bg-line/80 text-white" : "bg-brand-yellow text-black"}`}>
                     {t("auctionPacks.done")}
                   </button>
                 </div>

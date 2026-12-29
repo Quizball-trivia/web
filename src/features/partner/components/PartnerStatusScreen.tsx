@@ -33,7 +33,7 @@ export function PartnerStatusScreen({ state }: { state: ScreenState }) {
 
   return (
     <div role="alert" className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="grid size-14 place-items-center rounded-full bg-white/[0.08]">
+      <div className="grid size-14 place-items-center rounded-full bg-line/50">
         {blocked ? <Ban className="size-7 text-brand-red-soft" aria-hidden /> : <RotateCcw className="size-7 text-brand-yellow" aria-hidden />}
       </div>
       <h1 className="mt-4 font-poppins text-lg font-semibold text-white">{blocked ? copy.blockedTitle : copy.relaunchTitle}</h1>

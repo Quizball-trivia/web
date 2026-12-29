@@ -44,12 +44,12 @@ import { TifoOverride } from './zoneMatch.tifos';
 
 // Raw colours live in style objects: the brand-colour audit forbids hex Tailwind classes.
 const MUD_BROWN = '#4a2e17';
-const YOU_INK = '#1645FF';
+const YOU_INK = '#0643FB';
 /** Behind the canvas until its first frame (WebGL check, scene build): dark stands over the pitch, not a dark field. */
 const FRAME_BG = 'linear-gradient(180deg, #07111d 0%, #142036 20%, #1d5c45 30%, #2c7f5c 100%)';
-const MARK_RIGHT = '#58CC02';
+const MARK_RIGHT = '#4BC81E';
 const BOOKED_YELLOW = '#FFD60A';
-const MARK_WRONG = '#FF4B4B';
+const MARK_WRONG = '#FF6660';
 
 const ZoneMatch3DScene = dynamic(() => import('./ZoneMatch3DScene'), { ssr: false, loading: () => null });
 
@@ -137,7 +137,7 @@ function MudSplat() {
       {MUD.map((blob) => (
         <motion.span
           key={blob.left}
-          className="absolute block shadow-[inset_-6px_-8px_0_rgba(0,0,0,0.25)]"
+          className="absolute block"
           style={{ left: blob.left, top: blob.top, width: blob.size, height: blob.size * 0.8, borderRadius: blob.r, background: MUD_BROWN }}
           initial={{ scale: 0.2 }}
           animate={{ scale: 1 }}
@@ -154,7 +154,7 @@ function MarkBadge({ mark, delay }: { mark: Mark; delay: number }) {
   const right = mark === 'right';
   return (
     <motion.span
-      className="absolute -left-10 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white text-xl font-black text-white shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
+      className="absolute -left-10 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white text-xl font-black text-white"
       style={{ background: right ? MARK_RIGHT : MARK_WRONG }}
       initial={{ scale: 0, rotate: -30 }}
       animate={{ scale: [0, 1.35, 1], rotate: 0 }}
@@ -173,22 +173,22 @@ function Nameplate({ side, seat, plateRef, mark, markKey, booked }: { side: Zone
     <div
       ref={plateRef}
       data-pitch-plate={side}
-      className="pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-1 rounded-full border-2 border-white/70 py-[2px] pl-[2px] pr-2 shadow-[0_3px_10px_rgba(0,0,0,0.45)] transition-opacity duration-200 will-change-transform"
+      className="pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-1 rounded-full border-2 border-white/70 py-[2px] pl-[2px] pr-2 transition-opacity duration-200 will-change-transform"
       style={{ background: SIDE_COLOR[side], opacity: 0, transform: 'translate3d(-200px, -200px, 0)' }}
     >
       <span className="grid size-6 place-items-center overflow-hidden rounded-full bg-black/25">
         <AvatarDisplay customization={seat.avatarCustomization ?? FALLBACK_AVATAR} size="xs" className="size-6" />
       </span>
-      <span className="max-w-[92px] truncate text-[11px] uppercase leading-none text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>
+      <span className="max-w-[92px] truncate text-xs leading-none text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>
         {seat.name}
       </span>
       {mine && seat.name.toLowerCase() !== 'you' && (
-        <span className="rounded-full bg-white px-1 text-[9px] font-black leading-[14px]" style={{ color: YOU_INK }}>{c.common.youBadge}</span>
+        <span className="rounded-full bg-white px-1 text-xs font-black leading-[14px]" style={{ color: YOU_INK }}>{c.common.youBadge}</span>
       )}
       {/* Yellow Card: booked — no cards for now. */}
       {booked && (
         <motion.span
-          className="absolute -right-8 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-sm shadow-[0_3px_8px_rgba(0,0,0,0.45)]"
+          className="absolute -right-8 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-sm"
           style={{ background: BOOKED_YELLOW }}
           initial={{ scale: 0, rotate: 20 }}
           animate={{ scale: 1, rotate: 0 }}
@@ -418,7 +418,7 @@ export function ZoneMatch3DView({
       <div ref={playerAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('player')} />
       <div ref={opponentAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('opponent')} />
       {/* A soft vignette; the reason line and the result title are the match screen's overlays. */}
-      <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.45)]" />
+      <div className="pointer-events-none absolute inset-0" />
     </div>
   );
 }

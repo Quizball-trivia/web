@@ -151,32 +151,32 @@ export function ScorePanel({ locale, remaining, dartsUsed, maxDarts, darts, outs
   const window_ = remaining > 0 ? checkoutWindow(remaining) : null;
   const out = remaining <= 0;
   return (
-    <div data-d501-panel className={cn("relative overflow-hidden rounded-3xl px-4 py-4 text-white", out ? "bg-brand-green shadow-lg shadow-black/25" : tone === "you" ? "ring-1 ring-white/10" : "bg-brand-blue shadow-lg shadow-black/25")}>
+    <div data-d501-panel className={cn("relative overflow-hidden rounded-3xl px-4 py-4 text-white", out ? "bg-brand-green shadow-lg shadow-black/25" : tone === "you" ? "ring-1 ring-line" : "bg-brand-blue shadow-lg shadow-black/25")}>
       <div className="flex items-center gap-4">
         <Dartboard darts={darts} className={cn("shrink-0", compact ? "size-20" : "size-28")} />
         <div className="min-w-0 flex-1 text-right">
-          <p className={cn("text-[11px] font-black uppercase tracking-[0.18em]", out ? "text-black/70" : "text-white/55")} style={poppins}>{label ?? c.left}</p>
+          <p className={cn("text-xs font-black", out ? "text-black/70" : "text-white/70")} style={poppins}>{label ?? c.left}</p>
           <p data-d501-remaining className={cn("font-black leading-none tabular-nums", compact ? "text-5xl" : "text-7xl", out && "text-black")} style={poppins}>{shown}</p>
-          <p className={cn("mt-1 text-xs font-bold", out ? "text-black/70" : "text-white/60")}>{c.dartsLeft(Math.max(0, maxDarts - dartsUsed))}</p>
+          <p className={cn("mt-1 text-xs font-bold", out ? "text-black/70" : "text-white/70")}>{c.dartsLeft(Math.max(0, maxDarts - dartsUsed))}</p>
         </div>
       </div>
       <div className="mt-3 flex gap-1" aria-hidden>
         {Array.from({ length: maxDarts }, (_, i) => (
-          <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < dartsUsed ? (out ? "bg-black/50" : "bg-brand-yellow") : out ? "bg-black/15" : "bg-white/15")} />
+          <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < dartsUsed ? (out ? "bg-black/50" : "bg-brand-yellow") : out ? "bg-black/15" : "bg-line/80")} />
         ))}
       </div>
       {!out && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold text-white/80">
+        <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold text-white/70">
           <Target className="size-3.5 shrink-0 text-brand-green-light" aria-hidden />
           {window_ ? <span>{c.window(window_.low, window_.high)}</span> : <span>{c.maxHint}</span>}
-          {window_ && outs != null && <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/75">{c.outs(outs)}</span>}
+          {window_ && outs != null && <span className="ml-auto shrink-0 rounded-full bg-line/50 px-2 py-0.5 text-xs text-white/70">{c.outs(outs)}</span>}
         </p>
       )}
     </div>
   );
 }
 
-const TAG_TONE = { bust: "bg-brand-red-soft/20 text-brand-red-light", over180: "bg-brand-red-soft/20 text-brand-red-light", bogey: "bg-brand-red-soft/20 text-brand-red-light", miss: "bg-white/10 text-white/60", time: "bg-white/10 text-white/60", checkout: "bg-brand-green text-black" } as const;
+const TAG_TONE = { bust: "bg-brand-red-soft/20 text-brand-red-light", over180: "bg-brand-red-soft/20 text-brand-red-light", bogey: "bg-brand-red-soft/20 text-brand-red-light", miss: "bg-line/50 text-white/70", time: "bg-line/50 text-white/70", checkout: "bg-brand-green text-black" } as const;
 
 /** The leg's darts, newest first. `who` names the thrower in a room. */
 export function DartLog({ locale, darts, who, limit = 6, className }: { locale: string; darts: readonly Dart[]; who?: (seat: number) => string; limit?: number; className?: string }) {
@@ -191,13 +191,13 @@ export function DartLog({ locale, darts, who, limit = 6, className }: { locale: 
           const t = tag(d);
           const counted = d.verdict === "score" || d.verdict === "checkout";
           return (
-            <motion.li key={d.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2 text-sm">
+            <motion.li key={d.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-xl bg-line/30 px-3 py-2 text-sm">
               <div className="min-w-0 flex-1">
-                <p className={cn("truncate font-bold", !counted && "text-white/60", d.verdict === "miss" && "line-through decoration-white/40")}>{d.name ?? d.text}</p>
-                {who && <p className="truncate text-[11px] font-semibold text-white/45">{who(d.by)}</p>}
+                <p className={cn("truncate font-bold", !counted && "text-white/70", d.verdict === "miss" && "line-through decoration-white/40")}>{d.name ?? d.text}</p>
+                {who && <p className="truncate text-xs font-semibold text-white/50">{who(d.by)}</p>}
               </div>
-              {d.stat !== null && <span className={cn("shrink-0 text-xs font-black tabular-nums", counted ? "text-white" : "text-white/45 line-through")} style={poppins}>{counted ? "−" : ""}{d.stat}</span>}
-              {t && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wide", TAG_TONE[d.verdict as keyof typeof TAG_TONE])}>{t}</span>}
+              {d.stat !== null && <span className={cn("shrink-0 text-xs font-black tabular-nums", counted ? "text-white" : "text-white/50 line-through")} style={poppins}>{counted ? "−" : ""}{d.stat}</span>}
+              {t && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-black", TAG_TONE[d.verdict as keyof typeof TAG_TONE])}>{t}</span>}
               <span className="w-10 shrink-0 text-right text-base font-black tabular-nums" style={poppins}>{d.after}</span>
             </motion.li>
           );

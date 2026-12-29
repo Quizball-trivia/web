@@ -45,15 +45,15 @@ type SimRole = 'player' | 'spectator';
 /** Player/spectator switch — the whole sim re-renders in the chosen role. */
 function RoleToggle({ role, onChange }: { role: SimRole; onChange: (r: SimRole) => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-lg bg-white/[0.06] p-0.5">
+    <div className="flex items-center gap-1 rounded-lg bg-line/30 p-0.5">
       {(['player', 'spectator'] as const).map((r) => (
         <button
           key={r}
           type="button"
           aria-pressed={role === r}
           onClick={() => onChange(r)}
-          className={`flex items-center gap-1 rounded-md px-2 py-1 font-poppins text-[10px] font-black uppercase tracking-wide transition-colors ${
-            role === r ? 'bg-brand-green text-white' : 'text-white/55 hover:bg-white/10'
+          className={`flex items-center gap-1 rounded-md px-2 py-1 font-poppins text-xs font-black transition-colors ${
+            role === r ? 'bg-white text-black' : 'text-white/70 hover:bg-line/50'
           }`}
         >
           {r === 'spectator' ? <Eye className="size-3" /> : <Play className="size-3 fill-current" />}
@@ -116,14 +116,14 @@ export function WlLiveSimFlow({
         <button
           type="button"
           onClick={onExit}
-          className="fixed left-3 top-3 z-50 flex size-10 items-center justify-center rounded-full bg-black/40 font-poppins text-white/80 backdrop-blur hover:bg-black/60"
+          className="fixed left-3 top-3 z-50 flex size-10 items-center justify-center rounded-full bg-black/40 font-poppins text-white/70 backdrop-blur hover:bg-black/60"
           aria-label="Exit simulation"
         >
           <X className="size-5" />
         </button>
         {showControls && (
-          <div className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-2xl border-2 border-brand-purple/40 bg-black/85 px-3 py-2 backdrop-blur">
-            <span className="font-poppins text-[10px] font-black uppercase tracking-widest text-brand-purple">SIM</span>
+          <div className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-2xl bg-black/85 px-3 py-2 backdrop-blur">
+            <span className="font-poppins text-xs font-black text-white/70">SIM</span>
             <RoleToggle role={role} onChange={setRole} />
           </div>
         )}
@@ -159,7 +159,7 @@ export function WlLiveSimFlow({
         <button
           type="button"
           onClick={() => sim.skip()}
-          className="fixed bottom-4 right-4 z-[60] flex items-center gap-1 rounded-full bg-black/60 px-4 py-2.5 font-poppins text-[12px] font-black uppercase text-white/85 backdrop-blur hover:bg-black/80"
+          className="fixed bottom-4 right-4 z-[60] flex items-center gap-1 rounded-full bg-black/60 px-4 py-2.5 font-poppins text-xs font-black text-white backdrop-blur hover:bg-black/80"
         >
           <FastForward className="size-4" /> Skip
         </button>
@@ -167,8 +167,8 @@ export function WlLiveSimFlow({
 
       {/* Sim controls — float above the real UI, never part of it. */}
       {showControls && (
-      <div className="fixed bottom-4 left-1/2 z-[60] flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-2xl border-2 border-brand-purple/40 bg-black/85 px-3 py-2 backdrop-blur">
-        <span className="font-poppins text-[10px] font-black uppercase tracking-widest text-brand-purple">
+      <div className="fixed bottom-4 left-1/2 z-[60] flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-black/85 px-3 py-2 backdrop-blur">
+        <span className="font-poppins text-xs font-black text-white/70">
           SIM
         </span>
 
@@ -196,8 +196,8 @@ export function WlLiveSimFlow({
                 setPhase('playing');
                 sim.jumpTo(sc.go);
               }}
-              className={`rounded-lg px-2 py-1 font-poppins text-[10px] font-black uppercase tracking-wide transition-colors ${
-                active ? 'bg-brand-purple text-white' : 'bg-white/8 text-white/55 hover:bg-white/15'
+              className={`rounded-lg px-2 py-1 font-poppins text-xs font-black transition-colors ${
+                active ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80'
               }`}
             >
               {sc.label}
@@ -211,21 +211,21 @@ export function WlLiveSimFlow({
             sim.restart();
             setPhase('playing');
           }}
-          className="flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 font-poppins text-[11px] font-black uppercase text-white hover:bg-white/20"
+          className="flex items-center gap-1 rounded-lg bg-line/50 px-2.5 py-1.5 font-poppins text-xs font-black text-white hover:bg-line/80"
         >
           <FastForward className="size-3.5" /> Skip
         </button>
         <button
           type="button"
           onClick={() => { sim.restart(); setCheckedIn(false); setKickoffMs(Date.now() + CHECKIN_WINDOW_MS); setPhase('lobby'); }}
-          className="flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 font-poppins text-[11px] font-black uppercase text-white hover:bg-white/20"
+          className="flex items-center gap-1 rounded-lg bg-line/50 px-2.5 py-1.5 font-poppins text-xs font-black text-white hover:bg-line/80"
         >
           <RotateCcw className="size-3.5" /> Restart
         </button>
         <button
           type="button"
           onClick={onExit}
-          className="flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 font-poppins text-[11px] font-black uppercase text-white/70 hover:bg-white/20"
+          className="flex items-center gap-1 rounded-lg bg-line/50 px-2.5 py-1.5 font-poppins text-xs font-black text-white/70 hover:bg-line/80"
         >
           <X className="size-3.5" />
         </button>

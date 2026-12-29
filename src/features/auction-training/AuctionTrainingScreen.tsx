@@ -161,7 +161,7 @@ export function AuctionTrainingScreen({ onComplete, variant = 'member' }: { onCo
         <button
           type="button"
           onClick={skip}
-          className="fixed right-[calc(env(safe-area-inset-right)+3.75rem)] top-[calc(env(safe-area-inset-top)+0.375rem)] z-[90] inline-flex h-9 items-center rounded-full bg-black/60 px-3 font-poppins text-xs font-bold uppercase tracking-wide text-white backdrop-blur-sm hover:bg-black/80 sm:right-3 sm:top-3"
+          className="fixed right-[calc(env(safe-area-inset-right)+3.75rem)] top-[calc(env(safe-area-inset-top)+0.375rem)] z-[90] inline-flex h-9 items-center rounded-full bg-black/60 px-3 font-poppins text-xs font-bold text-white backdrop-blur-sm hover:bg-black/80 sm:right-3 sm:top-3"
         >
           {t('training.skipTraining')}
         </button>

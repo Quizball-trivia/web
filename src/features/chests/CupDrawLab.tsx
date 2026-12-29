@@ -28,14 +28,14 @@ export function CupDrawLab() {
 
   return (
     <div className="flex min-h-dvh flex-col items-center gap-4 bg-surface-page p-6 font-poppins text-white">
-      <h1 className="text-[20px] font-black uppercase">Cup Draw lab</h1>
+      <h1 className="text-xl font-black">Cup Draw lab</h1>
       <div className="flex flex-wrap justify-center gap-2">
-        {DRAWS.map((d) => <button key={d} type="button" onClick={() => setDraw(d)} className={`h-9 rounded-full px-4 text-[12px] font-bold uppercase ${draw === d ? "bg-white text-black" : "bg-white/10"}`}>{d}</button>)}
+        {DRAWS.map((d) => <button key={d} type="button" onClick={() => setDraw(d)} className={`h-9 rounded-full px-4 text-xs font-bold ${draw === d ? "bg-white text-black" : "bg-line/50"}`}>{d}</button>)}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        {RARITY.map((r) => <button key={r} type="button" onClick={() => setRarity(r)} className={`h-9 rounded-full px-4 text-[12px] font-bold uppercase ${rarity === r ? "bg-white text-black" : "bg-white/10"}`}>{r}</button>)}
+        {RARITY.map((r) => <button key={r} type="button" onClick={() => setRarity(r)} className={`h-9 rounded-full px-4 text-xs font-bold ${rarity === r ? "bg-white text-black" : "bg-line/50"}`}>{r}</button>)}
       </div>
-      <button type="button" onClick={() => { setRun((n) => n + 1); setPlaying(true); }} className="h-11 rounded-full bg-brand-yellow px-6 text-[13px] font-black uppercase text-black" data-lab-play>Play the draw</button>
+      <button type="button" onClick={() => { setRun((n) => n + 1); setPlaying(true); }} className="h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" data-lab-play>Play the draw</button>
       {playing && (
         <CrateReel key={`${run}-${draw}-${rarity}`} crate={crateOf(draw)} title={`${draw} draw`} prize={prizeOf(rarity)} nameOf={(i) => i.name.en ?? i.itemId}
           owner={null} skipLabel="Skip" onDone={() => setPlaying(false)} />

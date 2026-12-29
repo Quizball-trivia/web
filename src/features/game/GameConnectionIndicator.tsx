@@ -30,7 +30,7 @@ export function GameConnectionIndicator({ inline = false }: { inline?: boolean }
   const notice = (
     <div
       role="status"
-      className="flex max-w-full items-center gap-2 rounded-full border border-brand-orange/45 bg-surface-deep/95 px-3.5 py-2 font-poppins text-xs font-semibold text-brand-orange-light backdrop-blur-sm sm:text-sm"
+      className="flex max-w-full items-center gap-2 rounded-full bg-surface-deep/95 px-3.5 py-2 font-poppins text-xs font-semibold text-brand-orange-light backdrop-blur-sm sm:text-sm"
     >
       <WifiOff aria-hidden="true" className="size-4 shrink-0" />
       <span className="truncate">{t('common.offlineReconnecting')}</span>

@@ -337,7 +337,7 @@ export default function ChallengePage() {
           <div className="rounded-3xl bg-surface-card p-6 text-center text-white">
             <CircleCheck className="mx-auto size-12 text-brand-green" aria-hidden />
             <h2 className="mt-4 text-lg font-bold">{t("dailyGames.hubUnavailable")}</h2>
-            <button type="button" onClick={handleBack} className="mt-5 min-h-12 w-full rounded-full bg-brand-yellow px-4 py-2 text-sm font-bold text-black">
+            <button type="button" onClick={handleBack} className="mt-5 min-h-12 w-full rounded-xl bg-brand-yellow px-4 py-2 text-sm font-bold text-black">
               {t("dailyGames.unavailableBack")}
             </button>
           </div>
@@ -350,25 +350,25 @@ export default function ChallengePage() {
   if (sessionError || sessionTypeMismatch) {
     return (
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-surface-page px-4">
-        <div className="w-full max-w-md rounded-[24px] bg-brand-blue p-8 text-center sm:p-10">
-          <h2 className="font-poppins text-[22px] font-semibold uppercase text-white sm:text-[26px]">
+        <div className="w-full max-w-md rounded-xl bg-surface p-8 text-center sm:p-10">
+          <h2 className="font-poppins text-xl font-bold text-white sm:text-3xl">
             {t("dailyGames.unavailableTitle")}
           </h2>
-          <p className="mt-3 font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-sm">
+          <p className="mt-3 font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
             {t("dailyGames.unavailableMessage")}
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <button
               type="button"
               onClick={() => setSessionAttempt((attempt) => attempt + 1)}
-              className="h-12 w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black transition-colors hover:bg-brand-yellow-deep"
+              className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow-deep"
             >
               {t("dailyGames.unavailableTryAgain")}
             </button>
             <button
               type="button"
               onClick={handleBack}
-              className="h-11 w-full rounded-[28px] bg-white/10 font-poppins text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/15"
+              className="h-11 w-full rounded-xl bg-line/50 font-poppins text-xs font-semibold text-white transition-colors hover:bg-line/80"
             >
               {t("dailyGames.unavailableBack")}
             </button>
@@ -381,7 +381,7 @@ export default function ChallengePage() {
   if (isSessionLoading || !session) {
     return (
       <LoadingScreen
-        className="bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+        className="bg-surface-page-alt"
       />
     );
   }

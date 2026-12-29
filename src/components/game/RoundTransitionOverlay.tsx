@@ -58,8 +58,7 @@ function ModernRoundTransitionOverlay({ title, categoryName, subtitle, className
           initial={{ y: 12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 26, delay: 0.05 }}
-          className="font-poppins max-w-[90vw] text-balance text-[15px] sm:text-[18px] md:text-[20px] font-bold uppercase leading-tight tracking-[0.12em] sm:tracking-[0.22em] text-brand-yellow mb-4"
-          style={{ textShadow: '0 2px 8px rgba(0,0,0,0.4)' }}
+          className="font-poppins max-w-[90vw] text-balance text-base sm:text-xl md:text-xl font-bold leading-tight text-brand-yellow mb-4"
         >
           {categoryName}
         </motion.div>
@@ -69,8 +68,7 @@ function ModernRoundTransitionOverlay({ title, categoryName, subtitle, className
         initial={{ y: 18, opacity: 0, scale: 0.92 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 22, delay: 0.12 }}
-        className="font-poppins text-[28px] sm:text-[34px] md:text-[40px] font-extrabold uppercase tracking-wider text-white"
-        style={{ textShadow: '0 4px 14px rgba(0,0,0,0.35)' }}
+        className="font-poppins text-3xl sm:text-4xl md:text-4xl font-extrabold text-white"
       >
         {title}
       </motion.div>
@@ -80,7 +78,7 @@ function ModernRoundTransitionOverlay({ title, categoryName, subtitle, className
           initial={{ y: -8, opacity: 0, scale: 0.85 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 22, delay: 0.22 }}
-          className="mt-4 font-poppins text-[14px] sm:text-[16px] font-bold uppercase tracking-[0.22em] text-brand-yellow"
+          className="mt-4 font-poppins text-sm sm:text-base font-bold text-brand-yellow"
         >
           {subtitle}
         </motion.div>

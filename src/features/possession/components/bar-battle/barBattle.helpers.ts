@@ -25,8 +25,8 @@ export const PENALTY_KEEPER_SHIELD_OFFSET = 22;
 
 // ─── Color palette ──────────────────────────────────────────────────────────
 
-export const BLUE = '#1CB0F6';
-export const RED = '#FF4B4B';
+export const BLUE = '#7FA4FF';
+export const RED = '#FF6660';
 export const BLUE_DARK = '#0E8ACC';
 export const RED_DARK = '#CC2E2E';
 

@@ -56,8 +56,8 @@ export function SharedSetPins({ view, order, state }: { view: SharedPlayerView; 
             out.roll = crestClock.joined ? -side * 0.1 : 0;
             return true;
           }}>
-            <div data-set-club={club?.key} className={cn("flex size-[200px] items-center justify-center rounded-[44px] border-[7px] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.5)]", club ? "border-brand-yellow bg-white" : "border-white/25 bg-slate-900")}>
-              {club ? <ClubCrest club={club} className="size-full" /> : <span className="font-poppins text-[120px] font-black leading-none text-white/40">?</span>}
+            <div data-set-club={club?.key} className={cn("flex size-[200px] items-center justify-center rounded-xl border-[7px] p-5", club ? "border-brand-yellow bg-white" : "border-line bg-slate-900")}>
+              {club ? <ClubCrest club={club} className="size-full" /> : <span className="font-poppins text-7xl font-black leading-none text-white/50">?</span>}
             </div>
           </SetPin>
         );
@@ -65,7 +65,7 @@ export function SharedSetPins({ view, order, state }: { view: SharedPlayerView; 
       {joined && answer && (
         <SetPin width={5.2} at={(_, out) => { out.x = SHOW.x; out.y = 2.35; out.z = SHOW.z + 0.9; return true; }}>
           <motion.div initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 18, delay: 0.2 }} className="flex w-[420px] justify-center">
-            <span data-set-answer className={cn("max-w-full rounded-2xl border-4 border-white/40 px-5 py-2 text-center font-poppins text-[34px] font-black uppercase leading-tight text-white shadow-2xl", winner === null ? "bg-slate-600" : order.indexOf(winner) === 0 ? "bg-brand-green" : "bg-brand-blue")}>{answer}</span>
+            <span data-set-answer className={cn("max-w-full rounded-2xl border-4 border-line px-5 py-2 text-center font-poppins text-4xl font-black leading-tight text-white shadow-2xl", winner === null ? "bg-slate-600" : order.indexOf(winner) === 0 ? "bg-friends" : "bg-tictactoe")}>{answer}</span>
           </motion.div>
         </SetPin>
       )}

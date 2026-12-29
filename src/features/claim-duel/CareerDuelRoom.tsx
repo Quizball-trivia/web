@@ -42,7 +42,7 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
   return (
     <div className="flex flex-1 flex-col">
       <TopBar wrap brand={t.brand} seconds={open ? secs : null} exitLabel={c.leave} onExit={() => setLeaving(true)}
-        right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums" style={poppins}>{t.careerOf(view.career + 1, view.totalCareers)}</span>} />
+        right={<span className="shrink-0 text-xs font-black text-white/70 tabular-nums" style={poppins}>{t.careerOf(view.career + 1, view.totalCareers)}</span>} />
       <OffSet><DuelSeats snapshot={snapshot} seats={view.seats} me={view.mySeat} locale={locale} outLabel={t.rivalOut} /></OffSet>
       {view.phase === "intro" && (
         <>
@@ -66,22 +66,22 @@ function Board({ view, snapshot, room, locale, error }: BoardProps) {
       )}
       {reveal && (
         <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 360, damping: 22 }} data-cp-reveal={reveal.winner === null ? "nobody" : reveal.winner === view.mySeat ? "you" : "rival"}
-          className={cn("mt-5 rounded-[20px] px-5 py-4 text-center", reveal.winner === null ? "bg-white/10" : reveal.winner === view.mySeat ? "bg-brand-green" : "bg-brand-blue")}>
-          <p className="text-xs font-bold text-white/85">{reveal.winner === null ? t.nobody : reveal.winner === view.mySeat ? t.you : t.rival}</p>
+          className={cn("mt-5 rounded-xl px-5 py-4 text-center", reveal.winner === null ? "bg-line/50" : reveal.winner === view.mySeat ? "bg-friends" : "bg-tictactoe")}>
+          <p className="text-xs font-bold text-white">{reveal.winner === null ? t.nobody : reveal.winner === view.mySeat ? t.you : t.rival}</p>
           <p className="mt-1 text-2xl font-black" style={poppins}>{reveal.name}</p>
-          <p className="mt-1 text-xs font-bold text-white/65">{view.career + 1 < view.totalCareers ? t.next : t.last}</p>
+          <p className="mt-1 text-xs font-bold text-white/70">{view.career + 1 < view.totalCareers ? t.next : t.last}</p>
         </motion.div>
       )}
       <div className="flex-1" />
       {open && (me.out ? (
-        <p className="mt-4 rounded-2xl bg-white/[0.07] px-4 py-4 text-center text-sm font-bold text-white/80" role="status" data-cp-out>{me.passed ? t.passed : t.out}</p>
+        <p className="mt-4 rounded-2xl bg-line/50 px-4 py-4 text-center text-sm font-bold text-white/70" role="status" data-cp-out>{me.passed ? t.passed : t.out}</p>
       ) : (
         <>
           <div className="mt-3 flex items-center gap-2">
             <Dots filled={left} total={view.maxTries} tone="you" />
             <span role="status" className={cn("text-sm font-bold", me.tries > 0 ? "text-brand-red-light" : "text-white/70")} data-cp-tries={left}>{me.tries > 0 ? t.wrong(left) : t.tries(left)}</span>
             <button type="button" disabled={busy || !room.connected} onClick={() => room.send({ type: "pass", career: view.career })}
-              className="ml-auto min-h-11 shrink-0 rounded-full bg-white/10 px-4 text-xs font-black uppercase tracking-wide text-white hover:bg-white/15 disabled:opacity-50" style={poppins}>{t.pass}</button>
+              className="ml-auto min-h-11 shrink-0 rounded-full bg-line/50 px-4 text-xs font-black text-white hover:bg-line/80 disabled:opacity-50" style={poppins}>{t.pass}</button>
           </div>
           {rival.out && <p className="mt-1 text-center text-xs font-bold text-brand-green-light">{t.rivalOut}</p>}
           <AnswerBox key={view.career} placeholder={c.placeholder} say={c.say} disabled={busy || !room.connected} note={room.connected ? null : c.offline}
@@ -106,10 +106,10 @@ export const careerDuelScreens: RoomGameScreens<CareerDuelView, CareerDuelComman
         {view.review ? <DuelReview rows={careerReview(view.review, { me: view.mySeat, locale: props.locale })} snapshot={props.snapshot} seats={view.seats} me={view.mySeat} locale={props.locale} /> : (
         <ol className="mt-4 space-y-1.5">
           {view.results.map((r) => (
-            <li key={r.career} className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-4 py-2 text-sm font-bold">
-              <span className={cn("size-2.5 shrink-0 rounded-full", r.winner === null ? "bg-white/25" : r.winner === view.mySeat ? "bg-brand-green-light" : "bg-brand-blue")} aria-hidden />
+            <li key={r.career} className="flex items-center gap-3 rounded-xl bg-line/50 px-4 py-2 text-sm font-bold">
+              <span className={cn("size-2.5 shrink-0 rounded-full", r.winner === null ? "bg-line/80" : r.winner === view.mySeat ? "bg-friends" : "bg-tictactoe")} aria-hidden />
               <span className="min-w-0 flex-1 truncate">{r.name}</span>
-              <span className="shrink-0 text-xs text-white/60">{r.winner === null ? "—" : r.winner === view.mySeat ? wordSharedCopy(props.locale).you : wordSharedCopy(props.locale).rival}</span>
+              <span className="shrink-0 text-xs text-white/70">{r.winner === null ? "—" : r.winner === view.mySeat ? wordSharedCopy(props.locale).you : wordSharedCopy(props.locale).rival}</span>
             </li>
           ))}
         </ol>

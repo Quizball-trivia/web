@@ -140,16 +140,16 @@ export function Sticker({ page, sticker, owned, className, tilt = 0, thin = fals
   const src = artUrl(sticker, "thumb");
   if (!owned) {
     return (
-      <span className={cn("flex aspect-[5/7] items-center justify-center rounded-[4px] border border-dashed border-white/20 font-poppins text-[11px] font-bold text-white/30", className)} data-sticker-empty={sticker.num}>
+      <span className={cn("flex aspect-[5/7] items-center justify-center rounded-[4px] border border-dashed border-line font-poppins text-xs font-bold text-white/50", className)} data-sticker-empty={sticker.num}>
         {sticker.slot}
       </span>
     );
   }
   return (
-    <span className={cn("relative block aspect-[5/7] overflow-hidden rounded-[4px] bg-[#0d1b21] shadow-[0_3px_8px_rgba(0,0,0,0.45)]", thin ? "border" : "border-2", "border-white", className)}
+    <span className={cn("relative block aspect-[5/7] overflow-hidden rounded-[4px] bg-[#051A32]", thin ? "border" : "border-2", "border-white", className)}
       style={tilt ? { transform: `rotate(${tilt}deg)` } : undefined} data-sticker={sticker.num}>
       {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 size-full object-cover" />
-        : <span className="absolute inset-0 flex items-center justify-center font-poppins text-[18px] font-extrabold text-white/40" style={{ background: `linear-gradient(160deg, ${page.accent}, #0d1b21)` }}>{sticker.slot}</span>}
+        : <span className="absolute inset-0 flex items-center justify-center font-poppins text-xl font-extrabold text-white/50" style={{ background: `linear-gradient(160deg, ${page.accent}, #051A32)` }}>{sticker.slot}</span>}
       {sticker.rarity === "shiny" && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,0.3)_48%,transparent_62%)] mix-blend-screen" />}
     </span>
   );
@@ -171,23 +171,23 @@ export function StickerSheet({ value, album, onClose }: { value: { page: PaniniP
   return (
     <Dialog open={!!value} onOpenChange={(v) => { if (!v) onClose(); }}>
       {value && (
-        <DialogContent className="gap-0 border-white/10 bg-surface-play-card p-5 text-white sm:max-w-[360px]">
+        <DialogContent className="gap-0 border-line bg-surface-play-card p-5 text-white sm:max-w-[360px]">
           <div className="mx-auto w-[220px]">
             {have ? (
-              <span className="relative block aspect-[5/7] overflow-hidden rounded-[10px] border-4 border-white bg-[#0d1b21] shadow-[0_14px_40px_rgba(0,0,0,0.6)]">
+              <span className="relative block aspect-[5/7] overflow-hidden rounded-lg border-4 border-white bg-[#051A32]">
                 {src && <img src={src} alt="" className="absolute inset-0 size-full object-cover" />}
               </span>
             ) : (
-              <span className="flex aspect-[5/7] flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-white/20 text-white/40">
-                <span className="font-poppins text-[48px] font-extrabold leading-none">{value.sticker.slot}</span>
-                <span className="font-poppins text-[11px] font-bold uppercase tracking-wide">Missing</span>
+              <span className="flex aspect-[5/7] flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line text-white/50">
+                <span className="font-poppins text-4xl font-extrabold leading-none">{value.sticker.slot}</span>
+                <span className="font-poppins text-xs font-bold">Missing</span>
               </span>
             )}
           </div>
           <div className="mt-4 text-center">
-            <div className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/50">{value.sticker.num} · {value.page.name}</div>
-            <DialogTitle className="mt-1 font-poppins text-[18px] font-bold uppercase leading-tight text-white">{value.sticker.title}</DialogTitle>
-            <DialogDescription className="mt-1 font-poppins text-[12px] text-white/55">{have ? value.sticker.fact : "Open packs from Matchday play to find it."}</DialogDescription>
+            <div className="font-poppins text-xs font-bold text-white/70">{value.sticker.num} · {value.page.name}</div>
+            <DialogTitle className="mt-1 font-poppins text-xl font-bold leading-tight text-white">{value.sticker.title}</DialogTitle>
+            <DialogDescription className="mt-1 font-poppins text-xs text-white/70">{have ? value.sticker.fact : "Open packs from Matchday play to find it."}</DialogDescription>
           </div>
         </DialogContent>
       )}
@@ -211,7 +211,7 @@ export function TierTag({ c, className }: { c: Collectible; className?: string }
   const r = c.entry.rarity;
   if (!r || r === "starter") return null;
   const color = r === "iconic" ? "#E9C85B" : r === "legendary" ? "#FFD23F" : r === "epic" ? "#C792FF" : r === "rare" ? "#7FB0FF" : "#AEB7C2";
-  return <span className={cn("font-poppins text-[10px] font-bold uppercase tracking-[0.08em]", className)} style={{ color }}>{t(`store.rarity.${r}` as MessageKey)}</span>;
+  return <span className={cn("font-poppins text-xs font-bold", className)} style={{ color }}>{t(`store.rarity.${r}` as MessageKey)}</span>;
 }
 
 /** A title's seal, in its metal (dimmed until earned). */
@@ -311,7 +311,7 @@ export function useSeeAll(): (group?: Group, view?: "type" | "source", filter?: 
 /** "See all 14 ›": a link to the full page, or a button on the lab page. */
 export function SeeAll({ group, view, filter, label, onClick, className }: { group?: Group; view?: "type" | "source"; filter?: "locked"; label: string; onClick?: () => void; className?: string }) {
   const href = useSeeAll()(group, view, filter);
-  const cls = cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-full px-3 py-1 [overflow-wrap:anywhere] font-poppins text-[12px] font-bold text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", className);
+  const cls = cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-full px-3 py-1 [overflow-wrap:anywhere] font-poppins text-xs font-bold text-white/70 transition-colors hover:bg-line/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", className);
   const body = <>{label}<ChevronRight className="size-3.5 shrink-0 rtl:rotate-180" aria-hidden /></>;
   if (href) return <Link href={href} className={cls} data-see-all={group ?? "all"}>{body}</Link>;
   return <button type="button" onClick={onClick} className={cls} data-see-all={group ?? "all"}>{body}</button>;

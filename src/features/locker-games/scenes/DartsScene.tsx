@@ -29,14 +29,14 @@ const legEndRoom = BEATS.dartsLegEnd - 0.3 - 0.25;
 
 function Row({ you, name, look, ball, score, children }: { you: boolean; name: string; look: typeof YOU.look; ball: string; score: number; children?: ReactNode }) {
   return (
-    <li className={cn("relative flex items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-2.5", you ? "ring-2 ring-brand-green" : "bg-white/[0.05]")}>
+    <li className={cn("relative flex items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-2.5", you ? "ring-2 ring-brand-green" : "bg-line/30")}>
       {children}
       <DuelAvatar customization={look} size="xs" />
       <div className="relative min-w-0 flex-1">
-        <p className="truncate text-xs font-bold text-white/80">{name}</p>
+        <p className="truncate text-xs font-bold text-white/70">{name}</p>
         <div className="mt-1 flex items-center gap-2">
-          <span className="flex gap-1" aria-hidden>{[0, 1].map((i) => <span key={i} className={cn("size-2 rounded-full", i === 0 && you ? "bg-brand-yellow" : "bg-white/20")} />)}</span>
-          <span className="flex items-center gap-0.5 text-[10px] font-bold tabular-nums text-white/60"><SkinnedDart ball={ball} size={22} angle={-35} />{you ? 6 : 7}</span>
+          <span className="flex gap-1" aria-hidden>{[0, 1].map((i) => <span key={i} className={cn("size-2 rounded-full", i === 0 && you ? "bg-brand-yellow" : "bg-line/80")} />)}</span>
+          <span className="flex items-center gap-0.5 text-xs font-bold tabular-nums text-white/70"><SkinnedDart ball={ball} size={22} angle={-35} />{you ? 6 : 7}</span>
         </div>
       </div>
       <span className="relative text-3xl font-black tabular-nums leading-none" style={{ fontFamily: "'Poppins', sans-serif" }}>{score}</span>
@@ -115,8 +115,8 @@ export function DartsScene({ items, mode, replay, onReplay }: SceneProps & { onR
     <SceneCard game="Darts 501" tagline="A darts night: walk-on, your flights, game shot" translation={DARTS_TRANSLATION} onReplay={onReplay} testId="darts">
       <div ref={setBox} className="absolute inset-0 flex flex-col gap-2.5 px-3 pt-3">
         <header className="flex items-center gap-3">
-          <Brand words={["Football darts", "501"]} className="flex-1 text-[13px]" />
-          <span className="text-[11px] font-black text-white/70">LEG 1/3</span>
+          <Brand words={["Football darts", "501"]} className="flex-1 text-sm" />
+          <span className="text-xs font-black text-white/70">LEG 1/3</span>
         </header>
         <CategoryCard locale="en" category={FIXTURE_CATEGORY} className="py-2" />
         <ol className="space-y-2">
@@ -124,7 +124,7 @@ export function DartsScene({ items, mode, replay, onReplay }: SceneProps & { onR
             <div ref={walkBg} className="pointer-events-none absolute inset-0" style={{ opacity: 0 }} aria-hidden>
               <TifoPatch sig={sig} cols={sig.sprite ? 44 : 22} rows={sig.sprite ? 13 : 6} gap={false} className="absolute inset-0 size-full" />
               <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20" />
-              <span ref={lights} className="absolute left-[44%] top-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-black uppercase text-brand-yellow" style={{ fontFamily: "'Poppins', sans-serif", textShadow: "0 0 14px rgba(255,229,0,0.7)" }}>{YOU.name}</span>
+              <span ref={lights} className="absolute left-[44%] top-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-black text-brand-yellow" style={{ fontFamily: "'Poppins', sans-serif", }}>{YOU.name}</span>
               <div className="absolute bottom-0 right-3 flex gap-1">
                 {Array.from({ length: 6 }, (_, i) => (
                   <div key={i} ref={(el) => { boards.current[i] = el; }} className="flex flex-col items-center" style={{ opacity: 0 }}>
@@ -140,8 +140,8 @@ export function DartsScene({ items, mode, replay, onReplay }: SceneProps & { onR
         {out ? (
           <div key="leg-end" className="relative h-[150px] overflow-hidden rounded-3xl bg-brand-green px-4 py-3 text-black" data-d501-leg-end>
             <p className="text-xl font-black" style={{ fontFamily: "'Poppins', sans-serif" }}>You win the leg!</p>
-            <p className="text-[12px] font-bold text-black/70">Next leg coming…</p>
-            <div ref={plate} className="absolute left-4 top-[62px] rounded-lg border-2 border-black bg-brand-yellow px-2.5 py-1 text-[15px] font-black uppercase text-black shadow-lg" style={{ opacity: 0, fontFamily: "'Poppins', sans-serif" }}>Game shot!</div>
+            <p className="text-xs font-bold text-black/70">Next leg coming…</p>
+            <div ref={plate} className="absolute left-4 top-[62px] rounded-lg border-2 border-black bg-brand-yellow px-2.5 py-1 text-base font-black text-black shadow-lg" style={{ opacity: 0, fontFamily: "'Poppins', sans-serif" }}>Game shot!</div>
             <div ref={chip} className="pointer-events-none absolute bottom-3 left-4" style={{ opacity: 0 }}><MoveChip id={items.celebration} /></div>
             <div className="pointer-events-none absolute bottom-0 left-[150px] right-24 flex justify-end gap-1">
               {Array.from({ length: 5 }, (_, i) => (
@@ -157,21 +157,21 @@ export function DartsScene({ items, mode, replay, onReplay }: SceneProps & { onR
             </div>
           </div>
         ) : (
-          <div key="count-in" ref={countIn} className="flex h-[150px] flex-col justify-center rounded-3xl bg-white/[0.05] px-4">
-            <p className="text-[11px] font-black uppercase tracking-wide text-white/60">Leg 1 · game on in</p>
+          <div key="count-in" ref={countIn} className="flex h-[150px] flex-col justify-center rounded-3xl bg-line/30 px-4">
+            <p className="text-xs font-black text-white/70">Leg 1 · game on in</p>
             <p className="text-4xl font-black" style={{ fontFamily: "'Poppins', sans-serif" }}>3</p>
           </div>
         )}
         <ol className="space-y-1.5">
           {log.map((d) => (
-            <li key={d.name} className="flex items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2 text-sm">
+            <li key={d.name} className="flex items-center gap-2 rounded-xl bg-line/30 px-3 py-2 text-sm">
               <SkinnedDart ball={d.ball} size={28} angle={-35} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{d.name}</p>
-                <p className="truncate text-[11px] font-semibold text-white/45">{d.who}</p>
+                <p className="truncate text-xs font-semibold text-white/50">{d.who}</p>
               </div>
               <span className="text-xs font-black tabular-nums">−{d.stat}</span>
-              {d.tag && <span className="rounded-full bg-brand-green px-2 py-0.5 text-[10px] font-black uppercase text-white">{d.tag}</span>}
+              {d.tag && <span className="rounded-full bg-brand-green px-2 py-0.5 text-xs font-black text-play-ink">{d.tag}</span>}
               <span className="w-10 text-right text-base font-black tabular-nums">{d.after}</span>
             </li>
           ))}

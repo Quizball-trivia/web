@@ -33,7 +33,7 @@ export function D501SetPins({ view, order, state, balls }: { view: D501View; ord
               {/* eslint-disable-next-line @next/next/no-img-element -- the ball skins are static art */}
               <img src={balls[Math.max(0, order.indexOf(d.by))]} alt="" className="size-full rounded-full object-cover" />
               {newest && (
-                <motion.span initial={{ opacity: 0, y: 16, scale: 0.6 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={cn("absolute -top-9 left-1/2 -translate-x-1/2 rounded-full px-2.5 font-poppins text-2xl font-black tabular-nums text-white shadow-lg", mine ? "bg-brand-green" : "bg-brand-red-soft")}>{d.stat ?? 0}</motion.span>
+                <motion.span initial={{ opacity: 0, y: 16, scale: 0.6 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={cn("absolute -top-9 left-1/2 -translate-x-1/2 rounded-full px-2.5 font-poppins text-2xl font-black tabular-nums text-white shadow-lg", mine ? "bg-brand-green text-play-ink" : "bg-tictactoe")}>{d.stat ?? 0}</motion.span>
               )}
             </motion.div>
           </SetPin>

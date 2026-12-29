@@ -15,7 +15,7 @@ import { isEmote, isEmoteFace } from '@/features/emotes/emotes';
 import { SeatAvatar } from './Auction2Bits';
 import { ReactionButton, ReactionChip } from './Auction2RoomExtras';
 
-const heavy = { ...poppins, fontWeight: 900 } as const;
+const heavy = { ...poppins, fontWeight: 700 } as const;
 
 /** What the page keeps free under itself on a phone for the bar at the bottom. */
 export const LEAGUE_BAR_ROOM = 'pb-24 tall:sm:pb-8';
@@ -40,12 +40,12 @@ export function LeagueControls({ state, playing, selfSeatId, onSpeed, onReact, r
     <div className="flex flex-col gap-2" style={poppins}>
       {host && onSpeed && (
         <div className="flex flex-wrap items-center justify-center gap-2" data-league-speed={speed}>
-          <span className="flex items-center gap-1.5 text-xs uppercase text-white/70"><Gauge className="size-4" aria-hidden="true" />{t('auction2.speedTitle')}</span>
+          <span className="flex items-center gap-1.5 text-xs text-white/70"><Gauge className="size-4" aria-hidden="true" />{t('auction2.speedTitle')}</span>
           {mine ? (
             <span className="flex gap-1 rounded-full bg-black/40 p-1" role="group" aria-label={t('auction2.speedTitle')}>
               {LEAGUE_SPEEDS.map((value) => (
                 <button key={value} type="button" aria-pressed={speed === value} onClick={() => onSpeed(value)}
-                  className={`h-8 min-w-11 rounded-full px-3 text-sm tabular-nums transition ${speed === value ? 'bg-brand-yellow text-black' : 'text-white hover:bg-white/10'}`} style={heavy}>{value}×</button>
+                  className={`h-8 min-w-11 rounded-full px-3 text-sm tabular-nums transition ${speed === value ? 'bg-white text-black' : 'text-white hover:bg-line/50'}`} style={heavy}>{value}×</button>
               ))}
             </span>
           ) : (
@@ -73,16 +73,16 @@ export function StartsIn({ label, remainingMs, big = false }: { label: string; r
   const seconds = Math.max(1, Math.ceil(remainingMs / 1000));
   return (
     <>
-      <p className="mx-auto flex items-center gap-2.5 rounded-full border-2 border-brand-yellow/50 bg-black/40 py-1 pl-4 pr-1 text-sm text-white" style={poppins} role="timer" data-starts-in={seconds}>
+      <p className="mx-auto flex items-center gap-2.5 rounded-full border-2 border-line bg-black/40 py-1 pl-4 pr-1 text-sm text-white" style={poppins} role="timer" data-starts-in={seconds}>
         {label}
-        <span className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-lg tabular-nums ${seconds <= 3 ? 'bg-brand-red text-white' : 'bg-brand-yellow text-black'}`} style={heavy}>{seconds}</span>
+        <span className={`grid h-8 min-w-8 place-items-center rounded-full px-2 text-lg tabular-nums ${seconds <= 3 ? 'bg-brand-red text-play-ink' : 'bg-brand-yellow text-black'}`} style={heavy}>{seconds}</span>
       </p>
       <AnimatePresence>
         {big && seconds <= 3 && (
           <motion.div key="count" className="pointer-events-none fixed inset-0 z-[90] flex flex-col items-center justify-center gap-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
-            <span className="rounded-full bg-black/70 px-5 py-1.5 text-base uppercase text-white sm:text-xl" style={heavy}>{label}</span>
+            <span className="rounded-full bg-black/70 px-5 py-1.5 text-base text-white sm:text-xl" style={heavy}>{label}</span>
             <motion.span key={seconds} initial={still ? false : { scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 20 }}
-              className="text-[9rem] leading-none tabular-nums text-brand-yellow drop-shadow-[0_6px_30px_rgba(0,0,0,0.9)] sm:text-[14rem]" style={heavy}>{seconds}</motion.span>
+              className="text-7xl leading-none tabular-nums text-brand-yellow drop-shadow-[0_6px_30px_rgba(0,0,0,0.9)] sm:text-7xl" style={heavy}>{seconds}</motion.span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -116,7 +116,7 @@ function LeagueReactions({ state, reactions }: { state: Auction2State; reactions
             >
               <span className={isEmoteFace(entry.kind) ? 'mb-0.5' : 'mb-3.5'}>{isEmote(entry.kind) ? <EmoteBubble kind={entry.kind} size={82} compact /> : <ReactionChip kind={entry.kind} large />}</span>
               <span className="rounded-full border-2 border-black"><SeatAvatar seat={seat} size={40} /></span>
-              <span className="-mt-2 max-w-full truncate rounded-full bg-black px-2 py-0.5 text-[11px] text-white">{seat.displayName}</span>
+              <span className="-mt-2 max-w-full truncate rounded-full bg-black px-2 py-0.5 text-xs text-white">{seat.displayName}</span>
             </motion.div>
           );
         })}
@@ -136,7 +136,7 @@ export function CoinsNote({ finished, friendly }: { finished: Auction2FinishedPa
   const line = reason === 'guest' ? t('auction2.coinsNoneGuest') : reason === 'friendly' ? t('auction2.coinsNoneFriendly') : reason === 'left' ? t('auction2.coinsNoneLeft') : t('auction2.coinsNoneDaily');
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-2" data-coins-note={reason}>
-      <p className="rounded-2xl border border-white/10 bg-black/30 px-4 py-2 text-center text-xs text-white/75 sm:text-sm" style={poppins} role="note">{line}</p>
+      <p className="rounded-2xl bg-black/30 px-4 py-2 text-center text-xs text-white/70 sm:text-sm" style={poppins} role="note">{line}</p>
       {reason === 'guest' && <GuestResultsCta />}
     </div>
   );

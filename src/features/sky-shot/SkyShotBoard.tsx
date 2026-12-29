@@ -39,8 +39,8 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
   return (
     <section data-sky-shot-board aria-label={title}>
       <div className="mb-3 flex items-baseline justify-between gap-3 pl-1">
-        <h2 className="font-poppins text-[20px] font-bold tracking-[-0.01em] text-white md:text-[22px]">{title}</h2>
-        {board && board.players > 0 && <span className="shrink-0 text-xs text-white/60">{players(board.players)}</span>}
+        <h2 className="font-poppins text-xl font-bold text-white md:text-xl">{title}</h2>
+        {board && board.players > 0 && <span className="shrink-0 text-xs text-white/70">{players(board.players)}</span>}
       </div>
       {board && me && (
         <div className="mb-4 space-y-2" data-game-page-mine>
@@ -57,7 +57,7 @@ export function SkyShotBoard({ board, title, empty, players, fullWidth = false, 
       {board && (entries.length ? (
         <LeaderboardTable entries={entries} onEntryClick={openProfile} currentUserId={me?.userId} pointsLabel={unit} compact={!fullWidth} widePoints={!!gap} />
       ) : (
-        <p className="rounded-[10px] border-2 border-white/10 px-4 py-8 text-center text-sm text-white/75">{empty}</p>
+        <p className="rounded-lg border-2 border-line px-4 py-8 text-center text-sm text-white/70">{empty}</p>
       ))}
     </section>
   );

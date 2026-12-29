@@ -141,7 +141,7 @@ export function LiveEventScreen({ fallback, studio, studioEmpty }: {
   if (audience === 'loading' || authStatus === 'loading' || (authed && query.isLoading)) {
     return (
       <div className="mx-auto w-full max-w-2xl space-y-5 px-4 py-5">
-        <div className="h-72 animate-pulse rounded-[24px] bg-white/5" />
+        <div className="h-72 animate-pulse rounded-xl bg-line/30" />
       </div>
     );
   }
@@ -166,19 +166,19 @@ export function LiveEventScreen({ fallback, studio, studioEmpty }: {
   if (!activeId && !fresh && !query.isError) {
     return (
       <div className="mx-auto w-full max-w-2xl space-y-5 px-4 py-5">
-        <div className="h-72 animate-pulse rounded-[24px] bg-white/5" />
+        <div className="h-72 animate-pulse rounded-xl bg-line/30" />
       </div>
     );
   }
   if (!activeId && query.isError && !fresh) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-10">
-        <div className="rounded-[24px] border-2 border-white/10 bg-surface-card-deep p-8 text-center">
-          <div className="font-poppins text-lg font-black uppercase text-white">{copy.loadError}</div>
+        <div className="rounded-xl border-2 border-line bg-surface-card-deep p-8 text-center">
+          <div className="font-poppins text-lg font-black text-white">{copy.loadError}</div>
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="mx-auto mt-4 flex h-11 items-center justify-center rounded-xl bg-brand-green px-6 font-poppins text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green/90"
+            className="mx-auto mt-4 flex h-12 items-center justify-center rounded-xl bg-brand-yellow px-6 font-poppins text-sm font-black text-play-ink hover:bg-brand-yellow-deep/90"
           >
             {copy.retry}
           </button>
@@ -314,7 +314,7 @@ function PrimaryButton({ children, onClick, disabled }: { children: ReactNode; o
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-14 w-full items-center justify-center rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-14 w-full items-center justify-center rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {children}
     </button>
@@ -341,15 +341,15 @@ export function KickoffCountdown({
   const left = kickoffMs == null ? null : Math.max(0, Math.ceil((kickoffMs - now) / 1000));
   return (
     <div className={compact
-      ? 'flex flex-col items-center justify-center rounded-[24px] border-2 border-white/10 bg-surface-card-deep px-4 py-8 text-center'
+      ? 'flex flex-col items-center justify-center rounded-xl border-2 border-line bg-surface-card-deep px-4 py-8 text-center'
       : 'flex min-h-[100dvh] flex-col items-center justify-center px-4 text-center'}>
-      <div className="font-poppins text-[13px] font-black uppercase tracking-widest text-brand-green-light">{copy.title}</div>
-      <div className="mt-2 font-poppins text-2xl font-black uppercase text-white">
+      <div className="font-poppins text-sm font-black text-brand-green-light">{copy.title}</div>
+      <div className="mt-2 font-poppins text-2xl font-black text-white">
         {left != null && left > 0 ? copy.startsIn : copy.getReady}
       </div>
       <div
         key={left ?? 'go'}
-        className="mt-4 font-poppins text-[160px] font-black leading-none text-white tabular-nums motion-safe:animate-[pulse_1s_ease-out_1]"
+        className="mt-4 font-poppins text-7xl font-black leading-none text-white tabular-nums motion-safe:animate-[pulse_1s_ease-out_1]"
         aria-live="assertive"
       >
         {left != null && left > 0 ? left : '⚽'}
@@ -357,8 +357,8 @@ export function KickoffCountdown({
       {canJoin && left != null && left > 0 && (
         <div className="mt-8 w-full max-w-sm">
           <PrimaryButton onClick={onJoin} disabled={joining}>{joining ? copy.registering : copy.register}</PrimaryButton>
-          <p className="mt-3 font-poppins text-[13px] font-bold text-white/70">{copy.closesAtZero}</p>
-          {error && <p role="alert" className="mt-3 font-poppins text-[13px] font-bold text-brand-yellow">{error}</p>}
+          <p className="mt-3 font-poppins text-sm font-bold text-white/70">{copy.closesAtZero}</p>
+          {error && <p role="alert" className="mt-3 font-poppins text-sm font-bold text-brand-yellow">{error}</p>}
         </div>
       )}
     </div>
