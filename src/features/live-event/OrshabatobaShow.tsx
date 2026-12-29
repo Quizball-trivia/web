@@ -80,6 +80,7 @@ export function OrshabatobaShow({
       retryNonce={live.retryNonce}
       lastAck={live.lastAck}
       recovering={live.recovering}
+      late={live.late}
       rounds={rounds}
       pregamePanel={pregamePanel}
       countdownPanel={countdownPanel}

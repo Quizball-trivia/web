@@ -2281,6 +2281,22 @@ export interface WlPhaseEventPayload extends WlEventBase {
   to?: string;
   game_index?: number;
   evicted_user_ids?: string[];
+  /** The standings again, after points that came once their question was over (Sky Shot's background check). */
+  board?: WlBoardRow[];
+}
+
+/** To one player: what became of a show answer that was checked in the background. */
+export interface WlSkyLatePayload {
+  tournamentId: string;
+  attempt_id: string;
+  typed: string;
+  result: 'right' | 'wrong' | 'unsure';
+  /** What the answer is worth, and how much of it is new (a better answer may have been counted already). */
+  points: number;
+  added: number;
+  elapsedMs: number;
+  answer_id?: string;
+  sky?: { name: Record<string, string>; tier: number };
 }
 
 export interface WlDispatchEventPayload extends WlEventBase {
@@ -2397,8 +2413,8 @@ export type WlAnswerAck =
   /** carry: money-drop only — the amount that survived this question. */
   /** answer_id: the option the server accepted (one-tap kinds), which a retry or second tab may not have tapped. */
   | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string; sky?: { name: Record<string, string>; tier: number } }
-  /** wrong / unsure (the live check could not confirm it) / locked: Sky Shot only — type again once lock_ms has passed. */
-  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'locked'; lock_ms?: number };
+  /** wrong / unsure (the live check could not confirm it) / later (still being checked: `wl:sky_late` follows) / locked: Sky Shot only — type again once lock_ms has passed. */
+  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'later' | 'locked'; lock_ms?: number };
 
 /** A typed Tic Tac Toe answer is being live-checked. `typed` is null for a rival who may not see wrong answers. */
 export interface GridCheckingPayload {
@@ -2425,6 +2441,7 @@ export interface ServerToClientEvents {
   'wl:game_result': (data: WlGameResultEventPayload) => void;
   'wl:final_result': (data: WlFinalResultEventPayload) => void;
   'wl:cancellation': (data: WlCancellationEventPayload) => void;
+  'wl:sky_late': (data: WlSkyLatePayload) => void;
   'presence:online_count': (data: PresenceOnlineCountPayload) => void;
   'notification:new': (data: NotificationPayload) => void;
   'notification:unread_count': (data: NotificationUnreadCountPayload) => void;
