@@ -4,6 +4,7 @@ import type { ChestView, RealMoneyOffer } from "../realMoney";
 
 const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false }));
 const product = (slug: string, metadata: object, type = "chest") => ({ id: slug, slug, type, name: { en: slug }, description: {}, priceCents: 599, currency: "usd", metadata, displayAmount: 0 });
+vi.mock('../useCurrentCatalogue', () => ({ useCurrentCatalogue: () => {} }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreInventory: () => ({}), useStoreProducts: () => ({ data: { items: [
   product("s3_toxic_cards", { season: 3, chestId: "toxic_cards", coins: 0, contents: [{ slug: "zm_cel_clown", quantity: 1 }] }),
