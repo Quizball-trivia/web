@@ -243,6 +243,10 @@
       "equippedNote": "{name}, bir sonraki golünden sonra oynar. Diğerleri kendi anını bekler.",
       "choose": "Gollerinden sonra ne oynasın, seç"
     },
+    "news": {
+      "title": "Mağazada yeni",
+      "all": "Tüm mağazayı gör"
+    },
     "offer": {
       "fan": "Sonrakini kendi renklerinle oyna.",
       "toxicRival": "Sana yaptılar. Sen de yap.",

@@ -243,6 +243,10 @@
       "equippedNote": "{name} plays after your next goal. The rest wait for their moment.",
       "choose": "Pick what plays after your goals"
     },
+    "news": {
+      "title": "New in the Store",
+      "all": "See the whole Store"
+    },
     "offer": {
       "fan": "Play the next one in your colours.",
       "toxicRival": "They did it to you. Do it back.",

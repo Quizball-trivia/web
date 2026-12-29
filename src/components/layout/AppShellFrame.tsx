@@ -266,7 +266,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
           {/* Shared page mount: chrome can be responsive, but route children must only mount once. */}
           {/* Below xl the document scrolls. Let the two-column game preview and store sidebar stick to that scrollport. */}
-          <div className="min-h-0 flex-1 overflow-y-auto pb-20 lg:max-xl:has-[[data-play-index-aside]]:overflow-clip md:max-xl:has-[[data-dressing-room]]:overflow-clip xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
+          <div className="min-h-0 flex-1 overflow-y-auto max-xl:has-[[data-store-tabs]]:overflow-visible pb-20 lg:max-xl:has-[[data-play-index-aside]]:overflow-clip md:max-xl:has-[[data-dressing-room]]:overflow-clip xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
             <ActiveRoomBanner className="px-4 pt-4 xl:px-6" />
             <ActiveGridBanner className="px-4 pt-4 xl:px-6" />
             <div className="hidden xl:block">

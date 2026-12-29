@@ -9,6 +9,7 @@ import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { trackShirtTried } from "@/lib/analytics/game-events";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import { translatePartName } from "@/lib/avatars/partNames";
+import { StoreNewTag } from "@/features/store/news/StoreNewTag";
 import { useStoreTest } from "@/lib/experiments/storeTests";
 import type { Shirt } from "./shirts";
 import { useShirts } from "./useShirts";
@@ -119,7 +120,7 @@ export function DressPanel({ dress }: { dress: DressUp }) {
             {t("store.shirt.get")}<CoinIcon size={18} /><span className="tabular-nums">{on.price.toLocaleString(locale)}</span>
           </button>
         ) : (
-          <Link href="/store" prefetch={false} className={s.all} onClick={() => markStoreSource("dress_up")}><ShoppingBag size={15} aria-hidden />{t("playProfile.store")}</Link>
+          <Link href="/store" prefetch={false} className={s.all} onClick={() => markStoreSource("dress_up")}><ShoppingBag size={15} aria-hidden />{t("playProfile.store")}<StoreNewTag className="ms-1" /></Link>
         )}
       </div></>}
       {buying && (
