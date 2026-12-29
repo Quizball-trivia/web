@@ -42,4 +42,6 @@ it('the button stands by its player and never on the score or in a corner', () =
   // By the score: at the mouth of the small figure.
   expect(buttonPlace(figure(75), figure(290), button, phone)).toEqual({ left: 99, top: 16, tail: 'mouth' });
   expect(buttonPlace(figure(290), figure(75), button, phone)).toEqual({ left: 244, top: 16, tail: 'mouth-right' });
+  // Kick Off has the score beside that figure: under it.
+  expect(buttonPlace({ ...figure(65), scoreBeside: true }, figure(290), button, phone)).toEqual({ left: 54, top: 85, tail: 'up' });
 });

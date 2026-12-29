@@ -73,8 +73,9 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
         const name = stand.nextElementSibling?.matches('[data-stage-plate]') ? stand.nextElementSibling.getBoundingClientRect() : null;
         return { box: name ? { left, right, top: name.top, bottom: name.bottom } : { left, right, top: top + 3, bottom: top + 3 }, from: 'stage' };
       }
-      const box = document.querySelector<HTMLElement>(`[data-hud-figure="${side}"]`)?.getBoundingClientRect();
-      return box && box.width > 0 ? { box, from: 'figure' } : null;
+      const small = document.querySelector<HTMLElement>(`[data-hud-figure="${side}"]`);
+      const box = small?.getBoundingClientRect();
+      return small && box && box.width > 0 ? { box, from: 'figure', scoreBeside: small.hasAttribute('data-score-beside') } : null;
     };
     const same = (a: Speaker['box'] | null, b: Speaker['box'] | null) => a === b || Boolean(a && b && (['left', 'right', 'top', 'bottom'] as const).every((edge) => Math.abs(a[edge] - b[edge]) < 3));
     const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && same(a?.box ?? null, b?.box ?? null);

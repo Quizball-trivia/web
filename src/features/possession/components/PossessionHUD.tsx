@@ -97,7 +97,7 @@ export function PossessionHUD({
 
       <div className="flex items-center justify-between gap-1 px-12 sm:gap-3 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
-          {renderAvatar ? <div className="shrink-0" data-hud-figure="player">{renderAvatar('player')}</div> : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
+          {renderAvatar ? <div className="shrink-0" data-hud-figure="player" data-score-beside>{renderAvatar('player')}</div> : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
           <div className="min-w-0">
             <div className="hidden truncate text-xs font-bold text-white sm:block">{playerName}</div>
             <div className="flex items-center gap-2 sm:gap-2.5">
@@ -179,7 +179,7 @@ export function PossessionHUD({
               </>
             )}
           </div>
-          {renderAvatar ? <div className="shrink-0" data-hud-figure="opponent">{renderAvatar('opponent')}</div> : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" flipped rankPoints={opponentRankPoints} />}
+          {renderAvatar ? <div className="shrink-0" data-hud-figure="opponent" data-score-beside>{renderAvatar('opponent')}</div> : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" flipped rankPoints={opponentRankPoints} />}
         </div>
       </div>
     </div>
