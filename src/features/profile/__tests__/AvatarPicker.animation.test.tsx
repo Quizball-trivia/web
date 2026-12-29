@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AvatarPicker } from '../components/AvatarPicker';
 
@@ -11,9 +11,9 @@ vi.mock('@/components/AvatarDisplay', () => ({ AvatarDisplay: () => null }));
 vi.mock('next/image', () => ({ default: ({ src, alt }: { src: unknown; alt?: string }) => <img src={typeof src === 'string' ? src : ''} alt={alt ?? ''} /> }));
 vi.mock('@/lib/config', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/config')>()), SEASON_3_ENABLED: true }));
 vi.mock('@/lib/queries/store.queries', () => ({
-  useStoreProducts: () => ({ data: undefined }),
+  useStoreProducts: () => ({ data: { items: state.sold.map((slug) => ({ slug })) } }),
   useStoreWallet: () => ({ data: undefined }),
-  useStoreInventory: () => ({ data: { items: [] } }),
+  useStoreInventory: () => ({ data: { items: state.owned.map((slug) => ({ slug })) } }),
 }));
 vi.mock('@/features/card-animations/CardFigure', () => ({
   CardFigure: ({ animation }: { animation: string | null }) => <div data-figure={animation ?? 'still'} />,
@@ -23,6 +23,8 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const state = vi.hoisted(() => ({
   locker: { enabled: true, owned: ['keepy-ups', 'flex'], equipped: 'keepy-ups', on: true } as { enabled: boolean; owned: string[]; equipped: string; on: boolean },
   set: vi.fn(),
+  sold: [] as string[],
+  owned: [] as string[],
 }));
 vi.mock('@/features/card-animations/api', () => ({
   useCardAnimationLocker: () => ({ locker: state.locker, failed: false, signedIn: true }),
@@ -63,6 +65,20 @@ describe('AvatarPicker: Animation tab', () => {
     expect(state.set).not.toHaveBeenCalled();
     fireEvent.click(document.querySelector('[data-card-anim-pick="flex"]')!);
     await waitFor(() => expect(state.set).toHaveBeenCalledWith({ animation: 'flex', on: true }));
+  });
+
+  it('has the Toxic Cards tab only while they are sold, or for who has one of them', () => {
+    const tab = () => screen.queryByRole('button', { name: /store.rm.toxicCards/ });
+    const looks: [string[], string[]][] = [[[], []], [['zm_cel_clown'], []], [[], ['toxic_emotes_faces']]];
+    const seen = looks.map(([sold, owned]) => {
+      Object.assign(state, { sold, owned });
+      openPicker();
+      const there = tab() !== null;
+      cleanup();
+      return there;
+    });
+    Object.assign(state, { sold: [], owned: [] });
+    expect(seen).toEqual([false, true, true]);
   });
 
   it('the switch turns the card animation off', async () => {

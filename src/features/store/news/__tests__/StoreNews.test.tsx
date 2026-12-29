@@ -14,6 +14,7 @@ vi.mock("@/features/store/coins/realMoney", () => ({
   useRealMoneyOffers: (on: boolean) => ({ data: on ? { offers: world.offers } : undefined, isStale: world.stale, isFetchedAfterMount: !world.stale, isRefetchError: false }),
   chestsFrom: () => world.offers.map(({ slug }) => ({ slug, tier: slug.replace("s3_", "") })),
 }));
+vi.mock("@/features/store/coins/useCurrentCatalogue", () => ({ useCurrentCatalogue: () => {} }));
 vi.mock("../StoreNewsCard", () => ({ StoreNewsCard: ({ bundles, onClose }: { bundles: unknown[]; onClose: () => void }) => <button onClick={onClose}>card {bundles.length}</button> }));
 
 import { StoreTestContext, type StoreTestGroup } from "@/lib/experiments/storeTests";

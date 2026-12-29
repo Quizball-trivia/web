@@ -10,6 +10,7 @@ import { Check, Lock, Sparkles } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { EMOTE_FACE, EMOTE_SETS, EMOTE_TEXT, isEmoteFace, type EmoteSetId } from "@/features/emotes/emotes";
+import { useToxicOnSale } from "@/features/store/toxic/onSale";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreInventory } from "@/lib/queries/store.queries";
@@ -69,6 +70,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
   const ownedSlugs = new Set((inventory?.items ?? []).map((item) => item.slug));
   const toxicGoals = allOwned.filter((item) => isToxicGoal(item.id));
   const ownedSets = SET_IDS.filter((id) => ownedSlugs.has(`toxic_emotes_${id}`));
+  const sold = useToxicOnSale();
   const copy = momentCopy(locale);
   const hasAnything = toxicGoals.length > 0 || slots.length > 0 || ownedSets.length > 0;
 
@@ -121,10 +123,10 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         ) : (
           <div className="rounded-2xl border border-dashed p-3.5 text-center" style={{ borderColor: `${TOXIC.main}55`, backgroundColor: `${TOXIC.floor}cc` }}>
             <p className="text-[12px] font-semibold text-white/75">{t("store.toxic.celebrationsSub")}</p>
-            <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")}
+            {sold.pack && <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")}
               className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[12px] font-black uppercase text-black" style={{ backgroundColor: TOXIC.main }}>
               <Sparkles className="size-3.5" aria-hidden />{t("store.rm.toxicCards")}
-            </Link>
+            </Link>}
           </div>
         )}
         {saveFailed && <p className="text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
@@ -227,7 +229,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
                     <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase" style={{ color: TOXIC.main }}>
                       <Check className="size-3" strokeWidth={3} aria-hidden />{t("store.toxic.lines", { count: items.length })}
                     </span>
-                  ) : (
+                  ) : sold.singles && (
                     <Link href="/store#toxic-emotes" onClick={() => markStoreSource("customise")} className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-white/55 hover:text-white">
                       <Lock className="size-3" aria-hidden />{t("playProfile.store")}
                     </Link>
@@ -249,7 +251,7 @@ export function ToxicTabContent({ onPicked, onMoment }: {
         </div>
       </div>
 
-      {hasAnything && (
+      {hasAnything && sold.pack && (
         <Link href="/store?offer=s3_toxic_cards" onClick={() => markStoreSource("customise")} className="inline-block text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 hover:text-white">
           {t("profile.avatarPicker.getMore")}
         </Link>
