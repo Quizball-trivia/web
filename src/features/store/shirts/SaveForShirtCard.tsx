@@ -24,7 +24,7 @@ import { useShirts } from "./useShirts";
 const ShirtBuy = dynamic(() => import("./ShirtBuy").then((m) => m.ShirtBuy), { ssr: false });
 const PICKS = 4;
 
-export function SaveForShirtCard({ userId, paying, className }: { userId: string; paying: boolean; className?: string }) {
+export function SaveForShirtCard({ userId, paying, seen, className }: { userId: string; paying: boolean; /** The strip has been on screen. */ seen: boolean; className?: string }) {
   const { t, locale } = useLocale();
   const client = useQueryClient();
   const reduce = usePrefersReducedMotion();
@@ -60,19 +60,20 @@ export function SaveForShirtCard({ userId, paying, className }: { userId: string
 
   const [open, setOpen] = useState(false);
   // A shirt bought elsewhere, or no longer sold, is no goal. Until one is chosen: their club's, or the best known.
-  const shirt = (goal ? shirtOf(goal.partId) : null) ?? buying ?? shirts?.[0] ?? null;
+  // The one being bought is read from the list too: after a refused price, the next try is at the new one.
+  const shirt = (buying && (shirtOf(buying.part.id) ?? buying)) ?? (goal ? shirtOf(goal.partId) : null) ?? shirts?.[0] ?? null;
   const slug = shirt?.slug;
   const price = shirt?.price ?? 0;
   const partId = shirt?.part.id;
   const shown = useRef<string | null>(null);
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!settled || paid || !slug || !partId || coins === undefined) return;
+    if (!seen || !settled || paid || !slug || !partId || coins === undefined) return;
     writeGoal(userId, { partId, seenCoins: coins });
     if (shown.current === slug) return;
     shown.current = slug;
     trackShirtGoalShown({ itemSlug: slug, price, coins });
-  }, [settled, paid, slug, partId, price, coins, userId]);
+  }, [seen, settled, paid, slug, partId, price, coins, userId]);
 
   if (!shirts || coins === undefined || bought) return null;
   const n = (value: number) => value.toLocaleString(locale);

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MessageSquareOff } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -15,6 +16,25 @@ const USED_KEY = 'emotes:used';
 /** How long the words stay on the button in a match, before it is a small bubble again. */
 const WORDS_MS = 6_000;
 
+const TRAY_W = 320;
+const TRAY_H = 400;
+const GAP = 12;
+
+/** Beside the button and inside the screen: under it, or over it where there is more room. Null once the button has scrolled away. */
+export function trayPlace(button: Pick<DOMRect, 'top' | 'bottom' | 'left'>, screen: { width: number; height: number }): CSSProperties | null {
+  if (button.bottom < 0 || button.top > screen.height) return null;
+  const width = Math.min(TRAY_W, screen.width - GAP * 2);
+  const under = screen.height - button.bottom - GAP * 2;
+  const over = button.top - GAP * 2;
+  const down = under >= TRAY_H || under >= over;
+  return {
+    width,
+    left: Math.max(GAP, Math.min(button.left, screen.width - width - GAP)),
+    maxHeight: Math.min(TRAY_H, down ? under : over),
+    ...(down ? { top: button.bottom + GAP } : { bottom: screen.height - button.top + GAP }),
+  };
+}
+
 const usedBefore = () => { try { return window.localStorage.getItem(USED_KEY) === '1'; } catch { return false; } };
 const remember = () => { try { window.localStorage.setItem(USED_KEY, '1'); } catch { /* storage unavailable */ } };
 
@@ -22,7 +42,7 @@ const remember = () => { try { window.localStorage.setItem(USED_KEY, '1'); } cat
  * The button a player speaks with: a yellow bubble like the words that come out of it, its tail on his own player.
  * `tail` is where that player is. In a match the words fold away after a few seconds; on a result they stay.
  */
-export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, className }: {
+export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, hidden = false, className }: {
   owned: readonly MatchEmote[];
   place: EmotePlace;
   /** What a line is said once in: the match, or its whole series. */
@@ -30,16 +50,21 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, cl
   onSend: (kind: MatchEmote) => boolean | void;
   tail: 'up' | 'down' | 'mouth';
   fold?: boolean;
+  /** Something covers the match: the lines are put away with the button. */
+  hidden?: boolean;
   className?: string;
 }) {
   const { t } = useLocale();
   const still = useReducedMotion();
   const [muted, setMuted] = useMutedEmotes();
   const [open, setOpen] = useState(false);
-  const [trayPos, setTrayPos] = useState<{ top: number; left: number } | null>(null);
+  const [trayPos, setTrayPos] = useState<CSSProperties | null>(null);
   const [words, setWords] = useState(() => !fold || !usedBefore());
   const root = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const tray = useRef<HTMLDivElement | null>(null);
+  // The keyboard goes with it, once: it stands at the end of the page.
+  const trayRef = useCallback((element: HTMLDivElement | null) => { tray.current = element; element?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
     if (!fold || !words) return;
     const id = window.setTimeout(() => setWords(false), WORDS_MS);
@@ -50,17 +75,22 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, cl
     const position = () => {
       const rect = btn.current?.getBoundingClientRect();
       if (!rect) return;
-      const trayW = Math.min(320, window.innerWidth - 24);
-      setTrayPos({ top: rect.bottom + 12, left: Math.max(12, Math.min(rect.left, window.innerWidth - trayW - 12)) });
+      const next = trayPlace(rect, { width: window.innerWidth, height: window.innerHeight });
+      if (next) setTrayPos(next); else setOpen(false);
     };
     position();
-    const away = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
-    const esc = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    // Also when the focus goes elsewhere: a window that opens takes it.
+    const away = (event: Event) => { const at = event.target as Node; if (!root.current?.contains(at) && !tray.current?.contains(at)) setOpen(false); };
+    const esc = (event: KeyboardEvent) => { if (event.key !== 'Escape') return; setOpen(false); btn.current?.focus({ preventScroll: true }); };
     document.addEventListener('pointerdown', away);
+    document.addEventListener('focusin', away);
     document.addEventListener('keydown', esc);
     window.addEventListener('resize', position);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); window.removeEventListener('resize', position); };
+    // Any scroller on the page moves the button.
+    window.addEventListener('scroll', position, true);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('focusin', away); document.removeEventListener('keydown', esc); window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true); };
   }, [open]);
+  if (hidden && open) setOpen(false);
   const can = owned.length > 0;
   if (!can && !muted) return null;
   return (
@@ -81,18 +111,24 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, cl
         {!can ? <MessageSquareOff className="size-5" aria-hidden /> : words ? <span className="max-w-[110px]" style={{ textWrap: 'balance' }}>{t('emotes.say')}</span> : <Dots />}
         <Tail tail={tail} middle={!words || !can} />
       </motion.button>
-      <AnimatePresence>
-        {open && can && (
-          <motion.div
-            className={trayPos ? 'fixed z-[80] w-[min(320px,calc(100vw-24px))] origin-top-left' : 'absolute left-0 top-full z-10 mt-3 w-[min(320px,calc(100vw-24px))] origin-top-left'}
-            style={trayPos ? { top: trayPos.top, left: trayPos.left } : undefined}
-            initial={{ opacity: 0, scale: 0.9, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
-          >
-            <EmoteTray owned={owned} place={place} matchId={matchId} className="max-h-[min(400px,calc(100dvh-130px))]"
-              onSend={(kind) => { const sent = onSend(kind); if (sent !== false) { remember(); setOpen(false); } return sent; }} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* On the page itself: inside a moving or scaled card, `fixed` would count from that card. */}
+      {trayPos && createPortal(
+        <AnimatePresence>
+          {open && can && (
+            <motion.div
+              ref={trayRef}
+              tabIndex={-1}
+              className={cn('fixed z-[80] flex flex-col outline-none', trayPos.top === undefined ? 'origin-bottom' : 'origin-top')}
+              style={trayPos}
+              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
+            >
+              <EmoteTray owned={owned} place={place} matchId={matchId} className="min-h-0"
+                onSend={(kind) => { const sent = onSend(kind); if (sent !== false) { remember(); setOpen(false); } return sent; }} />
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }
@@ -104,7 +140,7 @@ function Dots() {
 function Tail({ tail, middle }: { tail: 'up' | 'down' | 'mouth'; middle: boolean }) {
   if (tail === 'mouth') {
     return (
-      <svg aria-hidden viewBox="0 0 22 18" width={18} height={15} className="absolute -bottom-[11px] left-2 overflow-visible">
+      <svg aria-hidden viewBox="0 0 22 18" width={18} height={15} className="absolute -bottom-[11px] start-2 overflow-visible rtl:-scale-x-100">
         <path d="M4 0 L-3 14 L16 1" fill={PAPER} stroke="#000000" strokeWidth={3.4} strokeLinejoin="round" />
         <rect x={2} y={-5} width={16} height={6} fill={PAPER} />
       </svg>
