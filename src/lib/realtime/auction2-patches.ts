@@ -156,6 +156,7 @@ export function relayAuction2Patches(socket: PatchSocket): (payload: Pick<Auctio
   socket.on('disconnect', () => {
     const playing = [...dropped, ...[...held.values()].filter(({ state }) => state.phase !== 'finished').map(({ matchId }) => matchId)].slice(-MATCHES_HELD);
     for (const matchId of new Set([...held.keys(), ...waiting.keys(), ...timers.keys(), ...over])) forget(matchId);
+    dropped.clear();
     for (const matchId of playing) dropped.add(matchId);
   });
   return isOld;
