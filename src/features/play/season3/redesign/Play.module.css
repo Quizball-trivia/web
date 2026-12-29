@@ -386,7 +386,7 @@
   color: inherit;
   text-decoration: none;
 }
-/* The whole card opens the rooms page; the two buttons sit above that link. */
+/* The whole card opens the rooms page. */
 .frMain::after {
   content: "";
   position: absolute;
@@ -397,35 +397,6 @@
   flex-direction: column;
   align-items: start;
   gap: 5px;
-}
-.frActions {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.frActions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 0 13px;
-  border-radius: 99px;
-  background: #fff4da;
-  color: #101d39;
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.15;
-  text-decoration: none;
-}
-.frActions a + a {
-  background: #0a2bb8;
-  color: #fff4da;
-  box-shadow: inset 0 0 0 1px #ffffff40;
-}
-.frActions svg {
-  flex: none;
 }
 .fr b {
   font-size: min(26px, 6.2cqw);
@@ -442,41 +413,6 @@
 }
 .frMain:focus-visible {
   outline: none;
-}
-/* "Play" on a ranked card: the one yellow button of the row, straight into a match for members. */
-.playNow {
-  position: absolute;
-  z-index: 2;
-  inset-inline-start: 14px;
-  bottom: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 17px;
-  border-radius: 99px;
-  background: var(--yel);
-  color: #10183a;
-  font-size: 0.875rem;
-  font-weight: 900;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.frame button.playNow {
-  background: var(--yel);
-  color: #10183a;
-}
-.rankSlot .playNow svg {
-  flex: none;
-  color: inherit;
-}
-.playNow:active {
-  transform: translateY(2px);
-}
-/* The gameplay preview covers the card; the button waits under it. */
-.rankSlot:has(.rankClip) .playNow {
-  opacity: 0;
 }
 /* A visitor's first card: the one game that starts without an account. */
 .lead {
@@ -573,17 +509,7 @@
   .rankSlot:first-child .rk > span:not(.rankClip) {
     inset-inline-start: 5%;
   }
-  .rankSlot:first-child .playNow {
-    inset-inline-start: 5%;
-  }
-  .rankSlot:not(:first-child) .playNow {
-    inset-inline-start: 11px;
-    bottom: 11px;
-    height: 34px;
-    padding: 0 15px;
-    font-size: 0.875rem;
-  }
-  /* Win rates stay on the game's page: a phone card holds the name, the rank and Play. */
+  /* Win rates stay on the game's page: a phone card holds the name and the rank. */
   .rate {
     display: none;
   }
@@ -592,11 +518,10 @@
     font-size: 1.25rem;
   }
   .fr {
-    gap: 9px;
+    min-height: 118px;
     padding: 12px 14px;
   }
   .rankSlot:first-child .format { font-size: clamp(10px, 3.2cqw, 12px); max-width: 62%; }
-  /* The title stops growing at 34px: taller, it would push the format chip into the Play button on wide phones and tablets. */
   .rankSlot:first-child .rk b {
     font-size: min(34px, 8.8cqw);
   }
@@ -649,9 +574,9 @@
   .fr::before {
     inset-inline: auto 0;
     width: min(36%, 127px);
-    bottom: 9px;
+    bottom: -13px;
     background-position: center calc(50% - 13px);
-    mask-image: linear-gradient(90deg, transparent, black 25%), linear-gradient(transparent, black 25%, black 68%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 25%), linear-gradient(transparent, black 25%);
     mask-composite: intersect;
   }
 }
@@ -754,30 +679,20 @@
   .body .rk b {
     font-size: 3.26cqw;
   }
-  /* The copy stops above the Play button; the win rate sits just over it. */
+  /* The win rate sits at the foot of the card. */
   .body .rankSlot .rk > span:not(.rankClip) {
     inset-inline-start: 17px;
     top: 17px;
-    bottom: 66px;
-  }
-  .body .playNow {
-    inset-inline-start: 17px;
-    bottom: 16px;
-    height: 40px;
-    padding: 0 22px;
-    font-size: 1rem;
-  }
-  .body .rankSlot:has(.strip) .playNow {
-    bottom: 78px;
+    bottom: 17px;
   }
   .body .rankSlot:has(.strip) .rk > span:not(.rankClip) {
-    bottom: 128px;
+    bottom: 78px;
   }
 
   .body .rk[data-play-card="match"]::before { background-size: 111%; }
   .body .fr {
     padding: 16px;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
     gap: 0;
   }
   .body .fr b {
@@ -787,25 +702,15 @@
     font-size: clamp(12px, 1.18cqw, 14px);
   }
   .body .fr::before {
-    /* Crop between the copy and actions so translated lines never cover the fans. */
+    /* Starts under the copy so translated lines never cover the fans. */
     grid-area: 2 / 1 / 3 / 2;
-    inset: 0 -16px -12px;
+    inset: 0 -16px -16px;
     width: auto;
     aspect-ratio: auto;
     background-color: #0743fd;
     background-size: 78% auto;
     background-position: center 49%;
-    mask-image: linear-gradient(transparent, black 12%, black 82%, transparent);
-  }
-  .body .frActions {
-    grid-row: 3;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .body .frActions a {
-    justify-content: center;
-    min-height: 40px;
-    font-size: 0.875rem;
+    mask-image: linear-gradient(transparent, black 12%);
   }
   .lead {
     min-height: 236px;
@@ -1106,15 +1011,13 @@
 .bars i { flex: 1; height: 6px; border-radius: 8px; background: #ffffff38; }
 .bars i[data-on] { background: var(--yel); }
 .plainFormat { font-size: 0.75rem; font-weight: 700; line-height: 1.3; }
-/* Wide phones and tablets: the first card is a little taller, so its chip and its Play button keep a gap. */
+/* Wide phones and tablets: the first card is a little taller, to hold the larger title. */
 @container play (min-width: 480px) and (max-width: 859px) {
   .rankSlot:first-child .rk { height: 142px; }
 }
 @container play (max-width: 859px) {
   .rankSlot:first-child .rk:has(.strip) { height: 164px; }
-  .rankSlot:first-child:has(.strip) .playNow { bottom: 58px; }
   .rankSlot:not(:first-child) .rk:has(.strip) { height: 196px; }
-  .rankSlot:not(:first-child):has(.strip) .playNow { bottom: 74px; }
   .rankSlot:first-child .rk:has(.strip) > span:not(.rankClip) { bottom: 47px; }
   .rankSlot:first-child .strip { padding-inline: 5%; }
   .rankSlot:first-child .rk[data-play-card]:has(.strip)::before { bottom: 40px; width: 126px; }

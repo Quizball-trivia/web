@@ -365,7 +365,7 @@ it("uses the account's own streak pay and today's own altitude only in the regul
   }
 });
 
-it("opens the rooms page from the Friendly card, with links to create a room or join by code, and lists no Football Chess", () => {
+it("opens the rooms page from the Friendly card, puts no buttons on the ranked and Friendly cards, and lists no Football Chess", () => {
   session.user = { id: "member" };
   const cards = buildSeason3Cards({
     online: [{ id: "ranked", title: "Kick Off", description: "" }, { id: "auction", title: "Auction", description: "" }],
@@ -379,10 +379,9 @@ it("opens the rooms page from the Friendly card, with links to create a room or 
   expect(friendly.tagName).toBe("A");
   expect(friendly).toHaveAttribute("href", "/play/friend");
   expect(friendly.querySelector("button")).toBeNull();
-  expect(container.querySelector('[data-friendly-action="create"]')).toHaveAttribute("href", "/play/friend?tab=create");
-  expect(container.querySelector('[data-friendly-action="join"]')).toHaveAttribute("href", "/play/friend?tab=join");
-  // A member's Play on a ranked card goes straight to the queue; the card itself still opens the game's page.
-  expect(container.querySelector('a[data-play-now="auction"]')).toHaveAttribute("href", "/auction");
+  // The cards are the buttons (owner 12-29): no Create room, Join by code or Play on top of them.
+  expect(container.querySelectorAll('[href^="/play/friend"]')).toHaveLength(1);
+  expect(container.querySelector('[data-play-card="auction"]')!.parentElement!.querySelectorAll("a, button")).toHaveLength(1);
   expect(container.querySelector('[data-play-card="auction"]')!.tagName).toBe("BUTTON");
   expect(container.querySelector("dialog")).toBeNull();
   expect(container.querySelector('[data-play-card="football-chess"]')).toBeNull();
