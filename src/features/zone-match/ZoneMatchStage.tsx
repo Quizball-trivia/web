@@ -1517,7 +1517,7 @@ function ResultOverlay({
         transition={{ type: 'spring', stiffness: 320, damping: 18 }}
         data-zm-result-title
       >
-        <div className="max-w-full rounded-xl border-2 border-white/70 px-6 py-1.5 text-center" style={{ background: v.background, color: v.ink }}>
+        <div data-under-score className="max-w-full rounded-xl border-2 border-white/70 px-6 py-1.5 text-center" style={{ background: v.background, color: v.ink }}>
           <div className="text-3xl leading-tight sm:text-4xl" style={poppins}>{v.title}</div>
           {v.detail && <div className="text-xs opacity-85" style={poppins}>{v.detail}</div>}
         </div>
