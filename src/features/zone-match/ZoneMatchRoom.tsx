@@ -359,7 +359,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // resend would turn that into a loop.
   const { resendRetained } = room;
   const answerSentAt = useRef(0);
-  const trace = useAnswerTrace({ matchId: snapshot.matchId, match: view.match, nowMs: room.nowMs, error });
+  const trace = useAnswerTrace({ matchId: snapshot.matchId, match: view.match, nowMs: room.nowMs, error, refused: room.refused ?? null });
   const answersCloseAt = view.match.mcq && Math.max(view.match.mcq.deadline, view.match.advanceAt ?? 0);
   useEffect(() => {
     const left = (answersCloseAt ?? 0) - clock.now();
