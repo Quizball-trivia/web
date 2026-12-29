@@ -39,10 +39,12 @@ function News({ userId, look }: { userId: string; look: boolean }) {
   const [untold] = useState(() => readNews(userId) === null);
   const wanted = untold || look;
   const { data: products } = useStoreProducts(wanted);
-  const { data: offers } = useRealMoneyOffers(wanted, readStandard());
+  const { data: offers, isStale, isFetchedAfterMount, isRefetchError } = useRealMoneyOffers(wanted, readStandard());
   const [told, setTold] = useState(false);
   const [closed, setClosed] = useState(false);
-  const ready = wanted && !!products && !!offers;
+  // Never from an old answer: a bundle bought since would count somebody who is not offered it.
+  const known = !isStale || (isFetchedAfterMount && !isRefetchError);
+  const ready = wanted && known && !!products && !!offers;
   const bundles = ready ? newsBundles(chestsFrom(products.items, new Map(offers.offers.map((offer) => [offer.slug, offer]))), offers.offers) : [];
   const some = bundles.length > 0;
   // Fetched in both halves before anybody is told: nobody is counted for a card that has not come.

@@ -6,8 +6,8 @@ import { trackStoreTestSeen } from '@/lib/analytics/game-events';
 export type StoreTest = 'dress_up' | 'save_shirt' | 'store_news';
 export type StoreTestGroup = 'control' | 'test';
 
-/** Off: nobody is in the test, everybody gets the page without it. */
-const RUNNING: Record<StoreTest, boolean> = { dress_up: true, save_shirt: true, store_news: true };
+/** Off: nobody is in the test, everybody gets the page without it. The two shirt tests are off (owner 12-29): only the news card is tried. */
+export const RUNNING: Record<StoreTest, boolean> = { dress_up: false, save_shirt: false, store_news: true };
 
 /** Half and half by account, the same on every device; being in one test says nothing about the other. */
 export function storeTestGroup(test: StoreTest, userId: string): StoreTestGroup {
@@ -30,7 +30,7 @@ const seen = new Set<string>();
 /** The member's group, or null outside the test. Mount it where both groups would meet the change: that is what gets recorded, once `onScreen`. */
 export function useStoreTest(test: StoreTest, userId: string | null | undefined, onScreen = true, place: StoreTestPlace = 'play'): StoreTestGroup | null {
   const forced = useContext(StoreTestContext)[test];
-  const group = SEASON_3_ENABLED && !nativeStore && RUNNING[test] && userId ? forced ?? storeTestGroup(test, userId) : null;
+  const group = SEASON_3_ENABLED && !nativeStore && userId ? forced ?? (RUNNING[test] ? storeTestGroup(test, userId) : null) : null;
   useEffect(() => {
     // Once a day per open tab: the next visit to the page on another day counts as coming back.
     const key = `${test}:${place}:${userId}:${new Date().toDateString()}`;

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 type Offer = { slug: string; claimed: boolean };
-const world = vi.hoisted(() => ({ user: { id: "u1", country: "ES" } as { id: string; country: string | null }, offers: [] as Offer[], query: "", events: [] as string[][], asked: [] as boolean[] }));
+const world = vi.hoisted(() => ({ user: { id: "u1", country: "ES" } as { id: string; country: string | null }, offers: [] as Offer[], query: "", events: [] as string[][], asked: [] as boolean[], stale: false }));
 vi.mock("@/lib/config", () => ({ SEASON_3_ENABLED: true }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(world.query) }));
 vi.mock("@/features/store/nativeBilling", () => ({ nativeStore: null }));
@@ -11,7 +11,7 @@ vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string
 vi.mock("@/lib/analytics/game-events", () => ({ trackStoreTestSeen: (...args: string[]) => void world.events.push(args) }));
 vi.mock("@/lib/queries/store.queries", () => ({ useStoreProducts: (on: boolean) => { world.asked.push(on); return { data: on ? { items: [] } : undefined }; } }));
 vi.mock("@/features/store/coins/realMoney", () => ({
-  useRealMoneyOffers: (on: boolean) => ({ data: on ? { offers: world.offers } : undefined }),
+  useRealMoneyOffers: (on: boolean) => ({ data: on ? { offers: world.offers } : undefined, isStale: world.stale, isFetchedAfterMount: !world.stale, isRefetchError: false }),
   chestsFrom: () => world.offers.map(({ slug }) => ({ slug, tier: slug.replace("s3_", "") })),
 }));
 vi.mock("../StoreNewsCard", () => ({ StoreNewsCard: ({ bundles, onClose }: { bundles: unknown[]; onClose: () => void }) => <button onClick={onClose}>card {bundles.length}</button> }));
@@ -30,7 +30,7 @@ let n = 0;
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   localStorage.clear();
-  Object.assign(world, { user: { id: `u${++n}`, country: "ES" }, offers: [{ slug: "s3_fan_kit", claimed: false }, { slug: "s3_toxic_cards", claimed: false }], query: "", events: [], asked: [] });
+  Object.assign(world, { user: { id: `u${++n}`, country: "ES" }, offers: [{ slug: "s3_fan_kit", claimed: false }, { slug: "s3_toxic_cards", claimed: false }], query: "", events: [], asked: [], stale: false });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -39,7 +39,7 @@ it("half gets the card and the tag, once", async () => {
   expect(tag()).toBeNull();
   await wait();
   await waitFor(() => expect(card()).toHaveTextContent("card 2"));
-  expect(world.events).toEqual([["store_news", "test"]]);
+  expect(world.events).toEqual([["store_news", "test", "play"]]);
   expect(tag()).toBeInTheDocument();
   fireEvent.click(card()!);
   expect(card()).toBeNull();
@@ -56,7 +56,7 @@ it("half gets the card and the tag, once", async () => {
 it("the other half gets the tag alone, counted at the same moment", async () => {
   show("control");
   await wait();
-  expect(world.events).toEqual([["store_news", "control"]]);
+  expect(world.events).toEqual([["store_news", "control", "play"]]);
   expect(tag()).toBeInTheDocument();
   expect(card()).toBeNull();
 });
@@ -77,6 +77,14 @@ it("says nothing while the bundles are not on sale, or are already bought", asyn
   expect(tag()).toBeNull();
   expect(card()).toBeNull();
   expect(world.events).toEqual([]);
+});
+
+it("an old answer counts nobody", async () => {
+  world.stale = true;
+  show("test");
+  await wait(5_000);
+  expect(world.events).toEqual([]);
+  expect(tag()).toBeNull();
 });
 
 it("waits for another window to close, for both halves", async () => {

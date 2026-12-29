@@ -22,7 +22,7 @@ function Tile({ bundle: { chest, offer }, onGo }: { bundle: NewsBundle; onGo: ()
   const launch = useLaunchNote(offer);
   return (
     <PackLookContext.Provider value={look}>
-      <Link href={`/store?offer=${encodeURIComponent(chest.slug)}`} prefetch={false} onClick={onGo} data-news-bundle={chest.slug}
+      <Link href={`/store?offer=${encodeURIComponent(chest.slug)}`} prefetch={false} onNavigate={onGo} data-news-bundle={chest.slug}
         className="flex min-w-0 overflow-hidden rounded-[18px] border-[3px] text-start transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:flex-col"
         style={{ backgroundColor: look?.floor ?? TOXIC.floor, borderColor: (look ?? TIER_COLOR[chest.tier]).main }}>
         <span className="relative block w-[42%] shrink-0 overflow-hidden sm:h-[min(230px,38dvh)] sm:w-full" aria-hidden>
@@ -54,7 +54,7 @@ export function StoreNewsCard({ bundles, onClose }: { bundles: readonly NewsBund
         <div className={cn("mt-3 grid gap-3", bundles.length > 1 && "sm:grid-cols-2")}>
           {bundles.map((bundle) => <Tile key={bundle.chest.slug} bundle={bundle} onGo={go} />)}
         </div>
-        <Link href="/store" prefetch={false} onClick={go} data-news-go
+        <Link href="/store" prefetch={false} onNavigate={go} data-news-go
           className="mx-auto mt-1 flex min-h-11 w-fit items-center rounded-[12px] px-4 text-[15px] font-bold text-white/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">{t("store.news.all")}</Link>
       </DialogContent>
     </Dialog>
