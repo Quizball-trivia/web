@@ -1999,7 +1999,7 @@ export function GridResultHero({
   /** What the score counts, when it is not the squares of one board. */
   scoreLabel?: string | null;
   emotes?: ComponentProps<typeof ResultSeats>['emotes'];
-  /** What to do next, right under the score and before Add friend. */
+  /** What to do next, right under the players and before Add friend: on the first screen of a phone. */
   children?: ReactNode;
 }) {
   return (
@@ -3625,9 +3625,9 @@ export function FootballGridFlowScreen() {
                 onDecline={grid.actions.declineRematch}
               />
             )}
+            <SaveForShirt ranked={counts} paying={!gridRank || gridRank.state === 'pending'} className="mt-3" />
           </GridResultHero>
           )}</SeatEmotes>
-          <SaveForShirt ranked={counts} paying={!gridRank || gridRank.state === 'pending'} className="mt-5" />
           {gridRank && <RankResultPanel className="mx-auto my-4 max-w-md" result={gridRank} locale={locale} returnTo="/tic-tac-toe" />}
           {grid.completed.rewards && (
             <GridRewards
