@@ -71,7 +71,7 @@ function OwnGoalBlast({ label }: { label: string }) {
       <motion.div className="flex flex-col items-center gap-2"
         initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1.35, 1, 1], opacity: [0, 1, 1, 0] }} transition={{ duration: 2, times: [0, 0.15, 0.3, 1] }}>
         <span className="flex size-28 items-center justify-center rounded-full bg-brand-red shadow-2xl shadow-black/50"><Skull className="size-16 text-white" strokeWidth={2.5} /></span>
-        <span className="font-poppins rounded-full bg-black/70 px-4 py-1 text-xl font-black uppercase text-white">{label}</span>
+        <span className="font-poppins rounded-full bg-black/70 px-4 py-1 text-xl font-black text-white">{label}</span>
       </motion.div>
     </div>
   );
@@ -110,7 +110,7 @@ function WordFace({ word, revealed, raised }: { word: string; revealed?: CardKin
   }, []);
   return (
     <span className={cn("flex w-full items-center justify-center", !revealed && "absolute inset-0", raised && "bottom-[25px]")}>
-      <span ref={fitRef} dir="auto" className={cn("font-poppins inline-block whitespace-nowrap font-black uppercase leading-tight tracking-tight", !revealed || revealed === "mine" || revealed === "neutral" ? "text-black" : "text-white")}>{word}</span>
+      <span ref={fitRef} dir="auto" className={cn("font-poppins inline-block whitespace-nowrap font-black leading-tight", !revealed || revealed === "mine" || revealed === "neutral" ? "text-black" : "text-white")}>{word}</span>
     </span>
   );
 }
@@ -211,7 +211,7 @@ export function CodenamesBoard({ cards, mode, selected, marked, disabled, kinds,
               </span>
             )}
             {isSelected && flipLabel && (
-              <span className={cn("absolute inset-x-1 bottom-1 rounded-full bg-brand-green text-center text-[11px] font-black uppercase tracking-wide text-black", card.word !== undefined ? "py-0.5" : "py-1")}>
+              <span className={cn("absolute inset-x-1 bottom-1 rounded-full bg-brand-green text-center text-xs font-black text-black", card.word !== undefined ? "py-0.5" : "py-1")}>
                 {flipLabel}
               </span>
             )}

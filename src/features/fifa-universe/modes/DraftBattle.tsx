@@ -151,7 +151,7 @@ export function DraftBattle({ backHref }: { backHref?: string }) {
                 return (
                   <button key={tc} type="button" onClick={() => kickOff(tc)} className="flex items-center gap-3 rounded-2xl bg-brand-blue/60 px-4 py-3 text-left transition-colors hover:bg-brand-blue">
                     <m.icon className="size-6 text-brand-yellow" />
-                    <span><span className="block font-poppins text-base font-black uppercase text-white">{t(m.label)}</span><span className="block font-poppins text-[11px] font-semibold text-white/60">{t(m.blurb)}</span></span>
+                    <span><span className="block font-poppins text-base font-black text-white">{t(m.label)}</span><span className="block font-poppins text-xs font-semibold text-white/70">{t(m.blurb)}</span></span>
                   </button>
                 );
               })}
@@ -161,32 +161,32 @@ export function DraftBattle({ backHref }: { backHref?: string }) {
           <motion.div key={`${phase}-${slot}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col gap-4 lg:flex-row lg:items-start">
             <div className="hidden lg:block lg:w-[300px] lg:shrink-0"><Pitch squad={squad} active={SLOTS[slot].id} /></div>
             <div className="flex-1">
-              <RivalBar you={`${Object.keys(squad).length} ${t('drafted')}`} rival={`${Object.keys(rivalSquad).length} ${t('drafted')}`} center={<span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/40">{SLOTS[slot].label}</span>} />
+              <RivalBar you={`${Object.keys(squad).length} ${t('drafted')}`} rival={`${Object.keys(rivalSquad).length} ${t('drafted')}`} center={<span className="font-poppins text-xs font-black text-white/50">{SLOTS[slot].label}</span>} />
               {phase === 'question' ? (
                 <>
                   <TimerBar progress={elapsed / Q_MS} color={elapsed <= PERFECT_MS ? GREEN : GOLD} />
-                  <p className="mb-2 mt-1 text-center font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{elapsed <= PERFECT_MS ? t('Answer now for a premium pick') : t('Still good — but not perfect')}</p>
+                  <p className="mb-2 mt-1 text-center font-poppins text-xs font-black text-white/50">{elapsed <= PERFECT_MS ? t('Answer now for a premium pick') : t('Still good — but not perfect')}</p>
                   <DuelBoard a={duel.a} b={duel.b} stat={duel.stat} picked={picked} onPick={resolve} />
                   {tier && <div className="mt-3"><Callout k={tier} color={TIER_META[tier].color}>{t(TIER_META[tier].label)}</Callout></div>}
                 </>
               ) : (
                 <>
                   {tier && <Callout k={tier} color={TIER_META[tier].color}>{t(TIER_META[tier].label)}</Callout>}
-                  <p className="mb-3 mt-1 text-center font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+                  <p className="mb-3 mt-1 text-center font-poppins text-xs font-black text-white/50">
                     {t('Choose your')} {SLOTS[slot].label} · {t('rival got a {tier} pick', { tier: rivalTier === 'premium' ? t('premium') : rivalTier === 'good' ? t('good') : t('weak') })}
                   </p>
                   <div className="flex justify-center gap-3">
                     {options.map((c) => (
                       <div key={c.id} className="flex flex-col items-center gap-1.5">
                         <MiniFutCard card={c} size="md" showEdition={false} onClick={() => draft(c)} />
-                        <span className="max-w-[124px] truncate font-poppins text-[11px] font-bold text-white/70">{c.name}</span>
+                        <span className="max-w-[124px] truncate font-poppins text-xs font-bold text-white/70">{c.name}</span>
                       </div>
                     ))}
                   </div>
                   <div className="mt-4 lg:hidden"><Pitch squad={squad} active={SLOTS[slot].id} compact /></div>
                 </>
               )}
-              <p className="mt-3 text-center font-poppins text-[10px] font-semibold text-white/30">{STAT_LABEL[duel.stat]} · {editionLabel(edition)}</p>
+              <p className="mt-3 text-center font-poppins text-xs font-semibold text-white/50">{STAT_LABEL[duel.stat]} · {editionLabel(edition)}</p>
             </div>
           </motion.div>
         ) : null}

@@ -198,13 +198,13 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
         <Header onExit={onExit} pips={pips} q={null} total={total} points={score} rank={rank} alive={alive} canAnswer={canAnswer} eliminated={eliminated} />
         <div className="mt-6">
           <Logo words={g.brand} className="text-6xl" />
-          <p className="mt-3 max-w-[13rem] text-xs font-bold leading-snug text-white/85 drop-shadow">{g.tag}</p>
+          <p className="mt-3 max-w-[13rem] text-xs font-bold leading-snug text-white drop-shadow">{g.tag}</p>
         </div>
         <AltitudeGauge score={0} labels />
         <div className="flex-1" />
         <div className={cn(GLASS, 'pointer-events-auto rounded-3xl p-4 text-center')}>
-          <p className="text-[11px] font-black uppercase tracking-[0.22em] text-brand-yellow">{total} კითხვა · {Math.round(windowMs / 1000)} წამი თითოზე</p>
-          <p className="mt-1 text-sm font-bold text-white/85">ჩაწერე ნებისმიერი სწორი პასუხი. რაც უფრო იშვიათია, მით მეტი ქულა.</p>
+          <p className="text-xs font-black text-brand-yellow">{total} კითხვა · {Math.round(windowMs / 1000)} წამი თითოზე</p>
+          <p className="mt-1 text-sm font-bold text-white">ჩაწერე ნებისმიერი სწორი პასუხი. რაც უფრო იშვიათია, მით მეტი ქულა.</p>
           <p className="mt-2 text-5xl font-black tabular-nums text-white" style={poppins}>{startsIn}</p>
         </div>
       </>
@@ -221,7 +221,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
               className={cn(GLASS, 'pointer-events-auto flex items-center gap-3 rounded-3xl shadow-2xl shadow-black/40', compact ? 'mt-2 p-2' : 'mt-3 p-3')}>
               <TimerRing seconds={ready ? Math.ceil(msLeft / 1000) : Math.round(windowMs / 1000)} share={ready ? msLeft / windowMs : 1} urgent={ready && msLeft <= 5_000} />
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-brand-yellow">{g.kick(q + 1, total)}</p>
+                <p className="text-xs font-black text-brand-yellow">{g.kick(q + 1, total)}</p>
                 <p className={cn('font-black leading-tight', compact ? 'text-sm' : prompt.length > 90 ? 'text-base' : 'text-lg')} style={poppins} data-sky-shot-prompt>{prompt}</p>
               </div>
             </motion.div>
@@ -232,13 +232,13 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
             A phone keyboard leaves little room: the answer box wins. */}
         {canAnswer && current && (
           <div className={cn('pointer-events-none mt-3 flex flex-col items-center text-center', compact && 'hidden')}>
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">{g.altitude}</p>
-            <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>
+            <p className="text-xs font-black text-white/70">{g.altitude}</p>
+            <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked * scale)}</span>
             <AnimatePresence>
               {landed && (
                 <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }} className="relative mt-2">
                   {tier !== null && tier >= 2 && <Burst colour={TIER_GLOW[tier]} />}
-                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? '#ffffff' : TIER_GLOW[tier] }} data-sky-shot-climb>
+                  <p className="flex items-center gap-2 rounded-full bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? '#ffffff' : TIER_GLOW[tier] }} data-sky-shot-climb>
                     <span aria-hidden>{tier === null ? '💨' : TIER_EMOJI[tier]}</span>
                     <span>{tier === null ? g.miss : `▲ ${formatAltitude(metresAt(heightOfScore((banked + current.points) * scale)) - metresAt(heightOfScore(banked * scale)))}`}</span>
                     <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-black">+{current.points}</span>
@@ -260,7 +260,7 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
                   <AnswerCheck key="checking" text={sent?.text ?? ''} copy={g} clockLine={CLOCK_LINE} />
                 ) : wrong && (
                   <motion.p key={wrong.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }}
-                    className={cn('mx-auto w-fit max-w-full rounded-2xl px-4 py-1 text-sm font-black leading-snug shadow-lg', wrong.unsure ? 'line-clamp-2 bg-brand-yellow text-black' : 'truncate bg-brand-red-soft text-white')}>
+                    className={cn('mx-auto w-fit max-w-full rounded-2xl px-4 py-1 text-sm font-black leading-snug shadow-lg', wrong.unsure ? 'line-clamp-2 bg-brand-yellow text-black' : 'truncate bg-brand-red-soft text-play-ink')}>
                     {wrong.unsure ? g.unsure(wrong.text) : g.wrong(wrong.text)}
                   </motion.p>
                 )}
@@ -270,44 +270,44 @@ export function SkyShotShowStage({ attempt, total, now, intro, revealed, canAnsw
               {/* readOnly, not disabled: a disabled input drops focus and closes the phone keyboard between guesses. */}
               <input ref={input} value={draft} readOnly={!canType} onChange={(e) => { setDraft(e.target.value.slice(0, 60)); if (wrong) setWrong(null); }} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
                 placeholder={pending ? '' : note ?? g.placeholder} aria-label={g.placeholder}
-                className={cn('h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/45', !canType && 'opacity-60')} style={poppins} />
+                className={cn('h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/50', !canType && 'opacity-60')} style={poppins} />
               <button type="submit" disabled={!canType || !draft.trim()} aria-label="OK"
-                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black shadow-[0_3px_0_#b98a00] transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
+                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
             </form>
           </div>
         )}
         {canAnswer && !revealed && !closed && !pending && now >= attempt.deadlineAt && now < attempt.deadlineAt + CHECKS_END_MS && (
-          <p className={cn(GLASS, 'pointer-events-auto mx-auto w-fit rounded-full px-4 py-2 text-sm font-bold text-white/85')} role="status">{wrong ? (wrong.unsure ? `„${wrong.text}“ ვერ დადასტურდა` : g.wrong(wrong.text)) : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>
+          <p className={cn(GLASS, 'pointer-events-auto mx-auto w-fit rounded-full px-4 py-2 text-sm font-bold text-white')} role="status">{wrong ? (wrong.unsure ? `„${wrong.text}“ ვერ დადასტურდა` : g.wrong(wrong.text)) : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>
         )}
         {!canAnswer && !revealed && (
-          <p className={cn(GLASS, 'pointer-events-auto mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-white/85')}><Eye className="size-4" aria-hidden />{eliminated ? 'გავარდი · უყურებ' : 'უყურებ'}</p>
+          <p className={cn(GLASS, 'pointer-events-auto mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-white')}><Eye className="size-4" aria-hidden />{eliminated ? 'გავარდი · უყურებ' : 'უყურებ'}</p>
         )}
 
         <AnimatePresence>
           {(showResult || revealed) && (
             <Sheet key={`result-${id}`} tall={revealed}>
               <div role="status">
-                <p className="text-xs font-bold text-white/55">{prompt}</p>
+                <p className="text-xs font-bold text-white/70">{prompt}</p>
                 {canAnswer && current && (
                   <>
                     <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{current.name ?? (tier !== null ? 'შენი პასუხი ჩაითვალა' : sent?.text ?? g.missLine)}</p>
                     {tier !== null ? <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p> : <p className="mt-1 text-sm text-white/70">{g.missLine}</p>}
                   </>
                 )}
-                {!revealed && <p className="mt-3 text-xs font-bold text-white/50">{now < attempt.deadlineAt ? <>დაელოდე, სანამ დრო ამოიწურება · <span className="tabular-nums text-brand-yellow">{Math.ceil(msLeft / 1000)}</span></> : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>}
+                {!revealed && <p className="mt-3 text-xs font-bold text-white/70">{now < attempt.deadlineAt ? <>დაელოდე, სანამ დრო ამოიწურება · <span className="tabular-nums text-brand-yellow">{Math.ceil(msLeft / 1000)}</span></> : 'დრო ამოიწურა · პასუხები მოწმდება…'}</p>}
                 {revealed && found.length > 0 && (
                   <>
-                    <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_EMOJI[0]} {g.obvious}</p>
+                    <p className="mt-4 text-xs font-black text-white/70">{TIER_EMOJI[0]} {g.obvious}</p>
                     <Chips names={found.map((r) => `${pick(r.name)} · ${r.count}`)} />
                   </>
                 )}
                 {revealed && missed.length > 0 && (
                   <>
-                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">{TIER_EMOJI[TIER_EMOJI.length - 1]} {g.rarest}</p>
+                    <p className="mt-3 text-xs font-black text-brand-yellow">{TIER_EMOJI[TIER_EMOJI.length - 1]} {g.rarest}</p>
                     <Chips names={missed.map((r) => pick(r.name))} />
                   </>
                 )}
-                {revealed && fits !== null && <p className="mt-3 text-xs text-white/50">{g.answers(fits)}</p>}
+                {revealed && fits !== null && <p className="mt-3 text-xs text-white/70">{g.answers(fits)}</p>}
                 {revealed && <div className="mt-4 xl:hidden">{board}</div>}
               </div>
             </Sheet>
@@ -352,12 +352,12 @@ function Header({ onExit, pips, q, total, points, rank, alive, canAnswer, elimin
       {/* Ten pips are wider than a phone's top bar: their own row there, shrunk to fit. */}
       <div className={cn('order-last h-8 w-full justify-center sm:order-none sm:flex sm:w-auto', compact ? 'hidden' : 'flex')}><div className="origin-top scale-[0.8] sm:scale-100"><Pips results={pips} current={canAnswer ? q : null} total={total} /></div></div>
       {canAnswer ? (
-        <p className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-black/45 pl-1 pr-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
+        <p className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-black/45 pl-1 pr-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
           <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-sm text-black">{rank != null ? placeOf(rank) : '–'}</span>
-          <span dir="ltr"><span className="text-lg text-brand-yellow" data-daily-score>{points}</span>{outOf && <span className="text-[11px] text-white/55">/{total * 100}</span>}</span>
+          <span dir="ltr"><span className="text-lg text-brand-yellow" data-daily-score>{points}</span>{outOf && <span className="text-xs text-white/70">/{total * 100}</span>}</span>
         </p>
       ) : (
-        <span className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 text-sm font-black tabular-nums backdrop-blur-md" style={poppins}>
+        <span className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-black/45 px-3 text-sm font-black tabular-nums backdrop-blur-md" style={poppins}>
           {eliminated ? 'OUT' : <Eye className="size-4" aria-hidden />} {alive}
         </span>
       )}

@@ -39,7 +39,7 @@ function MedalText({ kind, text, metal }: { kind: "wl" | "season"; text: string;
   return (
     <div
       className="absolute flex items-center justify-center font-poppins font-black leading-none"
-      style={{ left: `${(medal.cx - medal.d / 2) * 100}%`, width: `${medal.d * 100}%`, top: `calc(${medal.cy * 100}% - ${medal.d * 50}cqw)`, height: `${medal.d * 100}cqw`, color: METAL_INK[metal].mid, fontSize: text.length > 1 ? "6.5cqw" : "8.5cqw", textShadow: "0 1px 0 rgba(0,0,0,0.6)" }}
+      style={{ left: `${(medal.cx - medal.d / 2) * 100}%`, width: `${medal.d * 100}%`, top: `calc(${medal.cy * 100}% - ${medal.d * 50}cqw)`, height: `${medal.d * 100}cqw`, color: METAL_INK[metal].mid, fontSize: text.length > 1 ? "6.5cqw" : "8.5cqw", }}
       data-flair-medal
     >
       {text}
@@ -59,13 +59,13 @@ export function StampWords({ kind, stamp, metal }: { kind: "wl" | "season"; stam
   const c = METAL_INK[metal];
   return (
     <div
-      className="absolute flex flex-col items-center justify-center overflow-hidden text-center font-poppins uppercase leading-none"
-      style={{ top: `${plate.top * 100}%`, height: `${plate.height * 100}%`, left: `${plate.inset * 100}%`, right: `${plate.inset * 100}%`, color: c.mid, textShadow: "0 1px 0 rgba(0,0,0,0.55)" }}
+      className="absolute flex flex-col items-center justify-center overflow-hidden text-center font-poppins leading-none"
+      style={{ top: `${plate.top * 100}%`, height: `${plate.height * 100}%`, left: `${plate.inset * 100}%`, right: `${plate.inset * 100}%`, color: c.mid, }}
       title={`${stamp.top} · ${stamp.bottom}`}
       data-flair-stamp
     >
       <span className="sr-only">{stamp.top}</span>
-      <span className="max-w-full truncate font-black leading-[1.1] tracking-[0.02em]" style={{ fontSize: fitCqw(stamp.bottom, plate.inset, 7.6) }}>{stamp.bottom}</span>
+      <span className="max-w-full truncate font-black leading-[1.1]" style={{ fontSize: fitCqw(stamp.bottom, plate.inset, 7.6) }}>{stamp.bottom}</span>
     </div>
   );
 }

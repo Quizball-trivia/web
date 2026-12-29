@@ -65,8 +65,8 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
 
   return (
     <div className="w-full font-poppins" data-coin-top-up={slug ?? ""}>
-      {!offerOnly && <div className="text-center text-[15px] font-semibold leading-tight text-white">{t("store.topUp.need", { n: n(short) })}</div>}
-      {!offerOnly && <div className="mt-1 text-center text-[13px] font-medium text-white/65">{t("store.topUp.have", { n: n(coins) })}</div>}
+      {!offerOnly && <div className="text-center text-base font-semibold leading-tight text-white">{t("store.topUp.need", { n: n(short) })}</div>}
+      {!offerOnly && <div className="mt-1 text-center text-sm font-medium text-white/70">{t("store.topUp.have", { n: n(coins) })}</div>}
       {offer && slug && (
         <Link href={`/store?offer=${encodeURIComponent(slug)}`} data-coin-top-up-offer={slug}
           onClick={() => {
@@ -74,15 +74,15 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
             if (place !== "store") markStoreSource(place === "play" ? "dress_up" : place === "result" ? "shirt_goal" : place);
             onLeave?.();
           }}
-          className={`${offerOnly ? "" : "mt-4 "}flex min-h-[64px] w-full items-center gap-3 rounded-[16px] bg-brand-yellow px-4 py-2.5 text-start text-black transition-transform active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>
+          className={`${offerOnly ? "" : "mt-4"}flex min-h-[64px] w-full items-center gap-3 rounded-xl bg-brand-yellow px-4 py-2.5 text-start text-black transition-transform active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>
           <CoinIcon size={36} />
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-bold leading-tight">{t("store.rm.coins", { count: n(coinsOf(offer)) })}</span>
-            <span className="mt-0.5 block text-[12px] font-semibold leading-tight text-black/75">
+            <span className="block text-base font-bold leading-tight">{t("store.rm.coins", { count: n(coinsOf(offer)) })}</span>
+            <span className="mt-0.5 block text-xs font-semibold leading-tight text-black/75">
               {t(bundle ?? "store.topUp.get")}{items > 0 ? ` ${t("store.topUp.items", { n: n(items) })}` : ""}
             </span>
           </span>
-          <bdi dir="ltr" className="shrink-0 text-[18px] font-bold tabular-nums">{formatUsd(priceCents)}</bdi>
+          <bdi dir="ltr" className="shrink-0 text-xl font-bold tabular-nums">{formatUsd(priceCents)}</bdi>
         </Link>
       )}
     </div>

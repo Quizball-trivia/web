@@ -731,47 +731,47 @@ export function LobbySettings({
   };
 
   const setup = (
-    <div data-setup="" className="rounded-[20px]">
+    <div data-setup="" className="rounded-xl">
       {!isHost && (
         <div data-host-only="" className="px-3 pb-1 flex items-center justify-end">
           <span
-            className="flex items-center gap-1.5 text-brand-slate uppercase"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 10, letterSpacing: '0.08em' }}
+            className="flex items-center gap-1.5 text-brand-slate"
+            style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, }}
           >
             <Lock className="size-3" /> {t("friend.hostOnly")}
           </span>
         </div>
       )}
 
-      <div className="rounded-[20px] px-3 py-5 space-y-4">
+      <div className="rounded-xl px-3 py-5 space-y-4">
         {/* Mode Selector */}
         <div className="space-y-4">
           <span
-            className="text-brand-slate uppercase"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+            className="text-brand-slate"
+            style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, }}
           >
             {t("friend.matchMode")}
           </span>
           {isPartyLocked ? (
-            <div className="rounded-[14px] border border-white/10 bg-white/[0.03] p-1.5 backdrop-blur-sm">
-              <div className="flex items-center justify-between rounded-[10px] bg-brand-blue px-4 py-3 text-white">
+            <div className="rounded-xl bg-line/30 p-1.5 backdrop-blur-sm">
+              <div className="flex items-center justify-between rounded-lg bg-raised px-4 py-3 text-white">
                 <div>
                   <div
-                    className="uppercase"
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.04em' }}
+                    className=""
+                    style={{ fontFamily: "'Poppins', sans-serif", fontSize: 14, }}
                   >
                     {t("friend.partyQuiz")}
                   </div>
                   <div
                     className="text-white/70"
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 10 }}
+                    style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12 }}
                   >
                     {t("friend.partyLockedHint")}
                   </div>
                 </div>
                 <span
-                  className="rounded-full bg-white/15 px-2.5 py-1 uppercase text-white"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 10, letterSpacing: '0.06em' }}
+                  className="rounded-full bg-line/80 px-2.5 py-1 text-white"
+                  style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, }}
                 >
                   {memberCount}/6
                 </span>
@@ -792,12 +792,12 @@ export function LobbySettings({
               expanded={{ open: pickerExpanded, setOpen: setPickerExpanded }}
             />
           )}
-          {isPartyLocked && <p className="text-xs text-white/75">{t("friend.partyDescription")}</p>}
+          {isPartyLocked && <p className="text-xs text-white/70">{t("friend.partyDescription")}</p>}
         </div>
 
         {/* Edit options only after the server confirms which game owns them. */}
         {isAuctionMode && (
-          <div hidden={pickerOpen} className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+          <div hidden={pickerOpen} className="space-y-3 rounded-xl bg-line/30 p-4 backdrop-blur-sm">
             {serverMode === 'auction' && auctionOptions?.enabled && (
               <AuctionRoomOptions key={lobbyId} lobbyId={lobbyId} hostUserId={lobby?.members.find((member) => member.isHost)?.userId ?? null} options={settings?.roomOptions ?? null} catalog={auctionOptions} unlocked={settings?.auctionPacksUnlocked} memberCount={memberCount} canEdit={canEdit} isHost={isHost} onChange={(options) => onRoomOptions?.(options)} />
             )}
@@ -808,7 +808,7 @@ export function LobbySettings({
         )}
 
         {isFootballGridMode && (
-          <div className="space-y-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+          <div className="space-y-3 rounded-xl bg-line/30 p-4 backdrop-blur-sm">
             {serverMode === 'football_grid' && settings?.gridRules === true && (
               <GridRoomOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
@@ -818,7 +818,7 @@ export function LobbySettings({
 
         {mode === 'room_game' && roomGame && roomGame === serverRoomGame &&
           ['shared_player', 'codenames', 'draft', 'football_race', 'football_treble'].includes(roomGame) && (
-          <div className="rounded-[14px] border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+          <div className="rounded-xl bg-line/30 p-4 backdrop-blur-sm">
             {roomGame === 'shared_player' && (
               <RoomGameOptions options={settings?.roomOptions ?? null} canEdit={canEdit} onChange={(options) => onRoomOptions?.(options)} />
             )}
@@ -840,19 +840,19 @@ export function LobbySettings({
 
         {/* Ranked Sim Info */}
         {mode === 'ranked_sim' && (
-          <div className="p-5 rounded-[14px] bg-white/[0.05] flex flex-col items-center text-center gap-2.5">
+          <div className="p-5 rounded-xl bg-line/30 flex flex-col items-center text-center gap-2.5">
             <div className="size-14 rounded-full bg-brand-orange flex items-center justify-center">
               <Trophy className="size-7 text-white" strokeWidth={2.5} />
             </div>
             <h4
-              className="text-brand-orange uppercase"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 16, letterSpacing: '0.04em' }}
+              className="text-brand-orange"
+              style={{ fontFamily: "'Poppins', sans-serif", fontSize: 16, }}
             >
               {t("friend.rankedSimHeader")}
             </h4>
             <p
-              className="text-white/65 max-w-xs"
-              style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 12, lineHeight: 1.45 }}
+              className="text-white/70 max-w-xs"
+              style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, lineHeight: 1.45 }}
             >
               {t("friend.rankedSimDescriptionLong")}
             </p>
@@ -867,8 +867,8 @@ export function LobbySettings({
       {/* Lobby Visibility */}
       <div className="space-y-4">
         <span
-          className="text-brand-slate uppercase"
-          style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+          className="text-brand-slate"
+          style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, }}
         >
           {t("friend.lobbyVisibility")}
         </span>
@@ -876,13 +876,13 @@ export function LobbySettings({
           onClick={handleVisibilityClick}
           disabled={!canEdit}
           className={cn(
-            "w-full flex items-center justify-between gap-2 p-3 rounded-[14px] border-2 border-brand-green bg-transparent transition-colors",
+            "w-full flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-line bg-transparent transition-colors",
             !canEdit && "opacity-50 cursor-not-allowed"
           )}
         >
           <div className="flex min-w-0 items-center gap-2">
             <div className={cn(
-              "size-9 shrink-0 rounded-[10px] flex items-center justify-center",
+              "size-9 shrink-0 rounded-lg flex items-center justify-center",
               isPublic ? "bg-brand-green" : "bg-surface-card-tint"
             )}>
               {isPublic ? <Eye className="size-4 text-white" /> : <EyeOff className="size-4 text-brand-slate" />}
@@ -890,13 +890,13 @@ export function LobbySettings({
             <div className="min-w-0 text-start [overflow-wrap:anywhere]">
               <div
                 className="text-white"
-                style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
+                style={{ fontFamily: "'Poppins', sans-serif", fontSize: 14, }}
               >
                 {isPublic ? t('friend.lobbyVisibilityPublic') : t('friend.lobbyVisibilityPrivate')}
               </div>
               <div
                 className="leading-snug text-white/70"
-                style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
+                style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12 }}
               >
                 {isPublic
                   ? t('friend.lobbyVisibilityPublicHint')
@@ -920,8 +920,8 @@ export function LobbySettings({
       {isFriendlyMode && (
         <div className="space-y-4">
           <span
-            className="text-brand-slate uppercase"
-            style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+            className="text-brand-slate"
+            style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, }}
           >
             {t("friend.categoriesTitle")}
           </span>
@@ -929,13 +929,13 @@ export function LobbySettings({
             onClick={handleRandomToggle}
             disabled={!canEdit}
             className={cn(
-              "w-full flex items-center justify-between gap-2 p-3 rounded-[14px] border-2 border-brand-yellow bg-transparent transition-colors",
+              "w-full flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-brand-yellow bg-transparent transition-colors",
               !canEdit && "opacity-50 cursor-not-allowed"
             )}
           >
             <div className="flex min-w-0 items-center gap-2">
               <div className={cn(
-                "size-9 shrink-0 rounded-[10px] flex items-center justify-center",
+                "size-9 shrink-0 rounded-lg flex items-center justify-center",
                 isRandom ? "bg-brand-yellow" : "bg-surface-card-tint"
               )}>
                 <Shuffle className={cn("size-4", isRandom ? "text-surface-page" : "text-brand-slate")} />
@@ -943,13 +943,13 @@ export function LobbySettings({
               <div className="min-w-0 text-start [overflow-wrap:anywhere]">
                 <div
                   className="text-white"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: '0.02em' }}
+                  style={{ fontFamily: "'Poppins', sans-serif", fontSize: 14, }}
                 >
                   {t("friend.randomCategories")}
                 </div>
                 <div
                   className="leading-snug text-white/70"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
+                  style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12 }}
                 >
                   {isRandom ? t("friend.randomCategoriesOn") : t("friend.randomCategoriesOff")}
                 </div>
@@ -970,28 +970,28 @@ export function LobbySettings({
             <>
               <p
                 className="leading-snug text-white/70"
-                style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 500, fontSize: 11 }}
+                style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12 }}
               >
                 {mode === 'friendly_party_quiz'
                   ? t("friend.pickCategoryParty")
                   : t("friend.pickCategoryClassic")}
               </p>
               <div className="relative">
-                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 size-4 text-white/45" />
+                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 size-4 text-white/50" />
                 <input
                   type="text"
                   placeholder={t("friend.searchCategoryPlaceholder")}
                   value={categorySearch}
                   onChange={(e) => setCategorySearch(e.target.value)}
-                  className="h-11 w-full rounded-[14px] border-2 border-brand-blue bg-transparent ps-10 pe-3 text-sm uppercase text-white outline-none placeholder:text-white/40 placeholder:tracking-[0.06em] focus:outline-none"
-                  style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.04em' }}
+                  className="h-11 w-full rounded-xl border-2 border-line bg-transparent ps-10 pe-3 text-sm text-white outline-none placeholder:text-white/50 focus:outline-none"
+                  style={{ fontFamily: "'Poppins', sans-serif", }}
                 />
               </div>
-              <div className="max-h-72 overflow-y-auto space-y-2 pr-1 scrollbar-thin scrollbar-thumb-[#243B44] scrollbar-track-transparent">
+              <div className="max-h-72 overflow-y-auto space-y-2 pr-1 scrollbar-thin scrollbar-thumb-[#0D2A4A] scrollbar-track-transparent">
                 {filteredCategories.length === 0 ? (
                   <p
-                    className="py-6 text-center text-brand-slate uppercase"
-                    style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+                    className="py-6 text-center text-brand-slate"
+                    style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, }}
                   >
                     {t("friend.noCategoryMatchesSearch", { query: categorySearch })}
                   </p>
@@ -1012,9 +1012,9 @@ export function LobbySettings({
                       onClick={() => toggleCategory(cat.id)}
                       disabled={!canEdit || isRandom}
                       aria-pressed={isSelected}
-                      style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0.02em' }}
+                      style={{ fontFamily: "'Poppins', sans-serif", }}
                       className={cn(
-                        "w-full flex min-w-0 items-center gap-2 px-3 py-3.5 rounded-[14px] transition-colors border-2 bg-white/[0.04] hover:bg-white/[0.08]",
+                        "w-full flex min-w-0 items-center gap-2 px-3 py-3.5 rounded-xl transition-colors border-2 bg-line/30 hover:bg-line/50",
                         isFirstHalf
                           ? "border-brand-green text-white"
                           : isSecondHalf
@@ -1033,14 +1033,14 @@ export function LobbySettings({
                       {supportsSecondHalf && (isSelected || isNextSecondHalf) && (
                         <span
                           className={cn(
-                            "shrink-0 rounded-full px-2 py-0.5 uppercase",
+                            "shrink-0 rounded-full px-2 py-0.5",
                             isFirstHalf
                               ? "bg-brand-green/20 text-brand-green"
                               : isSecondHalf
                                 ? "bg-brand-yellow/20 text-brand-yellow"
-                                : "bg-white/10 text-white/45"
+                                : "bg-line/50 text-white/50"
                           )}
-                          style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 9, letterSpacing: '0.06em' }}
+                          style={{ fontFamily: "'Poppins', sans-serif", fontSize: 9, }}
                         >
                           {isFirstHalf
                             ? t("friend.firstHalfBadge")

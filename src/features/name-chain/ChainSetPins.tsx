@@ -35,8 +35,8 @@ export function ChainSetPins({ view, order, state }: { view: NameChainView; orde
   return (
     <SetPin width={5.4} at={(now, out) => { out.x = SHOW.x + (state.current.reduced ? 0 : jolt(now, state.current.hits)); out.y = broken ? 4.3 : 2.05; out.z = SHOW.z + 1.2; return true; }}>
       <motion.div key={`${view.chain.length}-${current.name}`} initial={{ scale: 0.4, y: -60, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 420, damping: 19 }} className="flex w-[440px] justify-center">
-        <span data-chain-name={seat} className={cn("max-w-full rounded-2xl border-4 px-5 py-1.5 text-center font-black uppercase leading-tight text-white shadow-2xl", current.game.length > 13 ? "text-[30px]" : "text-[42px]",
-          broken ? "border-brand-red bg-slate-900" : seat === 0 ? "border-brand-green bg-slate-950" : seat === 1 ? "border-brand-blue bg-slate-950" : "border-white/40 bg-slate-950")}>
+        <span data-chain-name={seat} className={cn("max-w-full rounded-2xl border-4 px-5 py-1.5 text-center font-black leading-tight text-white shadow-2xl", current.game.length > 13 ? "text-3xl" : "text-4xl",
+          broken ? "border-brand-red bg-slate-900" : seat === 0 ? "border-brand-green bg-slate-950" : seat === 1 ? "border-brand-blue bg-slate-950" : "border-line bg-slate-950")}>
           <Lettered name={current.game} />
         </span>
       </motion.div>

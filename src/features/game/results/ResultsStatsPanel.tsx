@@ -52,13 +52,13 @@ export function MatchStatsDropdown({
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="mx-auto flex h-[48px] items-center justify-center gap-2.5 rounded-full border-2 border-white/15 bg-transparent px-7 text-[13px] font-bold uppercase tracking-wider text-white/85 transition-all hover:border-white/30 hover:text-white md:h-[52px] md:px-8 md:text-[14px]"
+        className="mx-auto flex h-[48px] items-center justify-center gap-2.5 rounded-full border-2 border-line bg-transparent px-7 text-sm font-bold text-white transition-all hover:border-line hover:text-white md:h-[52px] md:px-8 md:text-sm"
       >
         <span>{t('results.matchStats')}</span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="inline-block text-[11px] leading-none"
+          className="inline-block text-xs leading-none"
         >
           ▾
         </motion.span>
@@ -132,7 +132,7 @@ function StatsPanel({
   const hasDots = Boolean(playerQuestionResults || opponentQuestionResults);
 
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl border-2 border-white/10 bg-transparent">
+    <div className="mt-4 overflow-hidden rounded-2xl border-2 border-line bg-transparent">
       {hasDots && (
         <div className="px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
           <QuestionResultStrips
@@ -145,12 +145,12 @@ function StatsPanel({
       )}
 
       {/* You vs Opp header */}
-      <div className={cn('grid grid-cols-[1fr_auto_1fr] items-center px-5 pb-3 sm:px-6', hasDots && 'border-t border-white/10 pt-4')}>
-        <div className="text-center text-[13px] font-bold uppercase tracking-wider text-white/75 sm:text-[14px]">
+      <div className={cn('grid grid-cols-[1fr_auto_1fr] items-center px-5 pb-3 sm:px-6', hasDots && 'border-t border-line pt-4')}>
+        <div className="text-center text-sm font-bold text-white/70 sm:text-sm">
           {t('results.you')}
         </div>
         <div className="w-12" aria-hidden="true" />
-        <div className="text-center text-[13px] font-bold uppercase tracking-wider text-white/75 sm:text-[14px]">
+        <div className="text-center text-sm font-bold text-white/70 sm:text-sm">
           {t('results.opp')}
         </div>
       </div>
@@ -181,21 +181,21 @@ function StatsPanel({
 
       {/* XP footer */}
       {xpEarned !== undefined && (
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 px-5 py-3.5 sm:px-6">
+        <div className="flex items-center justify-center gap-2 border-t border-line px-5 py-3.5 sm:px-6">
           {xpEarned > 0 ? (
             <>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-white/55">{t('results.xp')}</span>
-              <span className="text-[18px] font-semibold tabular-nums text-brand-green">
+              <span className="text-xs font-bold text-white/70">{t('results.xp')}</span>
+              <span className="text-xl font-bold tabular-nums text-brand-green">
                 +{xpEarned}
               </span>
               {level != null && xpToNextLevel != null && (
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-brand-cyan">
+                <span className="text-xs font-semibold text-white/70">
                   {t('results.levelAndXpToNext', { level, xp: xpToNextLevel })}
                 </span>
               )}
             </>
           ) : (
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-white/40">
+            <span className="text-xs font-semibold text-white/50">
               {t('results.noXpEarned')}
             </span>
           )}
@@ -219,19 +219,19 @@ function ComparisonRow({
   oppBetter: boolean;
 }) {
   const winnerClass = 'text-white font-bold';
-  const loserClass = 'text-white/40 font-semibold';
-  const tieClass = 'text-white/85 font-semibold';
+  const loserClass = 'text-white/50 font-semibold';
+  const tieClass = 'text-white font-semibold';
   const youClass = youBetter ? winnerClass : oppBetter ? loserClass : tieClass;
   const oppClass = oppBetter ? winnerClass : youBetter ? loserClass : tieClass;
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center border-t border-white/[0.06] py-3 first:border-t-0">
-      <span className={cn('text-center text-[20px] tabular-nums sm:text-[22px]', youClass)}>
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center border-t border-line py-3 first:border-t-0">
+      <span className={cn('text-center text-xl tabular-nums sm:text-xl', youClass)}>
         {you}
       </span>
-      <span className="w-12 text-center text-[10px] font-bold uppercase tracking-wider text-white/40">
+      <span className="w-12 text-center text-xs font-bold text-white/50">
         {label}
       </span>
-      <span className={cn('text-center text-[20px] tabular-nums sm:text-[22px]', oppClass)}>
+      <span className={cn('text-center text-xl tabular-nums sm:text-xl', oppClass)}>
         {opp}
       </span>
     </div>
@@ -291,12 +291,12 @@ function QuestionDotRow({
 
   return (
     <div className="flex items-center gap-3">
-      <span className="w-10 shrink-0 text-[12px] font-bold uppercase tracking-wider text-white/75 sm:text-[13px]">
+      <span className="w-10 shrink-0 text-xs font-bold text-white/70 sm:text-sm">
         {label}
       </span>
       <div className="flex flex-1 items-center justify-center gap-2">
         <DotGroup dots={firstHalf} />
-        <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+        <span className="h-3 w-px bg-line/80" aria-hidden="true" />
         <DotGroup dots={secondHalf} />
       </div>
     </div>

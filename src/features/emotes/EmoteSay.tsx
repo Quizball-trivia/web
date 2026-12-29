@@ -71,7 +71,7 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, cl
         onClick={() => (can ? setOpen((value) => !value) : setMuted(false))}
         aria-expanded={can ? open : undefined}
         aria-label={can ? t('emotes.say') : t('emotes.unmute')}
-        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-2xl border-[3px] border-black px-2.5 py-1 text-center text-[13px] leading-[1.1] text-black shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-2xl border-[3px] border-black px-2.5 py-1 text-center text-sm leading-[1.1] text-black transition hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         style={{ backgroundColor: PAPER, fontFamily: "'Poppins', sans-serif", fontWeight: 900 }}
         initial={still ? false : { scale: 0 }}
         animate={{ scale: 1 }}

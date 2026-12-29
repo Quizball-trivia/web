@@ -31,18 +31,18 @@ export function GridSuggestionRow({ player, locale, active, facts, portrait }: {
   const born = shown && player.born ? fillFeedback(copy.bornIn, { n: player.born }) : null;
   const details = [born, position].filter(Boolean).join(' · ');
   return (
-    <span className={cn('flex w-full items-center gap-3 px-2.5 py-2 text-start', active ? 'bg-brand-blue/45' : 'hover:bg-white/5')}>
+    <span className={cn('flex w-full items-center gap-3 px-2.5 py-2 text-start', active ? 'bg-brand-blue/45' : 'hover:bg-line/30')}>
       {portrait ?? <FootballGridPortrait source={player.img} playerId={player.id} className="size-10 shrink-0 bg-surface-input" />}
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="min-w-0 whitespace-normal font-poppins text-sm font-bold leading-tight text-white [overflow-wrap:anywhere]">{name}</span>
-          {name !== player.nameEn && <span className="shrink-0 font-poppins text-[10px] font-semibold text-white/40">{player.nameEn}</span>}
+          {name !== player.nameEn && <span className="shrink-0 font-poppins text-xs font-semibold text-white/50">{player.nameEn}</span>}
         </span>
         {(flag || details) && (
-          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 font-poppins text-[11px] font-semibold text-white/60">
-            {flag?.src && <img src={flag.src} alt="" className="h-3 w-[18px] shrink-0 rounded-[2px] object-cover ring-1 ring-white/20" />}
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 font-poppins text-xs font-semibold text-white/70">
+            {flag?.src && <img src={flag.src} alt="" className="h-3 w-[18px] shrink-0 rounded-[2px] object-cover ring-1 ring-line" />}
             {flag && <span className="min-w-0 truncate">{flag.label}</span>}
-            {flag && details && <span aria-hidden className="text-white/30">·</span>}
+            {flag && details && <span aria-hidden className="text-white/50">·</span>}
             {details && <span className="shrink-0 tabular-nums">{details}</span>}
           </span>
         )}

@@ -55,22 +55,22 @@ export function WelcomeAuthNoticeModal({
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent className="max-w-sm w-[90vw] rounded-[24px] border-0 bg-brand-blue p-7 text-center sm:p-9 [&>button:last-child]:hidden focus:outline-none">
+      <DialogContent className="max-w-sm w-[90vw] rounded-xl border-0 bg-surface p-7 text-center sm:p-9 [&>button:last-child]:hidden focus:outline-none">
         <DialogHeader className="items-center text-center">
-          <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-white/15">
+          <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-line/80">
             <Icon className="size-7 text-white" strokeWidth={2.25} aria-hidden="true" />
           </div>
-          <DialogTitle className="text-center font-poppins text-[20px] font-semibold text-white sm:text-[22px]">
+          <DialogTitle className="text-center font-poppins text-xl font-bold text-white sm:text-xl">
             {title}
           </DialogTitle>
-          <DialogDescription className="mt-2 text-center font-poppins text-[13px] font-medium leading-relaxed text-white/85 sm:text-[14px]">
+          <DialogDescription className="mt-2 text-center font-poppins text-sm font-medium leading-relaxed text-white sm:text-sm">
             {body}
           </DialogDescription>
         </DialogHeader>
 
         <div className="mt-5 flex flex-col gap-2.5">
           {restoreError ? (
-            <p className="rounded-[16px] bg-red-500/15 px-4 py-3 font-poppins text-xs font-semibold text-white">
+            <p className="rounded-xl bg-red-500/15 px-4 py-3 font-poppins text-xs font-semibold text-white">
               {restoreError}
             </p>
           ) : null}
@@ -80,7 +80,7 @@ export function WelcomeAuthNoticeModal({
                 type="button"
                 onClick={onRestorePendingDeletion}
                 disabled={restoreSubmitting}
-                className="h-12 w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black transition-opacity hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black transition-opacity hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {restoreSubmitting ? t('welcome.restoringAccount') : t('welcome.restoreAccount')}
               </button>
@@ -88,7 +88,7 @@ export function WelcomeAuthNoticeModal({
                 type="button"
                 onClick={onGoToSignIn}
                 disabled={restoreSubmitting}
-                className="h-11 w-full rounded-[28px] bg-white/10 font-poppins text-xs font-semibold uppercase tracking-wide text-white transition-opacity hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="h-11 w-full rounded-xl bg-line/50 font-poppins text-xs font-semibold text-white transition-opacity hover:bg-line/80 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 {t('welcome.backToLogin')}
               </button>
@@ -97,7 +97,7 @@ export function WelcomeAuthNoticeModal({
             <button
               type="button"
               onClick={isAlreadyRegistered ? onGoToSignIn : onClose}
-              className="h-12 w-full rounded-[28px] bg-white font-poppins text-sm font-semibold uppercase tracking-wide text-brand-blue transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="h-12 w-full rounded-xl bg-white font-poppins text-sm font-semibold text-white/70 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               {isAlreadyRegistered ? t('welcome.goToSignIn') : t('welcome.gotIt')}
             </button>

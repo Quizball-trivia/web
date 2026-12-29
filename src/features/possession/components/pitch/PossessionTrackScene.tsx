@@ -91,7 +91,7 @@ export function PossessionTrackScene({
         y="70"
         width={(playerPosition / 100) * possessionTrackWidth}
         height="90"
-        fill="#1CB0F6"
+        fill="#7FA4FF"
         opacity="0.18"
         rx="6"
         animate={ambientPulses ? { opacity: [0.15, 0.22, 0.15] } : undefined}
@@ -104,7 +104,7 @@ export function PossessionTrackScene({
         y="70"
         width={((100 - playerPosition) / 100) * possessionTrackWidth}
         height="90"
-        fill="#FF4B4B"
+        fill="#FF6660"
         opacity="0.12"
         rx="6"
         animate={ambientPulses ? { opacity: [0.08, 0.15, 0.08] } : undefined}
@@ -248,7 +248,7 @@ function ZoneTrackBands({
 }) {
   const zoneWidth = ZONE_TRACK.width / 3;
   const xOf = (zone: number) => ZONE_TRACK.left + (mirrored ? 2 - zone : zone) * zoneWidth;
-  const colour = attacker === 'player' ? '#1CB0F6' : '#FF4B4B';
+  const colour = attacker === 'player' ? '#7FA4FF' : '#FF6660';
   return (
     <g>
       <rect x={ZONE_TRACK.left} y={ZONE_TRACK.top} width={ZONE_TRACK.width} height={ZONE_TRACK.height} fill="rgba(0,0,0,0.12)" rx="10" />
@@ -290,7 +290,7 @@ function ZoneTrackBands({
             fontWeight="700"
             letterSpacing="0.8"
             fill={zone === column ? '#FFFFFF' : 'rgba(255,255,255,0.55)'}
-            style={{ textTransform: 'uppercase', fontFamily: "'Poppins', sans-serif" }}
+            style={{ fontFamily: "'Poppins', sans-serif" }}
           >
             {label}
           </text>

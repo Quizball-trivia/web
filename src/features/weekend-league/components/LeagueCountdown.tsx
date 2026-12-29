@@ -31,7 +31,7 @@ export function LeagueCountdown({
   size = 'md',
   accent = 'text-brand-yellow',
   plain = false,
-  labelClass = 'text-white/40',
+  labelClass = 'text-white/50',
 }: {
   targetMs: number;
   size?: 'sm' | 'md';
@@ -57,7 +57,7 @@ export function LeagueCountdown({
   // and a frozen 00:00 read as "broken" in playtests. Pulse "starting" instead.
   if (remaining != null && remaining <= 0) {
     return (
-      <div className={`animate-pulse font-poppins text-xl font-black uppercase tracking-widest ${accent}`} style={poppins} role="timer">
+      <div className={`animate-pulse font-poppins text-xl font-black ${accent}`} style={poppins} role="timer">
         {t('weekendLeague.startingNow')}
       </div>
     );
@@ -84,7 +84,7 @@ export function LeagueCountdown({
             >
               {remaining == null ? '—' : String(seg.value).padStart(2, '0')}
             </span>
-            <span className={`mt-1.5 font-poppins text-[11px] font-black uppercase tracking-widest ${labelClass}`}>
+            <span className={`mt-1.5 font-poppins text-xs font-black ${labelClass}`}>
               {t(`weekendLeague.${seg.unit}`)}
             </span>
           </div>

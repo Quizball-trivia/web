@@ -62,11 +62,11 @@ function BoardPicker({ onPick }: { onPick: (b: OwnGoalBoard) => void }) {
     <div className="flex flex-1 flex-col justify-center gap-3">
       {/* 4v4 team framing — the real mode is 2v2–4v4 with a human Scout. */}
       <div className="mb-1 rounded-2xl bg-surface-card-deeper p-3 text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-slate-light">
+        <div className="text-xs font-semibold text-brand-slate-light">
           4v4 team match
         </div>
         <div className="mt-1.5 flex items-center justify-center gap-2 text-xs font-bold">
-          <span className="rounded-lg bg-brand-blue/20 px-2.5 py-1 text-brand-cyan">
+          <span className="rounded-lg bg-raised px-2.5 py-1 text-brand-cyan">
             {OWN_GOAL_TEAM_BLUE.join(" · ")}
           </span>
           <span className="text-brand-slate">vs</span>
@@ -74,7 +74,7 @@ function BoardPicker({ onPick }: { onPick: (b: OwnGoalBoard) => void }) {
             {OWN_GOAL_TEAM_RED.join(" · ")}
           </span>
         </div>
-        <p className="mt-2 text-[11px] text-brand-slate-light">
+        <p className="mt-2 text-xs text-brand-slate-light">
           Your AI Scout gives the clues. Your teammates chime in. You make the calls.
         </p>
       </div>
@@ -91,7 +91,7 @@ function BoardPicker({ onPick }: { onPick: (b: OwnGoalBoard) => void }) {
           <div className="mt-0.5 text-xs text-brand-slate-light">{board.subtitle}</div>
         </button>
       ))}
-      <p className="text-center text-[10px] text-brand-slate">
+      <p className="text-center text-xs text-brand-slate">
         Card photos: Wikimedia Commons (see public/game-mode-lab/cards/CREDITS.md)
       </p>
     </div>
@@ -365,17 +365,17 @@ function Round({
       >
         {turn === "you" && clue ? (
           <>
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-cyan">
+            <div className="text-xs font-semibold text-white/70">
               Your Scout&apos;s clue
             </div>
             <div className="text-lg font-extrabold text-white">{clue.text}</div>
-            <div className="text-[11px] font-semibold text-brand-slate-light">
+            <div className="text-xs font-semibold text-brand-slate-light">
               {guessesLeft} guess{guessesLeft === 1 ? "" : "es"} left (clue + 1 bonus)
             </div>
           </>
         ) : (
           <>
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-red-soft">
+            <div className="text-xs font-semibold text-brand-red-soft">
               Rival Scout
             </div>
             <div className="text-lg font-extrabold text-white">
@@ -398,7 +398,7 @@ function Round({
             >
               <MessageCircle className="size-3.5 shrink-0 text-brand-cyan" />
               <span>
-                <span className="font-bold text-brand-cyan">{hint.teammate}:</span> {hint.text}
+                <span className="font-bold text-white/70">{hint.teammate}:</span> {hint.text}
               </span>
             </motion.div>
           ) : rivalChatter && turn === "opp" ? (
@@ -434,7 +434,7 @@ function Round({
               animate={{ scale: isRivalFocus ? 1.06 : 1 }}
               className={cn(
                 "overflow-hidden rounded-xl border text-center transition-colors",
-                !isFlipped && !isRivalFocus && "border-border bg-surface-card hover:border-white/30",
+                !isFlipped && !isRivalFocus && "border-border bg-surface-card hover:border-line",
                 isRivalFocus && "z-10 border-brand-red-soft ring-2 ring-brand-red-soft/50",
                 isFlipped && card.owner === "you" && "border-brand-blue",
                 isFlipped && card.owner === "rival" && "border-brand-red-soft",
@@ -475,7 +475,7 @@ function Round({
               </div>
               <div
                 className={cn(
-                  "px-1 py-1 text-[10px] font-bold leading-tight text-white",
+                  "px-1 py-1 text-xs font-bold leading-tight text-white",
                   isFlipped && card.owner === "owngoal" ? "bg-brand-red/40" : "bg-surface-card",
                 )}
               >
@@ -552,7 +552,7 @@ function TeamPanel({
               key={name}
               title={name}
               className={cn(
-                "flex size-6 items-center justify-center rounded-full border-2 border-surface-card text-[10px] font-bold text-white",
+                "flex size-6 items-center justify-center rounded-full border-2 border-surface-card text-xs font-bold text-white",
                 color === "blue" ? "bg-brand-blue" : "bg-brand-red-soft",
               )}
             >
@@ -565,7 +565,7 @@ function TeamPanel({
             {claimed}/{total}
           </div>
           {thinking ? (
-            <div className="text-[9px] font-semibold text-brand-slate-light">thinking…</div>
+            <div className="text-xs font-semibold text-brand-slate-light">thinking…</div>
           ) : null}
         </div>
       </div>

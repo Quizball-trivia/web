@@ -134,7 +134,7 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
     <BoardFrame>
       <header className="flex h-10 items-center">
         {!found && (
-          <button type="button" onClick={exit} aria-label={onlineCopy(locale).back} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+          <button type="button" onClick={exit} aria-label={onlineCopy(locale).back} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80">
             <ArrowLeft className="size-5" aria-hidden />
           </button>
         )}
@@ -142,8 +142,8 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
       <div className="m-auto flex w-full max-w-xl flex-col items-center gap-4 pb-4 text-center" data-online-queue={phase} data-seated={joined}>
         <div>
           <Brand copy={copy} className="text-4xl" />
-          <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-brand-yellow" style={poppins}><CoinsLine text={copy.online.coins} /></p>
-          {me.isGuest && <p className="mt-1 text-xs font-bold text-white/60" style={poppins}>{copy.online.guestCoins}</p>}
+          <p className="mt-2 text-xs font-black text-brand-yellow" style={poppins}><CoinsLine text={copy.online.coins} /></p>
+          {me.isGuest && <p className="mt-1 text-xs font-bold text-white/70" style={poppins}>{copy.online.guestCoins}</p>}
         </div>
 
         {/* As big as the screen allows with the brand, the status line and the button still in view. */}
@@ -152,8 +152,8 @@ export function TrebleQueue({ game }: { game: OnlineGameEntry }) {
         </div>
 
         <div aria-live="polite" className="h-16">
-          <p className={cn("text-2xl font-black uppercase", found && "text-brand-green-light")} style={poppins}>{headline}</p>
-          {searching && <p className="mt-1 text-sm font-bold text-white/60">{copy.online.players(joined, TABLE_SEATS)}{elapsed !== null && <> · <span className="tabular-nums">{clock(elapsed)}</span></>}</p>}
+          <p className={cn("text-2xl font-black", found && "text-brand-green-light")} style={poppins}>{headline}</p>
+          {searching && <p className="mt-1 text-sm font-bold text-white/70">{copy.online.players(joined, TABLE_SEATS)}{elapsed !== null && <> · <span className="tabular-nums">{clock(elapsed)}</span></>}</p>}
         </div>
 
         <div className="min-h-[3.25rem] w-full max-w-xs">

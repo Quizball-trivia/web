@@ -12,7 +12,7 @@ import { l10n, type Answer, type Challenge, type ListProgress } from "../board.r
 import { poppins, primaryButton, ranked } from "../board.style";
 
 const promptFont = { ...poppins, fontWeight: 700, fontSize: "clamp(15px, 4.2vw, 22px)" } as const;
-const answerFont = { ...poppins, fontWeight: 600, fontSize: "clamp(14px, 3.8vw, 18px)" } as const;
+const answerFont = { ...poppins, fontSize: "clamp(14px, 3.8vw, 18px)" } as const;
 /** Each answer fades in this long after the one before it (s). */
 const ANSWER_STAGGER_S = 0.08;
 
@@ -46,20 +46,20 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
   return (
     <motion.section aria-label={title} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: "easeOut" }} className="grid gap-2.5">
       <div className="flex items-stretch gap-2">
-        <div className={cn(ranked.pill, "min-h-[44px] min-w-0 flex-1 px-4 py-2 text-center text-xs font-black uppercase leading-tight sm:text-sm")} style={poppins}>{title}</div>
+        <div className={cn(ranked.pill, "min-h-[44px] min-w-0 flex-1 px-4 py-2 text-center text-xs font-black leading-tight sm:text-sm")} style={poppins}>{title}</div>
         {!reveal && secondsLeft !== undefined && secondsLeft !== null && (
           <div className={cn(ranked.pill, "w-16 shrink-0 text-base font-black tabular-nums", secondsLeft <= 5 && "bg-brand-red")} style={poppins}>{secondsLeft}</div>
         )}
       </div>
       {reveal && reveal.right !== null && (
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className={cn("flex items-center justify-center gap-2 rounded-[16px] px-4 py-2.5 text-base font-black uppercase", reveal.right ? "bg-brand-green text-black" : "bg-brand-red text-white")} style={poppins}>
+          className={cn("flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-base font-black", reveal.right ? "bg-brand-green text-black" : "bg-brand-red text-play-ink")} style={poppins}>
           {reveal.right ? <Check className="size-5" /> : <X className="size-5" />}
           <span>{reveal.right ? copy.reveal.right : !sentHere && !locked ? copy.reveal.timeUp : copy.reveal.wrong}</span>
           {reveal.gain && <span className="tabular-nums">· {reveal.gain}</span>}
         </motion.div>
       )}
-      {reveal?.note && <p className="px-1 text-center text-xs font-bold text-white/80">{reveal.note}</p>}
+      {reveal?.note && <p className="px-1 text-center text-xs font-bold text-white/70">{reveal.note}</p>}
       {help && !reveal && <p className="px-1 text-xs font-semibold text-white/70">{help}</p>}
       <div className={cn(ranked.prompt, "min-h-[108px]")} style={promptFont}><p dir="auto" className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(l10n(card.prompt, locale))}</p></div>
       {card.kind === "false" && <p className="px-1 text-xs font-semibold text-white/70">{copy.pickFalse}</p>}
@@ -83,7 +83,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const v = Number(year); if (year.length === 4 && Number.isFinite(v)) answer({ kind: "year", value: v }); }}>
             <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(latinDigits(e.target.value).replace(/\D/g, ""))} placeholder={copy.yearPlaceholder} aria-label={copy.yearPlaceholder} disabled={sent}
               className={cn(ranked.input, "w-32 text-center text-lg tabular-nums")} style={poppins} />
-            <button type="submit" disabled={sent || year.length !== 4} className={cn(primaryButton, "flex-1 rounded-[16px]")}>{copy.send}</button>
+            <button type="submit" disabled={sent || year.length !== 4} className={cn(primaryButton, "flex-1 rounded-xl")}>{copy.send}</button>
           </form>
           <p className="px-1 text-xs font-semibold text-white/70">{copy.yearHelp}</p>
         </>
@@ -94,7 +94,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim() && onGuess) { onGuess(typed.trim()); setTyped(""); } }}>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={copy.listPlaceholder} aria-label={copy.listPlaceholder} disabled={sent}
               className={cn(ranked.input, "min-w-0 flex-1 text-sm")} style={poppins} />
-            <button type="submit" disabled={sent || !typed.trim()} className={cn(primaryButton, "rounded-[16px] px-4")}>{copy.add}</button>
+            <button type="submit" disabled={sent || !typed.trim()} className={cn(primaryButton, "rounded-xl px-4")}>{copy.add}</button>
             <span className={cn(ranked.pill, "px-3 text-sm font-black tabular-nums")} style={poppins}>{copy.listProgress(found, card.need)}</span>
           </form>
           <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -111,7 +111,7 @@ export function QuestionCard({ card, title, help, copy, locale, onAnswer, second
       )}
 
       {reveal && solution && (
-        <p className="rounded-[16px] bg-brand-green px-4 py-2.5 text-center text-sm font-black text-black" style={poppins}>{copy.reveal.correctIs}: {solution}</p>
+        <p className="rounded-xl bg-brand-green px-4 py-2.5 text-center text-sm font-black text-black" style={poppins}>{copy.reveal.correctIs}: {solution}</p>
       )}
       {sent && !reveal && <p className="text-center text-xs font-bold text-white/70">{waiting ?? copy.answered}</p>}
     </motion.section>

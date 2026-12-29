@@ -73,9 +73,9 @@ export interface GridWallStageProps {
   onShooting?: (shooting: boolean) => void;
 }
 
-const YOU = '#1CB0F6';
+const YOU = '#7FA4FF';
 const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
-const RIVAL = '#FF4B4B';
+const RIVAL = '#FF6660';
 /** A taken square's scene, beside the wall: large enough to read. On a phone nearer the middle, where both of them fit the picture. */
 const TALL_SCENE = { x: 0.45, z: 1.3, scale: 1.45 };
 const WIDE_SCENE = { x: 1.08, z: 0.4, scale: 1.45 };
@@ -395,14 +395,14 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       {board(shown)}
       {line && <GridWinLine cells={line} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
       {boxes && !line && [...mine.map((cell) => [cell, YOU] as const), ...theirs.map((cell) => [cell, RIVAL] as const)].map(([cell, tone]) => (
-        <span key={`${tone}-${cell}`} aria-hidden data-grid-threat={cell} className="pointer-events-none absolute animate-pulse rounded-[18px] border-[3px]" style={{ left: boxes.cells[cell].x, top: boxes.cells[cell].y, width: boxes.cells[cell].w, height: boxes.cells[cell].h, borderColor: tone, boxShadow: `0 0 22px ${tone}, inset 0 0 18px ${tone}55` }} />
+        <span key={`${tone}-${cell}`} aria-hidden data-grid-threat={cell} className="pointer-events-none absolute animate-pulse rounded-xl border-[3px]" style={{ left: boxes.cells[cell].x, top: boxes.cells[cell].y, width: boxes.cells[cell].w, height: boxes.cells[cell].h, borderColor: tone, boxShadow: `0 0 22px ${tone}, inset 0 0 18px ${tone}55` }} />
       ))}
       {boxes && usedKey && usedCell !== null && boxes.cells[usedCell] && (
         <motion.span
           key={`used-${usedKey}`}
           aria-hidden
           data-grid-used={usedCell}
-          className="pointer-events-none absolute z-10 rounded-[18px] border-4 border-brand-yellow shadow-[0_0_26px_rgba(255,200,0,0.9),inset_0_0_18px_rgba(255,200,0,0.45)]"
+          className="pointer-events-none absolute z-10 rounded-xl border-4 border-brand-yellow"
           style={{ left: boxes.cells[usedCell].x, top: boxes.cells[usedCell].y, width: boxes.cells[usedCell].w, height: boxes.cells[usedCell].h }}
           initial={{ opacity: 0, scale: 1 }}
           animate={mode.reduced ? { opacity: [0, 1, 1, 0] } : { opacity: [0, 1, 0.35, 1, 0.35, 1, 1, 0], scale: [1.18, 1, 1.05, 1, 1.05, 1, 1, 1] }}
@@ -414,14 +414,14 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
           key={`tried-${tried.key}`}
           role="status"
           data-grid-tried={tried.cell}
-          className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[18px] border-2 border-brand-red-soft bg-brand-red-rust-deep/90 px-1.5 text-center shadow-[0_0_18px_rgba(255,75,75,0.55)]"
+          className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border-2 border-brand-red-soft bg-brand-red-rust-deep/90 px-1.5 text-center"
           style={{ left: boxes.cells[tried.cell].x, top: boxes.cells[tried.cell].y, width: boxes.cells[tried.cell].w, height: boxes.cells[tried.cell].h }}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: [0, 1, 1, 0], scale: mode.reduced ? 1 : [0.9, 1, 1, 1] }}
           transition={{ duration: TRIED_SHOWN_MS / 1000, delay: tried.delayMs / 1000, times: [0, 0.1, 0.85, 1], ease: 'easeOut' }}
         >
           <span aria-hidden className="font-poppins text-sm font-black leading-none text-brand-red-soft">✕</span>
-          <span dir="auto" className="line-clamp-3 w-full font-poppins text-[11px] font-black leading-tight text-white line-through decoration-brand-red-soft decoration-2 [overflow-wrap:anywhere]">{tried.name}</span>
+          <span dir="auto" className="line-clamp-3 w-full font-poppins text-xs font-black leading-tight text-white line-through decoration-brand-red-soft decoration-2 [overflow-wrap:anywhere]">{tried.name}</span>
         </motion.span>
       )}
       {stamped && boxes && boxes.cells[stamped.cell] && <StampMark key={stamped.key} box={boxes.cells[stamped.cell]} tone={stamped.tone} />}
@@ -486,7 +486,7 @@ function StampMark({ box, tone }: { box: WallRect; tone: string }) {
 function Impact({ box, tone, off }: { box: WallRect; tone: string; off: boolean }) {
   return (
     <span aria-hidden className="pointer-events-none absolute z-20" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
-      <motion.span className="absolute inset-0 rounded-[18px]" style={{ background: off ? tone : '#fff' }} initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: off ? 0.5 : 0.35 }} />
+      <motion.span className="absolute inset-0 rounded-xl" style={{ background: off ? tone : '#fff' }} initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: off ? 0.5 : 0.35 }} />
       <motion.span className="absolute inset-0 rounded-full border-[5px]" style={{ borderColor: tone }} initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: off ? 1.3 : 2.1, opacity: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }} />
       {Array.from({ length: off ? 6 : 14 }, (_, i) => {
         const a = (i / (off ? 6 : 14)) * Math.PI * 2 + 0.3;

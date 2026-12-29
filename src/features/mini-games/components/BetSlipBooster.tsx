@@ -64,16 +64,16 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Bet Slip Booster')}
       subtitle={t('Answer right to boost your odds')}
-      accent="#FFD700"
-      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#FFD700" />}
+      accent="#FDB301"
+      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#FDB301" />}
     >
       {/* Slip */}
       <div className="mt-2 overflow-hidden rounded-2xl border-2 border-brand-gold/25 bg-surface-card/60">
-        <div className="flex items-center justify-between border-b border-white/[0.06] bg-brand-gold/[0.06] px-4 py-2">
-          <span className="font-poppins text-xs font-black uppercase tracking-wider text-brand-gold">{t('Bet Slip · Treble')}</span>
-          <span className="font-poppins text-[10px] font-bold uppercase text-white/40">{t('3 selections')}</span>
+        <div className="flex items-center justify-between border-b border-line bg-brand-gold/[0.06] px-4 py-2">
+          <span className="font-poppins text-xs font-black text-brand-gold">{t('Bet Slip · Treble')}</span>
+          <span className="font-poppins text-xs font-bold text-white/50">{t('3 selections')}</span>
         </div>
-        <div className="divide-y divide-white/[0.05]">
+        <div className="divide-y divide-line">
           {SLIP.map((s, i) => {
             const active = phase === 'boost' && i === leg;
             const isBoosted = boosted[i];
@@ -82,7 +82,7 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
                 <ClubCrest club={s.club} size={26} />
                 <div className="min-w-0 flex-1">
                   <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-sm font-black text-white">{t(s.pick)}</div>
-                  <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-[10px] font-semibold text-white/40">{s.match}</div>
+                  <div className="whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-xs font-semibold text-white/50">{s.match}</div>
                 </div>
                 <div className="shrink-0 text-right">
                   <AnimatePresence mode="popLayout">
@@ -96,16 +96,16 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
                       {formatOdds(oddsOf(i))}
                     </motion.div>
                   </AnimatePresence>
-                  {isBoosted && <div className="font-poppins text-[9px] font-black uppercase text-brand-green">{t('boosted')}</div>}
+                  {isBoosted && <div className="font-poppins text-xs font-black text-brand-green">{t('boosted')}</div>}
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="flex items-center justify-between border-t border-white/[0.06] bg-black/20 px-4 py-2.5">
-          <span className="font-poppins text-xs font-black uppercase tracking-wider text-white/50">{t('Total odds')}</span>
+        <div className="flex items-center justify-between border-t border-line bg-black/20 px-4 py-2.5">
+          <span className="font-poppins text-xs font-black text-white/70">{t('Total odds')}</span>
           <div className="flex items-center gap-2">
-            {boostedCombined > baseCombined && <span className="font-poppins text-xs font-bold text-white/30 line-through">{formatOdds(baseCombined)}</span>}
+            {boostedCombined > baseCombined && <span className="font-poppins text-xs font-bold text-white/50 line-through">{formatOdds(baseCombined)}</span>}
             <AnimatePresence mode="popLayout">
               <motion.span
                 key={boostedCombined}
@@ -125,8 +125,8 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
       <div className="mt-4 flex-1">
         <AnimatePresence mode="wait">
           {phase === 'boost' && (
-            <motion.div key={`leg-${leg}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} className="rounded-2xl border border-white/15 bg-brand-blue p-4">
-              <div className="mb-2 flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-yellow">
+            <motion.div key={`leg-${leg}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} className="rounded-2xl bg-surface p-4">
+              <div className="mb-2 flex items-center gap-1.5 font-poppins text-xs font-black text-brand-yellow">
                 <Zap className="size-3.5" /> {t('Boost leg {n} · {club}', { n: leg + 1, club: SLIP[leg].club.replace(/ (CF|FC)$/i, '') })}
               </div>
               <p className="[overflow-wrap:anywhere] mb-3 font-poppins text-base font-bold leading-snug text-white">{SLIP[leg].question.q}</p>
@@ -142,12 +142,12 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
                       onClick={() => answer(i)}
                       className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-3 text-start font-poppins text-sm font-bold transition-colors ${
                         state === 'idle'
-                          ? 'border-brand-yellow/70 bg-transparent text-white shadow-[0_0_6px_1px_rgba(255,229,0,0.12)] hover:border-brand-yellow'
+                          ? 'border-line bg-transparent text-white hover:border-brand-yellow'
                           : state === 'correct'
                             ? 'border-brand-green bg-brand-green/20 text-white'
                             : state === 'wrong'
                               ? 'border-brand-red bg-brand-red/20 text-white'
-                              : 'border-white/15 bg-transparent text-white/40'
+                              : 'border-line bg-transparent text-white/50'
                       }`}
                     >
                       <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
@@ -162,15 +162,15 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
 
           {phase === 'review' && (
             <motion.div key="review" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
-              <div className="rounded-2xl border-2 border-brand-gold/40 bg-brand-gold/[0.08] p-4 text-center">
-                <div className="flex items-center justify-center gap-1.5 font-poppins text-sm font-black uppercase text-brand-gold">
+              <div className="rounded-2xl bg-brand-gold/[0.08] p-4 text-center">
+                <div className="flex items-center justify-center gap-1.5 font-poppins text-sm font-black text-brand-gold">
                   <TrendingUp className="size-4" /> {t('Boosted {a} → {b}', { a: formatOdds(baseCombined), b: formatOdds(boostedCombined) })}
                 </div>
-                <div className="mt-1 font-poppins text-xs font-semibold text-white/55">
+                <div className="mt-1 font-poppins text-xs font-semibold text-white/70">
                   {t('Stake {stake} · potential return', { stake: money(STAKE) })} <span className="font-black text-brand-gold">{money(STAKE * boostedCombined)}</span>
                 </div>
               </div>
-              <button type="button" onClick={place} disabled={STAKE > points} className="h-14 w-full rounded-2xl bg-brand-gold font-poppins text-lg font-black uppercase tracking-wide text-black disabled:opacity-40">
+              <button type="button" onClick={place} disabled={STAKE > points} className="h-14 w-full rounded-2xl bg-brand-gold font-poppins text-lg font-black text-black disabled:opacity-40">
                 {t('Place bet · {stake}', { stake: money(STAKE) })}
               </button>
             </motion.div>
@@ -179,17 +179,17 @@ export function BetSlipBooster({ backHref }: { backHref?: string } = {}) {
           {phase === 'result' && result && (
             <motion.div key="result" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 py-3 text-center">
               <div className="text-5xl">{result.won ? '🤑' : '😖'}</div>
-              <div className="font-poppins text-2xl font-black uppercase" style={{ color: result.won ? '#58CC02' : '#FB3101' }}>
+              <div className="font-poppins text-2xl font-black" style={{ color: result.won ? '#4BC81E' : '#FF6660' }}>
                 {result.won ? t('Slip landed!') : t('Not this time')}
               </div>
-              <div className="font-poppins text-sm font-semibold text-white/55">
+              <div className="font-poppins text-sm font-semibold text-white/70">
                 {result.won ? (
                   <span className="font-black text-brand-green">+{money(result.payout)}</span>
                 ) : (
                   t("The boosted {odds}x didn't come in.", { odds: formatOdds(boostedCombined) })
                 )}
               </div>
-              <button type="button" onClick={reset} className="mt-2 h-14 w-full rounded-2xl bg-brand-gold font-poppins text-lg font-black uppercase tracking-wide text-black">
+              <button type="button" onClick={reset} className="mt-2 h-14 w-full rounded-2xl bg-brand-gold font-poppins text-lg font-black text-black">
                 {t('New slip')}
               </button>
             </motion.div>

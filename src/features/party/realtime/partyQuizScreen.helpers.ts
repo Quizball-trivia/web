@@ -67,12 +67,12 @@ export function getStandingDotStatus(params: {
 // per-player pick chips on the question card, so each player has a single
 // recognisable accent colour across the screen.
 const RANK_HEX: Record<number, string> = {
-  1: '#38B60E',
+  1: '#4BC81E',
   2: '#FFE500',
-  3: '#1645FF',
-  4: '#FF9600',
-  5: '#FF4B4B',
-  6: '#CE82FF',
+  3: '#0643FB',
+  4: '#FDB301',
+  5: '#FF6660',
+  6: '#B98AE6',
 };
 
 export const PARTY_SUCCESS_FLIGHT_MS = 1150;
@@ -99,7 +99,7 @@ const MEDAL_STYLE: Record<1 | 2 | 3, { border: string; pillBg: string; glow: str
   2: { border: 'border-brand-silver', pillBg: 'bg-brand-silver text-surface-page', glow: '0 1.76px 6.334px 1.32px rgba(199,203,209,0.3)', tint: 'bg-brand-silver/[0.08]', selfGlow: '0 0 18px rgba(199,203,209,0.5), 0 0 36px rgba(199,203,209,0.22)' },
   3: { border: 'border-brand-bronze', pillBg: 'bg-brand-bronze', glow: '0 1.76px 6.334px 1.32px rgba(205,127,50,0.3)', tint: 'bg-brand-bronze/[0.08]', selfGlow: '0 0 18px rgba(205,127,50,0.55), 0 0 36px rgba(205,127,50,0.25)' },
 };
-export const MEDAL_HEX: Record<1 | 2 | 3, string> = { 1: '#FFD700', 2: '#C7CBD1', 3: '#CD7F32' };
+export const MEDAL_HEX: Record<1 | 2 | 3, string> = { 1: '#FDB301', 2: '#C7CBD1', 3: '#CD7F32' };
 export type RankPalette = 'party' | 'medals';
 
 // Per-rank styling — outlined card + pill colour rotate through the brand

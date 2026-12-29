@@ -1,7 +1,7 @@
 .frame {
-  --yel: #ffe500;
+  --yel: #FFE500;
   --in: #17242b;
-  color: white;
+  color: var(--color-white);
   font:
     500 16px/1.5 Poppins,
     system-ui,
@@ -68,7 +68,7 @@
   overflow: hidden;
   background: linear-gradient(105deg, #493222, #142038 48%);
   box-shadow: inset 0 0 0 1px #92c1ff26;
-  color: white;
+  color: var(--color-white);
   text-align: start;
 }
 .sky {
@@ -89,13 +89,12 @@
 .skyc:dir(rtl) .sky { transform: scaleX(-1); }
 .dailyCopy { display: grid; gap: 5px; }
 .dailyCopy b {
+  text-transform: uppercase;
   font-size: clamp(19px, 2.3cqw, 26px);
   font-weight: 900;
-  letter-spacing: -.018em;
   word-spacing: .09em;
   line-height: 1.12;
   color: #fff4da;
-  text-transform: uppercase;
   transform: skewX(-8deg);
 }
 .dailyMeta, .dailyMeta > span, .skyBadges, .skyBadges em, .bonus, .dailyPlay, .skyActions {
@@ -107,14 +106,14 @@
   flex-wrap: wrap;
   gap: 2px 10px;
   color: #c5d4f4;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .skyc svg, .skyBadges .coin { flex: none; }
 .skyBadges {
   flex-wrap: wrap;
   gap: 5px 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .skyBadges em svg { color: #ff9b36; }
@@ -124,7 +123,7 @@
   border-inline-start: 1px solid #ffffff38;
   padding-inline-start: 16px;
 }
-.bonus strong { color: #ffdf58; font-weight: 800; }
+.bonus strong { color: #ffdf58; font-weight: 700; }
 /* Its own line under the badges; `width: 0` keeps a long note from widening the badges column (it wraps instead). */
 .payNote { flex-basis: 100%; width: 0; min-width: 100%; color: #c5d4f4; font-size: .9em; font-weight: 500; line-height: 1.25; }
 .dailyPlay {
@@ -132,19 +131,19 @@
   gap: 7px;
   padding: 10px 20px;
   min-height: 42px;
-  border-radius: 11px;
+  border-radius: 8px;
   color: #0c1421;
   background: var(--yel);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
 }
 .skyActions { gap: 18px; }
 .skyActions button {
   min-height: 42px;
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 500;
+  font-size: 0.875rem;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -169,14 +168,14 @@
   }
   .sky { width: clamp(91px, 19cqw, 154px); }
   .dailyCopy { grid-area: info; gap: 3px; }
-  .skyBadges { grid-area: badges; font-size: 12px; gap: 4px 10px; }
+  .skyBadges { grid-area: badges; font-size: 0.75rem; gap: 4px 10px; }
   .bonus { padding-inline-start: 10px; }
   .skyBadges .coin, .skyBadges svg { width: 16px; height: 16px; }
   .skyActions, .skyc > .dailyPlay { grid-area: action; }
   .skyActions { flex-direction: column-reverse; gap: 2px; }
   .skyActions button { min-height: 32px; }
-  .dailyPlay { font-size: 13px; padding: 10px 14px; }
-  .dailyMeta { font-size: 12px; }
+  .dailyPlay { font-size: 0.875rem; padding: 10px 14px; }
+  .dailyMeta { font-size: 0.75rem; }
 }
 @container play (max-width: 540px) {
   .skyc {
@@ -188,7 +187,7 @@
   .sky { width: clamp(53px, 21cqw, 96px); }
   .sky::before { background-position: 69% center; }
   .dailyCopy b { font-size: clamp(14px, 4.65cqw, 20px); }
-  .dailyMeta { font-size: 11px; column-gap: 7px; }
+  .dailyMeta { font-size: 0.75rem; column-gap: 7px; }
   .skyBadges { gap: 4px 8px; font-size: clamp(10px, 3.2cqw, 12px); }
   .bonus { padding-inline-start: 8px; }
   .skyc > .dailyPlay { border-radius: 50%; padding: 0; width: 40px; min-height: 40px; }
@@ -207,16 +206,14 @@
   .skyActions a { min-height: 36px; padding: 8px 10px; }
 }
 .body h2 {
-  font-size: 27px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: -0.03em;
+  font-size: 1.75rem;
+  font-weight: 700;
   line-height: 1;
   margin: 20px 2px 11px;
 }
 .sub {
   color: #b9c3d3;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 .body h2 + .sub {
@@ -233,7 +230,7 @@
   --ink: #101d39;
   position: relative;
   isolation: isolate;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   height: 146px;
   color: var(--ink);
@@ -245,11 +242,11 @@
   color: #fff4da;
 }
 .rk[data-play-card="match"] {
-  --paper: #38b60e;
+  --paper: #4BC81E;
   --poster: url("/assets/play-redesign/matchday/flat/kick-off.webp");
 }
 .rk[data-play-card="mini-football-grid"] {
-  --paper: #e04242;
+  --paper: #FF6660;
   --poster: url("/assets/play-redesign/matchday/flat/tic-tac-toe.webp");
   color: #fff4da;
 }
@@ -281,11 +278,10 @@
   align-items: start;
 }
 .rk b {
+  text-transform: uppercase;
   font-size: min(25px, 6.1cqw);
   font-weight: 900;
-  text-transform: uppercase;
   line-height: 1;
-  letter-spacing: -0.035em;
   transform: skewX(-8deg);
   transform-origin: left bottom;
 }
@@ -305,7 +301,7 @@
   font-weight: 700;
   line-height: 1.35;
   background: var(--ink);
-  color: white;
+  color: var(--color-white);
   border-radius: 99px;
   padding: 5px 10px;
   font-variant-numeric: tabular-nums;
@@ -313,7 +309,7 @@
 .rankSlot em {
   flex-wrap: wrap;
   row-gap: 2px;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .rankSlot em > span { white-space: nowrap; flex: none; }
 .players, .format > span {
@@ -332,14 +328,13 @@
 }
 .rate {
   margin-top: auto;
-  font-size: 12px;
+  font-size: 0.75rem;
   background: #09162df5;
   padding: 6px 10px;
-  box-shadow: 0 1px 5px #0002;
 }
 .rate strong {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 .rate svg {
   color: #68e4bc;
@@ -367,18 +362,18 @@
     margin: 0;
   }
   .rankSlot:not(:first-child) .players { gap: 2px; }
-  .rankSlot:not(:first-child) .rate strong { font-size: 12px; }
+  .rankSlot:not(:first-child) .rate strong { font-size: 0.75rem; }
   .rankSlot:not(:first-child) svg { width: 12px; height: 12px; }
 }
 @container play (max-width: 345px) {
-  .rankSlot:first-child em { font-size: 10px; gap: 4px; padding-inline: 7px; }
+  .rankSlot:first-child em { font-size: 0.75rem; gap: 4px; padding-inline: 7px; }
   .rankSlot:not(:first-child) em { padding-inline: 5px; gap: 2px; }
   .rankSlot:not(:first-child) em svg { width: 10px; height: 10px; }
   .rankSlot:not(:first-child) .points,
   .rankSlot:not(:first-child) em .players { padding-inline-start: 3px; }
 }
 .fr {
-  --paper: #1645ff;
+  --paper: #0643FB;
   --poster: url("/assets/play-redesign/matchday/flat/friendly.webp");
   color: #fff4da;
   grid-column: 1/-1;
@@ -419,8 +414,8 @@
   border-radius: 99px;
   background: #fff4da;
   color: #101d39;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 700;
   line-height: 1.15;
   text-decoration: none;
 }
@@ -437,9 +432,9 @@
   overflow-wrap: anywhere;
 }
 .fr em {
-  font-size: 12.5px;
+  font-size: 0.75rem;
   line-height: 1.3;
-  font-weight: 600;
+  font-weight: 500;
 }
 .fr:has(.frMain:focus-visible) {
   outline: 3px solid var(--yel);
@@ -462,12 +457,9 @@
   border-radius: 99px;
   background: var(--yel);
   color: #10183a;
-  box-shadow: 0 3px 0 #0000004d;
-  font-size: 13.5px;
+  font-size: 0.875rem;
   font-weight: 900;
-  letter-spacing: 0.02em;
   line-height: 1;
-  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -481,7 +473,6 @@
 }
 .playNow:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #0000004d;
 }
 /* The gameplay preview covers the card; the button waits under it. */
 .rankSlot:has(.rankClip) .playNow {
@@ -498,7 +489,7 @@
   min-height: 188px;
   margin-bottom: 12px;
   padding: 13px 16px 12px;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(105deg, #493222, #142038 58%);
   box-shadow: inset 0 0 0 1px #92c1ff26;
@@ -520,28 +511,25 @@
   border-radius: 99px;
   background: #ffc140;
   color: #10183a;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 .lead b {
+  text-transform: uppercase;
   max-width: 62%;
   margin-top: 3px;
   color: #fff4da;
   font-size: clamp(24px, 7.2cqw, 40px);
   font-weight: 900;
-  letter-spacing: -0.025em;
   line-height: 1;
-  text-transform: uppercase;
   transform: skewX(-8deg);
   transform-origin: left bottom;
 }
 .lead p {
   max-width: 58%;
   color: #dbe4f7;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.35;
 }
@@ -554,23 +542,19 @@
   min-height: 48px;
   margin-top: auto;
   padding: 0 26px;
-  border-radius: 99px;
+  border-radius: 0.75rem;
   background: var(--yel);
   color: #10183a;
-  box-shadow: 0 4px 0 #0000004d;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: 1rem;
+  font-weight: 700;
 }
 .frame button.leadPlay:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #0000004d;
 }
 .lead small {
   color: #c5d4f4;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
   line-height: 1.3;
 }
 /* The daily banner under the ranked games and the friendly card. */
@@ -597,7 +581,7 @@
     bottom: 11px;
     height: 34px;
     padding: 0 15px;
-    font-size: 13px;
+    font-size: 0.875rem;
   }
   /* Win rates stay on the game's page: a phone card holds the name, the rank and Play. */
   .rate {
@@ -605,7 +589,7 @@
   }
   .body .rankedHeading {
     margin: 2px 2px 8px;
-    font-size: 19px;
+    font-size: 1.25rem;
   }
   .fr {
     gap: 9px;
@@ -716,14 +700,14 @@
 .gc b {
   padding: 0 12px;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.15;
 }
 .gc small {
   padding: 6px 11px 0;
   margin-top: auto;
-  font-size: 12.5px;
+  font-size: 0.75rem;
   color: #b5c4da;
   display: flex;
   gap: 5px;
@@ -755,7 +739,7 @@
 }
 @container play (min-width:860px) {
   .body h2 {
-    font-size: 36px;
+    font-size: 2.5rem;
     margin-top: 24px;
   }
   .body .main4 {
@@ -781,7 +765,7 @@
     bottom: 16px;
     height: 40px;
     padding: 0 22px;
-    font-size: 15px;
+    font-size: 1rem;
   }
   .body .rankSlot:has(.strip) .playNow {
     bottom: 78px;
@@ -821,7 +805,7 @@
   .body .frActions a {
     justify-content: center;
     min-height: 40px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .lead {
     min-height: 236px;
@@ -829,14 +813,14 @@
     gap: 9px;
   }
   .lead p {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .lead small {
-    font-size: 13px;
+    font-size: 0.875rem;
   }
   .frame button.leadPlay {
     min-height: 54px;
-    font-size: 18px;
+    font-size: 1.25rem;
   }
   .dailyRow {
     margin-top: 16px;
@@ -861,13 +845,13 @@
 .search,
 .filter {
   height: 44px;
-  border-radius: 24px;
+  border-radius: 16px;
   padding-inline: 16px;
 }
 .search {
   flex: 1 1 220px;
   max-width: 384px;
-  background: #1645ff;
+  background: #0643FB;
   padding-right: 5px;
 }
 .search:focus-within {
@@ -878,8 +862,8 @@
   flex: 1;
   min-width: 0;
   background: transparent;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
   outline: none;
 }
 .search input::placeholder {
@@ -897,10 +881,8 @@
 }
 .filter {
   background: var(--color-play-panel);
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 .filter svg,
@@ -934,7 +916,7 @@
 }
 .desc {
   padding: 4px 12px 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: #b9c3d3;
   display: -webkit-box;
@@ -950,17 +932,15 @@
   align-items: center;
   gap: 3px;
   padding: 3px 7px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.1;
   color: #10183a;
-  background: #ffe500;
+  background: #FFE500;
 }
 .dailyBadge[data-done] {
-  color: #fff;
+  color: var(--color-white);
   background: #1f9d55;
 }
 /* Ways to play: plain text, nothing here is tappable (owner 12-20). */
@@ -992,15 +972,15 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 0.875rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .ways b svg {
   flex: none;
 }
 .ways span {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: #b9c3d3;
   overflow-wrap: anywhere;
@@ -1026,10 +1006,10 @@
 }
 @container play (min-width:860px) {
   .ways b {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .ways span {
-    font-size: 13.5px;
+    font-size: 0.875rem;
   }
   .ways li {
     padding: 0 22px;
@@ -1039,7 +1019,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #0b1020;
+  background: #051A32;
   pointer-events: none;
 }
 
@@ -1060,7 +1040,7 @@
     justify-content: center;
     padding-inline: 8px;
     gap: 5px;
-    font-size: 12px;
+    font-size: 0.75rem;
     overflow-wrap: anywhere;
   }
   .filter svg {
@@ -1074,7 +1054,7 @@
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  background: #0b1020;
+  background: #051A32;
 }
 
 .rk:has(.rankClip)::before {
@@ -1086,7 +1066,7 @@
   .rk > .rankClip {
     inset: auto 8px 8px;
     aspect-ratio: 4 / 3;
-    border-radius: 13px;
+    border-radius: 16px;
     box-shadow: 0 0 0 1px #ffffff40, 0 3px 12px #0003;
   }
 }
@@ -1115,17 +1095,17 @@
   gap: 0 8px;
   padding: 10px 13px;
   background: var(--ink);
-  color: white;
-  font-size: 11.5px;
+  color: var(--color-white);
+  font-size: 0.75rem;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 .strip strong { font-weight: 700; }
-.strip > span { font-weight: 600; color: #c5d4f4; }
+.strip > span { font-weight: 500; color: #c5d4f4; }
 .strip > .bars { flex: 0 0 100%; display: flex; gap: 4px; margin-bottom: 6px; }
-.bars i { flex: 1; height: 6px; border-radius: 9px; background: #ffffff38; }
+.bars i { flex: 1; height: 6px; border-radius: 8px; background: #ffffff38; }
 .bars i[data-on] { background: var(--yel); }
-.plainFormat { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.plainFormat { font-size: 0.75rem; font-weight: 700; line-height: 1.3; }
 /* Wide phones and tablets: the first card is a little taller, so its chip and its Play button keep a gap. */
 @container play (min-width: 480px) and (max-width: 859px) {
   .rankSlot:first-child .rk { height: 142px; }
@@ -1166,7 +1146,7 @@
     gap: 8px;
   }
   .lib .gc {
-    border-radius: 12px;
+    border-radius: 16px;
     padding-bottom: 9px;
   }
   .lib .pic {
@@ -1178,7 +1158,7 @@
   }
   .lib .gc b {
     padding: 0 8px;
-    font-size: 11.5px;
+    font-size: 0.75rem;
     line-height: 1.2;
   }
   .lib .desc,

@@ -25,7 +25,7 @@ export function PlayerPhoto({
       .slice(0, 2);
     return (
       <div
-        className={`flex items-center justify-center rounded-full bg-white/10 text-white/50 font-bold ${className}`}
+        className={`flex items-center justify-center rounded-full bg-line/50 text-white/70 font-bold ${className}`}
         style={{ width: size, height: size, fontSize: size * 0.35 }}
       >
         {initials}

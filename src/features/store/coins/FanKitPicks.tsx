@@ -19,8 +19,8 @@ function ShirtRow({ title, note, code, tiles, active, pick, disabled, onTap }: {
   const { t } = useLocale();
   return (
     <div data-fan-row={pick ? "pick" : "all"}>
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-white/55" style={H}>
-        {title}{code && <CountryFlag code={code} className="text-[12px]" />}{note && <span className="text-brand-yellow">· {note}</span>}
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-white/70" style={H}>
+        {title}{code && <CountryFlag code={code} className="text-xs" />}{note && <span className="text-brand-yellow">· {note}</span>}
       </div>
       <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }} {...(pick ? { role: "group", "aria-label": title } : {})}>
         {tiles.map((tile) => {
@@ -28,14 +28,14 @@ function ShirtRow({ title, note, code, tiles, active, pick, disabled, onTap }: {
           return (
             <button key={tile.slug} type="button" disabled={disabled} onClick={() => onTap(tile.slug)} data-fan-shirt={tile.slug}
               aria-pressed={on}
-              className={cn("flex min-w-0 flex-col items-center rounded-[12px] border-2 px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
-                on ? "bg-white/10" : "bg-white/[0.04] hover:bg-white/10", on && pick ? "border-brand-yellow" : on ? "border-white/40" : "border-transparent")}>
+              className={cn("flex min-w-0 flex-col items-center rounded-xl border-2 px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                on ? "bg-line/50" : "bg-line/30 hover:bg-line/50", on && pick ? "border-brand-yellow" : on ? "border-line" : "border-transparent")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- flat jersey art, as the store shows it. */}
               <img src={tile.asset} alt="" draggable={false} className="aspect-[708/606] w-[84%] max-w-[150px] object-contain" />
-              <span className={cn("mt-1.5 flex max-w-full items-center gap-1 text-[10px] uppercase leading-tight text-white/75 sm:text-[11px]", tiles.length > 3 && "flex-col")} style={{ ...H, lineHeight: 1.15 }}>
-                {tile.code && <CountryFlag code={tile.code} className="shrink-0 text-[11px]" />}<span>{tile.text}</span>
+              <span className={cn("mt-1.5 flex max-w-full items-center gap-1 text-xs leading-tight text-white/70 sm:text-xs", tiles.length > 3 && "flex-col")} style={{ ...H, lineHeight: 1.15 }}>
+                {tile.code && <CountryFlag code={tile.code} className="shrink-0 text-xs" />}<span>{tile.text}</span>
               </span>
-              {tile.owned && <span className="mt-1 text-[10px] uppercase text-brand-yellow" style={H} data-fan-owned>{t("store.owned")}</span>}
+              {tile.owned && <span className="mt-1 text-xs text-brand-yellow" style={H} data-fan-owned>{t("store.owned")}</span>}
             </button>
           );
         })}

@@ -30,12 +30,12 @@ export function StudyCountdown({
     <div
       data-auction-anchor="study-countdown"
       className={cn(
-        'flex flex-col items-center gap-1.5 rounded-[16px] bg-black/25 px-4 py-2 text-center',
+        'flex flex-col items-center gap-1.5 rounded-xl bg-black/25 px-4 py-2 text-center',
       )}
     >
       <div
         className={cn(
-          'flex items-center gap-1.5 font-poppins text-[11px] font-black uppercase tracking-[0.12em] text-white/90',
+          'flex items-center gap-1.5 font-poppins text-xs font-black text-white',
         )}
       >
         <Clock className="size-3.5" strokeWidth={2.5} />

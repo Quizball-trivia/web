@@ -121,10 +121,10 @@ export function PartyQuizQuestionPanel({
         {showMobileStandingsBelowOptions && (
           <div className="mt-3 space-y-2 px-4 lg:hidden">
             <div className="flex items-center justify-between px-1">
-              <div className="font-fun text-[10px] font-black uppercase tracking-[0.26em] text-white/45">
+              <div className="font-fun text-xs font-black text-white/50">
                 {t('partyResults.standings')}
               </div>
-              <div className="font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">
+              <div className="font-poppins text-xs font-bold text-white/50">
                 {t('partyResults.liveScores')}
               </div>
             </div>
@@ -146,7 +146,7 @@ export function PartyQuizQuestionPanel({
                     layout
                     layoutId={`mobile-inline-standing-${player.userId}`}
                     className={cn(
-                      'flex min-h-12 items-center gap-2 rounded-[18px] border-2 bg-surface-page/40 px-2.5 py-1.5 backdrop-blur-sm',
+                      'flex min-h-12 items-center gap-2 rounded-xl border-2 bg-surface-page/40 px-2.5 py-1.5 backdrop-blur-sm',
                       rankStyle.border,
                       isDropped && 'opacity-60 grayscale',
                       player.isSelf && rankStyle.tint,
@@ -155,7 +155,7 @@ export function PartyQuizQuestionPanel({
                   >
                     <span
                       className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-[12px] text-sm font-black tabular-nums text-white',
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black tabular-nums text-white',
                         rankStyle.pillBg,
                       )}
                       style={{ boxShadow: rankStyle.glow }}
@@ -190,13 +190,13 @@ export function PartyQuizQuestionPanel({
                           {player.username}
                         </span>
                         {player.isSelf && (
-                          <span className="rounded-full bg-brand-orange px-1.5 py-0.5 font-poppins text-[8px] font-black uppercase tracking-[0.08em] text-white">
+                          <span className="rounded-full bg-brand-orange px-1.5 py-0.5 font-poppins text-xs font-black text-play-ink">
                             {t('common.you')}
                           </span>
                         )}
                         {player.isLeader && <Crown className="size-3.5 shrink-0 text-brand-yellow-deep" />}
                         {isDropped && (
-                          <span className="rounded-full bg-white/10 px-1.5 py-0.5 font-poppins text-[8px] font-black uppercase tracking-[0.08em] text-white/70">
+                          <span className="rounded-full bg-line/50 px-1.5 py-0.5 font-poppins text-xs font-black text-white/70">
                             {player.statusLabel ?? t('partyResults.dropped')}
                           </span>
                         )}
@@ -225,7 +225,7 @@ export function PartyQuizQuestionPanel({
                         dotStatus === 'correct' && 'bg-brand-green-light',
                         dotStatus === 'answering' && 'bg-brand-cyan animate-pulse',
                         dotStatus === 'resolved' && 'bg-brand-purple animate-pulse',
-                        dotStatus === 'idle' && 'bg-white/20',
+                        dotStatus === 'idle' && 'bg-line/80',
                       )}
                     />
                   </motion.div>
@@ -244,15 +244,15 @@ export function PartyQuizQuestionPanel({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 z-20 flex items-center justify-center rounded-[28px] bg-surface-page-alt/85 px-6 backdrop-blur-sm"
+            className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-surface-page-alt/85 px-6 backdrop-blur-sm"
           >
             <motion.div
               initial={{ y: -12, scale: 0.96, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              className="w-full max-w-sm rounded-[20px] bg-brand-blue px-6 py-7 text-center shadow-2xl"
+              className="w-full max-w-sm rounded-xl bg-raised px-6 py-7 text-center shadow-2xl"
             >
-              <div className="font-poppins text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-yellow">
+              <div className="font-poppins text-xs font-semibold text-brand-yellow">
                 {t('partyResults.matchComplete')}
               </div>
               <LoadingScreen
@@ -264,7 +264,7 @@ export function PartyQuizQuestionPanel({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                className="mt-2 font-poppins text-sm font-semibold uppercase tracking-wide text-white"
+                className="mt-2 font-poppins text-sm font-semibold text-white"
               >
                 {t('partyResults.calculatingFinalScores')}
               </motion.p>

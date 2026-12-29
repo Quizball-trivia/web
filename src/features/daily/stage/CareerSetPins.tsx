@@ -55,8 +55,8 @@ export function CareerSetPins({ view, state }: { view: CareerSetView; order: rea
     <>
       <SetPin width={CARD.w} at={(now, out) => { out.x = CARD.x + wobble(now); out.y = CARD.y; out.z = SHOW.z + 0.3; return true; }}>
         <motion.div key={`${view.index}-${view.answer !== null}`} data-career-card={view.answer === null ? "hidden" : view.correct ? "right" : view.rival ? "rival" : "wrong"} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ type: "spring", stiffness: 240, damping: 16 }}
-          className={cn("flex h-[160px] w-[370px] items-center justify-center rounded-[28px] border-[7px] px-4 text-center font-poppins font-black uppercase leading-[1.05] shadow-2xl",
-            view.answer === null ? "border-brand-yellow bg-gradient-to-b from-blue-800 to-slate-950 text-[110px] text-brand-yellow" : cn("text-white", view.correct ? "border-white bg-brand-green" : view.rival ? "border-white bg-brand-blue" : "border-brand-red bg-slate-950", view.answer.length > 16 ? "text-[34px]" : "text-[44px]"))}>
+          className={cn("flex h-[160px] w-[370px] items-center justify-center rounded-xl border-[7px] px-4 text-center font-poppins font-black leading-[1.05] shadow-2xl",
+            view.answer === null ? "border-brand-yellow bg-gradient-to-b from-blue-800 to-slate-950 text-7xl text-brand-yellow" : cn("text-white", view.correct ? "border-white bg-brand-green" : view.rival ? "border-white bg-brand-blue" : "border-brand-red bg-slate-950", view.answer.length > 16 ? "text-4xl" : "text-4xl"))}>
           <span className="max-w-full break-words">{view.answer ?? "?"}</span>
         </motion.div>
       </SetPin>
@@ -68,7 +68,7 @@ export function CareerSetPins({ view, state }: { view: CareerSetView; order: rea
           out.x = points[i].x + wobble(now); out.y = points[i].y + (1 - k) * 3; out.z = SHOW.z + 0.45; out.s = points[i].s;
           return true;
         }}>
-          <div data-career-club className="flex h-[128px] w-[102px] flex-col items-center justify-center rounded-[20px] border-4 border-white/80 bg-slate-950 px-1 text-white shadow-2xl [&>span>span:first-child]:!size-[66px] [&>span>span:last-child]:!text-[11px] [&>span>span:last-child]:!text-white [&>span]:!w-full">
+          <div data-career-club className="flex h-[128px] w-[102px] flex-col items-center justify-center rounded-xl border-4 border-white/80 bg-slate-950 px-1 text-white shadow-2xl [&>span>span:first-child]:!size-[66px] [&>span>span:last-child]:!text-xs [&>span>span:last-child]:!text-white [&>span]:!w-full">
             <CareerChip item={club} />
           </div>
         </SetPin>

@@ -18,7 +18,7 @@ import { NumericDuelReveal } from '@/features/numeric-question/NumericDuelReveal
 import type { DuelReason, DuelSide } from '@/features/numeric-question/numericDuel';
 import type { I18nField } from '@/lib/realtime/socket.types';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0', lineHeight: 1 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", lineHeight: 1 } as const;
 
 const SIDE_BG: Record<DuelSide, string> = { player: 'bg-brand-blue', opponent: 'bg-brand-red-soft' };
 
@@ -117,7 +117,7 @@ export function NumericDraftView({
   const onBoard = step === 'board' || step === 'pick' || step === 'lineup';
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
+    <div className="relative flex min-h-dvh flex-col bg-surface-page-alt">
       <DraftPauseOverlay paused={paused} pauseSeconds={pauseSeconds} />
 
       <div className="relative z-10 w-full">
@@ -139,7 +139,7 @@ export function NumericDraftView({
         <button
           onClick={onToggleSound}
           aria-label={soundMuted ? t('common.unmute') : t('common.mute')}
-          className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white sm:right-6 sm:top-5"
+          className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-line/30 text-white/70 transition hover:bg-line/50 hover:text-white sm:right-6 sm:top-5"
         >
           {soundMuted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
         </button>
@@ -248,7 +248,7 @@ function CenterBadge({ timeLeft, scoreline }: { timeLeft: number | null; scoreli
   }
   if (scoreline) {
     return (
-      <div className="flex h-14 min-w-[72px] items-center justify-center rounded-full bg-white/10 px-6 text-2xl tabular-nums text-white" style={poppins}>
+      <div className="flex h-14 min-w-[72px] items-center justify-center rounded-full bg-line/50 px-6 text-2xl tabular-nums text-white" style={poppins}>
         {scoreline.player} – {scoreline.opponent}
       </div>
     );
@@ -270,15 +270,15 @@ function PickSlots({ slots, picks, categories }: { slots: number; picks: Numeric
             layout
             className={cn(
               'flex h-12 flex-col items-center justify-center rounded-xl px-1 text-center text-white',
-              pick ? SIDE_BG[pick.by] : 'border border-dashed border-white/15 bg-white/[0.03]',
+              pick ? SIDE_BG[pick.by] : 'border border-dashed border-line bg-line/30',
             )}
             title={category ? getI18nText(category.name, locale) : undefined}
           >
-            <span className="text-[10px] tabular-nums text-white/70" style={poppins}>
+            <span className="text-xs tabular-nums text-white/70" style={poppins}>
               R{i + 1}
             </span>
             {category && (
-              <span className="mt-0.5 line-clamp-2 w-full text-[9px] uppercase leading-tight" style={poppins}>
+              <span className="mt-0.5 line-clamp-2 w-full text-xs leading-tight" style={poppins}>
                 {getI18nText(category.name, locale)}
               </span>
             )}
@@ -329,10 +329,10 @@ function BoardHeading({
 
   return (
     <div className="mb-5 px-4 text-center">
-      <h2 className="text-2xl uppercase text-white sm:text-4xl" style={poppins}>
+      <h2 className="text-2xl text-white sm:text-4xl" style={poppins}>
         {title}
       </h2>
-      <p className={cn('mt-2 text-xs uppercase tracking-[0.1em] sm:text-sm', highlight ? 'text-brand-yellow' : 'text-white/55')} style={poppins}>
+      <p className={cn('mt-2 text-xs sm:text-sm', highlight ? 'text-brand-yellow' : 'text-white/70')} style={poppins}>
         {subtitle}
       </p>
     </div>
@@ -358,7 +358,7 @@ function LineupList({
         return (
           <motion.div
             key={pick.categoryId}
-            className="flex items-center gap-3 overflow-hidden rounded-[20px] bg-surface-page/90 p-2 pr-4 ring-1 ring-white/10"
+            className="flex items-center gap-3 overflow-hidden rounded-xl bg-surface-page/90 p-2 pr-4 ring-1 ring-line"
             initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 + i * 0.12, type: 'spring', stiffness: 260, damping: 24 }}
@@ -370,11 +370,11 @@ function LineupList({
               // eslint-disable-next-line @next/next/no-img-element -- category art comes from the API at arbitrary sizes
               <img src={category.imageUrl} alt="" className="size-12 shrink-0 rounded-xl object-cover" draggable={false} />
             ) : (
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/10 text-2xl">{category?.icon ?? '⚽'}</span>
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-line/50 text-2xl">{category?.icon ?? '⚽'}</span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-base uppercase text-white" style={poppins}>{name}</span>
-              <span className={cn('mt-1 block truncate text-[11px] uppercase', pick.by === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+              <span className="block truncate text-base text-white" style={poppins}>{name}</span>
+              <span className={cn('mt-1 block truncate text-xs ', pick.by === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
                 {names[pick.by]}
               </span>
             </span>
@@ -469,15 +469,15 @@ function QuestionStage({
   return (
     <div className="flex flex-col gap-4">
       <div className="text-center">
-        <div className="text-xs uppercase tracking-[0.14em] text-white/55" style={poppins}>
+        <div className="text-xs text-white/70" style={poppins}>
           {t('numericDraft.numberQuestionOf', { current: String(draftRound.current), total: String(draftRound.total) })}
         </div>
-        <p className="mt-1.5 text-xs uppercase tracking-[0.14em] text-brand-yellow" style={poppins}>
+        <p className="mt-1.5 text-xs text-brand-yellow" style={poppins}>
           {t('numericDraft.draftRule', { first: String(picksPerRound.winner), second: String(picksPerRound.loser) })}
         </p>
       </div>
       <div
-        className="flex items-center justify-center rounded-[24px] bg-surface-page px-5 py-5 text-center text-white"
+        className="flex items-center justify-center rounded-xl bg-surface-page px-5 py-5 text-center text-white"
         style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, lineHeight: 1.3, fontSize: 'clamp(16px, 2vw, 22px)' }}
       >
         {getI18nText(question.prompt, locale)}
@@ -502,13 +502,13 @@ export function LockChip({ label, locked, pendingLabel }: { label: string; locke
   return (
     <div
       className={cn(
-        'flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[11px] uppercase transition-colors',
-        locked ? 'bg-brand-green/20 text-brand-green-light' : 'bg-white/[0.05] text-white/50',
+        'flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs transition-colors',
+        locked ? 'bg-brand-green/20 text-brand-green-light' : 'bg-line/30 text-white/70',
       )}
       style={poppins}
     >
       <span className="truncate">{label}</span>
-      <span className="shrink-0 text-white/40">·</span>
+      <span className="shrink-0 text-white/50">·</span>
       <span className="shrink-0">{locked ? t('numericDraft.lockedIn') : pendingLabel}</span>
     </div>
   );

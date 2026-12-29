@@ -97,7 +97,7 @@ export function KickoffCountdownOverlay({
         className="relative flex w-full max-w-5xl flex-col items-center bg-transparent p-[clamp(0.375rem,1.5cqw,1rem)]"
       >
         {!waiting ? (
-          <div className="relative z-10 mb-[clamp(0.6rem,2.4cqw,1rem)] max-w-[min(86cqw,28rem)] rounded-2xl bg-black/28 px-[clamp(0.75rem,3cqw,1.25rem)] py-[clamp(0.35rem,1.4cqw,0.55rem)] text-balance text-center font-poppins text-[clamp(0.72rem,3.2cqw,0.95rem)] font-black uppercase leading-tight tracking-[0.12em] text-brand-yellow shadow-[0_0_28px_rgba(28,176,246,0.14)] backdrop-blur-sm">
+          <div className="relative z-10 mb-[clamp(0.6rem,2.4cqw,1rem)] max-w-[min(86cqw,28rem)] rounded-2xl bg-black/28 px-[clamp(0.75rem,3cqw,1.25rem)] py-[clamp(0.35rem,1.4cqw,0.55rem)] text-balance text-center font-poppins text-[clamp(0.72rem,3.2cqw,0.95rem)] font-black leading-tight text-brand-yellow backdrop-blur-sm">
             {headerLabel}
           </div>
         ) : null}
@@ -139,7 +139,7 @@ export function KickoffCountdownOverlay({
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
-        <div className="font-fun text-5xl font-black uppercase italic tracking-wide text-brand-yellow drop-shadow-[0_10px_0_rgba(0,0,0,0.35)] sm:text-7xl">
+        <div className="font-fun text-5xl font-black italic text-brand-yellow drop-shadow-[0_10px_0_rgba(0,0,0,0.35)] sm:text-7xl">
           {resolvedLabel}
         </div>
       </motion.div>
@@ -187,9 +187,9 @@ function KickoffPlayerCard({
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 360, damping: 18 }}
             className={cn(
-              'absolute -top-[clamp(0.95rem,3.6cqw,1.35rem)] left-1/2 z-20 flex size-[clamp(1.85rem,6.7cqw,2.35rem)] -translate-x-1/2 items-center justify-center rounded-full border-2 border-surface-card shadow-[0_8px_24px_rgba(0,0,0,0.36)]',
+              'absolute -top-[clamp(0.95rem,3.6cqw,1.35rem)] left-1/2 z-20 flex size-[clamp(1.85rem,6.7cqw,2.35rem)] -translate-x-1/2 items-center justify-center rounded-full border-2 border-surface-card ',
               ready
-                ? 'bg-brand-green text-white shadow-[0_6px_18px_rgba(88,204,2,0.45)]'
+                ? 'bg-brand-green text-play-ink '
                 : 'bg-black/62 text-brand-cyan backdrop-blur-md',
             )}
             aria-label={ready ? t('friend.ready') : t('friend.waiting')}
@@ -212,7 +212,7 @@ function KickoffPlayerCard({
           className="w-[clamp(6.8rem,34cqw,14rem)]"
         />
       </motion.div>
-      <div className="mt-[clamp(0.5rem,1.8cqw,1rem)] max-w-[min(35cqw,15rem)] truncate text-center font-poppins text-[clamp(1rem,4.6cqw,1.75rem)] font-black uppercase tracking-wide text-white">
+      <div className="mt-[clamp(0.5rem,1.8cqw,1rem)] max-w-[min(35cqw,15rem)] truncate text-center font-poppins text-[clamp(1rem,4.6cqw,1.75rem)] font-black text-white">
         {name}
       </div>
     </motion.div>

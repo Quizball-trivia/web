@@ -307,7 +307,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   // backdrop — never fall through to the "loading questions" fallback below.
   if (finished) {
     return (
-      <div className="fixed inset-0 z-40 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
+      <div className="fixed inset-0 z-40 bg-surface-page-alt">
         <DailyChallengeCompleteModal
         practice={practice}
         challengeType={session.challengeType}
@@ -334,13 +334,13 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   if (!currentQuestion) {
     return (
       <LoadingScreen
-        className="bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+        className="bg-surface-page-alt"
       />
     );
   }
 
   const game = (
-    <div className={SEASON_3_ENABLED ? "flex w-full flex-1 flex-col font-poppins text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white"}>
+    <div className={SEASON_3_ENABLED ? "flex w-full flex-1 flex-col font-poppins text-white" : "fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white"}>
       {/* Header + gameplay travel together inside the shared stage. */}
       <DailyGameStage
         header={
@@ -356,14 +356,14 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
         }
       >
         {upNext !== null ? (
-          <div role="status" data-testid="countdown-next-list" className="w-full rounded-[20px] bg-surface-card/40 px-5 py-8 text-center backdrop-blur-sm">
+          <div role="status" data-testid="countdown-next-list" className="w-full rounded-xl bg-surface-card/40 px-5 py-8 text-center backdrop-blur-sm">
             <p className="text-sm font-semibold text-brand-green-light">{t("dailyGames.countdownListFound", { n: allRoundAnswers.at(-1)?.length ?? 0 })}</p>
             <p className="mt-2 text-2xl font-black text-white">{t("dailyGames.countdownNext", { n: upNext + 1, total: totalRounds })}</p>
-            <p className="mt-2 text-sm font-medium text-white/65">{t("dailyGames.countdownNextNote")}</p>
+            <p className="mt-2 text-sm font-medium text-white/70">{t("dailyGames.countdownNextNote")}</p>
             {openFailed && (
               <div className="mt-4 flex flex-col items-center gap-2">
-                <p className="text-sm text-white/80">{t("common.tryAgainHint")}</p>
-                <button type="button" onClick={() => { setOpenFailed(false); setOpenTry((n) => n + 1); }} className="h-10 rounded-full bg-brand-yellow px-5 text-sm font-black uppercase text-black">{t("common.tryAgain")}</button>
+                <p className="text-sm text-white/70">{t("common.tryAgainHint")}</p>
+                <button type="button" onClick={() => { setOpenFailed(false); setOpenTry((n) => n + 1); }} className="h-10 rounded-xl bg-brand-yellow px-5 text-sm font-black text-black">{t("common.tryAgain")}</button>
               </div>
             )}
           </div>
@@ -418,7 +418,7 @@ export function CountdownReview({
   return (
     <div className="space-y-3" data-testid="countdown-review">
       <PersonalBestNote score={score} previous={personalBest} format={(value) => String(value)} />
-      <p className="font-poppins text-[11px] font-black uppercase tracking-[0.18em] text-white/60">
+      <p className="font-poppins text-xs font-black text-white/70">
         {t("dailyGames.countdownReviewTitle")}
       </p>
       {questions.map((question, index) => {
@@ -426,19 +426,19 @@ export function CountdownReview({
         const found = question.answerGroups.filter((group) => mine.has(group.display));
         const missed = question.answerGroups.filter((group) => !mine.has(group.display));
         return (
-          <section key={question.id} className="rounded-[16px] bg-black/18 px-4 py-3" data-testid="countdown-review-round">
+          <section key={question.id} className="rounded-xl bg-black/18 px-4 py-3" data-testid="countdown-review-round">
             <div className="flex items-start justify-between gap-2">
               <p className="font-poppins text-sm font-bold leading-snug text-white">{footballText(question.prompt)}</p>
-              <span className="shrink-0 rounded-[7px] bg-brand-cyan/15 px-2 py-0.5 font-poppins text-[11px] font-black text-brand-cyan">
+              <span className="shrink-0 rounded-lg bg-raised px-2 py-0.5 font-poppins text-xs font-black text-white/70">
                 {t("dailyGames.countdownRoundFound", { found: found.length, total: question.answerGroups.length })}
               </span>
             </div>
             {found.length > 0 && (
               <>
-                <p className="mt-3 font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-white/50">{t("dailyGames.answersFound")}</p>
+                <p className="mt-3 font-poppins text-xs font-black text-white/70">{t("dailyGames.answersFound")}</p>
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">
                   {found.map((group, i) => (
-                    <li key={`${i}-${group.display}`} className="flex items-center gap-1 rounded-[8px] bg-brand-green/20 px-2 py-1 font-poppins text-xs font-bold text-white" data-countdown-answer="found">
+                    <li key={`${i}-${group.display}`} className="flex items-center gap-1 rounded-lg bg-raised px-2 py-1 font-poppins text-xs font-bold text-white" data-countdown-answer="found">
                       <Check className="size-3 text-brand-green-light" aria-hidden />{group.display}
                     </li>
                   ))}
@@ -447,11 +447,11 @@ export function CountdownReview({
             )}
             {missed.length > 0 ? (
               <>
-                <p className="mt-3 font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-white/50">{t("dailyGames.countdownMissed")}</p>
+                <p className="mt-3 font-poppins text-xs font-black text-white/70">{t("dailyGames.countdownMissed")}</p>
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">
                   {missed.map((group, i) => (
-                    <li key={`${i}-${group.display}`} className="flex items-center gap-1 rounded-[8px] border border-dashed border-white/25 px-2 py-1 font-poppins text-xs font-semibold text-white/70" data-countdown-answer="missed">
-                      <X className="size-3 text-white/40" aria-hidden />{group.display}
+                    <li key={`${i}-${group.display}`} className="flex items-center gap-1 rounded-lg border border-dashed border-line px-2 py-1 font-poppins text-xs font-semibold text-white/70" data-countdown-answer="missed">
+                      <X className="size-3 text-white/50" aria-hidden />{group.display}
                     </li>
                   ))}
                 </ul>
@@ -499,7 +499,7 @@ export function CountdownBoard({
     <div className="w-full space-y-2.5">
     {/* Category badge + prompt — plain text, no card chrome (like ranked) */}
     <div className="space-y-1.5 px-1 text-center">
-      <span className="inline-flex items-center rounded-[7px] bg-brand-cyan px-2.5 py-1 text-[11px] font-fun font-black uppercase tracking-[0.14em] text-white">
+      <span className="inline-flex items-center rounded-lg bg-brand-cyan px-2.5 py-1 text-xs font-fun font-black text-white">
         {category}
       </span>
       <p className="text-lg font-black font-fun leading-snug text-white">{footballText(prompt)}</p>
@@ -523,24 +523,20 @@ export function CountdownBoard({
           }}
           placeholder={t("dailyGames.pressEnterPlaceholder")}
           autoCapitalize="off"
-          className="font-poppins h-14 w-full rounded-[14px] border-none bg-brand-blue px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/55 placeholder:uppercase placeholder:tracking-[0.08em] focus:outline-none"
-          style={{
-            fontWeight: 600,
-            letterSpacing: '0.08em',
-            boxShadow: '0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)',
-          }}
+          className="font-poppins h-14 w-full rounded-xl border-none bg-raised px-5 pr-14 text-center text-base text-white outline-none placeholder:text-white/70 focus:outline-none"
+         
         />
         <button
           type="button"
           onClick={onSubmit}
           disabled={!inputValue.trim()}
           aria-label={t("dailyGames.submitAnswer")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex size-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent"
+          className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex size-9 items-center justify-center rounded-full text-white transition-colors hover:bg-line/50 disabled:opacity-40 disabled:hover:bg-transparent"
         >
           <Send className="size-4" />
         </button>
       </div>
-      <p className="mt-1.5 flex items-center gap-1 text-[10px] font-fun font-black uppercase tracking-[0.18em] text-white/40">
+      <p className="mt-1.5 flex items-center gap-1 text-xs font-fun font-black text-white/50">
         <Lightbulb className="size-3.5 text-brand-orange" />{t('dailyGames.spellingTip')}
       </p>
     </div>
@@ -548,7 +544,7 @@ export function CountdownBoard({
     {/* Recent Answer Feedback */}
     {recentAnswer && <OffSet>
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 animate-in fade-in zoom-in duration-300">
-        <div className="bg-surface-card rounded-[20px] border border-brand-green-light/40 p-6 px-8">
+        <div className="bg-surface-card rounded-xl p-6 px-8">
           <div className="flex items-center gap-3">
             <div className="size-12 rounded-full bg-brand-green-light flex items-center justify-center">
               <Check className="size-6 text-white" />
@@ -565,15 +561,15 @@ export function CountdownBoard({
     {/* Answers found — soft list with green chips, matching ranked. */}
     <div className="px-1.5 sm:px-0">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h3 className="text-[11px] font-fun font-black uppercase tracking-[0.22em] text-white/55">
+        <h3 className="text-xs font-fun font-black text-white/70">
           {t("dailyGames.answersFound")}
         </h3>
-        <span className="inline-flex items-center rounded-[7px] bg-brand-cyan/15 px-2 py-0.5 text-[11px] font-fun font-black text-brand-cyan">
+        <span className="inline-flex items-center rounded-lg bg-raised px-2 py-0.5 text-xs font-fun font-black text-white/70">
           {foundAnswers.length}
         </span>
       </div>
       {foundAnswers.length === 0 ? (
-        <p className="py-2.5 text-center text-xs font-fun font-black uppercase tracking-[0.18em] text-white/30">
+        <p className="py-2.5 text-center text-xs font-fun font-black text-white/50">
           {t("dailyGames.noAnswersYet")}
         </p>
       ) : (
@@ -581,7 +577,7 @@ export function CountdownBoard({
           {foundAnswers.map((answer) => (
             <div
               key={answer}
-              className="rounded-[8px] border border-brand-green/20 bg-transparent px-3 py-2 text-sm font-fun font-black text-brand-green"
+              className="rounded-lg border border-line bg-transparent px-3 py-2 text-sm font-fun font-black text-brand-green"
             >
               {answer}
             </div>
@@ -595,7 +591,7 @@ export function CountdownBoard({
     <button
       onClick={onSkip}
       data-testid="daily-countdown-skip"
-      className="w-full py-3.5 rounded-[20px] font-black uppercase tracking-wide text-white bg-brand-green hover:bg-brand-green-deep active:translate-y-[1px] transition-all flex items-center justify-center gap-2"
+      className="w-full py-3.5 rounded-xl font-black text-play-ink bg-brand-yellow hover:bg-brand-yellow-deep active:translate-y-[1px] transition-all flex items-center justify-center gap-2"
     >
       <ArrowRight className="size-4" />
       {isLastRound

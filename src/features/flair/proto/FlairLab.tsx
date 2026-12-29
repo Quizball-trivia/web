@@ -49,15 +49,15 @@ function FrameSpecimen({ frame, title, sub, subClass, idea, right, flag }: { fra
   const animate = useMotion();
   const p = PLAYERS.orla;
   return (
-    <div className="rounded-[18px] bg-surface-play-card p-3 sm:p-4" data-specimen={title}>
+    <div className="rounded-xl bg-surface-play-card p-3 sm:p-4" data-specimen={title}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-2 text-[15px] uppercase text-white" style={HEAD}>
+          <div className="flex min-w-0 items-center gap-2 text-base text-white" style={HEAD}>
             {flag && <CountryFlag code={flag} className="h-3 w-[18px] shrink-0 rounded-[2px]" />}
             <span className="truncate">{title}</span>
           </div>
-          <div className={cn("mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide", subClass ?? "text-white/50")}>{sub}</div>
-          {idea && <div className="mt-1 font-poppins text-[11px] leading-snug text-white/55">{idea}</div>}
+          <div className={cn("mt-1 font-poppins text-xs font-bold", subClass ?? "text-white/70")}>{sub}</div>
+          {idea && <div className="mt-1 font-poppins text-xs leading-snug text-white/70">{idea}</div>}
         </div>
         {right}
       </div>
@@ -66,7 +66,7 @@ function FrameSpecimen({ frame, title, sub, subClass, idea, right, flag }: { fra
         <MatchFlairCard frame={frame} tier={p.tier} rp={p.rp} name={p.name} title={p.title} badge={toBadge(PINS[0])} customization={p.look} animate={animate} width={wide ? 168 : 118} />
         <div className="flex flex-col items-center gap-1">
           <RowFlairAvatar frame={frame} customization={p.look} />
-          <span className="font-poppins text-[9px] font-semibold uppercase text-white/35">44 px</span>
+          <span className="font-poppins text-[9px] font-semibold text-white/50">44 px</span>
         </div>
       </div>
     </div>
@@ -99,7 +99,7 @@ function StoreFramesSection() {
                 sub={`${RARITY_LABEL[f.rarity]}${f.animated ? " · moves" : ""}`}
                 subClass={RARITY_TEXT[f.rarity]}
                 idea={f.idea}
-                right={<Price value={f.price} className="text-[13px]" />}
+                right={<Price value={f.price} className="text-sm" />}
               />
             ))}
           </div>
@@ -129,27 +129,27 @@ function EarnedFramesSection() {
       <SubHead>Season-end frames · one per tier · stamp “S3 · Kick Off · tier”</SubHead>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
         {TIERS.map((tier) => (
-          <div key={tier} className="flex flex-col items-center gap-2 rounded-[14px] bg-surface-play-card p-2 pb-3" data-season-tier={tier}>
+          <div key={tier} className="flex flex-col items-center gap-2 rounded-xl bg-surface-play-card p-2 pb-3" data-season-tier={tier}>
             <ProfileFlairCard frame={seasonFrame(tier)} tier={tier} customization={p.look} className="w-full max-w-[150px]" />
             <div className="flex items-center gap-2">
               <RowFlairAvatar frame={seasonFrame(tier)} customization={p.look} />
-              <span className="font-poppins text-[10px] font-bold uppercase leading-tight" style={{ color: getTierAccent(tier) }}>{tierLabel(tier)}</span>
+              <span className="font-poppins text-xs font-bold leading-tight" style={{ color: getTierAccent(tier) }}>{tierLabel(tier)}</span>
             </div>
           </div>
         ))}
       </div>
 
       <SubHead>Guess first · 44 px, shuffled, unlabelled: which are earned?</SubHead>
-      <div className="mb-2 flex flex-wrap gap-2 rounded-[14px] bg-surface-play-card p-3" data-guess>
+      <div className="mb-2 flex flex-wrap gap-2 rounded-xl bg-surface-play-card p-3" data-guess>
         {GUESS.map((f, i) => <RowFlairAvatar key={i} frame={f} customization={LOOKS.green} />)}
       </div>
 
       <SubHead>At a glance · 44 px rows · bought (top) vs earned (bottom)</SubHead>
-      <div className="rounded-[14px] bg-surface-play-card p-3" data-glance>
+      <div className="rounded-xl bg-surface-play-card p-3" data-glance>
         <div className="flex flex-wrap gap-2">
           {STORE_FRAMES.filter((f) => f.group !== "club").map((f) => <RowFlairAvatar key={f.id} frame={{ kind: "store", id: f.id }} customization={LOOKS.green} />)}
         </div>
-        <div className="my-3 h-px bg-white/[0.08]" />
+        <div className="my-3 h-px bg-line/50" />
         <div className="flex flex-wrap gap-2">
           {([1, 2, 3] as const).map((place) => <RowFlairAvatar key={place} frame={wlFrame(place)} customization={LOOKS.green} />)}
           {TIERS.map((tier) => <RowFlairAvatar key={tier} frame={seasonFrame(tier)} customization={LOOKS.green} />)}
@@ -191,7 +191,7 @@ function BadgesSection() {
         {BADGES.filter((b) => b.family === "classics").map((b) => (
           <div key={b.id} className="flex w-[84px] flex-col items-center gap-1.5 text-center">
             <BadgeMedal art={b.art} grade="single" size={big} label={b.name} />
-            <span className="font-poppins text-[10px] font-bold uppercase leading-tight text-white/75">{b.name}</span>
+            <span className="font-poppins text-xs font-bold leading-tight text-white/70">{b.name}</span>
           </div>
         ))}
       </div>
@@ -199,23 +199,23 @@ function BadgesSection() {
       <SubHead>Graded badges · each grade, locked, tiny</SubHead>
       <div className="grid gap-2 lg:grid-cols-2">
         {GRADED.map((g) => (
-          <div key={g.name} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] bg-surface-play-card px-3 py-3" data-graded={g.name}>
-            <div className="w-full font-poppins text-[12px] font-bold uppercase text-white sm:w-[120px]">{g.name}</div>
+          <div key={g.name} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-surface-play-card px-3 py-3" data-graded={g.name}>
+            <div className="w-full font-poppins text-xs font-bold text-white sm:w-[120px]">{g.name}</div>
             {g.grades.map((x) => (
               <div key={x.grade} className="flex w-[64px] flex-col items-center gap-1 text-center">
                 <BadgeMedal art={g.art} grade={x.grade} size={big - 8} label={`${g.name} ${x.label}`} />
-                <span className="font-poppins text-[9px] font-bold uppercase text-white/55">{x.label}</span>
+                <span className="font-poppins text-[9px] font-bold text-white/70">{x.label}</span>
               </div>
             ))}
             <div className="flex w-[52px] flex-col items-center gap-1 text-center">
               <BadgeMedal art={g.art} grade="bronze" size={big - 8} locked label={`${g.name} locked`} />
-              <span className="font-poppins text-[9px] font-bold uppercase text-white/60">Locked</span>
+              <span className="font-poppins text-[9px] font-bold text-white/70">Locked</span>
             </div>
             <div className="flex items-center gap-1.5 rounded-full bg-black/40 py-0.5 pl-0.5 pr-2">
               {[g.grades[g.grades.length - 1], g.grades[0]].map((x, i) => (
                 <BadgeMedal key={i} art={g.art} grade={x.grade} size={i ? 18 : 16} tiny />
               ))}
-              <span className="font-poppins text-[9px] font-bold uppercase text-white/50">16 · 18</span>
+              <span className="font-poppins text-[9px] font-bold text-white/70">16 · 18</span>
             </div>
           </div>
         ))}
@@ -231,29 +231,29 @@ const PRESTIGE: PlayerTitleValue = { kind: "prestige", text: "Never Over" };
 function TitleSurfaces({ title, player }: { title: PlayerTitleValue; player: FixturePlayer }) {
   const animate = useMotion();
   return (
-    <div className="flex flex-col gap-4 rounded-[18px] bg-surface-play-card p-4">
-      <div className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/45">Earned title · seal by rarity</div>
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-play-card p-4">
+      <div className="font-poppins text-xs font-bold text-white/50">Earned title · seal by rarity</div>
       <div>
-        <div className="mb-1 font-poppins text-[9px] font-bold uppercase text-white/30">Profile header</div>
-        <div className="truncate text-[24px] uppercase text-white" style={HEAD}>{player.name}</div>
+        <div className="mb-1 font-poppins text-[9px] font-bold text-white/50">Profile header</div>
+        <div className="truncate text-3xl text-white" style={HEAD}>{player.name}</div>
         <PlayerTitle title={title} size="lg" className="mt-1.5" />
       </div>
       <div className="flex flex-col items-start gap-4 sm:flex-row">
         <div>
-          <div className="mb-1 font-poppins text-[9px] font-bold uppercase text-white/30">VS card</div>
+          <div className="mb-1 font-poppins text-[9px] font-bold text-white/50">VS card</div>
           <MatchFlairCard frame={player.frame} tier={player.tier} rp={player.rp} name={player.name} title={title} badge={title.kind === "prestige" ? toBadge(BADGE_BY_ID.comeback) : null} customization={player.look} animate={animate} width={128} />
         </div>
         <div className="w-full min-w-0 sm:flex-1">
-          <div className="mb-1 font-poppins text-[9px] font-bold uppercase text-white/30">Leaderboard row</div>
-          <div className="flex items-center gap-2 rounded-[10px] bg-black/25 px-2 py-1.5">
-            <span className="w-7 text-center font-poppins text-[14px] font-black text-white">#4</span>
+          <div className="mb-1 font-poppins text-[9px] font-bold text-white/50">Leaderboard row</div>
+          <div className="flex items-center gap-2 rounded-lg bg-black/25 px-2 py-1.5">
+            <span className="w-7 text-center font-poppins text-sm font-black text-white">#4</span>
             <RowFlairAvatar frame={player.frame} customization={player.look} />
             <div className="min-w-0">
-              <div className="truncate font-fun text-[13px] font-black uppercase text-white">{player.name}</div>
+              <div className="truncate font-fun text-sm font-black text-white">{player.name}</div>
               <PlayerTitle title={title} size="sm" className="mt-0.5" />
             </div>
           </div>
-          <div className="mb-1 mt-4 font-poppins text-[9px] font-bold uppercase text-white/30">Lobby seat</div>
+          <div className="mb-1 mt-4 font-poppins text-[9px] font-bold text-white/50">Lobby seat</div>
           <LobbySeat player={{ ...player, title }} ready />
         </div>
       </div>
@@ -270,7 +270,7 @@ function TitlesSection() {
     >
       <div className="grid gap-3 lg:grid-cols-2">
         <TitleSurfaces title={PRESTIGE} player={PLAYERS.kai} />
-        <div className="flex flex-col gap-2 rounded-[18px] bg-surface-play-card p-4">
+        <div className="flex flex-col gap-2 rounded-xl bg-surface-play-card p-4">
           {(["bronze", "silver", "gold", "animated"] as const).map((seal, i) => (
             <PlayerTitle key={seal} title={{ text: ["Party Starter", "Never Over", "Centurion", "Hall of Famer"][i]!, seal }} size="lg" />
           ))}
@@ -280,9 +280,9 @@ function TitlesSection() {
       <SubHead>Prestige titles (from badges)</SubHead>
       <div className="flex flex-wrap gap-2">
         {PRESTIGE_TITLES.map((t) => (
-          <span key={t.text} className="inline-flex flex-col gap-1 rounded-[10px] bg-surface-play-card px-3 py-2">
+          <span key={t.text} className="inline-flex flex-col gap-1 rounded-lg bg-surface-play-card px-3 py-2">
             <PlayerTitle title={{ kind: "prestige", text: t.text }} />
-            <span className="font-poppins text-[9px] font-semibold uppercase text-white/35">{t.from}</span>
+            <span className="font-poppins text-[9px] font-semibold text-white/50">{t.from}</span>
           </span>
         ))}
       </div>
@@ -303,24 +303,24 @@ function LeaderboardMock() {
     { ...PLAYERS.milo, rank: 5 },
   ];
   return (
-    <div className="overflow-hidden rounded-[14px] border-2 border-white/[0.08] bg-surface-play-card" data-mock="leaderboard">
+    <div className="overflow-hidden rounded-xl border-2 border-line bg-surface-play-card" data-mock="leaderboard">
       {rows.map((r) => (
-        <div key={r.name} className={cn("relative grid grid-cols-12 items-center gap-2 border-t border-white/[0.05] px-3 py-2 first:border-t-0 sm:gap-4 sm:px-4", r.me && "bg-brand-green/[0.12]")}>
+        <div key={r.name} className={cn("relative grid grid-cols-12 items-center gap-2 border-t border-line px-3 py-2 first:border-t-0 sm:gap-4 sm:px-4", r.me && "bg-brand-green/[0.12]")}>
           {r.me && <span className="absolute inset-y-0 left-0 w-1 bg-brand-green-light" aria-hidden />}
-          <span className="col-span-2 text-center font-poppins text-[18px] font-black tabular-nums text-white sm:col-span-1 sm:text-[22px]">#{r.rank}</span>
+          <span className="col-span-2 text-center font-poppins text-xl font-black tabular-nums text-white sm:col-span-1 sm:text-xl">#{r.rank}</span>
           <div className="col-span-7 flex min-w-0 items-center gap-2 sm:col-span-6 sm:gap-3">
             <RowFlairAvatar frame={r.frame} customization={r.look} width={wide ? 58 : 44} labelled />
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate font-fun text-[13px] font-black uppercase text-white sm:text-[16px]">{r.name}</span>
-                {r.me && <span className="shrink-0 rounded-full bg-brand-green-light px-1.5 py-px font-poppins text-[9px] font-black uppercase text-surface-page">You</span>}
+                <span className="truncate font-fun text-sm font-black text-white sm:text-base">{r.name}</span>
+                {r.me && <span className="shrink-0 rounded-full bg-brand-green-light px-1.5 py-px font-poppins text-[9px] font-black text-surface-page">You</span>}
               </div>
               {r.title && <PlayerTitle title={r.title} size="sm" className="mt-1" />}
-              <div className="mt-1 font-fun text-[9px] font-black uppercase sm:hidden" style={{ color: getTierAccent(r.tier) }}>{tierLabel(r.tier)}</div>
+              <div className="mt-1 font-fun text-[9px] font-black sm:hidden" style={{ color: getTierAccent(r.tier) }}>{tierLabel(r.tier)}</div>
             </div>
           </div>
-          <span className="hidden text-center font-fun text-[13px] font-black uppercase sm:col-span-3 sm:block" style={{ color: getTierAccent(r.tier) }}>{tierLabel(r.tier)}</span>
-          <span className="col-span-3 text-right font-poppins text-[14px] font-black tabular-nums text-white sm:col-span-2 sm:text-center sm:text-[18px]">{coins(r.rp)}</span>
+          <span className="hidden text-center font-fun text-sm font-black sm:col-span-3 sm:block" style={{ color: getTierAccent(r.tier) }}>{tierLabel(r.tier)}</span>
+          <span className="col-span-3 text-right font-poppins text-sm font-black tabular-nums text-white sm:col-span-2 sm:text-center sm:text-xl">{coins(r.rp)}</span>
         </div>
       ))}
     </div>
@@ -329,24 +329,24 @@ function LeaderboardMock() {
 
 function LobbySeat({ player, ready = false }: { player: FixturePlayer; ready?: boolean }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-[14px] bg-white/[0.05] px-2.5 py-2" data-lobby-seat={player.name}>
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-line/30 px-2.5 py-2" data-lobby-seat={player.name}>
       <RowFlairAvatar frame={player.frame} customization={player.look} />
       <div className="min-w-0 flex-1">
-        <div className="truncate font-poppins text-[13px] font-black uppercase text-white">{player.name}</div>
+        <div className="truncate font-poppins text-sm font-black text-white">{player.name}</div>
         {player.title && <PlayerTitle title={player.title} size="sm" className="mt-1" />}
-        <div className="mt-1 font-poppins text-[10px] font-semibold uppercase" style={{ color: getTierAccent(player.tier) }}>{tierLabel(player.tier)}</div>
+        <div className="mt-1 font-poppins text-xs font-semibold" style={{ color: getTierAccent(player.tier) }}>{tierLabel(player.tier)}</div>
       </div>
-      <span className={cn("shrink-0 rounded-full px-2 py-1 font-poppins text-[9px] font-black uppercase", ready ? "bg-brand-green/20 text-brand-green-light" : "bg-white/[0.06] text-white/45")}>{ready ? "Ready" : "Joining"}</span>
+      <span className={cn("shrink-0 rounded-full px-2 py-1 font-poppins text-[9px] font-black", ready ? "bg-brand-green/20 text-brand-green-light" : "bg-line/30 text-white/50")}>{ready ? "Ready" : "Joining"}</span>
     </div>
   );
 }
 
 function LobbyMock() {
   return (
-    <div className="rounded-[20px] bg-surface-play-card p-3 sm:p-4" data-mock="lobby">
-      <div className="mb-3 flex items-center justify-between font-poppins text-[11px] font-bold uppercase text-white/50">
+    <div className="rounded-xl bg-surface-play-card p-3 sm:p-4" data-mock="lobby">
+      <div className="mb-3 flex items-center justify-between font-poppins text-xs font-bold text-white/70">
         <span>Friends lobby · 3 / 4</span>
-        <span className="text-white/35">Bot fills the last seat</span>
+        <span className="text-white/50">Bot fills the last seat</span>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <LobbySeat player={PLAYERS.branko} ready />
@@ -354,7 +354,7 @@ function LobbyMock() {
         <LobbySeat player={PLAYERS.milo} />
         <LobbySeat player={PLAYERS.rufus} ready />
       </div>
-      <p className="mt-3 font-poppins text-[10px] text-white/40">{PLAYERS.rufus.name} is a computer player: a store frame only, never titles, stamps or medals.</p>
+      <p className="mt-3 font-poppins text-xs text-white/50">{PLAYERS.rufus.name} is a computer player: a store frame only, never titles, stamps or medals.</p>
     </div>
   );
 }
@@ -367,35 +367,35 @@ function StoreMock() {
   return (
     <div data-mock="store">
       <div className="mb-3 flex items-baseline justify-between">
-        <h3 className="text-[18px] uppercase text-white" style={HEAD}>Frames</h3>
-        <span className="font-poppins text-[11px] text-white/45">One frame for every game</span>
+        <h3 className="text-xl text-white" style={HEAD}>Frames</h3>
+        <span className="font-poppins text-xs text-white/50">One frame for every game</span>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {STORE_FRAMES.filter((f) => f.group !== "club").map((f) => {
           const frame: FrameRef = { kind: "store", id: f.id };
           const has = owned.has(f.id);
           return (
-            <div key={f.id} className="flex flex-col items-center rounded-[20px] bg-store-card px-3 pb-3 pt-4" data-store-frame={f.id}>
+            <div key={f.id} className="flex flex-col items-center rounded-xl bg-store-card px-3 pb-3 pt-4" data-store-frame={f.id}>
               <div className="flex items-end gap-2">
                 <ProfileFlairCard frame={frame} tier={p.tier} customization={p.look} animate={animate} className="w-[104px] sm:w-[120px]" />
                 <RowFlairAvatar frame={frame} customization={p.look} />
               </div>
-              <div className="mt-3 flex w-full items-center justify-center gap-1.5 text-center text-[14px] uppercase leading-tight text-white" style={HEAD}>
+              <div className="mt-3 flex w-full items-center justify-center gap-1.5 text-center text-sm leading-tight text-white" style={HEAD}>
                 {f.country && <CountryFlag code={f.country} className="h-2.5 w-[15px] shrink-0 rounded-[2px]" />}
                 <span className="truncate">{f.name}</span>
               </div>
-              <p className="mt-1 line-clamp-3 text-center font-poppins text-[10px] leading-snug text-white/50">{f.idea}</p>
+              <p className="mt-1 line-clamp-3 text-center font-poppins text-xs leading-snug text-white/70">{f.idea}</p>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className={cn("size-2 rounded-full", RARITY_BG[f.rarity])} />
-                <span className={cn("font-poppins text-[10px] font-bold uppercase tracking-wide", RARITY_TEXT[f.rarity])}>{RARITY_LABEL[f.rarity]}</span>
+                <span className={cn("font-poppins text-xs font-bold", RARITY_TEXT[f.rarity])}>{RARITY_LABEL[f.rarity]}</span>
               </div>
               <div className="mt-3 w-full">
                 {f.id === equipped ? (
-                  <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 font-poppins text-[12px] font-bold uppercase text-brand-green-light"><Check className="size-4" />Equipped</div>
+                  <div className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-green/15 font-poppins text-xs font-bold text-brand-green-light"><Check className="size-4" />Equipped</div>
                 ) : has ? (
-                  <button type="button" aria-label={`Equip ${f.name}`} className="h-10 w-full rounded-[12px] border-2 border-brand-green font-poppins text-[12px] font-bold uppercase text-white hover:bg-brand-green/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow">Equip</button>
+                  <button type="button" aria-label={`Equip ${f.name}`} className="h-10 w-full rounded-xl border-2 border-brand-green font-poppins text-xs font-bold text-white hover:bg-brand-green/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow">Equip</button>
                 ) : (
-                  <button type="button" className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] text-[14px] uppercase text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" style={{ ...HEAD, ...BUY }} aria-label={`Buy ${f.name} for ${coins(f.price)} coins`}>
+                  <button type="button" className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" style={{ ...HEAD, ...BUY }} aria-label={`Buy ${f.name} for ${coins(f.price)} coins`}>
                     {coins(f.price)} <CoinIcon size={18} />
                   </button>
                 )}
@@ -411,17 +411,17 @@ function StoreMock() {
 function CabinetTile({ b, pinned }: { b: FixtureBadge; pinned: boolean }) {
   const [have, need] = b.progress ?? [0, 0];
   return (
-    <div className={cn("relative flex flex-col items-center rounded-[14px] px-2 pb-3 pt-3 text-center", b.earned ? "bg-surface-play-card" : "bg-white/[0.025]")} data-cabinet={b.id}>
+    <div className={cn("relative flex flex-col items-center rounded-xl px-2 pb-3 pt-3 text-center", b.earned ? "bg-surface-play-card" : "bg-line/30")} data-cabinet={b.id}>
       {pinned && <Pin className="absolute right-2 top-2 size-3 text-brand-yellow" aria-label="Pinned" />}
       <BadgeMedal art={b.art} grade={b.grade} size={52} locked={!b.earned} pip={b.earned ? b.pip : undefined} label={b.name} />
-      <div className={cn("mt-2 line-clamp-2 min-h-[2.4em] font-poppins text-[11px] font-bold uppercase leading-tight", b.earned ? "text-white" : "text-white/50")}>{b.name}</div>
-      <div className="mt-0.5 line-clamp-2 font-poppins text-[9.5px] leading-snug text-white/45">{b.earned ? b.detail ?? (b.grade === "single" ? "Earned" : b.grade[0].toUpperCase() + b.grade.slice(1)) : b.rule}</div>
+      <div className={cn("mt-2 line-clamp-2 min-h-[2.4em] font-poppins text-xs font-bold leading-tight", b.earned ? "text-white" : "text-white/70")}>{b.name}</div>
+      <div className="mt-0.5 line-clamp-2 font-poppins text-[9.5px] leading-snug text-white/50">{b.earned ? b.detail ?? (b.grade === "single" ? "Earned" : b.grade[0].toUpperCase() + b.grade.slice(1)) : b.rule}</div>
       {b.progress && (
         <div className="mt-2 w-full">
-          <div className="h-1 overflow-hidden rounded-full bg-white/10">
+          <div className="h-1 overflow-hidden rounded-full bg-line/50">
             <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${Math.min(100, (have / need) * 100)}%` }} />
           </div>
-          <div className="mt-1 font-poppins text-[9px] font-semibold tabular-nums text-white/45">{have} / {need}{b.earned ? " to next" : ""}</div>
+          <div className="mt-1 font-poppins text-[9px] font-semibold tabular-nums text-white/50">{have} / {need}{b.earned ? " to next" : ""}</div>
         </div>
       )}
     </div>
@@ -434,10 +434,10 @@ function CabinetMock() {
   const pinned = new Set(PINS.map((p) => p.id));
   const [filter, setFilter] = useState<Family | "all">("all");
   return (
-    <div className="rounded-[20px] bg-surface-page-alt p-3 sm:p-5" data-mock="cabinet">
+    <div className="rounded-xl bg-surface-page-alt p-3 sm:p-5" data-mock="cabinet">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[18px] uppercase text-white" style={HEAD}>Badge cabinet</h3>
-        <span className="font-poppins text-[12px] font-bold tabular-nums text-white/50">{earned} / {BADGES.length}</span>
+        <h3 className="text-xl text-white" style={HEAD}>Badge cabinet</h3>
+        <span className="font-poppins text-xs font-bold tabular-nums text-white/70">{earned} / {BADGES.length}</span>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Badge families">
         {[{ id: "all" as const, label: "All" }, ...FAMILIES].map((f) => (
@@ -446,47 +446,47 @@ function CabinetMock() {
             type="button"
             aria-pressed={filter === f.id}
             onClick={() => setFilter(f.id)}
-            className={cn("rounded-full px-3 py-1.5 font-poppins text-[11px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", filter === f.id ? "bg-white text-surface-page" : "bg-white/[0.06] text-white/70 hover:text-white")}
+            className={cn("rounded-full px-3 py-1.5 font-poppins text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow", filter === f.id ? "bg-white text-surface-page" : "bg-line/30 text-white/70 hover:text-white")}
           >
             {f.label}
           </button>
         ))}
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
-        <div className="rounded-[14px] bg-surface-play-card p-3">
-          <div className="mb-2 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">Almost there</div>
+        <div className="rounded-xl bg-surface-play-card p-3">
+          <div className="mb-2 font-poppins text-xs font-bold text-white/50">Almost there</div>
           <div className="flex flex-col gap-2">
             {almost.map((b) => (
               <div key={b.id} className="flex items-center gap-2.5">
                 <BadgeMedal art={b.art} grade={b.earned ? (b.grade === "bronze" ? "silver" : "gold") : b.grade} size={30} locked={!b.earned} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-poppins text-[11px] font-bold uppercase text-white/85">{b.name}</div>
-                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-yellow" style={{ width: `${(b.progress![0] / b.progress![1]) * 100}%` }} /></div>
+                  <div className="truncate font-poppins text-xs font-bold text-white">{b.name}</div>
+                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-line/50"><div className="h-full rounded-full bg-brand-yellow" style={{ width: `${(b.progress![0] / b.progress![1]) * 100}%` }} /></div>
                 </div>
-                <span className="font-poppins text-[10px] font-bold tabular-nums text-white/50">{b.progress![0]}/{b.progress![1]}</span>
+                <span className="font-poppins text-xs font-bold tabular-nums text-white/70">{b.progress![0]}/{b.progress![1]}</span>
               </div>
             ))}
           </div>
         </div>
         <div className="flex gap-2 sm:flex-col">
-          <div className="flex-1 rounded-[14px] bg-surface-play-card px-4 py-3">
-            <div className="font-poppins text-[10px] font-bold uppercase text-white/45">Current streak</div>
-            <div className="mt-1 font-poppins text-[22px] font-black tabular-nums text-brand-orange">{STREAK.current}<span className="ml-1 text-[11px] text-white/45">days</span></div>
+          <div className="flex-1 rounded-xl bg-surface-play-card px-4 py-3">
+            <div className="font-poppins text-xs font-bold text-white/50">Current streak</div>
+            <div className="mt-1 font-poppins text-xl font-black tabular-nums text-brand-orange">{STREAK.current}<span className="ml-1 text-xs text-white/50">days</span></div>
           </div>
-          <div className="flex-1 rounded-[14px] bg-surface-play-card px-4 py-3">
-            <div className="font-poppins text-[10px] font-bold uppercase text-white/45">Best streak</div>
-            <div className="mt-1 font-poppins text-[22px] font-black tabular-nums text-white">{STREAK.best}<span className="ml-1 text-[11px] text-white/45">days</span></div>
+          <div className="flex-1 rounded-xl bg-surface-play-card px-4 py-3">
+            <div className="font-poppins text-xs font-bold text-white/50">Best streak</div>
+            <div className="mt-1 font-poppins text-xl font-black tabular-nums text-white">{STREAK.best}<span className="ml-1 text-xs text-white/50">days</span></div>
           </div>
         </div>
       </div>
-      <div className="mt-1 font-poppins text-[10px] text-white/35">Streak = days you finished a daily.</div>
+      <div className="mt-1 font-poppins text-xs text-white/50">Streak = days you finished a daily.</div>
       {FAMILIES.filter((f) => filter === "all" || filter === f.id).map((f) => {
         const list = BADGES.filter((b) => b.family === f.id);
         if (!list.length) return null;
         return (
           <div key={f.id} className="mt-5">
-            <div className="mb-2 flex items-center gap-2 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">
-              {f.label}<span className="text-white/30">{list.filter((b) => b.earned).length}/{list.length}</span>
+            <div className="mb-2 flex items-center gap-2 font-poppins text-xs font-bold text-white/70">
+              {f.label}<span className="text-white/50">{list.filter((b) => b.earned).length}/{list.length}</span>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
               {list.map((b) => <CabinetTile key={b.id} b={b} pinned={pinned.has(b.id)} />)}
@@ -551,14 +551,14 @@ function PreviousRound() {
       <SubHead>Previous round · generated art (3zzt) · replaced by the flat set above</SubHead>
       <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
         {[...PREV_FRAMES.map(([f, n]) => [`frames/${f}-card`, n] as const), ...PREV_EARNED.map(([f, n]) => [`earned/${f}-card`, n] as const)].map(([file, name]) => (
-          <figure key={file} className="flex shrink-0 flex-col items-center gap-1 rounded-[12px] bg-surface-play-card p-2" data-prev={file}>
+          <figure key={file} className="flex shrink-0 flex-col items-center gap-1 rounded-xl bg-surface-play-card p-2" data-prev={file}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local concept art */}
             <img src={`/assets/flair/${file}.webp`} alt={`${name}, previous round`} loading="lazy" className="aspect-[200/320] w-[84px]" />
-            <figcaption className="font-poppins text-[9px] font-bold uppercase text-white/45">{name}</figcaption>
+            <figcaption className="font-poppins text-[9px] font-bold text-white/50">{name}</figcaption>
           </figure>
         ))}
       </div>
-      <div className="mt-2 flex flex-wrap gap-2 rounded-[12px] bg-surface-play-card p-3">
+      <div className="mt-2 flex flex-wrap gap-2 rounded-xl bg-surface-play-card p-3">
         {PREV_BADGES.map((art, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- local concept art
           <img key={i} src={badgeSrc(art, "silver", false)} alt="" loading="lazy" className="size-11" />
@@ -579,24 +579,24 @@ function ConceptsSection() {
       <SubHead>Older alternates</SubHead>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-concepts="frames">
         {FRAME_CONCEPTS.map((c) => (
-          <figure key={c.file} className="flex flex-col items-center rounded-[16px] bg-surface-play-card p-3 text-center" data-concept={c.file}>
+          <figure key={c.file} className="flex flex-col items-center rounded-xl bg-surface-play-card p-3 text-center" data-concept={c.file}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local concept art */}
             <img src={`/assets/flair/concepts/${c.file}.webp`} alt={`${c.name} concept`} loading="lazy" className="aspect-[200/320] w-[120px] sm:w-[140px]" />
             <figcaption className="mt-2">
-              <div className="text-[13px] uppercase text-white" style={HEAD}>{c.name}</div>
-              <p className="mt-1 font-poppins text-[11px] leading-snug text-white/50">{c.why}</p>
+              <div className="text-sm text-white" style={HEAD}>{c.name}</div>
+              <p className="mt-1 font-poppins text-xs leading-snug text-white/70">{c.why}</p>
             </figcaption>
           </figure>
         ))}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3" data-concepts="badges">
         {BADGE_CONCEPTS.map((c) => (
-          <figure key={c.file} className="flex items-center gap-3 rounded-[16px] bg-surface-play-card p-3" data-concept={c.file}>
+          <figure key={c.file} className="flex items-center gap-3 rounded-xl bg-surface-play-card p-3" data-concept={c.file}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local concept art */}
             <img src={`/assets/flair/concepts/${c.file}.webp`} alt={`${c.name} concept`} loading="lazy" className="size-14 shrink-0" />
             <figcaption>
-              <div className="text-[13px] uppercase text-white" style={HEAD}>{c.name}</div>
-              <p className="mt-1 font-poppins text-[11px] leading-snug text-white/50">{c.why}</p>
+              <div className="text-sm text-white" style={HEAD}>{c.name}</div>
+              <p className="mt-1 font-poppins text-xs leading-snug text-white/70">{c.why}</p>
             </figcaption>
           </figure>
         ))}
@@ -622,22 +622,22 @@ export function FlairLab() {
   return (
     <MotionCtx.Provider value={motion}>
       <div className="min-h-dvh overflow-x-clip bg-surface-page text-white">
-        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-surface-page/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface-page/95 backdrop-blur-sm">
           <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2.5">
             <div className="min-w-0 shrink-0">
-              <div className="text-[14px] uppercase text-white sm:text-[16px]" style={HEAD}>Season 3 flair</div>
-              <div className="font-poppins text-[10px] font-semibold uppercase text-white/40">Prototype · fixtures</div>
+              <div className="text-sm text-white sm:text-base" style={HEAD}>Season 3 flair</div>
+              <div className="font-poppins text-xs font-semibold text-white/50">Prototype · fixtures</div>
             </div>
             <nav className="-my-1 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 [scrollbar-width:none]">
               {NAV.map(([id, label]) => (
-                <a key={id} href={`#${id}`} className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 font-poppins text-[11px] font-bold uppercase text-white/65 hover:text-white">{label}</a>
+                <a key={id} href={`#${id}`} className="shrink-0 rounded-full bg-line/30 px-2.5 py-1 font-poppins text-xs font-bold text-white/70 hover:text-white">{label}</a>
               ))}
             </nav>
             <button
               type="button"
               onClick={() => setMotion((v) => !v)}
               aria-pressed={motion}
-              className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 font-poppins text-[11px] font-bold uppercase text-white/70 hover:text-white"
+              className="shrink-0 rounded-full border border-line px-2.5 py-1 font-poppins text-xs font-bold text-white/70 hover:text-white"
             >
               Motion {motion ? "on" : "off"}
             </button>

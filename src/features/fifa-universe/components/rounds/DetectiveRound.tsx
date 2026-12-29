@@ -43,7 +43,7 @@ export function DetectiveRound({ level, used, onDone }: RoundProps) {
   return (
     <div className="flex flex-1 flex-col">
       <div className="mb-3 flex items-center justify-between">
-        <span className="font-poppins text-[11px] font-black uppercase tracking-wider text-white/55">{t('Tap a lock to buy that clue')}</span>
+        <span className="font-poppins text-xs font-black text-white/70">{t('Tap a lock to buy that clue')}</span>
         <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow/15 px-2.5 py-1 font-poppins text-sm font-black text-brand-yellow"><Coins className="size-4" /> {coins}</span>
       </div>
 
@@ -54,10 +54,10 @@ export function DetectiveRound({ level, used, onDone }: RoundProps) {
           <>
             <NameInput onSubmit={guess} autoFocus={false} />
             <div className="flex items-center justify-between">
-              <span className="font-poppins text-[11px] font-black uppercase tracking-wider" style={{ color: wrong ? '#FB3101' : 'rgba(255,255,255,0.4)' }}>
+              <span className="font-poppins text-xs font-black" style={{ color: wrong ? '#FB3101' : 'rgba(255,255,255,0.4)' }}>
                 {wrong ? t('Not {name} · −{n} coins', { name: wrong, n: WRONG_GUESS_COST }) : t('Correct now = {n} pts', { n: coins * 10 })}
               </span>
-              <button type="button" onClick={() => setResult({ correct: false })} className="font-poppins text-[11px] font-black uppercase tracking-wider text-white/45 underline-offset-2 hover:underline">{t('Give up')}</button>
+              <button type="button" onClick={() => setResult({ correct: false })} className="font-poppins text-xs font-black text-white/50 underline-offset-2 hover:underline">{t('Give up')}</button>
             </div>
           </>
         ) : (

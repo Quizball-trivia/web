@@ -77,7 +77,7 @@ export const StageFigure = memo(function StageFigure({ customization, seed, els,
           className="absolute left-0 top-0"
           style={{ opacity: 0, willChange: 'transform' }}
         >
-          <span className="flex max-w-[min(30vw,7.5rem)] items-center gap-1 whitespace-nowrap rounded-full border-2 border-white/70 px-2 py-[1px] text-[10px] font-extrabold uppercase leading-[16px] shadow-[0_3px_10px_rgba(0,0,0,0.45)]" style={{ background: plateColor, color: inkOn(plateColor ?? '#000000'), maxWidth: compactPlate ? 'min(23vw, 7.5rem)' : undefined }}>
+          <span className="flex max-w-[min(30vw,7.5rem)] items-center gap-1 whitespace-nowrap rounded-full border-2 border-white/70 px-2 py-[1px] text-xs font-extrabold leading-[16px]" style={{ background: plateColor, color: inkOn(plateColor ?? '#000000'), maxWidth: compactPlate ? 'min(23vw, 7.5rem)' : undefined }}>
             <span dir="auto" className="truncate">{plate}</span>
           </span>
         </div>

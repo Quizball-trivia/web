@@ -125,18 +125,18 @@ export function SearchKeepyUppy({ self, deck, startedAt, opponent, opponentDeck,
         {!versus ? (
           <motion.div key="warm" exit={{ opacity: 0 }} className="relative z-10 flex w-full flex-1 flex-col items-center">
             <div className="mt-8 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-yellow">Ranked · finding an opponent {clockText(seconds)}</p>
-              <h1 className="mt-1 text-3xl font-black uppercase">{opponent ? 'Opponent found!' : 'Warm up'}</h1>
+              <p className="text-xs font-bold text-brand-yellow">Ranked · finding an opponent {clockText(seconds)}</p>
+              <h1 className="mt-1 text-3xl font-black">{opponent ? 'Opponent found!' : 'Warm up'}</h1>
               <p className="mt-1 text-sm text-white/70">Tap (or Space) as the ball drops to keep it up</p>
             </div>
             <div className="mt-2 flex gap-6 text-center">
               <div>
                 <div className="text-5xl font-black tabular-nums">{count}</div>
-                <div className="text-[11px] font-bold uppercase text-white/60">Touches</div>
+                <div className="text-xs font-bold text-white/70">Touches</div>
               </div>
               <div>
                 <div className="text-5xl font-black tabular-nums text-brand-yellow">{best}</div>
-                <div className="text-[11px] font-bold uppercase text-white/60">Best</div>
+                <div className="text-xs font-bold text-white/70">Best</div>
               </div>
             </div>
             <button type="button" onPointerDown={kick} className="relative mt-auto mb-[6vh] h-[52vh] cursor-pointer touch-none select-none" style={{ aspectRatio: `${FULL_W} / ${FULL_H}` }} aria-label="Keep the ball up">

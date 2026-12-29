@@ -25,7 +25,7 @@ export const AUCTION2_FORMATION_SHAPES: Record<Auction2FormationName, Record<Pos
 const FORMATIONS = Object.keys(AUCTION2_FORMATION_SHAPES) as Auction2FormationName[];
 /** Top of the pitch first. */
 const ROWS: PositionGroup[] = ['FWD', 'MID', 'DEF', 'GK'];
-const DOT: Record<PositionGroup, string> = { GK: '#FFC800', DEF: '#1CB0F6', MID: '#58CC02', FWD: '#FF4B4B' };
+const DOT: Record<PositionGroup, string> = { GK: '#FFC800', DEF: '#7FA4FF', MID: '#4BC81E', FWD: '#FF6660' };
 
 /** Ready, waiting for the others: one tap takes it back and opens the choices again until everyone is ready. */
 function ReadyWaiting({ onUnready }: { onUnready: () => void }) {
@@ -36,7 +36,7 @@ function ReadyWaiting({ onUnready }: { onUnready: () => void }) {
       <button
         type="button"
         onClick={onUnready}
-        className="min-h-11 rounded-2xl border-2 border-white/20 px-5 text-sm uppercase text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="min-h-11 rounded-2xl border-2 border-line px-5 text-sm text-white transition hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         style={poppins}
       >
         {t('auction2.unready')}
@@ -55,7 +55,7 @@ function Clock({ endsAtMs, serverOffsetMs, totalMs }: { endsAtMs: number | null;
       <p className="text-xs tabular-nums text-white/70" style={poppins} role="timer" suppressHydrationWarning>
         {t('auction2.startsIn', { seconds: Math.ceil(left / 1000) })}
       </p>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
         <div suppressHydrationWarning className={`h-full rounded-full transition-[width] duration-200 ${left < 5000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (left / totalMs) * 100)}%` }} />
       </div>
     </div>
@@ -65,10 +65,10 @@ function Clock({ endsAtMs, serverOffsetMs, totalMs }: { endsAtMs: number | null;
 function PitchLines() {
   return (
     <>
-      <div className="absolute inset-x-0 top-1/2 h-px bg-white/25" />
-      <div className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25" style={{ aspectRatio: '1' }} />
-      <div className="absolute inset-x-[28%] bottom-0 h-[14%] border border-b-0 border-white/25" />
-      <div className="absolute inset-x-[28%] top-0 h-[14%] border border-t-0 border-white/25" />
+      <div className="absolute inset-x-0 top-1/2 h-px bg-line/80" />
+      <div className="absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-line" style={{ aspectRatio: '1' }} />
+      <div className="absolute inset-x-[28%] bottom-0 h-[14%] border border-b-0 border-line" />
+      <div className="absolute inset-x-[28%] top-0 h-[14%] border border-t-0 border-line" />
     </>
   );
 }
@@ -99,8 +99,8 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
         {packTitle && packSlug && <Auction2PackDraw slug={packSlug} title={packTitle} drawnFrom={drawnFrom} drawKey={`${drawKey}|${packSlug}`} />}
         <div className="text-center">
-          <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.chooseFormation')}</h1>
-          <p className="mt-1 text-sm text-white/60" style={poppins}>{t('auction2.formationHint')}</p>
+          <h1 className="text-xl text-white sm:text-2xl" style={poppins}>{t('auction2.chooseFormation')}</h1>
+          <p className="mt-1 text-sm text-white/70" style={poppins}>{t('auction2.formationHint')}</p>
         </div>
         <div className="grid grid-cols-3 gap-2 sm:gap-4" role="radiogroup" aria-label={t('auction2.chooseFormation')}>
           {FORMATIONS.map((name, index) => {
@@ -118,7 +118,7 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
                 transition={{ delay: index * 0.08 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => { setPicked(name); onPick(name, false); }}
-                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 disabled:cursor-default sm:p-4 ${ready && !active ? 'opacity-50' : ''} ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+                className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-2 disabled:cursor-default sm:p-4 ${ready && !active ? 'opacity-50' : ''} ${active ? 'border-white bg-raised' : 'border-line bg-black/30'}`}
               >
                 <span className="flex items-center gap-1.5 text-lg tabular-nums text-white sm:text-2xl" style={poppins}>
                   {name}
@@ -141,7 +141,7 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
                     ))}
                   </div>
                 </div>
-                <span className="flex flex-wrap justify-center gap-1 text-[10px] tabular-nums text-white/70 sm:text-xs" style={poppins}>
+                <span className="flex flex-wrap justify-center gap-1 text-xs tabular-nums text-white/70 sm:text-xs" style={poppins}>
                   {(['DEF', 'MID', 'FWD'] as PositionGroup[]).map((position) => (
                     <span key={position} className="flex items-center gap-1">{shape[position]}<PositionBadge position={position} small /></span>
                   ))}
@@ -195,13 +195,13 @@ function PitchCard({ footballer, slot, delay, pending, fresh, price }: {
             transition={{ type: 'spring', stiffness: 420, damping: 14 }}
             className="relative"
           >
-            <FootballerPhoto footballer={shown} size={44} className={misplaced ? 'ring-2 ring-[#FF4B4B]' : 'ring-2 ring-white/90'} />
+            <FootballerPhoto footballer={shown} size={44} className={misplaced ? 'ring-2 ring-[#FF6660]' : 'ring-2 ring-white/90'} />
             {played !== null && (
               <span className="absolute -bottom-1 -right-2"><RatingChip rating={played} size="sm" /></span>
             )}
             {misplaced && (
               <span
-                className="absolute -right-2.5 -top-1.5 rounded-md bg-[#FF4B4B] px-1 text-[9px] leading-4 text-white shadow"
+                className="absolute -right-2.5 -top-1.5 rounded-md bg-[#FF6660] px-1 text-xs leading-4 text-white shadow"
                 style={poppins}
                 title={t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}
               >
@@ -222,21 +222,21 @@ function PitchCard({ footballer, slot, delay, pending, fresh, price }: {
           <motion.div
             animate={pending ? { scale: [1, 1.18, 1], borderColor: ['rgba(255,255,255,0.4)', '#FFC800', 'rgba(255,255,255,0.4)'] } : { scale: 1 }}
             transition={pending ? { duration: 0.8, repeat: Infinity } : undefined}
-            className="grid size-11 place-items-center rounded-full border-2 border-dashed border-white/40 text-[10px] text-white/70"
+            className="grid size-11 place-items-center rounded-full border-2 border-dashed border-line text-xs text-white/70"
             style={poppins}
           >
             {slot}
           </motion.div>
         )}
       </div>
-      <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-[10px] text-white" style={poppins}>{short || '\u00a0'}</span>
+      <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-xs text-white" style={poppins}>{short || '\u00a0'}</span>
       {misplaced && shown && (
-        <span className="mt-0.5 rounded bg-[#FF4B4B]/90 px-1 text-[8px] uppercase leading-3 text-white" style={poppins}>
+        <span className="mt-0.5 rounded bg-[#FF6660]/90 px-1 text-xs leading-3 text-white" style={poppins}>
           <span className="sr-only">{t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}</span>
           <span aria-hidden="true">{shown.position} → {shown.slot ?? slot}</span>
         </span>
       )}
-      {price !== undefined && <span className="h-3 text-[9px] tabular-nums text-white/70" style={poppins}>{shown ? price : ''}</span>}
+      {price !== undefined && <span className="h-3 text-xs tabular-nums text-white/70" style={poppins}>{shown ? price : ''}</span>}
     </motion.div>
   );
 }
@@ -309,14 +309,14 @@ export function TacticPicker({ value, disabled = false, manager = null, onPick }
           aria-checked={value === 'manager'}
           disabled={disabled}
           onClick={() => onPick('manager')}
-          className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${value === 'manager' ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+          className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${value === 'manager' ? 'border-white bg-raised' : 'border-line bg-black/30'}`}
         >
-          <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${value === 'manager' ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white'}`}>
+          <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${value === 'manager' ? 'bg-white text-black' : 'bg-line/50 text-white'}`}>
             <ClipboardList className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm uppercase text-white sm:text-base" style={poppins}>{styleName(manager.style)}</span>
-            <span className="block text-[11px] leading-snug text-white/60 sm:text-xs" style={poppins}>{manager.name} · {styleEffect(manager.style)}</span>
+            <span className="block text-sm text-white sm:text-base" style={poppins}>{styleName(manager.style)}</span>
+            <span className="block text-xs leading-snug text-white/70 sm:text-xs" style={poppins}>{manager.name} · {styleEffect(manager.style)}</span>
           </span>
           {value === 'manager' && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
         </button>
@@ -332,14 +332,14 @@ export function TacticPicker({ value, disabled = false, manager = null, onPick }
             aria-checked={active}
             disabled={disabled}
             onClick={() => onPick(entry.id)}
-            className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${active ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+            className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors disabled:opacity-60 ${active ? 'border-white bg-raised' : 'border-line bg-black/30'}`}
           >
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white'}`}>
+            <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-white text-black' : 'bg-line/50 text-white'}`}>
               <Icon className="size-5" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm uppercase text-white sm:text-base" style={poppins}>{t(entry.title)}</span>
-              <span className="block text-[11px] leading-snug text-white/60 sm:text-xs" style={poppins}>{t(entry.body)}</span>
+              <span className="block text-sm text-white sm:text-base" style={poppins}>{t(entry.title)}</span>
+              <span className="block text-xs leading-snug text-white/70 sm:text-xs" style={poppins}>{t(entry.body)}</span>
             </span>
             {active && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
           </button>
@@ -393,8 +393,8 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8">
         <div className="text-center">
-          <h1 className="text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>{t('auction2.tacticsTitle')}</h1>
-          <p className="mt-1 text-xs text-white/60 sm:text-sm" style={poppins}>{t('auction2.tacticsHint')}</p>
+          <h1 className="text-xl text-white sm:text-2xl" style={poppins}>{t('auction2.tacticsTitle')}</h1>
+          <p className="mt-1 text-xs text-white/70 sm:text-sm" style={poppins}>{t('auction2.tacticsHint')}</p>
         </div>
         {/* How much is riding on this choice, said the first time a manager makes it. */}
         <FirstHint id="tactic" show text={t('auction2.hintTactic')} className="mx-auto w-full max-w-xl" />
@@ -411,7 +411,7 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
                 }}
               />
             ) : seat && <SquadOnPitch seat={seat} required={required} />}
-            <div className="flex justify-around rounded-2xl border border-white/10 bg-black/30 px-2 py-2">
+            <div className="flex justify-around rounded-2xl bg-black/30 px-2 py-2">
               {(['GK', 'DEF', 'MID', 'FWD'] as PositionGroup[]).map((position) => {
                 const value = line(position);
                 return (
@@ -436,10 +436,10 @@ export function Auction2TacticsScreen({ seat, rivals = [], required, endsAtMs, s
         {rivals.length > 0 && (
           <div className={`grid gap-3 sm:grid-cols-3 ${rivals.length > 3 ? 'lg:grid-cols-4' : ''}`}>
             {rivals.map((rival) => (
-              <div key={rival.seatId} className="flex flex-col gap-2 rounded-3xl border border-white/10 bg-black/30 p-3">
+              <div key={rival.seatId} className="flex flex-col gap-2 rounded-3xl bg-black/30 p-3">
                 <p className="flex items-center justify-between gap-2 px-1 text-sm text-white" style={poppins}>
                   <span className="truncate">{rival.displayName}</span>
-                  <span className="shrink-0 text-[11px] text-white/60">{rival.formation ?? ''}</span>
+                  <span className="shrink-0 text-xs text-white/70">{rival.formation ?? ''}</span>
                 </p>
                 <SquadOnPitch seat={rival} required={rival.required ?? required} />
               </div>

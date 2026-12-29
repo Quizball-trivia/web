@@ -131,18 +131,18 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Last One Standing')}
       subtitle={t('{n} enter, one survives — make every cut', { n: FIELD_START })}
-      accent="#FF9600"
-      headerRight={<StatPill label={t('Alive')} value={<span className="flex items-center gap-1"><Users className="size-4" />{field}</span>} color="#FF9600" />}
+      accent="#FDB301"
+      headerRight={<StatPill label={t('Alive')} value={<span className="flex items-center gap-1"><Users className="size-4" />{field}</span>} color="#FDB301" />}
     >
       <AnimatePresence mode="wait">
         {phase === 'idle' && (
           <motion.div key="idle" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <div className="text-5xl">🏟️</div>
-            <div className="font-poppins text-xl font-black uppercase text-brand-orange">{t('Battle royale quiz')}</div>
-            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/60">
+            <div className="font-poppins text-xl font-black text-white/70">{t('Battle royale quiz')}</div>
+            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/70">
               {t('Every round the field is cut — answer right and fast to stay in it. Nine rounds from {n} players down to one.', { n: FIELD_START })}
             </p>
-            <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-orange font-poppins text-lg font-black uppercase tracking-wide text-black">
+            <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-raised font-poppins text-lg font-black text-white">
               {t('Kick off')}
             </button>
           </motion.div>
@@ -151,15 +151,15 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
         {(phase === 'playing' || phase === 'reveal' || phase === 'cut') && question && (
           <motion.div key={`r-${round}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex flex-1 flex-col">
             {/* Cut banner */}
-            <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-brand-orange/30 bg-gradient-to-b from-brand-orange/[0.08] to-transparent px-4 py-2.5">
+            <div className="mb-3 flex items-center justify-between rounded-2xl bg-surface px-4 py-2.5">
               <div>
-                <div className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{t('Round {n} / {total}', { n: round + 1, total: ROUNDS.length })}</div>
+                <div className="font-poppins text-xs font-black text-white/50">{t('Round {n} / {total}', { n: round + 1, total: ROUNDS.length })}</div>
                 <div className="font-poppins text-sm font-black text-white">{t('Fastest {cap} survive', { cap })}</div>
               </div>
               <div className="text-right">
-                <div className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{t('Field')}</div>
-                <div className="font-poppins text-xl font-black tabular-nums text-brand-orange">
-                  {field} <span className="text-sm text-white/40">→ {cap}</span>
+                <div className="font-poppins text-xs font-black text-white/50">{t('Field')}</div>
+                <div className="font-poppins text-xl font-black tabular-nums text-white/70">
+                  {field} <span className="text-sm text-white/50">→ {cap}</span>
                 </div>
               </div>
             </div>
@@ -167,21 +167,21 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
             {/* Round dots */}
             <div className="mb-3 flex justify-center gap-1">
               {ROUNDS.map((_, i) => (
-                <div key={i} className={`h-1.5 w-6 rounded-full ${i < round ? 'bg-brand-orange' : i === round ? 'bg-brand-yellow' : 'bg-white/10'}`} />
+                <div key={i} className={`h-1.5 w-6 rounded-full ${i < round ? 'bg-brand-orange' : i === round ? 'bg-brand-yellow' : 'bg-line/50'}`} />
               ))}
             </div>
 
             {phase === 'cut' ? (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
                 <div className="text-4xl">✂️</div>
-                <div className="font-poppins text-lg font-black uppercase text-brand-green-light">{t('You made the cut!')}</div>
-                <p className="font-poppins text-xs font-semibold text-white/55">
+                <div className="font-poppins text-lg font-black text-brand-green-light">{t('You made the cut!')}</div>
+                <p className="font-poppins text-xs font-semibold text-white/70">
                   {t('#{rank} fastest — {cap} players remain.', { rank: speedRank, cap })}
                 </p>
               </motion.div>
             ) : (
               <>
-                <div className="mb-2 h-1 overflow-hidden rounded-full bg-white/10">
+                <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
                   <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-brand-red' : 'bg-brand-orange'}`} style={{ width: `${pctBar * 100}%` }} />
                 </div>
                 <p className="[overflow-wrap:anywhere] mb-2.5 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
@@ -196,14 +196,14 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
                         type="button"
                         disabled={selected !== null}
                         onClick={() => answer(i)}
-                        className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-[13px] font-bold transition-colors ${
+                        className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-sm font-bold transition-colors ${
                           state === 'idle'
-                            ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-orange/50'
+                            ? 'border-line bg-line/30 text-white hover:border-brand-orange/50'
                             : state === 'correct'
                               ? 'border-brand-green bg-brand-green/15 text-white'
                               : state === 'wrong'
                                 ? 'border-brand-red bg-brand-red/15 text-white'
-                                : 'border-white/5 bg-white/[0.02] text-white/35'
+                                : 'border-line bg-line/30 text-white/50'
                         }`}
                       >
                         <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>
@@ -221,14 +221,14 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
         {phase === 'out' && (
           <motion.div key="out" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <div className="text-5xl">🪦</div>
-            <div className="font-poppins text-2xl font-black uppercase text-brand-red">{t('Cut!')}</div>
+            <div className="font-poppins text-2xl font-black text-brand-red">{t('Cut!')}</div>
             <p className="max-w-xs font-poppins text-sm font-bold text-white">
               {t('Finished #{place} of {n}', { place: placement, n: FIELD_START })}
             </p>
-            <p className="max-w-xs font-poppins text-xs font-semibold text-white/50">
+            <p className="max-w-xs font-poppins text-xs font-semibold text-white/70">
               {t('Round {r} was your last — the field marched on without you.', { r: round + 1 })}
             </p>
-            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-orange py-3.5 font-poppins text-base font-black uppercase text-black">
+            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-raised py-3.5 font-poppins text-base font-black text-white">
               {t('Re-enter')}
             </button>
           </motion.div>
@@ -237,11 +237,11 @@ export function LastOneStanding({ backHref }: { backHref?: string } = {}) {
         {phase === 'champion' && (
           <motion.div key="champion" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <div className="text-5xl">👑</div>
-            <div className="font-poppins text-2xl font-black uppercase text-brand-yellow">{t('CHAMPION!')}</div>
-            <p className="max-w-xs font-poppins text-xs font-semibold text-white/55">
+            <div className="font-poppins text-2xl font-black text-brand-yellow">{t('CHAMPION!')}</div>
+            <p className="max-w-xs font-poppins text-xs font-semibold text-white/70">
               {t('{n} started. You are the last one standing.', { n: FIELD_START })}
             </p>
-            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black uppercase text-black">
+            <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black text-black">
               {t('Defend the title')}
             </button>
           </motion.div>

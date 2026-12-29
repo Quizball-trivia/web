@@ -70,14 +70,14 @@ export function Gauntlet({ backHref }: { backHref?: string }) {
         ) : phase === 'between' && last ? (
           <motion.div key={`between-${index}`} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col justify-center">
             <RivalBar you={fmtPoints(you)} rival={fmtPoints(rival)} />
-            <div className="rounded-3xl border border-white/[0.08] bg-white/[0.04] p-6 text-center">
-              <div className="font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-white/50">{t('Round {n}', { n: index + 1 })} · {t(last.kind)}</div>
+            <div className="rounded-3xl bg-line/30 p-6 text-center">
+              <div className="font-poppins text-xs font-black text-white/70">{t('Round {n}', { n: index + 1 })} · {t(last.kind)}</div>
               <div className="mt-3 flex items-center justify-center gap-6">
-                <div><div className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{t('You')}</div><div className="font-poppins text-4xl font-black" style={{ color: last.you >= last.rival ? GREEN : RED }}>+{last.you}</div></div>
-                <div className="font-poppins text-sm font-black text-white/30">VS</div>
-                <div><div className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/45">{t('Rival')}</div><div className="font-poppins text-4xl font-black" style={{ color: last.rival > last.you ? GREEN : RED }}>+{last.rival}</div></div>
+                <div><div className="font-poppins text-xs font-black text-white/50">{t('You')}</div><div className="font-poppins text-4xl font-black" style={{ color: last.you >= last.rival ? GREEN : RED }}>+{last.you}</div></div>
+                <div className="font-poppins text-sm font-black text-white/50">VS</div>
+                <div><div className="font-poppins text-xs font-black text-white/50">{t('Rival')}</div><div className="font-poppins text-4xl font-black" style={{ color: last.rival > last.you ? GREEN : RED }}>+{last.rival}</div></div>
               </div>
-              <div className="mt-3 font-poppins text-sm font-black uppercase tracking-wider" style={{ color: last.you > last.rival ? GREEN : last.you < last.rival ? RED : GOLD }}>
+              <div className="mt-3 font-poppins text-sm font-black" style={{ color: last.you > last.rival ? GREEN : last.you < last.rival ? RED : GOLD }}>
                 {last.you > last.rival ? t('Round to you') : last.you < last.rival ? t('Round to the rival') : t('Shared round')}
               </div>
             </div>
@@ -85,7 +85,7 @@ export function Gauntlet({ backHref }: { backHref?: string }) {
           </motion.div>
         ) : kind ? (
           <motion.div key={`${run}-${index}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.22 }} className="flex flex-1 flex-col">
-            <RivalBar you={fmtPoints(you)} rival={fmtPoints(rival)} center={<span className="font-poppins text-[10px] font-black uppercase tracking-wider text-brand-yellow">{t(kind.name)}</span>} />
+            <RivalBar you={fmtPoints(you)} rival={fmtPoints(rival)} center={<span className="font-poppins text-xs font-black text-brand-yellow">{t(kind.name)}</span>} />
             <kind.Round level={Math.min(3, Math.floor(index / 2))} used={used} onDone={done} />
           </motion.div>
         ) : null}

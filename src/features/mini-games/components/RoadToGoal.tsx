@@ -52,7 +52,7 @@ const RoadToGoalPitch = dynamic(
   () => import('./RoadToGoalPitch').then((module) => module.RoadToGoalPitch),
   {
     ssr: false,
-    loading: () => <div className="aspect-[16/9] w-full animate-pulse rounded-[26px] border border-white/10 bg-game-pitch-loading" />,
+    loading: () => <div className="aspect-[16/9] w-full animate-pulse rounded-xl border border-line bg-game-pitch-loading" />,
   },
 );
 
@@ -74,7 +74,7 @@ const DIFFICULTIES: TriviaQuestion['difficulty'][] = [
   'hard',
   'hard',
 ];
-const ZONE_COLORS = ['#58CC02', '#1CB0F6', '#FFE500', '#FF9600'] as const;
+const ZONE_COLORS = ['#4BC81E', '#7FA4FF', '#FFE500', '#FDB301'] as const;
 const LANE = 104;
 const FIRST_ZONE_X = 126;
 const LAST_ROUND_STORAGE_KEY = 'quizball:road-to-goal:last-round';
@@ -627,19 +627,19 @@ function Runner({ tackled }: { tackled: boolean }) {
     <motion.svg
       viewBox="0 0 72 96"
       aria-hidden="true"
-      className="h-[82px] w-[62px] overflow-visible drop-shadow-[0_12px_10px_rgba(0,0,0,0.45)]"
+      className="h-[82px] w-[62px] overflow-visible"
       animate={tackled ? { rotate: 72, x: 13, y: 23 } : { rotate: [-2, 3, -2], y: [0, -3, 0] }}
       transition={tackled ? { duration: 0.42, ease: [0.2, 0.8, 0.2, 1] } : { duration: 0.72, repeat: Infinity }}
     >
       <path d="M30 33 20 49l-8 12" fill="none" stroke="#B9784F" strokeWidth="7" strokeLinecap="round" />
       <path d="m43 34 13 13 7 13" fill="none" stroke="#B9784F" strokeWidth="7" strokeLinecap="round" />
       <path d="m29 66-8 15-8 6M43 66l9 13 9 2" fill="none" stroke="#B9784F" strokeWidth="8" strokeLinecap="round" />
-      <path d="M25 30h23l3 31-15 8-15-8Z" fill="#58CC02" stroke="#102A43" strokeWidth="3" />
+      <path d="M25 30h23l3 31-15 8-15-8Z" fill="#4BC81E" stroke="#102A43" strokeWidth="3" />
       <path d="M24 56h26l-3 14H27Z" fill="#153E75" stroke="#102A43" strokeWidth="3" />
       <path d="M28 35h17" stroke="#FFE500" strokeWidth="4" strokeLinecap="round" />
       <circle cx="36" cy="19" r="13" fill="#B9784F" stroke="#102A43" strokeWidth="3" />
       <path d="M25 18c2-12 20-15 24-2-7-4-15-3-24 2Z" fill="#17202E" />
-      <path d="m9 86 12-5M51 79l13 4" stroke="#FF9600" strokeWidth="7" strokeLinecap="round" />
+      <path d="m9 86 12-5M51 79l13 4" stroke="#FDB301" strokeWidth="7" strokeLinecap="round" />
       <circle cx="22" cy="89" r="8" fill="#F7FBFF" stroke="#102A43" strokeWidth="2" />
       <path d="m19 86 4-1 3 3-2 4h-4l-2-3Z" fill="#153E75" />
     </motion.svg>
@@ -651,7 +651,7 @@ function Defender({ active, tackling, cleared }: { active: boolean; tackling: bo
     <motion.svg
       viewBox="0 0 60 78"
       aria-hidden="true"
-      className="h-[62px] w-12 overflow-visible drop-shadow-[0_9px_8px_rgba(0,0,0,0.4)]"
+      className="h-[62px] w-12 overflow-visible"
       animate={
         tackling
           ? { x: -66, y: 13, rotate: -30, scale: 1.08 }
@@ -662,8 +662,8 @@ function Defender({ active, tackling, cleared }: { active: boolean; tackling: bo
       transition={tackling ? { duration: 0.36, ease: [0.2, 0.8, 0.2, 1] } : { duration: 0.8, repeat: active ? Infinity : 0 }}
     >
       <path d="m24 56-7 14M37 56l8 14M21 37 9 13M40 37l-8 14" fill="none" stroke="#D59B73" strokeWidth="7" strokeLinecap="round" />
-      <path d="M20 25h21l5 31H16Z" fill="#1CB0F6" stroke="#102A43" strokeWidth="3" />
-      <path d="M17 49h28l-3 12H20Z" fill="#FF9600" stroke="#102A43" strokeWidth="3" />
+      <path d="M20 25h21l5 31H16Z" fill="#7FA4FF" stroke="#102A43" strokeWidth="3" />
+      <path d="M17 49h28l-3 12H20Z" fill="#FDB301" stroke="#102A43" strokeWidth="3" />
       <path d="m20 31 22 15M40 30 18 45" stroke="#FFE500" strokeWidth="3" opacity=".9" />
       <circle cx="30" cy="15" r="11" fill="#D59B73" stroke="#102A43" strokeWidth="3" />
       <path d="M20 14c2-10 17-12 21-1-7-3-14-3-21 1Z" fill="#382318" />
@@ -675,9 +675,9 @@ function Defender({ active, tackling, cleared }: { active: boolean; tackling: bo
 function GoalFrame({ x, label }: { x: number; label: string }) {
   return (
     <div className="absolute top-[112px] h-[142px] w-[110px]" style={{ left: x }}>
-      <div className="absolute inset-x-2 bottom-0 top-3 border-x-[5px] border-t-[5px] border-white/90 shadow-[0_0_18px_rgba(255,255,255,0.3)]" />
+      <div className="absolute inset-x-2 bottom-0 top-3 border-x-[5px] border-t-[5px] border-white/90" />
       <div className="absolute inset-x-3 bottom-1 top-4 opacity-30 [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:12px_12px]" />
-      <div className="absolute inset-x-0 top-[-20px] text-center font-poppins text-[10px] font-black uppercase tracking-[0.18em] text-brand-yellow">{label}</div>
+      <div className="absolute inset-x-0 top-[-20px] text-center font-poppins text-xs font-black text-brand-yellow">{label}</div>
     </div>
   );
 }
@@ -699,15 +699,15 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
   const stageWidth = FIRST_ZONE_X + ZONES * LANE + 170;
 
   return (
-    <div className="relative min-h-[330px] overflow-hidden rounded-[26px] border border-white/10 bg-game-stadium-night shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_60px_rgba(0,0,0,0.28)] lg:min-h-[520px]">
-      <div className="absolute inset-x-0 top-0 h-[43%] bg-[linear-gradient(180deg,#111A38_0%,#173C72_72%,#1CB0F6_73%,#0A1730_76%)]" />
-      <div className="absolute inset-x-0 top-[12%] h-[20%] opacity-45 [background-image:radial-gradient(circle,#FFE500_1.2px,transparent_1.5px),radial-gradient(circle,#58CC02_1.2px,transparent_1.5px),radial-gradient(circle,#FF9600_1.2px,transparent_1.5px)] [background-position:0_0,11px_7px,23px_2px] [background-size:31px_17px]" />
+    <div className="relative min-h-[330px] overflow-hidden rounded-xl border border-line bg-game-stadium-night lg:min-h-[520px]">
+      <div className="absolute inset-x-0 top-0 h-[43%] bg-[linear-gradient(180deg,#111A38_0%,#173C72_72%,#7FA4FF_73%,#0A1730_76%)]" />
+      <div className="absolute inset-x-0 top-[12%] h-[20%] opacity-45 [background-image:radial-gradient(circle,#FFE500_1.2px,transparent_1.5px),radial-gradient(circle,#4BC81E_1.2px,transparent_1.5px),radial-gradient(circle,#FDB301_1.2px,transparent_1.5px)] [background-position:0_0,11px_7px,23px_2px] [background-size:31px_17px]" />
       <div className="absolute inset-x-0 bottom-0 top-[42%] bg-[linear-gradient(180deg,#159447_0%,#086336_100%)]" />
       <div className="absolute inset-x-0 bottom-0 top-[42%] opacity-35 [background-image:linear-gradient(90deg,rgba(255,255,255,.08)_50%,transparent_50%)] [background-size:208px_100%]" />
-      <div className="absolute inset-x-0 top-[42%] h-1 bg-brand-yellow shadow-[0_0_14px_rgba(255,229,0,.65)]" />
-      <div className="absolute left-4 top-4 z-20 flex items-center gap-2 rounded-full border border-white/10 bg-game-ink/80 px-3 py-1.5 backdrop-blur">
-        <span className="size-2 rounded-full bg-brand-green shadow-[0_0_10px_#58CC02]" />
-        <span className="font-poppins text-[9px] font-black uppercase tracking-[0.18em] text-white/65">{labels.liveRoute}</span>
+      <div className="absolute inset-x-0 top-[42%] h-1 bg-brand-yellow" />
+      <div className="absolute left-4 top-4 z-20 flex items-center gap-2 rounded-full border border-line bg-game-ink/80 px-3 py-1.5 backdrop-blur">
+        <span className="size-2 rounded-full bg-brand-green" />
+        <span className="font-poppins text-xs font-black text-white/70">{labels.liveRoute}</span>
       </div>
 
       <motion.div
@@ -716,8 +716,8 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
         animate={{ x: -focusX }}
         transition={{ type: 'spring', stiffness: 105, damping: 22, mass: 0.8 }}
       >
-        <div className="absolute bottom-[66px] left-1 h-[170px] w-[74px] rounded-t-full border-[5px] border-b-0 border-game-stadium-frame bg-game-stadium-tunnel shadow-[0_0_28px_rgba(0,0,0,.65)]" />
-        <div className="absolute bottom-[62px] left-[14px] font-poppins text-[9px] font-black uppercase tracking-widest text-white/30">{locale === 'it' ? 'Partenza' : locale === 'ar' ? 'البداية' : locale === 'id' ? 'MULAI' : 'START'}</div>
+        <div className="absolute bottom-[66px] left-1 h-[170px] w-[74px] rounded-t-full border-[5px] border-b-0 border-game-stadium-frame bg-game-stadium-tunnel" />
+        <div className="absolute bottom-[62px] left-[14px] font-poppins text-xs font-black text-white/50">{locale === 'it' ? 'Partenza' : locale === 'ar' ? 'البداية' : locale === 'id' ? 'MULAI' : 'START'}</div>
 
         {MULTIPLIERS.map((multiplier, index) => {
           const x = FIRST_ZONE_X + index * LANE;
@@ -726,7 +726,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
           const color = ZONE_COLORS[index % ZONE_COLORS.length];
           return (
             <div key={multiplier} className="absolute inset-y-0 w-[104px]" style={{ left: x - LANE / 2 }}>
-              <div className="absolute inset-y-[43%] right-0 border-r-2 border-dashed border-white/35" />
+              <div className="absolute inset-y-[43%] right-0 border-r-2 border-dashed border-line" />
               <motion.div
                 className="absolute left-1/2 top-[50px] flex size-[72px] -translate-x-1/2 items-center justify-center rounded-full border-[5px] font-poppins text-base font-black tabular-nums"
                 style={{
@@ -740,7 +740,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
               >
                 {decimalText(multiplier, 2, locale)}×
               </motion.div>
-              <div className="absolute left-1/2 top-[132px] -translate-x-1/2 whitespace-nowrap font-poppins text-[8px] font-black uppercase tracking-[0.14em] text-white/38">
+              <div className="absolute left-1/2 top-[132px] -translate-x-1/2 whitespace-nowrap font-poppins text-xs font-black text-white/50">
                 {cleared ? labels.safe : active ? labels.target : `0${index + 1}`.slice(-2)}
               </div>
               <div className="absolute left-1/2 top-[188px] -translate-x-1/2">
@@ -764,7 +764,7 @@ function RoadSceneFallback({ progress, phase, labels }: RoadSceneProps) {
           <motion.div
             initial={{ scale: 0, rotate: -20, opacity: 0 }}
             animate={{ scale: [0, 1.25, 0.92], rotate: 10, opacity: [0, 1, 1] }}
-            className="absolute top-[230px] z-40 flex size-14 items-center justify-center rounded-full bg-brand-orange font-poppins text-xl font-black text-black shadow-[0_0_35px_rgba(255,150,0,.8)]"
+            className="absolute top-[230px] z-40 flex size-14 items-center justify-center rounded-full bg-brand-orange font-poppins text-xl font-black text-black"
             style={{ left: playerX + 30 }}
           >
             <Shield className="size-7" />
@@ -1579,13 +1579,13 @@ export function RoadToGoal({
       onBack={partner?.onExit ?? sample?.onExit}
       title={copy.title}
       subtitle={copy.subtitle}
-      accent="#58CC02"
+      accent="#4BC81E"
       wide
       disclaimer={!sample && !partner}
       headerRight={partner ? undefined : <StatPill label={copy.balance} value={points(effectiveBalance, locale)} color="#FFE500" />}
     >
       {sample && (
-        <div className="mt-1 px-1 font-poppins text-[10px] font-black uppercase tracking-wide text-brand-yellow">{tApp('coinSample.practiceChip')}</div>
+        <div className="mt-1 px-1 font-poppins text-xs font-black text-brand-yellow">{tApp('coinSample.practiceChip')}</div>
       )}
       <div className="mt-1.5 grid items-start gap-2.5 sm:mt-2 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 self-start">
@@ -1597,30 +1597,30 @@ export function RoadToGoal({
           />
         </div>
 
-        <div className="relative flex min-h-[238px] flex-col overflow-hidden rounded-[16px] border border-white/20 bg-brand-blue p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_14px_30px_rgba(22,69,255,0.24)] sm:min-h-[260px] sm:rounded-[20px] sm:p-3.5 sm:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_18px_42px_rgba(22,69,255,0.28)]">
-          <div className="pointer-events-none absolute -right-16 -top-28 size-72 rounded-full border-[42px] border-white/[0.055]" />
-          <div className="pointer-events-none absolute bottom-0 left-[42%] h-full w-px rotate-[24deg] bg-white/10" />
+        <div className="relative flex min-h-[238px] flex-col overflow-hidden rounded-xl bg-surface p-3 sm:min-h-[260px] sm:rounded-xl sm:p-3.5">
+          <div className="pointer-events-none absolute -right-16 -top-28 size-72 rounded-full border-[42px] border-line" />
+          <div className="pointer-events-none absolute bottom-0 left-[42%] h-full w-px rotate-[24deg] bg-line/50" />
           <AnimatePresence mode="wait">
             {phase === 'idle' && (
               <motion.div key="idle" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative z-10 flex flex-1 flex-col justify-center gap-3 sm:gap-4">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 font-poppins text-[9px] font-black uppercase tracking-[0.18em] text-brand-yellow">
+                  <div className="mb-2 flex items-center gap-2 font-poppins text-xs font-black text-brand-yellow">
                     <Flag className="size-3.5" /> {copy.introEyebrow}
                   </div>
-                  <h2 className="font-poppins text-lg font-black uppercase leading-[0.98] text-white sm:text-xl">
+                  <h2 className="font-poppins text-lg font-black leading-[0.98] text-white sm:text-xl">
                     {copy.introTitle}
                   </h2>
-                  <p className="mt-2 font-poppins text-[10px] font-semibold leading-relaxed text-white/70">{copy.introBody}</p>
+                  <p className="mt-2 font-poppins text-xs font-semibold leading-relaxed text-white/70">{copy.introBody}</p>
                 </div>
 
-                <div className="rounded-xl border border-white/20 bg-game-stadium-overlay/45 p-2 sm:p-2.5 backdrop-blur-sm">
+                <div className="rounded-xl border border-line bg-game-stadium-overlay/45 p-2 sm:p-2.5 backdrop-blur-sm">
                   {partner ? (
-                    <div className="font-poppins text-sm font-black uppercase tracking-wide text-brand-yellow" data-testid="road-to-goal-start-points">{partner.startLabel}</div>
+                    <div className="font-poppins text-sm font-black text-brand-yellow" data-testid="road-to-goal-start-points">{partner.startLabel}</div>
                   ) : (<>
-                  <div className="mb-2 font-poppins text-[9px] font-black uppercase tracking-[0.18em] text-white/65">{copy.stake}</div>
+                  <div className="mb-2 font-poppins text-xs font-black text-white/70">{copy.stake}</div>
                   <div className="grid grid-cols-3 gap-2">
                     {STAKES.map((value, index) => {
-                      const colors = ['#D8F4FF', '#FFE500', '#FF9600'];
+                      const colors = ['#D8F4FF', '#FFE500', '#FDB301'];
                       const selectedStake = stake === value;
                       return (
                         <button
@@ -1643,23 +1643,23 @@ export function RoadToGoal({
                   </>)}
                   {live && !partner && <LiveActivityStrip fetchStats={roadToGoalApi.stats} className="mb-2" />}
                   {live && !partner && (
-                    <div className="mt-2 grid gap-2 border-t border-white/10 pt-2">
-                      <label className="grid gap-1 font-poppins text-[8px] font-black uppercase tracking-wider text-white/55">
+                    <div className="mt-2 grid gap-2 border-t border-line pt-2">
+                      <label className="grid gap-1 font-poppins text-xs font-black text-white/70">
                         {t('Client seed')}
                         <input
                           value={clientSeed}
                           onChange={(event) => setClientSeed(event.target.value.slice(0, 128))}
                           disabled={busy || !newRunsEnabled}
-                          className="h-8 rounded-lg border border-white/15 bg-game-stadium-panel/65 px-2 text-[9px] normal-case tracking-normal text-white outline-none focus:border-brand-cyan"
+                          className="h-8 rounded-lg border border-line bg-game-stadium-panel/65 px-2 text-xs text-white outline-none focus:border-brand-cyan"
                         />
                       </label>
-                      <label className="grid gap-1 font-poppins text-[8px] font-black uppercase tracking-wider text-white/55">
+                      <label className="grid gap-1 font-poppins text-xs font-black text-white/70">
                         {t('Auto-bank')}
                         <select
                           value={autoCashoutZone ?? 0}
                           onChange={(event) => setAutoCashoutZone(Number(event.target.value) || null)}
                           disabled={busy || !newRunsEnabled}
-                          className="h-8 rounded-lg border border-white/15 bg-game-stadium-panel/65 px-2 text-[9px] text-white outline-none focus:border-brand-cyan"
+                          className="h-8 rounded-lg border border-line bg-game-stadium-panel/65 px-2 text-xs text-white outline-none focus:border-brand-cyan"
                         >
                           <option value={0}>{t('Off')}</option>
                           {MULTIPLIERS.slice(0, 10).map((multiplier, index) => (
@@ -1681,17 +1681,17 @@ export function RoadToGoal({
                       || busy
                       || (live && (!newRunsEnabled || (!partner && !wallet) || !resumed))
                     }
-                    className="mt-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-4 font-poppins text-xs font-black uppercase tracking-wide text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/35"
+                    className="mt-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow px-4 font-poppins text-xs font-black text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-line/50 disabled:text-white/50"
                   >
                     <Play className="size-4 fill-current" /> {fill(copy.kickOff, { stake: points(stake, locale) })}
                   </button>
-                  {effectiveBalance < stake && <p className="mt-2 text-center font-poppins text-[10px] font-bold text-brand-yellow">{copy.noFunds}</p>}
+                  {effectiveBalance < stake && <p className="mt-2 text-center font-poppins text-xs font-bold text-brand-yellow">{copy.noFunds}</p>}
                   {live && !newRunsEnabled && (
-                    <p className="mt-2 text-center font-poppins text-[10px] font-bold text-brand-yellow">
+                    <p className="mt-2 text-center font-poppins text-xs font-bold text-brand-yellow">
                       {t('New runs are paused — any active run remains available')}
                     </p>
                   )}
-                  {live && walletError && <p className="mt-2 text-center font-poppins text-[10px] font-bold text-brand-orange">{t('Wallet unavailable')}</p>}
+                  {live && walletError && <p className="mt-2 text-center font-poppins text-xs font-bold text-white/70">{t('Wallet unavailable')}</p>}
                 </div>
               </motion.div>
             )}
@@ -1700,20 +1700,20 @@ export function RoadToGoal({
               <motion.div key={`question-${progress}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="relative z-10 flex flex-1 flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-poppins text-[9px] font-black uppercase tracking-[0.18em] text-brand-yellow">
+                    <div className="font-poppins text-xs font-black text-brand-yellow">
                       {copy.zone} {progress + 1} / {ZONES} · {copy.question}
                     </div>
-                    <div className="mt-1 flex items-center gap-1.5 font-poppins text-[10px] font-semibold text-white/70">
+                    <div className="mt-1 flex items-center gap-1.5 font-poppins text-xs font-semibold text-white/70">
                       <Timer className="size-3.5" /> {copy.answerFast}
                     </div>
                   </div>
                   <div className="rounded-xl bg-brand-yellow px-2.5 py-1.5 text-right text-game-ink">
-                    <div className="font-poppins text-[8px] font-black uppercase tracking-wider opacity-55">{copy.nextReturn}</div>
+                    <div className="font-poppins text-xs font-black opacity-55">{copy.nextReturn}</div>
                     <div className="font-poppins text-sm font-black tabular-nums">{points(nextReturn, locale)} · {decimalText(nextMultiplier, 2, locale)}×</div>
                   </div>
                 </div>
 
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line/50">
                   <motion.div
                     className={`h-full rounded-full ${timePercent < 28 ? 'bg-brand-orange' : 'bg-brand-green'}`}
                     animate={{ width: `${timePercent}%` }}
@@ -1722,7 +1722,7 @@ export function RoadToGoal({
                 </div>
 
                 {question.image && (
-                  <div className="relative mt-3 aspect-[16/7] max-h-36 overflow-hidden rounded-xl border border-white/10 bg-game-stadium-panel">
+                  <div className="relative mt-3 aspect-[16/7] max-h-36 overflow-hidden rounded-xl border border-line bg-game-stadium-panel">
                     <Image
                       src={question.image.url}
                       alt=""
@@ -1736,13 +1736,13 @@ export function RoadToGoal({
                 <p className="mt-3 font-poppins text-xs font-black leading-snug text-white">{question.q}</p>
                 {live && !partner && liveState?.question && (
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    <div className="rounded-lg border border-brand-green/35 bg-brand-green/10 px-2 py-1.5 text-center">
-                      <div className="font-poppins text-[7px] font-black uppercase tracking-wide text-white/45">{t('Correct answer')}</div>
+                    <div className="rounded-lg bg-raised px-2 py-1.5 text-center">
+                      <div className="font-poppins text-xs font-black text-white/50">{t('Correct answer')}</div>
                       <div className="font-poppins text-xs font-black text-brand-green">{(liveState.question.correct_survival_bp / 100).toFixed(2)}%</div>
                     </div>
-                    <div className="rounded-lg border border-brand-orange/35 bg-brand-orange/10 px-2 py-1.5 text-center">
-                      <div className="font-poppins text-[7px] font-black uppercase tracking-wide text-white/45">{t('Wrong answer')}</div>
-                      <div className="font-poppins text-xs font-black text-brand-orange">{(liveState.question.wrong_survival_bp / 100).toFixed(2)}%</div>
+                    <div className="rounded-lg bg-raised px-2 py-1.5 text-center">
+                      <div className="font-poppins text-xs font-black text-white/50">{t('Wrong answer')}</div>
+                      <div className="font-poppins text-xs font-black text-white/70">{(liveState.question.wrong_survival_bp / 100).toFixed(2)}%</div>
                     </div>
                   </div>
                 )}
@@ -1756,14 +1756,14 @@ export function RoadToGoal({
                         data-testid="road-to-goal-option"
                         disabled={phase !== 'question' || selected !== null}
                         onClick={() => answer(index)}
-                        className={`flex min-h-10 items-center justify-between rounded-xl border-2 px-3 py-2 text-left font-poppins text-[11px] font-bold transition-all ${
+                        className={`flex min-h-10 items-center justify-between rounded-xl border-2 px-3 py-2 text-left font-poppins text-xs font-bold transition-all ${
                           state === 'correct'
                             ? 'border-brand-green bg-brand-green/20 text-white'
                             : state === 'wrong'
                               ? 'border-brand-orange bg-brand-orange/20 text-white'
                               : state === 'dim'
-                                ? 'border-white/5 bg-white/[0.02] text-white/25'
-                                : 'border-white/10 bg-white/[0.035] text-white hover:border-brand-cyan hover:bg-brand-cyan/10'
+                                ? 'border-line bg-line/30 text-white/50'
+                                : 'border-line bg-line/30 text-white hover:border-brand-cyan hover:bg-brand-cyan/10'
                         }`}
                       >
                         <span>{option}</span>
@@ -1778,22 +1778,22 @@ export function RoadToGoal({
 
             {phase === 'decision' && (
               <motion.div key="decision" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="relative z-10 flex flex-1 flex-col justify-center text-center">
-                <motion.div initial={{ scale: 0.5, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-green text-game-ink shadow-[0_0_35px_rgba(88,204,2,.4)]">
+                <motion.div initial={{ scale: 0.5, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} className="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-green text-game-ink">
                   <Check className="size-7" strokeWidth={3.5} />
                 </motion.div>
-                <h2 className="mt-3 font-poppins text-xl font-black uppercase text-brand-green">{copy.clean}</h2>
-                <p className="mx-auto mt-1 max-w-xs font-poppins text-xs font-semibold leading-relaxed text-white/75">
+                <h2 className="mt-3 font-poppins text-xl font-black text-brand-green">{copy.clean}</h2>
+                <p className="mx-auto mt-1 max-w-xs font-poppins text-xs font-semibold leading-relaxed text-white/70">
                   {fill(copy.cleanBody, { zone: progress })}
                 </p>
-                <div className="mx-auto mt-4 rounded-2xl border border-brand-yellow/25 bg-brand-yellow/10 px-5 py-2.5">
-                  <div className="font-poppins text-[9px] font-black uppercase tracking-wider text-brand-yellow/70">{copy.currentReturn}</div>
+                <div className="mx-auto mt-4 rounded-2xl border border-raised bg-raised px-5 py-2.5">
+                  <div className="font-poppins text-xs font-black text-brand-yellow/70">{copy.currentReturn}</div>
                   <div className="font-poppins text-2xl font-black tabular-nums text-brand-yellow">{points(currentReturn, locale)} <span className="text-sm">· {decimalText(currentMultiplier, 2, locale)}×</span></div>
                 </div>
                 <div className="mt-3 grid gap-2">
-                  <button type="button" data-testid="road-to-goal-continue" onClick={continueRun} disabled={busy} className="h-11 rounded-xl bg-brand-orange px-3 font-poppins text-sm font-black uppercase text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:opacity-50">
+                  <button type="button" data-testid="road-to-goal-continue" onClick={continueRun} disabled={busy} className="h-12 rounded-xl bg-raised px-3 font-poppins text-sm font-black text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:opacity-50">
                     {fill(copy.continue, { zone: progress + 1 })}
                   </button>
-                  <button type="button" data-testid="road-to-goal-cashout" onClick={cashOut} disabled={busy} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-green px-3 font-poppins text-sm font-black uppercase text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:opacity-50">
+                  <button type="button" data-testid="road-to-goal-cashout" onClick={cashOut} disabled={busy} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-yellow px-3 font-poppins text-sm font-black text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99] disabled:opacity-50">
                     <LockKeyhole className="size-4" /> {fill(copy.cashOut, { amount: points(currentReturn, locale) })}
                   </button>
                 </div>
@@ -1802,19 +1802,19 @@ export function RoadToGoal({
 
             {phase === 'tackled' && (
               <motion.div key="tackled" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
-                <div className="flex size-12 items-center justify-center rounded-full bg-brand-orange text-game-ink shadow-[0_0_35px_rgba(255,150,0,.45)]">
+                <div className="flex size-12 items-center justify-center rounded-full bg-brand-orange text-game-ink">
                   <Shield className="size-7" />
                 </div>
-                <h2 className="mt-2 font-poppins text-xl font-black uppercase text-brand-orange">{progress === ZONES - 1 ? copy.saved : copy.tackled}</h2>
-                <p className="mt-1 max-w-xs font-poppins text-xs font-semibold leading-relaxed text-white/75">
+                <h2 className="mt-2 font-poppins text-xl font-black text-white/70">{progress === ZONES - 1 ? copy.saved : copy.tackled}</h2>
+                <p className="mt-1 max-w-xs font-poppins text-xs font-semibold leading-relaxed text-white/70">
                   {progress === ZONES - 1 ? copy.savedBody : fill(copy.tackledBody, { zone: progress + 1 })}
                 </p>
                 {correctAnswer && (
-                  <p className="mt-3 rounded-xl bg-white/[0.04] px-3 py-2 font-poppins text-[10px] font-bold text-white/55">
+                  <p className="mt-3 rounded-xl bg-line/30 px-3 py-2 font-poppins text-xs font-bold text-white/70">
                     {fill(copy.correctWas, { answer: correctAnswer })}
                   </p>
                 )}
-                <button type="button" data-testid="road-to-goal-finish" onClick={finishOrReset} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-green font-poppins text-xs font-black uppercase text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99]">
+                <button type="button" data-testid="road-to-goal-finish" onClick={finishOrReset} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow font-poppins text-xs font-black text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99]">
                   {partner ? partner.finishLabel : <><RotateCcw className="size-4" /> {copy.newRun}</>}
                 </button>
               </motion.div>
@@ -1822,15 +1822,15 @@ export function RoadToGoal({
 
             {phase === 'cashed' && (
               <motion.div key="cashed" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
-                <div className="flex size-16 items-center justify-center rounded-full bg-brand-yellow text-game-ink shadow-[0_0_38px_rgba(255,229,0,.42)]">
+                <div className="flex size-16 items-center justify-center rounded-full bg-brand-yellow text-game-ink">
                   <LockKeyhole className="size-8" />
                 </div>
-                <h2 className="mt-3 font-poppins text-xl font-black uppercase text-brand-yellow">{copy.cashed}</h2>
-                <p className="mt-1 font-poppins text-xs font-semibold text-white/75">
+                <h2 className="mt-3 font-poppins text-xl font-black text-brand-yellow">{copy.cashed}</h2>
+                <p className="mt-1 font-poppins text-xs font-semibold text-white/70">
                   {fill(copy.cashedBody, { zones: progress, mult: decimalText(currentMultiplier, 2, locale) })}
                 </p>
                 <div className="mt-3 font-poppins text-3xl font-black tabular-nums text-brand-green">+{points(payout, locale)}</div>
-                <button type="button" data-testid="road-to-goal-finish" onClick={finishOrReset} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-green font-poppins text-sm font-black uppercase text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99]">
+                <button type="button" data-testid="road-to-goal-finish" onClick={finishOrReset} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow font-poppins text-sm font-black text-game-ink transition-[filter,transform] hover:brightness-105 active:scale-[0.99]">
                   {partner ? partner.finishLabel : <><RotateCcw className="size-4" /> {copy.startAgain}</>}
                 </button>
               </motion.div>
@@ -1838,15 +1838,15 @@ export function RoadToGoal({
 
             {phase === 'complete' && (
               <motion.div key="complete" initial={{ opacity: 0, scale: 0.88 }} animate={{ opacity: 1, scale: 1 }} className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
-                <motion.div animate={{ rotate: [0, -8, 8, 0], y: [0, -5, 0] }} transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.8 }} className="flex size-20 items-center justify-center rounded-full bg-brand-yellow text-game-ink shadow-[0_0_48px_rgba(255,229,0,.55)]">
+                <motion.div animate={{ rotate: [0, -8, 8, 0], y: [0, -5, 0] }} transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.8 }} className="flex size-20 items-center justify-center rounded-full bg-brand-yellow text-game-ink">
                   <Trophy className="size-10" />
                 </motion.div>
-                <h2 className="mt-4 font-poppins text-3xl font-black uppercase text-brand-yellow">{copy.finalTitle}</h2>
-                <p className="mt-1 max-w-xs font-poppins text-xs font-semibold leading-relaxed text-white/75">{copy.finalBody}</p>
+                <h2 className="mt-4 font-poppins text-3xl font-black text-brand-yellow">{copy.finalTitle}</h2>
+                <p className="mt-1 max-w-xs font-poppins text-xs font-semibold leading-relaxed text-white/70">{copy.finalBody}</p>
                 <div className="mt-4 rounded-2xl bg-brand-green px-6 py-3 font-poppins text-xl font-black text-game-ink">
                   {fill(copy.won, { amount: points(payout, locale) })}
                 </div>
-                <button type="button" data-testid="road-to-goal-finish" onClick={finishOrReset} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 font-poppins text-sm font-black uppercase text-white transition-[background,transform] hover:bg-white/15 active:scale-[0.99]">
+                <button type="button" data-testid="road-to-goal-finish" onClick={finishOrReset} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-line/50 font-poppins text-sm font-black text-white transition-[background,transform] hover:bg-line/80 active:scale-[0.99]">
                   {partner ? partner.finishLabel : <><RotateCcw className="size-4" /> {copy.startAgain}</>}
                 </button>
               </motion.div>
@@ -1854,18 +1854,18 @@ export function RoadToGoal({
           </AnimatePresence>
 
           {liveError && (
-            <p className="relative z-10 mt-2 rounded-lg border border-brand-orange/30 bg-brand-orange/10 px-2 py-1.5 text-center font-poppins text-[9px] font-bold text-brand-orange">
+            <p className="relative z-10 mt-2 rounded-lg bg-raised px-2 py-1.5 text-center font-poppins text-xs font-bold text-white/70">
               {liveError}
             </p>
           )}
 
           {live && proof && (phase === 'cashed' || phase === 'complete' || phase === 'tackled') && (
-            <details className="relative z-10 mt-2 rounded-lg border border-white/10 bg-game-stadium-panel/55 px-2.5 py-2 font-poppins text-[8px] text-white/55">
-              <summary className="cursor-pointer font-black uppercase tracking-wider text-brand-cyan">
+            <details className="relative z-10 mt-2 rounded-lg border border-line bg-game-stadium-panel/55 px-2.5 py-2 font-poppins text-xs text-white/70">
+              <summary className="cursor-pointer font-black text-white/70">
                 {t('Fair-play proof')}
               </summary>
               <div className="mt-2 break-all leading-relaxed">
-                <div className={proofVerified === true ? 'text-brand-green' : proofVerified === false ? 'text-brand-orange' : 'text-white/55'}>
+                <div className={proofVerified === true ? 'text-brand-green' : proofVerified === false ? 'text-brand-orange' : 'text-white/70'}>
                   {proofVerified === null
                     ? (t('Verifying proof…'))
                     : proofVerified
@@ -1880,7 +1880,7 @@ export function RoadToGoal({
           )}
 
           {phase !== 'idle' && (
-            <div className="relative z-10 mt-3 flex items-center gap-1.5 border-t border-white/15 pt-3">
+            <div className="relative z-10 mt-3 flex items-center gap-1.5 border-t border-line pt-3">
               {MULTIPLIERS.map((multiplier, index) => (
                 <div
                   key={multiplier}

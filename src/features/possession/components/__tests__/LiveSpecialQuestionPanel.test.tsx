@@ -221,7 +221,7 @@ describe('LiveSpecialQuestionPanel countdown auto-submit', () => {
 
     await new Promise<void>((resolve) => queueMicrotask(resolve));
 
-    fireEvent.change(screen.getByPlaceholderText('TYPE YOUR ANSWER'), {
+    fireEvent.change(screen.getByPlaceholderText('Type your answer'), {
       target: { value: 'ars' },
     });
 
@@ -271,7 +271,7 @@ describe('LiveSpecialQuestionPanel clues input (pre-split regression)', () => {
   it('emits a guess on submit-button click with the typed answer and timeMs', async () => {
     renderClues({ timeRemaining: 38 });
 
-    fireEvent.change(screen.getByPlaceholderText('TYPE YOUR ANSWER'), {
+    fireEvent.change(screen.getByPlaceholderText('Type your answer'), {
       target: { value: 'Roman Bürki' },
     });
     fireEvent.click(screen.getByRole('button', { name: /submit answer/i }));
@@ -305,7 +305,7 @@ describe('LiveSpecialQuestionPanel clues input (pre-split regression)', () => {
     // The submit-answer button + the text input both become disabled.
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /submit answer/i })).toBeDisabled();
-      expect(screen.getByPlaceholderText('TYPE YOUR ANSWER')).toBeDisabled();
+      expect(screen.getByPlaceholderText('Type your answer')).toBeDisabled();
     });
 
     expect(screen.getByText('Roman Burki')).toBeInTheDocument();
@@ -357,14 +357,14 @@ describe('LiveCluesPanel freeze guards (whoami)', () => {
     vi.useFakeTimers();
     renderClues({ timeRemaining: 38 });
 
-    fireEvent.change(screen.getByPlaceholderText('TYPE YOUR ANSWER'), {
+    fireEvent.change(screen.getByPlaceholderText('Type your answer'), {
       target: { value: 'Ake' },
     });
     fireEvent.click(screen.getByRole('button', { name: /submit answer/i }));
 
     // Guess emitted; panel locks while the ack is pending.
     expect(emitMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByPlaceholderText('TYPE YOUR ANSWER')).toBeDisabled();
+    expect(screen.getByPlaceholderText('Type your answer')).toBeDisabled();
     expect(screen.getByRole('button', { name: /give up/i })).toBeDisabled();
 
     // No ack ever arrives — the watchdog must unlock so the player can retry
@@ -372,7 +372,7 @@ describe('LiveCluesPanel freeze guards (whoami)', () => {
     act(() => {
       vi.advanceTimersByTime(2100);
     });
-    expect(screen.getByPlaceholderText('TYPE YOUR ANSWER')).not.toBeDisabled();
+    expect(screen.getByPlaceholderText('Type your answer')).not.toBeDisabled();
     expect(screen.getByRole('button', { name: /give up/i })).not.toBeDisabled();
   });
 

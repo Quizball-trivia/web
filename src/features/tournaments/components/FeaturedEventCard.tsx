@@ -58,7 +58,7 @@ export function FeaturedEventCard({ event, playerRankPoints, playerCoins, onEnte
              {/* Left: Info */}
              <div className="flex-1 space-y-4">
                 <div className="flex items-center gap-3">
-                   <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 uppercase tracking-widest text-[10px] font-bold px-2 py-0.5">
+                   <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 text-xs font-bold px-2 py-0.5">
                       Featured Event
                    </Badge>
                    <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
@@ -68,7 +68,7 @@ export function FeaturedEventCard({ event, playerRankPoints, playerCoins, onEnte
                 </div>
 
                 <div>
-                   <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight italic">
+                   <h2 className="text-3xl md:text-4xl font-black italic">
                       {event.name}
                    </h2>
                    <p className="text-muted-foreground mt-1 max-w-lg">

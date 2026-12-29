@@ -41,18 +41,18 @@ export function BundleBanner({ packs, bundle, unlocked, onOpen }: { packs: reado
   return (
     <button type="button" onClick={onOpen} data-auction-bundle="" className={cn(styles.bundle, "w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-white")}>
       <span className={cn(styles.bundleInner, "flex items-center gap-2.5 py-4 pl-2 pr-3.5 sm:gap-4 sm:pl-3 sm:pr-5")}>
-        <span className="absolute inset-0 overflow-hidden rounded-[20px]"><Snowfall count={22} /></span>
+        <span className="absolute inset-0 overflow-hidden rounded-xl"><Snowfall count={22} /></span>
         <Sparkles />
         <MiniFan slugs={bundle.packs} size={50} />
         <span className="relative min-w-0 flex-1">
-          <span className="block text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">{t("auctionPacks.bestValue")}</span>
-          <b className="mt-0.5 block text-[17px] font-black leading-tight text-white sm:text-xl">{t("auctionPacks.bundleTitle", { count: bundle.packs.length })}</b>
-          <span className="mt-0.5 block text-xs font-semibold leading-snug text-white/65 sm:text-[13px]">{t("auctionPacks.bundleSub")}</span>
+          <span className="block text-xs font-black text-brand-yellow">{t("auctionPacks.bestValue")}</span>
+          <b className="mt-0.5 block text-base font-black leading-tight text-white sm:text-xl">{t("auctionPacks.bundleTitle", { count: bundle.packs.length })}</b>
+          <span className="mt-0.5 block text-xs font-semibold leading-snug text-white/70 sm:text-sm">{t("auctionPacks.bundleSub")}</span>
         </span>
         <span className="relative flex shrink-0 flex-col items-end">
-          {!nativeStore && separate > bundle.priceCents && <s className="text-xs font-bold text-white/40 tabular-nums">{formatUsd(separate)}</s>}
-          <b className="text-[26px] font-black leading-none text-brand-yellow tabular-nums sm:text-[30px]">{nativeStore ? device.price(bundle.productSlug) ?? "—" : formatUsd(bundle.priceCents)}</b>
-          {save > 0 && <span className={cn(styles.stamp, "mt-1.5 rounded-md bg-brand-yellow px-1.5 py-0.5 text-[11px] font-black uppercase text-black")}>{t("auctionPacks.save", { percent: save })}</span>}
+          {!nativeStore && separate > bundle.priceCents && <s className="text-xs font-bold text-white/50 tabular-nums">{formatUsd(separate)}</s>}
+          <b className="text-3xl font-black leading-none text-brand-yellow tabular-nums sm:text-3xl">{nativeStore ? device.price(bundle.productSlug) ?? "—" : formatUsd(bundle.priceCents)}</b>
+          {save > 0 && <span className={cn(styles.stamp, "mt-1.5 rounded-md bg-brand-yellow px-1.5 py-0.5 text-xs font-black text-black")}>{t("auctionPacks.save", { percent: save })}</span>}
         </span>
       </span>
     </button>
@@ -122,23 +122,23 @@ function TagPill({ tag }: { tag: Tag }) {
   const base = "inline-flex h-7 max-w-full items-center justify-center gap-1 truncate rounded-full px-2.5 text-xs font-black transition-transform group-hover:scale-105";
   switch (tag.kind) {
     case "playing":
-      return <span className={cn(base, "bg-brand-yellow text-black shadow-[0_0_14px_rgba(255,229,0,0.45)]")}><Check className="size-3.5" strokeWidth={3.25} aria-hidden="true" />{tag.label}</span>;
+      return <span className={cn(base, "bg-brand-yellow text-black")}><Check className="size-3.5" strokeWidth={3.25} aria-hidden="true" />{tag.label}</span>;
     case "price":
-      return <span className={cn(base, "bg-white px-3 text-[13px] text-black tabular-nums")}>{tag.label}</span>;
+      return <span className={cn(base, "bg-white px-3 text-sm text-black tabular-nums")}>{tag.label}</span>;
     case "free":
-      return <span className={cn(base, "bg-brand-green text-white")}>{tag.label}</span>;
+      return <span className={cn(base, "bg-brand-green text-play-ink")}>{tag.label}</span>;
     case "yours":
     case "hostOwns":
-      return <span className={cn(base, "bg-white/12 text-white ring-1 ring-white/25")}><Check className="size-3.5" strokeWidth={3} aria-hidden="true" />{tag.label}</span>;
+      return <span className={cn(base, "bg-line/50 text-white ring-1 ring-line")}><Check className="size-3.5" strokeWidth={3} aria-hidden="true" />{tag.label}</span>;
     case "ask":
-      return <span className={cn(base, "bg-transparent text-white ring-1 ring-white/50")}>{tag.label}</span>;
+      return <span className={cn(base, "bg-transparent text-white ring-1 ring-line")}>{tag.label}</span>;
     case "asked":
-      return <span className={cn(base, "bg-white/15 text-white")}><Check className="size-3.5" strokeWidth={3} aria-hidden="true" />{tag.label}</span>;
+      return <span className={cn(base, "bg-line/80 text-white")}><Check className="size-3.5" strokeWidth={3} aria-hidden="true" />{tag.label}</span>;
     case "locked":
-      return <span className={cn(base, "bg-white/10 text-white/70")}><Lock className="size-3" strokeWidth={2.75} aria-hidden="true" />{tag.label}</span>;
+      return <span className={cn(base, "bg-line/50 text-white/70")}><Lock className="size-3" strokeWidth={2.75} aria-hidden="true" />{tag.label}</span>;
     case "seats":
     case "full":
-      return <span className={cn(base, "h-auto bg-transparent px-0 text-[11px] font-bold text-white/60")}>{tag.label}</span>;
+      return <span className={cn(base, "h-auto bg-transparent px-0 text-xs font-bold text-white/70")}>{tag.label}</span>;
   }
 }
 
@@ -170,8 +170,8 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
   return (
     <section className="flex w-full min-w-0 flex-col gap-3" aria-label={t("auctionPacks.title")}>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-xl font-black uppercase tracking-tight text-white">{t("auctionPacks.title")}</h3>
-        <span className="text-xs font-bold text-white/50">{t("auctionPacks.packCount", { count: packs.length })}</span>
+        <h3 className="text-xl font-black text-white">{t("auctionPacks.title")}</h3>
+        <span className="text-xs font-bold text-white/70">{t("auctionPacks.packCount", { count: packs.length })}</span>
       </div>
       {offeredBundle && (!nativeStore || device.price(offeredBundle.productSlug)) && <BundleBanner packs={packs} bundle={offeredBundle} unlocked={unlocked} onOpen={onOpenBundle} />}
       <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-3 xl:grid-cols-5">

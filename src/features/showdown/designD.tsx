@@ -28,9 +28,9 @@ import { Fig, VsDisc, px, useKind, useU, type Layout, type PlayerInfo, type Side
 /** Every size the template uses, per layout: the rows' heights are fixed, so both sides line up. */
 const SIZE = {
   // Phone: one compact block of single-slot rows beside the card, centred on it.
-  vertical: { rows: [28, 20, 20, 24, 26, 20, 22], gap: 10, name: 19, flag: 13, title: 11, woven: 'text-[10px]', club: 11.5, crest: 16, chip: 24, chipText: 10, medal: 25, pill: 21, pillText: 10.5, form: 19, formText: 10.5, vs: 46, vsText: 20 },
+  vertical: { rows: [28, 20, 20, 24, 26, 20, 22], gap: 10, name: 19, flag: 13, title: 11, woven: 'text-xs', club: 11.5, crest: 16, chip: 24, chipText: 10, medal: 25, pill: 21, pillText: 10.5, form: 19, formText: 10.5, vs: 46, vsText: 20 },
   // Wide: four rows of two slots under the card.
-  horizontal: { rows: [36, 26, 30, 32], gap: 8, name: 28, flag: 22, title: 14, woven: 'text-[14px]', club: 14, crest: 22, chip: 30, chipText: 12, medal: 30, pill: 26, pillText: 12, form: 24, formText: 12, vs: 96, vsText: 42 },
+  horizontal: { rows: [36, 26, 30, 32], gap: 8, name: 28, flag: 22, title: 14, woven: 'text-sm', club: 14, crest: 22, chip: 30, chipText: 12, medal: 30, pill: 26, pillText: 12, form: 24, formText: 12, vs: 96, vsText: 42 },
 } as const;
 
 /** Entrance beats (seconds). */
@@ -141,19 +141,19 @@ function Vs({ gameMode, ranked, layout }: { gameMode?: string; ranked: boolean; 
       className={cn('min-w-0 items-center', wide ? 'flex w-[200px] flex-col gap-3' : 'grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2.5 px-3')} data-showdown-vs>
       {wide ? (
         <>
-          {gameMode && <span className="max-w-full truncate rounded-full bg-white/[0.07] px-4 py-2 font-poppins text-[14px] font-semibold uppercase leading-none text-white" data-showdown-mode>{gameMode}</span>}
+          {gameMode && <span className="max-w-full truncate rounded-full bg-line/50 px-4 py-2 font-poppins text-sm font-semibold leading-none text-white" data-showdown-mode>{gameMode}</span>}
           {disc}
           {/* Two short lines, so it never reaches the cards at the seam. */}
-          <span className="flex max-w-full flex-col items-center gap-1 rounded-[12px] bg-white/[0.07] px-3 py-1.5 text-center font-poppins text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-white/70" data-showdown-kind>
+          <span className="flex max-w-full flex-col items-center gap-1 rounded-xl bg-line/50 px-3 py-1.5 text-center font-poppins text-xs font-semibold leading-none text-white/70" data-showdown-kind>
             <span className="max-w-full truncate">{kind}</span>
-            <span className="max-w-full truncate text-white/50">{kickoff}</span>
+            <span className="max-w-full truncate text-white/70">{kickoff}</span>
           </span>
         </>
       ) : (
         <>
-          <span className="min-w-0 truncate text-right font-poppins text-[12px] font-semibold uppercase leading-none text-white" data-showdown-mode>{gameMode}</span>
+          <span className="min-w-0 truncate text-right font-poppins text-xs font-semibold leading-none text-white" data-showdown-mode>{gameMode}</span>
           {disc}
-          <span className="min-w-0 truncate text-left font-poppins text-[11px] font-semibold uppercase leading-none tracking-[0.04em] text-white/60" data-showdown-kind>{kind} · {kickoff}</span>
+          <span className="min-w-0 truncate text-left font-poppins text-xs font-semibold leading-none text-white/70" data-showdown-kind>{kind} · {kickoff}</span>
         </>
       )}
     </motion.div>
@@ -188,7 +188,7 @@ export function DesignD({ youSide, themSide, you, them, playerLoadout, opponentL
     return (
       <div className="mx-auto flex h-full w-full max-w-[520px] flex-col" data-design="d">
         <Half key="o-v" pair={youSide} show={themSide} info={them} loadout={opponentLoadout} side="opponent" {...common} />
-        <div className="relative z-10 flex h-[52px] shrink-0 items-center border-y border-white/[0.08] bg-surface-page/80">
+        <div className="relative z-10 flex h-[52px] shrink-0 items-center border-y border-line bg-surface-page/80">
           <Vs gameMode={gameMode} ranked={ranked} layout={layout} />
         </div>
         <Half key="y-v" pair={themSide} show={youSide} info={you} loadout={playerLoadout} side="you" {...common} />

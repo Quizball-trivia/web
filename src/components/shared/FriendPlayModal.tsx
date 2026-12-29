@@ -4,14 +4,14 @@
 //
 // Pinned to Figma node 620-7831. Visual spec:
 //
-//   • Royal-blue card (#1645FF), large 24px radius, generous padding.
+//   • Royal-blue card (#0643FB), large 24px radius, generous padding.
 //   • Red X close button at top-right (shared <ModalCloseButton />).
 //   • Title: "PLAY WITH A FRIEND" — left-aligned, wraps if needed,
 //     "PLAY WITH" white + "A FRIEND" yellow. Designed to span the
 //     content width comfortably without crashing into the X.
 //   • Two-figures friends illustration to the right of the description.
 //   • Black "+ CREATE NEW ROOM" primary CTA full-width.
-//   • "OR JOIN" caption + 2:1 (Room Code | Join) row + "Browse Public
+//   • "Or join" caption + 2:1 (Room Code | Join) row + "Browse Public
 //     Lobbies" secondary CTA — all in a lighter periwinkle blue
 //     (#5C6BFF) so they read as secondary actions against the bg.
 import { ensureGuestPrincipal } from "@/lib/realtime/realtime-principal";
@@ -48,7 +48,7 @@ interface FriendPlayModalProps {
 // these modals have a brand identity that's intentionally distinct
 // from the rest of the design system; centralising them in tokens
 // would muddy `bg-primary` etc. with one-off uses.
-const MODAL_BG = "#1645FF"; // royal blue
+const MODAL_BG = "#0643FB"; // royal blue
 const SECONDARY_BG = "#5C6BFF"; // periwinkle (room code + join + browse)
 const SECONDARY_BG_HOVER = "#4A5AF0";
 
@@ -92,10 +92,10 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
       {/* Title row — left-aligned, reserves a 64px right margin so the
           text never crashes into the close button on narrower viewports. */}
       <h2
-        className="font-poppins pr-16 text-left uppercase text-white leading-[0.95]"
+        className="font-poppins pr-16 text-left text-white leading-[0.95]"
         style={{ fontSize: "clamp(28px, 4.5vw, 48px)" }}
       >
-        {t("friendPlay.titlePrefix")} <span className="text-brand-yellow">{t("friendPlay.titleSuffix")}</span>
+        {t("friendPlay.titlePrefix")} <span>{t("friendPlay.titleSuffix")}</span>
       </h2>
 
       {/* Description + friends illustration. The illustration is the
@@ -104,7 +104,7 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
           ships from design. */}
       <div className="mt-6 flex items-center justify-between gap-4 md:mt-8">
         <p
-          className="flex-1 text-sm leading-snug font-bold text-white/85 md:text-base"
+          className="flex-1 text-sm leading-snug font-bold text-white md:text-base"
         >
           {t("friendPlay.description")}
         </p>
@@ -124,7 +124,7 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
         onClick={handleCreateRoom}
         className={cn(
           "font-poppins mt-7 flex h-16 w-full items-center justify-center gap-3",
-          "rounded-2xl bg-black uppercase leading-none text-white",
+          "rounded-2xl bg-black leading-none text-white",
           "transition-all hover:bg-black/90 active:translate-y-[2px]",
           "md:mt-8 md:h-20",
         )}
@@ -140,8 +140,8 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
         {t("friendPlay.createNewRoom")}
       </button>
 
-      {/* "OR JOIN" caption */}
-      <div className="mt-5 text-center text-[11px] font-black uppercase tracking-[0.18em] text-white/70 md:text-xs">
+      {/* "Or join" caption */}
+      <div className="mt-5 text-center text-xs font-black text-white/70 md:text-xs">
         {t("friendPlay.orJoin")}
       </div>
 
@@ -150,9 +150,9 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
         <input
           placeholder={t("friendPlay.roomCodePlaceholder")}
           className={cn(
-            "min-w-0 flex-1 h-14 rounded-2xl px-3 text-center text-sm font-black uppercase",
-            "tracking-normal text-white placeholder:text-white/55",
-            "transition-all focus:ring-2 focus:ring-white/40 focus:outline-none",
+            "min-w-0 flex-1 h-14 rounded-2xl px-3 text-center text-sm font-black",
+            "text-white placeholder:text-white/70",
+            "transition-all focus:ring-2 focus:ring-line focus:outline-none",
             "md:h-16 md:text-base",
           )}
           style={{ backgroundColor: SECONDARY_BG }}
@@ -165,7 +165,7 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
           disabled={!roomCode.trim() || isJoining}
           onClick={handleJoinRoom}
           className={cn(
-            "shrink-0 h-14 rounded-2xl px-5 text-base font-black uppercase tracking-wide text-white",
+            "shrink-0 h-14 rounded-2xl px-5 text-base font-black text-white",
             "transition-all md:h-16 md:text-lg md:px-7 whitespace-nowrap",
             roomCode.trim()
               ? "hover:brightness-95 active:translate-y-[2px]"
@@ -192,7 +192,7 @@ export function FriendPlayModal({ isOpen, onOpenChange }: FriendPlayModalProps) 
           router.push("/play/friend?tab=browse");
         }}
         className={cn(
-          "mt-3 h-14 w-full rounded-2xl text-sm font-black uppercase tracking-wide text-white",
+          "mt-3 h-14 w-full rounded-2xl text-sm font-black text-white",
           "transition-all hover:brightness-95 active:translate-y-[2px]",
           "md:h-16 md:text-base",
         )}

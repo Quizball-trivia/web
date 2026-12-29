@@ -48,13 +48,13 @@ export function BoardCell({ square, state, idx, copy, locale, active, occupied, 
           <img src={SQUARE_ART[sq.kind]} alt="" className={cn("object-contain", occupied ? "size-[28cqmin]" : CORNERS.has(sq.kind) ? "size-[46cqmin]" : "size-[38cqmin]")} />
         )}
         {[{ text: short, at: "line-clamp-2 lg:hidden" }, { text: label, at: "hidden lg:line-clamp-2" }].map(({ text, at }) => (
-          <span key={at} className={cn("max-w-full shrink-0 break-words font-bold leading-tight", at, sq.kind === "start" && "whitespace-nowrap tracking-tight", LABEL_TONE[sq.kind] ?? "text-white/80")}
+          <span key={at} className={cn("max-w-full shrink-0 break-words font-bold leading-tight", at, sq.kind === "start" && "whitespace-nowrap", LABEL_TONE[sq.kind] ?? "text-white/70")}
             style={{ fontSize: labelSize(text, sq.kind === "start") }}>{text}</span>
         ))}
         {isLeague && owners.length > 0 && (
           <span aria-hidden className="hidden gap-0.5 [@container(min-height:118px)]:flex">
             {owners.map((o) => (
-              <span key={o.seat} className={cn("flex h-2.5 min-w-2.5 items-center justify-center rounded-full px-0.5 text-[7px] font-black leading-none text-white lg:h-3.5 lg:min-w-3.5 lg:text-[9px]", seatTone(o.seat), o.set && "ring-1 ring-brand-yellow")}>{o.count > 1 ? o.count : ""}</span>
+              <span key={o.seat} className={cn("flex h-2.5 min-w-2.5 items-center justify-center rounded-full px-0.5 text-xs font-black leading-none text-white lg:h-3.5 lg:min-w-3.5 lg:text-xs", seatTone(o.seat), o.set && "ring-1 ring-brand-yellow")}>{o.count > 1 ? o.count : ""}</span>
             ))}
           </span>
         )}

@@ -18,8 +18,6 @@ interface UserRankStripProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
@@ -30,8 +28,8 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
   const tierAccent = getTierAccent(userEntry.tier);
   return (
     <div
-      className="relative flex items-center gap-3 sm:gap-4 rounded-[10px] border-2 px-3 sm:px-4 py-3 sm:py-3.5"
-      style={{ borderColor: isEventMode ? "#FF6C0A" : "#38B60E", backgroundColor: "transparent" }}
+      className="relative flex items-center gap-3 sm:gap-4 rounded-xl bg-surface px-3 sm:px-4 py-3 sm:py-3.5"
+      style={isEventMode ? { boxShadow: "inset 0 0 0 2px #FF6C0A" } : undefined}
     >
       {/* Avatar + trophy badge */}
       <div className="relative shrink-0">
@@ -52,12 +50,12 @@ export function UserRankStrip({ userEntry, pointsUnit = "RP", hideTier = false }
       {/* Info */}
       <div className="min-w-0 flex-1">
         <div
-          className="truncate text-base sm:text-xl uppercase text-white"
+          className="truncate text-base sm:text-xl text-white"
           style={poppins}
         >
           {userEntry.username}
         </div>
-        <div className="mt-1 flex items-center gap-2 text-[10px] sm:text-xs font-fun font-black uppercase tracking-wide">
+        <div className="mt-1 flex items-center gap-2 text-xs sm:text-xs font-fun font-black">
           {!hideTier && (
             <span className="truncate" style={{ color: tierAccent }}>{userEntry.tier ? tierLabelOf(userEntry.tier) : ""}</span>
           )}

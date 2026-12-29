@@ -180,14 +180,14 @@ function Round({
         youValue={<Hearts lives={livesYou} />}
         oppValue={<Hearts lives={livesOpp} />}
         centerLabel={
-          <span className="text-[11px] font-bold text-brand-slate-light">
+          <span className="text-xs font-bold text-brand-slate-light">
             {revealedCount}/{category.entries.length}
           </span>
         }
       />
 
-      <div className="mb-3 rounded-2xl border border-brand-cyan/30 bg-brand-cyan/10 px-4 py-3 text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-cyan">
+      <div className="mb-3 rounded-2xl bg-raised px-4 py-3 text-center">
+        <div className="text-xs font-semibold text-white/70">
           Hidden list
         </div>
         <div className="text-sm font-bold text-white">{category.title}</div>
@@ -208,7 +208,7 @@ function Round({
                 className={cn(
                   "flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
                   claimedBy === "you" && "bg-brand-blue text-white",
-                  claimedBy === "opp" && "bg-brand-red-soft text-white",
+                  claimedBy === "opp" && "bg-brand-red-soft text-play-ink",
                   !claimedBy && "bg-surface-card-tint text-brand-slate-light",
                 )}
               >
@@ -226,7 +226,7 @@ function Round({
                   </span>
                 </motion.span>
               ) : (
-                <span className="flex-1 tracking-widest text-brand-slate/60">— — —</span>
+                <span className="flex-1 text-brand-slate/60">— — —</span>
               )}
             </li>
           );

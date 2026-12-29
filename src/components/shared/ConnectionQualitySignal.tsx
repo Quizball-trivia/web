@@ -18,8 +18,8 @@ interface ConnectionQualitySignalProps {
 }
 
 const SIZE = {
-  xs: { box: 'h-7 px-2 text-[10px] gap-1', icon: 'size-3' },
-  sm: { box: 'h-8 px-2.5 text-[11px] gap-1', icon: 'size-3.5' },
+  xs: { box: 'h-7 px-2 text-xs gap-1', icon: 'size-3' },
+  sm: { box: 'h-8 px-2.5 text-xs gap-1', icon: 'size-3.5' },
 } as const;
 
 export function ConnectionQualitySignal({ className, size = 'sm', healthOverride }: ConnectionQualitySignalProps) {
@@ -55,15 +55,15 @@ export function ConnectionQualitySignal({ className, size = 'sm', healthOverride
       className={cn(
         // Compact pill — `sm` matches the coins pill (h-8); `xs` is
         // slightly smaller for the mobile header.
-        'flex shrink-0 items-center justify-center rounded-full border font-poppins font-semibold tabular-nums text-white shadow-[0_8px_26px_rgba(0,0,0,0.22)] backdrop-blur-md',
+        'flex shrink-0 items-center justify-center rounded-full border font-poppins font-semibold tabular-nums text-white backdrop-blur-md',
         s.box,
         disconnected || health.tier === 'bad'
           ? 'border-red-300/70 bg-red-500/80'
           : health.tier === 'unstable'
-            ? 'border-brand-yellow/80 bg-brand-yellow/85 text-brand-blue'
+            ? 'border-white bg-raised text-brand-blue'
             : health.tier === 'good'
               ? 'border-emerald-200/70 bg-emerald-500/75'
-              : 'border-white/25 bg-black/25 text-white/80',
+              : 'border-line bg-black/25 text-white/70',
         className,
       )}
     >

@@ -9,9 +9,9 @@ export function CodenamesMeanings({ cards }: { cards: ReadonlyArray<{ id: string
   return (
     <ul data-codenames-meanings className="mt-4 space-y-1.5">
       {cards.map((card) => (
-        <li key={card.id} className="flex items-start gap-2 text-xs leading-snug text-white/75">
+        <li key={card.id} className="flex items-start gap-2 text-xs leading-snug text-white/70">
           <span className={cn("mt-1 size-2 shrink-0 rounded-full", DOT[card.kind])} aria-hidden />
-          <span><span className="font-black uppercase text-white" style={poppins}>{card.word}</span> · {card.football} · {card.other}</span>
+          <span><span className="font-black text-white" style={poppins}>{card.word}</span> · {card.football} · {card.other}</span>
         </li>
       ))}
     </ul>

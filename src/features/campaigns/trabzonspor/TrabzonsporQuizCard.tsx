@@ -228,12 +228,12 @@ export function TrabzonsporQuizCard({ onMoreGames }: { onMoreGames?: () => void 
   return (
     <section ref={cardRef} lang={lang} aria-label={copy.section}>
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="font-poppins text-base uppercase text-white">{copy.section}</h2>
-        <span className="rounded-full px-2 py-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white" style={{ backgroundColor: SKY }}>
+        <h2 className="font-poppins text-base text-white">{copy.section}</h2>
+        <span className="rounded-full px-2 py-0.5 font-poppins text-xs font-bold text-white" style={{ backgroundColor: SKY }}>
           {copy.live}
         </span>
       </div>
-      <div className="relative overflow-hidden rounded-[10px] text-white" style={{ backgroundColor: CLARET }}>
+      <div className="relative overflow-hidden rounded-lg text-white" style={{ backgroundColor: CLARET }}>
         <div
           aria-hidden
           className={cn(
@@ -244,22 +244,22 @@ export function TrabzonsporQuizCard({ onMoreGames }: { onMoreGames?: () => void 
         />
         <div
           aria-hidden
-          className={cn("pointer-events-none absolute -right-2 top-0 h-full w-6 skew-x-[-20deg] bg-white/15 md:right-20 md:block", phase.kind === "idle" ? "block" : "hidden")}
+          className={cn("pointer-events-none absolute -right-2 top-0 h-full w-6 skew-x-[-20deg] bg-line/80 md:right-20 md:block", phase.kind === "idle" ? "block" : "hidden")}
         />
         <div className="relative z-10 p-4 md:p-6">
           {phase.kind === "idle" && (
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <h3 className="font-poppins text-lg font-semibold uppercase leading-tight md:text-2xl">{copy.title}</h3>
-                <p className="mt-1 font-poppins text-xs uppercase tracking-wide text-white/80 md:text-sm">{copy.subtitle}</p>
+                <h3 className="font-poppins text-lg font-semibold leading-tight md:text-2xl">{copy.title}</h3>
+                <p className="mt-1 font-poppins text-xs text-white/70 md:text-sm">{copy.subtitle}</p>
                 {stored.best !== null && (
-                  <p className="mt-2 font-poppins text-xs uppercase text-brand-yellow">{copy.best(stored.best, TOTAL)}</p>
+                  <p className="mt-2 font-poppins text-xs text-brand-yellow">{copy.best(stored.best, TOTAL)}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={start}
-                className="flex h-[44px] w-[120px] shrink-0 items-center justify-center rounded-[8px] bg-surface-page font-poppins text-[15px] uppercase tracking-wide text-white transition-transform active:translate-y-[2px]"
+                className="flex h-[44px] w-[120px] shrink-0 items-center justify-center rounded-lg bg-surface-page font-poppins text-base text-white transition-transform active:translate-y-[2px]"
               >
                 {stored.plays > 0 ? copy.playAgain : copy.play}
               </button>
@@ -273,7 +273,7 @@ export function TrabzonsporQuizCard({ onMoreGames }: { onMoreGames?: () => void 
             const isLast = phase.index + 1 === TOTAL;
             return (
               <div className="md:max-w-[75%]">
-                <div className="flex items-center justify-between font-poppins text-[11px] uppercase tracking-wide text-white/80">
+                <div className="flex items-center justify-between font-poppins text-xs text-white/70">
                   <span>{copy.question(phase.index + 1, TOTAL)}</span>
                   <span className="rounded-full bg-black/25 px-2 py-0.5">{copy.difficulty[question.difficulty]}</span>
                 </div>
@@ -308,14 +308,14 @@ export function TrabzonsporQuizCard({ onMoreGames }: { onMoreGames?: () => void 
                 </div>
                 {revealed && (
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="font-poppins text-sm text-white/90">
+                    <p className="font-poppins text-sm text-white">
                       <span className="font-semibold">{picked === question.answerIndex ? copy.correct : copy.wrong}</span>{" "}
                       {question.fact[lang]}
                     </p>
                     <button
                       type="button"
                       onClick={advance}
-                      className="flex h-[44px] shrink-0 items-center justify-center rounded-[8px] bg-surface-page px-5 font-poppins text-sm uppercase tracking-wide"
+                      className="flex h-[44px] shrink-0 items-center justify-center rounded-lg bg-surface-page px-5 font-poppins text-sm"
                     >
                       {isLast ? copy.finish : copy.next}
                     </button>
@@ -332,24 +332,24 @@ export function TrabzonsporQuizCard({ onMoreGames }: { onMoreGames?: () => void 
                 <p className="font-poppins text-5xl font-bold md:text-6xl">
                   {score}<span className="text-2xl text-white/70 md:text-3xl">/{TOTAL}</span>
                 </p>
-                <h3 className="mt-1 font-poppins text-lg font-semibold uppercase md:text-xl">{copy.resultTitle(score)}</h3>
+                <h3 className="mt-1 font-poppins text-lg font-semibold md:text-xl">{copy.resultTitle(score)}</h3>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => void share(score, contextOf(phase.attempt))}
-                    className="flex h-[44px] items-center gap-2 rounded-[8px] bg-white px-4 font-poppins text-sm uppercase tracking-wide"
+                    className="flex h-[44px] items-center gap-2 rounded-lg bg-white px-4 font-poppins text-sm"
                     style={{ color: CLARET }}
                   >
                     <Share2 className="size-4" /> {copy.share}
                   </button>
-                  <button type="button" onClick={start} className="flex h-[44px] items-center rounded-[8px] bg-surface-page px-4 font-poppins text-sm uppercase tracking-wide">
+                  <button type="button" onClick={start} className="flex h-[44px] items-center rounded-lg bg-surface-page px-4 font-poppins text-sm">
                     {copy.playAgain}
                   </button>
                   {isGuest && (
                     <button
                       type="button"
                       onClick={() => { trackCampaignQuizCta({ ...contextOf(phase.attempt), score, target: "signup" }); openAuthPrompt(); }}
-                      className="flex h-[44px] items-center rounded-[8px] bg-brand-green px-4 font-poppins text-sm uppercase tracking-wide"
+                      className="flex h-[44px] items-center rounded-lg bg-brand-yellow px-4 font-poppins text-sm"
                     >
                       {copy.signup}
                     </button>
@@ -358,8 +358,8 @@ export function TrabzonsporQuizCard({ onMoreGames }: { onMoreGames?: () => void 
                     type="button"
                     onClick={() => { trackCampaignQuizCta({ ...contextOf(phase.attempt), score, target: "more_games" }); onMoreGames?.(); }}
                     className={cn(
-                      "flex h-[44px] items-center rounded-[8px] px-4 font-poppins text-sm uppercase tracking-wide",
-                      isGuest ? "border border-white/40" : "bg-brand-green",
+                      "flex h-[44px] items-center rounded-lg px-4 font-poppins text-sm",
+                      isGuest ? "border border-line" : "bg-brand-green",
                     )}
                   >
                     {copy.moreGames}

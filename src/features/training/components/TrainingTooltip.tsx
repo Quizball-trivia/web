@@ -253,7 +253,7 @@ export function TrainingTooltip({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="pointer-events-none absolute rounded-2xl border-2 border-brand-yellow/80"
+          className="pointer-events-none absolute rounded-2xl border-2 border-line"
           style={{
             left: highlightRect.left - PAD,
             top: highlightRect.top - PAD,
@@ -269,7 +269,7 @@ export function TrainingTooltip({
       {/* Skip link */}
       <button
         onClick={onSkip}
-        className="absolute top-[calc(env(safe-area-inset-top,0px)+3rem)] right-4 z-10 text-xs font-semibold text-white/40 uppercase tracking-wider hover:text-white/70 transition-colors"
+        className="absolute top-[calc(env(safe-area-inset-top,0px)+3rem)] right-4 z-10 text-xs font-semibold text-white/50 hover:text-white/70 transition-colors"
       >
         {t("training.skipTraining")}
       </button>
@@ -295,20 +295,20 @@ export function TrainingTooltip({
           initial={{ opacity: 0, scale: 0.85, y: position === "top" ? -20 : 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 22 }}
-          className="relative flex w-full max-w-sm max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex-col bg-brand-blue rounded-2xl p-5 shadow-2xl"
+          className="relative flex w-full max-w-sm max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex-col bg-surface rounded-2xl p-5 shadow-2xl"
         >
           {caretStyle && (
             <div className="absolute h-4 w-4 rotate-45 bg-brand-blue" style={caretStyle} />
           )}
-          <h3 className="shrink-0 font-poppins text-lg text-white uppercase tracking-wide mb-2">
+          <h3 className="shrink-0 font-poppins text-lg text-white mb-2">
             {t(titleKey)}
           </h3>
-          <p className="min-h-0 overflow-y-auto overscroll-contain text-sm font-medium text-white/85 leading-relaxed mb-5">
+          <p className="min-h-0 overflow-y-auto overscroll-contain text-sm font-medium text-white leading-relaxed mb-5">
             {t(messageKey)}
           </p>
           <button
             onClick={onDismiss}
-            className="shrink-0 font-poppins w-full py-3 rounded-xl bg-brand-green text-sm text-white uppercase tracking-wider transition-colors hover:bg-brand-green-deep active:scale-[0.99]"
+            className="shrink-0 font-poppins w-full py-3 rounded-xl bg-brand-yellow text-sm text-play-ink transition-colors hover:bg-brand-yellow-deep active:scale-[0.99]"
           >
             {t("training.gotIt")}
           </button>

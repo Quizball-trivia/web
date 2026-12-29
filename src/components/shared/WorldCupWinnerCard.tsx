@@ -33,7 +33,7 @@ export function WorldCupWinnerCard({
         rpLabel={rpLabel}
         customization={customization}
       />
-      <div className="absolute bottom-0 left-1/2 w-[35%] -translate-x-1/2 drop-shadow-[0_3px_8px_rgba(0,0,0,0.45)]">
+      <div className="absolute bottom-0 left-1/2 w-[35%] -translate-x-1/2">
         <WorldCupMedal place={place} />
       </div>
     </div>

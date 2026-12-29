@@ -64,7 +64,7 @@ export function Tokens({ state, mySeat, avatars, walk }: { state: BoardState; my
               animate={{ y: f.hop }}
               transition={walking ? { delay: walk.at / 1000, duration: walk.dur / 1000, times: f.times, ease: "linear" } : { duration: 0.2 }}
             >
-              {avatars[i] ? <span className="scale-[0.5] sm:scale-[0.66] lg:scale-[0.85]"><DuelAvatar size="xs" customization={avatars[i]} /></span> : <span className="text-[10px] font-black">{seat.name.slice(0, 1)}</span>}
+              {avatars[i] ? <span className="scale-[0.5] sm:scale-[0.66] lg:scale-[0.85]"><DuelAvatar size="xs" customization={avatars[i]} /></span> : <span className="text-xs font-black">{seat.name.slice(0, 1)}</span>}
             </motion.span>
           </motion.span>
         );

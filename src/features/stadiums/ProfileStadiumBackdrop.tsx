@@ -29,7 +29,7 @@ export function ProfileStadiumBackdrop({ stadium, children }: { stadium: HomeSta
   const time = useMatchTimeOfDay();
   if (!stadium) return <>{children}</>;
   return (
-    <div className="relative overflow-hidden rounded-[20px] bg-surface-play-card px-3 py-4 md:px-6 md:py-6" data-profile-stadium={stadium}>
+    <div className="relative overflow-hidden rounded-xl bg-surface-play-card px-3 py-4 md:px-6 md:py-6" data-profile-stadium={stadium}>
       <StadiumPicture id={stadium} night={time !== "day"} align="xMidYMax" className="left-[18%] w-[82%] md:left-[34%] md:w-[66%]" />
       <div
         aria-hidden

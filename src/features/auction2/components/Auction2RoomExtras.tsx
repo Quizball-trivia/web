@@ -26,7 +26,7 @@ import {
 } from '../pace';
 import { FACE_REACTIONS, ROW_REACTIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2State } from '../types';
 
-const heavy = { ...poppins, fontWeight: 900 } as const;
+const heavy = { ...poppins, fontWeight: 700 } as const;
 
 /**
  * "Guess the rating": something to do for a manager whose line is full while the others go on buying in it. Only a bit
@@ -42,7 +42,7 @@ export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: 
       <motion.p
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
-        className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-center text-sm ${right ? 'bg-brand-green/20 text-brand-green' : 'bg-white/5 text-white/70'}`}
+        className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-center text-sm ${right ? 'bg-brand-green/20 text-brand-green' : 'bg-line/30 text-white/70'}`}
         style={poppins}
         role="status"
       >
@@ -52,9 +52,9 @@ export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: 
     );
   }
   return (
-    <div className="rounded-2xl bg-white/5 px-3 py-2.5" style={poppins} role="group" aria-label={t('auction2.waitGameTitle')} data-wait-game>
+    <div className="rounded-2xl bg-line/30 px-3 py-2.5" style={poppins} role="group" aria-label={t('auction2.waitGameTitle')} data-wait-game>
       <p className="text-center text-sm text-brand-yellow" style={heavy}>{t('auction2.waitGameTitle')}</p>
-      <p className="mb-2 mt-0.5 text-center text-[11px] leading-snug text-white/70">{t('auction2.waitGameHint')}</p>
+      <p className="mb-2 mt-0.5 text-center text-xs leading-snug text-white/70">{t('auction2.waitGameHint')}</p>
       <div className="grid grid-cols-4 gap-1.5">
         {RATING_BANDS.map((band) => {
           const chosen = picked === band;
@@ -65,7 +65,7 @@ export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: 
               whileTap={{ scale: 0.95 }}
               aria-pressed={chosen}
               onClick={() => onPick(band)}
-              className={`h-11 rounded-xl border-2 px-1 text-sm tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${chosen ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/10 bg-black/30 text-white hover:border-brand-yellow hover:bg-brand-yellow/10'}`}
+              className={`h-11 rounded-xl border-2 px-1 text-sm tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${chosen ? 'border-white bg-white text-black' : 'border-line bg-black/30 text-white hover:border-brand-yellow hover:bg-brand-yellow/10'}`}
             >
               {band.min === null ? `≤ ${band.max}` : band.max === null ? `${band.min}+` : `${band.min}–${band.max}`}
             </motion.button>
@@ -121,7 +121,7 @@ export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', clas
             aria-label={name}
             title={name}
             data-emote={kind}
-            className={`flex h-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-surface-page-alt/90 text-white transition hover:bg-white/15 disabled:opacity-40 ${REACTION_FACE[kind] ? 'w-8 text-lg' : 'px-2.5 text-[11px] uppercase'}`}
+            className={`flex h-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface-page-alt/90 text-white transition hover:bg-line/80 disabled:opacity-40 ${REACTION_FACE[kind] ? 'w-8 text-lg' : 'px-2.5 text-xs '}`}
             style={REACTION_FACE[kind] ? undefined : heavy}
           >
             {REACTION_FACE[kind] ?? name}
@@ -135,7 +135,7 @@ export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', clas
           aria-expanded={trayOpen}
           aria-label={t('emotes.title')}
           title={t('emotes.title')}
-          className={`grid size-8 shrink-0 place-items-center rounded-full border transition ${trayOpen ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/10 bg-surface-page-alt/90 text-brand-yellow hover:bg-white/15'}`}
+          className={`grid size-8 shrink-0 place-items-center rounded-full border transition ${trayOpen ? 'border-white bg-white text-black' : 'border-line bg-surface-page-alt/90 text-brand-yellow hover:bg-line/80'}`}
           data-emote-button
         >
           <Drama className="size-4" aria-hidden="true" />
@@ -173,7 +173,7 @@ export function ReactionChip({ kind, large = false, mine = false }: { kind: Auct
   if (face) return <span className={large ? 'text-4xl drop-shadow-lg @2xl:text-5xl' : 'text-xl'} role="img" aria-label={t(REACTION_LABEL[kind])}>{face}</span>;
   return (
     <span
-      className={`inline-block -rotate-3 whitespace-nowrap rounded-lg border-2 border-black px-2 py-0.5 uppercase text-black shadow-lg ${kind === 'steal' ? 'bg-brand-green' : 'bg-brand-red text-white'} ${large ? 'text-sm @2xl:text-lg' : 'text-[11px]'}`}
+      className={`inline-block -rotate-3 whitespace-nowrap rounded-lg border-2 border-black px-2 py-0.5 text-black shadow-lg ${kind === 'steal' ? 'bg-brand-green' : 'bg-brand-red text-play-ink'} ${large ? 'text-sm @2xl:text-lg' : 'text-xs'}`}
       style={heavy}
     >
       {t(REACTION_LABEL[kind])}
@@ -238,7 +238,7 @@ export function RoomNotices({ notices, className = '' }: { notices: RoomNotice[]
             initial={{ opacity: 0, y: -10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
-            className={`flex max-w-full items-center gap-2 rounded-full border-2 bg-surface-page-alt/95 px-3.5 py-1.5 text-xs shadow-lg @2xl:text-sm ${notice.tone === 'back' ? 'border-brand-green/60 text-white' : notice.tone === 'left' ? 'border-brand-red/60 text-white' : 'border-brand-yellow/60 text-white'}`}
+            className={`flex max-w-full items-center gap-2 rounded-full border-2 bg-surface-page-alt/95 px-3.5 py-1.5 text-xs shadow-lg @2xl:text-sm ${notice.tone === 'back' ? 'border-brand-green/60 text-white' : notice.tone === 'left' ? 'border-brand-red/60 text-white' : 'border-line text-white'}`}
             style={poppins}
           >
             {notice.tone === 'away' && <WifiOff className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />}
@@ -288,7 +288,7 @@ export function FirstHint({ id, text, show, className = '' }: { id: HintId; text
         >
           <Lightbulb className="mt-0.5 size-4 shrink-0 text-brand-yellow" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-xs leading-snug @2xl:text-sm">{text}</p>
-          <button type="button" onClick={() => setOpen(false)} className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] uppercase text-white transition hover:bg-white/15">
+          <button type="button" onClick={() => setOpen(false)} className="shrink-0 rounded-lg bg-line/50 px-2 py-1 text-xs text-white transition hover:bg-line/80">
             {t('auction2.hintGotIt')}
           </button>
         </motion.div>

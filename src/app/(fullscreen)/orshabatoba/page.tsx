@@ -14,7 +14,7 @@ const ENGINES: StudioEngines = { Show: OrshabatobaShow, Flow: WlLiveFlow };
 export default function OrshabatobaStudioPage() {
   const router = useRouter();
   const back = (
-    <button type="button" onClick={() => router.push('/events')} className="m-4 rounded-full bg-white/10 px-4 py-2 font-poppins text-sm font-bold text-white">← უკან</button>
+    <button type="button" onClick={() => router.push('/events')} className="m-4 rounded-full bg-line/50 px-4 py-2 font-poppins text-sm font-bold text-white">← უკან</button>
   );
   return (
     <LiveEventScreen

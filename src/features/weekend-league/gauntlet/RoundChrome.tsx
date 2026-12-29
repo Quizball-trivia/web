@@ -66,14 +66,14 @@ export function GauntletHeader({
           playtest showed that NO indicator reads as "answers are broken". */}
       {spectator ? (
         <div className="mx-auto mt-2 flex max-w-3xl items-center justify-center px-4">
-          <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-widest text-white/70">
+          <span className="flex items-center gap-1.5 rounded-full bg-line/50 px-3 py-1 font-poppins text-xs font-black text-white/70">
             <Eye className="size-3.5" /> {t('weekendLeague.gSpectator')}
           </span>
         </div>
       ) : (
-        <div className="mx-auto mt-2 flex max-w-3xl items-center justify-between gap-2 px-4 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/50">
-          <span className="flex items-center gap-2"><SoundButton className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" />{rankPill}</span>
-          <span className="font-poppins text-[15px] font-black tabular-nums text-white">
+        <div className="mx-auto mt-2 flex max-w-3xl items-center justify-between gap-2 px-4 font-poppins text-xs font-bold text-white/70">
+          <span className="flex items-center gap-2"><SoundButton className="flex size-8 shrink-0 items-center justify-center rounded-full bg-line/50 text-white hover:bg-line/80" />{rankPill}</span>
+          <span className="font-poppins text-base font-black tabular-nums text-white">
             {t('weekendLeague.gPointsWord', { n: score })}
           </span>
         </div>
@@ -91,7 +91,7 @@ export function RoundProgressDashes({ round }: { round: RoundDef }) {
         <span
           key={r.index}
           className={`h-1 flex-1 rounded-full ${
-            r.index < round.index ? 'bg-brand-green-light' : r.index === round.index ? 'bg-brand-yellow' : 'bg-white/10'
+            r.index < round.index ? 'bg-brand-green-light' : r.index === round.index ? 'bg-brand-yellow' : 'bg-line/50'
           }`}
         />
       ))}
@@ -103,7 +103,7 @@ export function RoundProgressDashes({ round }: { round: RoundDef }) {
 export function QuestionCard({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex items-center rounded-[24px] border border-white/10 bg-white/5 px-5 py-5 text-white backdrop-blur-sm sm:px-6 sm:py-6"
+      className="flex items-center rounded-xl bg-line/30 px-5 py-5 text-white backdrop-blur-sm sm:px-6 sm:py-6"
       style={{
         fontFamily: "'Poppins', sans-serif",
         fontWeight: 700,
@@ -141,23 +141,22 @@ export function AnswerBtn({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`relative flex min-w-0 items-center justify-center overflow-hidden rounded-[16px] px-2 py-2 sm:px-4 transition-shadow duration-150 ${
+      className={`relative flex min-w-0 items-center justify-center overflow-hidden rounded-xl px-2 py-2 sm:px-4 transition-shadow duration-150 ${
         tall
           ? 'min-h-[68px] sm:min-h-[86px] md:min-h-[100px]'
           : 'min-h-[62px] sm:min-h-[72px] md:min-h-[82px]'
       }`}
       style={{
-        ...{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: '0', lineHeight: 1.2 },
+        ...{ fontFamily: "'Poppins', sans-serif", lineHeight: 1.2 },
         fontSize: 'clamp(14px, 2vw, 26px)',
-        textTransform: 'uppercase',
-        color: state === 'wrong' ? '#FB3101' : '#FFFFFF',
+        color: state === 'wrong' ? '#FF6660' : '#FFFFFF',
         opacity: state === 'faded' ? 0.45 : 1,
-        backgroundColor: state === 'correct' ? '#38B60E' : 'transparent',
+        backgroundColor: state === 'correct' ? '#4BC81E' : 'transparent',
         border:
           state === 'correct'
             ? 'none'
             : state === 'wrong'
-              ? '2px solid #FB3101'
+              ? '2px solid #FF6660'
               : '2px solid #FFE500',
         boxShadow:
           state === 'correct'
@@ -217,13 +216,13 @@ export function RoundIntroOverlay({ round, onDone }: { round: RoundDef; onDone: 
         initial={{ opacity: 0, scale: 0.86, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-        className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-brand-blue px-6 py-7 text-center shadow-[0_18px_60px_rgba(22,69,255,0.35)]"
+        className="relative w-full max-w-sm overflow-hidden rounded-xl bg-raised px-6 py-7 text-center"
       >
         <motion.div
           initial={{ y: 14, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 26, delay: 0.05 }}
-          className="font-poppins text-balance text-[15px] font-bold uppercase leading-tight tracking-[0.14em] text-brand-yellow sm:text-[19px] sm:tracking-[0.22em]"
+          className="font-poppins text-balance text-base font-bold leading-tight text-brand-yellow sm:text-xl"
         >
           {t(ROUND_LABEL_KEYS[round.type])}
         </motion.div>
@@ -231,7 +230,7 @@ export function RoundIntroOverlay({ round, onDone }: { round: RoundDef; onDone: 
           initial={{ y: 18, opacity: 0, scale: 0.92 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 320, damping: 22, delay: 0.14 }}
-          className="mt-2 font-poppins text-[34px] font-extrabold uppercase leading-none tracking-wider text-white sm:text-[44px]"
+          className="mt-2 font-poppins text-4xl font-extrabold leading-none text-white sm:text-4xl"
         >
           {t('weekendLeague.gRoundWord')} <span style={poppins}>{round.index + 1}</span>
         </motion.div>
@@ -239,7 +238,7 @@ export function RoundIntroOverlay({ round, onDone }: { round: RoundDef; onDone: 
           initial={{ y: -8, opacity: 0, scale: 0.85 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 22, delay: 0.24 }}
-          className="mt-3 font-poppins text-[13px] font-bold uppercase tracking-[0.22em] text-brand-yellow sm:text-[15px]"
+          className="mt-3 font-poppins text-sm font-bold text-brand-yellow sm:text-base"
         >
           {t('weekendLeague.gUpTo', { n: round.maxPoints })}
         </motion.div>

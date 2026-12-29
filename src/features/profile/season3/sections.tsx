@@ -22,15 +22,15 @@ import type { SeasonGame, SeasonGames } from "./seasonGames";
 import { Label, poppins } from "./Label";
 
 export { poppins };
-export const card = "rounded-[16px] bg-white/[0.035]";
+export const card = "rounded-xl bg-line/30";
 
 /** A profile section that starts closed (owner 12-04: preferences and privacy "drop down, initially not shown"). */
 export function FoldSection({ title, children, ...rest }: { title: React.ReactNode; children: React.ReactNode } & Record<`data-${string}`, boolean>) {
   return (
     <details className="group" {...rest}>
-      <summary className="mb-2.5 flex cursor-pointer list-none items-center justify-between gap-3 rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-white/60 [&::-webkit-details-marker]:hidden">
-        <h2 className="text-[15px] uppercase text-white md:text-base" style={poppins}>{title}</h2>
-        <ChevronDown className="size-4 shrink-0 text-white/50 transition-transform group-open:rotate-180" aria-hidden />
+      <summary className="mb-2.5 flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/60 [&::-webkit-details-marker]:hidden">
+        <h2 className="text-base text-white md:text-base" style={poppins}>{title}</h2>
+        <ChevronDown className="size-4 shrink-0 text-white/70 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       {children}
     </details>
@@ -40,7 +40,7 @@ export function FoldSection({ title, children, ...rest }: { title: React.ReactNo
 export { Label };
 
 export function Thumb({ slug, className }: { slug: string; className?: string }) {
-  return <ArtPanel slug={slug} className={cn("shrink-0 rounded-[10px]", className)} artClassName="size-[78%]" sizes="64px" />;
+  return <ArtPanel slug={slug} className={cn("shrink-0 rounded-lg", className)} artClassName="size-[78%]" sizes="64px" />;
 }
 
 export function TierTag({ tier, className, size = "size-4" }: { tier: string; className?: string; size?: string }) {
@@ -48,7 +48,7 @@ export function TierTag({ tier, className, size = "size-4" }: { tier: string; cl
   if (!isKnownTier(tier)) return <span className={className}>{tierLabel(tier)}</span>;
   const { Icon, color } = tierConfig[tier];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 font-poppins text-[11px] font-bold uppercase tracking-wide text-white", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 font-poppins text-xs font-bold text-white", className)}>
       <Icon weight="fill" className={cn(size, color)} />
       {tierLabel(tier)}
     </span>
@@ -57,7 +57,7 @@ export function TierTag({ tier, className, size = "size-4" }: { tier: string; cl
 
 function Progress({ pct, className }: { pct: number; className?: string }) {
   return (
-    <div className={cn("h-1.5 overflow-hidden rounded-full bg-white/10", className)}>
+    <div className={cn("h-1.5 overflow-hidden rounded-full bg-line/50", className)}>
       <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${pct}%` }} />
     </div>
   );
@@ -83,49 +83,49 @@ function RankRowView({ row, open, onToggle, panel }: { row: RankRow; open?: bool
       <Thumb slug={row.slug} className="size-12 md:size-14" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate font-poppins text-[13px] font-bold uppercase text-white md:text-[14px]">{gameName(row.slug)}</span>
+          <span className="truncate font-poppins text-sm font-bold text-white md:text-sm">{gameName(row.slug)}</span>
           {row.kind !== "placement" && row.rank !== null && (
-            <span className="shrink-0 font-poppins text-[12px] font-black tabular-nums text-white">#{row.rank.toLocaleString(locale)}</span>
+            <span className="shrink-0 font-poppins text-xs font-black tabular-nums text-white">#{row.rank.toLocaleString(locale)}</span>
           )}
         </div>
         {row.kind === "tiered" && (
           <>
             <div className="mt-1 flex items-center justify-between gap-2">
-              <TierTag tier={row.tier} className="text-[10px] text-white/80" size="size-3.5" />
-              <span className="shrink-0 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 tabular-nums">{row.rp.toLocaleString(locale)} {t("leaderboard.colRP")}</span>
+              <TierTag tier={row.tier} className="text-xs text-white/70" size="size-3.5" />
+              <span className="shrink-0 font-poppins text-xs font-bold text-white/50 tabular-nums">{row.rp.toLocaleString(locale)} {t("leaderboard.colRP")}</span>
             </div>
             <Progress pct={row.next ? row.progress : 100} className="mt-1.5" />
-            <div className="mt-1 font-poppins text-[10px] font-semibold text-white/40">
+            <div className="mt-1 font-poppins text-xs font-semibold text-white/50">
               {row.next ? t("profileS3.toNextTier", { rp: row.next.rpToGo.toLocaleString(locale), tier: tierLabel(row.next.tier) }) : t("profileS3.topTier")}
             </div>
           </>
         )}
         {row.kind === "placement" && (
           <>
-            <div className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/60">{t("profileS3.placement", { played: row.played, required: row.required })}</div>
+            <div className="mt-1 font-poppins text-xs font-bold text-white/70">{t("profileS3.placement", { played: row.played, required: row.required })}</div>
             <Progress pct={Math.round((row.played / row.required) * 100)} className="mt-1.5" />
           </>
         )}
         {row.kind === "points" && (
-          <div className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 tabular-nums">{t("profileS3.points", { points: row.points.toLocaleString(locale) })}</div>
+          <div className="mt-1 font-poppins text-xs font-bold text-white/50 tabular-nums">{t("profileS3.points", { points: row.points.toLocaleString(locale) })}</div>
         )}
       </div>
     </>
   );
-  const rowClass = "flex w-full items-center gap-3 rounded-[12px] px-2 py-2.5 text-left md:gap-4 md:px-3";
+  const rowClass = "flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left md:gap-4 md:px-3";
   if (onToggle) {
     return (
-      <div className={cn("rounded-[12px] transition-colors", open && "bg-white/[0.04]")} data-profile-rank={row.slug} data-open={open || undefined}>
-        <button type="button" onClick={onToggle} aria-expanded={open} className={cn(rowClass, "outline-none transition-colors hover:bg-white/[0.04] focus-visible:ring-2 focus-visible:ring-white/60")}>
+      <div className={cn("rounded-xl transition-colors", open && "bg-line/30")} data-profile-rank={row.slug} data-open={open || undefined}>
+        <button type="button" onClick={onToggle} aria-expanded={open} className={cn(rowClass, "outline-none transition-colors hover:bg-line/30 focus-visible:ring-2 focus-visible:ring-white/60")}>
           {body}
-          <ChevronDown className={cn("size-4 shrink-0 text-white/35 transition-transform", open && "rotate-180 text-white/70")} aria-hidden />
+          <ChevronDown className={cn("size-4 shrink-0 text-white/50 transition-transform", open && "rotate-180 text-white/70")} aria-hidden />
         </button>
         {open && panel && <div className="px-2 pb-3 pt-1 md:pl-[76px] md:pr-3" data-profile-rank-detail>{panel}</div>}
       </div>
     );
   }
   return href ? (
-    <Link href={href} prefetch={false} className={cn(rowClass, "transition-colors hover:bg-white/[0.04]")} data-profile-rank={row.slug}>{body}</Link>
+    <Link href={href} prefetch={false} className={cn(rowClass, "transition-colors hover:bg-line/30")} data-profile-rank={row.slug}>{body}</Link>
   ) : (
     <div className={rowClass} data-profile-rank={row.slug}>{body}</div>
   );
@@ -140,14 +140,14 @@ function UnrankedGames({ unranked, isSelf }: { unranked: string[]; isSelf: boole
       {unranked.map((slug) => {
         const href = isSelf ? hrefOf(slug) : null;
         return (
-          <div key={slug} className="flex items-center gap-2.5 rounded-[10px] bg-white/[0.035] py-1.5 pl-1.5 pr-2" data-profile-unranked-game={slug}>
-            <Thumb slug={slug} className="size-9 rounded-[8px]" />
+          <div key={slug} className="flex items-center gap-2.5 rounded-lg bg-line/30 py-1.5 pl-1.5 pr-2" data-profile-unranked-game={slug}>
+            <Thumb slug={slug} className="size-9 rounded-lg" />
             <span className="min-w-0 flex-1">
-              <span className="block font-poppins text-[12px] font-bold uppercase text-white [overflow-wrap:anywhere]">{gameName(slug)}</span>
-              <span className="block font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/50">{t("profileScreen.unranked")}</span>
+              <span className="block font-poppins text-xs font-bold text-white [overflow-wrap:anywhere]">{gameName(slug)}</span>
+              <span className="block font-poppins text-xs font-semibold text-white/70">{t("profileScreen.unranked")}</span>
             </span>
             {href && (
-              <Link href={href} prefetch={false} data-profile-play-cta={slug} className="shrink-0 rounded-[8px] bg-brand-yellow px-2.5 py-1.5 font-poppins text-[10px] font-black uppercase text-black hover:opacity-90">
+              <Link href={href} prefetch={false} data-profile-play-cta={slug} className="shrink-0 rounded-lg bg-brand-yellow px-2.5 py-1.5 font-poppins text-xs font-black text-black hover:opacity-90">
                 {t("common.play")}
               </Link>
             )}
@@ -179,7 +179,7 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
   const shownSeason = view ?? seasonNumber;
   const pastShown = shownSeason !== seasonNumber ? past.find((p) => p.number === shownSeason) : undefined;
   const switcher = seasonNumber !== null && past.length > 0 ? (
-    <div role="tablist" aria-label={t("profileS3.ranks")} className="inline-flex flex-wrap self-center rounded-full bg-white/[0.06] p-0.5" data-ranks-season-switch>
+    <div role="tablist" aria-label={t("profileS3.ranks")} className="inline-flex flex-wrap self-center rounded-full bg-line/30 p-0.5" data-ranks-season-switch>
       {[seasonNumber, ...past.map((p) => p.number)].map((n) => (
         <button
           key={n}
@@ -188,8 +188,8 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
           aria-selected={n === shownSeason}
           onClick={() => setView(n)}
           className={cn(
-            "min-h-8 whitespace-nowrap rounded-full px-2.5 font-poppins text-[10.5px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
-            n === shownSeason ? "bg-white text-[#0E1B3D]" : "text-white/55 hover:text-white",
+            "min-h-8 whitespace-nowrap rounded-full px-2.5 font-poppins text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+            n === shownSeason ? "bg-white text-[#051A32]" : "text-white/70 hover:text-white",
           )}
           aria-label={t("leaderboard.season", { n })}
           data-season-tab={n}
@@ -203,7 +203,7 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
   const bySlug = new Map<string, SeasonGame>((season?.games ?? []).map((g) => [g.slug, g]));
   // Until the player taps, the season's main game is open.
   const openSlug = picked === undefined ? season?.defaultSlug ?? null : picked;
-  const count = rankedCount > 0 && !pastShown ? <span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/40">{t("profileS3.rankedCount", { count: rankedCount })}</span> : null;
+  const count = rankedCount > 0 && !pastShown ? <span className="font-poppins text-xs font-bold text-white/50">{t("profileS3.rankedCount", { count: rankedCount })}</span> : null;
   return (
     <section data-profile-ranks>
       <Label right={switcher || count ? <span className="flex items-center gap-3">{count}{switcher}</span> : undefined}>
@@ -215,12 +215,12 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
             <Thumb slug="match" className="size-12 md:size-14" />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-poppins text-[13px] font-bold uppercase text-white md:text-[14px]">{gameName("match")}</span>
-                {pastShown.rank != null && <span className="shrink-0 font-poppins text-[12px] font-black tabular-nums text-white">#{pastShown.rank.toLocaleString(locale)}</span>}
+                <span className="truncate font-poppins text-sm font-bold text-white md:text-sm">{gameName("match")}</span>
+                {pastShown.rank != null && <span className="shrink-0 font-poppins text-xs font-black tabular-nums text-white">#{pastShown.rank.toLocaleString(locale)}</span>}
               </div>
               <div className="mt-1 flex items-center justify-between gap-2">
-                {pastShown.tier ? <TierTag tier={pastShown.tier} className="text-[10px] text-white/80" size="size-3.5" /> : <span className="font-poppins text-[10px] font-bold uppercase text-white/45">{t("profileScreen.unranked")}</span>}
-                {pastShown.rp != null && <span className="shrink-0 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 tabular-nums">{pastShown.rp.toLocaleString(locale)} RP</span>}
+                {pastShown.tier ? <TierTag tier={pastShown.tier} className="text-xs text-white/70" size="size-3.5" /> : <span className="font-poppins text-xs font-bold text-white/50">{t("profileScreen.unranked")}</span>}
+                {pastShown.rp != null && <span className="shrink-0 font-poppins text-xs font-bold text-white/50 tabular-nums">{pastShown.rp.toLocaleString(locale)} RP</span>}
               </div>
             </div>
           </div>
@@ -250,7 +250,7 @@ export function RanksSection({ rows, unranked, rankedCount, isSelf, seasonNumber
   );
 }
 
-const RESULT_BG = { Win: "bg-brand-green", Draw: "bg-white/30", Loss: "bg-brand-red" } as const;
+const RESULT_BG = { Win: "bg-brand-green", Draw: "bg-line/80", Loss: "bg-brand-red" } as const;
 
 function useResultLetter() {
   const { t } = useLocale();
@@ -274,7 +274,7 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
         right={form.length > 0 ? (
           <span className="inline-flex gap-1" aria-label={form.map((m) => letter(m.result)).join(" ")}>
             {form.map((m) => (
-              <span key={m.id} className={cn("flex size-5 items-center justify-center rounded-[5px] font-poppins text-[10px] font-black text-white", RESULT_BG[m.result])}>{letter(m.result)}</span>
+              <span key={m.id} className={cn("flex size-5 items-center justify-center rounded-lg font-poppins text-xs font-black text-play-ink", RESULT_BG[m.result])}>{letter(m.result)}</span>
             ))}
           </span>
         ) : undefined}
@@ -283,14 +283,14 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
       </Label>
       {loading && (
         <div className="space-y-1.5">
-          {[0, 1, 2].map((i) => <div key={i} className="h-[58px] animate-pulse rounded-[12px] bg-white/[0.035]" />)}
+          {[0, 1, 2].map((i) => <div key={i} className="h-[58px] animate-pulse rounded-xl bg-line/30" />)}
         </div>
       )}
-      {!loading && error && <div className={cn(card, "p-4 font-poppins text-[12px] font-bold uppercase text-brand-red-soft")}>{error}</div>}
+      {!loading && error && <div className={cn(card, "p-4 font-poppins text-xs font-bold text-brand-red-soft")}>{error}</div>}
       {!loading && !error && matches.length === 0 && (
         <div className={cn(card, "p-5 text-center")}>
-          <div className="font-poppins text-[12px] font-bold uppercase text-white/55">{t("recentMatches.empty")}</div>
-          <div className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/30">{t("profileScreen.recentMatchesEmptyHint")}</div>
+          <div className="font-poppins text-xs font-bold text-white/70">{t("recentMatches.empty")}</div>
+          <div className="mt-1 font-poppins text-xs font-bold text-white/50">{t("profileScreen.recentMatchesEmptyHint")}</div>
         </div>
       )}
       {!loading && !error && visible.length > 0 && (
@@ -307,23 +307,23 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
                   : t("profileScreen.modeRanked");
             const showRp = m.competition === "ranked" && m.rpDelta !== null;
             return (
-              <div key={m.id} {...nav.handlers} className={cn("relative flex items-center gap-3 overflow-hidden rounded-[12px] bg-white/[0.035] py-2.5 pl-4 pr-3", nav.className)} data-profile-match>
+              <div key={m.id} {...nav.handlers} className={cn("relative flex items-center gap-3 overflow-hidden rounded-xl bg-line/30 py-2.5 pl-4 pr-3", nav.className)} data-profile-match>
                 <span className={cn("absolute inset-y-0 left-0 w-1", RESULT_BG[m.result])} />
-                <Thumb slug={slug} className="size-9 rounded-[8px]" />
+                <Thumb slug={slug} className="size-9 rounded-lg" />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-poppins text-[12px] font-bold uppercase text-white">{t("profileScreen.vsOpponent", { opponent: m.opponent })}</div>
-                  <div className="truncate font-poppins text-[10px] font-semibold uppercase tracking-wide text-white/45">{competition} · {m.time}</div>
+                  <div className="truncate font-poppins text-xs font-bold text-white">{t("profileScreen.vsOpponent", { opponent: m.opponent })}</div>
+                  <div className="truncate font-poppins text-xs font-semibold text-white/50">{competition} · {m.time}</div>
                 </div>
-                <span className="shrink-0 text-[15px] tabular-nums text-white" style={poppins}>
+                <span className="shrink-0 text-base tabular-nums text-white" style={poppins}>
                   {m.scoreFormatted.score}
-                  {m.scoreFormatted.suffix && <span className="ml-1 text-[10px] text-white/60">{m.scoreFormatted.suffix}</span>}
+                  {m.scoreFormatted.suffix && <span className="ml-1 text-xs text-white/70">{m.scoreFormatted.suffix}</span>}
                 </span>
                 {(m.scoreFormatted.badge || m.scoreFormatted.badgeI18nKey) && (
-                  <span className={cn("shrink-0 rounded-[6px] px-1.5 py-0.5 font-poppins text-[9px] font-semibold uppercase", m.scoreFormatted.badgeVariant === "red" ? "bg-brand-red-rust-deep text-brand-red-light" : "bg-white/10 text-white/70")}>
+                  <span className={cn("shrink-0 rounded-lg px-1.5 py-0.5 font-poppins text-xs font-semibold", m.scoreFormatted.badgeVariant === "red" ? "bg-brand-red-rust-deep text-brand-red-light" : "bg-line/50 text-white/70")}>
                     {m.scoreFormatted.badgeI18nKey ? t(m.scoreFormatted.badgeI18nKey) : m.scoreFormatted.badge}
                   </span>
                 )}
-                <span className={cn("w-11 shrink-0 text-right font-poppins text-[12px] font-black tabular-nums", !showRp ? "text-white/30" : m.rpDelta! > 0 ? "text-brand-green-light" : m.rpDelta! < 0 ? "text-brand-red-light" : "text-white/50")}>
+                <span className={cn("w-11 shrink-0 text-right font-poppins text-xs font-black tabular-nums", !showRp ? "text-white/50" : m.rpDelta! > 0 ? "text-brand-green-light" : m.rpDelta! < 0 ? "text-brand-red-light" : "text-white/70")}>
                   {showRp ? (m.rpDelta! > 0 ? `+${m.rpDelta}` : m.rpDelta) : "–"}
                 </span>
               </div>
@@ -333,7 +333,7 @@ export function RecentMatchesSection({ matches, loading, error, isSelf }: { matc
       )}
       {!loading && !error && capped.length > COLLAPSED_MATCHES_COUNT && (
         <div className="mt-2 text-center">
-          <button type="button" onClick={() => setExpanded((v) => !v)} className="inline-flex items-center gap-1 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/50 hover:text-white" data-profile-all-matches>
+          <button type="button" onClick={() => setExpanded((v) => !v)} className="inline-flex items-center gap-1 font-poppins text-xs font-bold text-white/70 hover:text-white" data-profile-all-matches>
             {expanded ? <><ChevronUp className="size-3.5" />{t("profileScreen.showLess")}</> : <>{t("profileScreen.showMore", { count: capped.length - COLLAPSED_MATCHES_COUNT })}<ChevronDown className="size-3.5" /></>}
           </button>
         </div>
@@ -347,14 +347,14 @@ function WdlBar({ stats }: { stats: ModeMatchStatsSummary }) {
   const total = Math.max(1, stats.wins + stats.draws + stats.losses);
   return (
     <div>
-      <div className="flex h-2 overflow-hidden rounded-full bg-white/10">
+      <div className="flex h-2 overflow-hidden rounded-full bg-line/50">
         <span className="bg-brand-green" style={{ width: `${(stats.wins / total) * 100}%` }} />
-        <span className="bg-white/30" style={{ width: `${(stats.draws / total) * 100}%` }} />
+        <span className="bg-line/80" style={{ width: `${(stats.draws / total) * 100}%` }} />
         <span className="bg-brand-red" style={{ width: `${(stats.losses / total) * 100}%` }} />
       </div>
-      <div className="mt-1.5 flex justify-between font-poppins text-[11px] font-bold uppercase tracking-wide">
+      <div className="mt-1.5 flex justify-between font-poppins text-xs font-bold">
         <span className="text-brand-green-light">{stats.wins} {t("profileS3.winShort")}</span>
-        <span className="text-white/55">{stats.draws} {t("profileS3.drawShort")}</span>
+        <span className="text-white/70">{stats.draws} {t("profileS3.drawShort")}</span>
         <span className="text-brand-red-light">{stats.losses} {t("profileS3.lossShort")}</span>
       </div>
     </div>
@@ -371,7 +371,7 @@ export interface PastSeason {
   rp?: number | null;
 }
 
-const smallLabel = "font-poppins text-[10px] font-bold uppercase tracking-wide text-white/60";
+const smallLabel = "font-poppins text-xs font-bold text-white/70";
 
 const tabId = (panelId: string, slug: string) => `${panelId}-${slug}`;
 
@@ -402,13 +402,13 @@ function SeasonGameTabs({ games, selected, onSelect, panelId }: { games: SeasonG
             onClick={() => onSelect(game.slug)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[10px] px-1.5 pb-2 pt-2 text-center transition-colors",
-              active ? "bg-white/[0.09] text-white" : "text-white/50 hover:bg-white/[0.04] hover:text-white/80",
+              "flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-lg px-1.5 pb-2 pt-2 text-center transition-colors",
+              active ? "bg-line/50 text-white" : "text-white/70 hover:bg-line/30 hover:text-white/70",
             )}
             data-season-game={game.slug}
           >
-            <Thumb slug={game.slug} className={cn("size-8 rounded-[8px]", !active && "opacity-70")} />
-            <span className="line-clamp-2 font-poppins text-[10px] font-bold uppercase leading-tight">{gameName(game.slug)}</span>
+            <Thumb slug={game.slug} className={cn("size-8 rounded-lg", !active && "opacity-70")} />
+            <span className="line-clamp-2 font-poppins text-xs font-bold leading-tight">{gameName(game.slug)}</span>
           </button>
         );
       })}
@@ -421,7 +421,7 @@ function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; pa
   const gameName = useGameName();
   const rankText = (rank: number | null) => (rank === null ? null : `#${rank.toLocaleString(locale)}`);
   const leaderboard = (
-    <Link href={`/leaderboard?game=${game.slug}`} prefetch={false} className="mt-3 inline-flex items-center gap-0.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45 hover:text-white" data-season-leaderboard>
+    <Link href={`/leaderboard?game=${game.slug}`} prefetch={false} className="mt-3 inline-flex items-center gap-0.5 font-poppins text-xs font-bold text-white/50 hover:text-white" data-season-leaderboard>
       {t("profileS3.openLeaderboard")}
       <ChevronRight className="size-3.5" />
     </Link>
@@ -431,7 +431,7 @@ function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; pa
     if (compact) {
       return (
         <>
-          <div className="rounded-[8px] bg-white/[0.04] px-2.5 py-2 font-poppins text-[11px] font-semibold text-white/60" data-season-alltime>{t("profileS3.allTimeBoard")}</div>
+          <div className="rounded-lg bg-line/30 px-2.5 py-2 font-poppins text-xs font-semibold text-white/70" data-season-alltime>{t("profileS3.allTimeBoard")}</div>
           {leaderboard}
         </>
       );
@@ -441,15 +441,15 @@ function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; pa
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className={smallLabel}>{t("profileS3.worldRank")}</div>
-            <div className="mt-1 text-[22px] leading-none tabular-nums text-brand-yellow" style={poppins}>{rankText(game.rank)}</div>
+            <div className="mt-1 text-xl leading-none tabular-nums text-brand-yellow" style={poppins}>{rankText(game.rank)}</div>
           </div>
           <div className="text-right">
             <div className={smallLabel}>{t("profileS3.pointsLabel")}</div>
-            <div className="mt-1 text-[18px] leading-none tabular-nums text-white" style={poppins}>{game.points.toLocaleString(locale)}</div>
+            <div className="mt-1 text-xl leading-none tabular-nums text-white" style={poppins}>{game.points.toLocaleString(locale)}</div>
           </div>
         </div>
         {/* These boards keep all-time points (no season reset yet), so the card must not pass them off as this season's. */}
-        <div className="mt-3 rounded-[8px] bg-white/[0.04] px-2.5 py-2 font-poppins text-[11px] font-semibold text-white/60" data-season-alltime>{t("profileS3.allTimeBoard")}</div>
+        <div className="mt-3 rounded-lg bg-line/30 px-2.5 py-2 font-poppins text-xs font-semibold text-white/70" data-season-alltime>{t("profileS3.allTimeBoard")}</div>
         {leaderboard}
       </>
     );
@@ -462,42 +462,42 @@ function SeasonGamePanel({ game, past, compact = false }: { game: SeasonGame; pa
       {compact ? (
         <div className="flex items-baseline justify-between gap-3">
           <div className={smallLabel}>{t("profileS3.seasonRanked")}</div>
-          <div className="text-[16px] leading-none tabular-nums text-white" style={poppins}>{played}</div>
+          <div className="text-base leading-none tabular-nums text-white" style={poppins}>{played}</div>
         </div>
       ) : (
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className={smallLabel}>{t("profileS3.currentRank")}</div>
           {game.tier ? (
-            <TierTag tier={game.tier} className="mt-1 text-[13px]" />
+            <TierTag tier={game.tier} className="mt-1 text-sm" />
           ) : (
-            <div className="mt-1 font-poppins text-[13px] font-bold uppercase text-white/60">
+            <div className="mt-1 font-poppins text-sm font-bold text-white/70">
               {game.placement ? t("profileS3.placement", game.placement) : t("profileScreen.unranked")}
             </div>
           )}
           {(game.rank !== null || rp) && (
-            <div className="mt-1 font-poppins text-[11px] font-bold tabular-nums text-white/55">
+            <div className="mt-1 font-poppins text-xs font-bold tabular-nums text-white/70">
               {game.rank !== null && <span className="text-brand-yellow">{rankText(game.rank)}</span>}
-              {game.rank !== null && rp && <span className="text-white/30"> · </span>}
+              {game.rank !== null && rp && <span className="text-white/50"> · </span>}
               {rp}
             </div>
           )}
         </div>
         <div className="shrink-0 text-right">
           <div className={smallLabel}>{t("profileS3.seasonRanked")}</div>
-          <div className="mt-1 text-[18px] leading-none tabular-nums text-white" style={poppins}>{played}</div>
+          <div className="mt-1 text-xl leading-none tabular-nums text-white" style={poppins}>{played}</div>
         </div>
       </div>
       )}
       {game.record && game.record.gamesPlayed > 0 && <div className="mt-3"><WdlBar stats={game.record} /></div>}
       {past.length > 0 && (
-        <div className="mt-3 border-t border-white/[0.07] pt-3" data-season-past>
+        <div className="mt-3 border-t border-line pt-3" data-season-past>
           <div className={cn(smallLabel, "mb-1.5")}>{t("profileS3.pastSeasonsOf", { game: gameName(game.slug) })}</div>
           <div className="flex gap-2">
             {past.map((season) => (
-              <div key={season.id} className="min-w-0 flex-1 rounded-[10px] bg-white/[0.04] px-3 py-2">
-                <div className="truncate font-poppins text-[9px] font-bold uppercase tracking-wide text-white/40">{t("leaderboard.season", { n: season.number })}</div>
-                {season.tier ? <TierTag tier={season.tier} className="mt-0.5 text-[10px]" size="size-3.5" /> : <div className="mt-0.5 font-poppins text-[10px] font-bold uppercase text-white/40">{season.tier === undefined ? "…" : t("profileS3.noRank")}</div>}
+              <div key={season.id} className="min-w-0 flex-1 rounded-lg bg-line/30 px-3 py-2">
+                <div className="truncate font-poppins text-xs font-bold text-white/50">{t("leaderboard.season", { n: season.number })}</div>
+                {season.tier ? <TierTag tier={season.tier} className="mt-0.5 text-xs" size="size-3.5" /> : <div className="mt-0.5 font-poppins text-xs font-bold text-white/50">{season.tier === undefined ? "…" : t("profileS3.noRank")}</div>}
               </div>
             ))}
           </div>
@@ -520,10 +520,10 @@ export function SeasonCard({ seasonNumber, season, past, className }: { seasonNu
   return (
     <div className={cn(card, "p-4", className)} data-profile-season data-season-selected={game.slug}>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[15px] uppercase text-white" style={poppins}>{t("leaderboard.season", { n: seasonNumber })}</span>
+        <span className="text-base text-white" style={poppins}>{t("leaderboard.season", { n: seasonNumber })}</span>
         {season.games.length === 1 && (
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">
-            <Thumb slug={game.slug} className="size-5 rounded-[6px]" />
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-poppins text-xs font-bold text-white/70">
+            <Thumb slug={game.slug} className="size-5 rounded-lg" />
             <span className="truncate">{gameName(game.slug)}</span>
           </span>
         )}
@@ -545,12 +545,12 @@ export function StreakCard({ days, className }: { days: number; className?: stri
   const { t } = useLocale();
   return (
     <div className={cn(card, "flex items-center gap-3 p-4", className)} data-profile-streak>
-      <span className="flex size-11 items-center justify-center rounded-full bg-brand-orange/15">
-        <Flame className={cn("size-6", days > 0 ? "fill-brand-orange text-brand-orange" : "text-white/40")} />
+      <span className="flex size-11 items-center justify-center rounded-full bg-raised">
+        <Flame className={cn("size-6", days > 0 ? "fill-brand-orange text-brand-orange" : "text-white/50")} />
       </span>
       <div>
-        <div className="text-[22px] leading-none text-white" style={poppins}>{days}</div>
-        <div className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">{t("playSeason3.streakLabel")}</div>
+        <div className="text-xl leading-none text-white" style={poppins}>{days}</div>
+        <div className="mt-1 font-poppins text-xs font-bold text-white/50">{t("playSeason3.streakLabel")}</div>
       </div>
     </div>
   );
@@ -563,9 +563,9 @@ export function StatGrid({ items }: { items: { label: string; value: string }[] 
       <Label>{t("profileS3.stats")}</Label>
       <div className="grid grid-cols-2 gap-2">
         {items.map((s) => (
-          <div key={s.label} className="rounded-[12px] bg-white/[0.04] px-3 py-2.5">
-            <div className="text-[20px] leading-none tabular-nums text-white" style={poppins}>{s.value}</div>
-            <div className="mt-1 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">{s.label}</div>
+          <div key={s.label} className="rounded-xl bg-line/30 px-3 py-2.5">
+            <div className="text-xl leading-none tabular-nums text-white" style={poppins}>{s.value}</div>
+            <div className="mt-1 font-poppins text-xs font-bold text-white/50">{s.label}</div>
           </div>
         ))}
       </div>

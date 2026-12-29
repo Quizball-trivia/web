@@ -277,7 +277,7 @@ export function DraftBattleGame({ backHref }: LabProps) {
               <div
                 key={squad.id}
                 className={cn(
-                  "rounded-xl border px-1 py-2 text-center text-[11px] font-extrabold transition-all",
+                  "rounded-xl border px-1 py-2 text-center text-xs font-extrabold transition-all",
                   landedSquad?.id === squad.id
                     ? "scale-105 border-brand-blue bg-brand-blue/25 text-white"
                     : wheelState === "spinning" && wheelIndex === i
@@ -296,7 +296,7 @@ export function DraftBattleGame({ backHref }: LabProps) {
             </Button>
           ) : null}
           {wheelState === "spinning" ? (
-            <div className="mb-3 flex h-12 items-center justify-center text-sm font-bold text-brand-cyan">
+            <div className="mb-3 flex h-12 items-center justify-center text-sm font-bold text-white/70">
               Spinning…
             </div>
           ) : null}
@@ -315,7 +315,7 @@ export function DraftBattleGame({ backHref }: LabProps) {
                     className="flex items-center justify-between rounded-xl border border-border bg-surface-card px-4 py-3 text-left transition-all hover:border-brand-blue/60 hover:bg-surface-card-tint active:scale-[0.97] sm:flex-col sm:gap-1 sm:text-center"
                   >
                     <span className="text-sm font-extrabold text-white">{player.name}</span>
-                    <span className="rounded bg-brand-blue/20 px-1.5 py-0.5 text-xs font-bold text-brand-cyan">
+                    <span className="rounded bg-raised px-1.5 py-0.5 text-xs font-bold text-white/70">
                       {player.rating}
                     </span>
                   </button>
@@ -336,8 +336,8 @@ export function DraftBattleGame({ backHref }: LabProps) {
 
       {phase === "draft" && quiz ? (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-3">
-          <div className="mb-2 rounded-2xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3 text-center">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-gold">
+          <div className="mb-2 rounded-2xl bg-brand-gold/10 px-4 py-3 text-center">
+            <div className="text-xs font-semibold text-brand-gold">
               Prove you know {quiz.squadLabel} — form on the line
             </div>
             <div className="mt-0.5 text-sm font-bold text-white">{quiz.question.prompt}</div>
@@ -388,8 +388,8 @@ export function DraftBattleGame({ backHref }: LabProps) {
 
       {phase === "manager" ? (
         <>
-          <div className="mb-3 rounded-2xl border border-brand-blue/40 bg-brand-blue/10 px-4 py-3 text-center">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-cyan">
+          <div className="mb-3 rounded-2xl bg-raised px-4 py-3 text-center">
+            <div className="text-xs font-semibold text-white/70">
               XI complete — now draft your manager
             </div>
             <div className="text-sm font-bold text-white">Their trait bends the match engine</div>
@@ -407,7 +407,7 @@ export function DraftBattleGame({ backHref }: LabProps) {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-extrabold text-white">{m.name}</span>
-                  <span className="rounded bg-brand-blue/20 px-2 py-0.5 text-[11px] font-bold text-brand-cyan">
+                  <span className="rounded bg-raised px-2 py-0.5 text-xs font-bold text-white/70">
                     {m.trait}
                   </span>
                 </div>
@@ -420,14 +420,14 @@ export function DraftBattleGame({ backHref }: LabProps) {
 
       {phase === "cup" ? (
         <>
-          <div className="mb-3 rounded-2xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3 text-center">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-gold">
+          <div className="mb-3 rounded-2xl bg-brand-gold/10 px-4 py-3 text-center">
+            <div className="text-xs font-semibold text-brand-gold">
               {cupRun[cupStage].stage}
             </div>
             <div className="text-base font-extrabold text-white">
               Your XI vs {cupRun[cupStage].name}
             </div>
-            <div className="text-[11px] font-semibold text-brand-slate-light">
+            <div className="text-xs font-semibold text-brand-slate-light">
               Their strength: {cupRun[cupStage].strength} · Yours: {teamRating.toFixed(1)}
               {manager && manager.attackBonus + manager.defenseBonus > 0 ? ` (+${manager.trait})` : ""}
             </div>
@@ -496,10 +496,10 @@ export function DraftBattleGame({ backHref }: LabProps) {
               {picks[i] ? (
                 <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="truncate font-semibold text-white">
                   {picks[i].player.name}
-                  <span className="ml-1 text-[9px] text-brand-slate">{picks[i].squadShort}</span>
+                  <span className="ml-1 text-xs text-brand-slate">{picks[i].squadShort}</span>
                 </motion.span>
               ) : (
-                <span className={cn("tracking-widest", i === slotIdx && phase === "draft" ? "text-brand-blue" : "text-brand-slate/40")}>
+                <span className={cn("", i === slotIdx && phase === "draft" ? "text-brand-blue" : "text-brand-slate/40")}>
                   ———
                 </span>
               )}

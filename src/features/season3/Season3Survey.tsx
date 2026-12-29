@@ -56,19 +56,19 @@ function PlayerSeason3Survey({userId}:{userId:string}){
     }catch{setError(true);}finally{submitting.current=false;setBusy(false);}
   };
   return <Dialog open={!!prompt} onOpenChange={open=>{if(!open)void close();}}>
-    <DialogContent className="bg-brand-blue text-white border-white/20 rounded-3xl p-6 sm:p-8 max-h-[90dvh] overflow-y-auto [&>button:last-child]:hidden" aria-describedby="season3-description">
+    <DialogContent className="bg-surface text-white border-line rounded-3xl p-6 sm:p-8 max-h-[90dvh] overflow-y-auto [&>button:last-child]:hidden" aria-describedby="season3-description">
       <ModalCloseButton onClose={()=>{void close();}}/>
-      <p className="text-brand-yellow font-bold text-xs tracking-widest pr-14 min-h-12">{t('season3.eyebrow')}</p>
+      <p className="text-brand-yellow font-bold text-xs pr-14 min-h-12">{t('season3.eyebrow')}</p>
       <DialogTitle className={done?'text-center text-2xl':'text-lg font-bold'}>{t(done?'season3.thanks':'season3.ideaQuestion')}</DialogTitle>
-      <DialogDescription id="season3-description" className={done?'sr-only':'text-white/90 text-sm leading-relaxed'}>{t(done?'season3.thanks':'season3.update')}</DialogDescription>
+      <DialogDescription id="season3-description" className={done?'sr-only':'text-white text-sm leading-relaxed'}>{t(done?'season3.thanks':'season3.update')}</DialogDescription>
       {done?<div className="flex justify-center"><Check className="rounded-full bg-brand-yellow text-black p-3 size-16"/></div>:<div>
         <label className="sr-only" htmlFor="season3-idea">{t('season3.ideaQuestion')}</label>
-        <textarea id="season3-idea" value={idea} onChange={e=>setIdea(e.target.value)} disabled={busy} maxLength={500} placeholder={t('season3.placeholder')} className="w-full min-h-40 rounded-2xl border border-white/40 bg-black/15 p-4 text-white placeholder:text-white/70 focus:outline-brand-yellow"/>
-        <p className="text-right text-xs text-white/75 mt-2">{idea.length} / 500</p>
+        <textarea id="season3-idea" value={idea} onChange={e=>setIdea(e.target.value)} disabled={busy} maxLength={500} placeholder={t('season3.placeholder')} className="w-full min-h-40 rounded-2xl border border-line bg-raised p-4 text-white placeholder:text-white/70 focus:outline-brand-yellow"/>
+        <p className="text-right text-xs text-white/70 mt-2">{idea.length} / 500</p>
       </div>}
       {error&&<p role="alert" className="text-white font-bold">{t('season3.error')}</p>}
       <button disabled={busy||!done&&!idea.trim()} onClick={()=>{void(done?close():send());}} className="bg-brand-yellow text-black rounded-xl p-4 font-bold disabled:opacity-50">{t(done?'season3.back':busy?'season3.sending':'season3.send')}</button>
-      {!done&&<button disabled={busy} onClick={()=>{void close();}} className="text-white/85 p-2">{t('season3.later')}</button>}
+      {!done&&<button disabled={busy} onClick={()=>{void close();}} className="text-white p-2">{t('season3.later')}</button>}
     </DialogContent>
   </Dialog>;
 }

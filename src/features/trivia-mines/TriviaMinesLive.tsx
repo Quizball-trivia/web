@@ -198,31 +198,31 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
   const settled = state && state.status !== "active";
 
   return (
-    <div className={partner ? "flex flex-1 flex-col text-white" : "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white"}>
+    <div className={partner ? "flex flex-1 flex-col text-white" : "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-page-alt text-white"}>
       <MoneyFlight flight={flight} />
       <div className={cn("mx-auto flex w-full flex-1 flex-col px-4 pt-4 md:pb-8", partner ? "pb-6" : "pb-28", state ? "max-w-md lg:max-w-4xl" : intro ? "px-0 pt-0" : "max-w-md")}>
         {intro}
         {!intro && <div className="mb-3 flex items-center justify-between">
-          <button type="button" onClick={() => { if (partner) partner.onExit(); else if (sample?.onExit) sample.onExit(); else router.push(backHref); }} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={() => { if (partner) partner.onExit(); else if (sample?.onExit) sample.onExit(); else router.push(backHref); }} aria-label={t("common.back")} className="flex size-10 items-center justify-center rounded-full bg-line/50 text-white"><ArrowLeft className="size-5" /></button>
         </div>}
 
         {/* Start card — same family as the Guess the Goal card, in brand blue */}
         {!state && partner && !intro && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-[20px] bg-brand-blue p-4 text-center text-white md:p-5">
-            <p className="text-base font-black uppercase tracking-wide text-brand-yellow" style={poppins} data-testid="trivia-mines-start-points">{partner.labels.startPoints}</p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-xl bg-surface p-4 text-center text-white md:p-5">
+            <p className="text-base font-black text-brand-yellow" style={poppins} data-testid="trivia-mines-start-points">{partner.labels.startPoints}</p>
             {error && <p className="text-xs font-bold text-white" style={poppins}>{error}</p>}
-            <button type="button" data-testid="trivia-mines-play" onClick={start} disabled={busy || !resumed} className="font-poppins inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-[20px] bg-brand-green text-[18px] uppercase tracking-wide text-white transition-all hover:brightness-110 disabled:opacity-60">
+            <button type="button" data-testid="trivia-mines-play" onClick={start} disabled={busy || !resumed} className="font-poppins inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow text-xl text-play-ink transition-all hover:brightness-110 disabled:opacity-60">
               {partner.labels.play}
             </button>
           </motion.div>
         )}
 
         {!state && !partner && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-[20px] bg-brand-blue p-4 text-center text-white md:p-5">
-            <p className="text-[11px] font-black uppercase tracking-wide text-white/75" style={poppins}>{t("triviaMines.stake")}</p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-xl bg-surface p-4 text-center text-white md:p-5">
+            <p className="text-xs font-black text-white/70" style={poppins}>{t("triviaMines.stake")}</p>
             <div className="flex w-full items-center justify-center gap-2">
               {STAKES.map((s) => (
-                <button key={s} type="button" onClick={() => applyStake(s)} className={cn("h-11 flex-1 rounded-xl border-2 text-sm font-black tabular-nums transition-colors", stake === s ? "border-brand-yellow bg-brand-yellow text-black" : "border-white/30 bg-white/10 text-white")} style={poppins}>{s}</button>
+                <button key={s} type="button" onClick={() => applyStake(s)} className={cn("h-11 flex-1 rounded-xl border-2 text-sm font-black tabular-nums transition-colors", stake === s ? "border-white bg-white text-black" : "border-line bg-line/50 text-white")} style={poppins}>{s}</button>
               ))}
               <input
                 inputMode="numeric"
@@ -231,17 +231,17 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
                 onBlur={() => applyStake(Number(stakeText))}
                 aria-label={t("triviaMines.customStake")}
                 placeholder={t("triviaMines.customStake")}
-                className="h-11 w-24 rounded-xl border-2 border-white/40 bg-white/10 text-center text-sm font-black tabular-nums text-white outline-none placeholder:text-[10px] placeholder:font-bold placeholder:text-white/50 focus:border-white"
+                className="h-11 w-24 rounded-xl border-2 border-line bg-raised text-center text-sm font-black tabular-nums text-white outline-none placeholder:text-xs placeholder:font-bold placeholder:text-white/70 focus:border-white"
                 style={poppins}
               />
             </div>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-white/60" style={poppins}>{t("triviaMines.stakeRange", { min: String(MIN_STAKE), max: String(MAX_STAKE) })}</p>
+            <p className="text-xs font-bold text-white/70" style={poppins}>{t("triviaMines.stakeRange", { min: String(MIN_STAKE), max: String(MAX_STAKE) })}</p>
             {error && <p className="text-xs font-bold text-white" style={poppins}>{error}</p>}
             <button
               type="button"
               onClick={start}
               disabled={busy || !resumed || stake < MIN_STAKE || stake > balance}
-              className="font-poppins inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-[20px] bg-brand-green text-[18px] uppercase tracking-wide text-white transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
+              className="font-poppins inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow text-xl text-play-ink transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
             >
               {stake > balance ? t("triviaMines.notEnough") : t("triviaMines.stakeAndPlay", { stake: String(stake) })}
             </button>
@@ -249,7 +249,7 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
         )}
 
         {!partner && <div className="mb-1 flex items-center gap-3">
-          {sample ? <span className="min-w-0 flex-1 truncate text-[11px] font-black uppercase tracking-wide text-brand-yellow" style={poppins}>{t("coinSample.practiceChip")}</span> : <LiveActivityStrip fetchStats={fetchStats} className="min-w-0 flex-1" />}
+          {sample ? <span className="min-w-0 flex-1 truncate text-xs font-black text-brand-yellow" style={poppins}>{t("coinSample.practiceChip")}</span> : <LiveActivityStrip fetchStats={fetchStats} className="min-w-0 flex-1" />}
           <span data-money-stack className="flex shrink-0 items-center gap-1 text-sm font-black tabular-nums text-white" style={poppins}><CoinIcon size={14} />{balance.toLocaleString(numberLocale)}</span>
         </div>}
 
@@ -261,17 +261,17 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
           <div>
             <div className="mb-3 grid grid-cols-3 text-center">
               <div>
-                <div className="text-[9px] font-black uppercase tracking-wide text-white/45" style={poppins}>{partner ? partner.labels.start : t("triviaMines.stake")}</div>
+                <div className="text-xs font-black text-white/50" style={poppins}>{partner ? partner.labels.start : t("triviaMines.stake")}</div>
                 <div className="flex items-center justify-center gap-1 text-lg font-black tabular-nums text-white" style={poppins}>{coin(14)}{state.stake_coins.toLocaleString(numberLocale)}</div>
               </div>
               <div>
-                <div className="text-[9px] font-black uppercase tracking-wide text-white/45" style={poppins}>{settled && !(partner && state.status === "expired") ? (state.status === "cashed" ? t("triviaMines.banked") : t("triviaMines.tackled")) : partner ? partner.labels.points : t("triviaMines.pot")}</div>
+                <div className="text-xs font-black text-white/50" style={poppins}>{settled && !(partner && state.status === "expired") ? (state.status === "cashed" ? t("triviaMines.banked") : t("triviaMines.tackled")) : partner ? partner.labels.points : t("triviaMines.pot")}</div>
                 <div className={cn("flex items-center justify-center gap-1 text-lg font-black tabular-nums", state.status === "lost" ? "text-brand-red-soft" : "text-brand-green-light")} style={poppins}>{coin(14)}{(state.status === "lost" ? 0 : state.status === "cashed" ? state.payout_coins ?? state.pot_coins : state.pot_coins).toLocaleString(numberLocale)}</div>
               </div>
               <div>
-                <div className="text-[9px] font-black uppercase tracking-wide text-white/45" style={poppins}>{t("triviaMines.multiplier")}</div>
+                <div className="text-xs font-black text-white/50" style={poppins}>{t("triviaMines.multiplier")}</div>
                 <div className="text-lg font-black tabular-nums text-white" style={poppins}>{decimalText(state.mult_bp / 10000, 2, numberLocale ?? locale)}×</div>
-                {!settled && <div className="text-[9px] font-bold text-white/40" style={poppins}>→ {state.next_pot_coins.toLocaleString(numberLocale)}</div>}
+                {!settled && <div className="text-xs font-bold text-white/50" style={poppins}>→ {state.next_pot_coins.toLocaleString(numberLocale)}</div>}
               </div>
             </div>
             {/* A partner frame is short: the board shrinks with its height so the buttons under it stay in view. */}
@@ -293,11 +293,11 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
                     onClick={() => pick(i)}
                     className={cn(
                       "flex aspect-square items-center justify-center rounded-xl border-2 text-lg font-black transition-colors",
-                      bust ? "border-brand-red-soft bg-brand-red-soft text-white"
+                      bust ? "border-brand-red-soft bg-brand-red-soft text-play-ink"
                         : revealed ? "border-brand-red-soft/60 bg-brand-red-soft/25 text-brand-red-soft"
                         : opened ? "border-brand-green bg-brand-green/25 text-brand-green-light"
                         : flagged ? "border-brand-orange/70 bg-brand-orange/20 text-brand-orange"
-                        : "border-white/10 bg-white/[0.06] text-white/25 hover:border-brand-blue/60 hover:bg-brand-blue/15",
+                        : "border-line bg-line/30 text-white/50 hover:border-brand-blue/60 hover:bg-brand-blue/15",
                     )}
                     style={poppins}
                   >
@@ -309,10 +309,10 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
 
             {!settled && state.phase === "picking" && (
               <div className="mt-4 flex gap-2">
-                <button type="button" data-testid="trivia-mines-scout" onClick={scout} disabled={busy || state.scouts_left <= 0 || state.flagged.length >= state.defender_count} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[20px] bg-brand-blue text-sm font-black uppercase tracking-wide text-white disabled:opacity-40" style={poppins}>
+                <button type="button" data-testid="trivia-mines-scout" onClick={scout} disabled={busy || state.scouts_left <= 0 || state.flagged.length >= state.defender_count} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-raised text-sm font-black text-white disabled:opacity-40" style={poppins}>
                   <Eye className="size-4" /> {t("triviaMines.scout", { n: String(state.scouts_left) })}
                 </button>
-                <button type="button" data-testid="trivia-mines-cashout" onClick={cashout} disabled={busy || state.opened.length === 0} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[20px] bg-brand-green text-sm font-black uppercase tracking-wide text-white disabled:opacity-40" style={poppins}>
+                <button type="button" data-testid="trivia-mines-cashout" onClick={cashout} disabled={busy || state.opened.length === 0} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-yellow text-sm font-black text-play-ink disabled:opacity-40" style={poppins}>
                   {coin(16)} {partner ? partner.labels.cashOut(state.pot_coins.toLocaleString(numberLocale)) : t("triviaMines.cashOut", { pot: state.pot_coins.toLocaleString(numberLocale) })}
                 </button>
               </div>
@@ -324,23 +324,23 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
           <div className="lg:sticky lg:top-4">
             <AnimatePresence>
               {state.phase === "question" && state.question && (
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={cn("mt-4 rounded-[20px] bg-brand-blue p-4 text-white lg:mt-0", partner && "max-lg:fixed max-lg:inset-x-2 max-lg:bottom-2 max-lg:z-40 max-lg:mt-0 max-lg:max-h-[85dvh] max-lg:overflow-y-auto")} style={{ boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}>
-                  <div className="mb-2 flex items-center justify-between text-[10px] font-black uppercase tracking-wide text-white/70" style={poppins}>
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={cn("mt-4 rounded-xl bg-surface p-4 text-white lg:mt-0", partner && "max-lg:fixed max-lg:inset-x-2 max-lg:bottom-2 max-lg:z-40 max-lg:mt-0 max-lg:max-h-[85dvh] max-lg:overflow-y-auto")}>
+                  <div className="mb-2 flex items-center justify-between text-xs font-black text-white/70" style={poppins}>
                     <span>{t("triviaMines.scoutQuestion")}</span><span className={cn("tabular-nums", qLeft <= 3 && "text-brand-red-soft")}>{secondsShort(qLeft, locale)}</span>
                   </div>
-                  <p className="mb-3 text-[14px] font-bold leading-snug text-white" style={poppins}>{text(state.question.prompt, locale)}</p>
+                  <p className="mb-3 text-sm font-bold leading-snug text-white" style={poppins}>{text(state.question.prompt, locale)}</p>
                   <div className="grid gap-2">
                     {state.question.options.map((opt) => {
                       const st = !answerResult ? (selected === opt.id ? "picked" : "idle") : opt.id === answerResult.correct ? "correct" : selected === opt.id ? "wrong" : "dim";
                       return (
-                        <button key={opt.id} type="button" data-testid="trivia-mines-option" disabled={Boolean(selected)} onClick={() => answer(opt.id)} className={cn("flex items-center justify-between rounded-xl border-2 px-3 py-2.5 text-left text-[13px] font-semibold transition-colors", st === "correct" ? "border-brand-green bg-brand-green text-white" : st === "wrong" ? "border-brand-red-soft bg-brand-red-soft text-white" : st === "picked" ? "border-brand-yellow bg-brand-yellow text-black" : st === "dim" ? "border-white/10 text-white/40" : "border-white/25 bg-white/10 text-white hover:border-white")} style={poppins}>
+                        <button key={opt.id} type="button" data-testid="trivia-mines-option" disabled={Boolean(selected)} onClick={() => answer(opt.id)} className={cn("flex items-center justify-between rounded-xl border-2 px-3 py-2.5 text-left text-sm font-semibold transition-colors", st === "correct" ? "border-brand-green bg-brand-green text-play-ink" : st === "wrong" ? "border-brand-red-soft bg-brand-red-soft text-play-ink" : st === "picked" ? "border-brand-yellow bg-brand-yellow text-black" : st === "dim" ? "border-line text-white/50" : "border-line bg-line/50 text-white hover:border-white")} style={poppins}>
                           <span>{text(opt.text, locale)}</span>
                           {st === "correct" && <Check className="size-4 shrink-0 text-brand-green-light" />}{st === "wrong" && <X className="size-4 shrink-0 text-brand-red-soft" />}
                         </button>
                       );
                     })}
                   </div>
-                  {answerResult && <p className="mt-2 text-center text-xs font-bold text-white/85" style={poppins}>{answerResult.outcome === "correct" ? t("triviaMines.scoutHit") : answerResult.outcome === "late" ? t("triviaMines.scoutLate") : t("triviaMines.scoutMiss")}</p>}
+                  {answerResult && <p className="mt-2 text-center text-xs font-bold text-white" style={poppins}>{answerResult.outcome === "correct" ? t("triviaMines.scoutHit") : answerResult.outcome === "late" ? t("triviaMines.scoutLate") : t("triviaMines.scoutMiss")}</p>}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -349,24 +349,24 @@ export function TriviaMinesLive({ backHref = "/play", client, sample, partner }:
 
             {settled && partner && state.status === "expired" && (
               // Left before touching the board: the play was returned, so there are no points and no result to send.
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-[20px] bg-brand-blue px-4 py-3 text-center text-white lg:col-start-2 lg:row-start-1 lg:mt-0" data-testid="trivia-mines-play-returned">
-                <p className="text-[11px] font-black uppercase tracking-wide text-white/85" style={poppins}>{partner.labels.playReturned}</p>
-                <p className="mt-1 text-xs font-semibold text-white/75" style={poppins}>{partner.labels.playReturnedBody}</p>
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-xl bg-raised px-4 py-3 text-center text-white lg:col-start-2 lg:row-start-1 lg:mt-0" data-testid="trivia-mines-play-returned">
+                <p className="text-xs font-black text-white" style={poppins}>{partner.labels.playReturned}</p>
+                <p className="mt-1 text-xs font-semibold text-white/70" style={poppins}>{partner.labels.playReturnedBody}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => { setState(null); setError(null); }} className="font-poppins h-12 rounded-[20px] bg-brand-yellow text-[15px] font-black uppercase tracking-wide text-black">
+                  <button type="button" onClick={() => { setState(null); setError(null); }} className="font-poppins h-12 rounded-xl bg-brand-yellow text-base font-black text-black">
                     {partner.labels.play}
                   </button>
-                  <button type="button" onClick={partner.onExit} className="font-poppins h-12 rounded-[20px] bg-white/10 text-[15px] font-black uppercase tracking-wide text-white">
+                  <button type="button" onClick={partner.onExit} className="font-poppins h-12 rounded-xl bg-line/50 text-base font-black text-white">
                     {partner.labels.exit}
                   </button>
                 </div>
               </motion.div>
             )}
             {settled && !(partner && state.status === "expired") && (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-[20px] px-4 py-3 text-center text-white", partner && "lg:col-start-2 lg:row-start-1 lg:mt-0", state.status === "cashed" ? "bg-brand-green" : "bg-brand-blue")}>
-                <p className="text-[11px] font-black uppercase tracking-wide text-white/85" style={poppins}>{state.status === "cashed" ? t("triviaMines.banked") : state.status === "lost" ? t("triviaMines.tackled") : t("triviaMines.refunded")}</p>
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("mt-4 rounded-xl px-4 py-3 text-center text-white", partner && "lg:col-start-2 lg:row-start-1 lg:mt-0", state.status === "cashed" ? "bg-brand-green" : "bg-brand-blue")}>
+                <p className="text-xs font-black text-white" style={poppins}>{state.status === "cashed" ? t("triviaMines.banked") : state.status === "lost" ? t("triviaMines.tackled") : t("triviaMines.refunded")}</p>
                 <p className="mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-black tabular-nums" style={poppins}>{coin(20)}{(state.status === "cashed" ? state.payout_coins ?? 0 : state.status === "expired" ? state.stake_coins : 0).toLocaleString(numberLocale)}</p>
-                <button type="button" data-testid="trivia-mines-finish" onClick={() => { if (partner) partner.onFinished(state); else { setState(null); setError(null); } }} className="font-poppins mt-3 h-12 w-full rounded-[20px] bg-brand-yellow text-[15px] font-black uppercase tracking-wide text-black transition-all active:translate-y-[2px]">
+                <button type="button" data-testid="trivia-mines-finish" onClick={() => { if (partner) partner.onFinished(state); else { setState(null); setError(null); } }} className="font-poppins mt-3 h-12 w-full rounded-xl bg-brand-yellow text-base font-black text-black transition-all active:translate-y-[2px]">
                   {partner ? partner.labels.finish : t("triviaMines.playAgain")}
                 </button>
               </motion.div>

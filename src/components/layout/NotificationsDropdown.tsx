@@ -75,7 +75,7 @@ function RequestRow({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -12 }}
       transition={{ duration: 0.2, delay: index * 0.04, ease: "easeOut" }}
-      className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-white/10"
+      className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-line/50"
     >
       {/* Avatar */}
       <div className="size-9 shrink-0 overflow-hidden rounded-lg">
@@ -91,13 +91,13 @@ function RequestRow({
           {displayName}
         </p>
         <div className="mt-0.5 flex items-center gap-1.5">
-          <span className="font-poppins text-[10px] font-medium text-white/70">{t("notifications.level", { level: ranked.level })}</span>
-          <span className="text-[10px] text-white/50">&middot;</span>
-          <span className="font-poppins text-[10px] font-semibold text-white/85">
+          <span className="font-poppins text-xs font-medium text-white/70">{t("notifications.level", { level: ranked.level })}</span>
+          <span className="text-xs text-white/70">&middot;</span>
+          <span className="font-poppins text-xs font-semibold text-white">
             {ranked.tierLabel}
           </span>
-          <span className="text-[10px] text-white/50">&middot;</span>
-          <span className="font-poppins text-[10px] font-semibold text-brand-yellow">{ranked.rpLabel}</span>
+          <span className="text-xs text-white/70">&middot;</span>
+          <span className="font-poppins text-xs font-semibold text-brand-yellow">{ranked.rpLabel}</span>
         </div>
       </div>
 
@@ -107,7 +107,7 @@ function RequestRow({
           type="button"
           onClick={() => onAccept(item.requestId)}
           disabled={pendingAction !== null}
-          className="flex size-9 items-center justify-center rounded-[12px] border-0 bg-brand-green text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
+          className="flex size-9 items-center justify-center rounded-xl border-0 bg-brand-yellow text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-50"
           aria-label={t("notifications.acceptRequest", { name: displayName })}
         >
           {pendingAction === "accept" ? (
@@ -120,7 +120,7 @@ function RequestRow({
           type="button"
           onClick={() => onDecline(item.requestId)}
           disabled={pendingAction !== null}
-          className="flex size-9 items-center justify-center rounded-[12px] border-0 bg-brand-red text-white transition-colors hover:bg-brand-red/90 disabled:opacity-50"
+          className="flex size-9 items-center justify-center rounded-xl border-0 bg-brand-red text-play-ink transition-colors hover:bg-brand-red/90 disabled:opacity-50"
           aria-label={t("notifications.declineRequest", { name: displayName })}
         >
           {pendingAction === "decline" ? (
@@ -157,7 +157,7 @@ function ChallengeRow({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -12 }}
       transition={{ duration: 0.2, delay: index * 0.04, ease: "easeOut" }}
-      className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-white/10"
+      className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-line/50"
     >
       <div className="size-9 shrink-0 overflow-hidden rounded-lg">
         <AvatarDisplay
@@ -169,7 +169,7 @@ function ChallengeRow({
         <p className="truncate font-poppins text-xs font-semibold text-white">
           {t("notifications.challengeFrom", { name: displayName })}
         </p>
-        <p className="mt-0.5 truncate font-poppins text-[10px] font-semibold uppercase text-brand-yellow">
+        <p className="mt-0.5 truncate font-poppins text-xs font-semibold text-brand-yellow">
           {t("notifications.challengeInviteTitle")}
         </p>
       </div>
@@ -178,7 +178,7 @@ function ChallengeRow({
           type="button"
           onClick={() => onAccept(invite)}
           disabled={pendingAction !== null}
-          className="flex size-9 items-center justify-center rounded-[12px] border-0 bg-brand-green text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50"
+          className="flex size-9 items-center justify-center rounded-xl border-0 bg-brand-yellow text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-50"
           aria-label={t("notifications.challengeAcceptAction")}
         >
           {pendingAction === "accept" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" strokeWidth={3} />}
@@ -187,7 +187,7 @@ function ChallengeRow({
           type="button"
           onClick={() => onDecline(invite)}
           disabled={pendingAction !== null}
-          className="flex size-9 items-center justify-center rounded-[12px] border-0 bg-brand-red text-white transition-colors hover:bg-brand-red/90 disabled:opacity-50"
+          className="flex size-9 items-center justify-center rounded-xl border-0 bg-brand-red text-play-ink transition-colors hover:bg-brand-red/90 disabled:opacity-50"
           aria-label={t("notifications.challengeDeclineAction")}
         >
           {pendingAction === "decline" ? <Loader2 className="size-4 animate-spin" /> : <X className="size-4" strokeWidth={3} />}
@@ -295,10 +295,10 @@ function NotificationRow({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ delay: index * 0.02 }}
-      className="flex items-start gap-3 rounded-2xl bg-white/10 px-3 py-2.5"
+      className="flex items-start gap-3 rounded-2xl bg-line/50 px-3 py-2.5"
     >
-      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-yellow/90">
-        <Bell className="size-4 text-black" />
+      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-raised">
+        <Bell className="size-4 text-white" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
@@ -314,13 +314,13 @@ function NotificationRow({
             <p className="truncate font-poppins text-xs font-semibold text-white">{title}</p>
           )}
           <span
-            className="shrink-0 font-poppins text-[10px] text-white/45"
+            className="shrink-0 font-poppins text-xs text-white/50"
             title={absolute}
           >
             {relative}
           </span>
         </div>
-        {body && <p className="font-poppins text-[11px] leading-snug text-white/75">{body}</p>}
+        {body && <p className="font-poppins text-xs leading-snug text-white/70">{body}</p>}
         {hasDeltas ? (
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <DeltaChip value={coinsDelta} icon="/assets/coin-1.png?v=2" />
@@ -467,18 +467,11 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
               ? t("notifications.ariaLabelWithCount", { count: badgeCount })
               : t("notifications.ariaLabel")
           }
-          className="relative rounded-full hover:bg-white/5"
+          className="relative rounded-full hover:bg-line/30"
         >
-          <Image
-            src="/assets/bell.svg"
-            alt=""
-            width={24}
-            height={24}
-            unoptimized
-            className="size-6"
-          />
+          <Bell className="size-6 text-white" aria-hidden />
           {badgeCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-red-500 px-1 py-0.5 text-center text-[10px] font-black text-white">
+            <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-red-500 px-1 py-0.5 text-center text-xs font-black text-white">
               {badgeDisplay}
             </span>
           )}
@@ -488,16 +481,16 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[340px] overflow-hidden rounded-[20px] border-0 p-0 font-poppins shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
-        style={{ backgroundColor: '#1645FF' }}
+        className="w-[340px] overflow-hidden rounded-xl border-0 p-0 font-poppins"
+        style={{ backgroundColor: 'var(--color-surface)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/15 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h3 className="font-poppins text-sm font-semibold text-white">
             {t("notifications.title")}
           </h3>
           {totalIncoming > 0 && (
-            <span className="rounded-full bg-brand-yellow px-2 py-0.5 font-poppins text-[10px] font-bold text-black">
+            <span className="rounded-full bg-brand-yellow px-2 py-0.5 font-poppins text-xs font-bold text-black">
               {totalIncoming}
             </span>
           )}
@@ -507,10 +500,10 @@ export function NotificationsDropdown({ badgeCount }: { badgeCount: number }) {
         <div className="max-h-[320px] overflow-y-auto overscroll-contain">
           {!hasContent ? (
             <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-              <div className="flex size-10 items-center justify-center rounded-full bg-white/15">
-                <Bell className="size-5 text-white/80" />
+              <div className="flex size-10 items-center justify-center rounded-full bg-line/80">
+                <Bell className="size-5 text-white/70" />
               </div>
-              <p className="font-poppins text-xs font-medium text-white/80">{t("notifications.empty")}</p>
+              <p className="font-poppins text-xs font-medium text-white/70">{t("notifications.empty")}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-1.5 p-2">

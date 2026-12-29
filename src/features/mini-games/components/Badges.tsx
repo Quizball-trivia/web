@@ -26,7 +26,7 @@ export function ClubCrest({ club, size = 24, className = '' }: { club?: string |
       height={size * 2}
       unoptimized
       onError={useFallback ? undefined : () => setFailedSource(primarySource)}
-      className={`object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] ${className}`}
+      className={`object-contain ${className}`}
       style={{ width: size, height: size }}
     />
   );
@@ -48,7 +48,7 @@ export function FlagChip({
   const source = code ? footballGridAssetUrl(`/assets/football-grid/flags/${code}.svg`) : null;
   if (!source) return null;
   return (
-    <span className={`block overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgba(0,0,0,0.4)] ${className}`} style={{ width, height }}>
+    <span className={`block overflow-hidden rounded-[3px] ${className}`} style={{ width, height }}>
       <Image src={source} alt="" width={width * 2} height={height * 2} unoptimized className="block h-full w-full object-cover" />
     </span>
   );

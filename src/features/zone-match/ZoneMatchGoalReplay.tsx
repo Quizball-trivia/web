@@ -123,14 +123,14 @@ function GoalReplay({ moment, player, opponent, onDone }: { moment: GoalMoment; 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-black" style={{ height: `${BAR_TOP * 100}dvh` }} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-black" style={{ height: `${BAR_BOTTOM * 100}dvh` }} />
 
-      <div className="absolute left-4 top-[calc(env(safe-area-inset-top,0px)+2.2dvh)] z-30 flex items-center gap-2 rounded-md bg-white/10 px-2.5 py-1 text-xs font-black uppercase tracking-[0.18em] backdrop-blur">
+      <div className="absolute left-4 top-[calc(env(safe-area-inset-top,0px)+2.2dvh)] z-30 flex items-center gap-2 rounded-md bg-line/50 px-2.5 py-1 text-xs font-black backdrop-blur">
         <motion.span className="size-2 rounded-full" style={{ background: LIVE_RED }} animate={{ opacity: [1, 0.25, 1] }} transition={{ duration: 1.1, repeat: Infinity }} />
         {c.fullTime.replay}
       </div>
       <button
         type="button"
         onClick={leave}
-        className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+1.6dvh)] z-30 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider backdrop-blur transition-colors hover:bg-white/20"
+        className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+1.6dvh)] z-30 rounded-full bg-line/50 px-4 py-1.5 text-xs font-bold backdrop-blur transition-colors hover:bg-line/80"
       >
         {c.fullTime.skipReplay}
       </button>
@@ -141,8 +141,8 @@ function GoalReplay({ moment, player, opponent, onDone }: { moment: GoalMoment; 
         animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 8 }}
         transition={{ duration: 0.35, delay: visible ? 0.15 : 0 }}
       >
-        <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">{c.fullTime.winningGoal}</span>
-        <span className="max-w-full truncate text-base font-black uppercase tracking-wide sm:text-lg">
+        <span className="text-xs font-bold text-white/70">{c.fullTime.winningGoal}</span>
+        <span className="max-w-full truncate text-base font-black sm:text-lg">
           {scorer.name} · {moment.score.player}–{moment.score.opponent}
         </span>
       </motion.div>

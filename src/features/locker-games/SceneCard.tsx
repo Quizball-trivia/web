@@ -46,21 +46,21 @@ export function SceneCard({ game, tagline, translation, onReplay, children, test
     <section data-locker-scene={testId} className="flex w-full max-w-[390px] flex-col gap-3 justify-self-center">
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-black uppercase leading-tight text-white" style={poppins}>{game}</h2>
-          <p className="text-xs font-semibold text-white/55">{tagline}</p>
+          <h2 className="text-lg font-black leading-tight text-white" style={poppins}>{game}</h2>
+          <p className="text-xs font-semibold text-white/70">{tagline}</p>
         </div>
-        <button type="button" onClick={onReplay} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20" aria-label={`Replay ${game}`}>
+        <button type="button" onClick={onReplay} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-line/50 px-3 text-xs font-bold text-white hover:bg-line/80" aria-label={`Replay ${game}`}>
           <RotateCcw className="size-3.5" /> Replay
         </button>
       </header>
-      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center text-white shadow-xl shadow-black/40" style={{ height: 720 }}>
+      <div className="relative overflow-hidden rounded-xl bg-surface-page-alt text-white shadow-xl shadow-black/40" style={{ height: 720 }}>
         {children}
       </div>
-      <dl className="grid gap-1.5 rounded-2xl bg-white/[0.04] p-3 text-[12px] leading-snug">
+      <dl className="grid gap-1.5 rounded-2xl bg-line/30 p-3 text-xs leading-snug">
         {rows.map(([k, v]) => (
           <div key={k} className="grid grid-cols-[84px_1fr] gap-2">
-            <dt className={cn("font-black uppercase tracking-wide", k === "Rival sees" ? "text-brand-cyan" : "text-brand-yellow")} style={poppins}>{k}</dt>
-            <dd className="text-white/75">{v}</dd>
+            <dt className={cn("font-black", k === "Rival sees" ? "text-brand-cyan" : "text-brand-yellow")} style={poppins}>{k}</dt>
+            <dd className="text-white/70">{v}</dd>
           </div>
         ))}
       </dl>
@@ -73,7 +73,7 @@ export function BeatStrip({ beats, refs }: { beats: string[]; refs: (i: number) 
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-1 z-30 flex justify-center gap-1">
       {beats.map((b, i) => (
-        <span key={b} ref={refs(i)} className="rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white/40 transition-colors" style={poppins}>
+        <span key={b} ref={refs(i)} className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-bold text-white/50 transition-colors" style={poppins}>
           {i + 1} · {b}
         </span>
       ))}

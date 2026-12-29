@@ -3,7 +3,6 @@ import type { PrizeAccent } from './types';
 // Shared Poppins inline style (matches the rest of the app's numeric/headline text).
 export const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
   letterSpacing: '0',
   lineHeight: 1,
 } as const;

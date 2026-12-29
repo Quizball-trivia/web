@@ -118,15 +118,15 @@ export function CeremonyTab() {
   return (
     <div className="mx-auto max-w-[980px] px-4 pb-40 pt-5" data-ceremony>
       <header className="max-w-[640px]">
-        <h1 className="text-[22px] font-extrabold uppercase leading-tight">The moment you get it</h1>
-        <p className="mt-1 text-[13px] leading-snug text-white/60">Pick an honour and press Play. What you complete during the season unlocks there and then: its own moment, the tag sewn on your card, one summary. Results arrive once, at the Season 3 Awards Night: you receive the trophy, lift it, then get the card. Tap anywhere to skip.</p>
+        <h1 className="text-xl font-extrabold leading-tight">The moment you get it</h1>
+        <p className="mt-1 text-sm leading-snug text-white/70">Pick an honour and press Play. What you complete during the season unlocks there and then: its own moment, the tag sewn on your card, one summary. Results arrive once, at the Season 3 Awards Night: you receive the trophy, lift it, then get the card. Tap anywhere to skip.</p>
       </header>
 
       <section className="mt-6" data-group="season">
         <GroupHead title="During the season · unlocks right away" line={`${AWARD_COUNT} awards by family · complete one and it’s yours there and then · the 100-badge seal is a milestone, not an award`} />
         {DURING_BY_FAMILY.map((f) => (
           <div key={f.id} className="mt-4 first:mt-0" data-season-family={f.id}>
-            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{f.name}</h3>
+            <h3 className="mb-2 text-xs font-bold text-white/50">{f.name}</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {f.list.map((a) => (
                 <AwardRow key={a.id} award={a} active={a.id === picked} onPick={() => setPicked(a.id)} />
@@ -136,11 +136,11 @@ export function CeremonyTab() {
         ))}
       </section>
 
-      <section className="mt-8 rounded-[18px] border border-[#D4AF37]/30 bg-[#D4AF37]/[0.04] p-3 sm:p-4" data-group="close">
+      <section className="mt-8 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/[0.04] p-3 sm:p-4" data-group="close">
         <GroupHead title="Season 3 results" line="Decided once, from the final standings · Awards Night order · you receive the trophy, then lift it" gold />
         {[...NIGHT_GROUPS, ...(unordered.length ? [{ title: 'Other results', list: unordered }] : [])].map(({ title, list }) => (
           <div key={title} className="mt-4 first:mt-0" data-night-group={title}>
-            <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{title}</h3>
+            <h3 className="mb-2 text-xs font-bold text-white/50">{title}</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((a) => (
                 <AwardRow key={a.id} award={a} active={a.id === picked} onPick={() => setPicked(a.id)} />
@@ -159,19 +159,19 @@ export function CeremonyTab() {
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-surface-page/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur" data-ceremony-bar>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface-page/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur" data-ceremony-bar>
         <div className="mx-auto flex max-w-[980px] flex-wrap items-center gap-2">
           <div className="mr-auto min-w-0 basis-full sm:basis-0 sm:flex-1">
-            <p className="truncate text-[13px] font-extrabold uppercase">{award.name}</p>
-            <p className="truncate text-[11px] text-white/50">{barLine(award)}</p>
+            <p className="truncate text-sm font-extrabold">{award.name}</p>
+            <p className="truncate text-xs text-white/70">{barLine(award)}</p>
           </div>
-          <button type="button" onClick={() => start([award], false)} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-yellow px-5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] hover:opacity-90 sm:flex-none" data-ceremony-play>
+          <button type="button" onClick={() => start([award], false)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-yellow px-5 text-xs font-bold text-[#0E1B3D] hover:opacity-90 sm:flex-none" data-ceremony-play>
             <Play className="size-4" strokeWidth={2.5} /> Play
           </button>
-          <button type="button" disabled={!last} onClick={() => last && start(last.list, last.close)} aria-label="Replay" className="flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-4 text-[12px] font-bold uppercase tracking-[0.08em] hover:bg-white/15 disabled:opacity-40" data-ceremony-replay>
+          <button type="button" disabled={!last} onClick={() => last && start(last.list, last.close)} aria-label="Replay" className="flex h-11 items-center justify-center gap-2 rounded-full bg-line/50 px-4 text-xs font-bold hover:bg-line/80 disabled:opacity-40" data-ceremony-replay>
             <RotateCcw className="size-4" strokeWidth={2.5} /> <span className="hidden sm:inline">Replay</span>
           </button>
-          <button type="button" onClick={() => start(SEASON_CLOSE, true)} className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-4 text-[12px] font-bold uppercase tracking-[0.08em] hover:bg-white/15 sm:flex-none" data-ceremony-season>
+          <button type="button" onClick={() => start(SEASON_CLOSE, true)} className="flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-line/50 px-4 text-xs font-bold hover:bg-line/80 sm:flex-none" data-ceremony-season>
             <TrophyIcon className="size-4" strokeWidth={2.5} /> Season 3 results ({SEASON_CLOSE.length})
           </button>
         </div>
@@ -184,7 +184,7 @@ export function CeremonyTab() {
       </AnimatePresence>
       <UnlockMoment key={run ? `c-${run.id}-${run.i}` : 'idle'} queue={queue} owner={you.look} onDone={() => run && advance(run.id, 'card', run.i)} />
       {run?.close && run.phase !== 'intro' && (
-        <div className="pointer-events-none fixed left-4 top-4 z-[96] rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/70" data-close-progress>
+        <div className="pointer-events-none fixed left-4 top-4 z-[96] rounded-full bg-line/50 px-3 py-1.5 text-xs font-bold text-white/70" data-close-progress>
           Season 3 results · {run.i + 1} / {run.list.length}
         </div>
       )}
@@ -199,19 +199,19 @@ function AwardRow({ award, active, onPick }: { award: AwardDef; active: boolean;
       type="button"
       onClick={onPick}
       aria-pressed={active}
-      className={cn('flex min-h-[60px] w-full min-w-0 items-center gap-3 rounded-[14px] px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/60', active ? 'bg-white text-[#0E1B3D]' : 'bg-white/[0.06] hover:bg-white/10')}
+      className={cn('flex min-h-[60px] w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/60', active ? 'bg-white text-[#0E1B3D]' : 'bg-line/30 hover:bg-line/50')}
       data-award={award.id}
     >
-      <span className={cn('grid size-11 shrink-0 place-items-center rounded-[10px] p-1', active ? 'bg-[#0E1B3D]' : 'bg-[#0E1B3D]/70')}>
+      <span className={cn('grid size-11 shrink-0 place-items-center rounded-lg p-1', active ? 'bg-[#0E1B3D]' : 'bg-[#0E1B3D]/70')}>
         <AwardIcon award={award} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-[13px] font-extrabold uppercase">{award.name}</span>
-          {award.proposal && <span className={cn('shrink-0 rounded-full px-1.5 py-px text-[8px] font-bold uppercase', active ? 'bg-[#0E1B3D]/10' : 'bg-white/10 text-white/60')}>idea</span>}
-          {award.milestone && <span className={cn('shrink-0 rounded-full border px-1.5 py-px text-[8px] font-bold uppercase', active ? 'border-[#0E1B3D]/30' : 'border-white/25 text-white/60')} data-milestone>Milestone</span>}
+          <span className="truncate text-sm font-extrabold">{award.name}</span>
+          {award.proposal && <span className={cn('shrink-0 rounded-full px-1.5 py-px text-[8px] font-bold ', active ? 'bg-[#0E1B3D]/10' : 'bg-line/50 text-white/70')}>idea</span>}
+          {award.milestone && <span className={cn('shrink-0 rounded-full border px-1.5 py-px text-[8px] font-bold ', active ? 'border-[#0E1B3D]/30' : 'border-line text-white/70')} data-milestone>Milestone</span>}
         </span>
-        <span className={cn('mt-0.5 flex items-center gap-1.5 text-[11px]', active ? 'text-[#0E1B3D]/65' : 'text-white/50')}>
+        <span className={cn('mt-0.5 flex items-center gap-1.5 text-xs', active ? 'text-[#0E1B3D]/65' : 'text-white/70')}>
           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} />
           <span className="truncate">{award.how}</span>
         </span>
@@ -276,8 +276,8 @@ export function AwardIcon({ award }: { award: AwardDef }) {
 function GroupHead({ title, line, gold = false }: { title: string; line: string; gold?: boolean }) {
   return (
     <div className="mb-3">
-      <h2 className={cn('text-[13px] font-extrabold uppercase tracking-[0.14em]', gold ? 'text-[#E9C85B]' : 'text-white')}>{title}</h2>
-      <p className="mt-0.5 text-[11px] text-white/50">{line}</p>
+      <h2 className={cn('text-sm font-extrabold ', gold ? 'text-[#E9C85B]' : 'text-white')}>{title}</h2>
+      <p className="mt-0.5 text-xs text-white/70">{line}</p>
     </div>
   );
 }
@@ -293,27 +293,27 @@ function SeasonIntro({ you, list, onDone }: { you: You; list: AwardDef[]; onDone
   }, []);
   return (
     <motion.div className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#070D1F] px-6 text-center font-poppins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onDone} role="dialog" aria-modal="true" aria-label="Season 3 results" data-season-intro>
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E9C85B]">Season 3 is over</p>
-      <h2 className="mt-1 text-[28px] font-extrabold uppercase leading-tight">Your results</h2>
-      <p className="mt-0.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/50">{you.nick} · final rank per game</p>
+      <p className="text-xs font-bold text-[#E9C85B]">Season 3 is over</p>
+      <h2 className="mt-1 text-3xl font-extrabold leading-tight">Your results</h2>
+      <p className="mt-0.5 text-xs font-semibold text-white/70">{you.nick} · final rank per game</p>
       <ol className="mt-5 w-full max-w-[320px] space-y-1">
         {GOAT_GAMES.map((g, i) => {
           const tier = DEMO_FINAL[g.id];
           const goat = tier === 'GOAT';
           return (
-            <motion.li key={g.id} className="flex h-7 items-center justify-between rounded-[8px] px-3 text-[12px] font-bold" style={{ backgroundColor: goat ? 'rgba(212,175,55,0.16)' : 'rgba(255,255,255,0.05)' }} initial={reduce ? false : { x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.07 }} data-final-rank={g.id}>
-              <span className="truncate text-white/80">{g.name}</span>
-              <span className="shrink-0 uppercase" style={{ color: goat ? '#D4AF37' : 'rgba(255,255,255,0.6)' }}>
+            <motion.li key={g.id} className="flex h-7 items-center justify-between rounded-lg px-3 text-xs font-bold" style={{ backgroundColor: goat ? 'rgba(212,175,55,0.16)' : 'rgba(255,255,255,0.05)' }} initial={reduce ? false : { x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.07 }} data-final-rank={g.id}>
+              <span className="truncate text-white/70">{g.name}</span>
+              <span className="shrink-0" style={{ color: goat ? '#D4AF37' : 'rgba(255,255,255,0.6)' }}>
                 {tierLabel(tier)}
               </span>
             </motion.li>
           );
         })}
       </ol>
-      <motion.p className="mt-5 text-[13px] text-white/70" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>
+      <motion.p className="mt-5 text-sm text-white/70" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>
         {list.length} honours to collect
       </motion.p>
-      <button type="button" autoFocus onClick={(e) => (e.stopPropagation(), onDone())} className="mt-4 h-10 rounded-full px-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/45 hover:text-white">
+      <button type="button" autoFocus onClick={(e) => (e.stopPropagation(), onDone())} className="mt-4 h-10 rounded-full px-5 text-xs font-bold text-white/50 hover:text-white">
         Tap to start
       </button>
     </motion.div>

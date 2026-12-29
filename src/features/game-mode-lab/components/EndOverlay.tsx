@@ -56,7 +56,7 @@ export function EndOverlay({ outcome, heading, subline, stats, onPlayAgain, back
 
         {stats && stats.length > 0 ? (
           <div className="mt-4 space-y-1.5 rounded-2xl bg-surface-card p-3 text-sm">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-brand-slate-light">
+            <div className="flex items-center justify-between text-xs font-semibold text-brand-slate-light">
               <span className="w-16 text-left">You</span>
               <span />
               <span className="w-16 text-right">Rival</span>

@@ -52,7 +52,7 @@ export function DemoResultScreen({ title, score, isMoney, onReplay, onExit, embe
       <motion.div
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[24px] bg-brand-blue p-8 text-center shadow-2xl shadow-black/40"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[24px] bg-raised p-8 text-center shadow-2xl shadow-black/40"
       >
         {/* Brand-style cup (generated in the card-icon art style), not an emoji. */}
         <Image src="/assets/brand/result-trophy.webp" alt="" width={485} height={512} className="mx-auto h-24 w-auto object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.35)]" />

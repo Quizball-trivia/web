@@ -33,7 +33,7 @@ export function EmotePop({ entry, side, size, origin }: { entry: ShownEmote | un
           {side === 'me' && isEmoteLine(entry.kind) && <LanguageNote />}
           {side === 'rival' && (
             <button type="button" onClick={() => setMuted(true)} aria-label={t('emotes.mute')} title={t('emotes.mute')}
-              className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
+              className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-line bg-black/80 text-white">
               <MessageSquareOff className="size-4" aria-hidden />
             </button>
           )}

@@ -100,24 +100,24 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-name-chain-practice>
         <TopBar brand={brand} seconds={null} exitLabel={c.exit} onExit={onBack}
-          right={<span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-black">{p.badge}</span>} />
-        <p className="mt-3 rounded-2xl bg-white/[0.05] px-4 py-2 text-xs font-semibold text-white/70">{p.banner}</p>
-        <div className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-2">
-          <span className="text-xs font-bold uppercase tracking-wide text-white/60">{p.inChain(named)}</span>
-          {best > 0 && <span className="text-xs font-bold text-white/60">{p.best(best)}</span>}
+          right={<span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-1 text-xs font-black text-black">{p.badge}</span>} />
+        <p className="mt-3 rounded-2xl bg-line/30 px-4 py-2 text-xs font-semibold text-white/70">{p.banner}</p>
+        <div className="mt-3 flex items-center justify-between rounded-2xl bg-line/30 px-4 py-2">
+          <span className="text-xs font-bold text-white/70">{p.inChain(named)}</span>
+          {best > 0 && <span className="text-xs font-bold text-white/70">{p.best(best)}</span>}
         </div>
         <OffSet>
         {current && (
-          <div className="mt-3 rounded-2xl border border-white/10 px-4 py-4 text-center">
-            <p className="text-[11px] font-black uppercase tracking-wide text-white/55">{current.given ? g.supplied : c.you}</p>
+          <div className="mt-3 rounded-2xl border border-line px-4 py-4 text-center">
+            <p className="text-xs font-black text-white/70">{current.given ? g.supplied : c.you}</p>
             <AnimatePresence mode="wait">
               <motion.div key={`${state.links.length}-${current.pid}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
-                <Lettered name={current.game} className="mt-1 block break-words text-4xl font-black uppercase leading-tight" />
-                {current.name !== current.game && <p className="mt-1 text-sm text-white/60">{current.name}</p>}
+                <Lettered name={current.game} className="mt-1 block break-words text-4xl font-black leading-tight" />
+                {current.name !== current.game && <p className="mt-1 text-sm text-white/70">{current.name}</p>}
               </motion.div>
             </AnimatePresence>
             {state.letter && (
-              <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide text-white/60">
+              <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-white/70">
                 {g.nextLetter}<ArrowRight className="size-3.5" aria-hidden />
                 <span data-chain-letter className="flex size-9 items-center justify-center rounded-xl bg-brand-yellow text-xl font-black text-black" style={poppins}>{state.letter}</span>
               </div>
@@ -127,8 +127,8 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
         </OffSet>
         {open && (
           <>
-            <div className="mt-3 rounded-2xl bg-brand-green px-4 py-3 text-white shadow-lg shadow-black/20">
-              <p className="text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>{g.yourTurn(state.letter)}</p>
+            <div className="mt-3 rounded-2xl bg-brand-green px-4 py-3 text-play-ink shadow-lg shadow-black/20">
+              <p className="text-sm font-black leading-snug" style={poppins}>{g.yourTurn(state.letter)}</p>
             </div>
             <div className="mt-3 min-h-6" aria-live="polite">
               <AnimatePresence mode="wait">
@@ -144,25 +144,25 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
             </div>
             <ul className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={g.chainTitle}>
               {state.links.slice(-10, -1).map((link, i) => (
-                <li key={`${i}-${link.pid}`} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold text-white", link.given ? "border-white/25 bg-white/10" : "border-brand-green/60 bg-brand-green/20")}>{link.game}</li>
+                <li key={`${i}-${link.pid}`} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold text-white", link.given ? "border-line bg-line/50" : "border-brand-green/60 bg-brand-green/20")}>{link.game}</li>
               ))}
             </ul>
             <div className="flex-1" />
             <AnswerBox placeholder={c.placeholder} say={c.say} disabled={busy} note={busy ? g.sending : null} onSubmit={(text) => void run({ op: "answer", answer: text })} />
-            <button type="button" disabled={busy} onClick={() => void run({ op: "pass" })} className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold uppercase tracking-wide text-white/55 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{p.endChain}</button>
+            <button type="button" disabled={busy} onClick={() => void run({ op: "pass" })} className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold text-white/70 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{p.endChain}</button>
           </>
         )}
         {state.ended && (
-          <div className="mt-4 rounded-2xl bg-brand-blue px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
+          <div className="mt-4 rounded-2xl bg-raised px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
             <p className="text-2xl font-black" style={poppins}>{p.chainOver}</p>
             <p className="mt-1 text-lg font-black tabular-nums" style={poppins}>{p.inChain(state.ended.named)}</p>
             {state.ended.could.length > 0 && (
               <>
-                <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/75">{g.could(endedLetter)}</p>
+                <p className="mt-4 text-xs font-black text-white/70">{g.could(endedLetter)}</p>
                 <Chips className="mt-2" names={state.ended.could} />
               </>
             )}
-            {current === null && <p className="mt-2 text-sm text-white/80">{p.nobodyLeft}</p>}
+            {current === null && <p className="mt-2 text-sm text-white/70">{p.nobodyLeft}</p>}
             {current !== null && <GreenButton className="mt-4" disabled={busy} onClick={() => void run({ op: "start" })}>{p.newChain}</GreenButton>}
             <QuietButton className="mt-3" onClick={onBack}>{p.back}</QuietButton>
           </div>

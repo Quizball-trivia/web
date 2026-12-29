@@ -44,26 +44,26 @@ export function StoreBrowseLab({ variant }: { variant: Variant }) {
 
   return (
     <main className="min-h-dvh bg-surface-page text-white">
-      <div className="border-b border-white/10 bg-black/40" data-browse-switcher>
+      <div className="border-b border-line bg-black/40" data-browse-switcher>
         <div className="mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-white/40">Prototype</span>
+          <span className="shrink-0 text-xs font-bold text-white/50">Prototype</span>
           {OPTIONS.map((o) => (
             <button key={o.id} type="button" onClick={() => go(o.id)} aria-pressed={variant === o.id}
-              className={cn("h-7 shrink-0 rounded-full px-3 font-poppins text-[12px] font-semibold", variant === o.id ? "bg-brand-yellow text-black" : "bg-white/[0.06] text-white/75 hover:bg-white/10")}>
+              className={cn("h-7 shrink-0 rounded-full px-3 font-poppins text-xs font-semibold", variant === o.id ? "bg-white text-black" : "bg-line/30 text-white/70 hover:bg-line/50")}>
               {o.id.toUpperCase()} · {o.name}
             </button>
           ))}
-          <button type="button" onClick={b.seen.reset} className="ml-auto h-7 shrink-0 rounded-full px-2 text-[11px] text-white/50 hover:text-white">Reset “New”</button>
+          <button type="button" onClick={b.seen.reset} className="ml-auto h-7 shrink-0 rounded-full px-2 text-xs text-white/70 hover:text-white">Reset “New”</button>
         </div>
       </div>
       <div className="mx-auto max-w-[1440px] px-4 lg:px-6">
         <header className="flex items-center justify-between gap-3 py-3">
           <div className="min-w-0">
-            <h1 className="font-poppins text-[22px] font-bold leading-tight sm:text-[26px]">Store</h1>
-            <p className="truncate text-[12px] text-white/50">{current.pitch}{b.signedIn ? ` · ${nickname ?? ""}` : " · signed out"}</p>
+            <h1 className="font-poppins text-xl font-bold leading-tight sm:text-3xl">Store</h1>
+            <p className="truncate text-xs text-white/70">{current.pitch}{b.signedIn ? ` · ${nickname ?? ""}` : " · signed out"}</p>
           </div>
           {b.coins !== null && (
-            <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 font-poppins text-[14px] font-bold" data-browse-coins>
+            <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 font-poppins text-sm font-bold" data-browse-coins>
               <CoinIcon size={18} />{b.coins.toLocaleString(locale)}
             </span>
           )}

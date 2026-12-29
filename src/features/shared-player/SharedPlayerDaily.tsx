@@ -87,24 +87,24 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
     play = (
       <div className="flex flex-1 flex-col">
         <TopBar brand={game.brand} seconds={state.open ? Math.ceil(msLeft / 1000) : null} exitLabel={c.exit} onExit={() => (onExit ? onExit() : daily.setView("intro"))}
-          right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{gd.pair(state.pair + 1, state.totalPairs)}</span>} />
+          right={<span className="shrink-0 text-xs font-black text-white/70">{gd.pair(state.pair + 1, state.totalPairs)}</span>} />
         {/* The crests and the score are up on the set when there is one. */}
         <OffSet>
-        <div className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-2">
-          <span className="text-xs font-bold uppercase tracking-wide text-white/60">{d.points}</span>
+        <div className="mt-3 flex items-center justify-between rounded-2xl bg-line/30 px-4 py-2">
+          <span className="text-xs font-bold text-white/70">{d.points}</span>
           <span className="text-2xl font-black tabular-nums" style={poppins} data-daily-score>{state.score}</span>
         </div>
         <div className="mt-4 flex items-center gap-2" style={{ perspective: 600 }}>
           <ClubTile club={state.clubs ? club(state.clubs[0]) : null} />
-          <X className="size-5 shrink-0 text-white/40" aria-hidden />
+          <X className="size-5 shrink-0 text-white/50" aria-hidden />
           <ClubTile club={state.clubs ? club(state.clubs[1]) : null} />
         </div>
         </OffSet>
-        <OnSet>{state.clubs && <p className="mt-3 text-center text-lg font-black leading-tight" style={poppins}>{club(state.clubs[0]).name} <span className="text-white/40">×</span> {club(state.clubs[1]).name}</p>}</OnSet>
+        <OnSet>{state.clubs && <p className="mt-3 text-center text-lg font-black leading-tight" style={poppins}>{club(state.clubs[0]).name} <span className="text-white/50">×</span> {club(state.clubs[1]).name}</p>}</OnSet>
         {state.open && (
           <>
-            <div className="mt-4 rounded-2xl bg-brand-green px-4 py-3 text-white shadow-lg shadow-black/20">
-              <p className="text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>{g.prompt}</p>
+            <div className="mt-4 rounded-2xl bg-brand-green px-4 py-3 text-play-ink shadow-lg shadow-black/20">
+              <p className="text-sm font-black leading-snug" style={poppins}>{g.prompt}</p>
               <TimeBar className="mt-2" share={msLeft / state.raceMs} urgent={msLeft <= 5_000} />
             </div>
             <div className="mt-3 min-h-6" aria-live="polite">
@@ -119,24 +119,24 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
           </>
         )}
         {settled && (
-          <div className="mt-4 rounded-2xl bg-brand-blue px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
+          <div className="mt-4 rounded-2xl bg-raised px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
             <p className="flex items-center gap-2 text-2xl font-black" style={poppins}>
-              <span className={cn("flex size-7 items-center justify-center rounded-full", settled.reason === "found" ? "bg-brand-green" : "bg-white/20")}>{settled.reason === "found" ? <Check className="size-4" strokeWidth={3} /> : <X className="size-4" />}</span>
+              <span className={cn("flex size-7 items-center justify-center rounded-full", settled.reason === "found" ? "bg-brand-green" : "bg-line/80")}>{settled.reason === "found" ? <Check className="size-4" strokeWidth={3} /> : <X className="size-4" />}</span>
               {settled.reason === "found" ? gd.found : gd.missed}
             </p>
             {settled.found && <p className="mt-2 text-sm font-semibold">{gd.yourAnswer(settled.found)}</p>}
             {settled.others && settled.others.length > 0 ? (
               <>
-                <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/75">{settled.found ? gd.othersFound : gd.othersMissed}</p>
+                <p className="mt-4 text-xs font-black text-white/70">{settled.found ? gd.othersFound : gd.othersMissed}</p>
                 <Chips className="mt-2" names={settled.others} />
                 {othersLeft > 0 && <p className="mt-2 text-xs text-white/70">{g.more(othersLeft)}</p>}
               </>
             ) : settled.examples ? (
               <>
-                <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/75">{g.answers(settled.total ?? settled.examples.length)}</p>
+                <p className="mt-4 text-xs font-black text-white/70">{g.answers(settled.total ?? settled.examples.length)}</p>
                 <Chips className="mt-2" names={settled.examples} />
               </>
-            ) : settled.total !== null && <p className="mt-3 text-sm text-white/80">{gd.answersTomorrow(settled.total)}</p>}
+            ) : settled.total !== null && <p className="mt-3 text-sm text-white/70">{gd.answersTomorrow(settled.total)}</p>}
             {flash && <p className="mt-2 text-xs text-white/70">{flash.text}</p>}
             <RefusedReports className="mt-3" texts={refused.of(state.pair)} line={g.wrong} label={c.iWasRight} thanks={c.reported}
               onReport={(text) => sharedPlayerDailyApi.report(day, text, locale, state.pair)} />
@@ -158,21 +158,21 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
     <DailyEnd game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(SHARED_PLAYER_CALENDAR, day), state.score, state.totalPairs)} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(SHARED_PLAYER_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
-      <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{gd.endTitle} · #{puzzleNumber(SHARED_PLAYER_CALENDAR, day)}</p>
-        <p className="mt-2 text-6xl font-black leading-none tabular-nums" style={poppins} data-daily-final>{state.score}<span className="text-2xl text-white/60"> / {state.totalPairs}</span></p>
-        <p className="mt-1 text-sm font-bold text-white/80">{gd.result(state.score, state.totalPairs)}</p>
+      <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
+        <p className="text-xs font-black text-white/70">{gd.endTitle} · #{puzzleNumber(SHARED_PLAYER_CALENDAR, day)}</p>
+        <p className="mt-2 text-6xl font-black leading-none tabular-nums" style={poppins} data-daily-final>{state.score}<span className="text-2xl text-white/70"> / {state.totalPairs}</span></p>
+        <p className="mt-1 text-sm font-bold text-white/70">{gd.result(state.score, state.totalPairs)}</p>
       </div>
-      <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/60">{gd.summary}</p>
+      <p className="mt-4 text-xs font-black text-white/70">{gd.summary}</p>
       <ul className="mt-2 space-y-1.5">
         {state.results.map((r, i) => (
-          <li key={i} className="rounded-xl border border-white/10 px-3 py-2 text-sm">
+          <li key={i} className="rounded-xl border border-line px-3 py-2 text-sm">
             <div className="flex items-center gap-2">
-              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", r.found ? "bg-brand-green" : "bg-white/15")}>{r.found ? <Check className="size-3.5" strokeWidth={3} /> : <X className="size-3 text-white/60" />}</span>
+              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full", r.found ? "bg-brand-green" : "bg-line/80")}>{r.found ? <Check className="size-3.5" strokeWidth={3} /> : <X className="size-3 text-white/70" />}</span>
               <span className="min-w-0 flex-1 truncate font-semibold">{r.clubs ? `${(r.clubs[0].name[lang] ?? r.clubs[0].name.en)} × ${(r.clubs[1].name[lang] ?? r.clubs[1].name.en)}` : `#${i + 1}`}</span>
-              <span className="shrink-0 truncate text-xs text-white/65">{r.found ?? gd.notFound}</span>
+              <span className="shrink-0 truncate text-xs text-white/70">{r.found ?? gd.notFound}</span>
             </div>
-            {pairNames(r).length > 0 && <p className="mt-1 pl-7 text-xs text-white/55">{pairNames(r).join(" · ")}</p>}
+            {pairNames(r).length > 0 && <p className="mt-1 pl-7 text-xs text-white/70">{pairNames(r).join(" · ")}</p>}
           </li>
         ))}
       </ul>

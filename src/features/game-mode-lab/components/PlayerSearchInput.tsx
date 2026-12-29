@@ -107,7 +107,7 @@ export function PlayerSearchInput({
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             onKeyDown={handleKeyDown}
-            className="h-12 w-full rounded-xl border border-border bg-surface-input pl-10 pr-3 text-sm font-semibold text-white placeholder:text-brand-slate focus:border-ring focus:outline-none disabled:opacity-50"
+            className="h-12 w-full rounded-xl border border-border bg-raised pl-10 pr-3 text-sm font-semibold text-white placeholder:text-brand-slate focus:border-ring focus:outline-none disabled:opacity-50"
           />
         </div>
         <button

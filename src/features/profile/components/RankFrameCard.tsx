@@ -168,7 +168,7 @@ export function RankFrameCard({
           <div className="h-[1.5cqw] min-h-px w-[70%] bg-brand-yellow" />
           <div
             className={cn(
-              "mt-[3.5cqw] max-w-[92%] font-poppins font-semibold uppercase leading-none text-white [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]",
+              "mt-[3.5cqw] max-w-[92%] font-poppins font-semibold leading-none text-white [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]",
               singleWord && "whitespace-nowrap",
               framePlace ? framedNameSize : nameSize,
             )}
@@ -176,7 +176,7 @@ export function RankFrameCard({
             {tierLabel}
           </div>
           {rpLabel ? (
-            <div className="mt-[1.5cqw] font-poppins text-[9.5cqw] font-semibold uppercase tabular-nums leading-none text-brand-yellow [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]">
+            <div className="mt-[1.5cqw] font-poppins text-[9.5cqw] font-semibold tabular-nums leading-none text-brand-yellow [text-shadow:0_1.9cqw_1cqw_rgba(0,0,0,0.25)]">
               {rpLabel}
             </div>
           ) : null}
@@ -185,7 +185,7 @@ export function RankFrameCard({
 
       {framePlace ? (
         <span
-          className="absolute inset-x-0 top-[77.5%] flex h-[8.75%] items-center justify-center overflow-hidden whitespace-nowrap font-poppins text-[5.4cqw] font-black uppercase tracking-[0.04em]"
+          className="absolute inset-x-0 top-[77.5%] flex h-[8.75%] items-center justify-center overflow-hidden whitespace-nowrap font-poppins text-[5.4cqw] font-black"
           style={{ color: WL_FRAME_INK[framePlace] }}
         >
           {t(TITLE_KEY[framePlace])}
@@ -195,7 +195,7 @@ export function RankFrameCard({
       {/* Context chip (profile: CURRENT / NEXT / ACHIEVED) */}
       {caption && !showPortrait ? (
         <div className="absolute inset-x-0 top-[3.5%] flex justify-center">
-          <span className="rounded-full bg-black/50 px-[5cqw] py-[1.5cqw] font-poppins text-[6.5cqw] font-semibold uppercase tracking-wide leading-none text-white/90">
+          <span className="rounded-full bg-black/50 px-[5cqw] py-[1.5cqw] font-poppins text-[6.5cqw] font-semibold leading-none text-white">
             {caption}
           </span>
         </div>

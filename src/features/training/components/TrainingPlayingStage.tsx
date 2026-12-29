@@ -420,7 +420,7 @@ export function TrainingPlayingStage() {
   ]);
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-surface-page-alt">
       <div className="w-full max-w-lg flex flex-col lg:max-w-7xl lg:flex-row lg:h-[calc(100dvh-2rem)] lg:items-stretch lg:gap-4 lg:px-4">
         <PossessionMatchViewport model={viewportModel}>
           <div className="relative">
@@ -429,7 +429,7 @@ export function TrainingPlayingStage() {
                   && localizedQuestion
                   && state.phase === "playing"
                   && !tooltips.isPaused && (
-                    <div className="mx-3 mb-1.5 rounded-xl border border-brand-yellow/50 bg-brand-blue/90 px-3 py-2 text-center font-poppins text-xs font-bold text-white shadow-lg sm:mx-4 sm:text-sm">
+                    <div className="mx-3 mb-1.5 rounded-xl bg-raised px-3 py-2 text-center font-poppins text-xs font-bold text-white shadow-lg sm:mx-4 sm:text-sm">
                       {t(
                         activeScript.requiredAnswer === "wrong"
                           ? "training.tapGuidedWrongAnswer"

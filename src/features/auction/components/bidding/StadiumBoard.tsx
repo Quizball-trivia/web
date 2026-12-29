@@ -48,7 +48,7 @@ function StadiumColumn({
       <div className="mb-1.5 flex w-full shrink-0 flex-col items-center gap-0.5 px-0.5 text-center">
         <div className="flex max-w-full items-center gap-1.5">
           <span
-            className={`min-w-0 truncate font-poppins text-sm font-black uppercase md:text-lg ${isHuman ? 'text-brand-yellow' : 'text-white'}`}
+            className={`min-w-0 truncate font-poppins text-sm font-black md:text-lg ${isHuman ? 'text-brand-yellow' : 'text-white'}`}
           >
             {isHuman ? t('auctionGame.you') : player.username}
           </span>
@@ -66,7 +66,7 @@ function StadiumColumn({
         </div>
         <div className="flex items-center gap-2 font-poppins text-xs font-black tabular-nums md:text-sm">
           <span className="text-brand-yellow">{formatMoney(player.budget)}</span>
-          <ChemistryBadge total={chem} multiplier={mult} max={maxSquadChemistryOf(state.formation)} className="text-[11px] md:text-xs" />
+          <ChemistryBadge total={chem} multiplier={mult} max={maxSquadChemistryOf(state.formation)} className="text-xs md:text-xs" />
         </div>
       </div>
 
@@ -74,7 +74,7 @@ function StadiumColumn({
           proper cards on desktop instead of stretching edge-to-edge. The full
           formation (FWD → GK) is always visible because nothing overlaps it. */}
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">
-        <div className="relative h-full w-full max-w-[460px] overflow-hidden rounded-[18px]">
+        <div className="relative h-full w-full max-w-[460px] overflow-hidden rounded-xl">
           <div className={`h-full w-full ${disconnected ? 'brightness-[0.28] saturate-50 blur-[1px]' : ''}`}>
             <SquadPitch
               player={player}

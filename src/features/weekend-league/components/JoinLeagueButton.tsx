@@ -6,7 +6,7 @@ import { Check } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { colors } from '@/lib/colors';
 
-const CONFETTI_COLORS = ['#FFE500', '#38B60E', '#1CB0F6', '#FF6C0A', '#FFD700', '#FFFFFF'];
+const CONFETTI_COLORS = ['#FFE500', '#4BC81E', '#7FA4FF', '#FF6C0A', '#FDB301', '#FFFFFF'];
 const PIECES = 28;
 
 // Deterministic pseudo-random so the burst is stable across re-renders and SSR.
@@ -58,7 +58,7 @@ export function JoinLeagueButton({
   };
 
   const base =
-    'relative flex h-11 w-full items-center justify-center gap-2 rounded-[10px] font-poppins text-[13px] font-black uppercase tracking-wide text-black';
+    'relative flex h-11 w-full items-center justify-center gap-2 rounded-lg font-poppins text-sm font-black text-black';
 
   return (
     <div className={`relative ${className}`}>

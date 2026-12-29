@@ -37,7 +37,7 @@ import { CrateReel } from "./CrateReel";
 import { DrawBowlArt } from "./DrawBowlArt";
 import { SpecialMark } from "./SpecialTile";
 
-const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
+const HEADER = { fontFamily: "'Poppins', sans-serif", lineHeight: 1 } as const;
 export const CRATES_QUERY_KEY = ["store", "crates"] as const;
 
 const pct = (n: number): string => (n >= 10 || Number.isInteger(n) ? String(Math.round(n * 10) / 10) : n >= 1 ? n.toFixed(1) : String(Number(n.toPrecision(2))));
@@ -237,7 +237,7 @@ export function StoreCrates() {
 
   const historyLink = (
     <button type="button" onClick={() => setHistoryFor(account)}
-      className="shrink-0 rounded-[8px] px-1 text-[13px] font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      className="shrink-0 rounded-lg px-1 text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       data-crate-history-link>
       {t("crates.history.link" as MessageKey)}
     </button>
@@ -270,11 +270,11 @@ export function StoreCrates() {
             {process.env.NODE_ENV === "development" && state === null && (
               <div className="grid gap-3 sm:grid-cols-3">
                 {([["kickoff", 300], ["derby", 750], ["final", 1500]] as const).map(([id, price]) => (
-                  <a key={id} href={`/dev/cup-draw?draw=${id}`} className="flex flex-col items-center gap-3 rounded-[20px] bg-store-card p-4 font-bold hover:bg-white/10">
+                  <a key={id} href={`/dev/cup-draw?draw=${id}`} className="flex flex-col items-center gap-3 rounded-xl bg-store-card p-4 font-bold hover:bg-line/50">
                     <DrawBowlArt id={id} className="h-[124px]" />
-                    <span className="uppercase">{crateNameById(id)}</span>
+                    <span className="">{crateNameById(id)}</span>
                     <span className="flex items-center gap-2"><CoinIcon size={18} />{price.toLocaleString()}</span>
-                    <span className="w-full rounded-[10px] bg-brand-yellow py-2 text-center text-black">Preview draw</span>
+                    <span className="w-full rounded-lg bg-brand-yellow py-2 text-center text-black">Preview draw</span>
                   </a>
                 ))}
               </div>
@@ -291,8 +291,8 @@ export function StoreCrates() {
     <section id="crates" data-store-slot="crates" data-store-crates>
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("crates.title")}</h3>
-          <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{t("crates.subtitle")}</p>
+          <h3 className="text-3xl text-white sm:text-3xl" style={HEADER}>{t("crates.title")}</h3>
+          <p className="mt-1.5 text-sm text-white/70 sm:text-base" style={HEADER}>{t("crates.subtitle")}</p>
         </div>
         {historyLink}
       </div>
@@ -301,32 +301,32 @@ export function StoreCrates() {
           const teaser = c.items.slice(0, c.special ? 3 : 4);
           return (
             <button key={c.id} type="button" onClick={() => setDetail({ id: c.id, account })} disabled={!c.available}
-              className="group flex flex-col overflow-hidden rounded-[20px] bg-store-card text-left font-poppins text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-50"
+              className="group flex flex-col overflow-hidden rounded-xl bg-store-card text-left font-poppins text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default disabled:opacity-50"
               data-crate={c.id}>
               <span className="flex h-[150px] shrink-0 items-center justify-center pt-3">
                 <DrawBowlArt id={c.id} className="h-[124px]" />
               </span>
               <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-[16px] uppercase leading-tight" style={HEADER}>{crateName(c)}</span>
-                  <span className="shrink-0 text-[11px] font-semibold text-white/50">{t("crates.itemCount", { count: c.items.length + (c.special?.count ?? 0) })}</span>
+                  <span className="text-base leading-tight" style={HEADER}>{crateName(c)}</span>
+                  <span className="shrink-0 text-xs font-semibold text-white/70">{t("crates.itemCount", { count: c.items.length + (c.special?.count ?? 0) })}</span>
                 </span>
                 {teaser.length > 0 && (
                   <span className="mt-3 grid grid-cols-4 gap-1.5" aria-hidden>
                     {c.special && (
-                      <span className="relative h-12 overflow-hidden rounded-[8px] bg-white/[0.06]">
-                        <SpecialMark className="absolute inset-0 text-[15px]" />
+                      <span className="relative h-12 overflow-hidden rounded-lg bg-line/30">
+                        <SpecialMark className="absolute inset-0 text-base" />
                       </span>
                     )}
                     {teaser.map((item) => (
-                      <span key={item.key} className="relative h-12 overflow-hidden rounded-[8px] bg-white/[0.06]">
+                      <span key={item.key} className="relative h-12 overflow-hidden rounded-lg bg-line/30">
                         <span className="absolute inset-1"><ItemThumb entry={item} owner={avatar} still /></span>
                       </span>
                     ))}
                   </span>
                 )}
-                <span className={cn("mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] text-[15px] font-bold tabular-nums",
-                  c.available ? "bg-brand-yellow text-black" : "bg-white/[0.08] text-white/60")}>
+                <span className={cn("mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-base font-bold tabular-nums",
+                  c.available ? "bg-brand-yellow text-black" : "bg-line/50 text-white/70")}>
                   {c.available ? <><CoinIcon size={18} />{c.price.toLocaleString()}</> : t("crates.unavailable")}
                 </span>
               </span>
@@ -343,21 +343,21 @@ export function StoreCrates() {
               onClick={() => !pending && setDetail(null)}>
               <MomentLayer kind="moment" />
               <motion.section role="dialog" aria-modal="true" aria-labelledby="crate-title"
-                className="relative flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-t-[24px] border-[3px] border-store-accent bg-store-card font-poppins text-white sm:rounded-[24px]"
+                className="relative flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-t-xl bg-store-card font-poppins text-white sm:rounded-xl"
                 initial={reduce ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? undefined : { y: 24, opacity: 0 }}
                 transition={{ duration: 0.2, ease: "easeOut" }} onClick={(e) => e.stopPropagation()} data-crate-detail={picked.id}>
                 <ModalCloseButton onClose={() => !pending && setDetail(null)} />
                 <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-6 sm:px-8 sm:pt-7">
-                  <h2 id="crate-title" className="pr-14 text-[22px] font-semibold leading-tight sm:text-[26px]">{crateName(picked)}</h2>
-                  <p className="mt-1 text-[13px] font-medium text-white/60">{t("crates.containsOne", { count: picked.items.length + (picked.special?.count ?? 0) })}</p>
+                  <h2 id="crate-title" className="pr-14 text-xl font-bold leading-tight sm:text-3xl">{crateName(picked)}</h2>
+                  <p className="mt-1 text-sm font-medium text-white/70">{t("crates.containsOne", { count: picked.items.length + (picked.special?.count ?? 0) })}</p>
 
                   <div className="mt-5 space-y-4" data-crate-possible>
                     {picked.special && (
-                      <div className="flex items-center gap-4 rounded-[14px] bg-white/[0.05] p-3 pr-4" data-crate-special>
-                        <SpecialMark className="size-16 shrink-0 text-[22px]" />
+                      <div className="flex items-center gap-4 rounded-xl bg-line/30 p-3 pr-4" data-crate-special>
+                        <SpecialMark className="size-16 shrink-0 text-xl" />
                         <div className="min-w-0">
-                          <div className="text-[15px] font-bold" style={{ color: RARITY_COLOR.legendary }}>{t("crates.special")}</div>
-                          <div className="mt-0.5 text-[12px] font-semibold text-white/60">{t("crates.specialHint", { pct: pct(picked.special.chance) })}</div>
+                          <div className="text-base font-bold" style={{ color: RARITY_COLOR.legendary }}>{t("crates.special")}</div>
+                          <div className="mt-0.5 text-xs font-semibold text-white/70">{t("crates.specialHint", { pct: pct(picked.special.chance) })}</div>
                         </div>
                       </div>
                     )}
@@ -367,19 +367,19 @@ export function StoreCrates() {
                       const color = RARITY_COLOR[r];
                       return (
                         <div key={r} data-crate-tier={r}>
-                          <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em]">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-bold">
                             <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
                             <span style={{ color }}>{t(`store.rarity.${r}` as MessageKey)}</span>
-                            <span className="text-white/45">{pct(picked.odds[r])}%</span>
+                            <span className="text-white/50">{pct(picked.odds[r])}%</span>
                           </div>
                           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                             {tier.map((item) => (
-                              <li key={item.key} className="relative overflow-hidden rounded-[12px] bg-white/[0.05] pb-2.5" data-crate-item={item.key}>
+                              <li key={item.key} className="relative overflow-hidden rounded-xl bg-line/30 pb-2.5" data-crate-item={item.key}>
                                 <div className="h-[92px] p-2"><ItemThumb entry={item} owner={avatar} still /></div>
-                                <div className="line-clamp-1 px-2 text-center text-[11px] font-bold text-white/90">{nameOf(item)}</div>
+                                <div className="line-clamp-1 px-2 text-center text-xs font-bold text-white">{nameOf(item)}</div>
                                 {r === "legendary" && <Star className="absolute left-2 top-2 size-3.5 fill-current" style={{ color }} aria-hidden />}
                                 {item.owned && (
-                                  <span className="absolute right-1.5 top-1.5 inline-flex h-5 items-center gap-0.5 rounded-full bg-black/55 px-1.5 text-[9px] font-bold uppercase text-white/85">
+                                  <span className="absolute right-1.5 top-1.5 inline-flex h-5 items-center gap-0.5 rounded-full bg-black/55 px-1.5 text-xs font-bold text-white">
                                     <Check className="size-3" strokeWidth={3} />{t("crates.owned")}
                                   </span>
                                 )}
@@ -392,14 +392,14 @@ export function StoreCrates() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 border-t border-white/[0.06] px-6 py-4 sm:px-8">
-                  <div className="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-white/55">
+                <div className="flex items-center gap-4 border-t border-line px-6 py-4 sm:px-8">
+                  <div className="min-w-0 flex-1 text-xs font-semibold leading-snug text-white/70">
                     <div>{t("crates.duplicateRule", { coins: picked.duplicateCoins.toLocaleString() })}</div>
                     {picked.duplicateChance > 0 && <div data-crate-dup-chance>{t("crates.duplicateChance", { pct: pct(picked.duplicateChance) })}</div>}
                   </div>
                   <button type="button" onClick={() => void open(picked, detail!.account)}
                     disabled={pending || (!retryable(picked) && (!picked.available || coins < picked.price))}
-                    className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-brand-yellow px-6 text-[15px] font-bold uppercase tracking-wide text-black transition-opacity hover:opacity-90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-yellow px-6 text-base font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                     data-crate-open>
                     {coins < picked.price && !retryable(picked) ? t("crates.notEnough")
                       : <>{t("crates.open")}<span className="inline-flex items-center gap-1 tabular-nums"><CoinIcon size={18} />{picked.price.toLocaleString()}</span></>}

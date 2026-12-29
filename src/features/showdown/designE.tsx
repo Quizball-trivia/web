@@ -39,7 +39,7 @@ function Figure({ s, h, x, feet }: { s: Side; h: number; x: string; feet: number
   return (
     <div className="absolute" style={{ left: x, top: feet - h, height: h, transform: 'translateX(-50%)' }}>
       <motion.div initial={reduce ? { opacity: 0 } : { y: '8%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.fig, duration: 0.5, ease: EASE }} className="relative h-full">
-        <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-[50%] bg-black/35" aria-hidden />
+        <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-full bg-black/35" aria-hidden />
         <Fig s={s} mirror={s.side === 'opponent'} className="h-full" />
       </motion.div>
     </div>
@@ -64,8 +64,8 @@ export function DesignE({ you, them, layout, gameMode, ranked, pingLabel, w, h }
   const b = px(u, 10);
   const vs = { initial: reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { delay: T.vs, type: 'spring' as const, stiffness: 240, damping: 15 } };
   const bug = (size: number) => (
-    <span className="max-w-full truncate rounded-[8px] bg-surface-page px-3 py-1.5 font-poppins font-semibold uppercase leading-none text-white" style={{ fontSize: size, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
-      {gameMode && <span data-showdown-mode>{gameMode} · </span>}<span className="text-white/65"><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
+    <span className="max-w-full truncate rounded-lg bg-surface-page px-3 py-1.5 font-poppins font-semibold leading-none text-white" style={{ fontSize: size, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
+      {gameMode && <span data-showdown-mode>{gameMode} · </span>}<span className="text-white/70"><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
     </span>
   );
   /** The split: a band in the page colour along the diagonal, each edge in its side's frame colour. `d`: half its width. */

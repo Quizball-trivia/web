@@ -64,7 +64,7 @@ export function RoundScreenShell({
 /** The immersive gauntlet backdrop — identical for prototype and live play. */
 export function GauntletBackdrop({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-fun">
+    <div className="min-h-screen bg-surface-page-alt font-fun">
       {children}
     </div>
   );
@@ -132,7 +132,7 @@ export function AnswerOptionList({
           key={o.key}
           label={o.label}
           prefix={
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/10 font-poppins text-sm font-black text-white/70">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-line/50 font-poppins text-sm font-black text-white/70">
               {OPTION_LETTERS[i] ?? ''}
             </span>
           }
@@ -179,7 +179,7 @@ export function CareerPathCard({ heading, items }: { heading: string; items: Car
 }
 
 /** A label word too long for the tile (ΓΙΟΥΒΕΝΤΟΥΣ, ФИОРЕНТИНА) is set smaller instead of breaking in the middle. */
-const chipLabelSize = (label: string) => (label.split(/[\s-]+/).some((word) => word.length >= 9) ? 'text-[8px] leading-tight tracking-tight sm:text-[10px] sm:leading-tight' : 'text-[10px] leading-tight');
+const chipLabelSize = (label: string) => (label.split(/[\s-]+/).some((word) => word.length >= 9) ? 'text-xs leading-tight sm:text-xs sm:leading-tight' : 'text-xs leading-tight');
 
 /** One club in the chain: crest when we can resolve one (with the name under
  *  it), a text chip otherwise — never a bare unlabelled logo. */
@@ -195,11 +195,11 @@ export function CareerChip({ item }: { item: CareerItem }) {
     const initials = upperText((item.label ?? '?').trim().slice(0, 2));
     return (
       <span className="flex w-16 flex-col items-center gap-1 sm:w-20">
-        <span className="flex size-11 items-center justify-center rounded-[10px] border-2 border-white/25 bg-white/10 font-poppins text-sm font-black text-white sm:size-14 sm:text-base">
+        <span className="flex size-11 items-center justify-center rounded-lg border-2 border-line bg-line/50 font-poppins text-sm font-black text-white sm:size-14 sm:text-base">
           {initials}
         </span>
         {item.label && (
-          <span className={cn("w-full text-center font-poppins font-bold uppercase text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
+          <span className={cn("w-full text-center font-poppins font-bold text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
             {item.label}
           </span>
         )}
@@ -209,7 +209,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
   return (
     <span className="flex w-16 flex-col items-center gap-1 sm:w-20">
       {/* White tile: dark crests (Juventus, Newcastle…) vanish on the dark boards. */}
-      <span className="flex size-11 items-center justify-center rounded-[10px] bg-white p-1 sm:size-14">
+      <span className="flex size-11 items-center justify-center rounded-lg bg-white p-1 sm:size-14">
         <Image
           src={src}
           alt={item.label ?? ''}
@@ -221,7 +221,7 @@ export function CareerChip({ item }: { item: CareerItem }) {
         />
       </span>
       {item.label && (
-        <span className={cn("w-full text-center font-poppins font-bold uppercase text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
+        <span className={cn("w-full text-center font-poppins font-bold text-white/70 [overflow-wrap:anywhere]", chipLabelSize(item.label))}>
           {item.label}
         </span>
       )}
@@ -257,7 +257,7 @@ export function HigherLowerCard({
             {value}
           </div>
         )}
-        <div className="mt-2 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/50">
+        <div className="mt-2 font-poppins text-xs font-bold text-white/70">
           {prompt}
           {stepLabel ? ` · ${stepLabel}` : ''}
         </div>
@@ -283,21 +283,21 @@ export function WhoAmIClueLadder({ clues }: { clues: WhoAmIClue[] }) {
           initial={i === 0 ? false : { opacity: 0, y: 8, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-          className="flex items-center gap-3 rounded-[14px] bg-white/[0.04] px-5 py-4"
+          className="flex items-center gap-3 rounded-xl bg-line/30 px-5 py-4"
         >
           <div className="min-w-0 flex-1 text-center">
             <p
-              className={`font-fun text-base font-black uppercase tracking-wide ${
-                clue.revealed ? 'text-white' : 'text-white/35'
+              className={`font-fun text-base font-black ${
+                clue.revealed ? 'text-white' : 'text-white/50'
               }`}
             >
               {clue.revealed ? clue.text : '???'}
             </p>
           </div>
           <span
-            className={`inline-flex h-8 min-w-[3rem] shrink-0 items-center justify-center rounded-[20px] border-2 border-brand-green font-poppins text-[13px] font-black tabular-nums ${
+            className={`inline-flex h-8 min-w-[3rem] shrink-0 items-center justify-center rounded-xl border-2 border-brand-green font-poppins text-sm font-black tabular-nums ${
               clue.revealed
-                ? 'bg-brand-green text-white shadow-[0_0_10px_rgba(56,182,14,0.35)]'
+                ? 'bg-brand-green text-play-ink '
                 : 'bg-surface-page text-brand-green'
             }`}
           >
@@ -337,17 +337,17 @@ export function TypedAnswerPanel({
     if (outcome == null) return null;
     if (outcome === 'correct') {
       return (
-        <div className="mt-4 rounded-[20px] bg-brand-green px-5 py-4 text-center font-poppins text-base font-black uppercase text-white">
+        <div className="mt-4 rounded-xl bg-brand-green px-5 py-4 text-center font-poppins text-base font-black text-play-ink">
           {t('weekendLeague.gCorrect')}
         </div>
       );
     }
     // Wrong: plain text — the boxed red pill drew more attention than the answer.
     return (
-      <div className="mt-4 text-center font-poppins text-[15px] font-black uppercase">
+      <div className="mt-4 text-center font-poppins text-base font-black">
         {answerText ? (
           <>
-            <span className="text-white/60">{t('weekendLeague.gCorrectAnswer')}</span>{' '}
+            <span className="text-white/70">{t('weekendLeague.gCorrectAnswer')}</span>{' '}
             <span className="text-brand-green-light">{answerText}</span>
           </>
         ) : (
@@ -368,20 +368,16 @@ export function TypedAnswerPanel({
         }}
         disabled={readOnly}
         aria-label={t('possession.typeYourAnswerAriaLabel')}
-        className="h-14 w-full rounded-[20px] border-none bg-brand-blue px-5 text-center font-poppins text-base text-white outline-none placeholder:uppercase placeholder:tracking-[0.08em] placeholder:text-white/55 focus:outline-none disabled:opacity-50"
-        style={{
-          fontWeight: 600,
-          letterSpacing: '0.08em',
-          boxShadow: '0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)',
-        }}
+        className="h-14 w-full rounded-xl border-none bg-raised px-5 text-center font-poppins text-base text-white outline-none placeholder:text-white/70 focus:outline-none disabled:opacity-50"
+       
       />
       <div className={onGiveUp ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>
         <button
           type="button"
           onClick={onSubmit}
           disabled={!guess.trim() || readOnly}
-          className="h-14 rounded-[20px] bg-brand-green font-poppins text-white outline-none transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-40"
-          style={{ fontWeight: 600, fontSize: 16, letterSpacing: '0.06em', boxShadow: '0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)' }}
+          className="h-14 rounded-xl bg-brand-yellow font-poppins text-play-ink outline-none transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-40"
+          style={{ fontSize: 16, }}
         >
           {t('possession.submit')}
         </button>
@@ -390,8 +386,8 @@ export function TypedAnswerPanel({
             type="button"
             onClick={onGiveUp}
             disabled={readOnly}
-            className="h-14 rounded-[20px] bg-brand-red-soft font-poppins text-white outline-none transition-colors hover:bg-brand-red-deep disabled:opacity-40"
-            style={{ fontWeight: 600, fontSize: 16, letterSpacing: '0.06em', boxShadow: '0 1.76px 6.334px 1.32px rgba(255, 75, 75, 0.25)' }}
+            className="h-14 rounded-xl bg-brand-red-soft font-poppins text-play-ink outline-none transition-colors hover:bg-brand-red-deep disabled:opacity-40"
+            style={{ fontSize: 16, }}
           >
             {t('possession.giveUp')}
           </button>

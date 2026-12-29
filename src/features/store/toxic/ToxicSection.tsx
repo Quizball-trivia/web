@@ -54,20 +54,20 @@ function ToxicCard({ item, state, onOpen }: { item: ToxicItem; state: ToxicItems
     if (ok) toast.success(t("store.equipped", { name }));
   };
   return (
-    <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[16px] border-[3px] sm:rounded-[20px]" style={{ backgroundColor: TOXIC.floor, borderColor: is === "equipped" ? TOXIC.main : `${TOXIC.main}59` }} data-toxic-card={item.slug} data-toxic-state={is}>
+    <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl border-[3px] sm:rounded-xl" style={{ backgroundColor: TOXIC.floor, borderColor: is === "equipped" ? TOXIC.main : "transparent" }} data-toxic-card={item.slug} data-toxic-state={is}>
       <button type="button" onClick={onOpen} aria-label={name} className="block aspect-[6/5] w-full shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white">
         {item.kind === "emotes" ? <EmoteTurns id={item.id} /> : <ToxicClip id={item.id} className="size-full" />}
       </button>
       <div className="flex flex-1 flex-col gap-2 p-2.5 sm:p-3.5">
         <div className="flex-1">
-          <p className="text-[13px] uppercase leading-[1.15] text-white sm:text-[16px]" style={heavy}>{name}</p>
-          <p className="mt-1 text-[11px] font-semibold leading-tight text-white/70 sm:text-[13px]">{item.kind === "emotes" ? t("store.toxic.lines", { count: EMOTE_SETS[item.id].length }) : when}</p>
+          <p className="text-sm leading-[1.15] text-white sm:text-base" style={heavy}>{name}</p>
+          <p className="mt-1 text-xs font-semibold leading-tight text-white/70 sm:text-sm">{item.kind === "emotes" ? t("store.toxic.lines", { count: EMOTE_SETS[item.id].length }) : when}</p>
         </div>
         {is === "sale" ? <PricePill price={state.price.get(item.slug) ?? 0} coins={state.signedIn ? state.coins : null} onBuy={onOpen} />
           : is === "owned" && item.kind === "goal" ? (
-            <button type="button" disabled={working} onClick={() => void wear()} data-toxic-wear className="h-9 w-full rounded-[16px] text-[12px] uppercase text-black transition-opacity disabled:opacity-60 sm:h-[44px] sm:rounded-[20px] sm:text-[15px]" style={{ ...heavy, backgroundColor: TOXIC.main }}>{t("store.equip")}</button>
+            <button type="button" disabled={working} onClick={() => void wear()} data-toxic-wear className="h-9 w-full rounded-xl text-xs text-black transition-opacity disabled:opacity-60 sm:h-[44px] sm:rounded-xl sm:text-base" style={{ ...heavy, backgroundColor: TOXIC.main }}>{t("store.equip")}</button>
           ) : (
-            <p className="flex min-h-9 items-center justify-center gap-1.5 text-center text-[11px] uppercase leading-tight sm:min-h-[44px] sm:text-[13px]" style={{ ...heavy, color: TOXIC.main }}>
+            <p className="flex min-h-9 items-center justify-center gap-1.5 text-center text-xs leading-tight sm:min-h-[44px] sm:text-sm" style={{ ...heavy, color: TOXIC.main }}>
               <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden />{t(is === "equipped" ? "cosmetics.equipped" : item.kind === "emotes" ? "store.toxic.ready" : "store.toxic.auto")}
             </p>
           )}

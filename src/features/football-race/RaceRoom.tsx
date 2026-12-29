@@ -33,7 +33,7 @@ export function RaceFrame({ children, wide = false }: { children: React.ReactNod
 }
 
 function Brand({ copy, className }: { copy: RaceCopy; className?: string }) {
-  return <p className={cn("font-black uppercase tracking-tight", className)} style={poppins}>{copy.brandA} <span className="text-brand-yellow">{copy.brandB}</span></p>;
+  return <p className={cn("font-black", className)} style={poppins}>{copy.brandA} {copy.brandB}</p>;
 }
 
 const TONES = ["bg-brand-blue", "bg-brand-orange", "bg-brand-purple", "bg-brand-cyan", "bg-brand-red-soft", "bg-brand-green-light", "bg-brand-gold-deep", "bg-brand-slate"];
@@ -44,14 +44,14 @@ export function NationFlag({ nation, round = false, className }: { nation: RaceN
   const [failedFlag, setFailedFlag] = useState<string>();
   if (nation.flag && failedFlag !== nation.flag) {
     return (
-      <span aria-hidden className={cn("relative inline-block shrink-0 overflow-hidden bg-white/10", shape, className)}>
+      <span aria-hidden className={cn("relative inline-block shrink-0 overflow-hidden bg-line/50", shape, className)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img onError={() => setFailedFlag(nation.flag ?? undefined)} src={footballGridAssetUrl(`/assets/football-grid/flags/${nation.flag}.svg`) ?? undefined} alt="" className="absolute inset-0 size-full object-cover" />
       </span>
     );
   }
   const tone = TONES[[...nation.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % TONES.length];
-  return <span aria-hidden className={cn("inline-flex shrink-0 items-center justify-center text-[9px] font-black uppercase leading-none text-white", shape, tone, className)}>{(nation.code ?? nation.id).slice(0, 2)}</span>;
+  return <span aria-hidden className={cn("inline-flex shrink-0 items-center justify-center text-xs font-black leading-none text-white", shape, tone, className)}>{(nation.code ?? nation.id).slice(0, 2)}</span>;
 }
 
 function useLabels(wording: RaceWording, locale: string) {
@@ -80,9 +80,9 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
   const cols = view.target + 1;
   const tight = view.seats.length > 4;
   return (
-    <section aria-label={copy.theme} className="rounded-3xl bg-fut-pitch p-2 shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]">
+    <section aria-label={copy.theme} className="rounded-3xl bg-fut-pitch p-2">
       <div className="overflow-hidden rounded-2xl border-2 border-white/70" style={PITCH_STRIPES}>
-        <div aria-hidden className="flex border-b-2 border-white/70 text-[10px] font-black uppercase text-white/75" style={poppins}>
+        <div aria-hidden className="flex border-b-2 border-white/70 text-xs font-black text-white/70" style={poppins}>
           <span className="w-[5.25rem] shrink-0 border-r-2 border-white/70 lg:w-36" />
           <span className="grid flex-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
             {Array.from({ length: cols }, (_, i) => (
@@ -97,7 +97,7 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
             const at = Math.min(s.position, view.target);
             return (
               <li key={s.seat} aria-label={`${name}, ${me ? copy.you : s.name}${s.status ? ` (${s.status === "left" ? copy.seatLeft : copy.seatAway})` : ""}: ${copy.position(s.position, view.target)}`}
-                className={cn("flex items-stretch border-b border-white/30 last:border-b-0", me && "bg-brand-green/30", s.status === "left" && "opacity-50")}>
+                className={cn("flex items-stretch border-b border-line last:border-b-0", me && "bg-brand-green/30", s.status === "left" && "opacity-50")}>
                 <div className="flex w-[5.25rem] shrink-0 items-center gap-1.5 border-r-2 border-white/70 px-1.5 py-1 lg:w-36">
                   <span className="relative shrink-0">
                     {s.avatar && <DuelAvatar size="xs" flair={s.flair} customization={s.avatar} />}
@@ -107,16 +107,16 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                   </span>
                   <span className="min-w-0">
                     {/* Scoreboard codes on phones (the lane is narrow); the full name on desktop and in every reveal. */}
-                    <span className="block text-xs font-black uppercase leading-tight lg:hidden" style={poppins}>{s.nation.code ?? s.nation.id}</span>
-                    <span className="hidden text-[11px] font-black uppercase leading-tight break-words lg:block" style={poppins}>{name}</span>
-                    <span className={cn("block truncate text-[10px] font-bold leading-tight", me ? "text-brand-yellow" : "text-white/80")}>{me ? copy.you : s.name}</span>
-                    {s.status && <span className={cn("block text-[10px] font-bold leading-tight", s.status === "left" ? "text-brand-red-light" : "text-white/70")}>{s.status === "left" ? copy.seatLeft : copy.seatAway}</span>}
+                    <span className="block text-xs font-black leading-tight lg:hidden" style={poppins}>{s.nation.code ?? s.nation.id}</span>
+                    <span className="hidden text-xs font-black leading-tight break-words lg:block" style={poppins}>{name}</span>
+                    <span className={cn("block truncate text-xs font-bold leading-tight", me ? "text-brand-yellow" : "text-white/70")}>{me ? copy.you : s.name}</span>
+                    {s.status && <span className={cn("block text-xs font-bold leading-tight", s.status === "left" ? "text-brand-red-light" : "text-white/70")}>{s.status === "left" ? copy.seatLeft : copy.seatAway}</span>}
                   </span>
                 </div>
                 <div className={cn("relative flex-1", tight ? "h-10" : "h-12")}>
                   <div aria-hidden className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                     {Array.from({ length: cols }, (_, i) => (
-                      <span key={i} className={cn("border-r border-white/20 last:border-r-0", i === view.target && "border-l-2 border-l-white/70")} style={i === view.target ? GOAL_NET : undefined} />
+                      <span key={i} className={cn("border-r border-line last:border-r-0", i === view.target && "border-l-2 border-l-white/70")} style={i === view.target ? GOAL_NET : undefined} />
                     ))}
                   </div>
                   {/* The flag travels inside an inset box, so on a narrow lane it never leaves the pitch at either end. */}
@@ -125,7 +125,7 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                       animate={{ left: `${(at / view.target) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
                       <NationFlag nation={s.nation} round className={cn("ring-2", tight ? "size-6" : "size-8", me ? "ring-brand-yellow" : "ring-white")} />
                       {s.position > view.target && (
-                        <span className="absolute -left-2 -top-1.5 rounded-full bg-brand-yellow px-1 text-[9px] font-black text-black" style={poppins}>+{s.position - view.target}</span>
+                        <span className="absolute -left-2 -top-1.5 rounded-full bg-brand-yellow px-1 text-xs font-black text-black" style={poppins}>+{s.position - view.target}</span>
                       )}
                     </motion.span>
                   </div>
@@ -140,7 +140,7 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
 }
 
 function ScopeChip({ children }: { children: React.ReactNode }) {
-  return <span className="inline-block rounded-full bg-brand-blue/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-brand-cyan" style={poppins}>{children}</span>;
+  return <span className="inline-block rounded-full bg-raised px-2 py-0.5 text-xs font-black text-white/70" style={poppins}>{children}</span>;
 }
 
 /** One stat as a tile: the wording (and its scope when the list mixes scopes); once played, the flags that took it. */
@@ -153,12 +153,12 @@ function StatTile({ stat, label, scope, selected, used, usedTag, usedLabel, seat
   return (
     <button type="button" disabled={Boolean(used)} aria-pressed={selected} data-stat={stat.id} onClick={() => onSelect(stat.id)}
       className={cn("relative flex min-h-[4.25rem] w-full flex-col justify-center gap-1 rounded-2xl border-2 px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-        selected ? "border-brand-yellow bg-brand-yellow/15" : "border-white/10 bg-white/[0.06] hover:bg-white/[0.1]", used && "opacity-45 hover:bg-white/[0.06]")}>
-      <span className={cn("block text-[13px] font-black leading-tight break-words", selected && "pr-5")} style={poppins}>{label}</span>
+        selected ? "border-white bg-raised" : "border-line bg-line/30 hover:bg-line/50", used && "opacity-45 hover:bg-line/30")}>
+      <span className={cn("block text-sm font-black leading-tight break-words", selected && "pr-5")} style={poppins}>{label}</span>
       {scope && <span className="block"><ScopeChip>{scope}</ScopeChip></span>}
       {used && (
         <span className="flex items-center gap-1.5">
-          {usedTag && <span aria-hidden className="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white/80" style={poppins}>{usedTag}</span>}
+          {usedTag && <span aria-hidden className="rounded-full bg-line/80 px-1.5 py-0.5 text-xs font-black text-white/70" style={poppins}>{usedTag}</span>}
           <span className="flex -space-x-1.5">{used.leaders.map((seat) => <NationFlag key={seat} nation={seats[seat].nation} round className="size-5 ring-2 ring-surface-page-alt" />)}</span>
         </span>
       )}
@@ -225,12 +225,12 @@ export function StatPicker({ view, wording, copy, locale, busy, onPick }: {
   const familyLabel = (id: string) => copy.families[id] ?? l10n(wording.families.find((f) => f.id === id)?.label ?? { en: id, es: id, pt: id, de: id, fr: id, el: id, it: id, id }, locale);
   return (
     <div className="flex flex-col gap-2.5">
-      <h2 className="text-center text-[11px] font-black uppercase tracking-[0.2em] text-white/70" style={poppins}>{copy.pickTitle}</h2>
+      <h2 className="text-center text-xs font-black text-white/70" style={poppins}>{copy.pickTitle}</h2>
       <label className="flex h-11 items-center gap-2 rounded-2xl bg-white px-3 text-surface-page focus-within:ring-2 focus-within:ring-brand-yellow">
         <Search aria-hidden className="size-4 shrink-0 text-surface-page/50" />
         <span className="sr-only">{copy.searchLabel}</span>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy.searchPlaceholder} autoComplete="off" enterKeyHint="search"
-          className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-bold placeholder:font-semibold placeholder:text-surface-page/45 focus:outline-none" />
+          className="h-full min-w-0 flex-1 bg-transparent text-base font-bold placeholder:font-semibold placeholder:text-surface-page/45 focus:outline-none" />
         {searching && <button type="button" onClick={() => setQuery("")} aria-label={copy.clearSearch} className="flex size-7 items-center justify-center rounded-full bg-surface-page/10"><X className="size-3.5" /></button>}
       </label>
       {!searching && (
@@ -239,8 +239,8 @@ export function StatPicker({ view, wording, copy, locale, busy, onPick }: {
             view.scopes.length === 1 ? "grid-cols-1" : view.scopes.length === 2 ? "grid-cols-2" : view.scopes.length === 3 ? "grid-cols-3" : view.scopes.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5")}>
             {view.scopes.map((id) => (
               <button key={id} type="button" role="radio" aria-checked={scope === id} tabIndex={scope === id ? 0 : -1} onClick={() => setScope(id)}
-                className={cn("min-h-10 rounded-xl px-1.5 py-1 text-[12px] font-extrabold leading-tight break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-                  scope === id ? "bg-brand-blue text-white shadow" : "text-white/65 hover:bg-white/10")} style={poppins}>{labels.scope(id)}</button>
+                className={cn("min-h-10 rounded-xl px-1.5 py-1 text-xs font-extrabold leading-tight break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                  scope === id ? "bg-white text-black shadow" : "text-white/70 hover:bg-line/50")} style={poppins}>{labels.scope(id)}</button>
             ))}
           </div>
           <div role="tablist" aria-label={copy.category} onKeyDown={onArrowKeys} className="flex flex-wrap gap-1.5">
@@ -249,11 +249,11 @@ export function StatPicker({ view, wording, copy, locale, busy, onPick }: {
               const active = activeFamily === c.id;
               return (
                 <button key={c.id} type="button" role="tab" id={`race-tab-${c.id}`} aria-controls="race-tab-panel" aria-selected={active} tabIndex={active ? 0 : -1} disabled={c.count === 0} onClick={() => setFamily(c.id)}
-                  className={cn("relative flex min-h-14 min-w-[4.25rem] flex-1 basis-[22%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-black uppercase leading-none tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-35",
-                    active ? (c.id === "ideas" ? "bg-brand-yellow text-black" : "bg-white text-surface-page") : "bg-white/[0.07] text-white/80 hover:bg-white/[0.12]")} style={poppins}>
+                  className={cn("relative flex min-h-14 min-w-[4.25rem] flex-1 basis-[22%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-xs font-black leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-35",
+                    active ? (c.id === "ideas" ? "bg-brand-yellow text-black" : "bg-white text-surface-page") : "bg-line/50 text-white/70 hover:bg-line/50")} style={poppins}>
                   <Icon aria-hidden className="size-[18px]" strokeWidth={2.5} />
                   <span className="w-full text-center">{familyLabel(c.id)}</span>
-                  {c.id !== "ideas" && <span className={cn("absolute right-1 top-1 rounded-full px-1 text-[9px] tabular-nums", active ? "bg-surface-page/10" : "bg-white/10 text-white/60")}>{c.count}</span>}
+                  {c.id !== "ideas" && <span className={cn("absolute right-1 top-1 rounded-full px-1 text-xs tabular-nums", active ? "bg-surface-page/10" : "bg-line/50 text-white/70")}>{c.count}</span>}
                 </button>
               );
             })}
@@ -263,14 +263,14 @@ export function StatPicker({ view, wording, copy, locale, busy, onPick }: {
       <div role="tabpanel" id="race-tab-panel" aria-labelledby={searching ? undefined : `race-tab-${activeFamily}`} aria-label={searching ? copy.searchLabel : undefined} className="flex flex-col gap-2">
         {activeFamily === "ideas" && !searching && (
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold text-white/60">{copy.ideasHint}</p>
-            <button type="button" onClick={() => setShuffles((n) => n + 1)} className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/80 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            <p className="text-xs font-bold text-white/70">{copy.ideasHint}</p>
+            <button type="button" onClick={() => setShuffles((n) => n + 1)} className="flex items-center gap-1 rounded-full bg-line/50 px-2.5 py-1 text-xs font-bold text-white/70 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
               <Shuffle className="size-3" /> {copy.shuffle}
             </button>
           </div>
         )}
         {tiles.length === 0 ? (
-          <p role="status" className="rounded-2xl bg-white/[0.06] px-4 py-4 text-center text-sm text-white/75">{copy.noMatch}</p>
+          <p role="status" className="rounded-2xl bg-line/30 px-4 py-4 text-center text-sm text-white/70">{copy.noMatch}</p>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             {tiles.map((s) => (
@@ -282,13 +282,13 @@ export function StatPicker({ view, wording, copy, locale, busy, onPick }: {
         )}
       </div>
       {choice && (
-        <div className="sticky bottom-3 z-20 flex items-center gap-2 rounded-2xl bg-surface-page p-2 shadow-lg ring-1 ring-white/15">
+        <div className="sticky bottom-3 z-20 flex items-center gap-2 rounded-2xl bg-surface-page p-2 shadow-lg ring-1 ring-line">
           <span className="min-w-0 flex-1 pl-1.5">
-            <span className="block text-[13px] font-black leading-tight break-words" style={poppins}>{labels.stat(choice)}</span>
-            <span className="block text-[11px] text-white/60">{labels.scope(choice.scope)}</span>
+            <span className="block text-sm font-black leading-tight break-words" style={poppins}>{labels.stat(choice)}</span>
+            <span className="block text-xs text-white/70">{labels.scope(choice.scope)}</span>
           </span>
           <button type="button" disabled={busy} onClick={() => onPick(choice.id)}
-            className="h-12 shrink-0 rounded-2xl bg-brand-green px-5 text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-45" style={poppins}>{copy.lock}</button>
+            className="h-12 shrink-0 rounded-2xl bg-brand-yellow px-5 text-sm font-black text-play-ink hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-45" style={poppins}>{copy.lock}</button>
         </div>
       )}
     </div>
@@ -318,10 +318,10 @@ export function RevealCard({ view, wording, copy, locale }: { view: RaceView; wo
       <div className="flex items-center gap-2">
         {picker.avatar && <DuelAvatar size="xs" flair={picker.flair} customization={picker.avatar} />}
         <p className="min-w-0 flex-1 text-xs font-bold text-surface-page/70 break-words">{item.auto ? copy.autoPicked(mine ? copy.you : picker.name) : mine ? copy.youPicked : copy.picked(picker.name)}</p>
-        {total > 1 && <span className="shrink-0 rounded-full bg-surface-page/10 px-2 py-0.5 text-[10px] font-black tabular-nums" style={poppins}>{copy.step(index + 1, total)}</span>}
+        {total > 1 && <span className="shrink-0 rounded-full bg-surface-page/10 px-2 py-0.5 text-xs font-black tabular-nums" style={poppins}>{copy.step(index + 1, total)}</span>}
       </div>
       <p className="mt-2 text-xl font-black leading-snug lg:text-2xl" style={poppins}>{l10n(metric.label, locale)}</p>
-      <span className="mt-1 inline-block rounded-full bg-brand-blue/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-brand-blue" style={poppins}>{labels.scope(scopeId)}</span>
+      <span className="mt-1 inline-block rounded-full bg-raised px-2.5 py-1 text-xs font-black text-white/70" style={poppins}>{labels.scope(scopeId)}</span>
       <ol className="mt-3 grid gap-1.5">
         {order.map((seat, i) => {
           const s = view.seats[seat];
@@ -331,9 +331,9 @@ export function RevealCard({ view, wording, copy, locale }: { view: RaceView; wo
               <NationFlag nation={s.nation} className="h-5 w-7 ring-1 ring-black/15" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-black leading-tight break-words" style={poppins}>{l10n(s.nation.name, locale)}</span>
-                {open && item.details[seat] && <span className={cn("block text-[11px] font-semibold leading-tight break-words", leads ? "text-black/65" : "text-surface-page/55")}>{l10n(item.details[seat]!, locale)}</span>}
+                {open && item.details[seat] && <span className={cn("block text-xs font-semibold leading-tight break-words", leads ? "text-black/65" : "text-surface-page/55")}>{l10n(item.details[seat]!, locale)}</span>}
               </span>
-              {leads && <span className="shrink-0 rounded-full bg-brand-green px-2 py-0.5 text-[11px] font-black text-white" style={poppins}>{copy.move}</span>}
+              {leads && <span className="shrink-0 rounded-full bg-brand-green px-2 py-0.5 text-xs font-black text-play-ink" style={poppins}>{copy.move}</span>}
               <span className="w-16 shrink-0 text-right text-lg font-black tabular-nums" style={poppins}>
                 {open ? <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.06 * i }} className="inline-block">{formatValue(metric, item.values[seat], locale)}</motion.span> : "?"}
               </span>
@@ -364,22 +364,22 @@ export function RaceBoard({ view, wording, locale, secondsLeft, busy, onPick, er
     <div className="@container flex flex-1 flex-col gap-3">
       <header className="flex items-center gap-2">
         {onLeave && (
-          <button type="button" onClick={onLeave} aria-label={copy.leave} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
+          <button type="button" onClick={onLeave} aria-label={copy.leave} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
         )}
         {view.tournament ? (
-          <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-black uppercase leading-tight text-brand-yellow break-words" style={poppins}>
+          <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-black leading-tight text-brand-yellow break-words" style={poppins}>
             <Trophy aria-hidden className="size-4 shrink-0" strokeWidth={2.5} /> {l10n(view.tournament, locale)}
           </p>
         ) : (
           <>
-            <Brand copy={copy} className="hidden min-w-0 flex-1 text-[15px] leading-tight min-[380px]:block min-[400px]:text-base" />
+            <Brand copy={copy} className="hidden min-w-0 flex-1 text-base leading-tight min-[380px]:block min-[400px]:text-base" />
             <span className="flex-1 min-[380px]:hidden" aria-hidden />
           </>
         )}
-        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
-        <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black uppercase tabular-nums" style={poppins}>{copy.round(view.round + 1)}</span>
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
+        <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black tabular-nums" style={poppins}>{copy.round(view.round + 1)}</span>
         {view.phase === "pick" && secondsLeft !== null && (
-          <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 5 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-white/10 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>
+          <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 5 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-line/50 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>
         )}
       </header>
       <p className="sr-only" aria-live="polite">{view.phase === "pick" ? `${copy.round(view.round + 1)}. ${copy.pickTitle}` : ""}</p>
@@ -388,14 +388,14 @@ export function RaceBoard({ view, wording, locale, secondsLeft, busy, onPick, er
         <div className="flex min-w-0 flex-col gap-2 @4xl:sticky @4xl:top-4 @4xl:order-2">
           <RaceTrack view={view} copy={copy} locale={locale} />
           {view.suddenDeath && <p role="status" className="rounded-xl bg-brand-yellow/15 px-3 py-2 text-center text-xs font-black text-brand-yellow" style={poppins}>{copy.suddenDeath}</p>}
-          <p className="hidden text-[11px] leading-snug text-white/45 @4xl:block">{l10n(wording.source, locale)}</p>
+          <p className="hidden text-xs leading-snug text-white/50 @4xl:block">{l10n(wording.source, locale)}</p>
         </div>
         <div className="min-w-0 @4xl:order-1">
           {view.phase === "pick" && !committed ? (
             <StatPicker key={view.round} view={view} wording={wording} copy={copy} locale={locale} busy={busy} onPick={onPick} />
           ) : committed ? (
-            <div role="status" className="rounded-2xl bg-white/[0.07] px-4 py-4 text-center">
-              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60" style={poppins}>{copy.yourPick}</p>
+            <div role="status" className="rounded-2xl bg-line/50 px-4 py-4 text-center">
+              <p className="text-xs font-black text-white/70" style={poppins}>{copy.yourPick}</p>
               {picked && <p className="mt-1 text-lg font-black leading-snug" style={poppins}>{labels.stat(picked)}</p>}
               {picked && <p className="mt-1"><ScopeChip>{labels.scope(picked.scope)}</ScopeChip></p>}
               <p className="mt-3 text-sm font-bold text-white/70">{pending === 0 ? copy.revealing : copy.waiting(pending)}</p>
@@ -421,7 +421,7 @@ export function RaceIntro({ view, wording, locale, secondsLeft }: { view: RaceVi
     <div className="flex flex-1 flex-col justify-center gap-6">
       <div className="text-center">
         <Brand copy={copy} className="text-4xl leading-none" />
-        <p className="mt-2 text-sm font-black uppercase tracking-[0.2em] text-white/60" style={poppins}>{copy.introTitle(n)}</p>
+        <p className="mt-2 text-sm font-black text-white/70" style={poppins}>{copy.introTitle(n)}</p>
       </div>
       <ul className={cn("mx-auto grid w-full max-w-sm gap-3", n === 2 || n === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {view.seats.map((s, i) => (
@@ -430,19 +430,19 @@ export function RaceIntro({ view, wording, locale, secondsLeft }: { view: RaceVi
               {s.avatar && <DuelAvatar size="md" flair={s.flair} customization={s.avatar} />}
               <NationFlag nation={s.nation} round className="absolute -bottom-1 -right-2 size-7 ring-2 ring-surface-page-alt" />
             </span>
-            <span className="w-full text-center text-sm font-black uppercase leading-tight break-words [overflow-wrap:anywhere]" style={poppins}>{l10n(s.nation.name, locale)}</span>
-            <span className={cn("w-full text-center text-[11px] leading-tight break-words [overflow-wrap:anywhere]", s.seat === view.mySeat ? "font-black text-brand-yellow" : "text-white/60")}>{s.seat === view.mySeat ? copy.you : s.name}</span>
+            <span className="w-full text-center text-sm font-black leading-tight break-words [overflow-wrap:anywhere]" style={poppins}>{l10n(s.nation.name, locale)}</span>
+            <span className={cn("w-full text-center text-xs leading-tight break-words [overflow-wrap:anywhere]", s.seat === view.mySeat ? "font-black text-brand-yellow" : "text-white/70")}>{s.seat === view.mySeat ? copy.you : s.name}</span>
           </motion.li>
         ))}
       </ul>
-      <ul className="space-y-2 rounded-2xl bg-white/[0.06] px-4 py-4">
+      <ul className="space-y-2 rounded-2xl bg-line/30 px-4 py-4">
         {copy.introRules(view.finish).map((line) => (
-          <li key={line} className="flex gap-2.5 text-[14px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>
+          <li key={line} className="flex gap-2.5 text-sm leading-snug text-white"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>
         ))}
       </ul>
       <div className="text-center">
-        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/60" style={poppins}>{copy.theme}</p>
-        {view.tournament && <p className="mt-1 flex items-center justify-center gap-2 text-2xl font-black uppercase text-brand-yellow" style={poppins}><Trophy aria-hidden className="size-6" strokeWidth={2.5} />{l10n(view.tournament, locale)}</p>}
+        <p className="text-xs font-black text-white/70" style={poppins}>{copy.theme}</p>
+        {view.tournament && <p className="mt-1 flex items-center justify-center gap-2 text-2xl font-black text-brand-yellow" style={poppins}><Trophy aria-hidden className="size-6" strokeWidth={2.5} />{l10n(view.tournament, locale)}</p>}
         <p className="mt-2 flex flex-wrap justify-center gap-1.5">{view.scopes.map((id) => <ScopeChip key={id}>{labels.scope(id)}</ScopeChip>)}</p>
       </div>
       {secondsLeft !== null && <p className="text-center text-lg font-black text-brand-yellow" style={poppins} aria-live="polite">{copy.startsIn(secondsLeft)}</p>}
@@ -491,16 +491,16 @@ export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, s
     <div className="flex flex-1 flex-col gap-4">
       <header className="flex items-center gap-2">
         {tournament ? (
-          <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-black uppercase leading-tight text-brand-yellow" style={poppins}>
+          <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-black leading-tight text-brand-yellow" style={poppins}>
             <Trophy aria-hidden className="size-4 shrink-0" strokeWidth={2.5} /> {l10n(tournament, locale)}
           </p>
         ) : <Brand copy={copy} className="flex-1 text-base" />}
-        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
-        {secondsLeft !== null && !draft.done && <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 3 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-white/10 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>}
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
+        {secondsLeft !== null && !draft.done && <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 3 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-line/50 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>}
       </header>
       <div className="text-center">
         <h2 className="text-2xl font-black" style={poppins}>{copy.draftTitle}</h2>
-        <p className="mx-auto mt-1 max-w-xs text-[13px] leading-snug text-white/65">{copy.draftHint}</p>
+        <p className="mx-auto mt-1 max-w-xs text-sm leading-snug text-white/70">{copy.draftHint}</p>
       </div>
       <ol aria-label={copy.draftTitle} className="flex justify-center gap-3">
         {draft.order.map((seat, i) => {
@@ -511,12 +511,12 @@ export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, s
                 {s.avatar && <DuelAvatar size="sm" flair={s.flair} customization={s.avatar} />}
                 {nation && <NationFlag nation={nation} round className="absolute -bottom-1 -right-2 size-6 ring-2 ring-surface-page-alt" />}
               </span>
-              <span className={cn("w-full text-center text-[10px] font-black leading-tight break-words", seat === mySeat ? "text-brand-yellow" : "text-white/70")} style={poppins}>{seat === mySeat ? copy.you : s.name}</span>
+              <span className={cn("w-full text-center text-xs font-black leading-tight break-words", seat === mySeat ? "text-brand-yellow" : "text-white/70")} style={poppins}>{seat === mySeat ? copy.you : s.name}</span>
             </li>
           );
         })}
       </ol>
-      <p role="status" aria-live="polite" className={cn("rounded-xl px-3 py-2 text-center text-sm font-black", mine ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/80")} style={poppins}>
+      <p role="status" aria-live="polite" className={cn("rounded-xl px-3 py-2 text-center text-sm font-black", mine ? "bg-brand-yellow text-black" : "bg-line/50 text-white/70")} style={poppins}>
         {draft.done ? "…" : mine ? copy.draftYourTurn : copy.draftTurn(seats[onTurn!].name)}
       </p>
       <div className="grid grid-cols-2 gap-2.5">
@@ -525,11 +525,11 @@ export function RaceDraft({ nations, seats, mySeat, draft, tournament, locale, s
           return (
             <button key={n.id} type="button" data-nation={n.id} disabled={!mine || busy || by >= 0} onClick={() => onPick(n.id)} aria-label={l10n(n.name, locale)}
               className={cn("relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-2 px-2 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-                by >= 0 ? "border-white/5 bg-white/[0.03] opacity-55" : mine ? "border-white/20 bg-white/[0.08] hover:border-brand-yellow hover:bg-brand-yellow/10" : "border-white/10 bg-white/[0.05]")}>
+                by >= 0 ? "border-line bg-line/30 opacity-55" : mine ? "border-line bg-line/50 hover:border-brand-yellow hover:bg-brand-yellow/10" : "border-line bg-line/30")}>
               <NationFlag nation={n} className="h-10 w-14 shadow-md ring-1 ring-black/20" />
-              <span className="text-center text-sm font-black uppercase leading-tight break-words" style={poppins}>{l10n(n.name, locale)}</span>
+              <span className="text-center text-sm font-black leading-tight break-words" style={poppins}>{l10n(n.name, locale)}</span>
               {by >= 0 && (
-                <span className="absolute right-2 top-2 flex items-center gap-1 text-[10px] font-bold text-white/70">
+                <span className="absolute right-2 top-2 flex items-center gap-1 text-xs font-bold text-white/70">
                   {seats[by].avatar && <DuelAvatar size="xs" flair={seats[by].flair} customization={seats[by].avatar!} />}
                   {draft.auto[by] && <span>{copy.draftAuto}</span>}
                 </span>

@@ -41,10 +41,10 @@ export function StatSniperPageBoard({ locale, modeId, playPath, refreshKey, onSi
   return (
     <div className={cn("w-full", className)}>
       <StatSniperLeaderboard refreshKey={refreshKey} fetcher={fetchPublicStatSniperBoard} pollMs={PUBLIC_BOARD_POLL_MS} />
-      {visitor && <div className="mt-3 rounded-[16px] border border-white/10 bg-white/5 p-4 text-white">
-        <p className="text-sm text-white/80">{c.text}</p>
+      {visitor && <div className="mt-3 rounded-xl bg-line/30 p-4 text-white">
+        <p className="text-sm text-white/70">{c.text}</p>
         <span className="contents" onClickCapture={onSignUp}>
-          <SignInLink placement="stat_sniper_board" modeId={modeId} returnTo={playPath} className="mt-3 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">
+          <SignInLink placement="stat_sniper_board" modeId={modeId} returnTo={playPath} className="mt-3 inline-flex h-10 items-center rounded-xl bg-brand-yellow px-5 text-xs font-bold text-black hover:bg-brand-yellow-deep">
             {c.signUp}
           </SignInLink>
         </span>

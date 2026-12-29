@@ -49,7 +49,7 @@ export function KarmaLeaveNotice({ karma, loss, canComeBack }: { karma: MatchKar
             <span>{t("karma.title")}</span>
             <span dir="ltr" className="inline-flex items-center gap-2">
               <span className={LOOK[me.band].text}>{me.score}</span>
-              <span aria-hidden className="text-white/60">→</span>
+              <span aria-hidden className="text-white/70">→</span>
               <span className={LOOK[leave.band].text}>{leave.score}</span>
               <KarmaBadge band={leave.band} size={24} />
             </span>
@@ -59,10 +59,10 @@ export function KarmaLeaveNotice({ karma, loss, canComeBack }: { karma: MatchKar
         </>
       )}
       {vote?.state === "open" ? (
-        <p className="mt-3 font-bold text-white/80" role="status">{t("karma.voteWaiting", { yes: vote.yes, seats: vote.seats })}</p>
+        <p className="mt-3 font-bold text-white/70" role="status">{t("karma.voteWaiting", { yes: vote.yes, seats: vote.seats })}</p>
       ) : canStartVote && (
         <button type="button" disabled={asked} onClick={() => { setAsked(true); karma.startVote(); }}
-          className="mt-3 min-h-11 rounded-full border border-white/35 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50">
+          className="mt-3 min-h-11 rounded-full border border-line px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50">
           {t("karma.voteAsk")}
         </button>
       )}
@@ -78,7 +78,7 @@ function SecondsLeft({ until }: { until: number }) {
     const id = window.setInterval(tick, 500);
     return () => { window.clearTimeout(first); window.clearInterval(id); };
   }, [until]);
-  return left === null ? null : <span className="tabular-nums text-white/60" aria-hidden>{left}</span>;
+  return left === null ? null : <span className="tabular-nums text-white/70" aria-hidden>{left}</span>;
 }
 
 /** Over the match: someone asks to play it without karma, how the vote stands, and how it ended. */
@@ -119,8 +119,8 @@ export function KarmaVoteNotice({ karma, className }: { karma: MatchKarma | null
           <span className="text-xs text-white/70">{t("karma.voteBody")} <SecondsLeft until={karma.voteEndsAt} /></span>
         </span>
         <span className="flex gap-2">
-          <button type="button" className={cn(button, "bg-brand-green text-surface-page")} onClick={() => say(true)}>{t("karma.voteYes")}</button>
-          <button type="button" className={cn(button, "border border-white/35 text-white hover:bg-white/10")} onClick={() => say(false)}>{t("karma.voteNo")}</button>
+          <button type="button" className={cn(button, "bg-brand-yellow text-play-ink")} onClick={() => say(true)}>{t("karma.voteYes")}</button>
+          <button type="button" className={cn(button, "border border-line text-white hover:bg-line/50")} onClick={() => say(false)}>{t("karma.voteNo")}</button>
         </span>
       </div>
     ) : (
@@ -136,7 +136,7 @@ export function KarmaVoteNotice({ karma, className }: { karma: MatchKarma | null
   }
   return (
     <div role="status" className={cn("pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+4.75rem)] z-[96] flex justify-center px-3", className)}>
-      {body && <div className="max-w-full rounded-2xl border-2 border-white/20 bg-surface-page-alt/95 px-4 py-2.5 font-poppins text-sm font-semibold text-white shadow-lg">{body}</div>}
+      {body && <div className="max-w-full rounded-2xl border-2 border-line bg-surface-page-alt/95 px-4 py-2.5 font-poppins text-sm font-semibold text-white shadow-lg">{body}</div>}
     </div>
   );
 }

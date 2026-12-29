@@ -38,14 +38,14 @@ export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', pref
               {...tabs.linkProps(item.path, href, index)}
               className={cn(
                 'relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg py-2 transition-colors',
-                isActive ? 'text-primary bg-secondary' : 'text-muted-foreground',
+                isActive ? 'font-bold text-white' : 'text-muted-foreground',
               )}
             >
               <TabSettled path={item.path} onSettled={tabs.settled} />
               <item.icon className="size-5 shrink-0" />
-              <span className="block max-w-full truncate px-0.5 text-center text-[clamp(9px,2.6vw,11px)] leading-tight">{t(item.labelKey as MessageKey)}</span>
+              <span className="block max-w-full truncate px-0.5 text-center text-xs leading-tight">{t(item.labelKey as MessageKey)}</span>
               {showSocialBadge && (
-                <span className="absolute right-1 top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black text-white">
+                <span className="absolute right-1 top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-xs font-black text-white">
                   {socialBadgeCount > 99 ? '99+' : socialBadgeCount}
                 </span>
               )}

@@ -11,7 +11,7 @@ import { formatMoney } from '@/features/auction/data';
 import { poppins } from '@/features/auction/constants/auction.constants';
 
 /** Auction 1.0's heavy type, for names and amounts. */
-const heavy = { ...poppins, fontWeight: 900 } as const;
+const heavy = { ...poppins, fontWeight: 700 } as const;
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { kitOf } from '@/features/card-animations/CardFigure';
 import { AvatarFullBody, applyFullBodyPose, type FullBodyEls } from '@/features/zone-match/AvatarFullBody';
@@ -443,7 +443,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const stampTop = celebration ? ({ '--stamp-top': `${insetTop + 6}px` } as CSSProperties) : {};
   return (
     // (Until the room's first frame nobody has a place in it: only the lot shows, in the middle.)
-    <div ref={root} data-unplaced="" className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-surface-page-alt sm:aspect-[16/7]'}>
+    <div ref={root} data-unplaced="" className={fill ? 'absolute inset-0 isolate overflow-hidden bg-surface-page-alt' : 'relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-surface-page-alt sm:aspect-[16/7]'}>
       <AuctionRoomScene stage={stage} count={seats.length}>
         {kit && (
           <kit.SceneDriver
@@ -472,11 +472,11 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               <span className={`absolute -bottom-1 -right-2 origin-bottom-right scale-125 ${lot?.manager ? 'hidden' : ''}`}>
                 {typeof footballer.rating === 'number'
                   ? <RatingChip rating={footballer.rating} size="xl" />
-                  : <span className="inline-flex size-12 items-center justify-center rounded-xl bg-white/15 text-2xl text-white/80" style={poppins} aria-label={t('auction2.ratingHidden')}>?</span>}
+                  : <span className="inline-flex size-12 items-center justify-center rounded-xl bg-line/80 text-2xl text-white/70" style={poppins} aria-label={t('auction2.ratingHidden')}>?</span>}
               </span>
             </div>
             <div className="min-w-0 flex-1 text-left">
-              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] uppercase tracking-widest text-auction-frame" style={poppins}>
+              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-auction-frame" style={poppins}>
                 <span className="flex flex-wrap">
                   {lot?.manager ? t('auction2.coach') : footballer.position ?? lot?.positionGroup}
                   {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
@@ -490,27 +490,27 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 fontSize: Math.max(17, Math.min(30, 345 / Math.max(...footballer.name.split(/\s+/).map(word => word.length), 1))),
               }}>{footballer.name}</p>
               {lot?.manager && (
-                <p className="mt-1 text-[17px] leading-snug text-white/80" style={poppins}>
+                <p className="mt-1 text-base leading-snug text-white/70" style={poppins}>
                   <span className="text-brand-yellow">{styleName(lot.manager.style)}</span>
-                  <span className="block text-[14px] text-white/60">{styleEffect(lot.manager.style)}</span>
+                  <span className="block text-sm text-white/70">{styleEffect(lot.manager.style)}</span>
                 </p>
               )}
               {!lot?.manager && (footballer.currentClub || footballer.nationality) && (
                 // Who he is, where a manager looks first: his club and his country.
-                <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 text-[15px] leading-tight" style={poppins}>
-                  {footballer.currentClub && (<><dt className="text-[11px] uppercase tracking-wider text-auction-frame/80">{t('auction2.lotClub')}</dt><dd className="truncate text-white">{footballer.currentClub}</dd></>)}
-                  {footballer.nationality && (<><dt className="text-[11px] uppercase tracking-wider text-auction-frame/80">{t('auction2.lotCountry')}</dt><dd className="truncate text-white">{footballer.nationality}</dd></>)}
+                <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 text-base leading-tight" style={poppins}>
+                  {footballer.currentClub && (<><dt className="text-xs text-auction-frame/80">{t('auction2.lotClub')}</dt><dd className="truncate text-white">{footballer.currentClub}</dd></>)}
+                  {footballer.nationality && (<><dt className="text-xs text-auction-frame/80">{t('auction2.lotCountry')}</dt><dd className="truncate text-white">{footballer.nationality}</dd></>)}
                 </dl>
               )}
               {!lot?.manager && footballer.position && (
                 // One line on the card itself: his role, and which of his ratings the card carries.
-                <p className="mt-1 text-[13px] leading-snug text-white/65" style={poppins}>
+                <p className="mt-1 text-sm leading-snug text-white/70" style={poppins}>
                   {footballer.version === 'prime' || footballer.version === 'today'
                     ? t(footballer.version === 'prime' ? 'auction2.whoPrime' : 'auction2.whoToday', { role: t(`auction2.pos${footballer.position}` as MessageKey) })
                     : t(`auction2.pos${footballer.position}` as MessageKey)}
                 </p>
               )}
-              {lot && lot.highestBid > 0 && <p className="mt-2 text-[34px] tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
+              {lot && lot.highestBid > 0 && <p className="mt-2 text-4xl tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
             </div>
           </motion.div>
         )}
@@ -548,28 +548,28 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               type="button"
               onClick={() => onView(seat.seatId)}
               aria-pressed={viewSeatId === seat.seatId}
-              className={`flex flex-col items-center rounded-[12px] border-2 px-1 py-0.5 text-center shadow-lg ${compact ? '' : '@2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3'} ${leading ? 'border-brand-yellow bg-surface-page-alt/95' : viewSeatId === seat.seatId ? 'border-white/60 bg-surface-page-alt/95' : 'border-white/15 bg-surface-page-alt/90'}`}
+              className={`flex flex-col items-center rounded-xl border-2 px-1 py-0.5 text-center shadow-lg ${compact ? '' : '@2xl:rounded-2xl @2xl:px-2 @2xl:py-1.5 @4xl:px-3'} ${leading ? 'border-brand-yellow bg-surface-page-alt/95' : viewSeatId === seat.seatId ? 'border-white/60 bg-surface-page-alt/95' : 'border-line bg-surface-page-alt/90'}`}
             >
-              <span className={`flex items-center gap-1 text-[10px] leading-tight ${compact ? 'max-w-[min(11cqw,calc(var(--plate-max,100vw)-12px))]' : 'max-w-[min(18cqw,calc(var(--plate-max,100vw)-12px))] @2xl:max-w-[min(10rem,15cqw,calc(var(--plate-max,100vw)-28px))] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} @2xl:uppercase`} style={heavy}>
+              <span className={`flex items-center gap-1 text-xs leading-tight ${compact ? 'max-w-[min(11cqw,calc(var(--plate-max,100vw)-12px))]' : 'max-w-[min(18cqw,calc(var(--plate-max,100vw)-12px))] @2xl:max-w-[min(10rem,15cqw,calc(var(--plate-max,100vw)-28px))] @2xl:text-sm'} ${mine ? 'text-brand-yellow' : 'text-white'} `} style={heavy}>
                 {leading && <Crown className={`size-3 shrink-0 text-brand-yellow ${compact ? '' : '@2xl:size-4'}`} aria-hidden="true" />}
                 {seat.botTakeover && <Bot className="size-3 shrink-0 text-brand-yellow @2xl:size-4" aria-label={t('auction2.botPlays')} />}
                 <span dir="auto" className="truncate">{seat.displayName}</span>
               </span>
               {seat.forfeited && !seat.botTakeover ? (
-                <span className="text-[11px] text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>
+                <span className="text-xs text-white/70 @2xl:text-sm" style={poppins}>{t('auction2.left')}</span>
               ) : seat.away ? (
                 // His connection is gone: his seat folds for him until he is back.
-                <span className="mt-0.5 flex items-center gap-1 text-[10px] text-brand-yellow @2xl:text-xs" style={poppins}>
+                <span className="mt-0.5 flex items-center gap-1 text-xs text-brand-yellow @2xl:text-xs" style={poppins}>
                   <WifiOff className="size-3 shrink-0" aria-hidden="true" />{t('auction2.away')}
                 </span>
               ) : (
                 // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
                 <span className={`mt-0.5 flex items-center gap-1 tabular-nums leading-none ${compact ? '' : '@2xl:gap-2'}`} style={poppins}>
-                  <span className={`text-[11px] ${lot?.resolution === 'unsold' && lot.penalties.some((penalty) => penalty.seatId === seat.seatId) ? 'text-brand-red-light' : 'text-brand-yellow'} @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
-                  <span className={`whitespace-nowrap rounded-md bg-white/10 px-0.5 py-0.5 text-[9px] text-white/80 group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>
+                  <span className={`text-xs ${lot?.resolution === 'unsold' && lot.penalties.some((penalty) => penalty.seatId === seat.seatId) ? 'text-brand-red-light' : 'text-brand-yellow'} @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
+                  <span className={`whitespace-nowrap rounded-md bg-line/50 px-0.5 py-0.5 text-xs text-white/70 group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>
                     {/* While a line is being bought: how many of that line he has, out of how many his formation needs. */}
                     {lot
-                      ? <>{!compact && <span className="hidden text-white/60 @2xl:inline">{lot.positionGroup} </span>}{lot.positionGroup === 'MGR' ? `${seat.manager ? 1 : 0}/1` : `${seat.squad[lot.positionGroup].length}/${(seat.required ?? state.required)[lot.positionGroup]}`}</>
+                      ? <>{!compact && <span className="hidden text-white/70 @2xl:inline">{lot.positionGroup} </span>}{lot.positionGroup === 'MGR' ? `${seat.manager ? 1 : 0}/1` : `${seat.squad[lot.positionGroup].length}/${(seat.required ?? state.required)[lot.positionGroup]}`}</>
                       : <>{squadCount(seat)}/11</>}
                   </span>
                 </span>
@@ -625,7 +625,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 animate={{ opacity: 1, y: [-46, 8, 0], scale: [0.4, 1.25, 1], rotate: [0, -5, 0] }}
                 exit={{ opacity: 0, y: 24, scale: 0.7 }}
                 transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
-                className="whitespace-nowrap rounded-xl border-2 border-white bg-brand-red px-2.5 py-0.5 text-lg tabular-nums text-white shadow-[0_6px_24px_rgba(0,0,0,0.6)] @2xl:px-3 @2xl:py-1 @2xl:text-3xl"
+                className="whitespace-nowrap rounded-xl border-2 border-white bg-brand-red px-2.5 py-0.5 text-lg tabular-nums text-play-ink @2xl:px-3 @2xl:py-1 @2xl:text-3xl"
                 style={heavy}
                 data-penalty={seat.seatId}
               >
@@ -663,7 +663,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       {/* Sold: confetti in the winner's colour over his head as the hammer lands. */}
       {/* Hidden until the scene has placed it over the winner: a room that is still loading must not throw it from the corner. */}
       {winner >= 0 && !still && !celebration && (
-        <div key={`${lotId}-confetti`} ref={burst} className="pointer-events-none absolute left-0 top-0 z-[35]" style={{ fontSize: 120, visibility: 'hidden' }} aria-hidden="true" data-auction-confetti>
+        <div key={`${lotId}-confetti`} ref={burst} className="pointer-events-none absolute left-0 top-0 z-[35]" style={{ fontSize: 72, visibility: 'hidden' }} aria-hidden="true" data-auction-confetti>
           {confetti.map((piece, index) => (
             <motion.span
               key={index}
@@ -702,7 +702,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             style={{ right: insetRight, ...stampTop }}
           >
             <span
-              className={`rounded-2xl border-4 px-5 py-1 text-3xl uppercase tracking-widest @2xl:text-5xl [@media(max-height:700px)]:@2xl:in-data-cut:text-2xl! sideways:in-data-cut:text-xl! ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
+              className={`rounded-2xl border-4 px-5 py-1 text-3xl @2xl:text-5xl [@media(max-height:700px)]:@2xl:in-data-cut:text-2xl! sideways:in-data-cut:text-xl! ${lot.resolution === 'unsold' ? 'border-white/60 text-white/70' : 'border-brand-yellow text-brand-yellow'}`}
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.55)' }}
             >
               {lot.resolution === 'unsold' ? t('auction2.unsold') : lot.resolution === 'sold' ? t('auction2.sold') : t('auction2.assigned')}
@@ -724,7 +724,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
             data-auction-verdict={verdict}
           >
             <span
-              className={`rounded-xl border-[3px] px-3 py-0.5 text-base uppercase tracking-wider @2xl:text-2xl [@media(max-height:700px)]:@2xl:in-data-cut:text-base! sideways:in-data-cut:text-sm! ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-white/50 text-white/80'}`}
+              className={`rounded-xl border-[3px] px-3 py-0.5 text-base @2xl:text-2xl [@media(max-height:700px)]:@2xl:in-data-cut:text-base! sideways:in-data-cut:text-sm! ${verdict === 'steal' ? 'border-brand-green text-brand-green' : verdict === 'overpaid' ? 'border-brand-red text-brand-red' : 'border-line text-white/70'}`}
               style={{ ...poppins, backgroundColor: 'rgba(0,0,0,0.6)' }}
             >
               {t(verdict === 'steal' ? 'auction2.verdictSteal' : verdict === 'overpaid' ? 'auction2.verdictOverpaid' : 'auction2.verdictFair')}

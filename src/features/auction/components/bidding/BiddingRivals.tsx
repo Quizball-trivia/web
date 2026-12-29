@@ -8,10 +8,10 @@ import { useLocale } from '@/contexts/LocaleContext';
 type RivalStatus = 'leading' | 'in' | 'folded' | 'out' | 'sitting-out';
 
 const STATUS_STYLE: Record<RivalStatus, { chip: string; label: string }> = {
-  leading: { chip: 'border-brand-yellow/60 bg-brand-yellow/10', label: 'text-brand-yellow' },
-  in: { chip: 'border-white/12 bg-white/[0.04]', label: 'text-white/60' },
-  folded: { chip: 'border-white/8 bg-white/[0.02] opacity-55', label: 'text-white/40' },
-  'sitting-out': { chip: 'border-white/8 bg-white/[0.02] opacity-55', label: 'text-white/40' },
+  leading: { chip: 'border-white bg-raised', label: 'text-brand-yellow' },
+  in: { chip: 'border-line bg-line/30', label: 'text-white/70' },
+  folded: { chip: 'border-line bg-line/30 opacity-55', label: 'text-white/50' },
+  'sitting-out': { chip: 'border-line bg-line/30 opacity-55', label: 'text-white/50' },
   out: { chip: 'border-brand-red/30 bg-brand-red/5 opacity-60', label: 'text-brand-red' },
 };
 
@@ -66,20 +66,20 @@ export function BiddingRivals({
             layout
             data-testid={`rival-${rival.id}`}
             data-status={status}
-            className={`relative flex min-w-0 flex-col gap-0.5 rounded-[12px] border-2 px-2.5 py-2 ${style.chip} ${
+            className={`relative flex min-w-0 flex-col gap-0.5 rounded-xl border-2 px-2.5 py-2 ${style.chip} ${
               isTurn ? 'ring-2 ring-brand-yellow/40' : ''
             }`}
           >
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate font-poppins text-xs font-black uppercase text-white/90">
+              <span className="truncate font-poppins text-xs font-black text-white">
                 {rival.username}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-1.5">
-              <span className={`font-poppins text-[10px] font-black uppercase tracking-wide ${style.label}`}>
+              <span className={`font-poppins text-xs font-black ${style.label}`}>
                 {statusLabel[status]}
               </span>
-              <span className="font-poppins text-[11px] font-bold tabular-nums text-white/70">
+              <span className="font-poppins text-xs font-bold tabular-nums text-white/70">
                 {formatMoney(rival.budget)}
               </span>
             </div>

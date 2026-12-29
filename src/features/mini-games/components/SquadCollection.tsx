@@ -15,7 +15,7 @@ import {
 } from '../data/squadCollection';
 import { useMiniLocale, useMiniT } from '../lib/i18n';
 
-const POS_COLOR: Record<CardPos, string> = { GK: '#FFE500', DEF: '#1CB0F6', MID: '#58CC02', FWD: '#FB3101' };
+const POS_COLOR: Record<CardPos, string> = { GK: '#FFE500', DEF: '#7FA4FF', MID: '#4BC81E', FWD: '#FF6660' };
 const TOTAL = FORMATION.reduce((s, r) => s + r.slots, 0);
 const lastName = (n: string) => n.split(' ').slice(-1)[0];
 
@@ -82,11 +82,11 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Squad Collection')}
       subtitle={t('Answer to pull cards. Build your XI.')}
-      accent="#CE82FF"
-      headerRight={<StatPill label={t('Squad')} value={`${collected}/${TOTAL}`} color="#CE82FF" />}
+      accent="#B98AE6"
+      headerRight={<StatPill label={t('Squad')} value={`${collected}/${TOTAL}`} color="#B98AE6" />}
     >
       {/* Formation grid */}
-      <div className="mt-2 rounded-2xl border border-white/[0.08] bg-gradient-to-b from-game-collection-green/40 to-transparent p-3">
+      <div className="mt-2 rounded-2xl bg-surface p-3">
         <div className="space-y-2">
           {FORMATION.map((row) => (
             <div key={row.pos} className="flex justify-center gap-2">
@@ -103,8 +103,8 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
         <AnimatePresence mode="wait">
           {phase === 'question' && (
             <motion.div key={`q-${qIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <motion.div key={shake} animate={shake ? { x: [0, -6, 6, -4, 4, 0] } : {}} transition={{ duration: 0.3 }} className="rounded-2xl border border-white/[0.08] bg-surface-card/60 p-4">
-                <div className="mb-2 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-purple">{t('Answer to earn a pack')}</div>
+              <motion.div key={shake} animate={shake ? { x: [0, -6, 6, -4, 4, 0] } : {}} transition={{ duration: 0.3 }} className="rounded-2xl bg-surface-card/60 p-4">
+                <div className="mb-2 font-poppins text-xs font-black text-white/70">{t('Answer to earn a pack')}</div>
                 <p className="mb-3 font-poppins text-base font-bold leading-snug text-white">{question.q}</p>
                 <div className="grid grid-cols-1 gap-2">
                   {question.options.map((opt, i) => {
@@ -119,12 +119,12 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
                         onClick={() => answer(i)}
                         className={`flex items-center justify-between rounded-xl border-2 px-3.5 py-3 text-left font-poppins text-sm font-bold transition-colors ${
                           state === 'idle'
-                            ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-purple/50'
+                            ? 'border-line bg-line/30 text-white hover:border-brand-purple/50'
                             : state === 'correct'
                               ? 'border-brand-green bg-brand-green/15 text-white'
                               : state === 'wrong'
                                 ? 'border-brand-red bg-brand-red/15 text-white'
-                                : 'border-white/5 bg-white/[0.02] text-white/35'
+                                : 'border-line bg-line/30 text-white/50'
                         }`}
                       >
                         {opt}
@@ -151,11 +151,11 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
               <motion.div
                 animate={{ scale: [1, 1.04, 1], boxShadow: ['0 0 20px rgba(206,130,255,0.3)', '0 0 45px rgba(206,130,255,0.6)', '0 0 20px rgba(206,130,255,0.3)'] }}
                 transition={{ duration: 1.2, repeat: Infinity }}
-                className="flex h-56 w-40 items-center justify-center rounded-2xl border-2 border-brand-purple/60 bg-gradient-to-b from-game-collection-purple to-game-collection-shadow"
+                className="flex h-56 w-40 items-center justify-center rounded-2xl bg-surface"
               >
-                <span className="font-poppins text-6xl font-black text-brand-purple/70">?</span>
+                <span className="font-poppins text-6xl font-black text-white/70">?</span>
               </motion.div>
-              <span className="font-poppins text-sm font-black uppercase tracking-[0.2em] text-brand-purple">{t('Tap to open')}</span>
+              <span className="font-poppins text-sm font-black text-white/70">{t('Tap to open')}</span>
             </motion.button>
           )}
 
@@ -165,7 +165,7 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
                 <PackBurst color={RARITY_META[card.rarity].glow} />
                 <BigCard card={card} />
               </div>
-              <button type="button" onClick={addToSquad} className="h-14 w-full rounded-2xl bg-brand-purple font-poppins text-lg font-black uppercase tracking-wide text-white">
+              <button type="button" onClick={addToSquad} className="h-14 w-full rounded-2xl bg-raised font-poppins text-lg font-black text-white">
                 {t('Add to squad')}
               </button>
             </motion.div>
@@ -174,11 +174,11 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
           {phase === 'complete' && (
             <motion.div key="complete" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-4 py-4 text-center">
               <div className="text-5xl">🏅</div>
-              <div className="font-poppins text-2xl font-black uppercase text-brand-purple">{t('Squad complete!')}</div>
-              <div className="rounded-2xl border-2 border-brand-gold/40 bg-brand-gold/10 px-6 py-3 font-poppins text-lg font-black text-brand-gold">
+              <div className="font-poppins text-2xl font-black text-white/70">{t('Squad complete!')}</div>
+              <div className="rounded-2xl bg-brand-gold/10 px-6 py-3 font-poppins text-lg font-black text-brand-gold">
                 {t('Reward: +2,000 🪙')}
               </div>
-              <button type="button" onClick={reset} className="mt-2 h-14 w-full rounded-2xl bg-brand-purple font-poppins text-lg font-black uppercase tracking-wide text-white">
+              <button type="button" onClick={reset} className="mt-2 h-14 w-full rounded-2xl bg-raised font-poppins text-lg font-black text-white">
                 {t('Start a new squad')}
               </button>
             </motion.div>
@@ -192,8 +192,8 @@ export function SquadCollection({ backHref }: { backHref?: string } = {}) {
 function Slot({ pos, card }: { pos: CardPos; card?: PlayerCard }) {
   if (!card) {
     return (
-      <div className="flex h-14 w-[62px] flex-col items-center justify-center rounded-lg border-2 border-dashed border-white/12">
-        <span className="font-poppins text-[11px] font-black" style={{ color: `${POS_COLOR[pos]}99` }}>{pos}</span>
+      <div className="flex h-14 w-[62px] flex-col items-center justify-center rounded-lg border-2 border-dashed border-line">
+        <span className="font-poppins text-xs font-black" style={{ color: `${POS_COLOR[pos]}99` }}>{pos}</span>
       </div>
     );
   }
@@ -207,7 +207,7 @@ function Slot({ pos, card }: { pos: CardPos; card?: PlayerCard }) {
       style={{ background: `linear-gradient(160deg, ${meta.from}, ${meta.to})`, borderColor: meta.glow, color: meta.text }}
     >
       <span className="font-poppins text-base font-black leading-none">{card.rating}</span>
-      <span className="mt-0.5 max-w-full truncate font-poppins text-[8px] font-black uppercase leading-tight">{lastName(card.name)}</span>
+      <span className="mt-0.5 max-w-full truncate font-poppins text-xs font-black leading-tight">{lastName(card.name)}</span>
     </motion.div>
   );
 }
@@ -220,22 +220,22 @@ function BigCard({ card }: { card: PlayerCard }) {
       initial={{ scale: 0, rotateY: 90 }}
       animate={{ scale: 1, rotateY: 0 }}
       transition={{ type: 'spring', stiffness: 220, damping: 18 }}
-      className="relative flex h-64 w-44 flex-col items-center rounded-2xl border-2 px-3 pt-4 shadow-[0_10px_40px_rgba(0,0,0,0.5)]"
+      className="relative flex h-64 w-44 flex-col items-center rounded-2xl border-2 px-3 pt-4"
       style={{ background: `linear-gradient(160deg, ${meta.from}, ${meta.to})`, borderColor: meta.glow, color: meta.text }}
     >
       <div className="absolute left-3 top-3 flex flex-col items-center leading-none">
         <span className="font-poppins text-3xl font-black">{card.rating}</span>
-        <span className="font-poppins text-xs font-black uppercase">{card.pos}</span>
+        <span className="font-poppins text-xs font-black">{card.pos}</span>
       </div>
       <div className="absolute right-3 top-3">
         <ClubCrest club={card.club} size={26} />
       </div>
       <div className="mt-9 flex size-20 items-center justify-center rounded-full bg-black/20 text-3xl">👤</div>
       <div className="mt-auto w-full pb-4 text-center">
-        <div className="truncate font-poppins text-base font-black uppercase">{lastName(card.name)}</div>
+        <div className="truncate font-poppins text-base font-black">{lastName(card.name)}</div>
         <div className="mt-1 flex items-center justify-center gap-1.5">
           <FlagChip country={card.nation} width={18} height={12} />
-          <span className="font-poppins text-[10px] font-black uppercase tracking-wide opacity-80">{t(meta.label)}</span>
+          <span className="font-poppins text-xs font-black opacity-80">{t(meta.label)}</span>
         </div>
       </div>
     </motion.div>

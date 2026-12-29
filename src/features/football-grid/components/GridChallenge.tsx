@@ -520,7 +520,7 @@ function announce(question: FootballGridChallengeQuestion, marks: { pick: number
 
 function Clock({ remaining, copy }: { remaining: number; copy: ChallengeCopy }) {
   return (
-    <span className={cn('rounded-full px-2.5 py-0.5 font-poppins text-xs font-black tabular-nums', remaining <= 3_000 ? 'bg-brand-red text-white' : 'bg-white/15 text-white')}>
+    <span className={cn('rounded-full px-2.5 py-0.5 font-poppins text-xs font-black tabular-nums', remaining <= 3_000 ? 'bg-brand-red text-play-ink' : 'bg-line/80 text-white')}>
       {fill(copy.seconds, { n: Math.max(0, Math.ceil(remaining / 1_000)) })}
     </span>
   );
@@ -534,7 +534,7 @@ function Card({ children }: { children: ReactNode }) {
       exit={{ opacity: 0, scale: 0.96 }}
       role="dialog"
       aria-live="assertive"
-      className="w-full max-w-sm rounded-3xl border-2 border-brand-orange bg-surface-page-alt p-4 text-center shadow-2xl"
+      className="w-full max-w-sm rounded-3xl bg-surface-page-alt p-4 text-center shadow-2xl"
     >
       {children}
     </motion.div>
@@ -545,7 +545,7 @@ function Card({ children }: { children: ReactNode }) {
 function ClockBar({ remaining, total }: { remaining: number; total: number }) {
   const ratio = Math.max(0, Math.min(1, remaining / total));
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
       <div className={cn('h-full rounded-full transition-[width] duration-200 ease-linear', remaining <= 3_000 ? 'bg-brand-red' : 'bg-brand-yellow')} style={{ width: `${ratio * 100}%` }} />
     </div>
   );
@@ -610,8 +610,8 @@ function LiveQuiz({ challenge, remaining, copy, title, watching, pending, onPick
   return (
     <div ref={focusRef} tabIndex={-1} className="w-full max-w-xl outline-none">
       <div className="flex items-center gap-2 px-3 sm:px-4">
-        <span className="shrink-0 rounded-full bg-brand-orange px-2.5 py-1 font-poppins text-[10px] font-black uppercase tracking-wide text-white">{copy.tag}</span>
-        <p className="line-clamp-2 min-w-0 flex-1 break-words font-poppins text-[13px] font-bold leading-snug text-white">{title}</p>
+        <span className="shrink-0 rounded-full bg-brand-orange px-2.5 py-1 font-poppins text-xs font-black text-play-ink">{copy.tag}</span>
+        <p className="line-clamp-2 min-w-0 flex-1 break-words font-poppins text-sm font-bold leading-snug text-white">{title}</p>
         {watching && challenge.status === 'quiz' && (
           <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
             {[0, 1, 2].map((dot) => (
@@ -639,7 +639,7 @@ function LiveQuiz({ challenge, remaining, copy, title, watching, pending, onPick
       />
       <p className="sr-only" aria-live="assertive">{announce(question, marks, copy)}</p>
       {!watching && marks.pick !== null && !marks.judged && (
-        <p role="status" className="mt-3 text-center font-poppins text-[12px] font-bold uppercase tracking-wide text-white/70">{copy.checking}</p>
+        <p role="status" className="mt-3 text-center font-poppins text-xs font-bold text-white/70">{copy.checking}</p>
       )}
     </div>
   );
@@ -695,19 +695,19 @@ export function GridChallengeOverlay({ state, selfUserId, rivalName, remaining, 
           {shown.kind === 'decide' && (
             <Card>
               <div className="flex items-start justify-between gap-2">
-                <p className="text-left font-poppins text-sm font-black uppercase tracking-wide text-brand-orange">{fill(copy.windowTitle, { rival: rivalName, name })}</p>
+                <p className="text-left font-poppins text-sm font-black text-white/70">{fill(copy.windowTitle, { rival: rivalName, name })}</p>
                 <Clock remaining={remaining} copy={copy} />
               </div>
-              <p className="mt-1 text-left font-poppins text-[12px] font-semibold text-white/70">{copy.windowBody}</p>
+              <p className="mt-1 text-left font-poppins text-xs font-semibold text-white/70">{copy.windowBody}</p>
               <div className="mt-3 flex gap-2">
-                <button type="button" disabled={pending || remaining <= 0} onClick={onCall} className="h-11 flex-1 rounded-xl bg-brand-orange font-poppins text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
-                <button type="button" disabled={pending || remaining <= 0} onClick={onWaive} className="h-11 flex-1 rounded-xl border-2 border-white/15 font-poppins text-xs font-black uppercase text-white/80 hover:bg-white/5 disabled:opacity-50">{copy.letStand}</button>
+                <button type="button" disabled={pending || remaining <= 0} onClick={onCall} className="h-12 flex-1 rounded-xl bg-raised font-poppins text-xs font-black text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
+                <button type="button" disabled={pending || remaining <= 0} onClick={onWaive} className="h-11 flex-1 rounded-xl border-2 border-line font-poppins text-xs font-black text-white/70 hover:bg-line/30 disabled:opacity-50">{copy.letStand}</button>
               </div>
             </Card>
           )}
           {shown.kind === 'awaiting' && (
             <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 shadow-lg">
-              <span className="font-poppins text-[11px] font-black uppercase tracking-wide text-white">{fill(copy.windowWaiting, { rival: rivalName })}</span>
+              <span className="font-poppins text-xs font-black text-white">{fill(copy.windowWaiting, { rival: rivalName })}</span>
               <Clock remaining={remaining} copy={copy} />
             </div>
           )}
@@ -772,7 +772,7 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
           aria-live="polite"
           className="absolute inset-0 z-40 grid place-items-center px-4"
         >
-          <div className="w-full max-w-sm overflow-hidden rounded-[24px] bg-surface-page shadow-2xl">
+          <div className="w-full max-w-sm overflow-hidden rounded-xl bg-surface-page shadow-2xl">
             <div className={cn('flex flex-col items-center px-4 pb-4 pt-5 text-white', passed ? 'bg-brand-green' : 'bg-brand-red')}>
               <motion.span
                 initial={{ scale: 0.4, rotate: -20 }}
@@ -784,11 +784,11 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
                   ? <Check className="size-7 text-brand-green" strokeWidth={3.5} />
                   : <X className="size-7 text-brand-red" strokeWidth={3.5} />}
               </motion.span>
-              <p className="mt-2 font-poppins text-2xl font-black uppercase leading-none tracking-wide">{verdict}</p>
-              <p className="mt-1.5 font-poppins text-[13px] font-semibold text-white/90">{fill(passed ? copy.stands : copy.off, { name: resolved.playerName })}</p>
+              <p className="mt-2 font-poppins text-2xl font-black leading-none">{verdict}</p>
+              <p className="mt-1.5 font-poppins text-sm font-semibold text-white">{fill(passed ? copy.stands : copy.off, { name: resolved.playerName })}</p>
             </div>
             {resolved.questions && resolved.correct && (
-              <div className="divide-y divide-white/10 px-4">
+              <div className="divide-y divide-line px-4">
                 {resolved.questions.map((question, index) => {
                   const right = resolved.correct![index];
                   const picked = resolved.picks?.[index] ?? null;
@@ -799,11 +799,11 @@ export function GridChallengeResult({ state, locale, serverTimeOffsetMs = 0 }: {
                         {ok ? <Check className="size-3.5 text-white" strokeWidth={3.5} /> : <X className="size-3.5 text-white" strokeWidth={3.5} />}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-poppins text-[11px] font-semibold text-white/60">{copy[question.kind]}</p>
-                        <p className="font-poppins text-[14px] font-black uppercase text-white">{challengeOptionLabel(question, question.options[right] ?? '', copy)}</p>
+                        <p className="truncate font-poppins text-xs font-semibold text-white/70">{copy[question.kind]}</p>
+                        <p className="font-poppins text-sm font-black text-white">{challengeOptionLabel(question, question.options[right] ?? '', copy)}</p>
                       </div>
                       {!ok && (
-                        <span className="shrink-0 rounded-[10px] border-2 border-brand-red px-2 py-1 font-poppins text-[11px] font-bold uppercase text-brand-red line-through decoration-2">
+                        <span className="shrink-0 rounded-lg border-2 border-brand-red px-2 py-1 font-poppins text-xs font-bold text-brand-red line-through decoration-2">
                           {picked === null ? copy.noAnswer : challengeOptionLabel(question, question.options[picked] ?? '', copy)}
                         </span>
                       )}
@@ -841,9 +841,9 @@ export function ProveItButton({ state, selfUserId, locale, pending, onCall }: {
   }
   if (!target || state.challenge?.status === 'window' || refusedKey === targetKey) return null;
   return (
-    <div data-prove-it className="mt-3 flex items-center gap-3 rounded-2xl border-2 border-brand-orange/60 bg-brand-orange/10 px-3 py-2">
-      <p className="flex-1 text-left font-poppins text-[12px] font-semibold text-white/80">{fill(copy.callHint, { name: target.playerName })}</p>
-      <button type="button" disabled={pending} onClick={onCall} className="h-10 shrink-0 rounded-xl bg-brand-orange px-4 font-poppins text-xs font-black uppercase text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
+    <div data-prove-it className="mt-3 flex items-center gap-3 rounded-2xl bg-raised px-3 py-2">
+      <p className="flex-1 text-left font-poppins text-xs font-semibold text-white/70">{fill(copy.callHint, { name: target.playerName })}</p>
+      <button type="button" disabled={pending} onClick={onCall} className="h-10 shrink-0 rounded-xl bg-raised px-4 font-poppins text-xs font-black text-white hover:brightness-110 disabled:opacity-50">{copy.call}</button>
     </div>
   );
 }

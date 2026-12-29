@@ -9,112 +9,112 @@
   --radius: 0.5rem;
   
   /* Design System - HSL Colors */
-  --background: 195 46% 5%;
-  --foreground: 0 0% 95%;
+  --background: 212.1 82.4% 6.7%; /* ground #03101F */
+  --foreground: 44.7 93.7% 87.6%; /* cream #FDEEC2 */
 
-  --card: 195 33% 16%;
-  --card-foreground: 0 0% 95%;
+  --card: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --card-foreground: 44.7 93.7% 87.6%; /* cream #FDEEC2 */
 
-  --popover: 220 15% 15%;
-  --popover-foreground: 0 0% 95%;
+  --popover: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --popover-foreground: 44.7 93.7% 87.6%; /* cream #FDEEC2 */
 
-  --primary: 145 60% 45%;
-  --primary-foreground: 220 20% 10%;
+  --primary: 53.9 100.0% 50.0%; /* action #FFE500 */
+  --primary-foreground: 212.0 81.8% 10.8%; /* surface #051A32 */
 
-  --secondary: 220 15% 20%;
-  --secondary-foreground: 0 0% 95%;
+  --secondary: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --secondary-foreground: 44.7 93.7% 87.6%; /* cream #FDEEC2 */
 
-  --muted: 220 15% 25%;
-  --muted-foreground: 220 10% 60%;
+  --muted: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --muted-foreground: 214.7 32.4% 72.7%; /* mist #A3B6D0 */
 
-  --accent: 145 60% 45%;
-  --accent-foreground: 220 20% 10%;
-  --overlay-bg: #131F24;
-  --overlay-accent: 198 93% 53%;
+  --accent: 53.9 100.0% 50.0%; /* action #FFE500 */
+  --accent-foreground: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --overlay-bg: #051A32;
+  --overlay-accent: 222.7 100.0% 74.9%; /* info #7FA4FF */
 
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --destructive-foreground: 44.7 93.7% 87.6%; /* cream #FDEEC2 */
 
-  --border: 220 15% 25%;
-  --input: 220 15% 25%;
-  --ring: 145 60% 45%;
+  --border: 212.2 54.3% 24.9%; /* line #1D3D62 */
+  --input: 212.2 54.3% 24.9%; /* line #1D3D62 */
+  --ring: 53.9 100.0% 50.0%; /* action #FFE500 */
 
   /* Brand palette — sourced from Figma. HSL form so Tailwind opacity
      modifiers (e.g. bg-brand-cyan/20) work without further config. */
-  --brand-blue: 226 100% 54%;       /* #1645FF — score pill, navbar, QUESTION pill */
-  --brand-yellow: 53 100% 50%;      /* #FFE500 — RP pills, level XP bar, splash */
-  --brand-green: 102 86% 38%;       /* #38B60E — PLAY AGAIN, correct answer */
-  --brand-red: 14 99% 50%;          /* #FB3101 — DEFEAT heading, wrong text */
-  --brand-red-soft: 0 100% 65%;     /* #FF4B4B — opponent ring, error states */
-  --brand-cyan: 199 91% 54%;        /* #1CB0F6 — info accent, settings icon */
+  --brand-blue: 225.1 96.8% 50.4%; /* friends #0643FB */
+  --brand-yellow: 53.9 100.0% 50.0%; /* action #FFE500 */
+  --brand-green: 104.1 73.9% 45.1%; /* win #4BC81E */
+  --brand-red: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-red-soft: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-cyan: 222.7 100.0% 74.9%; /* info #7FA4FF */
 
   /* Brand accent palette — neutrals + secondary brand colors. */
-  --brand-green-light: 88 98% 40%;  /* #58CC02 — bright lime, success accents */
-  --brand-green-bright: 84 100% 44%; /* #85E000 — placement counter / progress gradient stop */
-  --brand-orange: 36 100% 50%;      /* #FF9600 — warm accent / warning */
-  --brand-purple: 273 100% 75%;     /* #CE82FF — special-mode accent */
-  --brand-gold: 51 100% 50%;        /* #FFD700 — RP / leaderboard highlight */
+  --brand-green-light: 104.1 73.9% 45.1%; /* win #4BC81E */
+  --brand-green-bright: 104.1 73.9% 45.1%; /* win #4BC81E */
+  --brand-orange: 42.4 99.2% 49.8%; /* amber #FDB301 */
+  --brand-purple: 270.7 64.8% 72.2%; /* violet #B98AE6 */
+  --brand-gold: 42.4 99.2% 49.8%; /* amber #FDB301 */
   --brand-silver: 216 10% 80%;      /* #C7CBD1 — 2nd place (leaderboard podium) */
   --brand-bronze: 30 61% 50%;       /* #CD7F32 — 3rd place (leaderboard podium) */
-  --brand-slate: 200 16% 47%;       /* #56707A — muted text / secondary metadata */
+  --brand-slate: 214.7 32.4% 72.7%; /* mist #A3B6D0 */
 
   /* Surface palette — dark teal layered backgrounds. */
-  --surface-page: 199 47% 5%;       /* #071013 — deepest page bg (×31) */
-  --surface-page-alt: 222 35% 9%;   /* #0F1420 — alt page bg (×17) */
-  --surface-page-deep: 215 33% 9%;  /* #101820 — deeper page variant (×5) */
-  --surface-card-deep: 198 43% 9%;  /* #0D1B21 — chunky card bottom border (×43) */
-  --surface-card-deeper: 199 39% 11%; /* #0F1F26 — deepest card surface (×12) */
-  --surface-card: 195 33% 16%;      /* #1B2F36 — card body (×96; mirrors --card) */
-  --surface-card-tint: 198 31% 21%; /* #243B44 — card tint / hover (×61) */
-  --surface-card-light: 196 35% 25%; /* #2A4A55 — slate-like card surface (×5) */
-  --store-card: 193 39% 7%;         /* #0B1619 — store card / purchase + avatar modal bg */
-  --store-accent: 288 98% 46%;      /* #BA02E8 — store purple accent (card + modal borders) */
-  --surface-deep: 197 32% 14%;      /* #131F24 — overlay surface (×68) */
-  --surface-darkest: 215 31% 6%;    /* #0D1117 — deepest surface (×5) */
-  --surface-input: 207 27% 13%;     /* #17222A — input field bg (×5) */
-  --surface-row-deep: 200 60% 5%;   /* #041217 — recent-matches row body */
-  --surface-map-panel: 213 30% 16%; /* #1C2733 — matchmaking map overlay panel */
-  --surface-map-panel-deep: 212 33% 12%; /* #131C27 — match-found failure card */
-  --surface-mode-card: 120 38% 17%; /* #1A3A1A — mode-card body */
-  --surface-mode-card-hover: 120 33% 20%; /* #224422 — mode-card hover state */
-  --surface-mode-trough: 131 65% 8%; /* #07200C — mode-card progress trough */
-  --surface-mode-trough-deep: 120 45% 11%; /* #0F260F — mode-card trough (deeper) */
-  --surface-tournament-trough: 30 24% 8%; /* #1A1510 — gold-mode trough surface */
-  --surface-tournament-panel-from: 34 48% 11%; /* #2A1F0F — gold-mode panel gradient start */
-  --surface-tournament-panel-via: 35 27% 10%; /* #1F1A12 — gold-mode panel gradient mid */
-  --surface-auth-input: 197 41% 9%; /* #0d1a1f — auth input off-state bg */
-  --surface-play-card: 200 39% 12%; /* #13232B — play-redesign card body (×21) */
-  --surface-play-card-hover: 199 38% 15%; /* #182C35 — play-redesign card hover / ring */
+  --surface-page: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-page-alt: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-page-deep: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-card-deep: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-card-deeper: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-card: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-card-tint: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --surface-card-light: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --store-card: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --store-accent: 269.1 63.6% 42.0%; /* auction #6927AF */
+  --surface-deep: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-darkest: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-input: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --surface-row-deep: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-map-panel: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-map-panel-deep: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-mode-card: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-mode-card-hover: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --surface-mode-trough: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-mode-trough-deep: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-tournament-trough: 212.1 82.4% 6.7%; /* ground #03101F */
+  --surface-tournament-panel-from: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-tournament-panel-via: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-auth-input: 211.5 70.1% 17.1%; /* raised #0D2A4A */
+  --surface-play-card: 212.0 81.8% 10.8%; /* surface #051A32 */
+  --surface-play-card-hover: 211.5 70.1% 17.1%; /* raised #0D2A4A */
 
   /* Brand color shade/tint variants. */
-  --brand-green-deep: 102 86% 31%;  /* #2D950B — brand-green hover/active (×6) */
-  --brand-green-darkest: 117 53% 17%; /* #164314 — completed-state card bg */
-  --brand-yellow-deep: 50 100% 49%; /* #FCD200 — slightly darker yellow (×13) */
-  --brand-yellow-soft: 47 92% 63%;  /* #F8D34A — softer yellow (×10) */
-  --brand-red-light: 0 100% 71%;    /* #FF6B6B — lighter red (×10) */
-  --brand-red-deep: 0 71% 57%;      /* #E04242 — deeper red (×5) */
-  --brand-cyan-deep: 200 79% 47%;   /* #1899D6 — deeper cyan (×5) */
-  --brand-red-pale: 0 100% 77%;     /* #FF8A8A — pale red text on dark surfaces (rival, loss) */
-  --brand-blue-soft: 228 100% 70%;  /* #6684FF — lighter blue ring / border accent */
-  --brand-blue-light: 228 100% 78%; /* #8FA6FF — light blue text accent */
+  --brand-green-deep: 103.9 90.5% 37.1%; /* winp #37B409 */
+  --brand-green-darkest: 149.3 58.9% 14.3%; /* windeep #0F3A24 */
+  --brand-yellow-deep: 54.0 100.0% 45.1%; /* actionp #E6CF00 */
+  --brand-yellow-soft: 53.9 100.0% 50.0%; /* action #FFE500 */
+  --brand-red-light: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-red-deep: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-cyan-deep: 222.7 100.0% 74.9%; /* info #7FA4FF */
+  --brand-red-pale: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-blue-soft: 222.7 100.0% 74.9%; /* info #7FA4FF */
+  --brand-blue-light: 222.7 100.0% 74.9%; /* info #7FA4FF */
 
   /* Brand accent variants. */
-  --brand-orange-light: 22 100% 62%; /* #FF8A3D — softer orange */
-  --brand-orange-deep: 35 100% 43%; /* #DB8200 — orange button press shadow */
-  --brand-gold-deep: 43 89% 38%;    /* #B8860B — darker gold */
-  --brand-gold-press: 40 100% 40%; /* #CC8800 — gold CTA press shadow */
-  --brand-gold-ink: 47 100% 30%;   /* #9A7900 — daily XP pill text */
-  --brand-gold-fill-deep: 53 100% 32%; /* #A18F00 — daily XP bar fill */
-  --brand-red-rust: 15 73% 42%;    /* #B8401D — loss-pill surface */
-  --brand-red-rust-deep: 1 49% 21%; /* #4D1C1B — RP-loss pill surface */
-  --brand-red-soft-deep: 0 60% 52%; /* #CC3E3E — red-soft button press shadow */
-  --brand-slate-deep: 197 19% 28%;  /* #3A4F56 — darker slate */
-  --brand-slate-light: 200 22% 68%; /* #9CB6C2 — light slate / muted text on dark surfaces */
+  --brand-orange-light: 42.4 99.2% 49.8%; /* amber #FDB301 */
+  --brand-orange-deep: 41.2 100.0% 39.4%; /* amberp #C98A00 */
+  --brand-gold-deep: 41.2 100.0% 39.4%; /* amberp #C98A00 */
+  --brand-gold-press: 41.2 100.0% 39.4%; /* amberp #C98A00 */
+  --brand-gold-ink: 42.3 100.0% 23.9%; /* goldink #7A5600 */
+  --brand-gold-fill-deep: 42.3 100.0% 23.9%; /* goldink #7A5600 */
+  --brand-red-rust: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-red-rust-deep: 336.5 45.1% 20.0%; /* lossdeep #4A1C2E */
+  --brand-red-soft-deep: 2.3 100.0% 68.8%; /* loss #FF6660 */
+  --brand-slate-deep: 212.2 54.3% 24.9%; /* line #1D3D62 */
+  --brand-slate-light: 214.7 32.4% 72.7%; /* mist #A3B6D0 */
 
-  --font-weight-medium: 600;
-  --font-weight-normal: 400;
-  --chart-1: 145 60% 45%;
-  --chart-2: 145 60% 55%;
+  --font-weight-medium: 500;
+  --font-weight-normal: 500;
+  --chart-1: 104.1 73.9% 45.1%; /* win #4BC81E */
+  --chart-2: 104.1 73.9% 45.1%; /* win #4BC81E */
 }
 
 
@@ -125,7 +125,8 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
+    font-weight: 500;
   }
 
   /* iOS Safari auto-zooms the page when a focused form control has a font-size
@@ -281,7 +282,7 @@
 
   .font-poppins {
     font-family: 'Poppins', sans-serif;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
   }
 }
@@ -397,6 +398,8 @@ html:lang(ar) :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left,
    and translated compounds wider than their container. Explicit component
    whitespace and wrapping utilities still take precedence. */
 @layer base {
+  /* Titles and filled buttons speak in bold; everything else reads at 500. */
+  h1, h2, h3, button:where(.bg-brand-yellow, .bg-raised, .bg-white), a:where(.bg-brand-yellow, .bg-raised, .bg-white) { font-weight: 700; }
   :where(h1, h2, h3, h4, h5, h6, p, li, label, button, [role="button"], [role="alert"], [role="status"]) {
     overflow-wrap: anywhere;
   }

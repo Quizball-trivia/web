@@ -21,7 +21,7 @@ import { TitleReveal } from "./TitleReveal";
 
 type Rarity = NonNullable<Collectible["entry"]["rarity"]>;
 
-const NAVY = "#0E1B3D";
+const NAVY = "#051A32";
 
 /** One colour per rarity, as the Collection's tags (flat bands, never a glow: owner rule). */
 const RARITY: Record<Rarity, { color: string; wait: number; burst: boolean }> = {
@@ -144,7 +144,7 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
         <motion.div
           key="unlock"
           ref={dialog}
-          className="fixed inset-0 z-[95] flex items-center justify-center overflow-hidden bg-[#070D1F] px-4"
+          className="fixed inset-0 z-[95] flex items-center justify-center overflow-hidden bg-[#03101F] px-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -154,7 +154,7 @@ export function UnlockMoment({ queue, owner, onDone, onSee, onEquip, canEquip, o
           data-unlock-moment
         >
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: TICKET_STRIPES }} />
-          <button type="button" onClick={finish} aria-label={t("common.close")} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+          <button type="button" onClick={finish} aria-label={t("common.close")} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
             <X className="size-4" strokeWidth={2.5} />
           </button>
           <Stage key={`${index}:${queue[index]!.item.key}`} entry={queue[index]!} owner={owner} position={queue.length > 1 ? `${index + 1} / ${queue.length}` : null} last={index + 1 >= queue.length} onNext={next} onSee={onSee} onEquip={onEquip && (!canEquip || canEquip(queue[index]!.item)) ? onEquip : undefined} onRevealed={reveal} />
@@ -225,9 +225,9 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
 
   return (
     <div className="relative flex w-full max-w-[360px] flex-col items-center" onClick={shown ? undefined : reveal} data-unlock-stage={shown ? "shown" : "back"} data-unlock-kind={item.slot} data-unlock-rarity={item.entry.rarity ?? "common"}>
-      <p className={cn("mb-4 font-poppins text-[11px] font-bold uppercase tracking-[0.22em] transition-opacity", shown ? "opacity-100" : "opacity-0")} style={{ color: r.color }}>
+      <p className={cn("mb-4 font-poppins text-xs font-bold transition-opacity", shown ? "opacity-100" : "opacity-0")} style={{ color: r.color }}>
         {kicker ?? kindLabel(copy, item.slot)}
-        {position && <span className="ml-2 text-white/40">{position}</span>}
+        {position && <span className="ml-2 text-white/50">{position}</span>}
       </p>
 
       {titleEntry ? (
@@ -268,13 +268,13 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
           }}
         >
           {/* Back: the rarity band on the ticket navy. */}
-          <div className={cn("absolute inset-0 overflow-hidden rounded-[18px] ring-1 ring-white/15 [backface-visibility:hidden]", reduce && "hidden")} style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
+          <div className={cn("absolute inset-0 overflow-hidden rounded-xl ring-1 ring-line [backface-visibility:hidden]", reduce && "hidden")} style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
             <div className="absolute inset-x-0 top-1/2 h-14 -translate-y-1/2" style={{ backgroundColor: r.color }} />
-            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center font-poppins text-[13px] font-extrabold uppercase tracking-[0.24em]" style={{ color: NAVY }}>{rarityLabel}</div>
-            <div className="absolute inset-3 rounded-[12px] border-2" style={{ borderColor: `${r.color}66` }} />
+            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center font-poppins text-sm font-extrabold" style={{ color: NAVY }}>{rarityLabel}</div>
+            <div className="absolute inset-3 rounded-xl border-2" style={{ borderColor: `${r.color}66` }} />
           </div>
           {/* Face: the item as the Collection draws it, moving. */}
-          <div className={cn("absolute inset-0 overflow-hidden rounded-[18px] bg-white/[0.04] ring-2 [backface-visibility:hidden]", !reduce && "[transform:rotateY(180deg)]")} style={{ ["--tw-ring-color" as string]: r.color }}>
+          <div className={cn("absolute inset-0 overflow-hidden rounded-xl bg-line/30 ring-2 [backface-visibility:hidden]", !reduce && "[transform:rotateY(180deg)]")} style={{ ["--tw-ring-color" as string]: r.color }}>
             {shown && face ? <div className="absolute inset-[9%] flex items-center justify-center">{face}</div> : shown && (item.slot === "stadium" && item.entry.itemId && item.entry.itemId in STADIUM_BY_ID ? (
               // A wide picture on a tall card: full height, centred, sides cropped evenly.
               <div className="absolute inset-y-0 left-1/2 aspect-[400/240] h-full -translate-x-1/2">
@@ -293,22 +293,22 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
       <AnimatePresence>
         {shown && (
           <motion.div className="mt-5 flex w-full flex-col items-center text-center" aria-live="polite" initial={reduce ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: reduce ? 0 : 0.35, duration: 0.3 }}>
-            {!titleEntry && <h2 className="font-poppins text-[24px] font-extrabold uppercase leading-tight text-white">{item.name}</h2>}
-            <p className="mt-1 font-poppins text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: r.color }}>{rarityLabel}</p>
-            {how && <p className="mt-2 max-w-[300px] font-poppins text-[13px] font-medium leading-snug text-white/65">{how}</p>}
+            {!titleEntry && <h2 className="font-poppins text-3xl font-extrabold leading-tight text-white">{item.name}</h2>}
+            <p className="mt-1 font-poppins text-xs font-bold" style={{ color: r.color }}>{rarityLabel}</p>
+            {how && <p className="mt-2 max-w-[300px] font-poppins text-sm font-medium leading-snug text-white/70">{how}</p>}
             <div className="mt-6 flex w-full flex-col gap-2">
               {onEquip && (
-                <button type="button" onClick={() => void doEquip()} disabled={equip !== "idle"} className="h-12 w-full rounded-full bg-brand-yellow font-poppins text-[13px] font-bold uppercase tracking-[0.08em] text-[#0E1B3D] outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70" data-unlock-equip={equip}>
+                <button type="button" onClick={() => void doEquip()} disabled={equip !== "idle"} className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-[#051A32] outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70" data-unlock-equip={equip}>
                   {equip === "done" ? copy.ui.equipped : equip === "busy" ? t("wlRewards.equipping") : copy.ui.equip}
                 </button>
               )}
               <div className="flex gap-2">
                 {onSee && (
-                  <button type="button" onClick={() => onSee(item)} className="h-11 flex-1 rounded-full bg-white/10 font-poppins text-[12px] font-bold uppercase tracking-[0.08em] text-white outline-none transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-see>
+                  <button type="button" onClick={() => onSee(item)} className="h-11 flex-1 rounded-full bg-line/50 font-poppins text-xs font-bold text-white outline-none transition-colors hover:bg-line/80 focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-see>
                     {copy.ui.seeInCollection}
                   </button>
                 )}
-                <button ref={nextButton} type="button" onClick={up ? onNext : undefined} disabled={!up} className={cn("h-11 flex-1 rounded-full font-poppins text-[12px] font-bold uppercase tracking-[0.08em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-60", onEquip ? "bg-white/10 text-white hover:bg-white/15" : "bg-brand-yellow text-[#0E1B3D] hover:opacity-90")} data-unlock-next>
+                <button ref={nextButton} type="button" onClick={up ? onNext : undefined} disabled={!up} className={cn("h-11 flex-1 rounded-full font-poppins text-xs font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-60", onEquip ? "bg-line/50 text-white hover:bg-line/80" : "bg-brand-yellow text-[#051A32] hover:opacity-90")} data-unlock-next>
                   {last ? t("wlRewards.done") : t("wlRewards.next")}
                 </button>
               </div>
@@ -317,7 +317,7 @@ function Stage({ entry, owner, position, last, onNext, onSee, onEquip, onReveale
         )}
       </AnimatePresence>
       {!shown && (
-        <button type="button" onClick={reveal} autoFocus className="mt-6 h-10 rounded-full px-5 font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-white/45 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-skip>
+        <button type="button" onClick={reveal} autoFocus className="mt-6 h-10 rounded-full px-5 font-poppins text-xs font-bold text-white/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-unlock-skip>
           {copy.ui.tapToReveal}
         </button>
       )}

@@ -38,7 +38,7 @@ export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: b
   // While the cards play, and until a question's clock really starts (a reload mid-animation has no animation to wait
   // for), the panel holds: an answer before then would be refused.
   const early = (state.phase.k === "challenge" || state.phase.k === "scout") && now < state.opensAt - 250;
-  if (held || early) return <div aria-busy className="flex h-11 items-center justify-center rounded-xl bg-surface-page-alt text-xs font-bold text-white/50">{props.heldText ?? "…"}</div>;
+  if (held || early) return <div aria-busy className="flex h-11 items-center justify-center rounded-xl bg-surface-page-alt text-xs font-bold text-white/70">{props.heldText ?? "…"}</div>;
   const me = state.seats[mySeat];
   const mine = canAct(state, mySeat);
   const other = state.seats[state.turn]?.name ?? "";
@@ -68,7 +68,7 @@ export function ActionPanel(props: BoardScreenProps & { copy: BoardCopy; held: b
   }
   if (p.k === "roll") {
     if (!mine) return <WaitPanel text={copy.rolling(other)} />;
-    return <button type="button" onClick={() => onAction({ k: "roll" })} className={cn(secondaryButton, "w-full border-brand-blue bg-brand-blue hover:bg-brand-blue/85")}>{copy.roll}</button>;
+    return <button type="button" onClick={() => onAction({ k: "roll" })} className={cn(secondaryButton, "w-full border-brand-blue bg-raised hover:bg-line")}>{copy.roll}</button>;
   }
   if (p.k === "jail") {
     if (!mine) return <WaitPanel text={copy.event.jail.stays(other)} />;

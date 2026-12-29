@@ -43,7 +43,7 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
   return (
     <div className="relative w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto" data-play-hot={card.slug} onPointerEnter={enter} onPointerLeave={leave}>
       <button type="button" onClick={play ?? undefined} disabled={!play} aria-label={card.title}
-        className={cn("flex h-full w-full flex-col overflow-hidden rounded-[18px] bg-brand-blue text-center ring-1 ring-white/[0.08] transition-colors hover:bg-brand-blue-soft/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default")}>
+        className={cn("flex h-full w-full flex-col overflow-hidden rounded-xl bg-raised text-center ring-1 ring-line transition-colors hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-default")}>
         <span className="relative block aspect-[16/10] w-full overflow-hidden">
           {snapshot
             ? <span className="absolute inset-0 flex items-center"><SnippetStage slug={card.slug} glow={KIND_COLOR[card.kind]} frame="still" /></span>
@@ -58,22 +58,22 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
           </AnimatePresence>
         </span>
         <div className="flex flex-1 flex-col items-center px-4 pb-4 pt-3">
-          <h3 className="line-clamp-2 text-[19px] uppercase leading-[1.08] text-white md:text-[22px]" style={poppins}>{card.title}</h3>
-          <p className="mt-1.5 line-clamp-3 font-poppins text-[12px] leading-snug text-white/85 md:text-[13px]">{card.description}</p>
+          <h3 className="line-clamp-2 text-xl leading-[1.08] text-white md:text-xl" style={poppins}>{card.title}</h3>
+          <p className="mt-1.5 line-clamp-3 font-poppins text-xs leading-snug text-white md:text-sm">{card.description}</p>
           <CardBadges card={card} env={env} className="mt-2 justify-center" />
-          <span className={cn("mt-auto inline-flex h-10 min-w-[112px] items-center justify-center gap-1.5 rounded-[10px] px-6 pt-0 text-[15px] uppercase tracking-wide",
-            play ? "bg-brand-yellow text-black" : "bg-white/[0.08] text-white/60")} style={{ ...poppins, marginTop: 14 }}>
+          <span className={cn("mt-auto inline-flex h-10 min-w-[112px] items-center justify-center gap-1.5 rounded-lg px-6 pt-0 text-base",
+            play ? "bg-brand-yellow text-black" : "bg-line/50 text-white/70")} style={{ ...poppins, marginTop: 14 }}>
             {card.dailyDone && !play ? <><Check className="size-4" strokeWidth={3} />{t("play.completed")}</> : t("playSeason3.play")}
           </span>
         </div>
       </button>
       {badge && (
-        <span className={cn("pointer-events-none absolute left-2.5 top-2.5 rounded-[6px] px-2 py-0.5 font-poppins text-[10px] font-black uppercase tracking-wide text-white", badge.tone)}>{badge.text}</span>
+        <span className={cn("pointer-events-none absolute left-2.5 top-2.5 rounded-lg px-2 py-0.5 font-poppins text-xs font-black text-white", badge.tone)}>{badge.text}</span>
       )}
       {/* Touch only, on the picture's bottom-left corner, like the other game cards. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[16/10]">
         <button type="button" aria-label={t("playSeason3.previewOf", { title: card.title })} onClick={() => setSheet(true)} data-play-preview-open={card.slug}
-          className={cn("pointer-events-auto absolute bottom-2 left-2 z-10 hidden h-7 items-center gap-1 rounded-full bg-black/60 font-poppins text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-sm [@media(hover:none)]:inline-flex",
+          className={cn("pointer-events-auto absolute bottom-2 left-2 z-10 hidden h-7 items-center gap-1 rounded-full bg-black/60 font-poppins text-xs font-bold text-white backdrop-blur-sm [@media(hover:none)]:inline-flex",
             snapshot ? "w-7 justify-center" : "pl-2 pr-2.5")}>
           <Play className="size-3 fill-current" />{!snapshot && t("playSeason3.preview")}
         </button>
@@ -83,7 +83,7 @@ function HotCard({ card, env, rank, trending }: { card: Season3Card; env: CardEn
       </AnimatePresence>
       <button type="button" aria-pressed={fav} aria-label={t(fav ? "playSeason3.unpin" : "playSeason3.pin", { title: card.title })}
         onClick={() => env.onToggleFav(card.slug)}
-        className={cn("absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm transition-colors", fav ? "text-brand-yellow" : "text-white/80 hover:text-white")}>
+        className={cn("absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-black/30 backdrop-blur-sm transition-colors", fav ? "text-brand-yellow" : "text-white/70 hover:text-white")}>
         <Star className={cn("size-[18px]", fav && "fill-current")} />
       </button>
     </div>
@@ -101,7 +101,7 @@ export function HotGames({ cards, env, trending, variant = "hot" }: { cards: Sea
   const ranked = variant === "ranked";
   return (
     <section data-play-section={variant}>
-      <h2 className="mb-2.5 flex items-center gap-2 text-[15px] uppercase text-white md:text-lg" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600 }}>
+      <h2 className="mb-2.5 flex items-center gap-2 text-base text-white md:text-lg" style={{ fontFamily: "'Poppins', sans-serif", }}>
         {ranked ? <Trophy className="size-5 text-brand-yellow" /> : <Flame className="size-5 fill-brand-orange text-brand-orange" />}
         {t(ranked ? "playSeason3.ranked" : "playSeason3.hotGames")}
       </h2>

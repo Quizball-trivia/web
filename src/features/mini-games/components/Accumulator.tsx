@@ -87,15 +87,15 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Accumulator')}
       subtitle={t('Five legs. One stake. All must land.')}
-      accent="#58CC02"
-      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#58CC02" />}
+      accent="#4BC81E"
+      headerRight={<StatPill label={t('Points')} value={points.toLocaleString()} color="#4BC81E" />}
     >
       <AnimatePresence mode="wait">
         {/* ── SELECT ── */}
         {phase === 'select' && (
           <motion.div key="select" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 flex flex-1 flex-col">
             <div className="mb-2 flex items-center justify-between">
-              <span className="font-poppins text-xs font-black uppercase tracking-wide text-white/50">{t('Pick 5 legs · {n}/5', { n: picked.length })}</span>
+              <span className="font-poppins text-xs font-black text-white/70">{t('Pick 5 legs · {n}/5', { n: picked.length })}</span>
               <span className="font-poppins text-sm font-black text-brand-green">{formatOdds(combinedOdds)}x</span>
             </div>
             <div className="space-y-2">
@@ -108,14 +108,14 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
                     onClick={() => toggle(q.id)}
                     disabled={!sel && picked.length >= 5}
                     className={`flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors disabled:opacity-40 ${
-                      sel ? 'border-brand-green bg-brand-green/10' : 'border-white/10 bg-white/[0.03]'
+                      sel ? 'border-brand-green bg-brand-green/10' : 'border-line bg-line/30'
                     }`}
                   >
-                    <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${sel ? 'border-brand-green bg-brand-green text-black' : 'border-white/25'}`}>
+                    <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${sel ? 'border-white bg-white text-black' : 'border-line'}`}>
                       {sel && <Check className="size-3" />}
                     </span>
                     <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere] leading-snug font-poppins text-sm font-bold text-white">{q.q}</span>
-                    <span className="shrink-0 rounded-md bg-white/[0.06] px-2 py-1 font-poppins text-xs font-black tabular-nums text-brand-green">{formatOdds(oddsFor(q))}</span>
+                    <span className="shrink-0 rounded-md bg-line/30 px-2 py-1 font-poppins text-xs font-black tabular-nums text-brand-green">{formatOdds(oddsFor(q))}</span>
                   </button>
                 );
               })}
@@ -125,7 +125,7 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
                 type="button"
                 onClick={() => setPhase('stake')}
                 disabled={picked.length !== 5}
-                className="h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white transition-opacity disabled:opacity-35"
+                className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink transition-opacity disabled:opacity-35"
               >
                 {t('Continue · {odds}x', { odds: formatOdds(combinedOdds) })}
               </button>
@@ -138,7 +138,7 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
           <motion.div key="stake" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-4 space-y-4">
             <ReturnPanel stake={stake} secured={stake} potential={potentialReturn} label={t('Potential return')} leg={0} total={5} />
             <div>
-              <div className="mb-2 font-poppins text-xs font-black uppercase tracking-wide text-white/50">{t('Your stake')}</div>
+              <div className="mb-2 font-poppins text-xs font-black text-white/70">{t('Your stake')}</div>
               <div className="grid grid-cols-3 gap-2">
                 {STAKES.map((s) => (
                   <button
@@ -147,7 +147,7 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
                     onClick={() => setStake(s)}
                     disabled={s > points}
                     className={`rounded-2xl border-2 py-3 font-poppins text-lg font-black tabular-nums transition-colors disabled:opacity-30 ${
-                      stake === s ? 'border-brand-green bg-brand-green/10 text-brand-green' : 'border-white/10 bg-white/[0.03] text-white'
+                      stake === s ? 'border-brand-green bg-brand-green/10 text-brand-green' : 'border-line bg-line/30 text-white'
                     }`}
                   >
                     {s}
@@ -155,10 +155,10 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
                 ))}
               </div>
             </div>
-            <button type="button" onClick={placeBet} className="h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white">
+            <button type="button" onClick={placeBet} className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink">
               {t('Place bet · {stake}', { stake: money(stake) })}
             </button>
-            <button type="button" onClick={() => setPhase('select')} className="w-full font-poppins text-xs font-black uppercase text-white/40 hover:text-white/70">
+            <button type="button" onClick={() => setPhase('select')} className="w-full font-poppins text-xs font-black text-white/50 hover:text-white/70">
               {t('Back to legs')}
             </button>
           </motion.div>
@@ -169,7 +169,7 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
           <motion.div key={`play-${leg}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} className="mt-4 space-y-4">
             <ReturnPanel stake={stake} secured={securedReturn} potential={potentialReturn} label={t('Return so far')} leg={leg} total={legs.length} />
             <LegDots total={legs.length} done={leg} />
-            <QuestionBlock q={legs[leg]} selected={selected} onAnswer={answer} odds={oddsFor(legs[leg])} legNo={leg + 1} accent="#58CC02" />
+            <QuestionBlock q={legs[leg]} selected={selected} onAnswer={answer} odds={oddsFor(legs[leg])} legNo={leg + 1} accent="#4BC81E" />
           </motion.div>
         )}
 
@@ -177,16 +177,16 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
         {phase === 'cashout' && (
           <motion.div key="cashout" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="mt-4 space-y-4">
             <ReturnPanel stake={stake} secured={securedReturn} potential={potentialReturn} label={t('4 of 5 landed!')} leg={leg} total={legs.length} />
-            <div className="rounded-2xl border-2 border-brand-yellow/40 bg-brand-yellow/[0.06] p-4 text-center">
-              <div className="font-poppins text-sm font-black uppercase text-brand-yellow">{t('Take the money or go for it?')}</div>
-              <p className="mt-1 font-poppins text-xs font-semibold text-white/55">{t('One leg left. Cash out now, or risk it for the full {amount}.', { amount: money(potentialReturn) })}</p>
+            <div className="rounded-2xl border-2 border-raised bg-raised p-4 text-center">
+              <div className="font-poppins text-sm font-black text-brand-yellow">{t('Take the money or go for it?')}</div>
+              <p className="mt-1 font-poppins text-xs font-semibold text-white/70">{t('One leg left. Cash out now, or risk it for the full {amount}.', { amount: money(potentialReturn) })}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={cashOut} className="h-16 rounded-2xl bg-brand-yellow font-poppins text-base font-black uppercase text-black">
+              <button type="button" onClick={cashOut} className="h-16 rounded-2xl bg-brand-yellow font-poppins text-base font-black text-black">
                 {t('Cash out')}
                 <div className="font-poppins text-sm tabular-nums">{money(securedReturn)}</div>
               </button>
-              <button type="button" onClick={() => setPhase('play')} className="h-16 rounded-2xl border-2 border-brand-green bg-brand-green/10 font-poppins text-base font-black uppercase text-brand-green">
+              <button type="button" onClick={() => setPhase('play')} className="h-16 rounded-2xl bg-raised font-poppins text-base font-black text-brand-green">
                 {t('Final leg')}
                 <div className="font-poppins text-sm tabular-nums">{money(potentialReturn)}</div>
               </button>
@@ -198,15 +198,15 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
         {phase === 'result' && result && (
           <motion.div key="result" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-col items-center gap-4 text-center">
             <div className="text-5xl">{result.won ? '🎉' : '💥'}</div>
-            <div className="font-poppins text-2xl font-black uppercase" style={{ color: result.won ? '#58CC02' : '#FB3101' }}>
+            <div className="font-poppins text-2xl font-black" style={{ color: result.won ? '#4BC81E' : '#FF6660' }}>
               {result.won ? t('Bet won!') : t('Busted on leg {n}', { n: result.bustLeg ?? '' })}
             </div>
             {result.won ? (
               <div className="font-poppins text-4xl font-black tabular-nums text-brand-green">+{money(result.payout)}</div>
             ) : (
-              <div className="font-poppins text-sm font-semibold text-white/50">{t('Lost your {stake} stake — one leg let it down.', { stake: money(stake) })}</div>
+              <div className="font-poppins text-sm font-semibold text-white/70">{t('Lost your {stake} stake — one leg let it down.', { stake: money(stake) })}</div>
             )}
-            <button type="button" onClick={reset} className="mt-2 h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white">
+            <button type="button" onClick={reset} className="mt-2 h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink">
               {t('New accumulator')}
             </button>
           </motion.div>
@@ -219,8 +219,8 @@ export function Accumulator({ backHref }: { backHref?: string } = {}) {
 function ReturnPanel({ stake, secured, potential, label, leg, total }: { stake: number; secured: number; potential: number; label: string; leg: number; total: number }) {
   const t = useMiniT();
   return (
-    <div className="rounded-2xl border-2 border-brand-green/30 bg-gradient-to-b from-brand-green/[0.1] to-transparent p-4 text-center">
-      <div className="font-poppins text-[11px] font-black uppercase tracking-[0.15em] text-brand-green/80">{label}</div>
+    <div className="rounded-2xl bg-surface p-4 text-center">
+      <div className="font-poppins text-xs font-black text-brand-green/80">{label}</div>
       <AnimatePresence mode="popLayout">
         <motion.div
           key={secured}
@@ -232,9 +232,9 @@ function ReturnPanel({ stake, secured, potential, label, leg, total }: { stake: 
           {money(secured)}
         </motion.div>
       </AnimatePresence>
-      <div className="mt-1 flex items-center justify-center gap-1.5 font-poppins text-[11px] font-bold text-white/45">
+      <div className="mt-1 flex items-center justify-center gap-1.5 font-poppins text-xs font-bold text-white/50">
         <TrendingUp className="size-3" /> {t('if it lands:')} <span className="text-white">{money(potential)}</span>
-        <span className="text-white/25">·</span> {t('{leg}/{total} legs', { leg, total })}
+        <span className="text-white/50">·</span> {t('{leg}/{total} legs', { leg, total })}
       </div>
     </div>
   );
@@ -244,7 +244,7 @@ function LegDots({ total, done }: { total: number; done: number }) {
   return (
     <div className="flex justify-center gap-1.5">
       {Array.from({ length: total }).map((_, i) => (
-        <div key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-brand-green' : i === done ? 'bg-brand-yellow' : 'bg-white/10'}`} />
+        <div key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-brand-green' : i === done ? 'bg-brand-yellow' : 'bg-line/50'}`} />
       ))}
     </div>
   );
@@ -268,10 +268,10 @@ function QuestionBlock({
   const t = useMiniT();
   const answered = selected !== null;
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-surface-card/60 p-4">
+    <div className="rounded-2xl bg-surface-card/60 p-4">
       <div className="mb-2 flex items-center justify-between">
-        <span className="font-poppins text-[10px] font-black uppercase tracking-wider" style={{ color: accent }}>{t('Leg {n}', { n: legNo })}</span>
-        <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-poppins text-xs font-black tabular-nums" style={{ color: accent }}>{formatOdds(odds)}x</span>
+        <span className="font-poppins text-xs font-black" style={{ color: accent }}>{t('Leg {n}', { n: legNo })}</span>
+        <span className="rounded-md bg-line/30 px-2 py-0.5 font-poppins text-xs font-black tabular-nums" style={{ color: accent }}>{formatOdds(odds)}x</span>
       </div>
       <p className="[overflow-wrap:anywhere] mb-3 font-poppins text-base font-bold leading-snug text-white">{q.q}</p>
       <div className="grid grid-cols-1 gap-2">
@@ -287,12 +287,12 @@ function QuestionBlock({
               onClick={() => onAnswer(i)}
               className={`flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-3 text-start font-poppins text-sm font-bold transition-colors ${
                 state === 'idle'
-                  ? 'border-white/10 bg-white/[0.03] text-white hover:border-white/30'
+                  ? 'border-line bg-line/30 text-white hover:border-line'
                   : state === 'correct'
                     ? 'border-brand-green bg-brand-green/15 text-white'
                     : state === 'wrong'
                       ? 'border-brand-red bg-brand-red/15 text-white'
-                      : 'border-white/5 bg-white/[0.02] text-white/35'
+                      : 'border-line bg-line/30 text-white/50'
               }`}
             >
               <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>

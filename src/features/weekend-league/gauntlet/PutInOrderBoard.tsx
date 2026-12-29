@@ -55,9 +55,9 @@ function Row({
       <div
         {...dragProps}
         className={cn(
-          'flex items-center gap-2 rounded-[14px] px-3 py-3 transition-all sm:gap-3 sm:p-3',
-          verdict == null && !disabled && 'cursor-grab touch-none bg-white/[0.04] hover:bg-white/[0.07] active:cursor-grabbing',
-          verdict == null && disabled && 'bg-white/[0.04]',
+          'flex items-center gap-2 rounded-xl px-3 py-3 transition-all sm:gap-3 sm:p-3',
+          verdict == null && !disabled && 'cursor-grab touch-none bg-line/30 hover:bg-line/50 active:cursor-grabbing',
+          verdict == null && disabled && 'bg-line/30',
           verdict === true && 'bg-brand-green/12',
           verdict === false && 'bg-brand-red-soft/12',
           isDragging && 'scale-[1.02] shadow-xl',
@@ -65,19 +65,19 @@ function Row({
       >
         <div
           className={cn(
-            'font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-[30px] text-white sm:h-16 sm:w-24',
+            'font-poppins flex h-14 w-20 shrink-0 items-center justify-center rounded-xl text-white sm:h-16 sm:w-24',
             verdict === false
-              ? 'bg-brand-red-soft shadow-[0_0_10px_rgba(255,75,75,0.35)]'
-              : 'bg-brand-green shadow-[0_0_10px_rgba(56,182,14,0.35)]',
+              ? 'bg-brand-red-soft '
+              : 'bg-brand-green ',
           )}
-          style={{ fontWeight: 700, fontSize: 24 }}
+          style={{ fontWeight: 700, fontSize: 28 }}
         >
           {index + 1}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
             {item.emoji && <span className="shrink-0 text-xl sm:text-2xl">{item.emoji}</span>}
-            <span className="text-sm font-fun font-black uppercase leading-tight tracking-wide text-white [overflow-wrap:anywhere] sm:text-lg">
+            <span className="text-sm font-fun font-black leading-tight text-white [overflow-wrap:anywhere] sm:text-lg">
               {item.label}
             </span>
           </div>
@@ -116,17 +116,17 @@ function RevealColumn({
   return (
     <div className="grid min-w-0 grid-rows-[1.1rem_auto] gap-1.5">
       <div className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-2">
-        <h3 className="truncate text-[9px] font-fun font-black uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
+        <h3 className="truncate text-xs font-fun font-black text-white/70 sm:text-xs">
           {title}
         </h3>
         {itemIds.length > 0 && (
-          <span className={`justify-self-end text-[10px] font-fun font-black uppercase ${allCorrect ? 'text-brand-green' : matched === itemIds.length ? 'text-brand-green' : 'text-brand-red-soft'}`}>
+          <span className={`justify-self-end text-xs font-fun font-black ${allCorrect ? 'text-brand-green' : matched === itemIds.length ? 'text-brand-green' : 'text-brand-red-soft'}`}>
             {matched}/{correctIndexById.size}
           </span>
         )}
       </div>
       {itemIds.length === 0 ? (
-        <p className="rounded-[8px] border border-white/10 px-2 py-3 text-[10px] font-fun font-black uppercase tracking-[0.16em] text-white/35">
+        <p className="rounded-lg border border-line px-2 py-3 text-xs font-fun font-black text-white/50">
           {emptyText}
         </p>
       ) : (
@@ -138,7 +138,7 @@ function RevealColumn({
             return (
               <div
                 key={`${title}-${id}-${i}`}
-                className={`grid h-full items-center gap-1.5 rounded-[8px] border px-1.5 sm:gap-2 sm:px-2 ${
+                className={`grid h-full items-center gap-1.5 rounded-lg border px-1.5 sm:gap-2 sm:px-2 ${
                   showHints ? 'grid-cols-[1.45rem_minmax(0,1fr)] sm:grid-cols-[2rem_minmax(0,1fr)_6rem]' : 'grid-cols-[1.45rem_minmax(0,1fr)] sm:grid-cols-[2rem_minmax(0,1fr)]'
                 } ${
                   isCorrectPosition
@@ -146,22 +146,22 @@ function RevealColumn({
                     : 'border-brand-red-soft/60'
                 }`}
               >
-                <span className={`flex size-6 items-center justify-center rounded-[6px] text-[10px] font-fun font-black sm:size-7 sm:text-xs ${
-                  isCorrectPosition ? 'bg-brand-green text-white' : 'bg-brand-red-soft/80 text-white'
+                <span className={`flex size-6 items-center justify-center rounded-lg text-xs font-fun font-black sm:size-7 sm:text-xs ${
+                  isCorrectPosition ? 'bg-brand-green text-play-ink' : 'bg-brand-red-soft/80 text-white'
                 }`}>
                   {i + 1}
                 </span>
                 <span className="min-w-0">
                   <span className="flex min-w-0 items-center gap-1.5">
                     {item?.emoji && <span className="shrink-0 text-sm sm:text-base">{item.emoji}</span>}
-                    <span className="truncate text-[10px] font-fun font-black uppercase text-white sm:text-xs">
+                    <span className="truncate text-xs font-fun font-black text-white sm:text-xs">
                       {item?.label ?? id}
                     </span>
                   </span>
                 </span>
                 {showHints && (
-                  <span className={`hidden justify-self-end text-right text-[10px] font-fun font-black uppercase sm:block ${
-                    isCorrectPosition ? 'text-brand-green' : 'text-white/35'
+                  <span className={`hidden justify-self-end text-right text-xs font-fun font-black sm:block ${
+                    isCorrectPosition ? 'text-brand-green' : 'text-white/50'
                   }`}>
                     {isCorrectPosition
                       ? t('possession.right')
@@ -195,7 +195,7 @@ function RevealComparison({
       animate={{ opacity: 1, y: 0 }}
       className="mt-3 space-y-2 px-1"
     >
-      <div className="text-[11px] font-fun font-black uppercase tracking-[0.22em] text-white/55">
+      <div className="text-xs font-fun font-black text-white/70">
         {t('possession.orderResults')}
       </div>
       <div className={showYou ? 'grid grid-cols-2 gap-2 sm:gap-3' : 'grid grid-cols-1 gap-2 sm:gap-3'}>
@@ -318,13 +318,13 @@ export function PutInOrderBoard({
         <button
           type="button"
           onClick={submit}
-          className="flex w-full items-center justify-center gap-2 rounded-[16px] bg-brand-green py-3.5 font-poppins text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow py-3.5 font-poppins text-sm font-black text-play-ink transition-colors hover:bg-brand-yellow-deep"
         >
           <Check className="size-5" /> {t('dailyGames.submitOrder')}
         </button>
       )}
       {submitted && correctOrder == null && (
-        <div className="text-center font-poppins text-[13px] font-bold uppercase text-white/50">
+        <div className="text-center font-poppins text-sm font-bold text-white/70">
           {t('dailyGames.revealingAnswer')}
         </div>
       )}

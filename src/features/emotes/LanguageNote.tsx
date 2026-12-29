@@ -20,7 +20,7 @@ export function LanguageNote({ table = false, className = 'mt-5' }: { /** More t
   }, [show]);
   if (!show) return null;
   return (
-    <span className={`mx-auto flex w-max max-w-[210px] items-center gap-1 rounded-full bg-black/80 px-2.5 py-1 text-[11px] leading-tight text-white ${className}`} style={{ fontFamily: "'Poppins', sans-serif" }} data-emote-language-note>
+    <span className={`mx-auto flex w-max max-w-[210px] items-center gap-1 rounded-full bg-black/80 px-2.5 py-1 text-xs leading-tight text-white ${className}`} style={{ fontFamily: "'Poppins', sans-serif" }} data-emote-language-note>
       <Globe className="size-3 shrink-0" aria-hidden />{t(table ? 'emotes.everyLanguage' : 'emotes.theirLanguage')}
     </span>
   );

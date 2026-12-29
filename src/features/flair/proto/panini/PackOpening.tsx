@@ -12,7 +12,7 @@ import type { PaniniData } from "./data";
 
 const TAG: Record<PackKind, { text: string; className: string }> = {
   new: { text: "New", className: "bg-brand-green-light text-surface-page" },
-  double: { text: "Double", className: "bg-white/15 text-white" },
+  double: { text: "Double", className: "bg-line/80 text-white" },
   swap: { text: "New · swapped in", className: "bg-brand-cyan text-surface-page" },
   extra: { text: "Bonus Extra", className: "bg-[#f5d77a] text-[#2a1d00]" },
 };
@@ -63,9 +63,9 @@ export function Modal({ open, onClose, label, children, wide = false }: { open: 
         aria-label={label}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={cn("relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[22px] bg-surface-page-alt p-4 outline-none sm:rounded-[22px] sm:p-6", wide ? "sm:max-w-[760px]" : "sm:max-w-[520px]")}
+        className={cn("relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-xl bg-surface-page-alt p-4 outline-none sm:rounded-xl sm:p-6", wide ? "sm:max-w-[760px]" : "sm:max-w-[520px]")}
       >
-        <button type="button" onClick={onClose} className="absolute right-3 top-3 rounded-full bg-white/[0.08] p-1.5 text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" aria-label="Close">
+        <button type="button" onClick={onClose} className="absolute right-3 top-3 rounded-full bg-line/50 p-1.5 text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" aria-label="Close">
           <X className="size-4" />
         </button>
         {children}
@@ -87,11 +87,11 @@ function PackWrapper({ torn }: { torn: boolean }) {
   }, [torn]);
   return (
     <div className={cn("relative mx-auto aspect-[3/4] w-[150px] sm:w-[180px]", torn && go && s.torn)} aria-hidden>
-      <div className={cn("absolute inset-x-0 top-0 h-[16%] rounded-t-[14px] border-b-2 border-dashed border-white/40", s.strip)} style={{ background: "linear-gradient(90deg,#b8bec4,#f3f5f6 45%,#9aa3aa)" }} />
-      <div className={cn("absolute inset-x-0 bottom-0 top-[16%] flex flex-col items-center justify-center gap-2 rounded-b-[14px] text-center", s.body)} style={{ background: "linear-gradient(160deg,#1645FF 0%,#0F1420 55%,#071013 100%)", boxShadow: "0 18px 40px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,255,255,0.12)" }}>
-        <div className="flex size-14 items-center justify-center rounded-full border-[3px] border-brand-yellow bg-surface-page font-poppins text-[20px] font-extrabold text-brand-yellow">S3</div>
-        <div className="font-poppins text-[13px] font-extrabold uppercase tracking-[0.16em] text-white">Stickers</div>
-        <div className="font-poppins text-[10px] font-semibold uppercase tracking-[0.12em] text-white/55">5 inside · free from play</div>
+      <div className={cn("absolute inset-x-0 top-0 h-[16%] rounded-t-xl border-b-2 border-dashed border-line", s.strip)} style={{ background: "linear-gradient(90deg,#b8bec4,#f3f5f6 45%,#9aa3aa)" }} />
+      <div className={cn("absolute inset-x-0 bottom-0 top-[16%] flex flex-col items-center justify-center gap-2 rounded-b-xl text-center", s.body)} style={{ background: "linear-gradient(160deg,#1645FF 0%,#0F1420 55%,#071013 100%)", boxShadow: "0 18px 40px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,255,255,0.12)" }}>
+        <div className="flex size-14 items-center justify-center rounded-full border-[3px] border-brand-yellow bg-surface-page font-poppins text-xl font-extrabold text-brand-yellow">S3</div>
+        <div className="font-poppins text-sm font-extrabold text-white">Stickers</div>
+        <div className="font-poppins text-xs font-semibold text-white/70">5 inside · free from play</div>
       </div>
     </div>
   );
@@ -111,12 +111,12 @@ function PackSlot({ card, shown, animate, wide }: { card: PackCard; shown: boole
           </div>
         </div>
         {shown && card.kind === "double" && animate && (
-          <span className={cn("pointer-events-none absolute -top-1 right-1 rounded-full bg-brand-yellow px-2 py-0.5 font-poppins text-[12px] font-extrabold text-surface-page", s.rise)} aria-hidden>
+          <span className={cn("pointer-events-none absolute -top-1 right-1 rounded-full bg-brand-yellow px-2 py-0.5 font-poppins text-xs font-extrabold text-surface-page", s.rise)} aria-hidden>
             +1
           </span>
         )}
       </div>
-      <span className={cn("rounded-full px-2 py-0.5 font-poppins text-[9px] font-extrabold uppercase tracking-wide sm:text-[10px]", shown ? tag.className : "invisible")}>
+      <span className={cn("rounded-full px-2 py-0.5 font-poppins text-[9px] font-extrabold sm:text-xs", shown ? tag.className : "invisible")}>
         {card.kind === "double" ? "Double · +1 point" : tag.text}
       </span>
     </div>
@@ -184,23 +184,23 @@ export function PackOpening({ data, all, album, animate, onStart, onReveal, onDo
   const summary = pack && done ? summarise(pack.cards) : null;
 
   return (
-    <div className="rounded-[20px] bg-surface-play-card p-4 sm:p-6" data-pack>
+    <div className="rounded-xl bg-surface-play-card p-4 sm:p-6" data-pack>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[16px] uppercase text-white" style={HEAD}>Daily pack</div>
-          <div className="mt-1 font-poppins text-[11px] text-white/50" data-banked>{banked > 0 ? `${banked} banked · 1 a day from play, never lost` : "No packs left in this demo"}</div>
+          <div className="text-base text-white" style={HEAD}>Daily pack</div>
+          <div className="mt-1 font-poppins text-xs text-white/70" data-banked>{banked > 0 ? `${banked} banked · 1 a day from play, never lost` : "No packs left in this demo"}</div>
         </div>
         <div className="flex gap-2">
           {pack && !done && (
-            <button type="button" onClick={revealAll} className="rounded-full border border-white/15 px-3 py-2 font-poppins text-[11px] font-bold uppercase text-white/75 hover:text-white">Skip</button>
+            <button type="button" onClick={revealAll} className="rounded-full border border-line px-3 py-2 font-poppins text-xs font-bold text-white/70 hover:text-white">Skip</button>
           )}
           {settled && banked > 0 && (
-            <button type="button" onClick={open} className="rounded-[12px] bg-brand-green px-4 py-2.5 font-poppins text-[13px] font-extrabold uppercase text-white hover:bg-brand-green-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" data-open-pack>
+            <button type="button" onClick={open} className="rounded-xl bg-brand-yellow px-4 py-2.5 font-poppins text-sm font-extrabold text-play-ink hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow" data-open-pack>
               {pack ? "Open next pack" : "Open pack"}
             </button>
           )}
           {settled && banked <= 0 && (
-            <button type="button" onClick={() => { setPack(null); onReset(); }} className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/15 px-3 py-2.5 font-poppins text-[12px] font-bold uppercase text-white/75 hover:text-white">
+            <button type="button" onClick={() => { setPack(null); onReset(); }} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2.5 font-poppins text-xs font-bold text-white/70 hover:text-white">
               <RotateCcw className="size-3.5" />Reset demo
             </button>
           )}
@@ -217,10 +217,10 @@ export function PackOpening({ data, all, album, animate, onStart, onReveal, onDo
         )}
       </div>
 
-      <div className="mt-4 min-h-[20px] text-center font-poppins text-[12px] font-semibold text-white/70" data-pack-summary>
+      <div className="mt-4 min-h-[20px] text-center font-poppins text-xs font-semibold text-white/70" data-pack-summary>
         {summary}
       </div>
-      <p className="mt-3 border-t border-white/[0.06] pt-3 font-poppins text-[11px] leading-relaxed text-white/45">
+      <p className="mt-3 border-t border-line pt-3 font-poppins text-xs leading-relaxed text-white/50">
         On the pack screen, in these words: 5 different stickers, each picked at random from the {data.album.total}, all equally likely. If none of the 5 is new to you, one is swapped for a random sticker you&apos;re missing. In 1 pack in 25 on average a 6th bonus sticker is an Extra · Gold you don&apos;t have yet. Your 2 welcome packs are the exception: both come from your home page and never hold an Extra. Demo script: pack 1 normal, pack 2 all doubles (swap), pack 3 with a bonus Extra.
       </p>
     </div>
@@ -241,19 +241,19 @@ export function PointsPanel({ album, all, busy, onPick }: { album: AlbumState; a
   const have = Math.min(album.points, PICK_COST);
   const ready = album.points >= PICK_COST;
   return (
-    <div className="rounded-[20px] bg-surface-play-card p-4 sm:p-6" data-points={album.points}>
+    <div className="rounded-xl bg-surface-play-card p-4 sm:p-6" data-points={album.points}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">Sticker points</div>
-          <div className="mt-1 font-poppins text-[22px] font-extrabold tabular-nums text-white sm:text-[26px]">
-            {have} / {PICK_COST} <span className="text-[14px] font-semibold text-white/55 sm:text-[16px]">→ pick a missing sticker</span>
+          <div className="font-poppins text-xs font-bold text-white/50">Sticker points</div>
+          <div className="mt-1 font-poppins text-xl font-extrabold tabular-nums text-white sm:text-3xl">
+            {have} / {PICK_COST} <span className="text-sm font-semibold text-white/70 sm:text-base">→ pick a missing sticker</span>
           </div>
         </div>
         <button
           type="button"
           onClick={onPick}
           disabled={busy}
-          className={cn("rounded-[12px] px-4 py-2.5 font-poppins text-[12px] font-extrabold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:cursor-not-allowed disabled:opacity-40", ready ? "bg-brand-yellow text-surface-page" : "border border-white/15 text-white/75 hover:text-white")}
+          className={cn("rounded-xl px-4 py-2.5 font-poppins text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow disabled:cursor-not-allowed disabled:opacity-40", ready ? "bg-brand-yellow text-surface-page" : "border border-line text-white/70 hover:text-white")}
           data-open-pick
         >
           {busy ? "Finish the pack first" : ready ? "Pick a missing sticker" : "See the pick sheet"}
@@ -261,25 +261,25 @@ export function PointsPanel({ album, all, busy, onPick }: { album: AlbumState; a
       </div>
       <div className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden>
         {Array.from({ length: PICK_COST }, (_, i) => (
-          <div key={i} className="h-2.5 overflow-hidden rounded-full bg-white/10">
+          <div key={i} className="h-2.5 overflow-hidden rounded-full bg-line/50">
             <div className={cn("h-full w-full rounded-full bg-brand-yellow", s.meterFill)} style={{ transform: `scaleX(${i < have ? 1 : 0})` }} />
           </div>
         ))}
       </div>
-      {album.points > PICK_COST && <div className="mt-1.5 font-poppins text-[11px] text-white/50">+{album.points - PICK_COST} toward the next pick</div>}
-      <div className="mt-4 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/45">Spares turned into points this session</div>
+      {album.points > PICK_COST && <div className="mt-1.5 font-poppins text-xs text-white/70">+{album.points - PICK_COST} toward the next pick</div>}
+      <div className="mt-4 font-poppins text-xs font-bold text-white/50">Spares turned into points this session</div>
       <div className="mt-2 flex min-h-[26px] flex-wrap gap-1.5">
         {album.spares.length ? (
           album.spares.map((num, i) => (
-            <span key={`${num}-${i}`} className="rounded-full bg-white/[0.06] px-2 py-1 font-poppins text-[10px] font-bold text-white/70" title={byNum.get(num)?.sticker.title}>
+            <span key={`${num}-${i}`} className="rounded-full bg-line/30 px-2 py-1 font-poppins text-xs font-bold text-white/70" title={byNum.get(num)?.sticker.title}>
               {num} · +1
             </span>
           ))
         ) : (
-          <span className="font-poppins text-[11px] text-white/35">None yet. Open a pack: every double becomes 1 point.</span>
+          <span className="font-poppins text-xs text-white/50">None yet. Open a pack: every double becomes 1 point.</span>
         )}
       </div>
-      <p className="mt-3 border-t border-white/[0.06] pt-3 font-poppins text-[11px] leading-relaxed text-white/45">
+      <p className="mt-3 border-t border-line pt-3 font-poppins text-xs leading-relaxed text-white/50">
         Points come only from doubles: they can&apos;t be bought, gifted or turned into coins. Your first copy is never touched. {PICK_COST} points = any missing base or shiny sticker. Swaps with friends come later (phase 2).
       </p>
     </div>
@@ -304,8 +304,8 @@ export function PickSheet({ open, onClose, data, all, album, onConfirm }: {
   return (
     <Modal open={open} onClose={onClose} label="Pick a missing sticker" wide>
       <div data-pick-sheet>
-        <div className="pr-8 text-[18px] uppercase text-white" style={HEAD}>Pick a missing sticker</div>
-        <div className="mt-1.5 font-poppins text-[12px] text-white/55">
+        <div className="pr-8 text-xl text-white" style={HEAD}>Pick a missing sticker</div>
+        <div className="mt-1.5 font-poppins text-xs text-white/70">
           {album.points} point{album.points === 1 ? "" : "s"} · costs {PICK_COST}. Your home page is first, but any page works.
         </div>
         <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Album pages">
@@ -317,7 +317,7 @@ export function PickSheet({ open, onClose, data, all, album, onConfirm }: {
                 type="button"
                 aria-pressed={page === p.code}
                 onClick={() => { setPage(p.code); setChosen(null); }}
-                className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 font-poppins text-[11px] font-bold", page === p.code ? "bg-white text-surface-page" : "bg-white/[0.06] text-white/70 hover:text-white")}
+                className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 font-poppins text-xs font-bold", page === p.code ? "bg-white text-surface-page" : "bg-line/30 text-white/70 hover:text-white")}
               >
                 {p.code === data.demo.home && <House className="size-3" aria-label="Home page" />}
                 {p.name} <span className="opacity-55">{left}</span>
@@ -325,28 +325,28 @@ export function PickSheet({ open, onClose, data, all, album, onConfirm }: {
             );
           })}
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-[16px] bg-[#f3efe6] p-2.5 sm:grid-cols-5 sm:gap-3 sm:p-4">
+        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[#f3efe6] p-2.5 sm:grid-cols-5 sm:gap-3 sm:p-4">
           {missing.map((e) => (
             <button
               key={e.sticker.num}
               type="button"
               aria-pressed={chosen === e.sticker.num}
               onClick={() => setChosen(e.sticker.num)}
-              className={cn("rounded-[10px] p-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue", chosen === e.sticker.num && "ring-[3px] ring-brand-blue")}
+              className={cn("rounded-lg p-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue", chosen === e.sticker.num && "ring-[3px] ring-brand-blue")}
               aria-label={`${e.sticker.num}, ${e.sticker.title}`}
             >
               <AlbumSlot sticker={e.sticker} compact />
             </button>
           ))}
-          {!missing.length && <div className="col-span-full py-6 text-center font-poppins text-[12px] text-[#4a4740]">Page complete.</div>}
+          {!missing.length && <div className="col-span-full py-6 text-center font-poppins text-xs text-[#4a4740]">Page complete.</div>}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 font-poppins text-[12px] text-white/70">{pick ? <><b className="text-white">{pick.sticker.num}</b> · {pick.sticker.title}</> : "Choose a slot."}</div>
+          <div className="min-w-0 font-poppins text-xs text-white/70">{pick ? <><b className="text-white">{pick.sticker.num}</b> · {pick.sticker.title}</> : "Choose a slot."}</div>
           <button
             type="button"
             disabled={!pick || !ready}
             onClick={() => pick && onConfirm(pick.sticker.num)}
-            className="rounded-[12px] bg-brand-yellow px-4 py-2.5 font-poppins text-[12px] font-extrabold uppercase text-surface-page disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl bg-brand-yellow px-4 py-2.5 font-poppins text-xs font-extrabold text-surface-page disabled:cursor-not-allowed disabled:opacity-40"
             data-confirm-pick
           >
             {ready ? `Stick it · −${PICK_COST} points` : `Needs ${PICK_COST - album.points} more point${PICK_COST - album.points === 1 ? "" : "s"}`}

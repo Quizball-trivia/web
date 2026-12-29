@@ -144,7 +144,7 @@ export function SkinnedDart({ ball, size = 28, angle = -40, className, style }: 
 export function Pennant({ sig, size = 26, className, style }: { sig: TifoSignature; size?: number; className?: string; style?: CSSProperties }) {
   return (
     <span className={`relative inline-block ${className ?? ""}`} style={{ width: size, height: size * 1.15, ...style }} aria-hidden>
-      <span className="absolute left-[8%] top-0 h-full w-[7%] rounded-full bg-[#E6EAF0] shadow-[0_1px_2px_rgba(0,0,0,0.5)]" />
+      <span className="absolute left-[8%] top-0 h-full w-[7%] rounded-full bg-[#E6EAF0]" />
       <span className="absolute left-[14%] top-[5%] h-[42%] w-[84%] overflow-hidden" style={{ clipPath: "polygon(0 0, 100% 45%, 0 100%)" }}>
         <TifoPatch sig={sig} cols={sig.sprite ? 22 : 10} rows={sig.sprite ? 13 : 6} gap={false} className="block h-full w-full" />
       </span>

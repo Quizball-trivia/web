@@ -232,8 +232,8 @@ export function GoatStamp({ top = 'S3 · GOAT', bottom, className, ink = G }: { 
       <div className="grid size-full place-items-center rounded-full border-[3px] border-current p-[6%]">
         <div className="grid size-full place-items-center rounded-full border border-current text-center font-poppins leading-none">
           <div>
-            <div className="text-[0.55em] font-extrabold tracking-[0.18em]">{top}</div>
-            <div className="mt-[0.2em] max-w-[7em] text-[0.62em] font-extrabold uppercase leading-[1.05]">{bottom}</div>
+            <div className="text-[0.55em] font-extrabold">{top}</div>
+            <div className="mt-[0.2em] max-w-[7em] text-[0.62em] font-extrabold leading-[1.05]">{bottom}</div>
           </div>
         </div>
       </div>
@@ -357,19 +357,19 @@ export function Armband({ className, label = 'EVER-PRESENT · S3' }: { className
 export function AlbumCover({ className, owner }: { className?: string; owner?: string }) {
   return (
     <div className={className} data-album-cover>
-      <div className="relative size-full overflow-hidden rounded-[10px]" style={{ backgroundColor: G }}>
+      <div className="relative size-full overflow-hidden rounded-lg" style={{ backgroundColor: G }}>
         <div className="absolute inset-y-0 left-0 w-[11%]" style={{ backgroundColor: D }} />
         <div className="absolute -right-[30%] top-0 h-full w-[38%] rotate-[18deg]" style={{ backgroundColor: L, opacity: 0.45 }} />
-        <div className="absolute inset-[7%] left-[16%] rounded-[6px] border-2" style={{ borderColor: K }} />
-        <div className="absolute inset-x-0 top-[18%] pl-[11%] text-center font-poppins font-extrabold uppercase" style={{ color: K }}>
-          <div className="text-[11px] tracking-[0.24em]">Shmanini</div>
-          <div className="mt-1 text-[34px] leading-none">S3</div>
+        <div className="absolute inset-[7%] left-[16%] rounded-lg border-2" style={{ borderColor: K }} />
+        <div className="absolute inset-x-0 top-[18%] pl-[11%] text-center font-poppins font-extrabold" style={{ color: K }}>
+          <div className="text-xs">Shmanini</div>
+          <div className="mt-1 text-4xl leading-none">S3</div>
           <div className="mx-auto mt-2 h-[2px] w-1/3" style={{ backgroundColor: K }} />
-          <div className="mt-2 text-[10px] tracking-[0.16em]">Sticker album</div>
+          <div className="mt-2 text-xs">Sticker album</div>
         </div>
         <div className="absolute inset-x-0 bottom-[10%] pl-[11%] text-center font-poppins font-extrabold" style={{ color: K }}>
-          <div className="text-[13px]">108 / 108</div>
-          {owner && <div className="mx-auto mt-0.5 max-w-[80%] truncate text-[11px] uppercase tracking-[0.08em]">{owner}</div>}
+          <div className="text-sm">108 / 108</div>
+          {owner && <div className="mx-auto mt-0.5 max-w-[80%] truncate text-xs">{owner}</div>}
         </div>
       </div>
     </div>

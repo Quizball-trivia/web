@@ -12,7 +12,7 @@ import { titleView } from "@/features/flair/display";
 import { useFlairCopy } from "@/features/flair/copy";
 import { TICKET_STRIPES } from "@/features/season-road/SeasonRoadBanners";
 
-const NAVY = "#0E1B3D";
+const NAVY = "#051A32";
 const SEAL_INK: Record<SealMetal, string> = { gold: "#FFE58A", animated: "#FFE58A", silver: "#E3E8EF", bronze: "#E9B98C" };
 
 export function TitleReveal({ title, name, color, shown, reduce, onDone }: {
@@ -30,11 +30,11 @@ export function TitleReveal({ title, name, color, shown, reduce, onDone }: {
   const ink = SEAL_INK[seal] ?? SEAL_INK.gold;
   return (
     <div
-      className="relative w-[min(86vw,340px)] overflow-hidden rounded-[18px] px-6 pb-7 pt-6 ring-2"
+      className="relative w-[min(86vw,340px)] overflow-hidden rounded-xl px-6 pb-7 pt-6 ring-2"
       style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES, ["--tw-ring-color" as string]: shown ? color : "rgba(255,255,255,0.15)" }}
       data-title-reveal={shown ? "shown" : "waiting"}
     >
-      <p className="truncate font-poppins text-[26px] font-black uppercase leading-none text-white">{name}</p>
+      <p className="truncate font-poppins text-3xl font-black leading-none text-white">{name}</p>
       <div className="relative mt-4 flex min-h-[34px] items-center gap-2.5">
         {!shown && (
           <motion.span
@@ -55,7 +55,7 @@ export function TitleReveal({ title, name, color, shown, reduce, onDone }: {
               <GoldMark size={30} metal={seal} />
             </motion.span>
             <motion.span
-              className="min-w-0 font-poppins text-[22px] font-extrabold uppercase leading-tight tracking-[0.05em] [overflow-wrap:anywhere]"
+              className="min-w-0 font-poppins text-xl font-extrabold leading-tight [overflow-wrap:anywhere]"
               style={{ color: ink }}
               initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
               animate={{ clipPath: "inset(0 0% 0 0)" }}

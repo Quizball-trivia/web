@@ -17,18 +17,16 @@ import type { I18nField } from '@/lib/realtime/socket.types';
  * because white has insufficient contrast against a yellow surface.
  */
 export const BAN_CARD_COLORS: Array<{ bg: string; shadow: string; text: string }> = [
-  { bg: '#38B60E', shadow: '#2D950B', text: '#ffffff' },  // green (ranked)
-  { bg: '#1645FF', shadow: '#0F2FB3', text: '#ffffff' },  // brand blue
-  { bg: '#CE82FF', shadow: '#A058D8', text: '#ffffff' },  // purple
-  { bg: '#FF9600', shadow: '#CC7800', text: '#ffffff' },  // orange
-  { bg: '#FF4B4B', shadow: '#CC3C3C', text: '#ffffff' },  // red
+  { bg: '#4BC81E', shadow: '#37B409', text: '#ffffff' },  // green (ranked)
+  { bg: '#0643FB', shadow: '#0F2FB3', text: '#ffffff' },  // brand blue
+  { bg: '#B98AE6', shadow: '#A058D8', text: '#ffffff' },  // purple
+  { bg: '#FDB301', shadow: '#CC7800', text: '#ffffff' },  // orange
+  { bg: '#FF6660', shadow: '#CC3C3C', text: '#ffffff' },  // red
   { bg: '#FFE500', shadow: '#CCB800', text: '#1a1800' },  // yellow (dark text for contrast)
 ];
 
 export const BAN_CARD_TITLE_STYLE = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1.08,
 } as const;
 
@@ -151,7 +149,7 @@ function BanCategoryCardComponent({
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <span
             className={cn(
-              'text-[7rem] sm:text-[9rem] md:text-[10rem] leading-none drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)] transition-all duration-300',
+              'text-7xl sm:text-7xl md:text-7xl leading-none transition-all duration-300',
               interactive && 'group-hover:scale-105',
               isBanned && 'grayscale opacity-40 scale-90'
             )}
@@ -176,7 +174,7 @@ function BanCategoryCardComponent({
             // would use. Word-only wrapping: overflow-wrap/word-break stay
             // `normal` and hyphens are off, so a name like "გერმანია" is never
             // cut mid-word as "გერმანი-ა".
-            'text-[clamp(0.72rem,11cqw,1.35rem)] uppercase leading-tight text-balance text-center w-full [overflow-wrap:normal] [word-break:normal] [hyphens:none]',
+            'text-[clamp(0.72rem,11cqw,1.35rem)] leading-tight text-balance text-center w-full [overflow-wrap:normal] [word-break:normal] [hyphens:none]',
             isBanned && 'grayscale opacity-70'
           )}
           style={{
@@ -205,7 +203,7 @@ function BanCategoryCardComponent({
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className="absolute top-2 right-2 z-20 flex size-7 items-center justify-center rounded-full bg-brand-green-light text-white shadow-lg"
+          className="absolute top-2 right-2 z-20 flex size-7 items-center justify-center rounded-full bg-brand-green-light text-play-ink shadow-lg"
         >
           <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
             <path d="M20 6 9 17l-5-5" />
@@ -229,10 +227,9 @@ function BanCategoryCardComponent({
               className="max-w-[94%] rounded-lg bg-brand-red-soft px-2.5 py-1.5 sm:rounded-xl sm:px-6 sm:py-2.5 md:px-7 md:py-3"
             >
               <span
-                className="block whitespace-nowrap text-center uppercase tracking-[0.02em] text-white sm:tracking-[0.08em]"
+                className="block whitespace-nowrap text-center text-white"
                 style={{
                   fontFamily: "'Poppins', sans-serif",
-                  fontWeight: 600,
                   fontSize: 'clamp(0.5rem, 2.6vw, 1.125rem)',
                 }}
               >

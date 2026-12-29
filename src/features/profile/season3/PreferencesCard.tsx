@@ -34,18 +34,18 @@ export function PreferencesCard({
   const [editingClub, setEditingClub] = useState(false);
   return (
     <FoldSection title={t("profileScreen.preferences")} data-profile-preferences>
-      <div className={cn(card, "divide-y divide-white/10 px-4")}>
+      <div className={cn(card, "divide-y divide-line px-4")}>
         {country && (
           <div className="flex items-center justify-between gap-3 py-3">
-            <span className="font-poppins text-[12px] font-semibold uppercase text-white/50">{t("profileScreen.country")}</span>
-            <span className="inline-flex min-w-0 items-center gap-2 font-poppins text-[12px] font-semibold uppercase text-white">
+            <span className="font-poppins text-xs font-semibold text-white/70">{t("profileScreen.country")}</span>
+            <span className="inline-flex min-w-0 items-center gap-2 font-poppins text-xs font-semibold text-white">
               <CountryFlag code={country} className="shrink-0 overflow-hidden rounded-sm text-sm" />
               <span className="truncate">{countryLabel(country, locale)}</span>
             </span>
           </div>
         )}
         <div className="flex items-center justify-between gap-3 py-3">
-          <span className="shrink-0 font-poppins text-[12px] font-semibold uppercase text-white/50">{t("profileScreen.club")}</span>
+          <span className="shrink-0 font-poppins text-xs font-semibold text-white/70">{t("profileScreen.club")}</span>
           <div className={cn("flex items-center gap-2", editingClub && "min-w-0 flex-1")}>
             {editingClub ? (
               <div className="w-full min-w-0">
@@ -68,13 +68,13 @@ export function PreferencesCard({
               </div>
             ) : (
               <>
-                <span className="max-w-[150px] truncate font-poppins text-[12px] font-semibold uppercase text-white">{favoriteClub || t("profile.notSet")}</span>
+                <span className="max-w-[150px] truncate font-poppins text-xs font-semibold text-white">{favoriteClub || t("profile.notSet")}</span>
                 <button
                   type="button"
                   onClick={() => setEditingClub(true)}
                   disabled={isUpdating}
                   aria-label={t("profileScreen.editFavoriteClub")}
-                  className="-m-2 flex size-8 items-center justify-center text-white/40 transition-colors hover:text-white disabled:opacity-50"
+                  className="-m-2 flex size-8 items-center justify-center text-white/50 transition-colors hover:text-white disabled:opacity-50"
                 >
                   <Pencil className="size-3.5" />
                 </button>
@@ -83,7 +83,7 @@ export function PreferencesCard({
           </div>
         </div>
         <div className="flex items-center justify-between gap-3 py-3" data-profile-language>
-          <span className="shrink-0 font-poppins text-[12px] font-semibold uppercase text-white/50">{t("profileScreen.language")}</span>
+          <span className="shrink-0 font-poppins text-xs font-semibold text-white/70">{t("profileScreen.language")}</span>
           <InPlaceLanguageSwitcher
             variant="field"
             locale={isSupportedLocale(preferredLanguage) ? preferredLanguage : locale}

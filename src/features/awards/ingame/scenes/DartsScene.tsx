@@ -38,13 +38,13 @@ function StuckDart({ x, y, gold }: { x: number; y: number; gold: boolean }) {
 
 function SeatRow({ name, look, remaining, legs, me, done }: { name: string; look: AvatarCustomization; remaining: number; legs: number; me: boolean; done: boolean }) {
   return (
-    <li className={cn('relative flex items-center gap-2.5 rounded-2xl px-3 py-2', done ? 'bg-brand-blue ring-2 ring-brand-yellow' : 'bg-white/[0.05]')}>
+    <li className={cn('relative flex items-center gap-2.5 rounded-2xl px-3 py-2', done ? 'bg-brand-blue ring-2 ring-brand-yellow' : 'bg-line/30')}>
       <DuelAvatar customization={look} size="xs" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-bold text-white/80">{name}</p>
+        <p className="truncate text-xs font-bold text-white/70">{name}</p>
         <div className="mt-1 flex items-center gap-2">
-          <span className="flex gap-1">{[0, 1].map((i) => <span key={i} className={cn('size-2 rounded-full', i < legs ? 'bg-brand-yellow' : 'bg-white/20')} />)}</span>
-          <span className="flex items-center gap-0.5 text-[10px] font-bold tabular-nums text-white/45"><Target className="size-3" />{me ? 4 : 1}</span>
+          <span className="flex gap-1">{[0, 1].map((i) => <span key={i} className={cn('size-2 rounded-full', i < legs ? 'bg-brand-yellow' : 'bg-line/80')} />)}</span>
+          <span className="flex items-center gap-0.5 text-xs font-bold tabular-nums text-white/50"><Target className="size-3" />{me ? 4 : 1}</span>
         </div>
       </div>
       <span className="text-3xl font-black tabular-nums leading-none" style={poppins}>{remaining}</span>
@@ -58,7 +58,7 @@ export function DartsScene({ on }: { on: boolean }) {
   return (
     <Phone height={720} className="bg-surface-page-alt">
       <div className="flex h-full flex-col px-4 pt-3">
-        <TopBar wrap brand={['Football Darts', '501']} exitLabel="Leave" onExit={NOOP} right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">Leg 2/3</span>} />
+        <TopBar wrap brand={['Football Darts', '501']} exitLabel="Leave" onExit={NOOP} right={<span className="shrink-0 text-xs font-black text-white/70">Leg 2/3</span>} />
         <CategoryCard className="mt-3" locale="en" category={FIXTURE_CATEGORY} />
         <ol className="mt-3 space-y-1.5">
           <SeatRow name="You" look={look} remaining={118} legs={1} me done={false} />
@@ -68,7 +68,7 @@ export function DartsScene({ on }: { on: boolean }) {
         <section className="relative mt-3 rounded-2xl bg-brand-blue px-4 py-3" data-leg-end>
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-xl font-black" style={poppins}>{LOLA.name} wins the leg</p>
-            <p className="shrink-0 text-xs font-bold uppercase tracking-wide opacity-75">Leg 2/3</p>
+            <p className="shrink-0 text-xs font-bold opacity-75">Leg 2/3</p>
           </div>
           <p className="mt-2 text-sm opacity-80">Next leg in a moment…</p>
           <Reveal on={on} className="absolute -bottom-3 right-3">
@@ -86,7 +86,7 @@ export function DartsScene({ on }: { on: boolean }) {
         </div>
         <div className="mt-2 h-4">
           <Reveal on={on}>
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: GOLD.light }}>Golden Darts · {LOLA.name} · GOAT</span>
+            <span className="text-xs font-bold" style={{ color: GOLD.light }}>Golden Darts · {LOLA.name} · GOAT</span>
           </Reveal>
         </div>
         {/* Last season's result: the game's Season Cup holder, shown in the game's own room (a trophy, so engraved S3). */}
@@ -94,9 +94,9 @@ export function DartsScene({ on }: { on: boolean }) {
           <div className="mt-4 flex items-center gap-3 rounded-2xl border px-3 py-2" style={{ borderColor: `${GOLD.base}66` }} data-darts-cup-holder>
             <HoldingTrophy look={VARELO.look} trophy="season-cup" plate="Darts 501" mode="chest" className="w-[52px] shrink-0" />
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: GOLD.light }}>Darts 501 Season Cup · S3</p>
+              <p className="text-xs font-black" style={{ color: GOLD.light }}>Darts 501 Season Cup · S3</p>
               <p className="truncate text-sm font-extrabold">{VARELO.name}</p>
-              <p className="text-[11px] text-white/55">No. 1 in last season&rsquo;s final table</p>
+              <p className="text-xs text-white/70">No. 1 in last season&rsquo;s final table</p>
             </div>
           </div>
         )}

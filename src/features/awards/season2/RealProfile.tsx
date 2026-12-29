@@ -56,13 +56,13 @@ function WrappedRow({ player, onReplay, now }: { player: S2Player; onReplay: () 
     <button type="button" onClick={onReplay} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:brightness-110" style={{ background: '#1645FF' }} data-wrapped-replay>
       <span className="flex h-14 w-12 shrink-0 items-center justify-center"><Season2Badge size={42} /></span>
       <span className="min-w-0 flex-1">
-        <span className="block font-poppins text-[14px] font-extrabold leading-tight text-white">Your Season 2 Wrapped</span>
-        <span className="mt-0.5 block truncate text-[12px] text-white/80">
+        <span className="block font-poppins text-sm font-extrabold leading-tight text-white">Your Season 2 Wrapped</span>
+        <span className="mt-0.5 block truncate text-xs text-white/70">
           {w.days.length} days · {w.plays.toLocaleString('en-US')} games · {personaText(seasonText('en'), personaOf(w)).name}
         </span>
-        <span className="mt-0.5 block text-[11px] font-bold text-white/60">Watch it again until {until}</span>
+        <span className="mt-0.5 block text-xs font-bold text-white/70">Watch it again until {until}</span>
       </span>
-      <span className="flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-black uppercase" style={{ background: GOLD, color: NAVY }}>
+      <span className="flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-black" style={{ background: GOLD, color: NAVY }}>
         <Play className="size-3.5 fill-current" /> Watch
       </span>
     </button>

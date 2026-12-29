@@ -46,12 +46,12 @@ export function dealtCount(elapsed: number, total: number): number {
 /** A long word (GUARDIANES, TRASFERIMENTI) does not fit a phone's category tile at the normal size: smaller instead of broken. */
 const nameSize = (name: string) => {
   const longest = Math.max(...name.split(/\s+/).map((word) => word.length));
-  return longest >= 11 ? 'text-[8.5px] tracking-tight' : longest >= 9 ? 'text-[10px]' : 'text-[12px]';
+  return longest >= 11 ? 'text-xs ' : longest >= 9 ? 'text-xs' : 'text-xs';
 };
 
 function Art({ category, className }: { category: Category; className?: string }) {
   if (category.imageUrl) return <img src={category.imageUrl} alt="" draggable={false} className={cn('object-cover', className)} />;
-  return <span className={cn('flex items-center justify-center bg-white/[0.06] text-2xl leading-none', className)}>{category.icon ?? '⚽'}</span>;
+  return <span className={cn('flex items-center justify-center bg-line/30 text-2xl leading-none', className)}>{category.icon ?? '⚽'}</span>;
 }
 
 /** The ban clock, the same for both players. */
@@ -67,7 +67,7 @@ function BanClock({ left }: { left: number }) {
         <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--brand-yellow))" strokeWidth="4" strokeLinecap="round"
           strokeDasharray={circumference} strokeDashoffset={circumference * (1 - share)} style={{ transition: 'stroke-dashoffset 0.12s linear' }} />
       </svg>
-      <span className={cn('text-[15px] tabular-nums text-white tall:md:text-[19px]', seconds <= 3 && 'text-brand-red-soft')} style={poppins}>{seconds}</span>
+      <span className={cn('text-base tabular-nums text-white tall:md:text-xl', seconds <= 3 && 'text-brand-red-soft')} style={poppins}>{seconds}</span>
     </span>
   );
 }
@@ -79,8 +79,8 @@ function Steps({ at }: { at: number }) {
     <ol className="flex items-center gap-1.5" data-zm-draft-steps={at}>
       {[c.draft.stepBan, c.draft.stepDeal].map((label, i) => (
         <li key={label} aria-current={i === at ? 'step' : undefined}
-          className={cn('flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] uppercase leading-none tall:md:px-2.5 tall:md:py-1 tall:md:text-[12px]',
-            i === at ? 'bg-brand-yellow text-black' : i < at ? 'bg-white/10 text-white/70' : 'bg-white/[0.04] text-white/35')} style={poppins}>
+          className={cn('flex items-center gap-1 rounded-full px-2 py-0.5 text-xs leading-none tall:md:px-2.5 tall:md:py-1 tall:md:text-xs',
+            i === at ? 'bg-brand-yellow text-black' : i < at ? 'bg-line/50 text-white/70' : 'bg-line/30 text-white/50')} style={poppins}>
           {i < at ? <Check className="size-3" strokeWidth={4} aria-hidden /> : <span className="tabular-nums">{i + 1}</span>}
           {label}
         </li>
@@ -91,10 +91,10 @@ function Steps({ at }: { at: number }) {
 
 type CallTone = 'ban' | 'wait' | 'deal' | 'neutral';
 const CALL_BOX: Record<CallTone, string> = {
-  ban: 'bg-brand-red text-white ring-brand-red',
+  ban: 'bg-brand-red text-play-ink ring-brand-red',
   wait: 'bg-brand-red/10 text-brand-red-soft ring-brand-red-soft/50',
   deal: 'bg-brand-yellow/15 text-brand-yellow ring-brand-yellow/60',
-  neutral: 'bg-white/[0.06] text-white ring-white/15',
+  neutral: 'bg-line/30 text-white ring-line',
 };
 const CALL_ICON = { ban: Ban, wait: Hourglass, deal: Shuffle, neutral: Check } as const;
 
@@ -104,13 +104,13 @@ function Call({ tone, head, sub }: { tone: CallTone; head: string; sub: string }
   const mine = tone === 'ban';
   return (
     <div role="status" aria-live="polite" data-zm-draft-call={tone}
-      className={cn('flex items-center gap-2.5 rounded-[14px] px-3 py-2 ring-2 transition-colors tall:md:gap-4 tall:md:px-5 tall:md:py-3.5', CALL_BOX[tone])}>
-      <span className={cn('grid size-8 shrink-0 place-items-center rounded-full tall:md:size-11', mine ? 'bg-white/20' : 'bg-white/10')}>
+      className={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 ring-2 transition-colors tall:md:gap-4 tall:md:px-5 tall:md:py-3.5', CALL_BOX[tone])}>
+      <span className={cn('grid size-8 shrink-0 place-items-center rounded-full tall:md:size-11', mine ? 'bg-line/80' : 'bg-line/50')}>
         <Icon className={cn('size-4 tall:md:size-6', (mine || tone === 'deal') && 'animate-pulse')} strokeWidth={3} aria-hidden />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[14px] uppercase leading-tight tall:md:text-[22px]" style={poppins} data-zm-draft-status>{head}</span>
-        {sub && <span className={cn('text-[11px] leading-snug tall:md:text-[14px]', mine ? 'text-white/90' : 'text-white/65')}>{sub}</span>}
+        <span className="text-sm leading-tight tall:md:text-xl" style={poppins} data-zm-draft-status>{head}</span>
+        {sub && <span className={cn('text-xs leading-snug tall:md:text-sm', mine ? 'text-white' : 'text-white/70')}>{sub}</span>}
       </span>
     </div>
   );
@@ -123,18 +123,18 @@ function Call({ tone, head, sub }: { tone: CallTone; head: string; sub: string }
 function Slot({ category, side, big = false }: { category: Category | undefined; side: DuelSide; big?: boolean }) {
   return (
     <div className={cn('flex min-w-0 flex-col', big ? 'gap-1' : 'gap-0.5')} data-zm-draft-slot={category?.id ?? ''}>
-      <span className={cn('relative block w-full overflow-hidden', big ? 'aspect-[4/3] rounded-[10px] sideways:aspect-[2/1] tall:md:rounded-[14px]' : 'h-8 rounded-[7px] tall:md:h-11 tall:xl:h-14', category ? cn('ring-2', SIDE_RING[side]) : 'border border-dashed border-white/20 bg-white/[0.03]')}>
+      <span className={cn('relative block w-full overflow-hidden', big ? 'aspect-[4/3] rounded-lg sideways:aspect-[2/1] tall:md:rounded-xl' : 'h-8 rounded-lg tall:md:h-11 tall:xl:h-14', category ? cn('ring-2', SIDE_RING[side]) : 'border border-dashed border-line bg-line/30')}>
         {category && (
           <>
-            <motion.div layoutId={`dcat-${category.id}`} transition={FLY} className="absolute inset-0 overflow-hidden rounded-[6px]">
+            <motion.div layoutId={`dcat-${category.id}`} transition={FLY} className="absolute inset-0 overflow-hidden rounded-lg">
               <Art category={category} className="size-full text-base" />
             </motion.div>
-            <motion.span key={`burst-${category.id}`} className="pointer-events-none absolute inset-0 rounded-[6px] bg-brand-yellow"
+            <motion.span key={`burst-${category.id}`} className="pointer-events-none absolute inset-0 rounded-lg bg-brand-yellow"
               initial={{ opacity: 0 }} animate={{ opacity: [0, 0.6, 0] }} transition={{ duration: 0.6, delay: 0.3 }} aria-hidden />
           </>
         )}
       </span>
-      <span className={cn('w-full text-center uppercase', big ? 'line-clamp-2 min-h-[2.4em] text-[8.5px] leading-[1.2] tall:md:text-[12px] tall:xl:text-[13px]' : 'truncate text-[8px] leading-[10px] tall:md:text-[10px] tall:md:leading-[12px] tall:xl:text-[11px] tall:xl:leading-[13px]', category ? 'text-white/85' : 'text-transparent')} style={poppins} title={category?.name}>
+      <span className={cn('w-full text-center ', big ? 'line-clamp-2 min-h-[2.4em] text-xs leading-[1.2] tall:md:text-xs tall:xl:text-sm' : 'truncate text-xs leading-[10px] tall:md:text-xs tall:md:leading-[12px] tall:xl:text-xs tall:xl:leading-[13px]', category ? 'text-white' : 'text-transparent')} style={poppins} title={category?.name}>
         {category?.name ?? '·'}
       </span>
     </div>
@@ -151,7 +151,7 @@ function HandRow({ side, seat, ids, bans, banning, byId, active, big = false, cl
 }) {
   const { c } = useZoneCopy();
   const who = (
-    <span dir="auto" className={cn('max-w-full self-start truncate uppercase leading-tight', big ? 'text-[13px] tall:md:text-[16px]' : 'text-[11px] tall:md:text-[13px] tall:xl:text-[15px]', SIDE_TEXT[side])} style={poppins}>{side === 'player' ? c.common.you : seat.name}</span>
+    <span dir="auto" className={cn('max-w-full self-start truncate leading-tight', big ? 'text-sm tall:md:text-base' : 'text-xs tall:md:text-sm tall:xl:text-base', SIDE_TEXT[side])} style={poppins}>{side === 'player' ? c.common.you : seat.name}</span>
   );
   const slots = (
     <div className={cn('grid min-w-0 flex-1 grid-cols-5', big ? 'gap-1.5 tall:md:gap-3' : 'gap-1 tall:md:gap-1.5')}>
@@ -162,11 +162,11 @@ function HandRow({ side, seat, ids, bans, banning, byId, active, big = false, cl
   );
   if (big) {
     return (
-      <section className={cn('flex w-full min-w-0 flex-col gap-1.5 rounded-[16px] bg-surface-page/80 p-2.5 ring-1 tall:md:gap-2.5 tall:md:p-4', side === 'player' ? 'ring-brand-blue/40' : 'ring-brand-red-soft/40', className)}
+      <section className={cn('flex w-full min-w-0 flex-col gap-1.5 rounded-xl bg-surface-page/80 p-2.5 ring-1 tall:md:gap-2.5 tall:md:p-4', side === 'player' ? 'ring-brand-blue/40' : 'ring-brand-red-soft/40', className)}
         data-zm-draft-hand={side} data-dealt={ids.length}>
         <div className="flex items-baseline justify-between gap-2">
           {who}
-          <span className="text-[11px] tabular-nums leading-none text-white/55 tall:md:text-[13px]" style={poppins}>{ids.length}/{CATEGORY_COUNT}</span>
+          <span className="text-xs tabular-nums leading-none text-white/70 tall:md:text-sm" style={poppins}>{ids.length}/{CATEGORY_COUNT}</span>
         </div>
         {slots}
       </section>
@@ -174,21 +174,21 @@ function HandRow({ side, seat, ids, bans, banning, byId, active, big = false, cl
   }
   return (
     <section
-      className={cn('flex min-w-0 items-center gap-2 rounded-[12px] px-2 py-1.5 ring-1 transition-[box-shadow,background-color] tall:md:px-3 tall:md:py-2', active ? cn('ring-2', SIDE_RING[side], side === 'player' ? 'bg-brand-blue/15' : 'bg-brand-red/15') : 'bg-surface-page/80 ring-white/10', className)}
+      className={cn('flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 ring-1 transition-[box-shadow,background-color] tall:md:px-3 tall:md:py-2', active ? cn('ring-2', SIDE_RING[side], side === 'player' ? 'bg-brand-blue/15' : 'bg-brand-red/15') : 'bg-surface-page/80 ring-line', className)}
       data-zm-draft-hand={side} data-active={active || undefined} data-bans={bans}>
       <div className="flex w-[52px] shrink-0 flex-col gap-0.5 tall:md:w-[80px] tall:lg:w-[112px] tall:xl:w-[150px]">
         {who}
         {banning ? (
-          <span className="flex items-center gap-1 text-[9px] uppercase leading-none text-white/55 tall:md:text-[11px] tall:xl:text-[12px]" style={poppins}>
+          <span className="flex items-center gap-1 text-xs leading-none text-white/70 tall:md:text-xs tall:xl:text-xs" style={poppins}>
             <span className="hidden truncate tall:lg:inline">{c.draft.banCount}</span>
             {Array.from({ length: DRAFT_BANS }, (_, i) => (
-              <span key={i} className={cn('grid size-3.5 place-items-center rounded-full tall:md:size-4', i < bans ? 'bg-brand-red text-white' : 'bg-white/10 text-transparent')}>
+              <span key={i} className={cn('grid size-3.5 place-items-center rounded-full tall:md:size-4', i < bans ? 'bg-brand-red text-play-ink' : 'bg-line/50 text-transparent')}>
                 <X className="size-2.5 tall:md:size-3" strokeWidth={4} aria-hidden />
               </span>
             ))}
           </span>
         ) : (
-          <span className="text-[10px] tabular-nums leading-none text-white/55 tall:md:text-[12px] tall:xl:text-[13px]" style={poppins}>{ids.length}/{CATEGORY_COUNT}</span>
+          <span className="text-xs tabular-nums leading-none text-white/70 tall:md:text-xs tall:xl:text-sm" style={poppins}>{ids.length}/{CATEGORY_COUNT}</span>
         )}
       </div>
       {slots}
@@ -204,8 +204,8 @@ function Stat({ label, pct, side }: { label: string; pct: number | null; side: D
   const shown = pct === null ? '—' : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(pct / 100);
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
-      <span className="text-[9px] uppercase text-white/45 tall:md:text-[10px] tall:xl:text-[11px]" style={poppins}>{label}</span>
-      <span className={cn('text-[12px] tabular-nums tall:md:text-[14px] tall:xl:text-[16px]', pct === null ? 'text-white/35' : SIDE_TEXT[side])} style={poppins}>{shown}</span>
+      <span className="text-xs text-white/50 tall:md:text-xs tall:xl:text-xs" style={poppins}>{label}</span>
+      <span className={cn('text-xs tabular-nums tall:md:text-sm tall:xl:text-base', pct === null ? 'text-white/50' : SIDE_TEXT[side])} style={poppins}>{shown}</span>
     </span>
   );
 }
@@ -229,10 +229,10 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
       initial={{ opacity: 0, y: 12 }} animate={{ opacity: banned ? 0.5 : 1, y: 0 }} transition={{ delay: Math.min(index * 0.025, 0.35) }}
       whileTap={live ? { scale: 0.9 } : undefined}
       className={cn(
-        'relative flex min-w-0 items-center gap-2 overflow-hidden rounded-[14px] p-1.5 text-left ring-2 transition-colors tall:md:flex-col tall:md:items-stretch tall:md:gap-0 tall:md:rounded-[16px] tall:md:p-0',
-        state.kind === 'myBan' ? 'bg-brand-red/15 ring-brand-red' : live ? 'bg-white/[0.07] ring-brand-red/45 hover:ring-brand-red active:bg-brand-red/15 active:ring-brand-red' : 'bg-white/[0.05] ring-white/10',
+        'relative flex min-w-0 items-center gap-2 overflow-hidden rounded-xl p-1.5 text-left ring-2 transition-colors tall:md:flex-col tall:md:items-stretch tall:md:gap-0 tall:md:rounded-xl tall:md:p-0',
+        state.kind === 'myBan' ? 'bg-brand-red/15 ring-brand-red' : live ? 'bg-line/50 ring-brand-red/45 hover:ring-brand-red active:bg-brand-red/15 active:ring-brand-red' : 'bg-line/30 ring-line',
       )}>
-      <span className="relative block size-14 shrink-0 sideways:size-10 overflow-hidden rounded-[10px] tall:md:aspect-[4/3] tall:md:size-auto tall:md:w-full tall:md:rounded-none">
+      <span className="relative block size-14 shrink-0 sideways:size-10 overflow-hidden rounded-lg tall:md:aspect-[4/3] tall:md:size-auto tall:md:w-full tall:md:rounded-none">
         <motion.div layoutId={`dcat-${category.id}`} transition={FLY} className={cn('absolute inset-0', banned && 'grayscale')}>
           <Art category={category} className="size-full" />
         </motion.div>
@@ -247,7 +247,7 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
         {best.length > 0 && !gone && (
           <span className="absolute left-1.5 top-1.5 hidden flex-col items-start gap-1 tall:md:flex">
             {best.map((side) => (
-              <span key={side} className={cn('rounded-full px-2 py-1 text-[9px] uppercase leading-none text-white tall:xl:text-[10px]', SIDE_BG[side])} style={poppins}>
+              <span key={side} className={cn('rounded-full px-2 py-1 text-xs leading-none text-white tall:xl:text-xs', SIDE_BG[side])} style={poppins}>
                 {side === 'player' ? c.draft.yourBest : c.draft.theirBest}
               </span>
             ))}
@@ -255,9 +255,9 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 tall:md:gap-1 tall:md:px-3 tall:md:pb-3 tall:md:pt-2">
-        <span className={cn('line-clamp-2 uppercase text-white tall:md:min-h-[2.4em] tall:md:text-[14px] tall:xl:text-[16px]', nameSize(category.name), 'leading-tight tall:md:leading-tight tall:md:tracking-normal tall:xl:leading-tight')} style={poppins}>{category.name}</span>
+        <span className={cn('line-clamp-2 text-white tall:md:min-h-[2.4em] tall:md:text-sm tall:xl:text-base', nameSize(category.name), 'leading-tight tall:md:leading-tight tall:xl:leading-tight')} style={poppins}>{category.name}</span>
         {gone && (
-          <span className="text-[10px] uppercase text-brand-red-soft tall:md:text-[12px]" style={poppins} data-zm-draft-ban-by={banned ? state.by.join('+') : 'player'}>
+          <span className="text-xs text-brand-red-soft tall:md:text-xs" style={poppins} data-zm-draft-ban-by={banned ? state.by.join('+') : 'player'}>
             {banned ? (state.by.length === 2 ? c.draft.banned : state.by[0] === 'player' ? c.draft.yourBan : c.draft.theirBan) : c.draft.yourBan}
           </span>
         )}
@@ -268,7 +268,7 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
         {best.length > 0 && !gone && (
           <span className="flex gap-1 tall:md:hidden">
             {best.map((side) => (
-              <span key={side} className={cn('rounded-full px-1.5 py-0.5 text-[8px] uppercase leading-none text-white', SIDE_BG[side])} style={poppins}>
+              <span key={side} className={cn('rounded-full px-1.5 py-0.5 text-xs leading-none text-white', SIDE_BG[side])} style={poppins}>
                 {side === 'player' ? c.draft.yourBest : c.draft.theirBest}
               </span>
             ))}
@@ -283,13 +283,13 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
 function BannedChip({ category, by }: { category: Category; by: DuelSide[] }) {
   return (
     <motion.span layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-      className={cn('flex max-w-[46%] items-center gap-1.5 rounded-full bg-white/[0.05] py-1 pl-1 pr-2.5 ring-1 tall:md:max-w-none', by.length === 2 ? 'ring-white/30' : by[0] === 'player' ? 'ring-brand-blue/60' : 'ring-brand-red-soft/60')}
+      className={cn('flex max-w-[46%] items-center gap-1.5 rounded-full bg-line/30 py-1 pl-1 pr-2.5 ring-1 tall:md:max-w-none', by.length === 2 ? 'ring-line' : by[0] === 'player' ? 'ring-brand-blue/60' : 'ring-brand-red-soft/60')}
       data-zm-draft-out={category.id}>
       <span className="relative block size-6 shrink-0 overflow-hidden rounded-full grayscale tall:md:size-7">
         <Art category={category} className="size-full text-xs" />
         <span className="absolute inset-0 grid place-items-center bg-black/45"><X className="size-4 text-brand-red" strokeWidth={4} aria-hidden /></span>
       </span>
-      <span className="truncate text-[9px] uppercase leading-none text-white/60 tall:md:text-[11px]" style={poppins}>{category.name}</span>
+      <span className="truncate text-xs leading-none text-white/70 tall:md:text-xs" style={poppins}>{category.name}</span>
     </motion.span>
   );
 }
@@ -315,7 +315,7 @@ function Deck({ ids, byId, shuffling, leftOut }: { ids: string[]; byId: Map<stri
               ? { x: [rest.x, dir * 64, rest.x, dir * -46, rest.x], y: [rest.y, rest.y - 10, rest.y, rest.y - 6, rest.y], rotate: [rest.rotate, dir * 9, rest.rotate, dir * -7, rest.rotate] }
               : { ...rest, opacity: leftOut ? 0.45 : 1 }}
             transition={shuffling ? { duration: DEAL_SHUFFLE_MS / 1000, ease: 'easeInOut', times: [0, 0.25, 0.5, 0.75, 1] } : { duration: 0.25 }}>
-            <span className="relative -ml-[48px] -mt-[34px] block h-[68px] w-[96px] overflow-hidden rounded-[10px] bg-surface-page shadow-[0_6px_18px_rgba(0,0,0,0.55)] ring-2 ring-white/25 tall:md:-ml-[75px] tall:md:-mt-[52px] tall:md:h-[104px] tall:md:w-[150px] tall:md:rounded-[14px]">
+            <span className="relative -ml-[48px] -mt-[34px] block h-[68px] w-[96px] overflow-hidden rounded-lg bg-surface-page ring-2 ring-line tall:md:-ml-[75px] tall:md:-mt-[52px] tall:md:h-[104px] tall:md:w-[150px] tall:md:rounded-xl">
               <motion.div layoutId={`dcat-${id}`} transition={FLY} className={cn('absolute inset-0', leftOut && 'grayscale')}>
                 <Art category={category} className="size-full" />
               </motion.div>
@@ -324,7 +324,7 @@ function Deck({ ids, byId, shuffling, leftOut }: { ids: string[]; byId: Map<stri
         );
       })}
       {leftOut && ids.length > 0 && (
-        <span className="absolute inset-x-0 -bottom-1 text-center text-[10px] uppercase tracking-[0.12em] text-white/45 tall:md:text-[12px]" style={poppins}>{c.draft.leftOut}</span>
+        <span className="absolute inset-x-0 -bottom-1 text-center text-xs text-white/50 tall:md:text-xs" style={poppins}>{c.draft.leftOut}</span>
       )}
     </div>
   );
@@ -407,7 +407,7 @@ export function ZoneMatchDraft({ draft, deadline, now, categories, seats, onBan 
         <header className="sticky top-0 z-20 -mx-4 flex flex-col gap-1.5 bg-surface-page-alt/90 px-4 pb-2 pt-2 backdrop-blur sideways:mx-0 sideways:bg-transparent sideways:px-0 sideways:backdrop-blur-none tall:md:static tall:md:mx-0 tall:md:gap-2.5 tall:md:bg-transparent tall:md:p-0 tall:md:backdrop-blur-none" data-zm-draft-header>
           {/* (On a phone the speaker and the emotes lie in the corner beside it.) */}
           <div className="flex min-h-10 flex-wrap content-center items-center gap-x-3 gap-y-0.5 pl-[86px] tall:md:min-h-0 tall:md:gap-y-1 tall:md:pl-0">
-            <h1 className="text-[10px] uppercase tracking-[0.18em] text-brand-yellow tall:md:text-[13px]" style={poppins}>{c.draft.title}</h1>
+            <h1 className="text-xs text-brand-yellow tall:md:text-sm" style={poppins}>{c.draft.title}</h1>
             <Steps at={dealing ? 1 : 0} />
           </div>
           <Call tone={call.tone} head={call.head} sub={call.sub} />
@@ -445,7 +445,7 @@ export function ZoneMatchDraft({ draft, deadline, now, categories, seats, onBan 
                   onTap={() => { if (!inLead && banning && !mine.includes(id)) onBan(id); }} />
               ))}
             </div>
-            <p className="text-center text-[10px] leading-snug text-white/45 tall:md:text-[12px]" data-zm-draft-legend>{c.draft.statsLegend}</p>
+            <p className="text-center text-xs leading-snug text-white/50 tall:md:text-xs" data-zm-draft-legend>{c.draft.statsLegend}</p>
           </div>
         )}
       </div>

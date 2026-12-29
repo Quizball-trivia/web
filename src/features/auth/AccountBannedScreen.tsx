@@ -21,19 +21,19 @@ export function AccountBannedScreen() {
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-brand-blue px-6 text-center">
-      <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-white/10">
+      <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-line/50">
         <ShieldX className="size-10 text-white" strokeWidth={2.25} aria-hidden="true" />
       </div>
 
-      <h1 className="font-poppins text-[26px] font-bold uppercase tracking-wide text-white sm:text-[30px]">
+      <h1 className="font-poppins text-3xl font-bold text-white sm:text-3xl">
         {t('accountBanned.title')}
       </h1>
 
-      <p className="mt-4 max-w-sm font-poppins text-[14px] font-medium leading-relaxed text-white/85 sm:text-[15px]">
+      <p className="mt-4 max-w-sm font-poppins text-sm font-medium leading-relaxed text-white sm:text-base">
         {t('accountBanned.description')}
       </p>
 
-      <p className="mt-3 max-w-sm font-poppins text-[13px] font-medium leading-relaxed text-white/70">
+      <p className="mt-3 max-w-sm font-poppins text-sm font-medium leading-relaxed text-white/70">
         {t('accountBanned.contact')}{' '}
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
@@ -46,7 +46,7 @@ export function AccountBannedScreen() {
       <button
         type="button"
         onClick={() => setAnonymous()}
-        className="mt-8 h-11 rounded-[28px] bg-white/10 px-8 font-poppins text-xs font-semibold uppercase tracking-wide text-white transition-opacity hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="mt-8 h-11 rounded-xl bg-line/50 px-8 font-poppins text-xs font-semibold text-white transition-opacity hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
         {t('accountBanned.back')}
       </button>

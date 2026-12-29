@@ -75,9 +75,9 @@ export function BestXI({ backHref }: { backHref?: string }) {
             extra={
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {([['ATT', you.att, rival.att], ['MID', you.mid, rival.mid], ['DEF', you.def, rival.def]] as const).map(([k, a, b]) => (
-                  <div key={k} className="rounded-xl bg-white/[0.05] px-2 py-1.5">
-                    <div className="font-poppins text-[9px] font-black uppercase tracking-wider text-white/45">{k}</div>
-                    <div className="font-poppins text-sm font-black"><span style={{ color: a >= b ? GREEN : RED }}>{a.toFixed(1)}</span> <span className="text-white/35">vs {b.toFixed(1)}</span></div>
+                  <div key={k} className="rounded-xl bg-line/30 px-2 py-1.5">
+                    <div className="font-poppins text-[9px] font-black text-white/50">{k}</div>
+                    <div className="font-poppins text-sm font-black"><span style={{ color: a >= b ? GREEN : RED }}>{a.toFixed(1)}</span> <span className="text-white/50">vs {b.toFixed(1)}</span></div>
                   </div>
                 ))}
               </div>
@@ -87,7 +87,7 @@ export function BestXI({ backHref }: { backHref?: string }) {
           <motion.div key="pick" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col gap-4 lg:flex-row lg:items-start">
             <div className="lg:w-[340px] lg:shrink-0"><Pitch squad={squad} active={SLOTS[slot].id} /></div>
             <div className="flex-1">
-              <p className="mb-2 text-center font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{t('Pick your')} {SLOTS[slot].label}</p>
+              <p className="mb-2 text-center font-poppins text-xs font-black text-brand-yellow">{t('Pick your')} {SLOTS[slot].label}</p>
               <div className="flex justify-center gap-3">
                 {options.map((c) => {
                   const p = price(c);
@@ -95,13 +95,13 @@ export function BestXI({ backHref }: { backHref?: string }) {
                   return (
                     <div key={c.id} className="flex flex-col items-center gap-1.5">
                       <MiniFutCard card={c} size="md" showEdition={false} dim={!afford} onClick={afford ? () => pick(c) : undefined} />
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-poppins text-[11px] font-black ${afford ? 'bg-brand-yellow/15 text-brand-yellow' : 'bg-white/[0.05] text-white/35'}`}><Coins className="size-3" /> {p}</span>
-                      <span className="max-w-[124px] truncate font-poppins text-[11px] font-bold text-white/70">{c.name}</span>
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-poppins text-xs font-black ${afford ? 'bg-brand-yellow/15 text-brand-yellow' : 'bg-line/30 text-white/50'}`}><Coins className="size-3" /> {p}</span>
+                      <span className="max-w-[124px] truncate font-poppins text-xs font-bold text-white/70">{c.name}</span>
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-3 text-center font-poppins text-[11px] font-semibold text-white/40">{t('{n} coins left for {slots} more slots', { n: budget, slots: SLOTS.length - slot })}</p>
+              <p className="mt-3 text-center font-poppins text-xs font-semibold text-white/50">{t('{n} coins left for {slots} more slots', { n: budget, slots: SLOTS.length - slot })}</p>
               {options.every((c) => price(c) > spendable) && <PrimaryButton className="mt-3" tone="ghost" onClick={() => setSeed((s) => s + 1)}>{t('Re-roll cheaper options')}</PrimaryButton>}
             </div>
           </motion.div>

@@ -31,11 +31,11 @@ export function StoreSearchHeader({ root, chips = true }: { root: HTMLElement | 
       <StoreSearchBar ref={searchBar} root={root} sections={presentSections} applied={applied} onApply={search.setApplied} external={search.external} chips={chips} />
       {nothingFound && (
         <div className="flex flex-col items-center gap-4 py-16 text-center" data-store-search-empty>
-          <p className="font-poppins text-[16px] font-semibold text-white/80 sm:text-[18px]">{t("store.search.noResults", { query: applied })}</p>
+          <p className="font-poppins text-base font-semibold text-white/70 sm:text-xl">{t("store.search.noResults", { query: applied })}</p>
           <button
             type="button"
             onClick={() => searchBar.current?.clear()}
-            className="h-10 rounded-full border border-white/20 px-5 font-poppins text-[13px] font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-accent"
+            className="h-10 rounded-full border border-line px-5 font-poppins text-sm font-semibold text-white transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             {t("store.search.clearShort")}
           </button>

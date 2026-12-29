@@ -109,10 +109,10 @@ function TrailerCard({ viewer, assets }: { viewer?: string; assets: string }) {
   return (
     <>
       <button type="button" ref={banner} onClick={() => play('banner')} aria-haspopup="dialog"
-        className="relative my-3 flex w-full items-center gap-4 overflow-hidden rounded-xl bg-brand-blue px-4 py-2 text-left text-white shadow-sm hover:brightness-110 focus-visible:outline-2 focus-visible:outline-brand-yellow md:gap-6 md:px-6">
+        className="relative my-3 flex w-full items-center gap-4 overflow-hidden rounded-xl bg-raised px-4 py-2 text-left text-white shadow-sm hover:brightness-110 focus-visible:outline-2 focus-visible:outline-brand-yellow md:gap-6 md:px-6">
         <span aria-hidden className="-my-2 -rotate-6 font-poppins text-7xl font-black italic leading-none text-brand-yellow drop-shadow-md">3</span>
         <span className="flex-1">
-          <span className="block font-poppins text-base font-extrabold uppercase leading-tight md:text-xl">{title}</span>
+          <span className="block font-poppins text-base font-extrabold leading-tight md:text-xl">{title}</span>
           <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold leading-tight">
             <Play aria-hidden className="size-3.5 shrink-0 fill-current" />
             {watch}
@@ -129,7 +129,7 @@ function TrailerCard({ viewer, assets }: { viewer?: string; assets: string }) {
           e.preventDefault();
           banner.current?.focus({ preventScroll: true });
         }} style={{ width: screen === 'poster' ? 'min(92vw, calc(54dvh - 64px), 408px)' : 'min(92vw, 52dvh, 480px)' }}
-          className="max-h-[96dvh] min-w-[min(90vw,230px)] gap-0 overflow-y-auto rounded-2xl border-white/20 bg-slate-950 p-0 text-white sm:max-w-none [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-black/70 [&>button:last-child]:opacity-100">
+          className="max-h-[96dvh] min-w-[min(90vw,230px)] gap-0 overflow-y-auto rounded-2xl border-line bg-slate-950 p-0 text-white sm:max-w-none [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-black/70 [&>button:last-child]:opacity-100">
           <DialogTitle className="sr-only">{title}</DialogTitle>
           {screen === 'poster' ? (
             <div>

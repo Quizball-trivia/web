@@ -186,7 +186,7 @@ export function PitchVisualization(props: PitchVisualizationProps) {
                 x={opponentX} y={goal.penY}
                 avatarCustomization={opponentAvatarCustomization}
                 avatarAlt={opponentAvatarAlt}
-                color="#FF4B4B" glowFilter={uid('redGlow')}
+                color="#FF6660" glowFilter={uid('redGlow')}
                 isShooter={penaltyMode ? !penaltyMode.isPlayerShooter : (isShot && shotMode ? !shotMode.isPlayerAttacker : false)}
                 isKeeper={penaltyMode ? penaltyMode.isPlayerShooter : (isShot && shotMode ? shotMode.isPlayerAttacker : false)}
                 isSave={!!isSave || !!isShotSave} isGoal={!!isGoal || !!isShotGoal}
@@ -203,7 +203,7 @@ export function PitchVisualization(props: PitchVisualizationProps) {
                 x={playerX} y={goal.penY}
                 avatarCustomization={playerAvatarCustomization}
                 avatarAlt={playerAvatarAlt}
-                color="#1CB0F6" glowFilter={uid('blueGlow')}
+                color="#7FA4FF" glowFilter={uid('blueGlow')}
                 isShooter={penaltyMode ? penaltyMode.isPlayerShooter : (isShot && shotMode ? shotMode.isPlayerAttacker : false)}
                 isKeeper={penaltyMode ? !penaltyMode.isPlayerShooter : (isShot && shotMode ? !shotMode.isPlayerAttacker : false)}
                 isSave={!!isSave || !!isShotSave} isGoal={!!isGoal || !!isShotGoal}

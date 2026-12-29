@@ -28,7 +28,7 @@ function BackToRoom() {
       <button type="button" onClick={() => window.close()} className="h-12 rounded-2xl bg-brand-yellow px-6 text-base font-black text-black">
         {t("auctionPacks.backToRoom")}
       </button>
-      <Link href="/play/friend" className="text-xs font-semibold text-white/55 underline-offset-2 hover:underline">{t("auctionPacks.closeTab")}</Link>
+      <Link href="/play/friend" className="text-xs font-semibold text-white/70 underline-offset-2 hover:underline">{t("auctionPacks.closeTab")}</Link>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function AuctionPackReturn() {
           <BackToRoom />
         </>
       ) : opening ? null : (
-        <p role="status" className="flex items-center gap-3 text-base font-bold text-white/80">
+        <p role="status" className="flex items-center gap-3 text-base font-bold text-white/70">
           <Loader2 className="size-5 animate-spin text-brand-yellow" aria-hidden="true" />
           {slow ? t("auctionPacks.slow") : t("auctionPacks.waiting")}
         </p>

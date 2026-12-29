@@ -18,7 +18,7 @@ function Portrait({ src }: { src: string }) {
   const [raw, setRaw] = useState(false);
   if (failed) return null;
   const props = raw ? { src } : optimizedRemoteImageProps(src, 64);
-  return <img {...props} alt="" decoding="async" onError={() => (raw ? setFailed(true) : setRaw(true))} className="size-9 max-w-full shrink-0 rounded-full bg-white/10 object-cover object-top sm:size-11" />;
+  return <img {...props} alt="" decoding="async" onError={() => (raw ? setFailed(true) : setRaw(true))} className="size-9 max-w-full shrink-0 rounded-full bg-line/50 object-cover object-top sm:size-11" />;
 }
 
 const PARTICLES = new Set(["de", "da", "di", "do", "dos", "del", "van", "von", "der", "le", "la"]);
@@ -43,7 +43,7 @@ function TileName({ name }: { name: string }) {
     <span className="flex w-full min-w-0 flex-col items-center leading-tight">
       {first && <span className="w-full font-semibold opacity-70 [overflow-wrap:anywhere]" style={fitSize(first, 0.6875)}>{first}</span>}
       {/* Sized to the tile so a long surname stays whole; only one too long even at 8 px wraps, and the tile grows to hold it. */}
-      <span className="w-full font-black uppercase [overflow-wrap:anywhere]" style={{ ...poppins, ...fitSize(last, 0.8125) }}>{last}</span>
+      <span className="w-full font-black [overflow-wrap:anywhere]" style={{ ...poppins, ...fitSize(last, 0.8125) }}>{last}</span>
     </span>
   );
 }
@@ -52,8 +52,8 @@ function Tile({ tile, locale, selected, flagged, disabled, onToggle }: { tile: C
   return (
     <button type="button" onClick={onToggle} disabled={disabled} aria-pressed={selected} data-cx-tile={tile.id}
       className={cn("flex aspect-[4/5] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-center transition-colors [container-type:inline-size]",
-        selected ? "bg-white text-black" : flagged ? "bg-brand-blue/35 text-white ring-2 ring-brand-blue" : "bg-white/[0.09] text-white hover:bg-white/[0.14]",
-        disabled && !selected && "cursor-default hover:bg-white/[0.09]")}>
+        selected ? "bg-white text-black" : flagged ? "bg-brand-blue/35 text-white ring-2 ring-brand-blue" : "bg-line/50 text-white hover:bg-line/80",
+        disabled && !selected && "cursor-default hover:bg-line/50")}>
       {tile.portrait && <Portrait src={tile.portrait} />}
       <TileName name={tileName(tile, locale)} />
     </button>
@@ -77,17 +77,17 @@ export function usePrefersReducedMotion(): boolean {
 
 export function SolvedBand({ solved, board, locale, tone, label }: { solved: CxSolved; board: CxBoard; locale: string; tone: "tier" | "you" | "rival" | "none"; label?: string }) {
   const names = solved.members.map((id) => board.tiles.find((t) => t.id === id)).filter((t): t is CxTile => Boolean(t)).map((t) => tileName(t, locale));
-  const bg = tone === "tier" ? TIER_BG[solved.tier] : tone === "you" ? "bg-brand-green" : tone === "rival" ? "bg-brand-blue" : "bg-white/[0.12]";
+  const bg = tone === "tier" ? TIER_BG[solved.tier] : tone === "you" ? "bg-brand-green" : tone === "rival" ? "bg-brand-blue" : "bg-line/50";
   const dark = tone === "tier" || tone === "you";
   const still = usePrefersReducedMotion();
   return (
     <motion.div layout initial={still ? false : { scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={still ? INSTANT : { type: "spring", stiffness: 420, damping: 30 }}
       className={cn("col-span-4 flex min-h-[64px] flex-col items-center justify-center rounded-2xl px-3 py-2 text-center", bg, dark ? "text-black" : "text-white", solved.missed && tone === "tier" && "opacity-80")}
       data-cx-solved={solved.groupId}>
-      {label && <span className={cn("mb-0.5 rounded-full px-2 text-[10px] font-black uppercase tracking-wide", dark ? "bg-black/15" : "bg-white/20")} style={poppins}>{label}</span>}
-      <p className="text-[13px] font-black uppercase leading-tight tracking-wide sm:text-sm" style={poppins}>{footballText(textIn(solved.link, locale))}</p>
-      <p className="mt-0.5 text-[11px] font-semibold leading-snug opacity-80 sm:text-xs">{names.join(" · ")}</p>
-      {solved.note && <p className="mt-0.5 text-[10px] font-semibold opacity-70">{footballText(solved.note)}</p>}
+      {label && <span className={cn("mb-0.5 rounded-full px-2 text-xs font-black", dark ? "bg-black/15" : "bg-line/80")} style={poppins}>{label}</span>}
+      <p className="text-sm font-black leading-tight sm:text-sm" style={poppins}>{footballText(textIn(solved.link, locale))}</p>
+      <p className="mt-0.5 text-xs font-semibold leading-snug opacity-80 sm:text-xs">{names.join(" · ")}</p>
+      {solved.note && <p className="mt-0.5 text-xs font-semibold opacity-70">{footballText(solved.note)}</p>}
     </motion.div>
   );
 }
@@ -146,7 +146,7 @@ export function MistakeDots({ left, total, label }: { left: number; total: numbe
     <div className="flex items-center justify-center gap-2 text-xs font-bold text-white/70">
       <span>{label}</span>
       <span className="flex gap-1.5" aria-label={`${left}/${total}`}>
-        {Array.from({ length: total }, (_, i) => <span key={i} className={cn("size-2.5 rounded-full transition-colors", i < left ? "bg-white" : "bg-white/20")} />)}
+        {Array.from({ length: total }, (_, i) => <span key={i} className={cn("size-2.5 rounded-full transition-colors", i < left ? "bg-white" : "bg-line/80")} />)}
       </span>
     </div>
   );

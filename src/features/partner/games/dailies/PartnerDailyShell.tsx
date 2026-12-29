@@ -89,14 +89,14 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, round
     const message = errorCode === "quota_exhausted" ? copy.noPlaysLeft : errorCode === "game_not_available" ? copy.notAvailable : copy.loadError;
     return (
       <div className="mt-10 flex flex-col items-center gap-4 text-center" data-testid="partner-daily-error" data-code={errorCode ?? undefined}>
-        <p className="max-w-sm font-poppins text-sm text-white/80">{message}</p>
+        <p className="max-w-sm font-poppins text-sm text-white/70">{message}</p>
         <div className="flex gap-2">
           {errorCode !== "quota_exhausted" && (
             <button type="button" onClick={() => void controller.load()} className="h-10 rounded-full bg-white px-5 font-poppins text-sm font-semibold text-black hover:bg-white/90">
               {copy.tryAgain}
             </button>
           )}
-          <button type="button" onClick={onExit} className="h-10 rounded-full bg-white/[0.08] px-5 font-poppins text-sm font-semibold text-white hover:bg-white/[0.14]">
+          <button type="button" onClick={onExit} className="h-10 rounded-full bg-line/50 px-5 font-poppins text-sm font-semibold text-white hover:bg-line/80">
             {shellCopy.backToGames}
           </button>
         </div>
@@ -124,7 +124,7 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, round
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white"
+      className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white"
       data-testid="partner-daily-play"
       data-index={play.index}
       data-resolved={play.resolved}
@@ -164,7 +164,7 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, round
 export function PartnerPointsRow({ label, score }: { label: string; score: number }) {
   return (
     <div className="mt-4 flex items-center justify-between font-poppins text-sm font-semibold">
-      <span className="text-white/55">{label}</span>
+      <span className="text-white/70">{label}</span>
       <span className="text-brand-yellow" data-testid="partner-daily-score">
         {score}
       </span>

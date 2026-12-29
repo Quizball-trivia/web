@@ -14,12 +14,12 @@ const PLACE_TITLE_KEYS: Record<WlMedalPlace, MessageKey> = {
 };
 
 const PLACE_ACCENTS: Record<WlMedalPlace, string> = {
-  1: "#FFD700",
+  1: "#FDB301",
   2: "#D8D8D8",
-  3: "#FF9600",
+  3: "#FDB301",
 };
 
-const CONFETTI_COLORS = ["#FFE500", "#38B60E", "#1CB0F6", "#FF6C0A", "#FFD700", "#FFFFFF"];
+const CONFETTI_COLORS = ["#FFE500", "#4BC81E", "#7FA4FF", "#FF6C0A", "#FDB301", "#FFFFFF"];
 
 function rand(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
@@ -114,7 +114,7 @@ export function WlChampionUnlockOverlay({ place, open, weekLabel, onClose }: WlC
                 opacity: { delay: 0.35, duration: 0.22, ease: "easeOut" },
               }}
             >
-              <WlChampionMedal place={place} className="w-52 drop-shadow-[0_10px_40px_rgba(0,0,0,0.6)]" />
+              <WlChampionMedal place={place} className="w-52" />
               <motion.div
                 className="pointer-events-none absolute inset-0 rounded-full border-2"
                 style={{ borderColor: accent }}
@@ -125,7 +125,7 @@ export function WlChampionUnlockOverlay({ place, open, weekLabel, onClose }: WlC
             </motion.div>
 
             <motion.div
-              className="mt-8 font-poppins text-[11px] font-bold uppercase tracking-[0.34em] text-white/55"
+              className="mt-8 font-poppins text-xs font-bold text-white/70"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.95, duration: 0.4 }}
@@ -134,7 +134,7 @@ export function WlChampionUnlockOverlay({ place, open, weekLabel, onClose }: WlC
             </motion.div>
 
             <motion.h2
-              className="mt-2 font-poppins text-2xl font-bold uppercase leading-tight sm:text-3xl"
+              className="mt-2 font-poppins text-2xl font-bold leading-tight sm:text-3xl"
               style={{ color: accent }}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -144,7 +144,7 @@ export function WlChampionUnlockOverlay({ place, open, weekLabel, onClose }: WlC
             </motion.h2>
 
             <motion.p
-              className="mt-3 max-w-[19rem] text-sm font-semibold leading-snug text-white/65"
+              className="mt-3 max-w-[19rem] text-sm font-semibold leading-snug text-white/70"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.25, duration: 0.4 }}
@@ -157,7 +157,7 @@ export function WlChampionUnlockOverlay({ place, open, weekLabel, onClose }: WlC
             <motion.button
               type="button"
               onClick={onClose}
-              className="mt-8 h-12 min-w-[180px] rounded-[14px] bg-brand-green px-8 font-poppins text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep"
+              className="mt-8 h-12 min-w-[180px] rounded-xl bg-brand-yellow px-8 font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.6, duration: 0.4 }}

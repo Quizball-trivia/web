@@ -17,7 +17,7 @@ import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
 
 /** The stage has not arrived by now (ms): on to the result. */
 const KIT_TIMEOUT_MS = 2500;
-const COLORS = { you: ['#1CB0F6', '#FFFFFF'], them: ['#FF4B4B', '#FFFFFF'] } as const;
+const COLORS = { you: ['#7FA4FF', '#FFFFFF'], them: ['#FF6660', '#FFFFFF'] } as const;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 export function WinSceneGate({ winner, player, opponent, children }: { winner: DuelSide | null; player: ZoneMatch3DSeat; opponent: ZoneMatch3DSeat; children: ReactNode }) {

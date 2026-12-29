@@ -47,17 +47,17 @@ export function Auction2GoalOfTournament({ state, tournament }: { state: Auction
   const tag = goalTag(t, goal);
 
   return (
-    <section className="grid items-center gap-3 rounded-3xl border border-brand-yellow/30 bg-gradient-to-b from-brand-yellow/10 to-black/40 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" style={poppins}>
+    <section className="grid items-center gap-3 rounded-3xl bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" style={poppins}>
       <div className="flex min-w-0 flex-col gap-1 text-center sm:text-left">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-brand-yellow">{t('auction2.goalOfTournament')}</p>
+        <p className="text-xs text-brand-yellow">{t('auction2.goalOfTournament')}</p>
         <p className="truncate text-2xl text-white">{goal.playerName}</p>
         {tag && <p className="text-sm text-brand-yellow">{tag}</p>}
         <p className="flex items-center justify-center gap-1.5 truncate text-xs text-white/70 sm:justify-start">
           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, goal.seatId) }} aria-hidden="true" />
           <span className="truncate">{seatOf(state, goal.seatId)?.displayName}</span>
-          <span className="shrink-0 tabular-nums text-white/50">· {minuteText(goal)}</span>
+          <span className="shrink-0 tabular-nums text-white/70">· {minuteText(goal)}</span>
         </p>
-        <p className="truncate text-xs tabular-nums text-white/50">
+        <p className="truncate text-xs tabular-nums text-white/70">
           {home?.displayName} {fixture.homeGoals}–{fixture.awayGoals} {away?.displayName}
           {fixture.stage === 'final' ? ` · ${t('auction2.final')}` : ` · ${t('auction2.matchday', { n: fixture.matchday })}`}
         </p>

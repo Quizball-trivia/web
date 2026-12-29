@@ -218,7 +218,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
       {screen === "board" ? (
         <button
           type="button"
-          className="rounded-full bg-white/10 px-3 py-1 font-semibold text-white"
+          className="rounded-full bg-line/50 px-3 py-1 font-semibold text-white"
           onClick={() => void request(() => api.get<QuizBoardResponse>(view ? `current?playId=${view.playId}` : "current"))}
         >
           {copy.retry}
@@ -230,7 +230,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
   if (screen === "board" && view) {
     return (
       <div
-        className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat font-poppins text-white"
+        className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white"
         data-testid="quiz-board-partner"
         data-screen="board"
       >
@@ -277,7 +277,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
                   onAnswer={() => undefined}
                   footer={
                     reveal.choice === null ? (
-                      <p className="mt-3 text-center font-poppins text-xs font-semibold uppercase text-brand-orange">{copy.timesUp}</p>
+                      <p className="mt-3 text-center font-poppins text-xs font-semibold text-brand-orange">{copy.timesUp}</p>
                     ) : null
                   }
                 />
@@ -304,7 +304,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
                   footer={
                     secondsLeft !== null ? (
                       <div className="mt-2.5 flex items-center gap-2" data-testid="quiz-board-timer">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/50">
                           <div
                             className={`h-full rounded-full transition-[width] duration-200 ${secondsLeft <= 5 ? "bg-brand-red-soft" : "bg-brand-yellow"}`}
                             style={{ width: `${Math.min(100, (secondsLeft / 20) * 100)}%` }}
@@ -321,7 +321,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
             ) : view.result?.endReason === "cancelled" ? (
               <div
                 key="cancelled"
-                className="flex flex-col items-center gap-2 rounded-[24px] border border-white/10 bg-white/5 p-5 text-center"
+                className="flex flex-col items-center gap-2 rounded-xl bg-line/30 p-5 text-center"
                 data-testid="quiz-board-cancelled"
               >
                 <p className="font-poppins text-base font-semibold text-white">{copy.cancelledTitle}</p>
@@ -339,10 +339,10 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
                 key="over"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center gap-2 rounded-[24px] border border-white/10 bg-white/5 p-5 text-center"
+                className="flex flex-col items-center gap-2 rounded-xl bg-line/30 p-5 text-center"
                 data-testid="quiz-board-over"
               >
-                <p className="font-poppins text-xl font-semibold uppercase text-white">
+                <p className="font-poppins text-xl font-bold text-white">
                   {view.result.endReason === "completed" ? copy.completedTitle : copy.endedTitle}
                 </p>
                 <p className="font-poppins text-sm font-semibold text-brand-yellow" data-testid="quiz-board-final-score">
@@ -352,7 +352,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
                   type="button"
                   onClick={() => onFinished({ playId: view.playId, score: view.result!.score })}
                   data-testid="quiz-board-see-points"
-                  className="mt-2 h-11 rounded-full bg-brand-yellow px-6 font-poppins text-sm font-semibold text-black transition-colors hover:bg-brand-yellow/90"
+                  className="mt-2 h-12 rounded-xl bg-brand-yellow px-6 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow/90"
                 >
                   {copy.seePoints}
                 </button>
@@ -397,7 +397,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
           <button
             type="button"
             onClick={onExit}
-            className="mt-2 h-10 rounded-full bg-white/[0.08] px-5 font-poppins text-sm font-semibold text-white transition-colors hover:bg-white/[0.14]"
+            className="mt-2 h-10 rounded-full bg-line/50 px-5 font-poppins text-sm font-semibold text-white transition-colors hover:bg-line/80"
           >
             {shellCopy.backToGames}
           </button>

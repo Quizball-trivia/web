@@ -1242,7 +1242,7 @@ export function FinalThirdPitch3D({
   const showSaveFx = settled && scored === false;
 
   return (
-    <div className="relative mx-auto aspect-[4/3] w-full touch-manipulation overflow-hidden rounded-[24px] border border-white/10 bg-surface-page shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:aspect-[16/10]">
+    <div className="relative mx-auto aspect-[4/3] w-full touch-manipulation overflow-hidden rounded-xl bg-surface-page sm:aspect-[16/10]">
       <Canvas
         shadows={{ type: THREE.PCFShadowMap }}
         dpr={[1, 1.5]}

@@ -10,7 +10,7 @@ import { PublicTopTen as TopTen } from "./PublicTopTen";
 import { StatSniperPageBoard as StatSniper } from "./StatSniperPageBoard";
 
 function Placeholder() {
-  return <div className="h-64 animate-pulse rounded-2xl bg-white/5" aria-hidden />;
+  return <div className="h-64 animate-pulse rounded-2xl bg-line/30" aria-hidden />;
 }
 
 const never = () => () => {};

@@ -21,7 +21,7 @@ export function FlagChip({
   if (!normalizeCountryCode(country)) return null;
   return (
     <span
-      className={`block overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgba(0,0,0,0.4)] ${className}`}
+      className={`block overflow-hidden rounded-[3px] ${className}`}
       style={{ width, height }}
     >
       <CountryFlag

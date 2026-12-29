@@ -190,7 +190,7 @@ export const LAB_MODES: LabModeMeta[] = [
       text: "text-brand-yellow",
       bg: "bg-brand-yellow-deep",
       softBg: "bg-brand-yellow/15",
-      border: "border-brand-yellow/40",
+      border: "border-line",
     },
   },
 ];

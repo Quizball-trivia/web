@@ -29,8 +29,6 @@ import { useHideRank } from '@/contexts/HideRankContext';
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -107,7 +105,7 @@ export function PlayerHeader({
         className={cn('hidden min-w-0 sm:block', !isLeft && 'text-right')}
       >
         <div
-          className="max-w-[160px] truncate text-[13px] uppercase text-white sm:text-sm"
+          className="max-w-[160px] truncate text-sm text-white sm:text-sm"
           style={poppins}
         >
           {info.username}
@@ -120,7 +118,7 @@ export function PlayerHeader({
         >
           {!hideRank && (
           <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] tabular-nums"
+            className="rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
             style={{ backgroundColor: '#FFE500', color: '#1a1800' }}
           >
             {info.rankPoints != null ? `${info.rankPoints} RP` : '— RP'}
@@ -128,7 +126,7 @@ export function PlayerHeader({
           )}
           {info.tier && !hideRank && (
             <span
-              className="text-[10px] uppercase tracking-[0.08em]"
+              className="text-xs"
               style={{ ...poppins, color: tierColor }}
             >
               {info.tier}
@@ -159,18 +157,18 @@ export function DraftPauseOverlay({ paused, pauseSeconds }: { paused: boolean; p
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: -12, scale: 0.96, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-            className="w-full max-w-sm rounded-[20px] bg-brand-blue px-6 py-6 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-xl bg-raised px-6 py-6 text-center shadow-2xl"
           >
-            <div className="font-poppins text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60">
+            <div className="font-poppins text-xs font-semibold text-white/70">
               {t('possession.matchPaused')}
             </div>
-            <div className="mt-2 font-poppins text-xl font-semibold uppercase text-white">
+            <div className="mt-2 font-poppins text-xl font-bold text-white">
               {t('possession.opponentDisconnected')}
             </div>
             <div className="mt-1 font-poppins text-sm font-semibold text-white/70">
               {t('possession.waitingForReconnect')}
             </div>
-            <div className="mt-4 inline-flex items-center justify-center rounded-full bg-black/30 px-6 py-2 font-poppins text-3xl font-semibold tabular-nums text-white">
+            <div className="mt-4 inline-flex items-center justify-center rounded-full bg-black/30 px-6 py-2 font-poppins text-3xl font-bold tabular-nums text-white">
               {pauseSeconds}
             </div>
           </motion.div>
@@ -247,7 +245,7 @@ export function BanCategoryView({
         <button
           onClick={onToggleSound}
           aria-label={soundMuted ? t('common.unmute') : t('common.mute')}
-          className="absolute top-4 right-4 sm:top-5 sm:right-6 size-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/70 hover:text-white transition"
+          className="absolute top-4 right-4 sm:top-5 sm:right-6 size-9 rounded-full bg-line/30 hover:bg-line/50 flex items-center justify-center text-white/70 hover:text-white transition"
         >
           {soundMuted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
         </button>
@@ -260,7 +258,7 @@ export function BanCategoryView({
           className="text-center mb-8 sm:mb-10 px-6"
         >
           <h2
-            className="text-3xl uppercase text-white sm:text-4xl"
+            className="text-3xl text-white sm:text-4xl"
             style={poppins}
           >
             {paused
@@ -273,8 +271,8 @@ export function BanCategoryView({
           {phase === 'ban' && !paused ? (
             <p
               className={cn(
-                'mt-2 text-sm uppercase tracking-[0.12em] sm:text-base',
-                currentActor === 'player' ? 'text-brand-yellow' : 'text-white/55',
+                'mt-2 text-sm sm:text-base',
+                currentActor === 'player' ? 'text-brand-yellow' : 'text-white/70',
               )}
               style={poppins}
             >
@@ -286,7 +284,7 @@ export function BanCategoryView({
             </p>
           ) : (
             <p
-              className="mt-2 text-xs uppercase tracking-[0.08em] text-white/55 sm:text-sm"
+              className="mt-2 text-xs text-white/70 sm:text-sm"
               style={poppins}
             >
               {paused

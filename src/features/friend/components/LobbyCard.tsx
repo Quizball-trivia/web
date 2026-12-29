@@ -9,7 +9,7 @@ import { SeatFlairAvatar, SeatFlairTitle } from "@/features/flair/SeatFlair";
 import { useLocale } from "@/contexts/LocaleContext";
 import { gameNames } from "@/lib/lobby/lobbyModes";
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 interface LobbyCardProps {
   lobby: PublicLobby;
@@ -56,7 +56,7 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
         {/* Info */}
         <div className="flex-1 min-w-0">
            <bdi title={lobby.displayName} className="block truncate text-base" style={poppins}>{lobby.displayName}</bdi>
-           <div className="mb-1 text-xs text-white/75 [overflow-wrap:anywhere]">
+           <div className="mb-1 text-xs text-white/70 [overflow-wrap:anywhere]">
              {t(gameNames[lobby.roomGame ?? lobby.duelGame ?? lobby.gameMode] ?? "friendHub.title")}
            </div>
            <SeatFlairTitle flair={lobby.host.flair} className="mb-1" />
@@ -79,8 +79,8 @@ export function LobbyCard({ lobby, onJoin, isJoining }: LobbyCardProps) {
            className={cn(
              "transition-all gap-2 disabled:cursor-not-allowed max-w-[40%] h-auto min-h-9 whitespace-normal [overflow-wrap:anywhere]",
              isFull
-               ? "bg-transparent border-2 border-white/15 text-white/50"
-               : "bg-brand-green text-white hover:bg-brand-green-deep"
+               ? "bg-transparent border-2 border-line text-white/70"
+               : "bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep"
            )}
            disabled={isFull || joining}
            aria-busy={joining}

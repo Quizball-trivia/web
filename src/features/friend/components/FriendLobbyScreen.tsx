@@ -287,31 +287,31 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
     // The match started but this screen never heard where to go: say so and offer a way on, never an endless spinner.
     return (
       <div className="container mx-auto max-w-5xl px-3 py-6 animate-in fade-in lg:px-0">
-        <div className="flex min-h-[420px] flex-col items-center justify-center gap-5 rounded-[20px] border border-white/10 bg-white/[0.03] px-6 text-center">
+        <div className="flex min-h-[420px] flex-col items-center justify-center gap-5 rounded-xl bg-line/30 px-6 text-center">
           <div className="space-y-2">
             <h1
-              className="text-white uppercase"
-              style={{ fontFamily: poppins, fontWeight: 700, fontSize: 24, letterSpacing: '0.04em' }}
+              className="text-white"
+              style={{ fontFamily: poppins, fontWeight: 700, fontSize: 28, }}
             >
               {t("friend.handoffStalledTitle")}
             </h1>
-            <p className="max-w-sm text-sm text-white/65" style={{ fontFamily: poppins }}>
+            <p className="max-w-sm text-sm text-white/70" style={{ fontFamily: poppins }}>
               {t("friend.handoffStalledText")}
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               onClick={actions.handleRoomHandoffRetry}
-              className="flex h-12 items-center justify-center gap-2 rounded-[16px] bg-brand-blue px-5 text-white uppercase transition-all hover:bg-brand-blue/90 active:scale-[0.98]"
-              style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-raised px-5 text-white transition-all hover:bg-line active:scale-[0.98]"
+              style={{ fontFamily: poppins, fontSize: 14, }}
             >
               <RotateCw className="size-4" />
               {t("friend.handoffRetry")}
             </button>
             <button
               onClick={actions.handleRoomHandoffExit}
-              className="flex h-12 items-center justify-center gap-2 rounded-[16px] bg-brand-red px-5 text-white uppercase transition-all hover:bg-brand-red/90 active:scale-[0.98]"
-              style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-red px-5 text-play-ink transition-all hover:bg-brand-red/90 active:scale-[0.98]"
+              style={{ fontFamily: poppins, fontSize: 14, }}
             >
               <LogOut className="size-4" />
               {t("friend.handoffExit")}
@@ -325,18 +325,18 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
   if (isPreparingMatch) {
     return (
       <div className="container mx-auto max-w-5xl px-3 py-6 animate-in fade-in lg:px-0">
-        <div className="flex min-h-[420px] flex-col items-center justify-center gap-5 rounded-[20px] border border-white/10 bg-white/[0.03] px-6 text-center">
+        <div className="flex min-h-[420px] flex-col items-center justify-center gap-5 rounded-xl bg-line/30 px-6 text-center">
           <Loader2 className="size-9 animate-spin text-brand-yellow" />
           <div className="space-y-2">
             <h1
-              className="text-white uppercase"
-              style={{ fontFamily: poppins, fontWeight: 700, fontSize: 24, letterSpacing: '0.04em' }}
+              className="text-white"
+              style={{ fontFamily: poppins, fontWeight: 700, fontSize: 28, }}
             >
               {t("friend.preparingMatchSpinner")}
             </h1>
             <p
-              className="text-white/55 uppercase"
-              style={{ fontFamily: poppins, fontWeight: 600, fontSize: 12, letterSpacing: '0.08em' }}
+              className="text-white/70"
+              style={{ fontFamily: poppins, fontSize: 12, }}
             >
               {t("friend.matchHandoffDescription")}
             </p>
@@ -351,7 +351,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
       <div className="container mx-auto max-w-5xl px-3 py-6 lg:px-0">
         <ConnectingPitch message={t("friend.joiningCode", { code: targetInviteCode ?? lobbyCode })} />
         <button onClick={actions.handleLeaveLobby}
-          className="mt-4 flex h-12 items-center gap-2 rounded-[16px] bg-brand-red px-5 text-sm font-semibold text-white">
+          className="mt-4 flex h-12 items-center gap-2 rounded-xl bg-brand-red px-5 text-sm font-bold text-play-ink">
           <LogOut className="size-4" />
           {t("friend.leaveLobby")}
         </button>
@@ -373,7 +373,7 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
       <div data-lobby-loading className="container mx-auto max-w-5xl px-3 py-6 lg:px-0">
         <ConnectingPitch message={isLeaving ? t("friend.leavingLobby") : roomCode.trim().toLowerCase() === "new" ? t("friend.creatingRoom") : t("friend.joiningCode", { code: targetInviteCode ?? lobbyCode })} />
         <button onClick={actions.handleLeaveLobby} disabled={isLeaving}
-          className="mt-4 flex h-12 items-center gap-2 rounded-[16px] bg-brand-red px-5 text-sm font-semibold text-white disabled:opacity-50">
+          className="mt-4 flex h-12 items-center gap-2 rounded-xl bg-brand-red px-5 text-sm font-bold text-play-ink disabled:opacity-50">
           <LogOut className="size-4" />
           {t("friend.leaveLobby")}
         </button>
@@ -445,16 +445,16 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="min-w-0 lg:col-span-2">{setup}</div>
             <div className="min-w-0 space-y-4">
-              <div className="rounded-[20px]">
+              <div className="rounded-xl">
                 <div
-                  className="rounded-[20px] px-7 py-7 space-y-5 lg:mt-5"
+                  className="rounded-xl px-7 py-7 space-y-5 lg:mt-5"
                   style={{
-                    background: 'linear-gradient(180deg, #1645FF 35%, #1a35a1 100%)',
+                    background: "var(--color-surface)",
                   }}
                 >
                   <p
-                    className="text-white/90"
-                    style={{ fontFamily: poppins, fontWeight: 500, fontSize: 13, lineHeight: 1.45 }}
+                    className="text-white"
+                    style={{ fontFamily: poppins, fontSize: 14, lineHeight: 1.45 }}
                   >
                     {readyCopy}
                   </p>
@@ -465,17 +465,15 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                     disabled={!lobby || isSittingOutRoomGame}
                     aria-busy={heldValid}
                     className={cn(
-                      "w-full min-h-14 rounded-[20px] uppercase transition-colors flex items-center justify-center gap-3 py-3 px-4 disabled:opacity-60 active:scale-[0.98]",
+                      "w-full min-h-14 rounded-xl transition-colors flex items-center justify-center gap-3 py-3 px-4 disabled:opacity-60 active:scale-[0.98]",
                       displayedReady
                         ? "bg-black/30 text-white/70 hover:bg-black/40"
                         : "bg-surface-page text-white hover:bg-surface-page/90"
                     )}
                     style={{
                       fontFamily: poppins,
-                      fontWeight: 600,
-                      fontSize: 15,
-                      letterSpacing: '0.04em',
-                    }}
+                      fontSize: 16,
+                      }}
                   >
                     {heldValid ? (
                       <Loader2 className="size-7 shrink-0 animate-spin text-brand-yellow" />
@@ -498,18 +496,16 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                       onClick={handleStartClick}
                       disabled={!canStartMatch}
                       className={cn(
-                        "w-full h-14 rounded-[20px] uppercase transition-all flex items-center justify-center gap-2 active:scale-[0.98]",
+                        "w-full h-14 rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98]",
                         canStartMatch
-                          ? "bg-brand-green text-white hover:bg-brand-green-deep"
-                          : "bg-black/20 text-white/35 cursor-not-allowed",
+                          ? "bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep"
+                          : "bg-black/20 text-white/50 cursor-not-allowed",
                         isStartingMatch && "cursor-wait opacity-90"
                       )}
                       style={{
                         fontFamily: poppins,
-                        fontWeight: 600,
                         fontSize: 14,
-                        letterSpacing: '0.04em',
-                      }}
+                        }}
                     >
                       {isStartingMatch ? (
                         <>
@@ -523,11 +519,11 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                   )}
 
                   {matchIsStarting && (
-                    <div className="bg-black/30 rounded-[14px] py-2 px-3 text-center animate-pulse flex items-center justify-center gap-2">
+                    <div className="bg-black/30 rounded-xl py-2 px-3 text-center animate-pulse flex items-center justify-center gap-2">
                       <Loader2 className="size-4 animate-spin text-brand-yellow" />
                       <span
-                        className="text-brand-yellow uppercase"
-                        style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: '0.1em' }}
+                        className="text-brand-yellow"
+                        style={{ fontFamily: poppins, fontSize: 12, }}
                       >
                         {t("friend.preparingMatchSpinner")}
                       </span>
@@ -539,8 +535,8 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                       type="button"
                       data-manage-players=""
                       onClick={() => setHostSheet({ initial: null })}
-                      className="w-full h-12 rounded-[20px] bg-brand-yellow text-black uppercase transition-[filter] hover:brightness-105 flex items-center justify-center gap-2 active:scale-[0.98]"
-                      style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
+                      className="w-full h-12 rounded-xl bg-brand-yellow text-black transition-[filter] hover:brightness-105 flex items-center justify-center gap-2 active:scale-[0.98]"
+                      style={{ fontFamily: poppins, fontSize: 14, }}
                     >
                       <Users className="size-4" strokeWidth={2.5} />
                       {t("lobbyHost.managePlayers")}
@@ -551,8 +547,8 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                     onClick={actions.handleLeaveLobby}
                     disabled={!lobby || isLeaving}
                     aria-busy={isLeaving}
-                    className="w-full h-12 rounded-[20px] bg-brand-red text-white uppercase transition-all hover:bg-brand-red/90 disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: '0.04em' }}
+                    className="w-full h-12 rounded-xl bg-brand-red text-play-ink transition-all hover:bg-brand-red/90 disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
+                    style={{ fontFamily: poppins, fontSize: 14, }}
                   >
                     {isLeaving ? (
                       <>
@@ -570,10 +566,10 @@ export function FriendLobbyScreen({ roomCode, isHost, inviteSource, newRoomDuelG
                   <div className="py-1 text-center">
                     <span
                       className={cn(
-                        "uppercase",
-                        allReady ? "text-brand-green-light" : "text-white/80"
+                        "",
+                        allReady ? "text-brand-green-light" : "text-white/70"
                       )}
-                      style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: '0.1em' }}
+                      style={{ fontFamily: poppins, fontSize: 12, }}
                     >
                       {statusCopy}
                     </span>

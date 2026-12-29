@@ -60,7 +60,7 @@ function UltimoProp({ api, running, reduced }: SceneProps) {
   const game = useRef(0);
 
   const seconds = useTransform(left, (v) => String(Math.max(0, Math.ceil(v * SECONDS - 0.05))));
-  const numberColor = useTransform(left, (v) => (v < 0.3 ? '#FF4B4B' : '#FFFFFF'));
+  const numberColor = useTransform(left, (v) => (v < 0.3 ? '#FF6660' : '#FFFFFF'));
   const arcOpacity = useTransform(left, (v) => (v < 0.005 ? 0 : 1));
 
   const runClock = (to: number, ms: number | null) => {
@@ -125,8 +125,8 @@ function UltimoProp({ api, running, reduced }: SceneProps) {
       transition={{ duration: 0.5 }}
     >
       <svg viewBox="-110 -110 220 220" className="absolute inset-0 size-full overflow-visible" aria-hidden>
-        <circle r={106} fill="#0A0F1C" stroke="rgba(255,255,255,0.15)" strokeWidth={2} />
-        <circle r={R} fill="none" stroke="#141B2E" strokeWidth={20} />
+        <circle r={106} fill="#03101F" stroke="rgba(255,255,255,0.15)" strokeWidth={2} />
+        <circle r={R} fill="none" stroke="#051A32" strokeWidth={20} />
         {Array.from({ length: SECONDS }, (_, i) => {
           const angle = (i / SECONDS) * Math.PI * 2;
           return (
@@ -153,7 +153,7 @@ function UltimoProp({ api, running, reduced }: SceneProps) {
           transition={{ duration: 0.3 }}
           style={{ pathLength: left, opacity: arcOpacity, filter: `drop-shadow(0 0 6px ${color}99)` }}
         />
-        <circle r={66} fill="#141B2E" stroke="rgba(255,255,255,0.1)" strokeWidth={1.5} />
+        <circle r={66} fill="#051A32" stroke="rgba(255,255,255,0.1)" strokeWidth={1.5} />
         {/* A ball arriving in time: a ring in the kicker's colour bursts off the middle. */}
         <AnimatePresence>
           {saved.n > 0 && !out && (
@@ -176,7 +176,7 @@ function UltimoProp({ api, running, reduced }: SceneProps) {
               <motion.circle
                 r={R}
                 fill="none"
-                stroke="#FF4B4B"
+                stroke="#FF6660"
                 strokeWidth={20}
                 initial={{ opacity: 1 }}
                 animate={{ opacity: [1, 0.25, 1, 0.25, 0.8] }}
@@ -185,7 +185,7 @@ function UltimoProp({ api, running, reduced }: SceneProps) {
               <motion.circle
                 r={R}
                 fill="none"
-                stroke="#FF4B4B"
+                stroke="#FF6660"
                 strokeWidth={8}
                 initial={{ scale: 1, opacity: 0.8 }}
                 animate={{ scale: 1.3, opacity: 0 }}

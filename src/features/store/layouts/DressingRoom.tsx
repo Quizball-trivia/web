@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
 import { STORE_SECTION_TITLE, isStoreSectionId } from "../search/storeSearch";
 import { useStoreSearchQuery } from "../search/StoreSearchProvider";
-import { TOXIC } from "../toxic/catalog";
 import css from "./dressingRoom.module.css";
 import { STORE_ALIAS, openStoreSection, readStoreHash, subscribeStoreHash, toStoreRoom, writeStoreHash } from "./storeHash";
 import { STORE_ICON } from "./StoreIcons";
@@ -133,14 +132,12 @@ export function DressingRoom({ sections, present, counts, header, customization 
                 {groups.map((g) => {
                   const Icon = STORE_ICON[g.icon];
                   const active = g === group;
-                  const toxic = g.id === "toxic";
                   return (
                     <button key={g.id} type="button" aria-pressed={active} data-store-group={g.id} onClick={() => choose(g.ids[0]!)}
-                      className={cn("flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] border-2 px-0.5 py-2 text-center font-poppins font-bold leading-[1.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[76px]",
-                        active ? (toxic ? "border-transparent text-black" : "border-white bg-white text-black") : toxic ? "" : "border-transparent bg-white/[0.08] text-white hover:bg-white/15")}
-                      style={toxic ? (active ? { backgroundColor: TOXIC.main } : { backgroundColor: TOXIC.floor, borderColor: `${TOXIC.main}80`, color: TOXIC.main }) : undefined}>
+                      className={cn("flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-2 px-0.5 py-2 text-center font-poppins font-bold leading-[1.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[76px]",
+                        active ? "border-white bg-white text-black" : "border-transparent bg-line/50 text-white hover:bg-line/80")}>
                       {Icon && <Icon className="size-6 shrink-0 sm:size-7" />}
-                      <span className={cn("line-clamp-2 max-w-full [overflow-wrap:anywhere] sm:text-[13px]", "text-[11.5px]")}>{t(g.title)}</span>
+                      <span className={cn("line-clamp-2 max-w-full [overflow-wrap:anywhere] sm:text-sm", "text-xs")}>{t(g.title)}</span>
                     </button>
                   );
                 })}
@@ -152,10 +149,10 @@ export function DressingRoom({ sections, present, counts, header, customization 
                     const active = id === shown;
                     return (
                       <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={active ? "true" : undefined}
-                        className={cn("flex min-h-10 items-center gap-1.5 rounded-full px-3 font-poppins text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-4 sm:text-[14px]",
-                          active ? "bg-brand-yellow text-black" : "bg-white/10 text-white hover:bg-white/20")}>
+                        className={cn("flex min-h-10 items-center gap-1.5 rounded-full px-3 font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-4 sm:text-sm",
+                          active ? "bg-white text-black" : "bg-line/50 text-white hover:bg-line/80")}>
                         {Icon && <Icon className="size-[18px] shrink-0" />}{titleOf(id)}
-                        {counts[id] ? <span className={cn("text-[11px]", active ? "text-black/60" : "text-white/50")}>{counts[id]}</span> : null}
+                        {counts[id] ? <span className={cn("text-xs", active ? "text-black/60" : "text-white/70")}>{counts[id]}</span> : null}
                       </button>
                     );
                   })}

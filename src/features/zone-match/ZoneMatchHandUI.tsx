@@ -21,7 +21,7 @@ import { TYPE_INK } from './ZoneMatchPlaystyleRow';
 import { counted, fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 /**
  * The card window: your three playstyles as choice tiles. Tap one to select it (tap it again to drop it), then lock it
@@ -54,20 +54,20 @@ export function PlaystyleChoices({ state, onChoose }: { state: MatchState; onCho
               aria-label={`${text.name}: ${text.short}${blocker ? ` (${c.blockers[blocker]})` : ''}`}
               className={cn(
                 'relative flex min-h-[44px] flex-col items-center gap-1 rounded-2xl border-2 px-1.5 pb-2 pt-1.5 text-center transition-colors',
-                on ? 'border-brand-yellow bg-brand-yellow/15' : 'border-white/10 bg-white/[0.05]',
-                blocker === null ? 'hover:border-white/30' : 'opacity-55',
+                on ? 'border-white bg-raised' : 'border-line bg-line/30',
+                blocker === null ? 'hover:border-line' : 'opacity-55',
               )}
               data-zm-choice={id}
             >
               <PlaystyleBadge id={id} size={46} showName={false} showCost={false} playable={blocker === null} selected={on} used={used} dimmed={blocker !== null && !used} />
               <span className="flex items-center gap-1">
-                <span className="text-[11px] uppercase leading-tight text-white [overflow-wrap:anywhere] sm:text-xs" style={poppins}>{text.name}</span>
+                <span className="text-xs leading-tight text-white [overflow-wrap:anywhere] sm:text-xs" style={poppins}>{text.name}</span>
               </span>
-              <span className="line-clamp-2 text-[10px] uppercase leading-tight sm:text-[11px]" style={{ ...poppins, color: TYPE_INK[card.type] }}>
+              <span className="line-clamp-2 text-xs leading-tight sm:text-xs" style={{ ...poppins, color: TYPE_INK[card.type] }}>
                 {text.short}
               </span>
               {blocker && (
-                <span className="text-[9px] uppercase leading-tight text-white/60 sm:text-[10px]" style={poppins}>
+                <span className="text-xs leading-tight text-white/70 sm:text-xs" style={poppins}>
                   {used ? c.common.used : c.blockers[blocker]}
                 </span>
               )}
@@ -89,7 +89,7 @@ export function PlaystyleChoices({ state, onChoose }: { state: MatchState; onCho
             initial={{ opacity: 0, y: 6, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 48 }}
             exit={{ opacity: 0, height: 0 }}
-            className="flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-green text-base uppercase text-white hover:bg-brand-green-deep"
+            className="flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-yellow text-base text-play-ink hover:bg-brand-yellow-deep"
             style={poppins}
             data-zm-confirm
           >
@@ -110,14 +110,14 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
   if (playable.length === 0) return null;
   const current = armed && armed.key === key ? armed.id : null;
   return (
-    <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-2.5" data-zm-live-chips>
-      <span className="text-[10px] uppercase tracking-[0.12em] text-white/50" style={poppins}>{c.reveal.playstyles}</span>
+    <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 border-t border-line pt-2.5" data-zm-live-chips>
+      <span className="text-xs text-white/70" style={poppins}>{c.reveal.playstyles}</span>
       {playable.map((id) => {
         const name = c.cards[id].name;
         if (current === id) {
           return (
             <span key={id} className="flex items-center gap-1 rounded-full bg-brand-yellow/15 p-1 pl-2.5 ring-2 ring-brand-yellow">
-              <span className="text-[11px] uppercase text-white" style={poppins}>
+              <span className="text-xs text-white" style={poppins}>
                 {fill(c.hand.playConfirm, { card: name })}
               </span>
               <button
@@ -126,7 +126,7 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
                   setArmed(null);
                   onPlay(id);
                 }}
-                className="flex h-9 min-w-[44px] items-center justify-center gap-1 rounded-full bg-brand-green px-3 text-xs uppercase text-white"
+                className="flex h-10 min-w-[44px] items-center justify-center gap-1 rounded-xl bg-brand-yellow px-3 text-xs text-play-ink"
                 style={poppins}
                 aria-label={fill(c.hand.confirmPlay, { card: name })}
                 data-zm-live-confirm={id}
@@ -136,7 +136,7 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
               <button
                 type="button"
                 onClick={() => setArmed(null)}
-                className="grid size-9 place-items-center rounded-full bg-white/10 text-white"
+                className="grid size-9 place-items-center rounded-full bg-line/50 text-white"
                 aria-label={c.common.cancel}
               >
                 <X className="size-4" />
@@ -150,7 +150,7 @@ export function LiveCardChips({ state, onPlay }: { state: MatchState; onPlay: (c
             type="button"
             onClick={() => setArmed({ key, id })}
             whileTap={{ scale: 0.95 }}
-            className="flex h-11 items-center gap-1.5 rounded-full border-2 border-brand-yellow/60 bg-white/[0.06] py-1 pl-1 pr-2 text-[12px] uppercase text-white hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:border-white/15 disabled:opacity-50 disabled:hover:bg-white/[0.06]"
+            className="flex h-11 items-center gap-1.5 rounded-full border-2 border-line bg-line/30 py-1 pl-1 pr-2 text-xs text-white hover:bg-line/50 disabled:cursor-not-allowed disabled:border-line disabled:opacity-50 disabled:hover:bg-line/30"
             style={poppins}
             data-zm-live-chip={id}
           >
@@ -194,7 +194,7 @@ function SideLoadout({
             {/* Greyed (not the badge's own USED stamp, too busy at this size) with a tick. */}
             <PlaystyleBadge id={id} size={24} showName={false} showCost={false} />
             {spent && (
-              <span className="absolute -bottom-0.5 -right-0.5 grid size-3 place-items-center rounded-full bg-brand-green text-white">
+              <span className="absolute -bottom-0.5 -right-0.5 grid size-3 place-items-center rounded-full bg-brand-green text-play-ink">
                 <Check className="size-2" strokeWidth={4} />
               </span>
             )}
@@ -279,7 +279,7 @@ export function AttackCounter({ state, side, name }: { state: MatchState; side: 
     >
       {/* Phones: the HUD hides the names, so they go here — with a ball by whoever is attacking now. */}
       {name && (
-        <div className={cn('flex max-w-[84px] items-center gap-1 text-[9px] font-bold leading-none text-white/85 sm:hidden', right && 'flex-row-reverse')}>
+        <div className={cn('flex max-w-[84px] items-center gap-1 text-xs font-bold leading-none text-white sm:hidden', right && 'flex-row-reverse')}>
           {live && <span aria-label={c.hand.attacking}>⚽</span>}
           <span className="truncate">{name}</span>
         </div>
@@ -291,20 +291,20 @@ export function AttackCounter({ state, side, name }: { state: MatchState; side: 
           return (
             <motion.span
               key={i}
-              className={cn('relative grid size-2 place-items-center rounded-full border sm:size-3', spent ? 'border-white/20 bg-transparent' : 'border-white/80')}
+              className={cn('relative grid size-2 place-items-center rounded-full border sm:size-3', spent ? 'border-line bg-transparent' : 'border-white/80')}
               style={spent ? undefined : { background: current ? SIDE_COLOR[side] : 'rgba(255,255,255,0.9)' }}
               animate={current ? { scale: [1, 1.35, 1] } : { scale: 1 }}
               transition={current ? { duration: 1, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}
             >
-              {spent && <span className="h-px w-1.5 rotate-[-35deg] bg-white/35" />}
+              {spent && <span className="h-px w-1.5 rotate-[-35deg] bg-line/80" />}
             </motion.span>
           );
         })}
       </div>
       <div
         className={cn(
-          'whitespace-nowrap text-[8px] font-black uppercase leading-none tracking-[0.02em] sm:text-[10px] sm:tracking-[0.06em]',
-          live && left === 1 ? 'text-brand-yellow' : left === 0 ? 'text-white/40' : 'text-white/75',
+          'whitespace-nowrap text-xs font-black leading-none sm:text-xs ',
+          live && left === 1 ? 'text-brand-yellow' : left === 0 ? 'text-white/50' : 'text-white/70',
         )}
       >
         <span className="sm:hidden">{short}</span>

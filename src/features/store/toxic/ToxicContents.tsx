@@ -51,7 +51,7 @@ export function ToxicContents({ slugs, mine, shown, picked, onPick, only }: {
         if (items.length === 0) return null;
         return (
           <div key={shelf}>
-            <p className="flex items-baseline gap-2 text-[14px] uppercase leading-tight text-white" style={heavy}>{t(SHELF_TITLE[shelf])}<span className="text-[12px] text-white/55">{items.length}</span></p>
+            <p className="flex items-baseline gap-2 text-sm leading-tight text-white" style={heavy}>{t(SHELF_TITLE[shelf])}<span className="text-xs text-white/70">{items.length}</span></p>
             <ul className={"mt-2 grid grid-cols-4 gap-2"}>
               {items.map((item) => {
                 const { name, when } = text(item);
@@ -61,13 +61,13 @@ export function ToxicContents({ slugs, mine, shown, picked, onPick, only }: {
                   <li key={item.slug} className="min-w-0">
                     <button type="button" onClick={() => onPick(item)} aria-pressed={on} title={when ? `${name} · ${when}` : name} data-toxic-item={item.slug}
                       className="group block w-full text-center focus-visible:outline-none">
-                      <span className={cn("relative block aspect-square overflow-hidden rounded-[12px] border-2 transition-colors group-focus-visible:border-white", on ? "border-toxic" : "border-white/10 group-hover:border-white/40")}>
+                      <span className={cn("relative block aspect-square overflow-hidden rounded-xl border-2 transition-colors group-focus-visible:border-white", on ? "border-toxic" : "border-line group-hover:border-line")}>
                         <Still item={item} />
                         {!on && !has && <span className="absolute bottom-1 end-1 grid size-5 place-items-center rounded-full bg-black/60 text-white"><Play className="size-2.5 fill-current" aria-hidden /></span>}
                         {picked === item.slug && <span className="absolute bottom-1 end-1 grid size-5 place-items-center rounded-full bg-toxic text-black"><Check className="size-3.5" strokeWidth={4} aria-hidden /></span>}
-                        {has && <span className="absolute inset-x-0 bottom-0 bg-black/75 py-0.5 text-[9px] uppercase leading-tight text-brand-yellow" style={heavy} data-owned-note>{t("store.owned")}</span>}
+                        {has && <span className="absolute inset-x-0 bottom-0 bg-black/75 py-0.5 text-xs leading-tight text-brand-yellow" style={heavy} data-owned-note>{t("store.owned")}</span>}
                       </span>
-                      <span className="mt-1 block text-[10px] font-semibold leading-[1.15] text-white/85 [overflow-wrap:anywhere] sm:text-[11px]">{name}</span>
+                      <span className="mt-1 block text-xs font-semibold leading-[1.15] text-white [overflow-wrap:anywhere] sm:text-xs">{name}</span>
                     </button>
                   </li>
                 );

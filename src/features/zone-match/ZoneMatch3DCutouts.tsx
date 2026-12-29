@@ -174,7 +174,7 @@ const Figure = memo(function Figure({ customization, seed, els, main, side, scen
           {/* Golden Boot (gold) or First Touch (mint): a glow round the boots. */}
           <div
             ref={(el) => keep(els, 'boots', el)}
-            className="absolute rounded-[50%]"
+            className="absolute rounded-full"
             style={{ left: '14%', width: '72%', top: `${CUTOUT_BASE * 100 - 9}%`, height: '13%', opacity: 0, background: BOOT_GLOW.gold }}
           />
           {/* Yellow Card: booked — a lock over the head while they can't play cards. */}

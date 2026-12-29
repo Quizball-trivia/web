@@ -63,7 +63,7 @@ export const GameMini = memo(function GameMini({ line, item }: { line: WorksLine
   const mark = item.art.kind === "celebration" ? celebrationSignature(item.art.id) : null;
   const d = line.device;
   return (
-    <span className="relative block h-10 w-14 shrink-0 overflow-hidden rounded-[8px] bg-surface-card-deeper ring-1 ring-white/10" aria-hidden>
+    <span className="relative block h-10 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-card-deeper ring-1 ring-line" aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element -- small static game art */}
       <img src={line.art} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover opacity-45" />
       <span className="absolute inset-0 flex items-center justify-center">
@@ -93,7 +93,7 @@ export const GameMini = memo(function GameMini({ line, item }: { line: WorksLine
           </span>
         )}
         {ball && d === "feet" && (
-          <span className="flex h-8 w-6 flex-col items-center justify-end rounded-[4px] bg-white/15 pb-0.5">
+          <span className="flex h-8 w-6 flex-col items-center justify-end rounded-[4px] bg-line/80 pb-0.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={ballSrc(ball)} alt="" className="size-3.5" />
           </span>
@@ -125,7 +125,7 @@ export const GameMini = memo(function GameMini({ line, item }: { line: WorksLine
           </span>
         )}
         {mark && (
-          <span className="flex size-6 items-center justify-center rounded-full shadow-[0_0_0_2px_rgba(0,0,0,0.45)]" style={{ background: mark.accent }}>
+          <span className="flex size-6 items-center justify-center rounded-full" style={{ background: mark.accent }}>
             <mark.icon className="size-3.5 text-black" strokeWidth={3} />
           </span>
         )}

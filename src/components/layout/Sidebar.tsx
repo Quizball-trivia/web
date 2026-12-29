@@ -49,8 +49,8 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
 
   return (
     <aside
-      className={cn("sticky top-0 z-20 flex h-screen w-64 shrink-0 flex-col self-start transition-all duration-300", className)}
-      style={{ backgroundColor: "#000000" }}
+      className={cn("sticky top-0 z-20 flex h-screen w-64 bg-surface shrink-0 flex-col self-start transition-all duration-300", className)}
+      data-sidebar
     >
       <div className="flex items-center justify-center px-6 pt-8 pb-6">
         <div className="flex w-full items-center justify-center overflow-hidden">
@@ -69,7 +69,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
       </div>
 
       <ScrollArea className="flex-1 py-2">
-        <nav className="flex flex-col items-center space-y-3 px-5">
+        <nav className="flex flex-col gap-1 px-4">
           {items.map((item, index) => {
             const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(currentPath, item.path);
             const showSocialBadge = item.path === "/social" && socialBadgeCount > 0;
@@ -87,25 +87,18 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
                 } : undefined}
                 {...tabs.linkProps(item.path, href, index)}
                 className={cn(
-                  "relative inline-flex items-center justify-center py-2.5 px-4 text-sm uppercase tracking-wide transition-all",
-                  isActive
-                    ? "rounded-full text-black min-w-[132px]"
-                    : "text-center text-white/62 hover:text-white",
+                  "relative flex h-12 w-full items-center rounded-xl px-4 text-base font-bold transition-colors",
+                  isActive ? "bg-raised text-white" : "text-white/70 hover:text-white",
                 )}
-                style={{
-                  fontFamily: "'Poppins', sans-serif",
-                  fontWeight: 700,
-                  ...(isActive ? { backgroundColor: "#38B60E" } : {}),
-                }}
               >
                 <TabSettled path={item.path} onSettled={tabs.settled} />
                 <span className="truncate">{t(item.labelKey as MessageKey)}</span>
                 {showSocialBadge && (
-                  <span className="absolute -right-6 top-1/2 min-w-5 -translate-y-1/2 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[10px] font-poppins font-semibold text-white">
+                  <span className="ms-auto min-w-5 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-xs font-poppins font-semibold text-white">
                     {socialBadgeCount}
                   </span>
                 )}
-                {showNew && <NewDot className="absolute -right-4 top-1/2 -translate-y-1/2" />}
+                {showNew && <NewDot className="ms-auto" />}
               </Link>
             );
           })}
@@ -124,8 +117,8 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
                 aria-label={t('feedback.contactUs')}
                 title={t('feedback.contactUs')}
                 className={cn(
-                  'flex size-7 items-center justify-center rounded-[14px] bg-brand-yellow text-black',
-                  'shadow-[0_4px_0_rgba(0,0,0,0.25)] transition-transform hover:-translate-y-0.5 active:translate-y-0',
+                  'flex size-7 items-center justify-center rounded-lg bg-raised text-white',
+                  'transition-transform hover:-translate-y-0.5 active:translate-y-0',
                 )}
               >
                 <MessageCircle className="size-3.5" />

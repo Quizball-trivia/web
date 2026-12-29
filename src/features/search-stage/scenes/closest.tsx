@@ -113,7 +113,7 @@ function ClosestProp({ api, running, reduced }: SceneProps) {
             <stop offset="1" stopColor={SIDE_COLOR.rival} stopOpacity={0.35} />
           </linearGradient>
         </defs>
-        <path d={TRACK} fill="none" stroke="#0A0F1C" strokeWidth={30} strokeLinecap="round" />
+        <path d={TRACK} fill="none" stroke="#03101F" strokeWidth={30} strokeLinecap="round" />
         <path d={TRACK} fill="none" stroke="url(#closest-track)" strokeWidth={22} strokeLinecap="round" />
         {Array.from({ length: 21 }, (_, t) => {
           const v = t * 5;
@@ -153,11 +153,11 @@ function ClosestProp({ api, running, reduced }: SceneProps) {
           {shown != null && (
             <motion.g key={`real-${round}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <line x1={C.x} y1={C.y} x2={needle.x} y2={needle.y} stroke="#FFE500" strokeWidth={6} strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(255,229,0,.7))' }} />
-              <circle cx={onDial(realAt).x} cy={onDial(realAt).y} r={9} fill="#FFE500" stroke="#0A0F1C" strokeWidth={3} />
+              <circle cx={onDial(realAt).x} cy={onDial(realAt).y} r={9} fill="#FFE500" stroke="#03101F" strokeWidth={3} />
             </motion.g>
           )}
         </AnimatePresence>
-        <circle cx={C.x} cy={C.y} r={14} fill="#141B2E" stroke="rgba(255,255,255,0.25)" strokeWidth={2} />
+        <circle cx={C.x} cy={C.y} r={14} fill="#051A32" stroke="rgba(255,255,255,0.25)" strokeWidth={2} />
 
         {/* Each guess: a pin in his colour where his ball landed. */}
         {SIDES.map((side) => {
@@ -174,7 +174,7 @@ function ClosestProp({ api, running, reduced }: SceneProps) {
                 transition={win ? { duration: 0.45 } : { type: 'spring', stiffness: 460, damping: 15 }}
               >
                 <circle r={13} fill={SIDE_COLOR[side]} stroke="#fff" strokeWidth={3} />
-                <text y={-22} textAnchor="middle" fontSize={17} fontWeight={900} fill="#fff" fontFamily="var(--font-poppins), sans-serif" style={{ paintOrder: 'stroke', stroke: '#0A0F1C', strokeWidth: 4 }}>
+                <text y={-22} textAnchor="middle" fontSize={17} fontWeight={900} fill="#fff" fontFamily="var(--font-poppins), sans-serif" style={{ paintOrder: 'stroke', stroke: '#03101F', strokeWidth: 4 }}>
                   {v}
                 </text>
               </motion.g>
@@ -187,7 +187,7 @@ function ClosestProp({ api, running, reduced }: SceneProps) {
       <div className="absolute inset-x-0 top-[48%] flex justify-center">
         <motion.span
           key={shown == null ? 'q' : 'n'}
-          className="rounded-[min(1.6cqw,0.5rem)] border border-white/15 bg-stage-ink/80 px-[min(2.4cqw,0.7rem)] py-[min(0.6cqw,0.2rem)] font-poppins text-[min(7cqw,2rem)] font-black leading-none tabular-nums"
+          className="rounded-[min(1.6cqw,0.5rem)] border border-line bg-stage-ink/80 px-[min(2.4cqw,0.7rem)] py-[min(0.6cqw,0.2rem)] font-poppins text-[min(7cqw,2rem)] font-black leading-none tabular-nums"
           style={{ color: shown == null ? 'rgba(255,255,255,0.55)' : '#FFE500' }}
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}

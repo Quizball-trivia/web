@@ -43,17 +43,17 @@ export interface TierVisual {
 // without needing a separate base shadow class — matches the convention in
 // features/party/PartyQuizResultsScreen.tsx.
 export const tierConfig: Record<TierName, TierVisual> = {
-  'Academy':        { emoji: '🎓', Icon: GraduationCap,   color: 'text-brand-slate-light',  glow: 'shadow-[0_0_60px_-10px_rgba(156,182,194,0.4)]' },
-  'Youth Prospect': { emoji: '🌟', Icon: Rocket,          color: 'text-brand-green-light',  glow: 'shadow-[0_0_60px_-10px_rgba(88,204,2,0.4)]' },
-  'Reserve':        { emoji: '🛡️', Icon: ShieldChevron,   color: 'text-brand-slate-light',  glow: 'shadow-[0_0_60px_-10px_rgba(156,182,194,0.4)]' },
-  'Bench':          { emoji: '🔰', Icon: Armchair,        color: 'text-brand-yellow-soft',  glow: 'shadow-[0_0_60px_-10px_rgba(248,211,74,0.4)]' },
-  'Rotation':       { emoji: '⚡', Icon: ArrowsClockwise, color: 'text-brand-cyan',         glow: 'shadow-[0_0_60px_-10px_rgba(28,176,246,0.4)]' },
-  'Starting11':     { emoji: '⚽', Icon: SoccerBall,      color: 'text-brand-green-light',  glow: 'shadow-[0_0_60px_-10px_rgba(88,204,2,0.4)]' },
-  'Key Player':     { emoji: '🔥', Icon: Medal,           color: 'text-brand-yellow',       glow: 'shadow-[0_0_60px_-10px_rgba(255,229,0,0.4)]' },
-  'Captain':        { emoji: '💪', Icon: ShieldStar,      color: 'text-brand-orange-light', glow: 'shadow-[0_0_60px_-10px_rgba(255,138,61,0.4)]' },
-  'World-Class':    { emoji: '💎', Icon: Globe,           color: 'text-brand-cyan',         glow: 'shadow-[0_0_60px_-10px_rgba(28,176,246,0.4)]' },
-  'Legend':         { emoji: '👑', Icon: Crown,           color: 'text-brand-purple',       glow: 'shadow-[0_0_60px_-10px_rgba(206,130,255,0.4)]' },
-  'GOAT':           { emoji: '🏆', Icon: Trophy,          color: 'text-brand-gold',         glow: 'shadow-[0_0_60px_-10px_rgba(255,215,0,0.4)]' },
+  'Academy':        { emoji: '🎓', Icon: GraduationCap,   color: 'text-brand-slate-light',  glow: '' },
+  'Youth Prospect': { emoji: '🌟', Icon: Rocket,          color: 'text-brand-green-light',  glow: '' },
+  'Reserve':        { emoji: '🛡️', Icon: ShieldChevron,   color: 'text-brand-slate-light',  glow: '' },
+  'Bench':          { emoji: '🔰', Icon: Armchair,        color: 'text-brand-yellow-soft',  glow: '' },
+  'Rotation':       { emoji: '⚡', Icon: ArrowsClockwise, color: 'text-brand-cyan',         glow: '' },
+  'Starting11':     { emoji: '⚽', Icon: SoccerBall,      color: 'text-brand-green-light',  glow: '' },
+  'Key Player':     { emoji: '🔥', Icon: Medal,           color: 'text-brand-yellow',       glow: '' },
+  'Captain':        { emoji: '💪', Icon: ShieldStar,      color: 'text-brand-orange-light', glow: '' },
+  'World-Class':    { emoji: '💎', Icon: Globe,           color: 'text-brand-cyan',         glow: '' },
+  'Legend':         { emoji: '👑', Icon: Crown,           color: 'text-brand-purple',       glow: '' },
+  'GOAT':           { emoji: '🏆', Icon: Trophy,          color: 'text-brand-gold',         glow: '' },
 };
 
 export function isKnownTier(value: string): value is TierName {
@@ -71,16 +71,16 @@ export function getTierVisual(tier: string): TierVisual {
  * blend into the same grey.
  */
 const tierAccent: Record<TierName, string> = {
-  'GOAT':           '#FFD700',
-  'Legend':         '#CE82FF',
-  'World-Class':    '#1CB0F6',
-  'Captain':        '#FF8A3D',
+  'GOAT':           '#FDB301',
+  'Legend':         '#B98AE6',
+  'World-Class':    '#7FA4FF',
+  'Captain':        '#FDB301',
   'Key Player':     '#FFE500',
-  'Starting11':     '#58CC02',
-  'Rotation':       '#1CB0F6',
-  'Bench':          '#F8D34A',
+  'Starting11':     '#4BC81E',
+  'Rotation':       '#7FA4FF',
+  'Bench':          '#FFE500',
   'Reserve':        '#9CB6C2',
-  'Youth Prospect': '#58CC02',
+  'Youth Prospect': '#4BC81E',
   'Academy':        '#9CB6C2',
 };
 

@@ -94,8 +94,8 @@ function useNextDayCountdown(active: boolean) {
 const CHECK_POLL_MS = 2_500;
 const LATE_POINTS_MS = 4_500;
 
-const GLASS = "border border-white/15 bg-skyshot-night/70 backdrop-blur-md";
-const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold uppercase text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
+const GLASS = "border border-line bg-skyshot-night/70 backdrop-blur-md";
+const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
 
 /** A clock that empties round its number. */
 function TimerRing({ seconds, share, urgent, paused }: { seconds: number; share: number; urgent: boolean; paused: boolean }) {
@@ -125,16 +125,16 @@ function Burst({ colour }: { colour: string }) {
 }
 
 function Chips({ names }: { names: readonly string[] }) {
-  return <div className="mt-1.5 flex flex-wrap gap-1.5">{names.map((name) => <span key={name} className="rounded-full bg-white/12 px-3 py-1 text-sm font-semibold">{name}</span>)}</div>;
+  return <div className="mt-1.5 flex flex-wrap gap-1.5">{names.map((name) => <span key={name} className="rounded-full bg-line/50 px-3 py-1 text-sm font-semibold">{name}</span>)}</div>;
 }
 
 /** A panel that rises from the bottom edge over the scene. */
 function Sheet({ children, onClose, closeLabel, tall = false }: { children: ReactNode; onClose?: () => void; closeLabel?: string; tall?: boolean }) {
   return (
     <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-[32px] border-t border-white/15 bg-skyshot-night/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}>
-      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
-      {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-4" /></button>}
+      className={cn("pointer-events-auto absolute inset-x-0 bottom-0 overflow-y-auto rounded-t-xl border-t border-line bg-skyshot-night/90 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 backdrop-blur-xl", tall ? "max-h-[60%]" : "max-h-[50%]")}>
+      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line/80" />
+      {onClose && <button type="button" onClick={onClose} aria-label={closeLabel} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><X className="size-4" /></button>}
       {children}
     </motion.div>
   );
@@ -383,7 +383,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
     <SignInLink href={SIGN_UP_PATH} placement={`skyShot_${placement}`} modeId="skyShot" returnTo={ROUTE} className={className}>{label}</SignInLink>
   );
   const streakChip = shownStreak && shownStreak.current > 0 ? (
-    <span className="flex h-11 items-center gap-1 rounded-full border border-brand-yellow/60 bg-black/45 px-3 text-sm font-black tabular-nums text-brand-yellow backdrop-blur-md" data-sky-shot-streak><Flame className="size-4" aria-hidden />{shownStreak.current}</span>
+    <span className="flex h-11 items-center gap-1 rounded-full bg-black/45 px-3 text-sm font-black tabular-nums text-brand-yellow backdrop-blur-md" data-sky-shot-streak><Flame className="size-4" aria-hidden />{shownStreak.current}</span>
   ) : null;
   const alert = daily.notice && daily.notice !== "connection" ? <p role="alert" className="rounded-2xl bg-brand-red-soft/20 px-4 py-2 text-center text-sm font-semibold text-brand-red-soft">{d.notices[daily.notice]}</p> : null;
 
@@ -394,7 +394,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <ExitButton onClick={onExit} label={c.exit} />
         <div className="pointer-events-auto m-auto flex flex-col items-center gap-4 text-center">
           <Logo words={g.brand} className="text-6xl" />
-          <p className="text-sm text-white/80">{d.loadError}</p>
+          <p className="text-sm text-white/70">{d.loadError}</p>
           <button type="button" onClick={daily.reload} className={cn(CTA, "h-12 px-8 text-sm")} style={poppins}>{d.retry}</button>
         </div>
       </>
@@ -407,7 +407,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <ExitButton onClick={onExit} label={c.exit} />
         <div className="pointer-events-auto m-auto flex flex-col items-center gap-4 text-center">
           <Logo words={g.brand} className="text-7xl" />
-          <p className={cn(GLASS, "rounded-2xl px-4 py-3 text-sm text-white/85")}>{d.soon}</p>
+          <p className={cn(GLASS, "rounded-2xl px-4 py-3 text-sm text-white")}>{d.soon}</p>
         </div>
       </>
     );
@@ -419,8 +419,8 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         <header className="pointer-events-auto flex items-center justify-between gap-2 lg:justify-center lg:gap-4">
           <ExitButton onClick={() => daily.setView("intro")} label={c.exit} />
           <Pips results={state.results} current={state.done ? null : state.results.length} total={state.totalKicks} />
-          <p dir="ltr" className="flex h-11 shrink-0 items-baseline rounded-full border border-white/15 bg-black/65 px-2 pt-2 sm:px-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
-            <span className="text-lg text-brand-yellow" data-daily-score>{state.score}</span><span className="text-[11px] text-white/55">/{state.maxScore}</span>
+          <p dir="ltr" className="flex h-11 shrink-0 items-baseline rounded-full bg-black/65 px-2 pt-2 sm:px-3 font-black tabular-nums backdrop-blur-md" style={poppins}>
+            <span className="text-lg text-brand-yellow" data-daily-score>{state.score}</span><span className="text-xs text-white/70">/{state.maxScore}</span>
           </p>
         </header>
 
@@ -430,7 +430,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
               className={cn(GLASS, "mt-3 flex items-center gap-3 rounded-3xl p-3 shadow-2xl shadow-black/40")}>
               <TimerRing seconds={Math.ceil(msLeft / 1000)} share={msLeft / state.kickMs} urgent={msLeft <= 5_000} paused={pausedShown} />
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-brand-yellow">{g.kick(state.kick + 1, state.totalKicks)}</p>
+                <p className="text-xs font-black text-brand-yellow">{g.kick(state.kick + 1, state.totalKicks)}</p>
                 <p className="text-lg font-black leading-tight" style={poppins} data-sky-shot-prompt>{promptText(state.prompt)}</p>
               </div>
             </motion.div>
@@ -440,14 +440,14 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
         {/* The climb: the number everyone watches, and the tier it earned once the ball is up there. */}
         {settled && (
           <div className="pointer-events-none mt-3 flex flex-col items-center text-center">
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/70">{g.altitude}</p>
+            <p className="text-xs font-black text-white/70">{g.altitude}</p>
             <span ref={altitude} className="text-6xl font-black italic leading-none tabular-nums drop-shadow-[0_4px_0_rgba(0,0,0,0.4)]" style={poppins} data-sky-shot-altitude>{altitudeOfScore(banked)}</span>
             <AnimatePresence>
               {landed && (
                 <motion.div key={kickKey} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 16 }} className="relative mt-2">
                   {tier !== null && tier >= 2 && <Burst colour={TIER_GLOW[tier]} />}
                   {/* What this kick added to the climb. */}
-                  <p className="flex items-center gap-2 rounded-full border border-white/15 bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? "#ffffff" : TIER_GLOW[tier] }} data-sky-shot-climb>
+                  <p className="flex items-center gap-2 rounded-full bg-black/55 py-1 pl-3 pr-1 text-base font-black tabular-nums backdrop-blur-md" style={{ ...poppins, color: tier === null ? "#ffffff" : TIER_GLOW[tier] }} data-sky-shot-climb>
                     <span aria-hidden>{tier === null ? "💨" : TIER_EMOJI[tier]}</span>
                     <span>{tier === null ? g.miss : `▲ ${formatAltitude(metresAt(heightOfScore(state.score)) - metresAt(heightOfScore(banked)))}`}</span>
                     <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-black">+{settled.points}</span>
@@ -469,7 +469,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
                   <AnswerCheck key="checking" text={busy && sentAt > 0 ? sentText : ""} copy={g} immediate={resumedCheck} notice={offline ? d.notices.connection : null} />
                 ) : last && lastNote && (
                   <motion.p key={`${last.n}:${lastNote.tone}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, x: lastNote.tone === "checking" ? 0 : [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }} data-sky-shot-note={lastNote.tone}
-                    className={cn("mx-auto flex w-fit items-center gap-2 rounded-3xl px-4 py-1 text-sm font-black shadow-lg", lastNote.tone === "bad" ? "bg-brand-red-soft text-white" : lastNote.tone === "checking" ? "bg-white text-black" : "bg-brand-yellow text-black")}>
+                    className={cn("mx-auto flex w-fit items-center gap-2 rounded-3xl px-4 py-1 text-sm font-black shadow-lg", lastNote.tone === "bad" ? "bg-brand-red-soft text-play-ink" : lastNote.tone === "checking" ? "bg-white text-black" : "bg-brand-yellow text-black")}>
                     {lastNote.tone === "checking" && <Loader2 className="size-4 shrink-0 animate-spin text-brand-blue motion-reduce:animate-none" aria-hidden />}{lastNote.text}
                   </motion.p>
                 )}
@@ -483,9 +483,9 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className={cn(GLASS, "flex items-center gap-2 rounded-full p-2 shadow-2xl shadow-black/50")}>
               <input ref={input} value={draft} disabled={!canType} onChange={(e) => setDraft(e.target.value.slice(0, 60))} autoComplete="off" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="send"
                 placeholder={busy || resumedCheck ? "" : note ?? g.placeholder} aria-label={g.placeholder}
-                className="h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/45 disabled:opacity-60" style={poppins} />
+                className="h-12 min-w-0 flex-1 bg-transparent px-4 text-lg font-bold text-white outline-none placeholder:text-white/50 disabled:opacity-60" style={poppins} />
               <button type="submit" disabled={!canType || !draft.trim()} aria-label={c.say}
-                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black shadow-[0_3px_0_#b98a00] transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
+                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-black transition-transform active:translate-y-0.5 disabled:opacity-40"><ArrowUp className="size-6" strokeWidth={3} /></button>
             </form>
           </div>
         )}
@@ -497,24 +497,24 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           {settled && landed && (
             <Sheet key={`result-${kickKey}`}>
               <div role="status">
-                <p className="text-xs font-bold text-white/55">{promptText(settled.prompt)}</p>
+                <p className="text-xs font-bold text-white/70">{promptText(settled.prompt)}</p>
                 <p className="mt-1 text-xl font-black leading-tight" style={poppins}>{settled.found ?? g.missLine}</p>
                 {tier !== null && <p className="mt-1 text-sm text-white/70">{g.tierLines[tier]}</p>}
                 {tier !== 4 && <StillChecking checks={checks} kick={state.kick} label={tier === null ? g.checkingLater : g.checkingBetter} />}
                 {settled.obvious && (
                   <>
-                    <p className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-white/55">{TIER_EMOJI[0]} {g.obvious}</p>
+                    <p className="mt-4 text-xs font-black text-white/70">{TIER_EMOJI[0]} {g.obvious}</p>
                     <Chips names={[settled.obvious]} />
                   </>
                 )}
                 {settled.rarest && settled.rarest.length > 0 && (
                   <>
-                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">{TIER_EMOJI[TIER_EMOJI.length - 1]} {g.rarest}</p>
+                    <p className="mt-3 text-xs font-black text-brand-yellow">{TIER_EMOJI[TIER_EMOJI.length - 1]} {g.rarest}</p>
                     <Chips names={settled.rarest} />
                   </>
                 )}
-                {settled.total !== null && <p className="mt-3 text-xs text-white/50">{g.answers(settled.total)}</p>}
-                {flash && <p className="mt-1 text-xs text-white/50">{flash}</p>}
+                {settled.total !== null && <p className="mt-3 text-xs text-white/70">{g.answers(settled.total)}</p>}
+                {flash && <p className="mt-1 text-xs text-white/70">{flash}</p>}
                 <button type="button" disabled={busy} onClick={() => (state.done ? (readyMoment ? setMomentRun(runId) : daily.setView("end")) : void daily.next())} className={cn(CTA, "mt-5")} style={poppins} data-sky-shot-finish={state.done ? "" : undefined}>{lastKick ? g.finish : g.nextKick}</button>
               </div>
             </Sheet>
@@ -588,18 +588,18 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
           {panel === "board" && (
             <Sheet key="board" tall onClose={() => setPanel(null)} closeLabel={d.back}>
               <SkyShotBoard board={dayBoard} title={boardHeading(d.board.title, day, daily.today, locale)} empty={d.board.empty} players={d.board.players} {...skyShotBoardScores(locale)} />
-              {!member && <div className="mt-4 text-center text-sm text-white/70"><p>{g.guestPrompt}</p>{signIn("board", "mt-2 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black", d.board.joinButton)}</div>}
+              {!member && <div className="mt-4 text-center text-sm text-white/70"><p>{g.guestPrompt}</p>{signIn("board", "mt-2 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black text-black", d.board.joinButton)}</div>}
             </Sheet>
           )}
           {view === "archive" && day && (
             <Sheet key="days" tall onClose={() => daily.setView(status === "done" ? "end" : "intro")} closeLabel={d.back}>
-              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white/60">{d.archiveTitle}</h2>
+              <h2 className="text-xs font-black text-white/70">{d.archiveTitle}</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2">
                 {daily.days.map((each) => (
                   <li key={each}>
-                    <button type="button" onClick={() => daily.openDay(each)} className={cn("flex h-14 w-full flex-col items-center justify-center rounded-2xl text-sm font-black", each === day ? "bg-brand-yellow text-black" : "bg-white/[0.07] hover:bg-white/15")} style={poppins}>
+                    <button type="button" onClick={() => daily.openDay(each)} className={cn("flex h-14 w-full flex-col items-center justify-center rounded-2xl text-sm font-black", each === day ? "bg-white text-black" : "bg-line/50 hover:bg-line/80")} style={poppins}>
                       <span>#{puzzleNumber(SKY_SHOT_CALENDAR, each)}</span>
-                      <span className="text-[10px] font-bold opacity-65">{each === daily.today ? d.today : each}</span>
+                      <span className="text-xs font-bold opacity-65">{each === daily.today ? d.today : each}</span>
                     </button>
                   </li>
                 ))}
@@ -623,7 +623,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
       <AnimatePresence mode="wait">
         {latePoints && !momentOpen && (
           <motion.p key={latePoints.key} role="status" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} data-sky-shot-late={latePoints.points}
-            className="pointer-events-none absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-50 mx-auto mt-14 flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-2 text-sm font-black text-white shadow-2xl shadow-black/40" style={poppins}>
+            className="pointer-events-none absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-50 mx-auto mt-14 flex w-fit max-w-full items-center gap-2 rounded-3xl bg-brand-green px-4 py-2 text-sm font-black text-play-ink shadow-2xl shadow-black/40" style={poppins}>
             <span className="min-w-0 [overflow-wrap:anywhere]">{g.wasRight(latePoints.text)}</span><span className="shrink-0 rounded-full bg-brand-yellow px-2.5 py-0.5 tabular-nums text-black">+{latePoints.points}</span>
           </motion.p>
         )}

@@ -156,7 +156,7 @@ function Round({
         youValue={`${you} groups`}
         oppValue={`${opp} groups`}
         centerLabel={
-          <span className="text-[11px] font-bold text-brand-slate-light">
+          <span className="text-xs font-bold text-brand-slate-light">
             {solved.length}/4
           </span>
         }
@@ -185,7 +185,7 @@ function Round({
               >
                 <div
                   className={cn(
-                    "text-[11px] font-bold uppercase tracking-wide",
+                    "text-xs font-bold",
                     entry.by === "you" ? "text-brand-cyan" : "text-brand-red-soft",
                   )}
                 >
@@ -212,7 +212,7 @@ function Round({
               type="button"
               onClick={() => toggle(player)}
               className={cn(
-                "flex min-h-14 items-center justify-center rounded-xl border p-1 text-center text-[11px] font-bold leading-tight transition-all active:scale-95",
+                "flex min-h-14 items-center justify-center rounded-xl border p-1 text-center text-xs font-bold leading-tight transition-all active:scale-95",
                 isSelected
                   ? "border-brand-blue bg-brand-blue/25 text-white"
                   : "border-border bg-surface-card text-white hover:bg-surface-card-tint",

@@ -43,14 +43,14 @@ function FoundCard({ on }: { on: boolean }) {
       <div className="flex h-full flex-col items-center gap-6 px-4 pt-8 text-center">
         <div>
           <Brand words={['Football Darts', '501']} className="text-3xl leading-none" />
-          <p className="mt-2 text-xs font-black uppercase tracking-[0.2em] text-brand-yellow" style={poppins}>Ranked · 1v1</p>
+          <p className="mt-2 text-xs font-black text-brand-yellow" style={poppins}>Ranked · 1v1</p>
         </div>
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-start gap-3">
           <div className="flex min-w-0 flex-col items-center gap-2">
             <FramedFigure frame={{ kind: 'store', id: 'frame_club_stripes' }} look={look} width={68} feet={0.82} />
             <span className="w-full truncate text-sm font-black text-brand-green-light" style={poppins}>You</span>
           </div>
-          <span className="mt-12 text-lg font-black uppercase text-white/50" style={poppins}>vs</span>
+          <span className="mt-12 text-lg font-black text-white/70" style={poppins}>vs</span>
           <div className="flex min-w-0 flex-col items-center gap-2">
             <FramedFigure frame={on ? honourFrame(CHAMP)! : STORE_FRAME} look={CHAMP.look} width={68} feet={0.82} goldBoots={false} />
             <span className="flex w-full justify-center text-center text-sm font-black" style={poppins}>
@@ -59,12 +59,12 @@ function FoundCard({ on }: { on: boolean }) {
             {on && <PlayerTitle title={{ text: 'Golden Ball S3', seal: 'gold' }} size="sm" className="-mt-1 justify-center" />}
           </div>
         </div>
-        <p className="text-2xl font-black uppercase text-brand-green-light" style={poppins}>Opponent found</p>
-        <div className="flex w-full items-center gap-2 rounded-2xl bg-white/[0.05] px-3 py-2 text-left">
+        <p className="text-2xl font-black text-brand-green-light" style={poppins}>Opponent found</p>
+        <div className="flex w-full items-center gap-2 rounded-2xl bg-line/30 px-3 py-2 text-left">
           <DuelAvatar customization={BOT.look} size="xs" />
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 truncate text-xs font-bold"><Bot className="size-3.5 shrink-0 text-white/55" />{BOT.name}</p>
-            <p className="text-[11px] text-white/55">A computer seat: never any honour marks.</p>
+            <p className="flex items-center gap-1 truncate text-xs font-bold"><Bot className="size-3.5 shrink-0 text-white/70" />{BOT.name}</p>
+            <p className="text-xs text-white/70">A computer seat: never any honour marks.</p>
           </div>
         </div>
       </div>
@@ -93,26 +93,26 @@ function Board({ on }: { on: boolean }) {
           <TierFrameAvatar tier={p.tier} avatarCustomization={p.look} countryCode={p.country} size="md" flairFrame={on ? honourFrame(p) : null} className="origin-top-left scale-[0.76]" />
         </div>
         <span className="flex min-w-0 flex-col">
-          <NameWithIcons person={p} on={on} className="font-fun text-sm font-black uppercase" />
+          <NameWithIcons person={p} on={on} className="font-fun text-sm font-black" />
           {on && title && <PlayerTitle title={{ text: title, seal: 'gold' }} size="sm" className="mt-0.5" />}
         </span>
       </div>
-      <div className="col-span-2 min-w-0 truncate text-center text-[10px] font-black uppercase" style={{ color: me ? '#fff' : getTierAccent(p.tier) }}>{p.tier}</div>
+      <div className="col-span-2 min-w-0 truncate text-center text-xs font-black" style={{ color: me ? '#fff' : getTierAccent(p.tier) }}>{p.tier}</div>
       <div className="col-span-2 text-center text-sm font-black tabular-nums" style={poppins}>{p.rp.toLocaleString('en')}</div>
     </div>
   );
   return (
     <Phone height={700}>
       <div className="px-3 pt-4">
-        <p className="text-xl font-black uppercase">Leaderboard</p>
-        <p className="mb-3 text-xs font-semibold text-white/55">Kick Off · Season 4 · World</p>
-        <div className="grid grid-cols-12 gap-2 px-3 pb-2 text-[10px] font-black uppercase tracking-[0.12em] text-white/45">
+        <p className="text-xl font-black">Leaderboard</p>
+        <p className="mb-3 text-xs font-semibold text-white/70">Kick Off · Season 4 · World</p>
+        <div className="grid grid-cols-12 gap-2 px-3 pb-2 text-xs font-black text-white/50">
           <div className="col-span-2 text-center">Rank</div>
           <div className="col-span-6">Player</div>
           <div className="col-span-2 text-center">Tier</div>
           <div className="col-span-2 text-center">RP</div>
         </div>
-        <div className="divide-y divide-brand-green/25 overflow-hidden rounded-[10px] border-2 border-[#38B60E]">
+        <div className="divide-y divide-brand-green/25 overflow-hidden rounded-lg border-2 border-[#38B60E]">
           {ROWS.map((r) => row(r.rank, r.p, false, r.title))}
           {row(48, you, true)}
         </div>

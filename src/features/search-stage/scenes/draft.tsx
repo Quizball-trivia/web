@@ -120,7 +120,7 @@ function Reel({ side, draw, taken }: { side: Side; draw: Draw; taken: boolean })
         {/* Glass: dark top and bottom, a highlight across the middle. */}
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,15,28,0.95),rgba(10,15,28,0)_30%,rgba(10,15,28,0)_70%,rgba(10,15,28,0.95))]" />
         {draw.n == null && (
-          <div className="absolute inset-0 grid place-items-center bg-stage-ink/80 font-poppins text-[min(7cqw,2rem)] font-black text-white/50">?</div>
+          <div className="absolute inset-0 grid place-items-center bg-stage-ink/80 font-poppins text-[min(7cqw,2rem)] font-black text-white/70">?</div>
         )}
       </motion.div>
       {/* The pointer the reel stops against. */}

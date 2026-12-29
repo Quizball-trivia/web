@@ -88,7 +88,7 @@ export interface AvatarPickerCard {
   rpLabel?: string;
 }
 
-const PURPLE = "#BA02E8";
+const SELECTED = "var(--color-white)";
 
 interface AvatarPickerProps {
   open: boolean;
@@ -354,13 +354,13 @@ export function AvatarPicker({
     && ((item !== "title" && item !== "badges") || identityBadges);
 
   const TabBar = (
-    <div className="space-y-1.5 border-b border-white/10 pb-2.5" data-avatar-tab-groups>
+    <div className="space-y-1.5 border-b border-line pb-2.5" data-avatar-tab-groups>
       {TAB_GROUPS.map((group) => {
         const tabs = group.tabs.filter(shownTab);
         if (tabs.length === 0) return null;
         return (
           <div key={group.label} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5" data-avatar-tab-group={group.label}>
-            <span className="w-[76px] shrink-0 font-poppins text-[10px] font-bold uppercase tracking-[0.12em] text-white/40">{t(group.label)}</span>
+            <span className="w-[76px] shrink-0 font-poppins text-xs font-bold text-white/50">{t(group.label)}</span>
             <div className="flex flex-wrap gap-1.5">
               {tabs.map((item) => {
                 const isActive = tab === item;
@@ -377,13 +377,12 @@ export function AvatarPicker({
                       setMomentTap(null);
                     }}
                     className={cn(
-                      "rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
-                      isActive ? (isToxic ? "text-black" : "text-white") : isToxic ? "hover:brightness-110" : "text-white/55 hover:text-white/80",
+                      "rounded-full px-3 py-1 text-xs font-black transition-colors",
+                      isActive ? "text-black" : "text-white/70 hover:text-white",
                     )}
                     style={{
-                      backgroundColor: isActive ? (isToxic ? TOXIC.main : PURPLE) : isToxic ? `${TOXIC.main}18` : "transparent",
-                      border: `1.5px solid ${isActive ? (isToxic ? TOXIC.main : PURPLE) : isToxic ? `${TOXIC.main}80` : "rgba(255,255,255,0.1)"}`,
-                      color: !isActive && isToxic ? TOXIC.main : undefined,
+                      backgroundColor: isActive ? SELECTED : "var(--color-raised)",
+                      border: `1.5px solid transparent`,
                     }}
                   >
                     {TAB_LABELS[item]}
@@ -412,23 +411,23 @@ export function AvatarPicker({
             onClick={() => handleSelectSkin(skin)}
             className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
             style={{
-              border: `2px solid ${selected ? PURPLE : "rgba(255,255,255,0.1)"}`,
+              border: `2px solid ${selected ? SELECTED : "rgba(255,255,255,0.1)"}`,
             }}
           >
             <div className="relative flex h-32 sm:h-36 items-center justify-center">
               <AvatarPreview customization={previewCustomization} width={isMobile ? 100 : 120} />
               {!owned && (
                 <div className="absolute inset-0 rounded-2xl bg-black/25 flex items-center justify-center">
-                  <Lock className="size-5 text-white/80" />
+                  <Lock className="size-5 text-white/70" />
                 </div>
               )}
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/70">
+              <span className="text-xs font-black text-white/70">
                 {translatePartName(skin.name, t)}
               </span>
               {!owned && partPriceCoins(skin) && (
-                <span className="text-[9px] font-black uppercase tracking-wider text-brand-yellow">
+                <span className="text-xs font-black text-brand-yellow">
                   {partPriceCoins(skin)}
                 </span>
               )}
@@ -436,9 +435,9 @@ export function AvatarPicker({
             {selected && (
               <div
                 className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: SELECTED }}
               >
-                <Check className="size-3 text-white" strokeWidth={3} />
+                <Check className="size-3 text-black" strokeWidth={3} />
               </div>
             )}
           </button>
@@ -529,21 +528,21 @@ export function AvatarPicker({
             onClick={() => handleSelectPart(slot, null)}
             className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
             style={{
-              border: `2px solid ${!currentValue ? PURPLE : "rgba(255,255,255,0.1)"}`,
+              border: `2px solid ${!currentValue ? SELECTED : "rgba(255,255,255,0.1)"}`,
             }}
           >
-            <div className="flex size-20 sm:size-24 items-center justify-center rounded-full border-2 border-dashed border-white/20">
-              <X className="size-8 text-white/40" strokeWidth={2.5} />
+            <div className="flex size-20 sm:size-24 items-center justify-center rounded-full border-2 border-dashed border-line">
+              <X className="size-8 text-white/50" strokeWidth={2.5} />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-white/70">
+            <span className="text-xs font-black text-white/70">
               {t('profile.avatarPicker.none')}
             </span>
             {!currentValue && (
               <div
                 className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: SELECTED }}
               >
-                <Check className="size-3 text-white" strokeWidth={3} />
+                <Check className="size-3 text-black" strokeWidth={3} />
               </div>
             )}
           </button>}
@@ -560,11 +559,11 @@ export function AvatarPicker({
                 onClick={() => handleSelectPart(slot, part)}
                 className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
                 style={{
-                  border: `2px solid ${selected ? PURPLE : earned ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.1)"}`,
+                  border: `2px solid ${selected ? SELECTED : earned ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.1)"}`,
                 }}
               >
                 {earned && (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-black">
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-xs font-black text-black">
                     {t("wlRewards.eyebrow")}
                   </span>
                 )}
@@ -583,16 +582,16 @@ export function AvatarPicker({
                   )}
                   {!owned && (
                     <div className="absolute inset-0 rounded-2xl bg-black/25 flex items-center justify-center">
-                      <Lock className="size-4 text-white/80" />
+                      <Lock className="size-4 text-white/70" />
                     </div>
                   )}
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className={`max-w-[96px] text-center text-[10px] font-black uppercase tracking-wider leading-tight ${earned ? "text-brand-gold" : "text-white/70 line-clamp-2"}`}>
+                  <span className={`max-w-[96px] text-center text-xs font-black leading-tight ${earned ? "text-brand-gold" : "text-white/70 line-clamp-2"}`}>
                     {translatePartName(part.name, t)}
                   </span>
                   {!owned && partPriceCoins(part) && (
-                    <span className="text-[9px] font-black uppercase tracking-wider text-brand-yellow">
+                    <span className="text-xs font-black text-brand-yellow">
                       {partPriceCoins(part)}
                     </span>
                   )}
@@ -600,7 +599,7 @@ export function AvatarPicker({
                 {selected && (
                   <div
                     className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: PURPLE }}
+                    style={{ backgroundColor: SELECTED }}
                   >
                     <Check className="size-3 text-white" strokeWidth={3} />
                   </div>
@@ -617,7 +616,7 @@ export function AvatarPicker({
     <div className="space-y-4">
       {/* Live preview of the avatar — solid panel, lifted above the store-card
           modal bg so dark assets (black hair etc.) stay visible. */}
-      <div className="flex justify-center rounded-2xl border border-white/10 bg-surface-card pt-1 pb-2">
+      <div className="flex justify-center rounded-2xl bg-surface-card pt-1 pb-2">
         {tab === "frame" && identityFrames ? (
           <div className="py-3" data-avatar-frame-preview={framePreview ?? identity?.frame.equipped?.item ?? "none"}>
             {cardPreview(draft, null, identityPreviewFrame)}
@@ -658,7 +657,7 @@ export function AvatarPicker({
         <legend className="mb-2 text-sm text-white/70">{t("store.hairColour")}</legend>
         {HAIR_COLORS.map(color => <button key={color} type="button" aria-pressed={(draft.hairColor ?? 'natural') === color}
           onClick={() => setDraft(d => ({ ...d, hairColor: color }))}
-          className="rounded-full border border-white/20 px-3 py-2 text-xs aria-pressed:border-fuchsia-400 aria-pressed:bg-fuchsia-950">
+          className="rounded-full border border-line px-3 py-2 text-xs aria-pressed:border-fuchsia-400 aria-pressed:bg-fuchsia-950">
           {t(`store.${color}`)}
         </button>)}
       </fieldset>}
@@ -688,13 +687,13 @@ export function AvatarPicker({
           mode-confirm modal: red square close, green confirm, red-outline cancel. */}
       {pendingPurchase && !alreadyTheirs && (
         <Dialog open onOpenChange={() => setPendingPurchase(null)}>
-          <DialogContent className="sm:max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] border-[3px] border-store-accent bg-store-card [&>button:last-child]:hidden">
+          <DialogContent className="sm:max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-store-card [&>button:last-child]:hidden">
             <ModalCloseButton onClose={() => setPendingPurchase(null)} />
             <DialogHeader>
-              <DialogTitle className="pr-12 text-lg font-black uppercase tracking-wide text-white">
+              <DialogTitle className="pr-12 text-lg font-black text-white">
                 {t('profile.purchase.confirmTitle')}
               </DialogTitle>
-              <DialogDescription className="text-white/60">
+              <DialogDescription className="text-white/70">
                 {pendingPurchase.type === "skin"
                   ? t('profile.purchase.unlockSkin', { name: translatePartName(pendingPurchase.skin?.name ?? '', t) })
                   : t('profile.purchase.unlockPart', { name: translatePartName(pendingPurchase.part?.name ?? '', t) })}
@@ -711,13 +710,13 @@ export function AvatarPicker({
                 fullBody={showKit && pendingPurchase.type === "part" && (isKitSlot(pendingPurchase.part!.slot) || pendingPurchase.part!.slot === "jersey")}
               />
               <div className="flex items-baseline gap-2">
-                <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.price')}</span>
-                <span className="text-[24px]" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, color: PURPLE }}>
+                <span className="text-xs text-white/70">{t('profile.purchase.price')}</span>
+                <span className="text-3xl" style={{ fontFamily: "'Poppins', sans-serif", color: SELECTED }}>
                   {pendingPurchase.type === "skin"
                     ? partPriceCoins(pendingPurchase.skin)
                     : partPriceCoins(pendingPurchase.part)}
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.coinsLabel')}</span>
+                <span className="text-xs text-white/70">{t('profile.purchase.coinsLabel')}</span>
               </div>
               {SEASON_3_ENABLED && short > 0 && coins !== null && !unsure ? (
                 <CoinTopUp short={short} coins={coins} itemSlug={pendingItem?.productSlug} place="customise"
@@ -728,7 +727,7 @@ export function AvatarPicker({
                   type="button"
                   onClick={() => setPendingPurchase(null)}
                   disabled={purchaseMutation.isPending}
-                  className="h-12 flex-1 rounded-[28px] border-2 border-brand-red-soft/70 bg-transparent font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-red-soft/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-12 flex-1 rounded-xl border-2 border-brand-red-soft/70 bg-transparent font-poppins text-sm font-semibold text-white transition-colors hover:bg-brand-red-soft/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t('common.cancel')}
                 </button>
@@ -742,7 +741,7 @@ export function AvatarPicker({
                         : pendingPurchase.part?.productSlug;
                     if (slug) purchaseMutation.mutate({ slug, price: pendingPrice ?? 0, owner: pendingPurchase.owner, item: pendingPurchase });
                   }}
-                  className="h-12 flex-1 rounded-[28px] bg-brand-green font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-12 flex-1 rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {purchaseMutation.isPending ? (
                     <span className="inline-flex items-center justify-center gap-2">
@@ -762,12 +761,12 @@ export function AvatarPicker({
 
       {/* Save — commits the whole previewed look at once. Sticks to the bottom so
           it's reachable after trying several parts. Disabled until something changed. */}
-      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-white/10 bg-store-card px-5 py-3 sm:-mx-8 sm:px-8">
+      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-line bg-store-card px-5 py-3 sm:-mx-8 sm:px-8">
         <button
           type="button"
           onClick={handleSave}
           disabled={!isDirty || isSaving || identityBusy}
-          className="h-12 w-full rounded-[28px] bg-brand-green font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving ? (
             <span className="inline-flex items-center justify-center gap-2">
@@ -787,7 +786,7 @@ export function AvatarPicker({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
-          className="max-h-[92dvh] overflow-y-auto scroll-pb-24 rounded-t-3xl border-t-[3px] border-store-accent bg-store-card p-5 [&>button:last-child]:hidden"
+          className="max-h-[92dvh] overflow-y-auto scroll-pb-24 rounded-t-3xl bg-store-card p-5 [&>button:last-child]:hidden"
         >
           <ModalCloseButton onClose={() => onOpenChange(false)} />
           <SheetHeader className="mb-3 text-left">
@@ -801,11 +800,11 @@ export function AvatarPicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90dvh] overflow-y-auto scroll-pb-24 rounded-[24px] border-[3px] border-store-accent bg-store-card p-6 sm:p-8 [&>button:last-child]:hidden">
+      <DialogContent className="sm:max-w-3xl max-h-[90dvh] overflow-y-auto scroll-pb-24 rounded-xl bg-store-card p-6 sm:p-8 [&>button:last-child]:hidden">
         <ModalCloseButton onClose={() => onOpenChange(false)} />
         <DialogHeader>
-          <DialogTitle className="pr-14 font-poppins text-[22px] font-semibold text-white sm:text-[26px]">{t('profile.avatarPicker.title')}</DialogTitle>
-          <DialogDescription className="font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-[14px]">
+          <DialogTitle className="pr-14 font-poppins text-xl font-bold text-white sm:text-3xl">{t('profile.avatarPicker.title')}</DialogTitle>
+          <DialogDescription className="font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
             {t('profile.avatarPicker.description')}
           </DialogDescription>
         </DialogHeader>

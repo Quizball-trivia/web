@@ -37,8 +37,8 @@ export function readGridRoomOptions(raw: Record<string, unknown> | null | undefi
 
 const chip = (selected: boolean, canEdit: boolean) => cn(
   "min-h-9 rounded-full px-3 text-xs font-bold transition-colors",
-  selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75",
-  canEdit && !selected && "hover:bg-white/[0.12]",
+  selected ? "bg-white text-black" : "bg-line/50 text-white/70",
+  canEdit && !selected && "hover:bg-line/50",
   !canEdit && !selected && "opacity-45",
 );
 
@@ -84,7 +84,7 @@ export function GridRoomOptions({ options, canEdit, onChange }: {
     label: (value: GridRoomOptionsValue[K]) => string,
   ) => (
     <fieldset disabled={!canEdit} className="min-w-0">
-      <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{t(legend)}</legend>
+      <legend className="mb-1.5 text-xs font-bold text-white/70">{t(legend)}</legend>
       <div className="flex flex-wrap gap-1.5">
         {values.map((value) => (
           <button key={String(value)} type="button" aria-pressed={current[field] === value} data-grid-option={`${field}:${value}`}
@@ -100,7 +100,7 @@ export function GridRoomOptions({ options, canEdit, onChange }: {
       {row("friend.roomOptionDifficulty", "difficulty", GRID_ROOM_DIFFICULTIES, (value) => t(DIFFICULTY_LABELS[value]))}
       {row("friend.gridOptionRounds", "rounds", GRID_ROOM_ROUNDS, (value) => t(ROUND_LABELS[value]))}
       {row("friend.gridOptionTurn", "turnSeconds", GRID_ROOM_TURN_SECONDS, (value) => t("friend.gridTurnSeconds", { n: value }))}
-      {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
+      {!canEdit && <p className="text-xs text-white/70">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );
 }

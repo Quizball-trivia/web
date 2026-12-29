@@ -48,11 +48,11 @@ export function GuessTheGoalGuest({ locale, onExit, onEvent, onMember }: {
           type="button"
           aria-label={t('Back')}
           onClick={() => handlers.current.onExit()}
-          className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          className="flex size-9 items-center justify-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80"
         >
           <ArrowLeft className="size-5" />
         </button>
-        <div className="h-40 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-40 animate-pulse rounded-2xl bg-line/30" />
       </div>
     );
   }

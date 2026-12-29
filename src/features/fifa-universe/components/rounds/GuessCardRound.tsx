@@ -54,7 +54,7 @@ export function GuessCardRound({ level, used, onDone }: RoundProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mb-2 flex items-center justify-between font-poppins text-[11px] font-black uppercase tracking-wider text-white/55">
+      <div className="mb-2 flex items-center justify-between font-poppins text-xs font-black text-white/70">
         <span>{t(STAGE_LABEL[stage])}</span>
         <span className="text-brand-yellow">{picked === null ? `${ladder(stage, POINTS)} ${t('pts')}` : ''}</span>
       </div>

@@ -30,7 +30,7 @@ export function CardDealReel({ onDone, cardNumber, hint }: { onDone: () => void;
 
   return (
     <div className="flex flex-col items-center py-4">
-      <p className="mb-5 font-poppins text-sm font-black uppercase tracking-[0.22em]" style={{ color: landed ? '#38B60E' : '#FFD54A' }}>
+      <p className="mb-5 font-poppins text-sm font-black" style={{ color: landed ? '#38B60E' : '#FFD54A' }}>
         {landed ? t('Your card') : t('Dealing…')}
       </p>
       <div className="relative h-[148px] w-full overflow-hidden">
@@ -58,7 +58,7 @@ export function CardDealReel({ onDone, cardNumber, hint }: { onDone: () => void;
           ))}
         </motion.div>
       </div>
-      <p className="mt-5 font-poppins text-xs font-semibold text-white/35">{hint ?? t('Buy clues on the card, name the player, keep your coins')}</p>
+      <p className="mt-5 font-poppins text-xs font-semibold text-white/50">{hint ?? t('Buy clues on the card, name the player, keep your coins')}</p>
     </div>
   );
 }
@@ -73,7 +73,7 @@ export function CardBack({ lit = false, className = '' }: { lit?: boolean; class
     >
       <div aria-hidden className="pointer-events-none absolute inset-[6px] rounded-xl border border-fut-gold-light/40" />
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(116deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 65%, rgba(255,255,255,0.12) 82%, rgba(255,255,255,0) 100%)' }} />
-      <span className="font-poppins text-[34px] font-black" style={{ color: '#e5c164', textShadow: '0 2px 6px rgba(0,0,0,0.6)' }}>?</span>
+      <span className="font-poppins text-4xl font-black" style={{ color: '#e5c164', textShadow: '0 2px 6px rgba(0,0,0,0.6)' }}>?</span>
     </motion.div>
   );
 }

@@ -95,22 +95,22 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     play = (
       <div className="flex flex-1 flex-col">
         <TopBar brand={game.brand} seconds={state.open ? Math.ceil(msLeft / 1000) : null} exitLabel={c.exit} onExit={() => (onExit ? onExit() : daily.setView("intro"))}
-          right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55">{gd.chainOf(state.chain + 1, state.totalChains)}</span>} />
+          right={<span className="shrink-0 text-xs font-black text-white/70">{gd.chainOf(state.chain + 1, state.totalChains)}</span>} />
         <OffSet>
-        <div className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-2">
-          <span className="text-xs font-bold uppercase tracking-wide text-white/60">{gd.soFar(total)}</span>
+        <div className="mt-3 flex items-center justify-between rounded-2xl bg-line/30 px-4 py-2">
+          <span className="text-xs font-bold text-white/70">{gd.soFar(total)}</span>
           <span className="text-2xl font-black tabular-nums" style={poppins} data-daily-score>{total}</span>
         </div>
         {current && (
-          <div className="mt-3 rounded-2xl border border-white/10 px-4 py-4 text-center">
-            <p className="text-[11px] font-black uppercase tracking-wide text-white/55">{current.given ? g.supplied : c.you}</p>
+          <div className="mt-3 rounded-2xl border border-line px-4 py-4 text-center">
+            <p className="text-xs font-black text-white/70">{current.given ? g.supplied : c.you}</p>
             <AnimatePresence mode="wait">
               <motion.div key={`${state.links.length}-${current.name}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
-                <Lettered name={current.game} className="mt-1 block break-words text-4xl font-black uppercase leading-tight" />
-                {current.name !== current.game && <p className="mt-1 text-sm text-white/60">{current.name}</p>}
+                <Lettered name={current.game} className="mt-1 block break-words text-4xl font-black leading-tight" />
+                {current.name !== current.game && <p className="mt-1 text-sm text-white/70">{current.name}</p>}
               </motion.div>
             </AnimatePresence>
-            <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide text-white/60">
+            <div className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-white/70">
               {g.nextLetter}<ArrowRight className="size-3.5" aria-hidden />
               <span data-chain-letter className="flex size-9 items-center justify-center rounded-xl bg-brand-yellow text-xl font-black text-black" style={poppins}>{state.letter}</span>
             </div>
@@ -119,8 +119,8 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
         </OffSet>
         {state.open && (
           <>
-            <div className="mt-3 rounded-2xl bg-brand-green px-4 py-3 text-white shadow-lg shadow-black/20">
-              <p className="text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>{g.yourTurn(state.letter)}</p>
+            <div className="mt-3 rounded-2xl bg-brand-green px-4 py-3 text-play-ink shadow-lg shadow-black/20">
+              <p className="text-sm font-black leading-snug" style={poppins}>{g.yourTurn(state.letter)}</p>
               <TimeBar className="mt-2" share={msLeft / state.turnMs} urgent={msLeft <= 5_000} />
             </div>
             <div className="mt-3 min-h-6" aria-live="polite">
@@ -137,22 +137,22 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
             </div>
             <ul className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={g.chainTitle}>
               {state.links.slice(-10, -1).map((link, i) => (
-                <li key={`${i}-${link.name}`} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold text-white", link.given ? "border-white/25 bg-white/10" : "border-brand-green/60 bg-brand-green/20")}>{link.game}</li>
+                <li key={`${i}-${link.name}`} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold text-white", link.given ? "border-line bg-line/50" : "border-brand-green/60 bg-brand-green/20")}>{link.game}</li>
               ))}
             </ul>
             <div className="flex-1" />
             <AnswerBox placeholder={c.placeholder} say={c.say} disabled={note !== null} note={note} onSubmit={(text) => void daily.answer(text)} />
-            <button type="button" disabled={busy} onClick={() => void daily.pass()} className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold uppercase tracking-wide text-white/55 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{g.giveUp}</button>
+            <button type="button" disabled={busy} onClick={() => void daily.pass()} className="mx-auto mt-1 min-h-9 px-3 text-xs font-bold text-white/70 underline-offset-4 hover:text-white hover:underline disabled:opacity-50">{g.giveUp}</button>
           </>
         )}
         {settled && (
-          <div className="mt-4 rounded-2xl bg-brand-blue px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
-            <p className="text-xs font-bold uppercase tracking-wide text-white/75">{settled.reason === "time" ? g.time : settled.reason === "pass" ? g.passed : gd.capped}</p>
+          <div className="mt-4 rounded-2xl bg-raised px-4 py-4 text-white shadow-lg shadow-black/20" role="status">
+            <p className="text-xs font-bold text-white/70">{settled.reason === "time" ? g.time : settled.reason === "pass" ? g.passed : gd.capped}</p>
             <p className="mt-1 text-2xl font-black" style={poppins}>{settled.reason === "cap" ? gd.capped : gd.chainOver}</p>
             <p className="mt-1 text-lg font-black tabular-nums" style={poppins}>{gd.footballers(settled.named)}</p>
             {settled.could.length > 0 && (
               <>
-                <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/75">{g.could(state.letter)}</p>
+                <p className="mt-4 text-xs font-black text-white/70">{g.could(state.letter)}</p>
                 <Chips className="mt-2" names={settled.could} />
               </>
             )}
@@ -176,18 +176,18 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     <DailyEnd game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(NAME_CHAIN_CALENDAR, day), state.score, state.results.join(" + "))} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={state.alphabet === "cyrillic" ? loadCyrillicBoard : state.alphabet === "greek" ? loadGreekBoard : state.alphabet === "arabic" ? loadArabicBoard : loadLatinBoard} day={isLiveDay(NAME_CHAIN_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
-      <div className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{gd.endTitle} · #{puzzleNumber(NAME_CHAIN_CALENDAR, day)}</p>
+      <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
+        <p className="text-xs font-black text-white/70">{gd.endTitle} · #{puzzleNumber(NAME_CHAIN_CALENDAR, day)}</p>
         <p className="mt-2 text-6xl font-black leading-none tabular-nums" style={poppins} data-daily-final>{state.score}</p>
-        <p className="mt-1 text-sm font-bold text-white/80">{gd.footballers(state.score)}</p>
+        <p className="mt-1 text-sm font-bold text-white/70">{gd.footballers(state.score)}</p>
         <p className="mt-2 text-xs font-bold text-white/70">{gd.longest(state.longest)}</p>
       </div>
-      <p className="mt-4 text-xs font-black uppercase tracking-wide text-white/60">{gd.chains}</p>
+      <p className="mt-4 text-xs font-black text-white/70">{gd.chains}</p>
       <ul className="mt-2 grid grid-cols-3 gap-2 text-center">
         {state.results.map((n, i) => (
-          <li key={i} className="rounded-2xl border border-white/10 px-2 py-3">
+          <li key={i} className="rounded-2xl border border-line px-2 py-3">
             <p className="text-2xl font-black tabular-nums" style={poppins}>{n}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{gd.chainOf(i + 1, state.totalChains)}</p>
+            <p className="text-xs font-bold text-white/70">{gd.chainOf(i + 1, state.totalChains)}</p>
           </li>
         ))}
       </ul>
@@ -198,9 +198,9 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
   if (practicing) return <NameChainPractice locale={locale} brand={game.brand} onBack={() => setPracticing(false)} />;
   const practice = (
     <button type="button" onClick={() => setPracticing(true)} data-name-chain-practice-open
-      className="w-full rounded-2xl border border-white/15 px-4 py-2.5 text-center hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-      <span className="block text-sm font-black uppercase tracking-wide text-white" style={poppins}>{gp.open}</span>
-      <span className="mt-0.5 block text-xs font-semibold text-white/60">{gp.hint}</span>
+      className="w-full rounded-2xl border border-line px-4 py-2.5 text-center hover:bg-line/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+      <span className="block text-sm font-black text-white" style={poppins}>{gp.open}</span>
+      <span className="mt-0.5 block text-xs font-semibold text-white/70">{gp.hint}</span>
     </button>
   );
   return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end} secondary={practice}

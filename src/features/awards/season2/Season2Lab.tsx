@@ -145,7 +145,7 @@ export function TotsPitch({ pack, you, compact = false }: { pack: S2Pack; you?: 
           <rect x="38" y="115" width="24" height="6" />
         </g>
       </svg>
-      <div className="absolute left-2 top-2 z-10 rounded-md px-2 py-0.5 font-poppins text-[10px] font-black uppercase tracking-wide" style={{ background: NAVY, color: GOLD_LIGHT }}>
+      <div className="absolute left-2 top-2 z-10 rounded-md px-2 py-0.5 font-poppins text-xs font-black" style={{ background: NAVY, color: GOLD_LIGHT }}>
         Team of the Season · S2
       </div>
       {TOTS_POSITIONS.filter((spot) => isOnPitch(spot.slot)).map((spot) => {
@@ -160,7 +160,7 @@ export function TotsPitch({ pack, you, compact = false }: { pack: S2Pack; you?: 
               </span>
               <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded px-1 font-poppins text-[8.5px] font-black leading-[13px]" style={{ background: GOLD, color: NAVY }}>{spot.pos}</span>
             </span>
-            <span className={cn('mt-1.5 max-w-full truncate rounded px-1 font-poppins font-extrabold leading-tight text-white', compact ? 'text-[9.5px]' : 'text-[11px]')} style={{ background: mine ? GOLD : 'rgba(7,13,31,0.75)', color: mine ? NAVY : undefined }}>
+            <span className={cn('mt-1.5 max-w-full truncate rounded px-1 font-poppins font-extrabold leading-tight text-white', compact ? 'text-[9.5px]' : 'text-xs')} style={{ background: mine ? GOLD : 'rgba(7,13,31,0.75)', color: mine ? NAVY : undefined }}>
               {p?.country && <Flag code={p.country} className="mr-0.5 !size-2.5 align-[-1px]" />}{pick?.nick ?? '—'}
             </span>
             <span className={cn('mt-0.5 max-w-full truncate font-bold leading-tight', compact ? 'text-[8.5px]' : 'text-[9.5px]')} style={{ color: GOLD_LIGHT }}>{T.game(SLOT_GAME[spot.slot] ?? spot.game)}</span>
@@ -194,19 +194,19 @@ function TotsSection({ pack }: { pack: S2Pack }) {
   return (
     <section className="mt-8">
       <h2 className="font-poppins text-lg font-black text-white">Team of the Season</h2>
-      <p className="mt-0.5 text-sm text-white/55">Every game is a place in the team: the XI, seven on the bench and the manager. Each place goes to one of that game&apos;s best of the season, filled together so no one appears twice.</p>
+      <p className="mt-0.5 text-sm text-white/70">Every game is a place in the team: the XI, seven on the bench and the manager. Each place goes to one of that game&apos;s best of the season, filled together so no one appears twice.</p>
       <div className="mt-3 flex flex-wrap items-start gap-6">
         <TotsPitch pack={pack} />
         <ul className="min-w-[260px] flex-1 space-y-1.5">
           {TOTS_POSITIONS.map((s) => {
             const pick = pack.tots?.find((t) => t.slot === s.slot);
             return (
-              <li key={s.slot} className="flex items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2 text-[12.5px]">
-                <span className="w-9 rounded px-1 text-center text-[10px] font-black" style={{ background: GOLD, color: NAVY }}>{s.pos}</span>
+              <li key={s.slot} className="flex items-center gap-2 rounded-xl bg-line/30 px-3 py-2 text-xs">
+                <span className="w-9 rounded px-1 text-center text-xs font-black" style={{ background: GOLD, color: NAVY }}>{s.pos}</span>
                 <span className="w-28 shrink-0 font-bold text-white">{s.game}</span>
-                <span className="flex-1 text-white/60">{s.role} · {s.why}</span>
+                <span className="flex-1 text-white/70">{s.role} · {s.why}</span>
                 <span className="flex shrink-0 items-center gap-1 truncate font-bold text-brand-yellow">{pick && <Flag code={pack.players[pick.nick]?.country} />}{pick?.nick}</span>
-                <span className="hidden w-40 shrink-0 truncate text-right text-[11px] text-white/50 xl:block">{pick?.stat}</span>
+                <span className="hidden w-40 shrink-0 truncate text-right text-xs text-white/70 xl:block">{pick?.stat}</span>
               </li>
             );
           })}
@@ -220,23 +220,23 @@ function TotsSection({ pack }: { pack: S2Pack }) {
 
 function Tile({ award, wins, pack, onPick, art }: { award: S2Award; wins: S2Win[]; pack: S2Pack; onPick: (nick: string) => void; art?: ReactNode }) {
   return (
-    <div className="flex flex-col rounded-2xl bg-white/[0.05] p-3" data-s2-tile={award.id}>
+    <div className="flex flex-col rounded-2xl bg-line/30 p-3" data-s2-tile={award.id}>
       <div className="flex h-28 items-end justify-center">{art ?? <AwardArt award={award} size={64} country={wins[0]?.country ?? undefined} />}</div>
       <div className="mt-2 font-poppins text-sm font-extrabold leading-tight text-white">{award.name}</div>
-      <div className="mt-0.5 text-[11px] leading-snug text-white/55">{award.how}</div>
+      <div className="mt-0.5 text-xs leading-snug text-white/70">{award.how}</div>
       <div className="mt-2 flex flex-col gap-1">
-        {wins.length === 0 && <span className="text-[11px] text-white/35">{award.perSeason}</span>}
+        {wins.length === 0 && <span className="text-xs text-white/50">{award.perSeason}</span>}
         {wins.slice(0, 3).map((w) => (
-          <button key={w.nick + (w.country ?? '')} type="button" onClick={() => onPick(w.nick)} className="flex items-center gap-1.5 rounded-lg bg-white/[0.06] px-2 py-1 text-left hover:bg-white/[0.12]">
+          <button key={w.nick + (w.country ?? '')} type="button" onClick={() => onPick(w.nick)} className="flex items-center gap-1.5 rounded-lg bg-line/30 px-2 py-1 text-left hover:bg-line/50">
             <Flag code={w.country ?? pack.players[w.nick]?.country} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] font-bold text-brand-yellow">{w.nick}</span>
-              <span className="block truncate text-[10.5px] text-white/60">{w.stat}</span>
+              <span className="block truncate text-xs font-bold text-brand-yellow">{w.nick}</span>
+              <span className="block truncate text-xs text-white/70">{w.stat}</span>
             </span>
-            <ChevronRight className="size-3.5 text-white/40" />
+            <ChevronRight className="size-3.5 text-white/50" />
           </button>
         ))}
-        {wins.length > 3 && <span className="text-[10.5px] text-white/45">+ {wins.length - 3} more</span>}
+        {wins.length > 3 && <span className="text-xs text-white/50">+ {wins.length - 3} more</span>}
       </div>
     </div>
   );
@@ -246,7 +246,7 @@ function Section({ title, sub, children }: { title: string; sub?: string; childr
   return (
     <section className="mt-8">
       <h2 className="font-poppins text-lg font-black text-white">{title}</h2>
-      {sub && <p className="mt-0.5 text-sm text-white/55">{sub}</p>}
+      {sub && <p className="mt-0.5 text-sm text-white/70">{sub}</p>}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{children}</div>
     </section>
   );
@@ -274,7 +274,7 @@ function AwardsView({ pack, onPick }: { pack: S2Pack; onPick: (nick: string) => 
             }
           />
         ))}
-        <div className="flex flex-col justify-center rounded-2xl border border-dashed border-white/15 p-3 text-[12px] text-white/60">
+        <div className="flex flex-col justify-center rounded-2xl border border-dashed border-line p-3 text-xs text-white/70">
           {Object.entries(everyoneCount).map(([id, n]) => (
             <div key={id} className="flex justify-between gap-2 py-0.5"><span>{s2Award(id)?.name}</span><b className="text-white">{n}</b></div>
           ))}
@@ -299,8 +299,8 @@ function AwardsView({ pack, onPick }: { pack: S2Pack; onPick: (nick: string) => 
 
 function StatChip({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white/[0.06] px-3 py-2">
-      <div className="text-[10px] font-bold uppercase tracking-wide text-white/50">{label}</div>
+    <div className="rounded-xl bg-line/30 px-3 py-2">
+      <div className="text-xs font-bold text-white/70">{label}</div>
       <div className="font-poppins text-base font-black tabular-nums text-white">{value}</div>
     </div>
   );
@@ -308,12 +308,12 @@ function StatChip({ label, value }: { label: string; value: string }) {
 
 function HonourTile({ award, win, compact, frameCard }: { award: S2Award; win?: S2Win; compact: boolean; frameCard: (live: boolean | 'tier') => ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-xl bg-white/[0.05] p-2 text-center" data-s2-honour={award.id}>
+    <div className="flex flex-col items-center rounded-xl bg-line/30 p-2 text-center" data-s2-honour={award.id}>
       <div className={cn('flex items-end justify-center', compact ? 'h-16' : 'h-20')}>
         {award.id === 's2-tier-frame' ? frameCard('tier') : <AwardArt award={award} size={compact ? 44 : 54} country={win?.country} frameCard={frameCard} />}
       </div>
-      <div className="mt-1 line-clamp-2 text-[11px] font-extrabold leading-tight text-white">{award.name}</div>
-      {win && <div className="mt-0.5 line-clamp-2 text-[9.5px] leading-tight text-white/55">{win.stat}</div>}
+      <div className="mt-1 line-clamp-2 text-xs font-extrabold leading-tight text-white">{award.name}</div>
+      {win && <div className="mt-0.5 line-clamp-2 text-[9.5px] leading-tight text-white/70">{win.stat}</div>}
     </div>
   );
 }
@@ -338,7 +338,7 @@ export function Profile({ pack, nick, phone }: { pack: S2Pack; nick: string; pho
         <Flag code={p.country} className="size-5" /> {p.nick}
       </div>
       <PlayerTitle title={title} size="md" className="mt-1.5" />
-      <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-white/55">
+      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-white/70">
         <Season2Badge size={16} /> Season 2 · {p.joined ? `joined ${new Date(p.joined).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : 'player'}
         {p.club ? ` · ${p.club}` : ''}
       </div>
@@ -355,10 +355,10 @@ export function Profile({ pack, nick, phone }: { pack: S2Pack; nick: string; pho
   const shelf = (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 font-poppins text-sm font-black uppercase tracking-wide text-white">
+        <h3 className="flex items-center gap-1.5 font-poppins text-sm font-black text-white">
           <TrophyIcon className="size-4 text-brand-yellow" /> Season 2 honours
         </h3>
-        <span className="text-[11px] text-white/45">{ordered.length} items</span>
+        <span className="text-xs text-white/50">{ordered.length} items</span>
       </div>
       <div className={cn('grid gap-2', phone ? 'grid-cols-3' : 'grid-cols-5')}>
         {ordered.map((a) => <HonourTile key={a.id} award={a} win={wins.find((w) => w.award === a.id)} compact={phone} frameCard={miniCard} />)}
@@ -393,8 +393,8 @@ export function Profile({ pack, nick, phone }: { pack: S2Pack; nick: string; pho
 function Device({ label, width, children }: { label: string; width: number; children: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-white/50">{label}</span>
-      <div className="overflow-hidden rounded-[22px] border border-white/15" style={{ width }}>{children}</div>
+      <span className="text-xs font-bold text-white/70">{label}</span>
+      <div className="overflow-hidden rounded-xl border border-line" style={{ width }}>{children}</div>
     </div>
   );
 }
@@ -422,7 +422,7 @@ const pop = { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, exi
 
 function NextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="mt-6 h-12 w-full max-w-xs rounded-2xl font-poppins text-sm font-black uppercase tracking-wide" style={{ background: GOLD, color: NAVY }} data-s2-next>
+    <button type="button" onClick={onClick} className="mt-6 h-12 w-full max-w-xs rounded-2xl font-poppins text-sm font-black" style={{ background: GOLD, color: NAVY }} data-s2-next>
       {children}
     </button>
   );
@@ -457,14 +457,14 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
 
   return (
     <div ref={momentRoot} tabIndex={-1} role="dialog" aria-modal="true" aria-label={T.f(M.yourSeason, { season })} className="fixed inset-0 z-[90] flex flex-col items-center overflow-y-auto px-5 pb-12 pt-14 font-poppins text-white outline-none" style={{ background: NAVY }} data-s2-moment={step.kind}>
-      <button type="button" onClick={onDone} className="absolute right-4 top-4 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase text-white/70">{M.skip}</button>
+      <button type="button" onClick={onDone} className="absolute right-4 top-4 rounded-full bg-line/50 px-3 py-1 text-xs font-bold text-white/70">{M.skip}</button>
       <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: GOLD }} />
       <AnimatePresence mode="wait">
         {step.kind === 'over' && (
           <motion.div key="over" {...pop} className="my-auto flex w-full max-w-md flex-col items-center text-center sm:origin-center sm:scale-[1.25]">
-            <div className="text-[11px] font-black uppercase tracking-[0.3em]" style={{ color: GOLD_LIGHT }}>{T.c.wrapped.fullTime}</div>
+            <div className="text-xs font-black" style={{ color: GOLD_LIGHT }}>{T.c.wrapped.fullTime}</div>
             <h1 className="mt-2 text-4xl font-black leading-none sm:text-5xl">{T.f(M.overTitle, { season })}</h1>
-            <p className="mt-2 text-sm text-white/60">{T.f(M.thanks, { from: pack.seasonFrom ? T.day(pack.seasonFrom) : S2.from, to: pack.seasonFrom ? T.day(new Date(Date.parse(pack.seasonFrom) + ((pack.seasonDays ?? 143) - 1) * 86_400_000).toISOString()) : S2.to, nick: p.nick })}</p>
+            <p className="mt-2 text-sm text-white/70">{T.f(M.thanks, { from: pack.seasonFrom ? T.day(pack.seasonFrom) : S2.from, to: pack.seasonFrom ? T.day(new Date(Date.parse(pack.seasonFrom) + ((pack.seasonDays ?? 143) - 1) * 86_400_000).toISOString()) : S2.to, nick: p.nick })}</p>
             <div className="mt-6 grid w-full grid-cols-3 gap-2">
               {[
                 [M.daysPlayed, T.num(p.days)],
@@ -472,7 +472,7 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
                 [M.finalRank, p.tier ? tierLabel(p.tier) : '–'],
               ].map(([l, v], k) => (
                 <motion.div key={l} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + k * 0.15 }} className="rounded-2xl p-3" style={{ background: NAVY_2 }}>
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-white/50">{l}</div>
+                  <div className="text-xs font-bold text-white/70">{l}</div>
                   <div className="mt-1 text-xl font-black tabular-nums">{v}</div>
                 </motion.div>
               ))}
@@ -488,10 +488,10 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
                 <Season2Badge size={130} />
               </motion.div>
             </div>
-            <div className="mt-4 text-[11px] font-black uppercase tracking-[0.25em] text-white/50">{T.f(M.everyPlayer, { season })}</div>
+            <div className="mt-4 text-xs font-black text-white/70">{T.f(M.everyPlayer, { season })}</div>
             <h2 className="mt-1 text-3xl font-black">{T.f(M.badgeTitle, { season })}</h2>
             <div className="mt-2"><PlayerTitle title={{ text: titleText(T, 's2-badge', wins, season), seal: 'bronze' }} /></div>
-            <p className="mt-2 text-sm text-white/60">{T.f(M.badgeLine, { season })}</p>
+            <p className="mt-2 text-sm text-white/70">{T.f(M.badgeLine, { season })}</p>
             <NextButton onClick={next}>{M.next}</NextButton>
           </motion.div>
         )}
@@ -500,9 +500,9 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
             <motion.div initial={{ rotateY: 180, scale: 0.7 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
               <PlayerCard player={p} ids={step.live ? ['s2-frame', 's2-frame-live'] : ['s2-frame']} plain={false} className="w-[180px]" />
             </motion.div>
-            <div className="mt-4 text-[11px] font-black uppercase tracking-[0.25em] text-white/50">{step.live ? T.f(M.playedDays, { n: T.num(p.days) }) : M.playedFive}</div>
+            <div className="mt-4 text-xs font-black text-white/70">{step.live ? T.f(M.playedDays, { n: T.num(p.days) }) : M.playedFive}</div>
             <h2 className="mt-1 text-3xl font-black">{step.live ? T.f(M.regularTitle, { season }) : T.f(M.frameTitle, { season })}</h2>
-            <p className="mt-2 text-sm text-white/60">{step.live ? T.f(M.regularLine, { season }) : T.f(M.frameLine, { season })}</p>
+            <p className="mt-2 text-sm text-white/70">{step.live ? T.f(M.regularLine, { season }) : T.f(M.frameLine, { season })}</p>
             <NextButton onClick={next}>{M.next}</NextButton>
           </motion.div>
         )}
@@ -522,15 +522,15 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
               <AwardArt award={step.award} size={120} country={wins.find((w) => w.award === step.award.id)?.country} />
             </motion.div>
             )}
-            <div className="mt-4 text-[11px] font-black uppercase tracking-[0.25em]" style={{ color: GOLD_LIGHT }}>
+            <div className="mt-4 text-xs font-black" style={{ color: GOLD_LIGHT }}>
               {T.f(step.award.s2 === 'game' ? M.labelGame : step.award.s2 === 'medal' ? M.labelMedal : M.labelTrophy, { season })}
             </div>
             <h2 className="mt-1 text-3xl font-black leading-tight">{localAward(step.award, T, season).name}</h2>
             <p className="mt-2 text-sm text-white/70">{revealLine(localAward(step.award, T, season), wins, pack, p.nick, T)}</p>
             <ul className="mt-4 w-full space-y-1.5 text-left">
               {step.award.items.map((it) => (
-                <li key={it.name} className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px]" style={{ background: NAVY_2 }}>
-                  <span className="rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase" style={{ background: GOLD, color: NAVY }}>{T.c.items[it.kind as keyof typeof T.c.items] ?? it.kind.replace('_', ' ')}</span>
+                <li key={it.name} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm" style={{ background: NAVY_2 }}>
+                  <span className="rounded-md px-1.5 py-0.5 text-xs font-black" style={{ background: GOLD, color: NAVY }}>{T.c.items[it.kind as keyof typeof T.c.items] ?? it.kind.replace('_', ' ')}</span>
                   {it.kind === 'title' ? titleText(T, step.award.id, wins, season) : localAward(step.award, T, season).name}
                 </li>
               ))}
@@ -540,7 +540,7 @@ export function LoginMoment({ pack, nick, onDone, skipIntro = false, play, onWea
         )}
         {step.kind === 'boards' && (
           <motion.div key="boards" {...pop} className="my-auto flex w-full max-w-md flex-col items-center text-center sm:origin-center sm:scale-[1.1]">
-            <div className="text-[11px] font-black uppercase tracking-[0.25em]" style={{ color: GOLD_LIGHT }}>{T.f(M.labelTrophy, { season })}</div>
+            <div className="text-xs font-black" style={{ color: GOLD_LIGHT }}>{T.f(M.labelTrophy, { season })}</div>
             <div className="mt-4 w-full space-y-3 text-left">
               {boards.map((b) => <BoardTrophyCard key={b.id} trophy={b.trophy} place={b.place as 1 | 2 | 3} flat />)}
             </div>
@@ -589,9 +589,9 @@ function revealLine(award: S2Award, wins: S2Win[], pack: S2Pack, nick: string, T
 /** Prototype clock: which day after the close the player opens Quizball. */
 function DayPicker({ value, onChange }: { value: number; onChange: (d: number) => void }) {
   return (
-    <div className="flex items-center rounded-full bg-white/5 p-1 text-xs font-bold" data-day-picker>
+    <div className="flex items-center rounded-full bg-line/30 p-1 text-xs font-bold" data-day-picker>
       {([[0, 'Close day'], [7, '+7 days'], [13, 'Day 14 (last)'], [14, '+15 days (gone)']] as const).map(([d, label]) => (
-        <button key={d} type="button" onClick={() => onChange(d)} className={cn('rounded-full px-3 py-1.5', value === d ? 'bg-white text-slate-950' : 'text-white/60')}>{label}</button>
+        <button key={d} type="button" onClick={() => onChange(d)} className={cn('rounded-full px-3 py-1.5', value === d ? 'bg-white text-slate-950' : 'text-white/70')}>{label}</button>
       ))}
     </div>
   );
@@ -602,11 +602,11 @@ function EmblemSheet() {
   const games = [...GAME_CUPS.map((c) => ({ id: c.id.replace('s2-cup-', ''), name: c.gameName ?? c.name, color: GAME_COLOR[c.id.replace('s2-cup-', '')] })), { id: 'peoples', name: "People's Champion", color: GAME_COLOR.peoples }];
   const medals = MEDALS.filter((m) => m.icon && m.icon !== 'armband' && m.icon !== 'flag').map((m) => ({ id: m.icon!, name: m.name, color: m.enamel! }));
   const Disc = ({ id, name, color }: { id: string; name: string; color: string }) => (
-    <div className="flex flex-col items-center gap-2 rounded-2xl bg-white/[0.04] p-3" data-emblem-tile={id}>
+    <div className="flex flex-col items-center gap-2 rounded-2xl bg-line/30 p-3" data-emblem-tile={id}>
       <span className="flex size-28 items-center justify-center rounded-full" style={{ background: color, border: `4px solid ${GOLD}` }}>
         <Emblem id={id} className="size-[78%]" />
       </span>
-      <span className="text-center text-[12px] font-bold text-white/80">{name}</span>
+      <span className="text-center text-xs font-bold text-white/70">{name}</span>
     </div>
   );
   return (
@@ -657,9 +657,9 @@ export function Season2Lab({ tab: tab0 = 'awards', player: player0, autoplay = f
     setTab('profile');
   };
   const picker = (
-    <label className="flex w-full max-w-xl items-center gap-2 text-[12px] text-white/70">
+    <label className="flex w-full max-w-xl items-center gap-2 text-xs text-white/70">
       Player
-      <select value={current} onChange={(e) => setNick(e.target.value)} className="w-full min-w-0 truncate rounded-lg bg-white/10 px-2 py-1 text-white" data-s2-player>
+      <select value={current} onChange={(e) => setNick(e.target.value)} className="w-full min-w-0 truncate rounded-lg bg-line/50 px-2 py-1 text-white" data-s2-player>
         {Object.values(pack.players).sort((a, b) => pack.wins.filter((w) => w.nick === b.nick).length - pack.wins.filter((w) => w.nick === a.nick).length).map((p) => (
           <option key={p.nick} value={p.nick} style={{ background: NAVY }}>
             {p.nick} · {pack.wins.filter((w) => w.nick === p.nick).map((w) => s2Award(w.award)?.name).join(', ') || 'no special award'}
@@ -674,13 +674,13 @@ export function Season2Lab({ tab: tab0 = 'awards', player: player0, autoplay = f
         <div className="flex flex-wrap items-center gap-3">
           <Season2Badge size={34} />
           <h1 className="text-2xl font-black">Season 2 awards</h1>
-          <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-black uppercase', pack.real ? 'bg-brand-green text-white' : 'bg-white/10 text-white/60')}>
+          <span className={cn('rounded-full px-2 py-0.5 text-xs font-black ', pack.real ? 'bg-brand-green text-play-ink' : 'bg-line/50 text-white/70')}>
             {pack.real ? 'real winners (local data)' : 'invented sample'}
           </span>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {TABS.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={cn('rounded-full px-4 py-1.5 text-[13px] font-bold', tab === t.id ? 'text-slate-950' : 'bg-white/[0.07] text-white/70')} style={tab === t.id ? { background: GOLD } : undefined} data-s2-tab={t.id}>
+            <button key={t.id} type="button" onClick={() => setTab(t.id)} className={cn('rounded-full px-4 py-1.5 text-sm font-bold', tab === t.id ? 'text-slate-950' : 'bg-line/50 text-white/70')} style={tab === t.id ? { background: GOLD } : undefined} data-s2-tab={t.id}>
               {t.label}
             </button>
           ))}
@@ -691,9 +691,9 @@ export function Season2Lab({ tab: tab0 = 'awards', player: player0, autoplay = f
           <div className="mt-6">
             <div className="flex flex-wrap items-center gap-3">
               {picker}
-              <div className="flex rounded-full bg-white/5 p-1 text-xs font-bold" data-view-as>
+              <div className="flex rounded-full bg-line/30 p-1 text-xs font-bold" data-view-as>
                 {([[true, 'Their own profile'], [false, 'Someone else visiting']] as const).map(([own, label]) => (
-                  <button key={label} type="button" onClick={() => setAsOwner(own)} className={cn('rounded-full px-3 py-1.5', asOwner === own ? 'bg-white text-slate-950' : 'text-white/60')}>{label}</button>
+                  <button key={label} type="button" onClick={() => setAsOwner(own)} className={cn('rounded-full px-3 py-1.5', asOwner === own ? 'bg-white text-slate-950' : 'text-white/70')}>{label}</button>
                 ))}
               </div>
               <DayPicker value={dayAfter} onChange={setDayAfter} />
@@ -725,13 +725,13 @@ export function Season2Lab({ tab: tab0 = 'awards', player: player0, autoplay = f
         {tab === 'login' && (
           <div className="mt-6 flex flex-col items-start gap-4">
             {picker}
-            <p className="max-w-xl text-sm text-white/60">
+            <p className="max-w-xl text-sm text-white/70">
               The first time they open Quizball after the season closes: their Season 2 Wrapped (days, games, favourites, streak, time,
               rival, biggest day, personality), then the Season 2 badge (everyone), the frame (5+ days, animated for 20+), each award —
               trophies are lifted on the Awards Night — and their new card with the title to wear. Sound on.
             </p>
             <DayPicker value={dayAfter} onChange={setDayAfter} />
-            <button type="button" onClick={() => { setReplay(false); setPlaying(true); }} className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-black uppercase" style={{ background: GOLD, color: NAVY }} data-s2-play>
+            <button type="button" onClick={() => { setReplay(false); setPlaying(true); }} className="flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-black" style={{ background: GOLD, color: NAVY }} data-s2-play>
               <Play className="size-4" /> Play it for {current}
             </button>
           </div>

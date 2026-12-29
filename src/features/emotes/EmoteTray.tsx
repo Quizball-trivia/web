@@ -57,14 +57,14 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
   const locked = [...wanted.top, ...wanted.more];
   const ask = (kind: Emote) => { setLook((last) => ({ kind, at: (last?.at ?? 0) + 1 })); noteToxicInterest('locked'); };
   return (
-    <div className={`relative flex flex-col overflow-hidden rounded-[22px] border-2 border-white/10 bg-surface-page-alt/95 p-2.5 text-white shadow-[0_12px_40px_rgba(0,0,0,0.55)] ${className}`} role="group" aria-label={t('emotes.title')} data-emote-tray data-emote-place={here}>
+    <div className={`relative flex flex-col overflow-hidden rounded-xl border-2 border-line bg-surface-page-alt/95 p-2.5 text-white ${className}`} role="group" aria-label={t('emotes.title')} data-emote-tray data-emote-place={here}>
       <div className="mb-2 flex shrink-0 items-center justify-between gap-2 pl-1">
         <div className="min-w-0">
-          <p className="text-sm uppercase" style={heavy}>{t('emotes.title')}</p>
-          <p className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-white/70"><Globe className="size-3 shrink-0" aria-hidden />{t('emotes.everyLanguage')}</p>
+          <p className="text-sm" style={heavy}>{t('emotes.title')}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-xs leading-tight text-white/70"><Globe className="size-3 shrink-0" aria-hidden />{t('emotes.everyLanguage')}</p>
         </div>
         <button type="button" onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={t(muted ? 'emotes.unmute' : 'emotes.mute')} title={t(muted ? 'emotes.unmute' : 'emotes.mute')}
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20">
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-line/50 text-white/70 transition hover:bg-line/80">
           {muted ? <MessageSquareOff className="size-4" aria-hidden /> : <MessageSquare className="size-4" aria-hidden />}
         </button>
       </div>
@@ -73,7 +73,7 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
           <div className="mb-1.5 grid grid-cols-2 gap-1.5" data-emote-free>
             {words.map((kind) => (
               <button key={kind} type="button" disabled={cooling} onClick={() => send(kind)} data-emote={kind}
-                className="flex min-h-12 items-center justify-center rounded-2xl bg-brand-yellow px-2 py-1.5 text-center text-[14px] uppercase leading-tight text-black transition hover:brightness-110 active:scale-95 disabled:opacity-50" style={{ ...heavy, textWrap: 'balance' }}>
+                className="flex min-h-12 items-center justify-center rounded-2xl bg-brand-yellow px-2 py-1.5 text-center text-sm leading-tight text-black transition hover:brightness-110 active:scale-95 disabled:opacity-50" style={{ ...heavy, textWrap: 'balance' }}>
                 {t(EMOTE_TEXT[kind])}
               </button>
             ))}
@@ -83,18 +83,18 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
           <div className="grid grid-cols-2 gap-1.5" data-emote-top>
             {top.map((kind) => (
               <button key={kind} type="button" disabled={cooling} onClick={() => send(kind)} data-emote={kind}
-                className={`flex h-[70px] items-center justify-center rounded-2xl px-2 py-1.5 text-center leading-tight transition active:scale-95 disabled:opacity-50 ${isEmoteLine(kind) ? 'bg-white text-[13px] text-black hover:bg-brand-yellow' : 'bg-white/10 hover:bg-white/20'}`} style={{ ...heavy, textWrap: 'balance' }}>
+                className={`flex h-[70px] items-center justify-center rounded-2xl px-2 py-1.5 text-center leading-tight transition active:scale-95 disabled:opacity-50 ${isEmoteLine(kind) ? 'bg-white text-sm text-black hover:bg-brand-yellow' : 'bg-line/50 hover:bg-line/80'}`} style={{ ...heavy, textWrap: 'balance' }}>
                 {isEmoteFace(kind) ? <span className="text-4xl leading-none" role="img" aria-label={t(EMOTE_TEXT[kind])}>{EMOTE_FACE[kind]}</span> : <span className="max-w-full break-words">{t(EMOTE_TEXT[kind])}</span>}
               </button>
             ))}
           </div>
         )}
-        {more.length > 0 && <p className="mb-1.5 mt-3 pl-1 text-[11px] uppercase text-white/60" style={heavy}>{t('emotes.more')}</p>}
+        {more.length > 0 && <p className="mb-1.5 mt-3 pl-1 text-xs text-white/70" style={heavy}>{t('emotes.more')}</p>}
         {faces.length > 0 && (
           <div className="mb-2 grid grid-cols-5 gap-1">
             {faces.map((kind) => (
               <button key={kind} type="button" disabled={cooling} onClick={() => send(kind)} aria-label={t(EMOTE_TEXT[kind])} title={t(EMOTE_TEXT[kind])} data-emote={kind}
-                className="grid h-12 place-items-center rounded-2xl bg-white/10 text-2xl leading-none transition hover:bg-white/20 active:scale-90 disabled:opacity-40">
+                className="grid h-12 place-items-center rounded-2xl bg-line/50 text-2xl leading-none transition hover:bg-line/80 active:scale-90 disabled:opacity-40">
                 {EMOTE_FACE[kind]}
               </button>
             ))}
@@ -105,7 +105,7 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
             const used = said.includes(kind);
             return (
               <button key={kind} type="button" disabled={cooling || used} onClick={() => send(kind)} data-emote={kind} data-said={used || undefined}
-                className={`min-h-9 rounded-xl px-3 py-1.5 text-left text-[13px] leading-tight transition active:scale-[0.98] rtl:text-right ${used ? 'bg-white/5 text-white/35 line-through' : 'bg-white text-black hover:bg-brand-yellow disabled:opacity-50'}`} style={heavy}>
+                className={`min-h-9 rounded-xl px-3 py-1.5 text-left text-sm leading-tight transition active:scale-[0.98] rtl:text-right ${used ? 'bg-line/30 text-white/50 line-through' : 'bg-white text-black hover:bg-brand-yellow disabled:opacity-50'}`} style={heavy}>
                 {t(EMOTE_TEXT[kind])}
               </button>
             );
@@ -113,13 +113,13 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
         </div>
         {locked.length > 0 && (
           <div className="mt-2.5" data-emote-locked>
-            <p className="mb-1.5 flex items-center gap-1.5 pl-1 text-[12px] uppercase leading-tight text-toxic" style={heavy}>
+            <p className="mb-1.5 flex items-center gap-1.5 pl-1 text-xs leading-tight text-toxic" style={heavy}>
               <Lock className="size-3.5 shrink-0" aria-hidden strokeWidth={3} />{t('store.rm.toxicCards')}
             </p>
             <div className="grid grid-cols-2 gap-1.5">
               {locked.map((kind) => (
                 <button key={kind} type="button" onClick={() => ask(kind)} data-emote={kind} data-locked aria-label={t('auction2.emoteLockedLabel', { name: t(EMOTE_TEXT[kind]) })}
-                  className={`relative flex items-center justify-center rounded-2xl border border-dashed border-toxic/40 bg-toxic/[0.06] px-2.5 py-2 text-center leading-tight text-white/75 transition hover:bg-toxic/15 active:scale-95 ${isEmoteFace(kind) ? 'min-h-12' : 'min-h-14 text-[12px]'}`} style={{ ...heavy, textWrap: 'balance' }}>
+                  className={`relative flex items-center justify-center rounded-2xl border border-dashed border-toxic/40 bg-toxic/[0.06] px-2.5 py-2 text-center leading-tight text-white/70 transition hover:bg-toxic/15 active:scale-95 ${isEmoteFace(kind) ? 'min-h-12' : 'min-h-14 text-xs'}`} style={{ ...heavy, textWrap: 'balance' }}>
                   {isEmoteFace(kind) ? <span className="text-3xl leading-none" aria-hidden>{EMOTE_FACE[kind]}</span> : <span className="max-w-full break-words">{t(EMOTE_TEXT[kind])}</span>}
                   <Lock className="absolute right-1.5 top-1.5 size-3 text-toxic/80 rtl:left-1.5 rtl:right-auto" aria-hidden strokeWidth={3} />
                 </button>
@@ -135,8 +135,8 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }}>
             <motion.span initial={{ scale: 0.3, y: 24 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }}><EmoteBubble kind={look.kind} size={isEmoteFace(look.kind) ? 180 : 170} /></motion.span>
             <span className="flex max-w-[240px] flex-col items-center gap-1.5" role="status">
-              <span className="flex items-center gap-1.5 text-[15px] uppercase leading-tight text-toxic" style={heavy}><Lock className="size-4 shrink-0" aria-hidden strokeWidth={3} />{t('store.rm.toxicCards')}</span>
-              <span className="text-[12px] font-semibold leading-snug text-white/75" style={{ fontFamily: heavy.fontFamily }}>{t('emotes.lockedHint')}</span>
+              <span className="flex items-center gap-1.5 text-base leading-tight text-toxic" style={heavy}><Lock className="size-4 shrink-0" aria-hidden strokeWidth={3} />{t('store.rm.toxicCards')}</span>
+              <span className="text-xs font-semibold leading-snug text-white/70" style={{ fontFamily: heavy.fontFamily }}>{t('emotes.lockedHint')}</span>
             </span>
           </motion.button>
         )}

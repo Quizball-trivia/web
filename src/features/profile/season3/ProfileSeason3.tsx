@@ -287,14 +287,14 @@ export function ProfileSeason3({
       href={`/leaderboard?game=${best.slug}`}
       prefetch={false}
       title={`${t("profileS3.bestRank")} · ${gameName(best.slug)}${best.rank == null ? "" : " #" + best.rank.toLocaleString(locale)}`}
-      className="mt-2 flex w-full flex-col items-center rounded-xl py-1 text-center hover:bg-white/10"
+      className="mt-2 flex w-full flex-col items-center rounded-xl py-1 text-center hover:bg-line/50"
       data-profile-best
     >
       <PlayerRank tier={best.tier} label={tierLabel(best.tier)} rp={`${best.rp.toLocaleString(locale)} ${t("leaderboard.colRP")}`} />
       {form.length > 0 && <FormPills form={form} size={20} />}
     </Link>
   ) : (
-    <span className="mt-2 max-w-full rounded-full bg-white/10 px-3 py-1 text-center text-xs font-bold text-white/75">
+    <span className="mt-2 max-w-full rounded-full bg-line/50 px-3 py-1 text-center text-xs font-bold text-white/70">
       {t("profileScreen.unranked")}
     </span>
   );
@@ -307,7 +307,7 @@ export function ProfileSeason3({
       <div className="flex items-center gap-3 md:gap-7">
         <div className="relative flex w-[112px] shrink-0 flex-col items-center md:w-[150px]" data-profile-card>
           {isSelf ? (
-            <button type="button" onClick={() => { trackCustomiseOpened("profile"); setPickerOpen(true); }} aria-label={t("profileScreen.changeAvatar")} className="group block rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            <button type="button" onClick={() => { trackCustomiseOpened("profile"); setPickerOpen(true); }} aria-label={t("profileScreen.changeAvatar")} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
               {rankCard}
             </button>
           ) : rankCard}
@@ -325,7 +325,7 @@ export function ProfileSeason3({
             isUpdating={isUpdating}
           />
           <ProfileTitle flair={flair} />
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-poppins text-[12px] font-semibold text-white/60">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-poppins text-xs font-semibold text-white/70">
             {country && (
               <span className="inline-flex items-center gap-1.5">
                 <CountryFlag code={country} className="h-3 w-[18px] overflow-hidden rounded-[2px]" />
@@ -366,7 +366,7 @@ export function ProfileSeason3({
           <StatGrid items={stats} />
           {!isSelf && headToHead && headToHead.total > 0 && (
             <section data-profile-h2h>
-              <Label right={<span className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/40">{headToHead.total}</span>}>{t("friend.headToHead")}</Label>
+              <Label right={<span className="font-poppins text-xs font-bold text-white/50">{headToHead.total}</span>}>{t("friend.headToHead")}</Label>
               <div className={cn(card, "grid grid-cols-3 p-4 text-center")}>
                 {[
                   { n: headToHead.winsA, l: t("profileScreen.win"), c: "text-brand-green" },
@@ -374,8 +374,8 @@ export function ProfileSeason3({
                   { n: headToHead.winsB, l: t("profileScreen.lose"), c: "text-brand-red" },
                 ].map((cell) => (
                   <div key={cell.l}>
-                    <div className={cn("text-[24px] tabular-nums", cell.c)} style={poppins}>{cell.n}</div>
-                    <div className="mt-1.5 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/55">{cell.l}</div>
+                    <div className={cn("text-3xl tabular-nums", cell.c)} style={poppins}>{cell.n}</div>
+                    <div className="mt-1.5 font-poppins text-xs font-bold text-white/70">{cell.l}</div>
                   </div>
                 ))}
               </div>
@@ -446,22 +446,22 @@ function NameBlock({
           <Input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="h-11 w-48 rounded-[8px] border border-white/10 bg-black/30 px-3 text-2xl font-black text-white lg:w-64"
+            className="h-11 w-48 rounded-lg bg-black/30 px-3 text-2xl font-black text-white lg:w-64"
             autoFocus
             disabled={isUpdating}
             onKeyDown={(e) => e.key === "Enter" && void save()}
             aria-label={t("profileScreen.editNickname")}
           />
-          <button type="button" onClick={() => void save()} disabled={isUpdating} className="flex size-10 items-center justify-center rounded-[8px] bg-brand-green text-white" aria-label={t("common.save")}>
+          <button type="button" onClick={() => void save()} disabled={isUpdating} className="flex size-10 items-center justify-center rounded-lg bg-brand-yellow text-play-ink" aria-label={t("common.save")}>
             <Check className="size-5" />
           </button>
-          <button type="button" onClick={() => setEditing(false)} disabled={isUpdating} className="flex size-10 items-center justify-center rounded-[8px] bg-white/[0.06] text-white/70" aria-label={t("common.cancel")}>
+          <button type="button" onClick={() => setEditing(false)} disabled={isUpdating} className="flex size-10 items-center justify-center rounded-lg bg-line/30 text-white/70" aria-label={t("common.cancel")}>
             <X className="size-5" />
           </button>
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <h1 className="min-w-0 [overflow-wrap:anywhere] text-[clamp(20px,6vw,26px)] uppercase leading-tight text-white md:text-[40px]" style={poppins} title={name} data-profile-name>{name}</h1>
+          <h1 className="min-w-0 [overflow-wrap:anywhere] text-[clamp(20px,6vw,26px)] leading-tight text-white md:text-4xl" style={poppins} title={name} data-profile-name>{name}</h1>
           {isSelf && (canEdit ? (
             <button
               type="button"
@@ -471,26 +471,26 @@ function NameBlock({
               }}
               disabled={isUpdating}
               aria-label={t("profileScreen.editNickname")}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.07] text-white/60 hover:text-white disabled:opacity-50"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-line/50 text-white/70 hover:text-white disabled:opacity-50"
               data-profile-edit-name
             >
               <Pencil className="size-3.5" />
             </button>
           ) : (
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.04] text-white/25" title={quota.label ?? quota.status ?? undefined} aria-label={quota.status ?? undefined}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-line/30 text-white/50" title={quota.label ?? quota.status ?? undefined} aria-label={quota.status ?? undefined}>
               <Lock className="size-3.5" />
             </span>
           ))}
         </div>
       )}
       {previousNicknames.length > 0 && (
-        <div className="mt-1.5 text-[11px] text-white/40 [overflow-wrap:anywhere]">
-          <span className="uppercase tracking-wide text-white/30">{t("profileScreen.previouslyKnownAs")}</span>{" "}
-          <span className="text-white/55">{previousNicknames.map((entry) => entry.nickname).join(", ")}</span>
+        <div className="mt-1.5 text-xs text-white/50 [overflow-wrap:anywhere]">
+          <span className="text-white/50">{t("profileScreen.previouslyKnownAs")}</span>{" "}
+          <span className="text-white/70">{previousNicknames.map((entry) => entry.nickname).join(", ")}</span>
         </div>
       )}
       {isSelf && !showEditor && quota.status && (
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-white/40" data-profile-name-quota>
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-white/50" data-profile-name-quota>
           {quota.locked && <Lock className="size-3 shrink-0" />}
           <span>{quota.status}</span>
         </div>

@@ -41,7 +41,7 @@ function Rail({ skin }: { skin: RailSkin }) {
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className={`group relative block overflow-hidden rounded-[10px] ${skin.hover}`}
+      className={`group relative block overflow-hidden rounded-lg ${skin.hover}`}
       style={skin.isGradient ? { backgroundImage: skin.background } : { backgroundColor: skin.background }}
     >
       {skin.edge && (
@@ -62,7 +62,7 @@ function Rail({ skin }: { skin: RailSkin }) {
       {/* Mobile stacks title/status over the bar; from `sm` it's a single row. */}
       <div className="relative z-10 px-4 py-3 md:px-6">
         <div className="flex items-center gap-3">
-          <h2 className={`min-w-0 flex-1 truncate text-[15px] uppercase italic leading-none sm:flex-none lg:text-lg ${skin.title}`} style={poppins}>
+          <h2 className={`min-w-0 flex-1 truncate text-base italic leading-none sm:flex-none lg:text-lg ${skin.title}`} style={poppins}>
             {t('weekendLeague.title')}
           </h2>
 
@@ -71,7 +71,7 @@ function Rail({ skin }: { skin: RailSkin }) {
             <div className={`h-full rounded-full ${skin.fill}`} style={{ width: `${PCT}%` }} />
           </div>
 
-          <span className={`hidden whitespace-nowrap text-[13px] uppercase sm:inline ${skin.meta}`} style={poppins}>
+          <span className={`hidden whitespace-nowrap text-sm sm:inline ${skin.meta}`} style={poppins}>
             {LAUNCH_EDITION ? (
               <span className={skin.qpText}>{t('weekendLeague.freeEntryClaim')}</span>
             ) : (
@@ -81,7 +81,7 @@ function Rail({ skin }: { skin: RailSkin }) {
             )}
           </span>
 
-          <span className={`shrink-0 whitespace-nowrap text-[13px] uppercase ${skin.time}`} style={poppins}>
+          <span className={`shrink-0 whitespace-nowrap text-sm ${skin.time}`} style={poppins}>
             {kickoff.fromRow ? formatStageWhen(kickoff.qualifierMs, locale, timeZone) : t('weekendLeague.railSeeTimes')}
           </span>
           <ArrowRight className={`size-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${skin.arrow}`} />
@@ -92,7 +92,7 @@ function Rail({ skin }: { skin: RailSkin }) {
           <div className={`h-1.5 flex-1 overflow-hidden rounded-full ${skin.trough}`}>
             <div className={`h-full rounded-full ${skin.fill}`} style={{ width: `${PCT}%` }} />
           </div>
-          <span className={`shrink-0 whitespace-nowrap text-[12px] uppercase ${skin.meta}`} style={poppins}>
+          <span className={`shrink-0 whitespace-nowrap text-xs ${skin.meta}`} style={poppins}>
             {LAUNCH_EDITION ? (
               <span className={skin.qpText}>{t('weekendLeague.freeEntryShort')}</span>
             ) : (
@@ -112,7 +112,7 @@ const BASE = {
   fill: 'bg-brand-green-light',
   qpText: 'text-brand-green-light',
   title: 'text-white',
-  meta: 'text-white/75',
+  meta: 'text-white/70',
   time: 'text-brand-yellow',
   arrow: 'text-white/70',
   trophyOpacity: 0.14,
@@ -130,10 +130,10 @@ export const RailBlack = () => (
   <Rail
     skin={{
       ...BASE,
-      background: '#0D1117',
-      trough: 'bg-white/10',
-      meta: 'text-white/60',
-      arrow: 'text-white/45',
+      background: '#03101F',
+      trough: 'bg-line/50',
+      meta: 'text-white/70',
+      arrow: 'text-white/50',
       edge: colors.green.light,
       trophyOpacity: 0.1,
       hover: 'transition-colors hover:bg-[#141B24]',
@@ -169,7 +169,7 @@ export const RailNavyGradient = () => (
       isGradient: true,
       trough: 'bg-black/25',
       meta: 'text-white/70',
-      arrow: 'text-white/60',
+      arrow: 'text-white/70',
       trophyOpacity: 0,
       hover: 'transition-[filter] hover:brightness-110',
     }}
@@ -206,24 +206,24 @@ export function RailNavyGradientProgress({
   return (
     <Link
       href={LEAGUE_TAB_HREF}
-      className="group relative block overflow-hidden rounded-[10px] transition-[filter] hover:brightness-110"
+      className="group relative block overflow-hidden rounded-lg transition-[filter] hover:brightness-110"
       style={{
         backgroundImage: `linear-gradient(90deg, #060C1A 0%, #0B1432 30%, #12296E 65%, ${colors.blue.brand} 100%)`,
       }}
     >
       <div className="relative z-10 px-4 py-3 md:px-6">
         <div className="flex items-center gap-3">
-          <h2 className="min-w-0 flex-1 truncate text-[15px] uppercase italic leading-none text-white lg:text-lg" style={poppins}>
+          <h2 className="min-w-0 flex-1 truncate text-base italic leading-none text-white lg:text-lg" style={poppins}>
             {t('weekendLeague.title')}
           </h2>
-          <span className="rounded-full border border-brand-green-light px-2 py-0.5 text-[9px] uppercase text-brand-green-light sm:text-[10px]" style={poppins}>
+          <span className="rounded-full border border-line px-2 py-0.5 text-xs text-brand-green-light sm:text-xs" style={poppins}>
             {stateLabel}
           </span>
-          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] uppercase text-brand-yellow sm:text-[13px]" style={poppins}>
+          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-brand-yellow sm:text-sm" style={poppins}>
             <Clock3 className="size-3.5" aria-hidden />
             {countdownLabel}
           </span>
-          <ArrowRight className="size-4 shrink-0 text-white/60 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5" />
         </div>
 
         <div className="mt-2 flex items-center gap-3">
@@ -236,12 +236,12 @@ export function RailNavyGradientProgress({
           >
             <div className="h-full rounded-full bg-brand-green-light" style={{ width: `${progress}%` }} />
           </div>
-          <span className="shrink-0 whitespace-nowrap text-[12px] uppercase text-white sm:text-[13px]" style={poppins}>
+          <span className="shrink-0 whitespace-nowrap text-xs text-white sm:text-sm" style={poppins}>
             <span className="text-brand-green-light">{displayedQp}</span> / {safeTarget} QP
           </span>
         </div>
 
-        <p className="mt-1 truncate text-[10px] uppercase text-white/65 sm:text-[11px]" style={poppins}>
+        <p className="mt-1 truncate text-xs text-white/70 sm:text-xs" style={poppins}>
           {state === 'qualifying'
             ? t('weekendLeague.qpLeftRanked', { count: remaining })
             : state === 'qualified'
@@ -298,9 +298,9 @@ export const RailOrangeDeep = () => (
       trough: 'bg-black/30',
       fill: 'bg-brand-yellow',
       qpText: 'text-brand-yellow',
-      meta: 'text-white/75',
+      meta: 'text-white/70',
       time: 'text-white',
-      arrow: 'text-white/75',
+      arrow: 'text-white/70',
       trophyOpacity: 0.16,
     }}
   />
@@ -312,13 +312,13 @@ export const RailBlackOrange = () => (
     skin={{
       ...BASE,
       background:
-        'radial-gradient(80% 200% at 0% 50%, rgba(255,108,10,0.30) 0%, transparent 60%), linear-gradient(90deg, #0D1117 0%, #0D1117 100%)',
+        'radial-gradient(80% 200% at 0% 50%, rgba(255,108,10,0.30) 0%, transparent 60%), linear-gradient(90deg, #03101F 0%, #03101F 100%)',
       isGradient: true,
-      trough: 'bg-white/10',
+      trough: 'bg-line/50',
       fill: 'bg-brand-orange-event',
       qpText: 'text-brand-orange-event',
-      meta: 'text-white/60',
-      arrow: 'text-white/45',
+      meta: 'text-white/70',
+      arrow: 'text-white/50',
       edge: '#FF6C0A',
       trophyOpacity: 0.1,
       hover: 'transition-[filter] hover:brightness-125',
@@ -334,9 +334,9 @@ export const RailCharcoal = () => (
       background:
         'radial-gradient(75% 180% at 100% 50%, rgba(22,69,255,0.45) 0%, rgba(22,69,255,0.12) 45%, transparent 70%), linear-gradient(90deg, #12181F 0%, #12181F 100%)',
       isGradient: true,
-      trough: 'bg-white/10',
-      meta: 'text-white/60',
-      arrow: 'text-white/45',
+      trough: 'bg-line/50',
+      meta: 'text-white/70',
+      arrow: 'text-white/50',
       edge: colors.blue.brand,
       trophyOpacity: 0,
       hover: 'transition-[filter] hover:brightness-125',
