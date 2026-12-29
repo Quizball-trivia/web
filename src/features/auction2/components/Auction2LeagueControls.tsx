@@ -10,8 +10,10 @@ import { seatOf } from '../logic';
 import { useShownReactions } from '../useShownReactions';
 import { LEAGUE_SPEEDS, REACTION_SHOWN_MS } from '../pace';
 import type { Auction2FinishedPayload, Auction2ReactionKind, Auction2ReactionPayload, Auction2State } from '../types';
+import { EmoteBubble } from '@/features/emotes/EmoteBubble';
+import { isEmote, isEmoteFace } from '@/features/emotes/emotes';
 import { SeatAvatar } from './Auction2Bits';
-import { ReactionBar, ReactionChip } from './Auction2RoomExtras';
+import { ReactionButton, ReactionChip } from './Auction2RoomExtras';
 
 const heavy = { ...poppins, fontWeight: 900 } as const;
 
@@ -54,7 +56,7 @@ export function LeagueControls({ state, playing, selfSeatId, onSpeed, onReact, r
       {onReact && (
         // On a phone at the bottom of the screen, by the thumb, with what is said rising over it (the page leaves room: LEAGUE_BAR_ROOM).
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 sideways:left-auto sideways:items-end sideways:bg-none flex flex-col-reverse items-center gap-1.5 bg-gradient-to-t from-black/80 to-transparent px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-6 tall:sm:pointer-events-auto tall:sm:static tall:sm:z-auto tall:sm:flex-col tall:sm:bg-none tall:sm:p-0" data-league-bar>
-          <ReactionBar opens="page" className="pointer-events-auto" onReact={onReact} owned={emotes} place={playing ? 'auctionMatch' : 'auctionTable'} matchId={state.matchId} />
+          <ReactionButton className="pointer-events-auto" onReact={onReact} owned={emotes} place={playing ? 'auctionMatch' : 'auctionTable'} matchId={state.matchId} />
           {!muted && <LeagueReactions state={state} reactions={reactions} />}
         </div>
       )}
@@ -88,30 +90,34 @@ export function StartsIn({ label, remainingMs, big = false }: { label: string; r
   );
 }
 
-/** The league has no room to stand in: a reaction shows here, next to its sender's face and name, for a moment. */
+/** The league has no room to stand in: whoever speaks comes up himself for a moment, his words out of his own head. */
 function LeagueReactions({ state, reactions }: { state: Auction2State; reactions?: Auction2ReactionPayload[]; }) {
-  const shown = useShownReactions(reactions, REACTION_SHOWN_MS + 600).slice(-4);
+  const shown = useShownReactions(reactions, REACTION_SHOWN_MS + 600);
+  // The newest of each manager, three at most, two on a narrow phone: they stand side by side.
+  const latest = shown.filter((entry, index) => !shown.slice(index + 1).some((later) => later.seatId === entry.seatId)).slice(typeof window !== 'undefined' && window.innerWidth < 400 ? -2 : -3);
   return (
-    // One row is kept free for them; more than that lie over the match, which never moves for them.
-    <div className="pointer-events-none relative w-full tall:sm:h-11" aria-live="polite">
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col-reverse items-center gap-1.5 sideways:items-end tall:sm:bottom-auto tall:sm:top-0 tall:sm:flex-row tall:sm:flex-wrap tall:sm:justify-center">
-      <AnimatePresence>
-        {shown.map((entry) => {
+    // They stand over the page, which never moves for them.
+    <div className="pointer-events-none relative w-full" aria-live="polite">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-center gap-2 sideways:justify-end tall:sm:bottom-auto tall:sm:top-1">
+      {/* One on its way out gives up its place at once: never more than three side by side. */}
+      <AnimatePresence mode="popLayout">
+        {latest.map((entry) => {
           const seat = seatOf(state, entry.seatId);
           if (!seat) return null;
           return (
-            <motion.span
+            <motion.div
               key={entry.key}
               layout
-              initial={{ opacity: 0, y: 10, scale: 0.7 }}
+              initial={{ opacity: 0, y: 16, scale: 0.7 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/85 py-0.5 pl-0.5 pr-2.5"
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              className="flex w-[116px] flex-col items-center rounded-2xl bg-black/85 px-1 pb-1.5 pt-2"
+              data-league-said={entry.kind}
             >
-              <SeatAvatar seat={seat} size={26} />
-              <span className="max-w-24 truncate text-xs text-white/80">{seat.displayName}</span>
-              <ReactionChip kind={entry.kind} />
-            </motion.span>
+              <span className={isEmoteFace(entry.kind) ? 'mb-0.5' : 'mb-3.5'}>{isEmote(entry.kind) ? <EmoteBubble kind={entry.kind} size={82} compact /> : <ReactionChip kind={entry.kind} large />}</span>
+              <span className="rounded-full border-2 border-black"><SeatAvatar seat={seat} size={40} /></span>
+              <span className="-mt-2 max-w-full truncate rounded-full bg-black px-2 py-0.5 text-[11px] text-white">{seat.displayName}</span>
+            </motion.div>
           );
         })}
       </AnimatePresence>

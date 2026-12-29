@@ -3,7 +3,7 @@
 import { latinDigits } from "@/lib/i18n/digits";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, SmilePlus, Users, X } from 'lucide-react';
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, Users, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useSideways } from '@/hooks/useSideways';
 import { useMutedEmotes } from '@/features/emotes/mute';
@@ -19,7 +19,7 @@ import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { lineBySlot, playedRating } from '../positions';
 import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside, squadStripFits } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
-import { FirstHint, RatingGame, ReactionBar, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
+import { FirstHint, RatingGame, ReactionButton, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
@@ -84,7 +84,6 @@ function BiddingRoom({
   const notices = useSeatNotices(state, selfSeat?.seatId ?? null);
   // Muted on this device: nobody's reactions are shown (the switch is in the emote tray).
   const [muted] = useMutedEmotes();
-  const [reactOpen, setReactOpen] = useState(false);
   const reacting = paceServer(state) && onReact && selfSeat && !selfSeat.forfeited ? onReact : null;
   // "Guess the rating": only for a manager whose line is full and who has a while to wait. It stays on this screen.
   const [ratingPick, setRatingPick] = useState<{ lotId: string; band: RatingBand } | null>(null);
@@ -334,31 +333,7 @@ function BiddingRoom({
           </div>
           {reacting && (
             <div className="mx-auto mb-1.5 flex w-full max-w-3xl justify-end">
-              <div className={sideways ? 'shrink-0' : 'relative shrink-0'}>
-                {/* Wide: the whole row. Narrow: one button that opens it over the room (held sideways: beside the controls, from the top of the screen, clear of the way out and the sound). */}
-                <ReactionBar onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} className="hidden @3xl:flex" />
-                <button
-                  type="button"
-                  onClick={() => setReactOpen((open) => !open)}
-                  aria-expanded={reactOpen}
-                  aria-label={t('auction2.reactions')}
-                  className="grid size-9 place-items-center rounded-full border-2 border-white/10 bg-surface-page-alt/90 text-white @3xl:hidden"
-                >
-                  <SmilePlus className="size-4" aria-hidden="true" />
-                </button>
-                <AnimatePresence>
-                  {reactOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4 }}
-                      className={`absolute w-max rounded-3xl border-2 border-white/10 bg-surface-page-alt/95 p-1 shadow-lg @3xl:hidden ${sideways ? 'right-full top-2 max-w-[calc(52vw-7.25rem)]' : 'bottom-full right-0 mb-2 max-w-[calc(100vw-1.5rem)]'}`}
-                    >
-                      <ReactionBar onReact={(kind) => { const sent = reacting(kind); setReactOpen(false); return sent; }} owned={emotes} place="auctionBid" matchId={state.matchId} className="flex-wrap justify-end" />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <ReactionButton onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} />
             </div>
           )}
           {strip && (

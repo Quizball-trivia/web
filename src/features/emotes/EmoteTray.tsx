@@ -16,17 +16,22 @@ const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 900 } as const;
 /** How long the look at a locked one stays up. */
 const LOOK_MS = 3_200;
 
+/** Something free that is not one of the emotes: a face, or a called word. */
+export interface QuickEmote { id: string; label: string; face?: string }
+
 /**
  * What a player can send from where he is: the game's two free words, then the emotes he has bought (the four best on
  * top, a line already said in this match struck off at the end), then the Toxic Cards he does not have, locked: a tap
  * shows what the rival would see and where to get it. Nothing here ever leaves the match.
  */
-export function EmoteTray({ owned: kinds, place, matchId, onSend, className = '' }: {
+export function EmoteTray({ owned: kinds, place, matchId, onSend, quick = [], onQuick, className = '' }: {
   owned: readonly MatchEmote[];
   place: EmotePlace;
   matchId: string;
   /** False: not sent (too soon after the last one). */
   onSend: (kind: MatchEmote) => boolean | void;
+  quick?: readonly QuickEmote[];
+  onQuick?: (id: string) => boolean | void;
   className?: string;
 }) {
   const { t } = useLocale();
@@ -69,6 +74,16 @@ export function EmoteTray({ owned: kinds, place, matchId, onSend, className = ''
         </button>
       </div>
       <div className="min-h-0 overflow-y-auto overscroll-contain">
+        {quick.length > 0 && (
+          <div className="mb-1.5 grid grid-cols-6 gap-1.5" data-emote-quick>
+            {quick.map(({ id, label, face }) => (
+              <button key={id} type="button" disabled={cooling} onClick={() => { if (onQuick?.(id) !== false) setCooling(true); }} aria-label={label} title={label} data-emote={id}
+                className={`flex h-12 items-center justify-center rounded-2xl px-2 uppercase leading-tight transition active:scale-95 disabled:opacity-50 ${face ? 'col-span-2 bg-white/10 text-2xl hover:bg-white/20' : 'col-span-3 bg-brand-yellow text-[14px] text-black hover:brightness-110'}`} style={heavy}>
+                {face ?? label}
+              </button>
+            ))}
+          </div>
+        )}
         {words.length > 0 && (
           <div className="mb-1.5 grid grid-cols-2 gap-1.5" data-emote-free>
             {words.map((kind) => (

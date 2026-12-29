@@ -24,7 +24,7 @@ import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
 import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
 import { isEmoteLine } from '@/features/emotes/emotes';
-import { ReactionChip } from './Auction2RoomExtras';
+import { isCall, ReactionChip } from './Auction2RoomExtras';
 import { SALE_LANDS_S, beatenSlump, confettiBurst, hashSeed, runnerUpSeatId } from '../saleMoment';
 import { styleEffect, styleName } from '../managers';
 import type { Auction2Lot, Auction2ReactionPayload, Auction2State } from '../types';
@@ -383,7 +383,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         const over = plateBox && roomBox ? { x: plateBox.left - roomBox.left + plateBox.width / 2, y: plateBox.top - roomBox.top - 6 } : null;
         const overHead = Math.min(Math.max(over?.x ?? head.x, half), Math.max(half, (root.current?.clientWidth ?? 1e4) - half));
         // Beside his head where the board leaves no room above it; a line is too wide for that, and goes over the board.
-        const line = isEmoteLine(said?.dataset.auctionReaction ?? '');
+        const line = isEmoteLine(said?.dataset.auctionReaction ?? '') || isCall(said?.dataset.auctionReaction ?? '');
         const beside = layout.squad !== null && !line && !over;
         const height = said?.offsetHeight ?? 0;
         const x = beside ? head.x + (feet.y - head.y) * 0.2 : overHead;
@@ -393,8 +393,6 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         if (said) {
           const boxes: SaidBox[] = [{ left, right: left + said.offsetWidth, top: bottom - height, bottom, tail: line ? BUBBLE_TAIL : 0 }];
           if (line) boxes.push({ left: x - 8, right: x + 8, top: bottom, bottom: bottom + BUBBLE_TAIL });
-          const note = said.querySelector<HTMLElement>('[data-emote-language-note]');
-          if (note) boxes.push({ left, right: left + note.offsetWidth, top: bottom - height - note.offsetHeight - 4, bottom: bottom - height });
           saying.push({ el: react, key: said.dataset.reactionKey ?? '', x, bottom, beside, boxes });
         }
       }
@@ -415,7 +413,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         for (const old of gone) lifts.current.get(old)!.gone = true;
         if (gone.length) setMadeWay((keys) => [...keys, ...gone].slice(-20));
       }
-      el.style.zIndex = at.gone ? '45' : '';
+      // A raised one's tail comes down behind the words under it.
+      el.style.zIndex = at.gone || at.lift ? '45' : '';
+      el.style.setProperty('--lift', `${at.lift.toFixed(1)}px`);
       if (!at.gone) said.push({ key, lift: at.lift, boxes });
       if (at.lift) el.style.transform = `translate3d(${x.toFixed(1)}px, ${(bottom - at.lift).toFixed(1)}px, 0) translate(${beside ? '0' : '-50%'}, -100%)`;
     }

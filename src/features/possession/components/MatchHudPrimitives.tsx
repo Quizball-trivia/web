@@ -41,13 +41,11 @@ interface MatchHudAvatarProps {
 }
 
 export function MatchHudAvatar({ customization = null, side, flipped = false, rankPoints = null }: MatchHudAvatarProps) {
-  void side;
-
   // TierFrameAvatar is a FIFA-style CARD (taller than wide, fixed inline size),
   // not a circle — so we don't constrain it to a square slot. It renders at its
   // own `sm` size (44×62) and the header row sizes around it.
   return (
-    <div className="relative flex shrink-0 items-center justify-center">
+    <div className="relative flex shrink-0 items-center justify-center" data-hud-figure={side}>
       <TierFrameAvatar
         tier={tierFromRp(rankPoints ?? 0)}
         avatarCustomization={customization ?? {}}
