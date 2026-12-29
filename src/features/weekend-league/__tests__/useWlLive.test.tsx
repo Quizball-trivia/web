@@ -499,6 +499,44 @@ describe('useWlLive', () => {
       expect(result.current.screen).toMatchObject({ answer: { points: 100 } });
     });
 
+    it('a snapshot read before the late answer came does not take it back', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('Zorvan Peltik'));
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: true, correct: true, points: 10, elapsedMs: 100 }));
+      fakeSocket.deferSubscribeAck = true;
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.fire('wl:sky_late', late({ added: 75 })));
+      const { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt } = live;
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: {
+        status: 'game_live', server_now: Date.now(), game_index: 0, attempt: { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt },
+        your_answer: { correct: true, points: 10, elapsedMs: 100 }, your_last_answer: null, score: 10, board: [],
+      } as unknown as WlSubscribeSnapshot };
+      act(() => fakeSocket.releaseSubscribeAck());
+      expect(result.current.score).toBe(85);
+      expect(result.current.screen).toMatchObject({ answer: { points: 85 } });
+    });
+
+    it('nor does it take back a better reply that beat it', () => {
+      const { result } = renderHook(() => useWlLive(TID, 'player'));
+      const live = sky();
+      act(() => fakeSocket.fire('wl:dispatch', live));
+      act(() => result.current.submitAnswer('Tibor Quennel'));
+      act(() => fakeSocket.fire('wl:sky_late', late()));
+      fakeSocket.deferSubscribeAck = true;
+      act(() => fakeSocket.fire('connect', undefined));
+      act(() => fakeSocket.answerSends[0].cb(null, { accepted: true, correct: true, points: 100, elapsedMs: 100 }));
+      const { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt } = live;
+      fakeSocket.subscribeAck = { ok: true, seq: 1, snapshot: {
+        status: 'game_live', server_now: Date.now(), game_index: 0, attempt: { attempt_id, game_index, round_index, question_index, kind, question, evaluation, playableAt, deadlineAt },
+        your_answer: { correct: true, points: 85, elapsedMs: 900 }, your_last_answer: null, score: 85, board: [],
+      } as unknown as WlSubscribeSnapshot };
+      act(() => fakeSocket.releaseSubscribeAck());
+      expect(result.current.score).toBe(100);
+      expect(result.current.screen).toMatchObject({ answer: { points: 100 } });
+    });
+
     it('points of an earlier question come with the board, once, beside those of the open one', () => {
       const { result } = renderHook(() => useWlLive(TID, 'player'));
       act(() => fakeSocket.fire('wl:dispatch', sky()));

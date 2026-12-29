@@ -360,6 +360,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       const before = scoredRef.current.get(shown) ?? 0;
       // A better answer stands already.
       if (answeredRef.current?.accepted && answeredRef.current.points >= event.points) return;
+      // A snapshot asked for before this must not take it back.
+      eventSinceSubscribeRef.current = true;
       scoredRef.current.set(shown, event.points);
       if (cur.kind === 'question') setScore((s) => s + event.points - before);
       answeredRef.current = ack;
@@ -468,13 +470,11 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           seq: lastSeqRef.current,
           serverNowAtEmit: snapshot.server_now,
         };
-        // A snapshot read before the answer was stored never takes back an answer already accepted here.
+        // A snapshot read before the answer (or a better one) was stored never takes back what was accepted here.
         const known = currentAttemptRef.current?.attempt_id === attempt.attempt_id ? answeredRef.current : null;
-        const kept = !snapshot.your_answer && known?.accepted ? known : null;
-        if (kept) setScore(snapshot.score + kept.points);
-        const priorAck: WlAnswerAck | null = snapshot.your_answer
-          ? { accepted: true, ...snapshot.your_answer }
-          : kept;
+        const kept = known?.accepted && (!snapshot.your_answer || known.points > snapshot.your_answer.points) ? known : null;
+        if (kept) setScore(snapshot.score + kept.points - (snapshot.your_answer?.points ?? 0));
+        const priorAck: WlAnswerAck | null = kept ?? (snapshot.your_answer ? { accepted: true, ...snapshot.your_answer } : null);
         // An answer still waiting for its ack on this socket keeps waiting: it resolves or times out by itself (a
         // disconnect has already dropped it). Reopening the box here let a second answer take the first one's reply.
         const waiting = inFlightRef.current === attempt.attempt_id && !priorAck;
