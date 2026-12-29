@@ -73,6 +73,7 @@ export const StageFigure = memo(function StageFigure({ customization, seed, els,
       </div>
       {plate && (
         <div
+          data-stage-plate
           ref={(el) => keep(els, 'plate', el)}
           className="absolute left-0 top-0"
           style={{ opacity: 0, willChange: 'transform' }}

@@ -2,19 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Drama, Lightbulb, WifiOff, X } from 'lucide-react';
+import { Check, Lightbulb, WifiOff, X } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { EmoteBubble } from '@/features/emotes/EmoteBubble';
 import type { EmotePlace } from '@/features/emotes/places';
-import { LanguageNote } from '@/features/emotes/LanguageNote';
-import { useMutedEmotes } from '@/features/emotes/mute';
-import { EmoteTray } from '@/features/emotes/EmoteTray';
+import { EmoteSay } from '@/features/emotes/EmoteSay';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
-import { useToxicOnSale } from '@/features/store/toxic/onSale';
-import { EMOTE_FACE, isEmote, isEmoteLine, isEmoteFace } from '@/features/emotes/emotes';
+import { EMOTE_FACE, isEmote, isEmoteFace } from '@/features/emotes/emotes';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import {
-  REACTION_EVERY_MS,
   REACTION_FACE,
   REACTION_LABEL,
   RATING_BANDS,
@@ -77,11 +73,10 @@ export function RatingGame({ lot, picked, onPick }: { lot: Auction2Lot; picked: 
 }
 
 /**
- * The faces everybody has, the two free words while a player is under the hammer, the emotes (the Toxic Cards he has
- * bought, and the ones he has not, locked). A sent reaction locks the row for two seconds: the
- * server takes one in that long.
+ * The same yellow button as in every ranked game: the faces everybody has, the two calls while a player is under the
+ * hammer, and the emotes (the Toxic Cards he has bought, and the ones he has not, locked).
  */
-export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', className = '' }: {
+export function ReactionButton({ onReact, owned, matchId, place, tail = 'up', className }: {
   /** False: not sent (too soon after the last one). */
   onReact: (kind: Auction2ReactionKind) => boolean | void;
   /** Everything this manager may send, once he has bought any. */
@@ -89,73 +84,12 @@ export function ReactionBar({ onReact, owned, matchId, place, opens = 'up', clas
   matchId: string;
   /** Where the match is. The words about a price are only for the bidding. */
   place: Extract<EmotePlace, `auction${string}`>;
-  /** Which way there is room for the emotes. `page`: up from the bottom of a phone (held sideways too), down in a wider page. */
-  opens?: 'up' | 'page';
+  tail?: 'up' | 'down';
   className?: string;
 }) {
   const { t } = useLocale();
-  const [sentAt, setSentAt] = useState(0);
-  const [cooling, setCooling] = useState(false);
-  const [trayOpen, setTrayOpen] = useState(false);
-  const emotes = owned?.filter(isEmote) ?? [];
-  const onSale = useToxicOnSale();
-  // Muted: the tray is where he can hear the table again, whatever is on sale.
-  const [muted] = useMutedEmotes();
-  const hasTray = emotes.length > 0 || onSale.singles || onSale.pack || muted;
-  useEffect(() => {
-    if (!sentAt) return;
-    const id = window.setTimeout(() => setCooling(false), REACTION_EVERY_MS);
-    return () => window.clearTimeout(id);
-  }, [sentAt]);
-  return (
-    <div className={`relative flex items-center gap-1 ${className}`} role="group" aria-label={t('auction2.reactions')}>
-      {(place === 'auctionBid' ? ROW_REACTIONS : FACE_REACTIONS).map((kind) => {
-        const name = t(REACTION_LABEL[kind]);
-        return (
-          <motion.button
-            key={kind}
-            type="button"
-            whileTap={{ scale: 0.88 }}
-            disabled={cooling}
-            onClick={() => { setSentAt(Date.now()); setCooling(true); onReact(kind); }}
-            aria-label={name}
-            title={name}
-            data-emote={kind}
-            className={`flex h-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-surface-page-alt/90 text-white transition hover:bg-white/15 disabled:opacity-40 ${REACTION_FACE[kind] ? 'w-8 text-lg' : 'px-2.5 text-[11px] uppercase'}`}
-            style={REACTION_FACE[kind] ? undefined : heavy}
-          >
-            {REACTION_FACE[kind] ?? name}
-          </motion.button>
-        );
-      })}
-      {hasTray && (
-        <button
-          type="button"
-          onClick={() => setTrayOpen((open) => !open)}
-          aria-expanded={trayOpen}
-          aria-label={t('emotes.title')}
-          title={t('emotes.title')}
-          className={`grid size-8 shrink-0 place-items-center rounded-full border transition ${trayOpen ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/10 bg-surface-page-alt/90 text-brand-yellow hover:bg-white/15'}`}
-          data-emote-button
-        >
-          <Drama className="size-4" aria-hidden="true" />
-        </button>
-      )}
-      <AnimatePresence>
-        {trayOpen && hasTray && (
-          <motion.div initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
-            className={`absolute z-30 w-[min(320px,calc(100vw-24px))] ${opens === 'up' ? 'bottom-full right-0 mb-2 origin-bottom-right sideways:bottom-auto sideways:top-full sideways:mb-0 sideways:mt-2 sideways:w-[min(320px,46vw)] sideways:origin-top-right' : 'bottom-full left-1/2 -ml-[min(160px,calc(50vw-12px))] mb-2 origin-bottom sideways:left-auto sideways:right-0 sideways:ml-0 tall:sm:bottom-auto tall:sm:top-full tall:sm:mb-0 tall:sm:mt-2 tall:sm:origin-top'}`}>
-            <EmoteTray owned={emotes} place={place} matchId={matchId} className={opens === 'up' ? 'max-h-[max(200px,min(400px,calc(100dvh-380px)))] sideways:max-h-[calc(100dvh-150px)]' : 'max-h-[min(400px,56vh)]'}
-              onSend={(kind) => {
-                if (!isEmote(kind) || onReact(kind) === false) return false;
-                setSentAt(Date.now()); setCooling(true); setTrayOpen(false);
-                return true;
-              }} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+  const quick = (place === 'auctionBid' ? ROW_REACTIONS : FACE_REACTIONS).map((kind) => ({ id: kind, label: t(REACTION_LABEL[kind]), face: REACTION_FACE[kind] }));
+  return <EmoteSay owned={owned?.filter(isEmote) ?? []} quick={quick} onQuick={(kind) => onReact(kind as Auction2ReactionKind)} place={place} matchId={matchId} onSend={(kind) => (isEmote(kind) ? onReact(kind) : false)} tail={tail} fold="soon" className={className} />;
 }
 
 /** One reaction as it shows at a seat (or in a league list): a face, or a called word on its own colour. */
@@ -166,7 +100,7 @@ export function ReactionChip({ kind, large = false, mine = false }: { kind: Auct
   const hit = large && !mine && isEmote(kind);
   useEffect(() => { if (hit) noteToxicInterest('rival'); }, [hit]);
   if (isEmote(kind)) return large
-    ? <><EmoteBubble kind={kind} size={wide ? 116 : 92} />{mine && isEmoteLine(kind) && <span className="absolute bottom-full left-0"><LanguageNote table className="mb-1" /></span>}</>
+    ? <EmoteBubble kind={kind} size={wide ? 108 : 82} compact={!wide} reach />
     : isEmoteFace(kind) ? <span className="text-xl" role="img" aria-label={t(REACTION_LABEL[kind])}>{EMOTE_FACE[kind]}</span>
       : <span className="text-xs text-white" style={heavy}>{t(REACTION_LABEL[kind])}</span>;
   const face = REACTION_FACE[kind];

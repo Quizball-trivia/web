@@ -4,8 +4,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { MessageSquareOff } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { EmoteBubble } from './EmoteBubble';
-import { LanguageNote } from './LanguageNote';
-import { isEmoteLine } from './emotes';
 import { useMutedEmotes } from './mute';
 import type { ShownEmote } from './useEmotes';
 
@@ -30,11 +28,10 @@ export function EmotePop({ entry, side, size, origin }: { entry: ShownEmote | un
           data-emote-side={side}
         >
           <EmoteBubble kind={entry.kind} size={size} />
-          {side === 'me' && isEmoteLine(entry.kind) && <LanguageNote />}
           {side === 'rival' && (
             <button type="button" onClick={() => setMuted(true)} aria-label={t('emotes.mute')} title={t('emotes.mute')}
-              className="pointer-events-auto absolute -bottom-6 -right-1 grid size-9 place-items-center rounded-full border-2 border-white/20 bg-black/80 text-white">
-              <MessageSquareOff className="size-4" aria-hidden />
+              className="pointer-events-auto absolute -end-2 -top-3 grid size-7 place-items-center rounded-full bg-black text-white before:absolute before:-inset-2">
+              <MessageSquareOff className="size-3.5" aria-hidden />
             </button>
           )}
         </motion.div>

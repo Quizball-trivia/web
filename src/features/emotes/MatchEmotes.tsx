@@ -1,13 +1,15 @@
 'use client';
 
 /**
- * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe). While it is played they sit beside each player's big
- * avatar on the pitch (or under the scoreboard when no pitch avatar is on screen); on its result they come out of the
- * players themselves (`useSeatEmotes`). Everybody has the game's two free words, so the button is there in every ranked match.
+ * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe), one rule for both: whatever is said comes out of the
+ * head of the player who says it, and the yellow button stands beside this player. On the result they come out of the two
+ * figures there (`useSeatEmotes`). Everybody has the game's two free words, so the button is there in every ranked match.
  */
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { EmotePop, type EmoteSide } from './EmotePop';
+import { SpeechBubble } from './SpeechBubble';
+import { buttonPlace, WORDS_WIDTH, type Screen, type Speaker } from './speech';
 import { EmoteSay } from './EmoteSay';
 import { isEmote, type MatchEmote } from './emotes';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
@@ -18,10 +20,6 @@ import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
 interface Placing {
   /** Something is open over the board (an answer box, a challenge): hide the button until it closes. */
   covered?: boolean;
-  /** This player stands on the right (a penalty at the left goal): swap the two sides. */
-  mirrored?: boolean;
-  /** On a phone the button sits beside the speaker, for a screen whose header starts under that. */
-  buttonOnTop?: boolean;
 }
 
 interface MatchProps extends Placing {
@@ -35,14 +33,10 @@ interface MatchProps extends Placing {
   enabled?: boolean;
 }
 
-interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId' | 'covered' | 'mirrored' | 'buttonOnTop'> {
+interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId' | 'covered'> {
   owned: readonly MatchEmote[];
   shown: readonly ShownEmote[];
   onSend: (kind: MatchEmote) => boolean | void;
-  /** On a phone: over the scoreboard's own two players, for a game whose board starts right under it. */
-  high?: boolean;
-  /** Legacy alias for `high` used by tests. */
-  onStage?: boolean;
 }
 
 const saidBy = (shown: readonly ShownEmote[], selfUserId: string, side: EmoteSide) => shown.find((entry) => (entry.userId === selfUserId) === (side === 'me'));
@@ -53,87 +47,65 @@ function useRivalInterest(shown: readonly ShownEmote[], owned: readonly MatchEmo
   useEffect(() => { if (hit && !emotesMuted()) noteToxicInterest('rival'); }, [hit]);
 }
 
-export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true, covered, mirrored, buttonOnTop }: MatchProps) {
+export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true, covered }: MatchProps) {
   const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
-  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} high={source === 'grid'} covered={covered} mirrored={mirrored} buttonOnTop={buttonOnTop} />;
+  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} covered={covered} />;
 }
 
-interface PitchAnchor { x: number; y: number; side: 'left' | 'right'; fromBottom?: boolean; tail: 'mouth' | 'down' }
+interface Stage { me: Speaker | null; rival: Speaker | null; button: { width: number; height: number }; screen: Screen }
+const NOBODY: Stage = { me: null, rival: null, button: { width: 0, height: 0 }, screen: { width: 0, height: 0 } };
 
-/** Tracks the big 3D player nameplates on screen so both the button and popped emotes sit right beside the big avatars. */
-function useBigAvatarAnchors(enabled: boolean): Record<EmoteSide, PitchAnchor | null> {
-  const [pos, setPos] = useState<Record<EmoteSide, PitchAnchor | null>>({ me: null, rival: null });
+/** Follows the two players: by their name plates on the pitch while they are on it, else by the small figures at the score. */
+function useStage(button: RefObject<HTMLDivElement | null>): Stage {
+  const [stage, setStage] = useState(NOBODY);
   useEffect(() => {
-    if (!enabled) return;
-    const read = (slot: 'player' | 'opponent'): PitchAnchor | null => {
-      const plate = document.querySelector<HTMLElement>(`[data-pitch-plate="${slot}"]`);
-      if (!plate || Number(getComputedStyle(plate).opacity) < 0.5) return null;
-      const r = plate.getBoundingClientRect();
-      if (r.width < 20 || r.top < 40 || r.left < -40 || r.right > window.innerWidth + 40) return null;
-      const wide = window.innerWidth >= 640;
-      if (slot === 'player') {
-        return wide
-          ? { side: 'left', x: Math.round(Math.max(12, Math.min(r.right - 28, window.innerWidth - 190))), y: Math.round(Math.max(84, r.bottom + 52)), tail: 'mouth' }
-          : { side: 'left', x: Math.round(Math.max(8, Math.min(r.left, window.innerWidth * 0.45))), y: Math.round(window.innerHeight - r.top + 14), fromBottom: true, tail: 'down' };
+    const find = (side: 'player' | 'opponent'): Speaker | null => {
+      const plate = document.querySelector<HTMLElement>(`[data-pitch-plate="${side}"]`);
+      if (plate && Number(getComputedStyle(plate).opacity) >= 0.5) {
+        const box = plate.getBoundingClientRect();
+        if (box.width >= 20 && box.top >= 40 && box.left >= -40 && box.right <= window.innerWidth + 40 && box.bottom < window.innerHeight) return { box, from: 'plate' };
       }
-      return wide
-        ? { side: 'right', x: Math.round(Math.max(12, Math.min(window.innerWidth - r.left - 28, window.innerWidth - 190))), y: Math.round(Math.max(84, r.bottom + 52)), tail: 'mouth' }
-        : { side: 'right', x: Math.round(Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth * 0.45))), y: Math.round(window.innerHeight - r.top + 14), fromBottom: true, tail: 'down' };
+      const stand = document.querySelector<HTMLElement>(`[data-stage-seat="${side === 'player' ? 0 : 1}"]`);
+      if (stand) {
+        const { left, right, top, bottom, width } = stand.getBoundingClientRect();
+        // Away for a moment (the camera is on something else): nobody speaks from another place meanwhile.
+        if (Number(stand.style.opacity) < 0.5 || width === 0 || (left + right) / 2 < 0 || (left + right) / 2 > window.innerWidth || top < 60 || bottom > window.innerHeight + 40) return null;
+        const name = stand.nextElementSibling?.matches('[data-stage-plate]') ? stand.nextElementSibling.getBoundingClientRect() : null;
+        return { box: name ? { left, right, top: name.top, bottom: name.bottom } : { left, right, top: top + 3, bottom: top + 3 }, from: 'stage' };
+      }
+      const box = document.querySelector<HTMLElement>(`[data-hud-figure="${side}"]`)?.getBoundingClientRect();
+      return box && box.width > 0 ? { box, from: 'figure' } : null;
     };
-    const same = (a: PitchAnchor | null, b: PitchAnchor | null) =>
-      a === b || (Boolean(a && b) && Math.abs(a!.x - b!.x) < 4 && Math.abs(a!.y - b!.y) < 4 && a!.tail === b!.tail && a!.fromBottom === b!.fromBottom);
+    const same = (a: Speaker['box'] | null, b: Speaker['box'] | null) => a === b || Boolean(a && b && (['left', 'right', 'top', 'bottom'] as const).every((edge) => Math.abs(a[edge] - b[edge]) < 3));
+    const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && same(a?.box ?? null, b?.box ?? null);
     const update = () => {
-      const next = { me: read('player'), rival: read('opponent') };
-      setPos((old) => (same(old.me, next.me) && same(old.rival, next.rival) ? old : next));
+      const next: Stage = { me: find('player'), rival: find('opponent'), button: { width: button.current?.offsetWidth ?? 0, height: button.current?.offsetHeight ?? 0 }, screen: { width: window.innerWidth, height: window.innerHeight } };
+      setStage((old) => (near(old.me, next.me) && near(old.rival, next.rival) && old.button.width === next.button.width && old.button.height === next.button.height
+        && old.screen.width === next.screen.width && old.screen.height === next.screen.height ? old : next));
     };
     const first = window.requestAnimationFrame(update);
-    const id = window.setInterval(update, 180);
+    const id = window.setInterval(update, 150);
     window.addEventListener('resize', update);
     return () => { window.cancelAnimationFrame(first); window.clearInterval(id); window.removeEventListener('resize', update); };
-  }, [enabled]);
-  return enabled ? pos : { me: null, rival: null };
+  }, [button]);
+  return stage;
 }
 
-const anchorStyle = (a: PitchAnchor): CSSProperties => ({
-  [a.side]: a.x,
-  ...(a.fromBottom ? { bottom: a.y } : { top: a.y }),
-});
-
-export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, high = false, onStage = false, covered = false, mirrored = false, buttonOnTop = false }: LayerProps) {
+export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, covered = false }: LayerProps) {
   useRivalInterest(shown, owned, selfUserId);
-  const compact = high || onStage;
-  const anchors = useBigAvatarAnchors(!compact && !mirrored);
-  // As wide as its place on the screen when it opens.
-  const [size] = useState(() => (typeof window === 'undefined' ? 150 : Math.round(Math.min(window.innerWidth * (compact && window.innerWidth < 640 ? 0.24 : 0.3), 190))));
-  const one = (side: EmoteSide) => {
-    const a = anchors[side];
-    const onLeft = (side === 'me') !== mirrored;
-    return (
-      <div
-        aria-live="polite"
-        className={a
-          ? `pointer-events-none fixed z-[76] flex ${side === 'me' ? 'justify-start' : 'justify-end'}`
-          : `pointer-events-none fixed z-[76] flex sm:top-[calc(env(safe-area-inset-top,0px)+104px)] ${compact ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+104px)]'} ${onLeft ? `justify-start sm:left-6 ${compact ? 'left-14' : 'left-3 lg:left-[max(1.5rem,calc(50%-384px+1.5rem))]'}` : `justify-end sm:right-6 ${compact ? 'right-14' : 'right-3 lg:right-[max(1.5rem,calc(50%-384px+1.5rem))]'}`}`}
-        style={a ? { ...anchorStyle(a), ...(a.fromBottom ? { [a.side]: 8, maxWidth: 'calc(50vw - 12px)' } : { maxWidth: 'min(44vw, 190px)' }) } : { width: 'min(30vw, 190px)' }}
-      >
-        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={a && a.fromBottom ? 104 : Math.min(size, 148)} origin={onLeft ? '0% 100%' : '100% 100%'} />
-      </div>
-    );
-  };
+  const button = useRef<HTMLDivElement>(null);
+  const { me, rival, button: size, screen } = useStage(button);
   const mine = saidBy(shown, selfUserId, 'me');
-  const myAnchor = anchors.me;
+  const at = me && size.width > 0 ? buttonPlace(me, rival, size, screen) : null;
+  // Asked for the words' own width, whatever is on the button now: or each would change the other for ever.
+  const room = me && buttonPlace(me, rival, { width: WORDS_WIDTH, height: 44 }, screen);
   const hidden = Boolean(mine || covered);
   return (
     <>
-      {one('me')}
-      {one('rival')}
-      <div
-        className={myAnchor
-          ? `fixed z-[77] transition-[left,top,bottom] duration-200 ${hidden ? 'invisible pointer-events-none' : ''}`
-          : `fixed z-[77] ${hidden ? 'invisible pointer-events-none' : ''} ${buttonOnTop ? 'left-16 top-[calc(env(safe-area-inset-top,0px)+12px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)]' : compact ? 'left-3 top-[calc(env(safe-area-inset-top,0px)+60px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+76px)]' : 'left-3 top-[calc(env(safe-area-inset-top,0px)+74px)] sm:left-4 sm:top-[calc(env(safe-area-inset-top,0px)+82px)] lg:left-[max(1rem,calc(50%-384px-2px))] lg:top-[calc(env(safe-area-inset-top,0px)+92px)]'}`}
-        style={myAnchor ? anchorStyle(myAnchor) : undefined}
-      >
-        <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={myAnchor?.tail ?? 'up'} hidden={hidden} fold />
+      <SpeechBubble entry={mine} side="me" speaker={me} other={rival} screen={screen} />
+      <SpeechBubble entry={saidBy(shown, selfUserId, 'rival')} side="rival" speaker={rival} other={me} screen={screen} />
+      <div ref={button} className={`fixed z-[75] w-max transition-[left,top] duration-200 ease-linear ${hidden || !at ? 'invisible pointer-events-none' : ''}`} style={at ? { left: at.left, top: at.top } : { left: 0, top: 0 }}>
+        <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={at?.tail ?? 'right'} hidden={hidden} small={me?.from === 'figure'} fold={!room || room.tail === 'up' || me?.from === 'figure' || (me?.from === 'stage' && (screen.width < 640 || screen.height < 480)) ? 'now' : 'soon'} />
       </div>
     </>
   );
@@ -146,8 +118,8 @@ export function useSeatEmotes({ source, matchId, contest, place, selfUserId, ena
   const mine = saidBy(shown, selfUserId, 'me');
   const seat = (side: EmoteSide) => (
     <>
-      <div aria-live="polite" className={`pointer-events-none absolute -top-9 z-30 flex max-w-[168px] ${side === 'me' ? 'start-0 justify-start' : 'end-0 justify-end'}`} data-seat-emotes={side}>
-        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={104} origin={side === 'me' ? '25% 100%' : '75% 100%'} />
+      <div aria-live="polite" className={`pointer-events-none absolute inset-x-0 z-30 flex justify-center`} style={{ bottom: 'calc(100% + var(--say-lift, -14px))' }} data-seat-emotes={side}>
+        <EmotePop entry={saidBy(shown, selfUserId, side)} side={side} size={104} origin="50% 100%" />
       </div>
       {side === 'me' && !mine && (
         <div className="pointer-events-none absolute top-0 start-[var(--say-x,66%)] z-30 flex w-max justify-start" style={{ transform: 'translateY(var(--say-y, 0px))' }}>

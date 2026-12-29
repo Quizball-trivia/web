@@ -254,6 +254,9 @@ function Stages() {
     say(0, kind);
     window.setTimeout(() => say(1, kind), 900);
     window.setTimeout(() => say(state.seats.length - 1, 'popcorn'), 1_600);
+    // `?talk=6`: that many managers say something, one after the other.
+    const talk = Math.min(Number(new URLSearchParams(window.location.search).get('talk')) || 0, state.seats.length);
+    for (let at = 2; at < talk; at += 1) window.setTimeout(() => say(at, AUCTION2_REACTIONS[5 + at]), 900 + at * 250);
     return true;
   };
   const emoteProps = withEmotes ? { onReact: react, reactions, emotes: AUCTION2_REACTIONS } : {};
