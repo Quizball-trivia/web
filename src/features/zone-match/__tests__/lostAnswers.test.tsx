@@ -158,6 +158,7 @@ describe("how a missed answer is reported", () => {
     expect(reasonAfter("rejected", { type: "answer", key: base.key })).toBe("refused");
     expect(reasonAfter("rejected", { type: "ban" })).toBe("no_reply");
     expect(reasonAfter("rejected", { type: "answer", key: base.key - 1 })).toBe("no_reply");
+    expect(reasonAfter("stale", null)).toBe("no_reply");
     expect(reasonAfter("room_unavailable", null)).toBe("server_error");
   });
 
