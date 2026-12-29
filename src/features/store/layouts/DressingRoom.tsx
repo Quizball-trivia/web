@@ -52,6 +52,21 @@ interface Props {
   customization: AvatarCustomization;
 }
 
+/** The picked tab of a row that scrolls sideways is never left out of sight. */
+function keepInView(row: HTMLElement | null) {
+  if (!row) return;
+  const show = () => {
+    const on = row.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current="true"]');
+    if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  };
+  show();
+  const watch = new MutationObserver(show);
+  watch.observe(row, { subtree: true, childList: true, attributeFilter: ["aria-pressed", "aria-current"] });
+  const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(show);
+  size?.observe(row);
+  return () => { watch.disconnect(); size?.disconnect(); };
+}
+
 function toTop() {
   window.scrollTo({ top: 0 });
   for (let el = document.querySelector("[data-dressing-room]")?.parentElement; el; el = el.parentElement) if (el.scrollTop > 0) el.scrollTop = 0;
@@ -76,8 +91,9 @@ export function DressingRoom({ sections, present, counts, header, customization 
   const choose = (id: string) => {
     writeStoreHash(id);
     // A tab is tapped where it stands: the page only moves when its section would start out of sight.
-    const room = document.querySelector<HTMLElement>("[data-dressing-room]");
-    if (room && room.getBoundingClientRect().top < 0) requestAnimationFrame(toStoreRoom);
+    const section = document.querySelector("[data-dressing-section]")?.getBoundingClientRect();
+    const menu = document.querySelector("[data-store-menu]")?.getBoundingClientRect();
+    if (section && menu && section.top < menu.bottom) requestAnimationFrame(toStoreRoom);
   };
   const allKey = all.join();
 
@@ -128,34 +144,31 @@ export function DressingRoom({ sections, present, counts, header, customization 
         </aside>
         <div className="min-w-0">
           {!searching && (
-            <nav aria-label={t("store.dressingRoom.sections")}>
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 lg:[grid-template-columns:repeat(var(--tabs),minmax(0,1fr))]" style={{ ["--tabs" as string]: groups.length }} data-store-tabs>
+            <nav aria-label={t("store.dressingRoom.sections")} data-store-menu className="sticky top-12 z-20 -mx-4 bg-surface-page px-4 pt-2 md:top-[60px] md:mx-0 md:px-0">
+              <div ref={keepInView} className={cn(css.strip, "flex gap-1.5 overflow-x-auto")} data-store-tabs>
                 {groups.map((g) => {
                   const Icon = STORE_ICON[g.icon];
                   const active = g === group;
                   const toxic = g.id === "toxic";
                   return (
                     <button key={g.id} type="button" aria-pressed={active} data-store-group={g.id} onClick={() => choose(g.ids[0]!)}
-                      className={cn("flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] border-2 px-0.5 py-2 text-center font-poppins font-bold leading-[1.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-[76px]",
-                        active ? (toxic ? "border-transparent text-black" : "border-white bg-white text-black") : toxic ? "" : "border-transparent bg-white/[0.08] text-white hover:bg-white/15")}
-                      style={toxic ? (active ? { backgroundColor: TOXIC.main } : { backgroundColor: TOXIC.floor, borderColor: `${TOXIC.main}80`, color: TOXIC.main }) : undefined}>
-                      {Icon && <Icon className="size-6 shrink-0 sm:size-7" />}
-                      <span className={cn("line-clamp-2 max-w-full [overflow-wrap:anywhere] sm:text-[13px]", "text-[11.5px]")}>{t(g.title)}</span>
+                      className={cn("flex h-11 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-3 font-poppins text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                        active ? (toxic ? "text-black focus-visible:ring-black" : "bg-white text-black focus-visible:ring-brand-blue") : toxic ? "" : "bg-white/[0.08] text-white hover:bg-white/15")}
+                      style={toxic ? (active ? { backgroundColor: TOXIC.main } : { backgroundColor: TOXIC.floor, color: TOXIC.main }) : undefined}>
+                      {Icon && <Icon className="size-5 shrink-0" />}{t(g.title)}
                     </button>
                   );
                 })}
               </div>
               {group && group.ids.length > 1 && (
-                <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2" data-store-chips={group.id}>
+                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-5 overflow-x-auto border-b border-white/15")} data-store-chips={group.id}>
                   {group.ids.map((id) => {
-                    const Icon = STORE_ICON[id];
                     const active = id === shown;
                     return (
                       <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={active ? "true" : undefined}
-                        className={cn("flex min-h-10 items-center gap-1.5 rounded-full px-3 font-poppins text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-4 sm:text-[14px]",
-                          active ? "bg-brand-yellow text-black" : "bg-white/10 text-white hover:bg-white/20")}>
-                        {Icon && <Icon className="size-[18px] shrink-0" />}{titleOf(id)}
-                        {counts[id] ? <span className={cn("text-[11px]", active ? "text-black/60" : "text-white/50")}>{counts[id]}</span> : null}
+                        className={cn("flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] font-poppins text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                          active ? "border-brand-yellow text-white" : "border-transparent text-white/70 hover:text-white")}>
+                        {titleOf(id)}{counts[id] ? <span className="text-[11px] text-white/50">{counts[id]}</span> : null}
                       </button>
                     );
                   })}
@@ -163,7 +176,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
               )}
             </nav>
           )}
-          <div className={cn("min-w-0", !searching && "mt-6", css.compact, css.row3, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
+          <div className={cn("min-w-0", !searching && "mt-4", css.compact, css.row3, !searching && group && group.ids.length > 1 && css.named, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
             {searching ? all.filter((id) => !outsideSearch.has(id)).map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && <>{sections[shown]}{group?.under && present.has(group.under) && <div className="mt-10">{sections[group.under]}</div>}</>}
           </div>
         </div>
