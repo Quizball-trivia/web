@@ -181,6 +181,7 @@
 @source "../contexts/CspNonceContext.tsx";
 @source "../contexts/LocaleContext.tsx";
 @source "../contexts/PlayerContext.tsx";
+@source "../data/club-names/all.ts";
 @source "../data/mockData.ts";
 @source "../features/analytics/GoogleAnalyticsConsent.tsx";
 @source "../features/aproximado/PlayRoomWithFriendsButton.tsx";
@@ -385,7 +386,10 @@
 @source "../features/mini-games/lib/i18n.ts";
 @source "../features/mini-games/lib/matching.ts";
 @source "../features/numeric-question/numericDuel.ts";
+@source "../features/onboarding/ClubPickerList.tsx";
 @source "../features/onboarding/ClubSelect.tsx";
+@source "../features/onboarding/clubSearch.ts";
+@source "../features/onboarding/useHomeCountry.ts";
 @source "../features/online-kit/GuestProgressCard.tsx";
 @source "../features/online-kit/ResultSeats.tsx";
 @source "../features/online-kit/SeatFriendButton.tsx";
@@ -479,6 +483,7 @@
 @source "../features/profile/season3/sections.tsx";
 @source "../features/profile/season3/useNicknameQuota.ts";
 @source "../features/profile/season3/useOwnBestRank.ts";
+@source "../features/profile/useFocusBack.ts";
 @source "../features/rewards/finishEvents.ts";
 @source "../features/rewards/rewards.api.ts";
 @source "../features/rewards/useRewards.ts";
@@ -632,6 +637,9 @@
 @source "../features/zone-match/zoneMatch.tifos.ts";
 @source "../features/zone-match/zoneMatch3d.balls.ts";
 @source "../features/zone-match/zoneMatch3d.webgl.ts";
+@source "../hooks/useClub.ts";
+@source "../hooks/useClubNames.ts";
+@source "../hooks/useGrowingList.ts";
 @source "../hooks/useIsDesktop.ts";
 @source "../hooks/useMobile.ts";
 @source "../hooks/useTierLabel.ts";
@@ -677,11 +685,16 @@
 @source "../lib/avatars/parts.ts";
 @source "../lib/avatars/teamKits.ts";
 @source "../lib/avatars/usePartTuning.ts";
+@source "../lib/clubLogoVersion.ts";
+@source "../lib/clubNames.ts";
+@source "../lib/clubShield.ts";
+@source "../lib/clubShieldLetters.ts";
 @source "../lib/clubs.ts";
 @source "../lib/config.ts";
 @source "../lib/constants/matches.ts";
 @source "../lib/domain/dailyChallengeSlugs.ts";
 @source "../lib/domain/matchXp.ts";
+@source "../lib/fanClubs.ts";
 @source "../lib/features/playModes.ts";
 @source "../lib/football-grid/assets.ts";
 @source "../lib/friend/inviteCode.ts";

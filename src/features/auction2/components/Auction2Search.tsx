@@ -18,6 +18,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { CountryFlag } from '@/components/CountryFlag';
+import { CrestDisc } from '@/components/shared/CrestDisc';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { onlineCopy } from '@/features/online-kit/copy';
 import { KarmaBadge } from '@/features/karma/KarmaParts';
@@ -26,7 +27,7 @@ import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { formatMoney } from '@/features/auction/data';
 import { TIERS } from '@/features/flair/catalog';
 import { EMBLEM } from '@/features/showdown/emblems';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { BASE_H, BASE_W, Paddle } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';
 import { GATHER_MS, TALL_ASPECT, type SearchStage } from './AuctionSearchScene';
@@ -89,7 +90,7 @@ const STARTING_BUDGET = 300_000_000;
 
 function SeatCard({ number, info, color, ranked }: { number: number; info: SearchSlot; color: string; ranked: boolean }) {
   const { t, locale } = useLocale();
-  const club = info.favoriteClub ? getClub(info.favoriteClub) : null;
+  const club = useClub(info.favoriteClub);
   const tier = ranked ? TIERS.find((value) => value === info.tier) : undefined;
   const copy = onlineCopy(locale).result;
   const { placement } = info;
@@ -103,8 +104,7 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
       {(info.country || club) && (
         <div className="flex items-center justify-center font-semibold normal-case" style={{ fontSize: u(13), marginTop: u(6), gap: u(6) }}>
           {info.country && <CountryFlag code={info.country} style={{ width: '1.65em', height: '1.15em' }} />}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {club && <><img src={club.logo} alt="" className="shrink-0 rounded-full bg-white object-contain" style={{ width: u(20), height: u(20), padding: 1 }} /><span className="truncate">{club.label}</span></>}
+          {club && <><CrestDisc src={club.logo} style={{ width: u(20), height: u(20) }} /><span className="truncate">{club.label}</span></>}
         </div>
       )}
       {ranked && (tier || info.rp != null || placement) && (
