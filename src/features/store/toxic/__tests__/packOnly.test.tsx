@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StoreProductDTO } from "@/lib/queries/store.queries";
 import { chestsFrom, type RealMoneyOffer } from "@/features/store/coins/realMoney";
+import { EMOTE_SETS } from "@/features/emotes/emotes";
 import { TOXIC_ITEMS } from "../catalog";
 
 // Owner 12-30: the Toxic Cards are bought with money as the pack, none of them for coins.
@@ -33,6 +34,7 @@ vi.mock("@/features/store/coins/CoinsSection", () => ({
 }));
 
 const { ToxicSection } = await import("../ToxicSection");
+const { ToxicContents } = await import("../ToxicContents");
 const cards = () => [...document.querySelectorAll("[data-toxic-card]")];
 const packButtons = (root: ParentNode = document) => [...root.querySelectorAll<HTMLButtonElement>("[data-toxic-pack]")];
 
@@ -62,6 +64,23 @@ describe("the Toxic Cards are sold as the pack alone", () => {
     const sheet = document.querySelector("[data-toxic-sheet]")!;
     fireEvent.click(packButtons(sheet)[0]!);
     expect(state.open).toHaveBeenCalledTimes(1);
+  });
+
+  it("every emote can be read: on the cards, in a set's window and in the pack's contents", () => {
+    const all = Object.values(EMOTE_SETS).flat();
+    const said = (root: ParentNode) => [...root.querySelectorAll("[data-emote]")].map((el) => el.getAttribute("data-emote"));
+    const cardsShown = render(<ToxicSection shelf="toxic-emotes" />);
+    expect(said(document)).toEqual(all);
+    fireEvent.click(screen.getByRole("button", { name: "store.toxic.set.auction" }));
+    expect(said(document.querySelector("[data-toxic-sheet]")!)).toEqual([...EMOTE_SETS.auction]);
+    cardsShown.unmount();
+    const onPick = vi.fn();
+    render(<ToxicContents onPick={onPick} mine={new Set(["toxic_emotes_faces"])} />);
+    expect(said(document)).toEqual(all);
+    expect(screen.getByText("29")).toBeInTheDocument();
+    expect(document.querySelector('[data-toxic-item="toxic_emotes_faces"]')).toHaveTextContent("store.owned");
+    fireEvent.click(document.querySelector('[data-toxic-item="toxic_emotes_match"]')!);
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ slug: "toxic_emotes_match" }));
   });
 
   it("a visitor sees them and is asked to sign in", () => {
