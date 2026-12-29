@@ -9,15 +9,20 @@ const ADS_OG_IMAGE_PATH = "/assets/ads-site/og.jpg";
 export const ADS_DESCRIPTION =
   "Book sponsor placements in QuizBall, the football trivia game played in a 3D stadium: stadium boards, matchmaking screen, full-time card and more. Public prices per 1,000 viewable impressions by country, one budget you set, a live preview on the stadium boards and a full report.";
 
-export type AdsRequest = { base: string; staging: boolean; origin: string; indexable: boolean };
+export type AdsRequest = { base: string; staging: boolean; origin: string; indexable: boolean; company: string };
+
+/** The company behind the site: Quizball LTD for visitors in Georgia, Quizball Inc. everywhere else (and when the country is unknown). */
+export const companyFor = (country: string | null | undefined): string => (country?.trim().toUpperCase() === "GE" ? "Quizball LTD" : "Quizball Inc.");
 
 /** What this request's host means for links, canonical addresses and indexing. */
 export async function adsRequest(): Promise<AdsRequest> {
-  const host = (await headers()).get("host");
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("host");
   const staging = isAdsStagingHost(host);
   return {
     base: adsBasePath(host),
     staging,
+    company: companyFor(requestHeaders.get("x-vercel-ip-country")),
     origin: staging ? ADS_STAGING_ORIGIN : ADS_PRODUCTION_ORIGIN,
     // Only adsmanager.quizball.io on the production deployment belongs in a search index.
     indexable: IS_PRODUCTION_DEPLOYMENT && isAdsHost(host) && !staging,

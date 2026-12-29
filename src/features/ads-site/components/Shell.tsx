@@ -63,6 +63,7 @@ export function PublicNav() {
 }
 
 export function PublicFooter() {
+  const { company } = useAdsSite();
   return (
     <footer className="foot">
       <div className="wrap">
@@ -92,7 +93,7 @@ export function PublicFooter() {
             <a href="https://quizball.io" rel="noopener">quizball.io</a>
           </div>
         </div>
-        <div className="legal"><span>© {new Date().getFullYear()} QuizBall. All rights reserved.</span><span>All prices in US dollars. Traffic figures from QuizBall&apos;s own web analytics, with bots removed.</span></div>
+        <div className="legal"><span>© {new Date().getFullYear()} {company}{company.endsWith(".") ? "" : "."} All rights reserved.</span><span>All prices in US dollars. Traffic figures from QuizBall&apos;s own web analytics, with bots removed.</span></div>
       </div>
     </footer>
   );

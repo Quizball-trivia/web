@@ -7,7 +7,7 @@ import { migrateDraft } from "./lib/draft";
 
 /* ── addresses: no prefix on adsmanager.quizball.io, /ads-site on a player host (local development, staging) ── */
 
-const BaseContext = createContext<{ base: string; staging: boolean }>({ base: "", staging: false });
+const BaseContext = createContext<{ base: string; staging: boolean; company: string }>({ base: "", staging: false, company: "QuizBall" });
 
 export function useAdsSite() {
   return useContext(BaseContext);
@@ -110,7 +110,7 @@ function save(storage: () => Storage, key: string, value: unknown) {
 const local = () => window.localStorage;
 const session = () => window.sessionStorage;
 
-export function AdsSiteProvider({ base, staging, initialInvite, children }: { base: string; staging: boolean; initialInvite?: InviteMemo | null; children: ReactNode }) {
+export function AdsSiteProvider({ base, staging, company = "QuizBall", initialInvite, children }: { base: string; staging: boolean; company?: string; initialInvite?: InviteMemo | null; children: ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((message: string) => {
@@ -171,7 +171,7 @@ export function AdsSiteProvider({ base, staging, initialInvite, children }: { ba
     },
   }), [brand, invite, draft, plan]);
 
-  const site = useMemo(() => ({ base, staging }), [base, staging]);
+  const site = useMemo(() => ({ base, staging, company }), [base, staging, company]);
 
   return (
     <BaseContext.Provider value={site}>

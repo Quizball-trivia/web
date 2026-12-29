@@ -36,7 +36,7 @@ export default async function AdsSiteLayout({ children }: Readonly<{ children: R
   return (
     <div className={`qba ${sans.variable}`}>
       <a className="skip" href="#main">Skip to the content</a>
-      <AdsProviders base={request.base} staging={request.staging}>{children}</AdsProviders>
+      <AdsProviders base={request.base} staging={request.staging} company={request.company}>{children}</AdsProviders>
     </div>
   );
 }

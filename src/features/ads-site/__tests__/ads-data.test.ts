@@ -4,6 +4,7 @@ import { listUnder, toAccount, toCampaignDetail, toCatalogue, toLeads, toMembers
 import { dayRangeYear, daysInclusive, isDay, rangeText, signedUsd, usd } from "../lib/format";
 import { MAX_IMAGE_DATA_URL, fitImage, normaliseLink, parseDollars, safeNext } from "../lib/inputs";
 import { redirectErrorText } from "../screens/SignInScreen";
+import { companyFor } from "../metadata";
 
 describe("money and dates", () => {
   it("formats cents as dollars", () => {
@@ -234,5 +235,14 @@ describe("a sign-in error in the address", () => {
     expect(redirectErrorText(params("error=access_denied&error_code=otp_expired&error_description=x"))).toMatch(/email link has run out/);
     expect(redirectErrorText(params("error=access_denied"))).toMatch(/not completed/);
     expect(redirectErrorText(params("next=/app"))).toBeNull();
+  });
+});
+
+describe("the company named in the footer", () => {
+  it("is Quizball LTD in Georgia and Quizball Inc. everywhere else", () => {
+    expect(companyFor("GE")).toBe("Quizball LTD");
+    expect(companyFor("ge")).toBe("Quizball LTD");
+    expect(companyFor("US")).toBe("Quizball Inc.");
+    expect(companyFor(null)).toBe("Quizball Inc.");
   });
 });
