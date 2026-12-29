@@ -69,7 +69,7 @@ describe('AvatarPicker: Animation tab', () => {
 
   it('has the Toxic Cards tab only while they are sold, or for who has one of them', () => {
     const tab = () => screen.queryByRole('button', { name: /store.rm.toxicCards/ });
-    const looks: [string[], string[]][] = [[[], []], [['zm_cel_clown'], []], [[], ['toxic_emotes_faces']]];
+    const looks: [string[], string[]][] = [[[], []], [['s3_toxic_cards'], []], [[], ['toxic_emotes_faces']]];
     const seen = looks.map(([sold, owned]) => {
       Object.assign(state, { sold, owned });
       openPicker();

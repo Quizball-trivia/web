@@ -154,9 +154,9 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
   // What the buyer has already isn't given again.
   const already = chest ? notGiven(chest, quote, choice) : new Set<string>();
   const toxic = chest?.tier === "toxic_cards";
-  // What the items that do come are worth in the store; unknown while one has no price.
+  // What a Fan Kit's items that do come are worth in the store; unknown while one has no price.
   const given = lines.flatMap((line) => (line.kind === "coins" || already.has(line.slug) || owned.has(line.slug) ? [] : [line.price]));
-  const worth = (kit || toxic) && quote && given.every((price) => price !== undefined) ? given.reduce((sum, price) => sum + price, quote.totalCoins) : null;
+  const worth = kit && quote && given.every((price) => price !== undefined) ? given.reduce((sum, price) => sum + price, quote.totalCoins) : null;
   const looks = chest ? toxic ? reelFirst(chest) : (kit ? lines : [...chest.lines, ...chest.options]).filter((line) => line.kind !== "coins") : [];
   const lookSlug = look && look.sheet === pending ? look.slug : null;
   const shown = looks.find((line) => line.slug === lookSlug) ?? looks.find((line) => line.kind === "jersey") ?? looks[(toxic ? tour : 0) % Math.max(1, looks.length)] ?? null;

@@ -12,8 +12,8 @@ const wire = vi.hoisted(() => {
   };
 });
 vi.mock('@/lib/realtime/socket-client', () => ({ getSocket: () => wire }));
-const sale = vi.hoisted(() => ({ pack: false, singles: false }));
-vi.mock('@/features/store/toxic/onSale', () => ({ useToxicOnSale: () => sale }));
+const sale = vi.hoisted(() => ({ pack: false }));
+vi.mock('@/features/store/toxic/onSale', () => ({ useToxicOnSale: () => sale.pack }));
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (key: string) => key }) }));
 
 import { AUCTION2_REACTIONS } from '@/features/auction2/types';
@@ -122,7 +122,7 @@ describe('Dark Arts emotes in a match', () => {
 describe('the free words and the Toxic Cards he does not have', () => {
   const open = () => { fireEvent.click(button()!); return document.querySelector('[data-emote-tray]')!; };
   const kinds = (sel: string) => [...document.querySelectorAll(`${sel} [data-emote]`)].map((el) => el.getAttribute('data-emote'));
-  beforeEach(() => { sale.pack = false; sale.singles = false; });
+  beforeEach(() => { sale.pack = false; });
 
   it('everybody has the two words, and may say one again', () => {
     vi.useFakeTimers();

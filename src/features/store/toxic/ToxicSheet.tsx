@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,33 +10,26 @@ import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useModalFocus } from "@/features/awards/ceremony/modal";
 import { EMOTE_FACE, EMOTE_SETS, EMOTE_TEXT, isEmoteFace } from "@/features/emotes/emotes";
-import { useRealMoneyShop } from "@/features/store/coins/CoinsSection";
 import { useBuyer } from "@/features/store/coins/LinePreview";
-import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { TOXIC, TOXIC_CELEBRATIONS, TOXIC_EMOTES, type ToxicItem } from "./catalog";
 import { useToxicText } from "./ToxicContents";
+import { ToxicPackButton } from "./ToxicPackButton";
 import { ToxicStage } from "./ToxicStage";
 import type { ToxicItemsState } from "./useToxicItems";
 
 const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const BUTTON = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-base leading-tight transition-opacity disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
-/** One item of the Toxic Cards, done by the buyer's own player: buy it, put it on, or take the whole pack instead. */
+/** One item of the Toxic Cards, done by the buyer's own player: put it on, or buy the pack it comes in. */
 export function ToxicSheet({ item, state, onClose }: { item: ToxicItem; state: ToxicItemsState; onClose: () => void }) {
   const { t } = useLocale();
   const buyer = useBuyer();
   const text = useToxicText();
-  const shop = useRealMoneyShop();
   const dialog = useRef<HTMLDivElement>(null);
   const [working, setWorking] = useState(false);
   useModalFocus(dialog);
   const { name, when } = text(item);
   const is = state.stateOf(item);
-  const price = state.price.get(item.slug);
-  const short = state.signedIn && state.coins !== null && price !== undefined && state.coins < price ? price - state.coins : 0;
-  const pack = shop?.chests.find((chest) => chest.tier === "toxic_cards");
-  const offer = pack && shop?.offerBySlug.get(pack.slug);
-  const whole = shop && pack && offer && !offer.claimed ? { shop, pack, offer } : null;
   const run = async (what: () => Promise<boolean>, done: string) => {
     if (working) return;
     setWorking(true);
@@ -75,22 +67,11 @@ export function ToxicSheet({ item, state, onClose }: { item: ToxicItem; state: T
               <button type="button" disabled={working} onClick={() => void run(() => state.wear(item), t("store.equipped", { name }))} className={`${BUTTON} text-black`} style={{ ...heavy, backgroundColor: TOXIC.main }} data-toxic-wear>
                 {working && <Loader2 className="size-4 animate-spin" aria-hidden />}{t("store.equip")}
               </button>
-            ) : short > 0 ? (
-              <Link href="/store#coins" onClick={onClose} className={`${BUTTON} border-2 border-brand-purple bg-black/30 text-white`} style={heavy} data-toxic-short>{t("store.moreCoins", { n: short.toLocaleString() })}<CoinIcon size={22} /></Link>
-            ) : price !== undefined && (
-              <button type="button" autoFocus disabled={working} onClick={() => void run(() => state.buy(item), t("store.purchaseCompleted"))} className={`${BUTTON} bg-brand-purple text-white`} style={heavy} data-toxic-buy>
-                {working ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <><span className="tabular-nums">{price.toLocaleString()}</span><CoinIcon size={22} /></>}
-              </button>
-            )}
-            {whole && (
-              <button type="button" onClick={() => { onClose(); whole.shop.open({ kind: "chest", chest: whole.pack, offer: whole.offer }); }} data-toxic-whole
-                className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-2.5 text-start transition-colors hover:bg-line/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" style={{ borderColor: `${TOXIC.main}80` }}>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm leading-tight" style={{ ...heavy, color: TOXIC.main }}>{t("store.toxic.wholePack")}</span>
-                  <span className="mt-0.5 block text-xs font-medium leading-tight text-white/70">{t("store.toxic.tagline", { celebrations: TOXIC_CELEBRATIONS, emotes: TOXIC_EMOTES })}</span>
-                </span>
-                <span className="shrink-0 rounded-lg bg-brand-yellow px-3 py-2 text-base tabular-nums leading-none text-black" style={heavy}><bdi dir="ltr">{whole.shop.buyLabel(whole.pack.slug, whole.pack.priceCents)}</bdi></span>
-              </button>
+            ) : (
+              <>
+                <p className="text-sm font-medium leading-snug text-white/70">{t("store.toxic.tagline", { celebrations: TOXIC_CELEBRATIONS, emotes: TOXIC_EMOTES })}</p>
+                <ToxicPackButton className="min-h-12 bg-brand-yellow text-base text-play-ink" onOpen={onClose} />
+              </>
             )}
           </div>
         </div>

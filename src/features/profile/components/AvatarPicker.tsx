@@ -66,6 +66,7 @@ import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
 import { ToxicPreview, ToxicTabContent } from "@/features/matchday-loadout/ToxicTab";
 import { TOXIC, TOXIC_ITEMS } from "@/features/store/toxic/catalog";
+import { sellsToxic } from "@/features/store/toxic/onSale";
 
 // Its offers are only needed by a player short of coins.
 const CoinTopUp = dynamic(() => import("@/features/store/coins/CoinTopUp").then((m) => m.CoinTopUp), { ssr: false });
@@ -142,7 +143,7 @@ export function AvatarPicker({
   // Season 3, signed in, and not switched off on the server (shown while the locker loads).
   const animationTab = SEASON_3_ENABLED && !localPreview && signedIn && locker?.enabled !== false;
   // The Toxic Cards while they are sold, and always for who has any of them.
-  const toxicTab = animationTab && [...(productsData?.items ?? []), ...(inventoryData?.items ?? [])].some((item) => TOXIC_ITEMS.some((toxic) => toxic.slug === item.slug));
+  const toxicTab = animationTab && (sellsToxic(productsData?.items) || (inventoryData?.items ?? []).some((item) => TOXIC_ITEMS.some((toxic) => toxic.slug === item.slug)));
   // Season 3 identity (server says so): frames through the loadout with stamps, earned titles, pinned badges.
   const { loadout: identity } = useIdentityLoadout(open && SEASON_3_ENABLED && !localPreview && signedIn);
   // Frames go through the loadout only while items are on (it refuses frame changes otherwise); else the WL tab as today.
