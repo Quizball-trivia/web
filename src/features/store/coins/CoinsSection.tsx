@@ -182,7 +182,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
             <ModalCloseButton onClose={() => !locked && onClose()} />
             <div className={cn("min-h-0 overflow-y-auto px-5 pt-5 sm:px-6 sm:pt-6", chest && "md:grid md:grid-cols-[320px_1fr] md:gap-x-6")}>
             {chest && shown && toxicShow ? (
-              <div ref={stage} data-rm-look={shown.slug} className="max-md:-mx-5 max-md:-mt-5 max-md:sm:-mx-6 max-md:sm:-mt-6">
+              <div ref={stage} data-rm-look={shown.slug} className="max-md:-mx-5 max-md:-mt-5 max-md:sm:-mx-6 max-md:sm:-mt-6 md:sticky md:top-0 md:self-start">
                 <div className="relative h-[min(38dvh,300px)] overflow-hidden bg-black md:h-[420px] md:rounded-xl">
                   <ToxicStage show={toxicShow} customization={buyer} onDone={lookSlug ? undefined : () => setTour((n) => n + 1)} />
                 </div>
