@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { Check, Play } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
+import { EMOTE_SETS } from "@/features/emotes/emotes";
 import { darkArtName, momentCopy } from "@/features/zone-match/dark-arts/names";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 import { TOXIC_SHELF, TOXIC_SHELF_IDS, clipOf, momentsOf, type ToxicItem, type ToxicShelfId } from "./catalog";
-import { EmoteSetIcon } from "./EmoteSetIcon";
+import { EmoteLines } from "./EmoteLines";
 
 export const SHELF_TITLE: Record<ToxicShelfId, MessageKey> = { "toxic-celebrations": "cosmetics.celebrationsTitle", "toxic-emotes": "emotes.title" };
 export const SHELF_NOTE: Record<ToxicShelfId, MessageKey> = { "toxic-celebrations": "store.toxic.celebrationsSub", "toxic-emotes": "store.toxic.emotesSub" };
@@ -24,14 +25,13 @@ export function useToxicText() {
       when: [...(item.moment ? [] : [t("store.toxic.onGoal")]), ...momentsOf(item.id).map((moment) => momentCopy(locale).moments[moment])].join(" · ") });
 }
 
-/** The picture of an item: a still of the game, or the set's bubble. Fills its box. */
+/** A celebration's picture: a still of the game. Fills its box. */
 function Still({ item }: { item: ToxicItem }) {
-  if (item.kind === "emotes") return <span className="grid size-full place-items-center bg-toxic-deep"><EmoteSetIcon id={item.id} size={54} /></span>;
   // eslint-disable-next-line @next/next/no-img-element -- a small still of the game.
   return <img src={clipOf(item.id).still} alt="" draggable={false} loading="lazy" className="size-full object-cover" />;
 }
 
-/** Everything in the pack by where it is used, as pictures: a tap plays one on the stage above. `mine`: what the buyer has already. */
+/** Everything in the pack by where it is used, the celebrations as pictures and the emotes in full: a tap plays one on the stage above. `mine`: what the buyer has already. */
 export function ToxicContents({ slugs, mine, shown, picked, onPick, only }: {
   /** Which of them (the ones a purchase gave); all when left out. */
   slugs?: ReadonlySet<string>;
@@ -51,12 +51,24 @@ export function ToxicContents({ slugs, mine, shown, picked, onPick, only }: {
         if (items.length === 0) return null;
         return (
           <div key={shelf}>
-            <p className="flex items-baseline gap-2 text-sm leading-tight text-white" style={heavy}>{t(SHELF_TITLE[shelf])}<span className="text-xs text-white/70">{items.length}</span></p>
-            <ul className={"mt-2 grid grid-cols-4 gap-2"}>
+            <p className="flex items-baseline gap-2 text-sm leading-tight text-white" style={heavy}>{t(SHELF_TITLE[shelf])}<span className="text-xs text-white/70">{items.reduce((n, item) => n + (item.kind === "emotes" ? EMOTE_SETS[item.id].length : 1), 0)}</span></p>
+            <ul className={cn("mt-2 grid gap-2", shelf === "toxic-emotes" ? "grid-cols-1" : "grid-cols-4")}>
               {items.map((item) => {
                 const { name, when } = text(item);
                 const on = shown === item.slug;
                 const has = mine?.has(item.slug) === true;
+                if (item.kind === "emotes") {
+                  return (
+                    <li key={item.slug} className="min-w-0">
+                      <button type="button" onClick={() => onPick(item)} aria-pressed={on} data-toxic-item={item.slug}
+                        className={cn("block w-full rounded-xl border-2 bg-line/30 p-3 text-start transition-colors focus-visible:border-white focus-visible:outline-none", on ? "border-toxic" : "border-line")}>
+                        <span className="flex items-baseline gap-2 text-sm leading-tight text-white" style={heavy}>{name}
+                          {has && <span className="ms-auto text-xs text-brand-yellow" data-owned-note>{t("store.owned")}</span>}</span>
+                        <EmoteLines id={item.id} className="mt-2" />
+                      </button>
+                    </li>
+                  );
+                }
                 return (
                   <li key={item.slug} className="min-w-0">
                     <button type="button" onClick={() => onPick(item)} aria-pressed={on} title={when ? `${name} · ${when}` : name} data-toxic-item={item.slug}
