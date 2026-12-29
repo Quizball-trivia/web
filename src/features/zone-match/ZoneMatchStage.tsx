@@ -342,7 +342,7 @@ export function ZoneMatchStage({
 
       {/* Top: the slim HUD and any effects in play, over a soft gradient. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[45]" style={{ background: HUD_FADE }}>
-        <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
+        <div ref={hudRef} data-score-header className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
           <StageHud model={hudModel} state={state} now={now} running={clockRunning} />
           {/* Each side's playstyles, under its score (the hand lives in the step card now). */}
           <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} />
@@ -1517,7 +1517,7 @@ function ResultOverlay({
         transition={{ type: 'spring', stiffness: 320, damping: 18 }}
         data-zm-result-title
       >
-        <div className="max-w-full rounded-xl border-2 border-white/70 px-6 py-1.5 text-center" style={{ background: v.background, color: v.ink }}>
+        <div data-under-score className="max-w-full rounded-xl border-2 border-white/70 px-6 py-1.5 text-center" style={{ background: v.background, color: v.ink }}>
           <div className="text-3xl leading-tight sm:text-4xl" style={poppins}>{v.title}</div>
           {v.detail && <div className="text-xs opacity-85" style={poppins}>{v.detail}</div>}
         </div>
