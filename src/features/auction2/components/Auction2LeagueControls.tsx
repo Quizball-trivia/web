@@ -93,8 +93,8 @@ export function StartsIn({ label, remainingMs, big = false }: { label: string; r
 /** The league has no room to stand in: whoever speaks comes up himself for a moment, his words out of his own head. */
 function LeagueReactions({ state, reactions }: { state: Auction2State; reactions?: Auction2ReactionPayload[]; }) {
   const shown = useShownReactions(reactions, REACTION_SHOWN_MS + 600);
-  // The newest of each manager, three at most: side by side they fit a phone.
-  const latest = shown.filter((entry, index) => !shown.slice(index + 1).some((later) => later.seatId === entry.seatId)).slice(-3);
+  // The newest of each manager, three at most, two on a narrow phone: they stand side by side.
+  const latest = shown.filter((entry, index) => !shown.slice(index + 1).some((later) => later.seatId === entry.seatId)).slice(typeof window !== 'undefined' && window.innerWidth < 400 ? -2 : -3);
   return (
     // They stand over the page, which never moves for them.
     <div className="pointer-events-none relative w-full" aria-live="polite">
@@ -110,7 +110,7 @@ function LeagueReactions({ state, reactions }: { state: Auction2State; reactions
               layout
               initial={{ opacity: 0, y: 16, scale: 0.7 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8 }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
               className="flex w-[116px] flex-col items-center rounded-2xl bg-black/85 px-1 pb-1.5 pt-2"
               data-league-said={entry.kind}
             >
