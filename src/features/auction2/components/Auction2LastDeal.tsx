@@ -9,11 +9,11 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { formatMoney } from '@/features/auction/data';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { AuctionPrimaryButton } from '@/features/auction/components/shared/AuctionPrimaryButton';
-import { DEAL_OPENS_MS, dealCardWidth } from '../lastDeal';
+import { DEAL_OPENS_MS, dealCardSize } from '../lastDeal';
 import { seatOf } from '../logic';
 import type { Auction2DealClue, Auction2DealPick, Auction2Footballer, Auction2LastDeal, Auction2Lot, Auction2Seat, Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
-import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
+import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionMark, VersionTag } from './Auction2Bits';
 
 const heavy = { ...poppins, fontWeight: 700 } as const;
 /** A card he has picked but not confirmed is taken when this little of the clock is left, rather than the mystery player for him. */
@@ -105,7 +105,7 @@ export function LastDealStage({ state, lot, deal, choice, photoRef, photoGone, c
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  const width = dealCardWidth(size.width, size.height);
+  const { width, height } = dealCardSize(size.width, size.height);
   const name = chooser?.displayName ?? '';
   return (
     <div className={`flex flex-col items-center gap-2 text-white ${className}`} data-last-deal={lot.lotId}>
@@ -116,12 +116,12 @@ export function LastDealStage({ state, lot, deal, choice, photoRef, photoGone, c
             {settled ? t(deal.pick ? 'auction2.dealChose' : 'auction2.unsold', { name }) : choice.mine ? t('auction2.dealYours') : t('auction2.dealTheirs', { name })}
           </span>
         </h2>
-        <p className={`text-xs leading-snug text-white/70 @2xl:text-base sideways:hidden ${settled ? 'invisible' : ''}`} style={poppins}>
+        <p className={`text-xs leading-snug text-white/70 @2xl:text-base sideways:hidden [@media(max-height:600px)]:hidden ${settled ? 'invisible' : ''}`} style={poppins}>
           {choice.mine ? t('auction2.dealRuleYours') : t('auction2.dealRule')}
         </p>
       </div>
       <div ref={box} className="relative min-h-0 w-full flex-1 [perspective:1100px]" role={choice.mine ? 'group' : undefined} aria-label={choice.mine ? t('auction2.dealYours') : undefined}>
-        {width > 0 && (
+        {width > 0 && height > 0 && (
           <div className="absolute inset-0 flex items-center justify-center" style={{ gap: Math.max(12, width * 0.09) }}>
             {(['named', 'mystery'] as const).map((card, index) => {
               const taken = deal.pick === card;
@@ -142,6 +142,7 @@ export function LastDealStage({ state, lot, deal, choice, photoRef, photoGone, c
                 >
                   <DealCard
                     width={width}
+                    height={height}
                     kind={card}
                     footballer={face}
                     price={deal[card].price}
@@ -175,8 +176,9 @@ function ClueLine({ clue }: { clue: Auction2DealClue }) {
 }
 
 /** One card. A mystery card has two sides: the clues, and, once it is opened, who he was. */
-function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label, photoRef, photoGone, onPick, disabled, still }: {
+function DealCard({ width, height, kind, footballer, price, clues, open, lit, dim, label, photoRef, photoGone, onPick, disabled, still }: {
   width: number;
+  height: number;
   kind: Auction2DealPick;
   /** Null: nobody knows him yet. */
   footballer: Auction2Footballer | null;
@@ -198,10 +200,14 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
   const mystery = kind === 'mystery';
   const turned = mystery && open && footballer !== null;
   // (Dimmed on each side by itself: a filter on what turns would flatten it, and show the back of the front.)
-  const portrait = Math.round(width * 0.46);
+  // A card on a phone: everything on it still has to fit.
+  const small = width < 200;
+  // Less tall than a card should be (the lowest screens): the words come first, the picture takes what is left.
+  const short = height < width * 1.3;
+  const portrait = Math.round(Math.min(width * (small ? 0.4 : 0.46), short ? height * 0.27 : Infinity));
   const side = `absolute inset-0 flex flex-col items-center overflow-hidden rounded-2xl border-4 [backface-visibility:hidden] ${lit ? 'border-brand-yellow' : 'border-line'} ${dim ? 'brightness-75' : ''}`;
   const text = { fontSize: Math.max(12, Math.min(16, width * 0.068)) };
-  const title = { ...heavy, fontSize: Math.max(14, Math.min(24, width * 0.098)) };
+  const title = { ...heavy, fontSize: Math.max(13, Math.min(24, width * 0.094)) };
   const priceTag = (
     <span className="mt-auto flex w-full items-center justify-center bg-brand-yellow py-1 tabular-nums leading-none text-black" style={{ ...heavy, fontSize: Math.max(20, width * 0.135), minHeight: width * 0.21 }}>
       {formatMoney(price)}
@@ -209,7 +215,7 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
   );
   const known = (who: Auction2Footballer) => (
     <span className={`${side} bg-surface-page-alt bg-[radial-gradient(90%_60%_at_50%_18%,rgba(255,229,0,0.16),transparent)]`} style={mystery ? { transform: 'rotateY(180deg)' } : undefined} aria-hidden={mystery && !turned}>
-      <span className="relative shrink-0" style={{ marginTop: width * 0.07 }}>
+      <span className="relative shrink-0" style={{ marginTop: width * (short ? 0.02 : small ? 0.045 : 0.07) }}>
         <span ref={photoRef} className={`block rounded-full transition-opacity duration-200 ${photoGone ? 'opacity-20' : ''}`}>
           <FootballerPhoto footballer={who} size={portrait} className="border-4 border-auction-frame" />
         </span>
@@ -224,9 +230,9 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
         </span>
       </span>
       <span className="mt-1 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-1 px-1.5 text-center">
-        <span className="line-clamp-2 leading-tight text-white" style={title}>{who.name}</span>
-        <span className="flex flex-wrap items-center justify-center gap-1"><CardPositions footballer={who} /><VersionTag version={who.version} size="sm" /></span>
-        <span className="line-clamp-1 leading-tight text-white/70" style={{ ...poppins, ...text }}>{[who.nationality, who.currentClub].filter(Boolean).join(' · ')}</span>
+        <span className="line-clamp-2 shrink-0 leading-tight text-white" style={title}>{who.name}</span>
+        <span className="flex shrink-0 flex-wrap items-center justify-center gap-1"><CardPositions footballer={who} />{small ? <VersionMark version={who.version} /> : <VersionTag version={who.version} size="sm" />}</span>
+        {!short && <span className="line-clamp-1 shrink-0 leading-tight text-white/70" style={{ ...poppins, ...text }}>{[who.nationality, who.currentClub].filter(Boolean).join(' · ')}</span>}
       </span>
       {priceTag}
     </span>
@@ -237,14 +243,14 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
       {!still && !turned && (
         <motion.span className="pointer-events-none absolute -inset-y-6 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent" initial={{ left: '-50%' }} animate={{ left: ['-50%', '130%'] }} transition={{ duration: 1.1, delay: 0.9, repeat: Infinity, repeatDelay: 2.6, ease: 'easeInOut' }} aria-hidden="true" />
       )}
-      <span className="relative grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-brand-yellow bg-black" style={{ width: portrait, height: portrait, marginTop: width * 0.07 }} aria-hidden="true">
+      {!short && <span className="relative grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-brand-yellow bg-black" style={{ width: portrait, height: portrait, marginTop: width * (small ? 0.045 : 0.07) }} aria-hidden="true">
         <UserRound className="absolute -bottom-[8%] size-full fill-raised text-raised" strokeWidth={1} />
         <motion.span className="relative text-brand-yellow" style={{ ...heavy, fontSize: portrait * 0.62, lineHeight: 1 }} animate={still ? undefined : { scale: [1, 1.08, 1] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>?</motion.span>
-      </span>
-      <span className="mt-1 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-1.5 px-1.5 text-center">
-        <span className="line-clamp-2 leading-tight text-brand-yellow" style={title}>{t('auction2.dealMystery')}</span>
+      </span>}
+      <span className="mt-1 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-1 px-1 text-center">
+        <span className="line-clamp-2 shrink-0 leading-tight text-brand-yellow" style={small ? { ...title, fontSize: 13 } : title}>{t('auction2.dealMystery')}</span>
         {clues.map((clue) => (
-          <span key={clue.kind} className="w-full rounded-lg bg-black/45 px-1.5 py-1 leading-tight text-white" style={{ ...poppins, ...text }} data-deal-clue={clue.kind}><ClueLine clue={clue} /></span>
+          <span key={clue.kind} className="w-full shrink-0 rounded-lg bg-black/45 px-1 py-0.5 leading-tight @2xl:py-1 text-white" style={{ ...poppins, ...text }} data-deal-clue={clue.kind}><ClueLine clue={clue} /></span>
         ))}
       </span>
       {priceTag}
@@ -261,7 +267,7 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
   );
   const box = `relative block rounded-2xl ${lit ? 'ring-4 ring-brand-yellow/50' : 'shadow-xl'}`;
   return (
-    <div className="pointer-events-auto relative [transform-style:preserve-3d]" style={{ width, height: width * 1.42 }} data-deal-card={kind} data-taken={label !== null || undefined}>
+    <div className="pointer-events-auto relative [transform-style:preserve-3d]" style={{ width, height }} data-deal-card={kind} data-taken={label !== null || undefined}>
       {onPick ? (
         <button type="button" onClick={onPick} disabled={disabled} aria-pressed={lit} className={`${box} size-full outline-none transition focus-visible:ring-4 focus-visible:ring-white disabled:cursor-default hover:enabled:brightness-110`}>{body}</button>
       ) : <div className={`${box} size-full`}>{body}</div>}

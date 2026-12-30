@@ -146,7 +146,7 @@ function BiddingRoom({
   const dockRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ controls: 0, strip: 0, bar: 0, width: 0, height: 0, side: 0 });
+  const [insets, setInsets] = useState({ controls: 0, now: 0, strip: 0, bar: 0, width: 0, height: 0, side: 0 });
   // A phone held sideways: the controls stand beside the room, which gets the whole height.
   const sideways = useSideways();
   useEffect(() => {
@@ -164,7 +164,7 @@ function BiddingRoom({
       // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
       setInsets((old) => {
         const controls = old.width === width && !sideways && !old.side ? Math.max(old.controls, height) : height;
-        return old.controls === controls && old.strip === stripHeight && old.bar === barHeight && old.width === width && old.height === roomHeight && old.side === side ? old : { controls, strip: stripHeight, bar: barHeight, width, height: roomHeight, side };
+        return old.controls === controls && old.now === height && old.strip === stripHeight && old.bar === barHeight && old.width === width && old.height === roomHeight && old.side === side ? old : { controls, now: height, strip: stripHeight, bar: barHeight, width, height: roomHeight, side };
       });
     };
     const observer = new ResizeObserver(measure);
@@ -174,6 +174,9 @@ function BiddingRoom({
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [webgl, sideways]);
   const low = insets.height < 480;
+  // The last deal's controls are lower than the bidding's, and its cards need the room: the hall is framed for what there is.
+  const controlsHeight = deal ? insets.now : insets.controls;
+  const coveredBelow = controlsHeight + insets.strip + insets.bar;
   // Under the header: on a narrow screen its two lines, on a wider one its one.
   const dealTop = insets.width >= 576 ? (low ? 48 : 60) : 88;
   // An upright phone: the managers' names and numbers stand in a bar over the controls, where all of them can be read.
@@ -294,7 +297,7 @@ function BiddingRoom({
             viewSeatId={viewedSeat?.seatId ?? null}
             onView={(seatId) => { onView(seatId); showSquad(); }}
             insetRight={beside?.inset ?? insets.side}
-            insetBottom={insets.controls + insets.strip + insets.bar}
+            insetBottom={coveredBelow}
             insetStrip={insets.strip}
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
             insetTop={insets.width >= 576 ? (low ? 44 : 16) : 100}
@@ -348,7 +351,7 @@ function BiddingRoom({
             inert={sheetOpen}
             // (Only the cards take taps: the managers and the squad behind it still open.)
             className="pointer-events-none absolute left-0 top-0 z-[5] flex flex-col bg-gradient-to-b from-black/95 via-black/80 to-transparent"
-            style={{ right: beside?.inset ?? insets.side, bottom: insets.controls + insets.strip + insets.bar, paddingTop: dealTop, paddingBottom: dealRoomBelow(insets.height - insets.controls - insets.strip - insets.bar - dealTop) }}
+            style={{ right: beside?.inset ?? insets.side, bottom: coveredBelow, paddingTop: dealTop, paddingBottom: dealRoomBelow(insets.height - coveredBelow - dealTop) }}
           >
             <LastDealStage state={state} lot={lot} deal={deal} choice={dealChoice} photoRef={photoRef} photoGone={flying || landed} className="min-h-0 w-full flex-1 pt-1" />
           </div>
