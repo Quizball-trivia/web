@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { CalendarDays, Flame, Share2, X } from "lucide-react";
+import { CalendarDays, Flame, Loader2, Share2, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { StreakPay } from "@/features/rewards/rewards.api";
 import { PlayNext } from "@/features/play/season3/PlayNext";
@@ -13,7 +13,7 @@ import { poppins } from "@/features/wordgames/ui";
 import { cn } from "@/lib/utils";
 import { SkyShotRanking } from "./SkyShotRanking";
 import { skyShotCopy, type SkyShotCopy } from "./skyShot.copy";
-import type { SkyShotKickResult, SkyShotPrompt, SkyShotState, SkyShotStreak } from "./skyShot.game";
+import type { SkyShotCheck, SkyShotKickResult, SkyShotPrompt, SkyShotState, SkyShotStreak } from "./skyShot.game";
 import { TierIcon, tierColour } from "./skyShot.icons";
 import { betterThan, formatAltitude, heightOfScore, metresAt, verdictOf } from "./skyShot.logic";
 import { ReportRow } from "@/features/report";
@@ -43,7 +43,7 @@ export function ExitButton({ onClick, label }: { onClick: () => void; label: str
 }
 
 /** The seven kicks, one row each: the height it reached, the question and what you answered; a row opens to the answers others gave. */
-function KickList({ results, copy, promptText }: { results: readonly SkyShotKickResult[]; copy: SkyShotCopy; promptText: (p: SkyShotPrompt | null) => string }) {
+function KickList({ results, checks, copy, promptText }: { results: readonly SkyShotKickResult[]; checks: readonly SkyShotCheck[]; copy: SkyShotCopy; promptText: (p: SkyShotPrompt | null) => string }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div data-sky-shot-log>
@@ -51,6 +51,8 @@ function KickList({ results, copy, promptText }: { results: readonly SkyShotKick
       <ul className="mt-2 space-y-0.5">
         {results.map((r, i) => {
           const expanded = open === i;
+          // Nothing is worth more than an answer of the rarest tier.
+          const waits = r.tier === 4 ? undefined : checks.find((check) => check.kick === i && check.status === "waiting");
           return (
             <li key={i}>
               <div className="flex items-center gap-1 text-white">
@@ -59,6 +61,7 @@ function KickList({ results, copy, promptText }: { results: readonly SkyShotKick
                 <span className="min-w-0 flex-1">
                   <span className={cn("block text-xs text-white/70", !expanded && "truncate")}>{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
                   <span className={cn("block text-base font-black", !expanded && "truncate", r.found ? "text-white" : "text-white/50")} style={poppins}>{r.found ?? copy.notFound}</span>
+                  {waits && <span className="flex items-center gap-1.5 text-xs font-bold text-brand-yellow" data-sky-shot-later><Loader2 className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />{(r.found ? copy.checkingBetter : copy.checkingLater)(waits.text)}</span>}
                 </span>
                 <span className="shrink-0 text-lg font-black tabular-nums" style={{ ...poppins, color: r.points ? tierColour(r.tier) : "rgba(255,255,255,0.35)" }}>+{r.points}</span>
               </button>
@@ -80,7 +83,7 @@ function KickList({ results, copy, promptText }: { results: readonly SkyShotKick
 
 export interface SkyShotEndProps {
   locale: string;
-  state: Pick<SkyShotState, "results" | "score" | "maxScore" | "rank" | "ranked">;
+  state: Pick<SkyShotState, "results" | "checks" | "score" | "maxScore" | "rank" | "ranked">;
   number: number | null;
   board: WordBoard | null;
   /** Set when reading the ranking failed: the ranking offers to try again. */
@@ -120,7 +123,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
   const streakDays = streak && streak.current > 0 ? streak.current : 0;
   const title = <>{g.endTitle}{number !== null && ` · #${number}`}</>;
   const ranking = <SkyShotRanking board={board} title={boardTitle} empty={d.board.empty} players={d.board.players} member={member} failed={onBoardRetry && { label: d.retry, onRetry: onBoardRetry }} />;
-  const kicks = <KickList results={state.results} copy={g} promptText={promptText} />;
+  const kicks = <KickList results={state.results} checks={state.checks ?? []} copy={g} promptText={promptText} />;
   const badges = <div className="flex flex-wrap gap-1" aria-hidden>{state.results.map((r, i) => <TierIcon key={i} tier={r.tier} size={30} />)}</div>;
 
   /** Score, verdict, the day's numbers and Share: one card. */
