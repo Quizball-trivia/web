@@ -16,6 +16,8 @@ export const STORAGE_KEYS = {
   PLAYER_STATE: 'quizball_player_state',
   USER_PREFERENCES: 'quizball_user_preferences',
   STORE_WALLET: 'quizball_store_wallet_v4',
+  // The bundle the last result screen offered, so that the next one offers the other; see ResultOfferCard.tsx.
+  RESULT_OFFER: 'quizball_result_offer',
   POST_AUTH_REDIRECT: 'quizball_post_auth_redirect',
   MOBILE_VERIFICATION_REMINDER_DISMISSALS: 'quizball_mobile_verification_reminder_dismissals',
 
