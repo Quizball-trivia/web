@@ -45,6 +45,8 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
   const [error, setError] = useState<string | null>(null);
   /** The command `error` is about, when the server refused one by name. */
   const [refused, setRefused] = useState<C | null>(null);
+  /** The unanswered commands the last connect sent again by itself. */
+  const [resentOnConnect, setResentOnConnect] = useState<readonly C[]>([]);
   const [fatal, setFatal] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const latest = useRef<{ version: number; serverNowMs: number } | null>(null);
@@ -174,12 +176,15 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
       setConnected(true);
       readySent.current = null;
       socket.emit("room:resync", { matchId, locale, games: gamesRef.current });
+      const resent: C[] = [];
       for (const [commandId, entry] of pending.current) {
         if (entry.accepted) continue;
+        resent.push(entry.command);
         pending.current.set(commandId, { ...entry, live: true, attempt: entry.attempt + 1 });
         socket.emit("room:command", { matchId, commandId, command: entry.command });
         giveUpLater(commandId);
       }
+      if (resent.length > 0) setResentOnConnect(resent);
       recount();
     };
     const onDisconnect = () => setConnected(false);
@@ -346,5 +351,5 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     for (const entry of pending.current.values()) if (entry.slot === slot && (entry.live || entry.waiting)) return true;
     return false;
   }, []);
-  return { snapshot, error, refused, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy };
+  return { snapshot, error, refused, resentOnConnect, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy };
 }
