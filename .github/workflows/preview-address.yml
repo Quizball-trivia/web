@@ -30,9 +30,10 @@ jobs:
       - name: Wait for the copy and record its address
         run: |
           state=pending
-          for _ in $(seq 1 90); do
+          for _ in $(seq 1 60); do
             state=$(gh api "repos/$REPO/commits/$SHA/statuses?per_page=100" --jq '[.[] | select(.context | startswith("web-previews"))][0].state // "pending"' || echo pending)
-            [ "$state" = pending ] || break
+            # A failure may be the one from before a reopen or a retry: only success ends the wait.
+            [ "$state" = success ] && break
             sleep 15
           done
           if [ "$state" != success ]; then
