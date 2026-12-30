@@ -67,3 +67,11 @@ it('a title that the button does not touch moves nothing (the penalties, the res
     expect(buttonPlace({ ...me, titles: [result] }, null, button, phone)).toEqual(at);
   }
 });
+
+it('two texts under each other: below both, and always on the screen', () => {
+  const small = { width: 320, height: 568 };
+  const me = { ...plate(30, 154, 160), box: { left: 30, right: 190, top: 154, bottom: 186 } };
+  const warning = { left: 20, right: 300, top: 130, bottom: 206 }, result = { left: 20, right: 300, top: 212, bottom: 274.4 };
+  for (const titles of [[warning, result], [result, warning]]) expect(buttonPlace({ ...me, titles }, null, button, small)).toEqual({ left: 84, top: 279, tail: 'up' });
+  expect(buttonPlace({ ...me, titles: [warning, result] }, null, button, { width: 320, height: 300 }).top).toBe(248);
+});

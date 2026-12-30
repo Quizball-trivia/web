@@ -66,7 +66,9 @@ export function buttonPlace(mine: Speaker, other: Speaker | null, size: { width:
   const beside = Math.max(EDGE, box.left - size.width - gap);
   if (beside + size.width <= box.left - 2 && free(beside)) return { left: Math.round(beside), top, tail: 'right' };
   if (free(box.right + gap)) return { left: Math.round(box.right + gap), top, tail: 'left' };
-  const left = middleLeft(EDGE), under = within(HEADER, box.bottom + gap + 4, screen.height - EDGE - size.height);
-  const title = covers(left, under);
-  return { left, top: title ? within(HEADER, title.bottom + 4, screen.height - EDGE - size.height) : under, tail: 'up' };
+  const left = middleLeft(EDGE), lowest = screen.height - EDGE - size.height;
+  let under = within(HEADER, box.bottom + gap + 4, lowest);
+  // Down past each text in the way: a warning may stand right over the result.
+  for (let title = covers(left, under); title && under < lowest; title = covers(left, under)) under = within(under + 1, Math.ceil(title.bottom) + 4, lowest);
+  return { left, top: under, tail: 'up' };
 }
