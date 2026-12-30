@@ -128,9 +128,9 @@ export function PossessionHUD({
           </div>
         </div>
 
-        <div className="flex min-w-[52px] shrink-0 flex-col items-center justify-center sm:min-w-[104px]">
+        <div className="flex w-[52px] shrink-0 flex-col items-center justify-center max-[359px]:w-11 sm:w-auto sm:min-w-[104px]">
           {centerLabel ? (
-            <div className="mb-1 whitespace-nowrap text-xs font-black text-white/70 sm:text-xs">
+            <div className="mb-1 whitespace-nowrap text-center text-xs font-black text-white/70 max-[359px]:whitespace-normal max-[359px]:leading-none sm:text-xs">
               {centerLabel}
             </div>
           ) : (
@@ -139,7 +139,7 @@ export function PossessionHUD({
             </div>
           )}
           <div
-            className={`flex h-9 min-w-[52px] items-center justify-center rounded-xl bg-brand-blue px-2 text-white tabular-nums sm:h-[44px] sm:min-w-[78px] sm:px-4 ${!showTimer && hideIdleTimer ? 'invisible' : ''}`}
+            className={`flex h-9 min-w-[52px] max-[359px]:min-w-11 items-center justify-center rounded-xl bg-brand-blue px-2 text-white tabular-nums sm:h-[44px] sm:min-w-[78px] sm:px-4 ${!showTimer && hideIdleTimer ? 'invisible' : ''}`}
             style={{ ...poppins, fontSize: 'clamp(16px, 2vw, 24px)' }}
           >
             {timerLabel}
