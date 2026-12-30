@@ -661,7 +661,7 @@ function SeatStrip({
                 {seat.botTakeover && <Bot className="size-3.5 shrink-0 text-brand-yellow" aria-label={t('auction2.botPlays')} />}
                 {isSelf && <span className="shrink-0 text-xs text-brand-yellow">{t('auctionGame.you')}</span>}
               </span>
-              <span className="mt-1 flex items-center gap-2 text-xs tabular-nums text-white/70 sm:text-xs" style={poppins}>
+              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums text-white/70 sm:text-xs" style={poppins}>
                 <span className="text-brand-green">{formatMoney(seat.budget)}</span>
                 {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId).map((penalty) => (
                   <span key={penalty.seatId} className="rounded-md bg-brand-red px-1.5 text-play-ink" data-penalty={seat.seatId}>−{formatMoney(penalty.amount)}</span>
