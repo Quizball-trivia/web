@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSupports3D } from "@/lib/graphics/support3d";
 import type { CreativeDraft } from "../api/adsTypes";
 import { useHref } from "../context";
 import { LIVE_GAMES, LIVE_GAME_PATH, boardsOf, readFromGame, toGame, type LiveGameId } from "../live/liveProtocol";
-import { BoardStrip, LiveStage, isUnbranded, webglWorks } from "./Stage";
+import { BoardStrip, LiveStage, isUnbranded } from "./Stage";
 
 /** The smallest window a game is laid out for on a computer; a narrower box shows it scaled down. On a phone it is a phone. */
 const DESK = { w: 1120, h: 620 };
@@ -12,10 +13,9 @@ const PHONE = { below: 640, w: 360, h: 600 };
 
 const noSubscribe = () => () => {};
 const calmNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const works3d = () => webglWorks();
 
 /** One game in its frame: fits the box, hears about the brand, hides while it is off the screen (which stops its drawing). */
-function LiveFrame({ id, creative, label }: { id: LiveGameId; creative: CreativeDraft; label: string }) {
+function LiveFrame({ id, creative, label, onFlat }: { id: LiveGameId; creative: CreativeDraft; label: string; /** The game has no 3D here after all. */ onFlat: () => void }) {
   const href = useHref();
   const box = useRef<HTMLDivElement | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -38,10 +38,11 @@ function LiveFrame({ id, creative, label }: { id: LiveGameId; creative: Creative
       const said = readFromGame(event, target);
       if (said === "open" && target) toGame(target, latest.current);
       if (said === "shown") setShown(true);
+      if (said === "flat") onFlat();
     };
     window.addEventListener("message", hear);
     return () => window.removeEventListener("message", hear);
-  }, []);
+  }, [onFlat]);
 
   useEffect(() => {
     const node = box.current;
@@ -96,7 +97,10 @@ export function GameShow({ creative }: { creative: CreativeDraft }) {
   const [id, setId] = useState<LiveGameId>(LIVE_GAMES[0].id);
   const game = LIVE_GAMES.find((item) => item.id === id) ?? LIVE_GAMES[0];
   const calm = useSyncExternalStore(noSubscribe, calmNow, () => false);
-  const has3d = useSyncExternalStore(noSubscribe, works3d, () => true);
+  // The games' own answer, so page and frame never disagree; a game that finds out later says so.
+  const [flat, setFlat] = useState(false);
+  const onFlat = useCallback(() => setFlat(true), []);
+  const has3d = useSupports3D() !== false && !flat;
   const label = `${game.label}, a QuizBall game, with ${creative.text.trim() || "your brand"} on the boards round the pitch`;
   return (
     <div className="gameshow">
@@ -110,7 +114,7 @@ export function GameShow({ creative }: { creative: CreativeDraft }) {
         {/* Nothing that plays by itself for visitors who asked for less motion: the still, or their brand in the stadium. */}
         {!has3d || (calm && isUnbranded(creative)) ? <div className="gameframe" role="img" aria-label={label}><Poster id={id} creative={creative} failed /></div>
           : calm ? <LiveStage creative={creative} view="touchline" label={label} />
-            : <LiveFrame key={id} id={id} creative={creative} label={label} />}
+            : <LiveFrame key={id} id={id} creative={creative} label={label} onFlat={onFlat} />}
       </div>
     </div>
   );

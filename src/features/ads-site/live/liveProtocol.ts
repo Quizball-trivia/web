@@ -3,7 +3,7 @@ import type { CreativeDraft } from "../api/adsTypes";
 /**
  * The home page shows the real games, each playing itself, in a frame of this site (`/live-game/<id>`), so that a game
  * has a window of its own size and its styles stay out of the site's. The page tells the frame whose brand is on the
- * boards; the frame says when it is on screen.
+ * boards; the frame says when it is on screen, or that this device draws the games flat, without boards to show.
  */
 export const LIVE_GAMES = [
   { id: "kick-off", label: "Kick Off", line: "One against one. A right answer moves you up the pitch; the next one can be a goal." },
@@ -23,7 +23,7 @@ export const boardsOf = (creative: CreativeDraft): BoardCreative => ({
 
 const PAGE = "quizball-ads-page";
 const GAME = "quizball-ads-game";
-export type FromGame = "open" | "shown";
+export type FromGame = "open" | "shown" | "flat";
 
 export const toGame = (frame: Window, creative: BoardCreative) => frame.postMessage({ source: PAGE, creative }, window.location.origin);
 export const toPage = (type: FromGame) => { if (window.parent !== window) window.parent.postMessage({ source: GAME, type }, window.location.origin); };
@@ -31,7 +31,7 @@ export const toPage = (type: FromGame) => { if (window.parent !== window) window
 export function readFromGame(event: MessageEvent, frame: Window | null): FromGame | null {
   const data = event.data as { source?: unknown; type?: unknown } | null;
   if (!frame || event.source !== frame || event.origin !== window.location.origin || data?.source !== GAME) return null;
-  return data.type === "open" || data.type === "shown" ? data.type : null;
+  return data.type === "open" || data.type === "shown" || data.type === "flat" ? data.type : null;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;

@@ -10,6 +10,9 @@ import { kickOffScript } from "../live/kickOffScript";
 import { CLOSEST, KICK_OFF_CATEGORIES, KICK_OFF_CONTENT, LONGSHOT, LONGSHOT_SAYS } from "../live/liveContent";
 import { LIVE_GAMES, boardsOf, readFromGame, readFromPage } from "../live/liveProtocol";
 
+const device = vi.hoisted(() => ({ has3d: true }));
+vi.mock("@/lib/graphics/support3d", async (original) => ({ ...(await original<object>()), supports3D: () => device.has3d, useSupports3D: () => device.has3d }));
+
 const LUMO: CreativeDraft = { text: "Lumo", line: "lumo.com", bg: "#0B7F86", fg: "#FFFFFF", imageUrl: null };
 
 describe("the sample games", () => {
@@ -70,6 +73,7 @@ describe("the games on the home page", () => {
   let calm = false;
   beforeEach(() => {
     calm = false;
+    device.has3d = true;
     vi.useFakeTimers();
     window.matchMedia = ((query: string) => ({ matches: calm, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -95,6 +99,22 @@ describe("the games on the home page", () => {
     expect(container.querySelector("iframe")!.getAttribute("src")).toBe("/ads-site/live-game/longshot");
     expect(screen.getByRole("img", { name: /Longshot.*Lumo/ })).toBeInTheDocument();
     expect(LIVE_GAMES.map((game) => screen.getByRole("button", { name: game.label }))).toHaveLength(4);
+  });
+  it("keeps the still where the games are drawn flat, also when a game finds that out later", () => {
+    device.has3d = false;
+    const first = show(DEFAULT_BRAND);
+    act(() => { vi.advanceTimersByTime(1_000); });
+    expect(first.container.querySelector("iframe")).toBeNull();
+    expect(first.container.querySelector(".opening")).toBeNull();
+    first.unmount();
+    device.has3d = true;
+    const { container } = show(DEFAULT_BRAND);
+    act(() => { vi.advanceTimersByTime(400); });
+    const source = container.querySelector("iframe")!.contentWindow;
+    act(() => { window.dispatchEvent(new MessageEvent("message", { source, origin: window.location.origin, data: { source: "quizball-ads-game", type: "flat" } })); });
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector(".opening")).toBeNull();
+    expect(container.querySelector("img")).not.toBeNull();
   });
   it("shows stills to visitors who asked for less motion", () => {
     calm = true;

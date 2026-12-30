@@ -8,6 +8,7 @@ import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import { setPagePreview, whenPreviewShown } from "@/features/ads/sponsors/pagePreview";
 import { ownStorage } from "@/features/studio/answerCalls";
+import { useSupports3D } from "@/lib/graphics/support3d";
 import { setMuted } from "@/lib/sounds/gameSounds";
 import { useAuthStore } from "@/stores/auth.store";
 import { DEFAULT_BRAND } from "../context";
@@ -44,6 +45,8 @@ export function LiveGame({ id }: { id: LiveGameId }) {
     setReady(true);
     return () => { window.removeEventListener("message", hear); window.clearTimeout(fade); stop(); };
   }, []);
+  const flat = useSupports3D() === false;
+  useEffect(() => { if (flat) toPage("flat"); }, [flat]);
   return (
     <QueryClientProvider client={client}>
       <FixedLocaleProvider locale="en">
