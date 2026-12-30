@@ -32,7 +32,7 @@ export function Auction2ManagerBar({ state, lot, selfSeatId, viewSeatId, onView,
   const { t } = useLocale();
   const { seats } = state;
   const bidding = lot !== null && lot.resolution === null;
-  const ahead = lot ? (bidding ? lot.highestBidderSeatId : lot.resolution === 'unsold' ? null : lot.winnerSeatId) : null;
+  const ahead = lot ? (bidding ? lot.deal?.seatId ?? lot.highestBidderSeatId : lot.resolution === 'unsold' ? null : lot.winnerSeatId) : null;
   return (
     <div ref={ref} data-manager-bar="" className="mx-auto flex w-full max-w-3xl flex-col gap-1" style={{ marginBottom: MANAGER_BAR_GAP }}>
       {tallRows(seats.length).map((row) => (
