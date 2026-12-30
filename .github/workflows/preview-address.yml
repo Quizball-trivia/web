@@ -1,0 +1,45 @@
+# Each pull request gets its own copy of the site on Railway (project web-previews). Railway tells GitHub only the address
+# of its own dashboard, so this records the copy's real address: the pull request shows it, and QuizBall HQ reads it there.
+name: preview address
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+concurrency:
+  group: preview-address-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  address:
+    # Railway builds no copy for forks and bots.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      deployments: write
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      ADDRESS: https://web-web-previews-pr-${{ github.event.pull_request.number }}.up.railway.app
+    steps:
+      - name: Wait for the copy and record its address
+        run: |
+          state=pending
+          for _ in $(seq 1 90); do
+            state=$(gh api "repos/$REPO/commits/$SHA/statuses?per_page=100" --jq '[.[] | select(.context | startswith("web-previews"))][0].state // "pending"' || echo pending)
+            [ "$state" = pending ] || break
+            sleep 15
+          done
+          if [ "$state" != success ]; then
+            echo "::warning::No preview for this commit (Railway said: $state)."
+            exit 0
+          fi
+          id=$(jq -n --arg sha "$SHA" '{ref: $sha, environment: "preview", transient_environment: true, auto_merge: false, required_contexts: []}' |
+            gh api "repos/$REPO/deployments" --input - --jq .id)
+          gh api "repos/$REPO/deployments/$id/statuses" -f state=success -f environment_url="$ADDRESS" --silent
+          echo "Preview: $ADDRESS" >> "$GITHUB_STEP_SUMMARY"
