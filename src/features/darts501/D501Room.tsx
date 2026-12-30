@@ -11,6 +11,7 @@ import { motion } from "motion/react";
 import { Target } from "lucide-react";
 import { aproximadoCopy } from "@/features/aproximado/aproximado.copy";
 import { DuelAvatar } from "@/features/duel/DuelAvatar";
+import { ANSWER_MAX_LENGTH } from "@/features/tenable/tenable.api";
 import { SuggestBox, type SuggestLookup } from "@/features/tenable/SuggestBox";
 import { GameBrief } from "@/features/online-kit/GameBrief";
 import { wordSharedCopy } from "@/features/wordgames/copy";
@@ -132,7 +133,9 @@ export function D501Board({ view, snapshot, room, locale, error, lookup }: { vie
   const feedbackLine = view.phase === "turn" && (
     <div className="mt-2">
       {leader && <p data-d501-finishing className="mb-2 rounded-xl bg-brand-yellow px-3 py-2 text-sm font-bold text-black">{t.lastThrows(nameOf(leader.seat), leader.at)}</p>}
-      <DartFeedback locale={locale} last={last} mine={last?.by === me} prefix={last && last.by !== me ? nameOf(last.by) : undefined} />
+      <DartFeedback locale={locale} last={last} mine={last?.by === me} prefix={last && last.by !== me ? nameOf(last.by) : undefined}
+        disabled={!myTurn || busy || !room.connected}
+        onPick={myTurn ? (choice) => room.send({ type: "throw", epoch: view.epoch, attempt: view.attempt, text: choice.label.slice(0, ANSWER_MAX_LENGTH), pick: choice.eid }) : undefined} />
       {error && <p role="alert" className="mt-1 text-sm font-semibold text-brand-red-light">{roomCopy.errors[error] ?? roomCopy.errors.default}</p>}
     </div>
   );
