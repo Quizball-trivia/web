@@ -69,6 +69,17 @@ function wideSpots(count: number): RoomSpot[] {
   return line(count, step).map((x, index) => [x, index % 2 === 0 ? 2.3 : 0.2]);
 }
 
+/**
+ * The rows a table stands in on an upright phone, from the top of the screen down, as places in the table's order:
+ * the gallery first, then the floor.
+ */
+export function tallRows(count: number): number[][] {
+  const places = Array.from({ length: count }, (_, index) => index);
+  if (count <= 4) return [places];
+  const front = count - Math.ceil(count / 2);
+  return [places.slice(front), places.slice(0, front)];
+}
+
 /** A phone held upright: one row up to four, then a front row on the floor and a back row on the gallery. */
 function tallSeating(count: number): Pick<RoomSeating, 'spots' | 'gallery'> {
   if (count <= 4) return { spots: line(count, 1.6).map((x) => [x, 1.8]), gallery: null };

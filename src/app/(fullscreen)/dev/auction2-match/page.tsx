@@ -301,7 +301,7 @@ function Stages() {
       manager: managerLot ? DEV_MANAGER : null,
       footballer: managerLot
         ? { id: 'manager:dev', name: DEV_MANAGER.name, positionGroup: 'FWD', imageUrl: null, currentClub: null, nationality: null, league: null }
-        : { ...striker, rating: sold ? striker.rating : undefined, version: 'prime' },
+        : { ...striker, rating: sold ? striker.rating : undefined, version: 'prime', currentClub: 'Example City FC', nationality: 'Netherlands' },
       eligibleSeatIds: state.seats.map((seat) => seat.seatId), outSeatIds: [],
       bids,
       highestBidderSeatId: top.seatId, highestBid: top.amount, minBid: top.amount + M,
