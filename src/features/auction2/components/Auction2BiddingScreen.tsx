@@ -15,7 +15,7 @@ import { POS_COLORS, poppins } from '@/features/auction/constants/auction.consta
 const heavy = { ...poppins, fontWeight: 700 } as const;
 import { SCREEN_GLOW } from '@/features/auction/components/shared/ScreenBackdrop';
 import { AuctionScreen } from '@/features/auction/components/shared/AuctionScreen';
-import { myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
+import { lineFilled, myLotStatus, seatOf, squadAverage, squadCount } from '../logic';
 import { lineBySlot, playedRating } from '../positions';
 import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside, squadStripFits } from '../roomLayout';
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
@@ -25,6 +25,7 @@ import { POSITIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2Re
 import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
+import { Auction2ManagerBar, MANAGER_BAR_GAP } from './Auction2ManagerBar';
 import { AuctionRoom } from './AuctionRoom';
 import { BotTakeoverTag } from './BotTakeover';
 import { SilentAnnouncement, SilentControls, SilentReveal, useSilentReveal } from './Auction2SilentLot';
@@ -135,7 +136,8 @@ function BiddingRoom({
   // How much of the room the controls cover, so the room can frame itself in the rest.
   const dockRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const [insets, setInsets] = useState({ controls: 0, strip: 0, width: 0, height: 0, side: 0 });
+  const barRef = useRef<HTMLDivElement>(null);
+  const [insets, setInsets] = useState({ controls: 0, strip: 0, bar: 0, width: 0, height: 0, side: 0 });
   // A phone held sideways: the controls stand beside the room, which gets the whole height.
   const sideways = useSideways();
   useEffect(() => {
@@ -145,13 +147,15 @@ function BiddingRoom({
       // The squad strip is counted apart: whether the squad fits beside the room must not depend on the strip it would replace.
       const stripEl = dockRef.current?.querySelector<HTMLElement>('[data-squad-strip]');
       const stripHeight = stripEl && !sideways ? stripEl.offsetHeight + SQUAD_STRIP_GAP : 0;
-      const height = sideways ? 0 : (dockRef.current?.offsetHeight ?? 0) - stripHeight;
+      // So is the managers' bar: it takes the place of the plates under their feet.
+      const barHeight = barRef.current ? barRef.current.offsetHeight + MANAGER_BAR_GAP : 0;
+      const height = sideways ? 0 : (dockRef.current?.offsetHeight ?? 0) - stripHeight - barHeight;
       const side = sideways ? dockRef.current?.offsetWidth ?? 0 : 0;
       const roomHeight = roomRef.current?.clientHeight ?? 0;
       // The controls come and go with the manager's turn; the room is framed for the tallest they get, so it never moves.
       setInsets((old) => {
         const controls = old.width === width && !sideways && !old.side ? Math.max(old.controls, height) : height;
-        return old.controls === controls && old.strip === stripHeight && old.width === width && old.height === roomHeight && old.side === side ? old : { controls, strip: stripHeight, width, height: roomHeight, side };
+        return old.controls === controls && old.strip === stripHeight && old.bar === barHeight && old.width === width && old.height === roomHeight && old.side === side ? old : { controls, strip: stripHeight, bar: barHeight, width, height: roomHeight, side };
       });
     };
     const observer = new ResizeObserver(measure);
@@ -161,6 +165,8 @@ function BiddingRoom({
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [webgl, sideways]);
   const low = insets.height < 480;
+  // An upright phone: the managers' names and numbers stand in a bar over the controls, where all of them can be read.
+  const bar = insets.width > 0 && insets.width < 576 && !sideways;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
   const beside = wallSquadShown ? null : squadBeside(insets.width, insets.height - insets.controls, state.seats.length);
   const categoryTitle = state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null;
@@ -190,7 +196,7 @@ function BiddingRoom({
   const [squadOpen, setSquadOpen] = useState(false);
   const squadShown = wallSquadShown || beside !== null;
   // On a phone his squad is always there as a strip over the controls. (Without the height for it, the button in the header.)
-  const strip = !squadShown && !low && squadStripFits(insets.height - insets.controls, state.seats.length);
+  const strip = !squadShown && !low && squadStripFits(insets.height - insets.controls - Math.max(0, insets.bar - PLATE_ROOM), state.seats.length);
   const showSquad = () => { if (!squadShown) setSquadOpen(true); };
   // The window grew until the squad stands beside the room: the sheet is closed for good, not only while it does.
   if (beside && squadOpen) setSquadOpen(false);
@@ -275,11 +281,12 @@ function BiddingRoom({
             viewSeatId={viewedSeat?.seatId ?? null}
             onView={(seatId) => { onView(seatId); showSquad(); }}
             insetRight={beside?.inset ?? insets.side}
-            insetBottom={insets.controls + insets.strip}
+            insetBottom={insets.controls + insets.strip + insets.bar}
             insetStrip={insets.strip}
             // On a narrow screen the header and the clock; on a wider one the clock is in the controls and the boards may reach the top.
             insetTop={insets.width >= 576 ? (low ? 44 : 16) : 100}
             compact={low}
+            noPlates={bar}
             reactions={muted ? undefined : reactions}
             photoRef={photoRef}
             photoGone={flying || landed}
@@ -327,14 +334,24 @@ function BiddingRoom({
         <div ref={dockRef} inert={sheetOpen} data-side-controls={sideways || undefined} className={sideways
           ? '@container pointer-events-none absolute inset-y-0 right-0 z-20 flex w-[min(24rem,48%)] flex-col justify-end py-2 pl-1 pr-[calc(env(safe-area-inset-right)+0.5rem)] *:pointer-events-auto *:shrink-0'
           : 'absolute inset-x-0 bottom-0 z-20 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] @2xl:px-4 @2xl:pb-4'}>
-          {/* Floats over the floor in front of the controls: it is not part of their height, so the room does not move for it. */}
-          <div className={sideways ? 'mb-2 [@media(max-height:360px)]:hidden' : 'pointer-events-none absolute inset-x-2 bottom-full mb-2 flex justify-center @2xl:inset-x-4'}>
+          {/* Floats over the floor in front of the controls: it is not part of their height, so the room does not move for it. Clear of the managers' numbers. */}
+          <div className={sideways ? 'mb-2 [@media(max-height:360px)]:hidden' : `pointer-events-none absolute inset-x-2 bottom-full flex justify-center @2xl:inset-x-4 ${bar ? 'mb-2' : 'mb-20'}`}>
             <div className="pointer-events-auto w-full max-w-xl">{hint}</div>
           </div>
           {reacting && (
             <div className="mx-auto mb-1.5 flex w-full max-w-3xl justify-end">
               <ReactionButton onReact={reacting} owned={emotes} place="auctionBid" matchId={state.matchId} />
             </div>
+          )}
+          {bar && (
+            <Auction2ManagerBar
+              ref={barRef}
+              state={state}
+              lot={lot}
+              selfSeatId={selfSeat?.seatId ?? null}
+              viewSeatId={viewedSeat?.seatId ?? null}
+              onView={(seatId) => { onView(seatId); showSquad(); }}
+            />
           )}
           {strip && (
             <SquadStrip
@@ -536,7 +553,7 @@ function RoomDock({
               <span className="min-w-0 max-w-full truncate">{footballer.name}</span>
               <VersionTag version={footballer.version} size="sm" />
             </p>
-            {details.length > 0 && <p className="truncate text-xs text-white/70 @2xl:text-xs" style={poppins}>{details.join(' · ')}</p>}
+            {details.length > 0 && <p className={`${lot.manager ? 'line-clamp-2 leading-tight' : 'truncate'} text-xs text-white/70 @2xl:text-xs`} style={poppins}>{details.join(' · ')}</p>}
           </div>
         </div>
         <div className="shrink-0 text-right" role="status" aria-live="polite">
@@ -622,6 +639,7 @@ function SeatStrip({
         const out = Boolean(lot?.outSeatIds.includes(seat.seatId));
         const dim = (seat.forfeited && !seat.botTakeover) || (bidding && (!inLot || out));
         const average = squadAverage(seat);
+        const line = lot ? lineFilled(seat, lot.positionGroup, state.required) : null;
         return (
           <button
             key={seat.seatId}
@@ -643,11 +661,12 @@ function SeatStrip({
                 {seat.botTakeover && <Bot className="size-3.5 shrink-0 text-brand-yellow" aria-label={t('auction2.botPlays')} />}
                 {isSelf && <span className="shrink-0 text-xs text-brand-yellow">{t('auctionGame.you')}</span>}
               </span>
-              <span className="mt-1 flex items-center gap-2 text-xs tabular-nums text-white/70 sm:text-xs" style={poppins}>
+              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums text-white/70 sm:text-xs" style={poppins}>
                 <span className="text-brand-green">{formatMoney(seat.budget)}</span>
                 {lot?.resolution === 'unsold' && lot.penalties.filter((penalty) => penalty.seatId === seat.seatId).map((penalty) => (
                   <span key={penalty.seatId} className="rounded-md bg-brand-red px-1.5 text-play-ink" data-penalty={seat.seatId}>−{formatMoney(penalty.amount)}</span>
                 ))}
+                {line && lot && <span className="whitespace-nowrap text-white">{lot.positionGroup} {line.have}/{line.need}</span>}
                 <span>{squadCount(seat)}/{total}</span>
                 {average !== null && <span className="text-white/70">{average.toFixed(1)}</span>}
               </span>
@@ -970,10 +989,12 @@ function FlyingPhoto({ footballer }: { footballer: Auction2Lot['footballer'] }) 
 }
 
 const SQUAD_STRIP_GAP = 6;
+/** What a row of name plates in the room takes, which the bar gives back when it stands there instead. */
+const PLATE_ROOM = 50;
 
 /** The manager's whole squad in one line, for a phone: a place per player, filled with his rating. A tap or a swipe up opens it. */
 export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, target, onOpen }: {
-  /** Little room above the controls, or a crowded table: the places only, in one line. */
+  /** Little room above the controls, or a crowded table: the places and how many are filled, in one line. */
   slim?: boolean;
   seat: Auction2Seat;
   required: Auction2State['required'];
@@ -1029,7 +1050,7 @@ export function SquadStrip({ slim = false, seat, required, isSelf, pendingId, ta
             })}
           </span>
         ))}
-        {slim && <ChevronUp className="size-4 text-white/70" />}
+        {slim && <span className="flex items-center text-xs tabular-nums text-white/70">{signed.length - arriving}/{total}<ChevronUp className="size-4" /></span>}
       </span>
     </motion.button>
   );

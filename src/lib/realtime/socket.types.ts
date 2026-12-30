@@ -2115,6 +2115,7 @@ export interface ClientToServerEvents {
   'auction:bid': (data: AuctionBidPayload) => void;
   'auction2:bid': (data: { matchId: string; lotId: string; amount: number; sealed?: true }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
+  'auction2:ban_pack': (data: { matchId: string; slug: string }) => void;
   'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
   'auction2:transfer': (data: { matchId: string; choice: { inId: string; outId: string } | null }) => void;

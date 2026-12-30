@@ -33,6 +33,10 @@ export interface RoomStage {
   insetStrip?: number;
   /** Height of the name plates under the managers' feet, kept clear of the controls. */
   labelReserve?: number;
+  /** A phone held upright: its managers stand shoulder to shoulder under the lot, however tall the controls grow. */
+  upright?: boolean;
+  /** The packs are being blocked: they hang over the picture, so the camera takes in the managers only and the gold frame is away. */
+  drafting?: boolean;
   leader: number;
   out: boolean[];
   /** The seat that just bid, and when. */
@@ -61,6 +65,9 @@ export function gavelAngle(t: number): number {
   return 0.06 + (rest - 0.06) * smooth((t - 0.5) / 0.6);
 }
 
+/** While the packs are being blocked the picture ends here: over a raised paddle. */
+const DRAFT_ROOF = 3.7;
+
 function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
   const size = useThree((three) => three.size);
   const gavel = useRef<THREE.Group>(null);
@@ -88,7 +95,7 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const availW = Math.max(120, size.width - s.insetRight - 16);
     const availH = Math.max(120, size.height - top - bottom);
     const strip = s.insetStrip ?? 0;
-    const tall = (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom + strip) < WIDE_ROOM;
+    const tall = s.upright || (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom + strip) < WIDE_ROOM;
     // The squad hangs on the wall only when it would be big enough to read.
     const short = !tall && availH + strip < 400;
     const shape: RoomShape = tall ? 'tall' : short ? 'short' : 'wide';
@@ -97,7 +104,7 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     // The gold frame the lot hangs in on the back wall, sized every frame from the layout.
     if (frame.current) {
       const rect = layout.display;
-      frame.current.visible = rect !== null;
+      frame.current.visible = rect !== null && !s.drafting;
       if (rect) { frame.current.position.set(rect.x, rect.y, 0); frame.current.scale.set(rect.width, rect.height, 1); }
     }
     // On a tall screen (or with someone standing in front of it) the lectern stands behind the line, raised so the gavel shows over their heads.
@@ -111,13 +118,13 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     }
     const left = Math.min(...spots.map((spot) => spot[0]));
     const right = Math.max(...spots.map((spot) => spot[0]));
-    const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}:${count}:${shape}`;
+    const key = `${size.width}:${size.height}:${s.insetRight}:${top}:${bottom}:${count}:${shape}:${s.drafting ? 1 : 0}`;
     if (s.cut) framed.current = '';
     else if (framed.current !== key) {
       framed.current = key;
       camera.fov = FOV;
-      const rects = [layout.display, layout.squad].filter((rect): rect is WallRect => rect !== null);
-      const roof = Math.max(...rects.map((rect) => rect.y + rect.height * 0.55)) + 0.15;
+      const rects = s.drafting ? [] : [layout.display, layout.squad].filter((rect): rect is WallRect => rect !== null);
+      const roof = s.drafting ? DRAFT_ROOF : Math.max(...rects.map((rect) => rect.y + rect.height * 0.55)) + 0.15;
       const pad = tall ? 1.0 : 1.5;
       const front = Math.max(...spots.map((spot) => spot[1]));
       const lookY = tall ? 3.4 : 2.95;
