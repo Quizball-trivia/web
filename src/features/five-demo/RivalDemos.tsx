@@ -2,7 +2,7 @@
 
 /** Dev: the opponent versions of the games that moved onto the show set. */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AproximadoBoard, AproximadoFrame, AproximadoPodium } from '@/features/aproximado/AproximadoRoom';
 import { closestStage } from '@/features/aproximado/closest.stage';
 import { roomClosestView } from '@/features/aproximado/closest.view';
@@ -27,12 +27,19 @@ export const MinuteDemo = (p: DemoProps) => <RivalDemo {...p} game={minuteGame} 
 export const CountdownDuelDemo = (p: DemoProps) => <RivalDemo {...p} game={countdownGame} screens={countdownDuelScreens} />;
 export const CareerDuelDemo = (p: DemoProps) => <RivalDemo {...p} game={careerGame} screens={careerDuelScreens} />;
 
-export function ClosestDemo({ auto, tier, locale }: DemoProps) {
-  const { view, setView, snapshot, send } = useRivalGame(closestGame, auto);
+/** `game` (keep it stable): the questions it is played with. `loop`: a new game follows the podium by itself. */
+export function ClosestDemo({ auto, tier, locale, game = closestGame, loop = false }: DemoProps & { game?: typeof closestGame; loop?: boolean }) {
+  const { view, setView, snapshot, send } = useRivalGame(game, auto);
   const [run, setRun] = useState(0);
   const onStage = useMemo(() => roomClosestView(view, view.deadline), [view]);
   const secondsLeft = useSecondsLeft(view.deadline, Date.now);
-  const again = () => { setView(closestGame.start()); setRun((r) => r + 1); };
+  const again = () => { setView(game.start()); setRun((r) => r + 1); };
+  const over = view.phase === 'over';
+  useEffect(() => {
+    if (!loop || !over) return;
+    const id = window.setTimeout(() => { setView(game.start()); setRun((r) => r + 1); }, 6_000);
+    return () => window.clearTimeout(id);
+  }, [loop, over, game, setView]);
   return (
     <RivalStage key={run} spec={closestStage} snapshot={snapshot} view={onStage} locale={locale} tier={tier}>
       <AproximadoFrame>

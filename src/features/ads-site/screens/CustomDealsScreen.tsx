@@ -8,6 +8,7 @@ import { useAdsMemory, useToast } from "../context";
 import { useCatalogue, useLeads, useProposals } from "../hooks";
 import { LEAD_BUDGETS, LEAD_WANTS, can } from "../lib/copy";
 import { dayLabel, usd } from "../lib/format";
+import { owedCents, payFrom } from "../lib/wallet";
 import { useAdsSession } from "../session";
 import { OfferGrid, customOffers } from "../components/Placements";
 import { SiteFrame } from "../components/Shell";
@@ -23,8 +24,8 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
   const [confirming, setConfirming] = useState(false);
   const wallet = session.account?.wallet;
   const balance = wallet ? wallet.cashCents + wallet.creditCents : 0;
-  const creditUsed = wallet ? Math.min(wallet.creditCents, proposal.priceCents) : 0;
-  const shortBy = Math.max(0, proposal.priceCents - balance);
+  const { credit: creditUsed, short: shortBy } = payFrom(wallet ?? { cashCents: 0, creditCents: 0 }, proposal.priceCents);
+  const owed = wallet ? owedCents(wallet) : 0;
   const accept = useMutation({
     mutationFn: () => adsApi.acceptProposal(proposal.id),
     onSuccess: async () => {
@@ -57,7 +58,7 @@ function ProposalCard({ proposal }: { proposal: Proposal }) {
         <Modal title="Accept this proposal?" onClose={() => { if (!accept.isPending) setConfirming(false); }}>
           <p><b>{proposal.title}</b> costs <b>{usd(proposal.priceCents)}</b>, paid from your balance now.</p>
           {shortBy ? (
-            <div className="note warn" role="alert">Your balance is {usd(balance)}: {usd(shortBy)} short. Add funds first; nothing is charged until you accept.</div>
+            <div className="note warn" role="alert">{owed ? <>You owe {usd(owed)} for a returned card payment, so you are {usd(shortBy)} short.</> : <>Your balance is {usd(balance)}: {usd(shortBy)} short.</>} Add funds first; nothing is charged until you accept.</div>
           ) : (
             <div className="tblwrap plaintbl"><table className="fit"><tbody>
               <tr><td>Balance now</td><td className="r">{usd(balance)}</td></tr>

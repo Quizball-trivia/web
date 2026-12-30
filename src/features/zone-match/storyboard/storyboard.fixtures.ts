@@ -104,10 +104,8 @@ export class MatchBuilder {
   origin = 0;
   readonly frames: Frame[] = [];
   private n = 0;
-  private content: Content = CONTENT;
-
   /** `pool`: the categories the match is played from (the storyboard passes the local pool's when it can read it). */
-  constructor(readonly base: number, private readonly seed = 7, readonly pool: Category[] = CATEGORIES) {}
+  constructor(readonly base: number, private readonly seed = 7, readonly pool: Category[] = CATEGORIES, private readonly content: Content = CONTENT) {}
 
   private run(make: (now: number) => Action): this {
     const now = this.base + this.t;
@@ -239,9 +237,9 @@ function storyStats(pool: string[], salt: number): Record<string, DraftStat> {
 }
 
 /** Builds a scene twice: once to find where it starts, then on a clock where that start is `mountedAt`. */
-export function buildScene(build: (b: MatchBuilder) => MatchBuilder, mountedAt: number, seed?: number, pool?: Category[]): { frames: Frame[]; base: number } {
-  const probe = build(new MatchBuilder(0, seed, pool));
+export function buildScene(build: (b: MatchBuilder) => MatchBuilder, mountedAt: number, seed?: number, pool?: Category[], content?: Content): { frames: Frame[]; base: number } {
+  const probe = build(new MatchBuilder(0, seed, pool, content));
   const base = mountedAt - probe.origin;
-  const real = build(new MatchBuilder(base, seed, pool));
+  const real = build(new MatchBuilder(base, seed, pool, content));
   return { frames: real.frames.length > 0 ? real.frames : [{ at: 0, state: real.state }], base: base + real.origin };
 }

@@ -19,7 +19,7 @@ export const PLACEMENT_COPY: Record<string, PlacementCopy> = {
   boards: {
     id: "boards", name: "Stadium boards", goals: ["seen"],
     line: "Your brand on the LED boards around the pitch, in every match played on a stadium stage.",
-    where: "Kick Off, Tic Tac Toe, Sky Shot, friend rooms and the matchmaking stadium.",
+    where: "Kick Off, Tic Tac Toe, Longshot, friend rooms and the matchmaking stadium.",
     counted: "One viewable impression per game screen: at least half of one of your board panels in view and facing the camera for one continuous second. Later appearances on the same screen are reported as times shown and are not charged.",
     spec: "Image 1392 × 240 px (5.8 : 1), PNG or JPG, or type your name and we set it. No sound, no click.",
   },
@@ -177,10 +177,6 @@ export function ledgerText(row: Pick<LedgerRow, "kind" | "note">): { label: stri
   return { label, note: row.note };
 }
 
-export const BOARD_COLORS = ["#FFFFFF", "#101828", "#1645FF", "#0A7D4F", "#E4002B", "#FF6C0A", "#7A2BF5", "#FFE500"];
-/** Dark lettering on the two light boards, white on the rest. */
-export const inkFor = (bg: string) => (["#FFE500", "#FFFFFF"].includes(bg.toUpperCase()) ? "#0B1430" : "#FFFFFF");
-
 export const LEAD_WANTS: { id: string; label: string }[] = [
   { id: "cup", label: "Sponsored cup or event" },
   { id: "pack", label: "Brand question pack" },
@@ -193,7 +189,7 @@ export const LEAD_BUDGETS = ["Under $1,500", "$1,500 – $5,000", "$5,000 – $1
 
 /** The scene names the game reports with its events (`features/ads/sponsors` in the game): the stadium scenes, then the 2D screens. */
 export const GAME_LABEL: Record<string, string> = {
-  kickoff: "Kick Off", "tic-tac-toe": "Tic Tac Toe", "sky-shot": "Sky Shot", stage: "Other stadium games",
+  kickoff: "Kick Off", "tic-tac-toe": "Tic Tac Toe", "sky-shot": "Longshot", stage: "Other stadium games",
   search: "Matchmaking screen", "full-time": "Full-time screen", play: "Play page", daily: "Daily games",
 };
 export const DEVICE_LABEL: Record<string, string> = { phone: "Phone", computer: "Computer", tablet: "Tablet" };

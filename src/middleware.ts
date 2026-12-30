@@ -14,7 +14,7 @@ import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerS
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
 import { PARTNER_LAUNCH_TOKEN_PARAM } from "@/features/partner/partnerLaunchToken";
 import { adsFlagOn } from "@/features/ads/sponsors/flag";
-import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsSitePath, isAdsStagingHost } from "@/features/ads-site/adsHosts";
+import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsLiveGame, isAdsSitePath, isAdsStagingHost } from "@/features/ads-site/adsHosts";
 import type { CampaignQuizRoute } from "@/features/campaign-quiz/campaignQuiz.types";
 import { CONFIRMED_QUIZ_HEADER } from "@/features/campaign-quiz/campaignQuiz.confirmed";
 import { CAMPAIGN_HUB_FOLDER, campaignHubPath, campaignQuizPath, campaignSourceSlug, type CampaignQuizLocale } from "@/features/campaign-quiz/campaignQuiz.routes";
@@ -110,6 +110,7 @@ function frameAncestors(pathname: string, partner: PartnerSlug | null, host: str
   // Staging and local development only: HQ (in the CMS) shows the game previews, and the playground frames its own preview page.
   const previews = gamePreviewFrameAncestors(pathname, host);
   if (previews) return `frame-ancestors ${previews}`;
+  if (isAdsLiveGame(pathname, host)) return "frame-ancestors 'self'";
   // Local development only: the Quiz Match storyboard and /dev/devices (phone + desktop side by side) frame our own pages.
   if (process.env.NODE_ENV === "development") return "frame-ancestors 'self'";
   return "frame-ancestors 'none'";

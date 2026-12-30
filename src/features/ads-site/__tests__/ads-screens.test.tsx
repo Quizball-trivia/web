@@ -256,6 +256,27 @@ describe("accepting a proposal", () => {
   });
 });
 
+describe("a balance below zero, after a returned card payment", () => {
+  const owing: AdsSession = { ...signedIn, account: { ...account, advertiser: { ...account.advertiser, status: "active" }, wallet: { ...account.wallet, cashCents: -10547, creditCents: 20000 }, pendingPilotCreditCents: 0 } };
+
+  it("is called owed in the side bar and on the billing page, not refundable", async () => {
+    vi.spyOn(adsApi, "billing").mockResolvedValue({ ...billing, wallet: owing.account!.wallet });
+    renderWith(owing, <AppShell><BillingScreen /></AppShell>);
+    expect(await screen.findByText("Owed for a returned card payment. Your next top-up covers it first.")).toBeInTheDocument();
+    expect(screen.queryByText("Refundable on request")).toBeNull();
+    expect(screen.getByText("$105.47 owed for a returned payment · $200 ad credit")).toBeInTheDocument();
+  });
+
+  it("blocks a proposal that the ad credit alone would cover, as the server does", async () => {
+    vi.spyOn(adsApi, "proposals").mockResolvedValue([{ id: "p1", title: "The Lumo Cup", items: ["Weekend knockout"], priceCents: 7000, state: "sent", createdAt: null }]);
+    vi.spyOn(adsApi, "leads").mockResolvedValue([]);
+    renderWith(owing, <CustomDealsScreen catalogue={null} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept and pay from balance" }));
+    expect((await screen.findByRole("dialog", { name: "Accept this proposal?" })).textContent).toContain("You owe $105.47 for a returned card payment, so you are $105.47 short.");
+    expect(screen.queryByRole("button", { name: /Accept and pay \$/ })).toBeNull();
+  });
+});
+
 describe("the published counting rule", () => {
   it("says what the game measures, including what it does not subtract yet", () => {
     renderWith(signedOut, <RulesScreen />);
@@ -290,6 +311,45 @@ describe("what one person leaves in the browser", () => {
     expect(await screen.findByRole("button", { name: "no draft / no invite" })).toBeInTheDocument();
     expect(window.sessionStorage.getItem("qb-ads-draft")).toBeNull();
     expect(window.localStorage.getItem("qb-ads-invite")).toBeNull();
+  });
+
+  function Brand({ since }: { since?: number }) {
+    const { brand, setBrand, forgetPerson } = useAdsMemory();
+    return (
+      <>
+        <p>brand: {brand.text || "none"}</p>
+        <button type="button" onClick={() => setBrand({ ...brand, text: "Visitor" }, true)}>visitor</button>
+        <button type="button" onClick={() => setBrand({ ...brand, text: "Campaign" })}>campaign</button>
+        <button type="button" onClick={() => forgetPerson(since)}>forget</button>
+      </>
+    );
+  }
+
+  it("drops the brand of the last company, on sign-out and when someone else signs in", async () => {
+    window.localStorage.setItem("qb-ads-brand", JSON.stringify({ text: "Lumo", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null }));
+    const first = renderWith(signedOut, <Brand />);
+    expect(await screen.findByText("brand: Lumo")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: none")).toBeInTheDocument();
+    expect(window.localStorage.getItem("qb-ads-brand")).toBeNull();
+    expect(window.sessionStorage.getItem("qb-ads-brand")).toBeNull();
+    first.unmount();
+    renderWith(signedOut, <Brand since={1} />);
+    fireEvent.click(await screen.findByText("campaign"));
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: none")).toBeInTheDocument();
+  });
+
+  it("keeps a brand typed on the home page since the last person, also after a reload", async () => {
+    const first = renderWith(signedOut, <Brand />);
+    fireEvent.click(await screen.findByText("visitor"));
+    first.unmount();
+    renderWith(signedOut, <Brand since={1} />);
+    expect(await screen.findByText("brand: Visitor")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: Visitor")).toBeInTheDocument();
+    window.localStorage.removeItem("qb-ads-brand");
+    window.sessionStorage.removeItem("qb-ads-brand");
   });
 });
 
@@ -468,6 +528,18 @@ describe("the campaign builder", () => {
       await waitFor(() => expect(table.textContent).toContain("Stadium boardsTürkiye$24$500.00 · 100%17,000–21,000"), SLOW);
       expect(screen.getByText(/Your balance is \$140\. This budget needs \$360 more; you can add funds at the last step\./)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+    });
+
+    it("counts the pilot credit that is still on its way, and a debt that has to be made up", async () => {
+      vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+      const { unmount } = renderWith(withStatus("pending", 0), <BuilderScreen />);
+      expect(await screen.findByText("Your $250 pilot credit is added once your business is verified. It covers this budget.")).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText("Campaign budget, in US dollars"), { target: { value: "300" } });
+      expect(await screen.findByText(/This budget needs \$50 more; you can add funds under Billing\./)).toBeInTheDocument();
+      unmount();
+      store({ ...draft, step: 3 });
+      renderWith(withStatus("active", 30000, -10547), <BuilderScreen />);
+      expect(await screen.findByText("You owe $105.47 for a returned card payment, and have $300 of ad credit. This budget needs $105.47 more, including the $105.47 owed; you can add funds at the last step.")).toBeInTheDocument();
     });
 
     it("says calmly when the audience cannot use the whole budget, with one-tap ways to use more", async () => {
