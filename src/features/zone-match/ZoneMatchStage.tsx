@@ -189,7 +189,7 @@ export function ZoneMatchStage({
   );
   const attackerIsMe = shotAttacker === 'player';
 
-  // One clock, the scoreboard's. Not over face-up cards: no answer time is draining there (the panel counts to the question).
+  // The scoreboard's clock; a question also shows its own, large, beside the category (McqPanel). Not over face-up cards: no answer time is draining there (the panel counts to the question).
   const clockRunning = ['category', 'cards', 'mcq', 'numeric'].includes(state.battleStep);
   const mcqOpen = state.battleStep === 'mcq' && state.mcq !== null;
 
@@ -870,6 +870,9 @@ function Blackout() {
   );
 }
 
+/** The question's clock turns red for its last seconds. */
+const TIMER_URGENT_S = 3;
+
 /**
  * PossessionQuestionPanel fed through an adapter: the cards' option effects (50/50 removals, Muddy Pitch's reshuffle,
  * Second Ball's spent miss) become a view of the question, and taps map back to the real option index.
@@ -1040,6 +1043,7 @@ export function McqPanel({
             counterContent={
               state.shootout ? undefined : (
                 <CategoryBanner
+                  wrap
                   category={mcq.offCategory ? null : questionCategory}
                   name={mcq.offCategory ? c.banner.general : mcq.categoryName}
                   label={mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : fill(c.banner.theirAttack, { name: shortName(opponentName) })}
@@ -1047,7 +1051,8 @@ export function McqPanel({
               )
             }
             // At the reveal the time is over: the step's own clock would count up again.
-            timeRemaining={state.shootout ? (revealed ? 0 : shownLeft) : null}
+            timeRemaining={revealed ? 0 : shownLeft}
+            timerUrgent={!revealed && !reading && mine === null && shownLeft !== null && shownLeft <= TIMER_URGENT_S}
             showOptions={!dark && !reading}
             answersOpen={revealed || mine !== null || (!reading && !closed)}
             selectedAnswer={toView(mine)}
