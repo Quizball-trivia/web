@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useIdentityLoadout, useSetIdentityLoadout } from "@/features/flair/api";
 import { cn } from "@/lib/utils";
-import { STADIUMS, type HomeStadiumId } from "./catalog";
+import { STADIUMS, STAR_STADIUMS, type HomeStadiumId } from "./catalog";
 import { useStadiumPreview } from "./useStadiumPreview";
 import { StadiumPhoto } from "./StadiumPhoto";
 import { stadiumLoadout, stadiumName, useStadiumCatalogue } from "./store/StadiumsStoreSection";
@@ -30,7 +30,7 @@ export function ProfileStadiumPicker({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const preview = useStadiumPreview(loadout?.enabled === false);
   const mine = preview ?? stadiumLoadout(loadout);
-  const owned = STADIUMS.filter((s) => mine.owned.includes(s.id));
+  const owned = [...STAR_STADIUMS, ...STADIUMS].filter((s) => mine.owned.includes(s.id));
 
   useEffect(() => {
     if (!open) return;

@@ -3636,7 +3636,7 @@ export function FootballGridFlowScreen() {
               showCoins={!(gridRank?.state === 'settled' && gridRank.coins)}
             />
           )}
-          <WithoutShirt ranked={counts}><ResultOffer className="mt-4" /></WithoutShirt>
+          <WithoutShirt ranked={counts}><ResultOffer className="mt-4" rivalLook={grid.opponent?.avatarCustomization} /></WithoutShirt>
           </div>
 
           <GridSeriesReview

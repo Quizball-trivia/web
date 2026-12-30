@@ -670,7 +670,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
         <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
       </>}
       shirt={<SaveForShirt ranked={rated} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
-      offer={<WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} /></WithoutShirt>}
+      offer={<WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} rivalLook={seats.opponent.avatarCustomization} /></WithoutShirt>}
       emotes={emotes}
       state={view.match}
       player={seats.player}

@@ -6,10 +6,7 @@ import {
   DEFAULT_HAIR_ID,
   DEFAULT_JERSEY_ID,
   DEFAULT_SKIN_ID,
-  FACIAL_HAIR_IDS,
-  GLASSES_IDS,
-  HAIR_IDS,
-  JERSEY_IDS,
+  type AvatarSlot,
   SKIN_IDS,
   getSkinPart,
 } from "@/lib/avatars/parts";
@@ -110,6 +107,9 @@ export function encodeAvatarCustomization(c: AvatarCustomization): string {
   return `${AVATAR_URI_PREFIX}${c.skin}${qs ? `?${qs}` : ""}`;
 }
 
+/** The part, when this build knows it and it goes in this slot (the store's, the earned ones and the Star Packs'). */
+const partIn = (slot: AvatarSlot, id: string | null) => (id && getAvatarPart(id)?.slot === slot ? id : undefined);
+
 /**
  * Decode a `qb-avatar:` URI back into a customization. Returns null for non-encoded values
  * (URLs, asset paths, raw color strings).
@@ -121,10 +121,10 @@ export function decodeAvatarCustomization(value: string | null | undefined): Ava
   const params = new URLSearchParams(query ?? "");
   return {
     skin: readKnownParam(skin || DEFAULT_SKIN_ID, SKIN_IDS) ?? DEFAULT_SKIN_ID,
-    jersey: readKnownParam(params.get("jersey"), JERSEY_IDS),
-    hair: readKnownParam(params.get("hair"), HAIR_IDS),
-    glasses: readKnownParam(params.get("glasses"), GLASSES_IDS),
-    facialHair: readKnownParam(params.get("facial"), FACIAL_HAIR_IDS),
+    jersey: partIn("jersey", params.get("jersey")) as AvatarCustomization["jersey"],
+    hair: partIn("hair", params.get("hair")) as AvatarCustomization["hair"],
+    glasses: partIn("glasses", params.get("glasses")) as AvatarCustomization["glasses"],
+    facialHair: partIn("facialHair", params.get("facial")) as AvatarCustomization["facialHair"],
     ...Object.fromEntries([...EXTRA_SLOTS, ...KIT_SLOTS].flatMap(slot => {
       const id = params.get(slot);
       return id && getAvatarPart(id)?.slot === slot ? [[slot, id]] : [];
@@ -154,13 +154,15 @@ export function decodeAvatarCustomization(value: string | null | undefined): Ava
 export function customizationFromAvatarValue(value: string | null | undefined): AvatarCustomization {
   const decoded = decodeAvatarCustomization(value);
   if (decoded) {
+    // Nobody checks who owns what in this value: what only a Star Pack holds is left out.
+    const worn = Object.fromEntries(Object.entries(decoded).filter(([, id]) => !getAvatarPart(id)?.packOnly)) as AvatarCustomization;
     return {
-      ...decoded,
-      skin: decoded.skin || DEFAULT_SKIN_ID,
-      jersey: decoded.jersey,
-      hair: decoded.hair,
-      glasses: decoded.glasses,
-      facialHair: decoded.facialHair,
+      ...worn,
+      skin: worn.skin || DEFAULT_SKIN_ID,
+      jersey: worn.jersey,
+      hair: worn.hair,
+      glasses: worn.glasses,
+      facialHair: worn.facialHair,
     };
   }
   if (typeof value === "string" && isAvatarUrl(value)) {
