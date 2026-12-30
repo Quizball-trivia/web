@@ -8,6 +8,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreProducts } from "@/lib/queries/store.queries";
 import { cn } from "@/lib/utils";
+import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { clearToxicInterest, freshInterest, useToxicInterest, type ToxicInterest } from "@/features/store/toxic/interest";
 import { TOXIC } from "@/features/store/toxic/catalog";
 import { ToxicReel } from "@/features/store/toxic/ToxicReel";
@@ -21,9 +22,12 @@ import { chestsFrom, formatUsd, useRealMoneyOffers, type ChestView, type RealMon
 
 type Why = ToxicInterest["why"] | null;
 
-/** The one bundle to show: the Toxic Cards to who has just asked for one or been hit by one, else the Fan Kit; never one already bought. */
-export function pickOffer(chests: readonly ChestView[], offers: ReadonlyMap<string, RealMoneyOffer>, why: Why): { chest: ChestView; offer: RealMoneyOffer } | null {
-  const order = why ? ["toxic_cards", "fan_kit"] : ["fan_kit", "toxic_cards"];
+/**
+ * The one bundle to show: the Toxic Cards to who has just asked for one or been hit by one, else the Toxic Cards and the
+ * Fan Kit by turns (`last`: the one shown before this); never one already bought.
+ */
+export function pickOffer(chests: readonly ChestView[], offers: ReadonlyMap<string, RealMoneyOffer>, why: Why, last: string | null = null): { chest: ChestView; offer: RealMoneyOffer } | null {
+  const order = why || last !== "toxic_cards" ? ["toxic_cards", "fan_kit"] : ["fan_kit", "toxic_cards"];
   for (const tier of order) {
     const chest = chests.find((c) => c.tier === tier);
     const offer = chest && offers.get(chest.slug);
@@ -42,10 +46,12 @@ export default function Offer({ rivalToxic = false, className }: { rivalToxic?: 
   const [held, setHeld] = useState<Why>(live);
   if (live && live !== held && held !== "locked") setHeld(live);
   useEffect(() => () => clearToxicInterest(), []);
-  if (!products || !data) return null;
-  const offers = new Map(data.offers.map((offer) => [offer.slug, offer]));
+  const [last] = useState(() => storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null));
   const why = held ?? (rivalToxic ? "rival" : null);
-  const pick = pickOffer(chestsFrom(products.items, offers), offers, why);
+  const offers = new Map(data?.offers.map((offer) => [offer.slug, offer]));
+  const pick = products && data ? pickOffer(chestsFrom(products.items, offers), offers, why, last) : null;
+  const shown = pick?.chest.tier;
+  useEffect(() => { if (shown) storage.set(STORAGE_KEYS.RESULT_OFFER, shown); }, [shown]);
   return pick ? <OfferCard {...pick} why={why} className={className} /> : null;
 }
 
