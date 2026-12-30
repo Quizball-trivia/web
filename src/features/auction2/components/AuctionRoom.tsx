@@ -129,6 +129,8 @@ interface AuctionRoomProps {
   /** The lot's picture in its frame: where the signed player's flight to the squad starts. */
   photoRef?: RefObject<HTMLDivElement | null>;
   photoGone?: boolean;
+  /** Before the auction: the packs are being blocked. The manager whose turn it is stands in the light, paddle up. */
+  draft?: { turnSeatId: string | null; bans: readonly { seatId: string }[] };
   /** Hung on the wall beside the lot when the screen is wide enough: the squad. */
   wallSquad?: ReactNode;
   /** Told whenever the room starts or stops having space for the squad on the wall. */
@@ -138,7 +140,7 @@ interface AuctionRoomProps {
 }
 
 /** The auction house: the managers in the room (four at a ranked table, two to ten at a friendly one), bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, insetStrip = 0, compact = false, noPlates = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, insetStrip = 0, compact = false, noPlates = false, draft, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
@@ -185,7 +187,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const still = useReducedMotion();
 
   const indexOf = (seatId: string | null | undefined) => seats.findIndex((seat) => seat.seatId === seatId);
-  const leader = lot && lot.resolution === null ? indexOf(lot.highestBidderSeatId) : -1;
+  const leader = draft ? indexOf(draft.turnSeatId) : lot && lot.resolution === null ? indexOf(lot.highestBidderSeatId) : -1;
   const winner = lot && lot.resolution !== null && lot.resolution !== 'unsold' ? indexOf(lot.winnerSeatId) : -1;
   const lastBid = lot && lot.bids.length > 0 ? lot.bids[lot.bids.length - 1] : null;
   const bidCount = lot?.bids.length ?? 0;
@@ -210,7 +212,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     stage.current.insetBottom = insetBottom;
     stage.current.insetTop = insetTop;
     stage.current.insetStrip = insetStrip;
-    stage.current.upright = noPlates;
+    // (While the packs are blocked the room is as wide as its screen says, plates or not.)
+    stage.current.upright = noPlates && !draft;
+    stage.current.drafting = Boolean(draft);
     // The name plates hang under the managers' feet: the room is framed to keep them above the controls.
     stage.current.labelReserve = Math.max(0, ...labels.current.map((label) => label?.offsetHeight ?? 0)) + (noPlates ? 6 : 14);
   });
@@ -244,6 +248,19 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     stage.current.bidAt = now;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lotId, bidCount, lastBidSeatId]);
+
+  // A pack blocked: its manager's paddle goes up, and the hammer comes down.
+  const blocks = draft?.bans.length ?? 0;
+  const blocker = blocks > 0 ? draft!.bans[blocks - 1].seatId : null;
+  const seenBlocks = useRef(blocks);
+  useEffect(() => {
+    if (blocks <= seenBlocks.current || !blocker) return;
+    seenBlocks.current = blocks;
+    const index = seats.findIndex((seat) => seat.seatId === blocker);
+    if (index >= 0) bidTimes.current[index] = performance.now();
+    stage.current.soldAt = performance.now();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocks, blocker]);
 
   // Sold: the hammer comes down twice.
   useEffect(() => {

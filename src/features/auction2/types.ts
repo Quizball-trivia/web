@@ -362,6 +362,20 @@ export interface Auction2TransferWindow {
   deals: Auction2TransferDeal[] | null;
 }
 
+/**
+ * Ranked: the table settles its pack before the formations. One pack more than managers; each blocks one in `order`,
+ * and the one left is played (`category`, null until then). Absent: the host chose the pack, or an older server drew it.
+ */
+export interface Auction2PackDraft {
+  packs: { slug: string; title: Record<string, string> }[];
+  order: string[];
+  bans: { seatId: string; slug: string }[];
+  /** Whose turn it is; null once the pack is settled. */
+  turnSeatId: string | null;
+  turnStartsAt: string;
+  turnEndsAt: string;
+}
+
 export interface Auction2State {
   matchId: string;
   version: number;
@@ -370,6 +384,7 @@ export interface Auction2State {
   required: Record<PositionGroup, number>;
   /** `drawnFrom`: on a drawn pack (ranked, practice), the slugs of every pack the draw was made from, this one included. */
   category: { id: string; slug: string; title: Record<string, string>; drawnFrom?: string[] } | null;
+  packDraft?: Auction2PackDraft;
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
