@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/api/api";
 import { apiFetch } from "@/lib/api/client";
+import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import type { paths } from "@/types/api.generated";
 import { useAuthStore } from "@/stores/auth.store";
@@ -28,7 +29,8 @@ export function useStarDeals(enabled = true, standard = readStandard()) {
   const country = useAuthStore((s) => s.user?.country ?? null);
   return useQuery({
     queryKey: [...STAR_PACKS_KEY, userId, club, country, standard ? "standard" : "local"],
-    queryFn: () => apiFetch("get", "/api/v1/store/real-money/star-packs", standard ? { query: { tier: "standard" } } : {}),
+    // Named for its account: another one signing it (a second tab) is refused, never shown as this one's.
+    queryFn: () => apiFetch("get", "/api/v1/store/real-money/star-packs", { headers: expectedUserHeaders(userId), ...(standard ? { query: { tier: "standard" as const } } : {}) }),
     enabled: enabled && SEASON_3_ENABLED && userId !== null && process.env.NEXT_PUBLIC_NATIVE_APP !== "1",
     staleTime: 30_000,
     // A refund elsewhere takes a pack away.

@@ -6,8 +6,9 @@ import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePlayer } from "@/contexts/PlayerContext";
+import { loadoutKey } from "@/features/flair/api";
 import { useBuyer } from "@/features/store/coins/LinePreview";
-import { LOCKER_KEY } from "@/features/zone-match/api/zoneItems";
+import { lockerKey, useZoneItemsSync, type ZoneLocker } from "@/features/zone-match/api/zoneItems";
 import { setBallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { updateMe } from "@/lib/api/endpoints";
 import { apiFetch } from "@/lib/api/client";
@@ -31,6 +32,7 @@ export function useWearStarPack() {
   const mine = useBuyer();
   const { updateStats } = usePlayer();
   const queryClient = useQueryClient();
+  const syncZone = useZoneItemsSync();
   const [busy, setBusy] = useState(false);
 
   /**
@@ -53,11 +55,16 @@ export function useWearStarPack() {
         auth.setAuthenticated({ ...auth.user, avatar_customization: saved.avatar_customization ?? look });
       },
       async () => {
-        await apiFetch("put", "/api/v1/zone-match/loadout", { body: { celebration: item, ball: item }, headers });
+        const { equipped } = await apiFetch("put", "/api/v1/zone-match/loadout", { body: { celebration: item, ball: item }, headers });
+        // A read sent before this write would put the old choice back when it lands.
+        await queryClient.cancelQueries({ queryKey: lockerKey(owner), exact: true });
+        queryClient.setQueryData<ZoneLocker>(lockerKey(owner), (old) => (old ? { ...old, equipped } : old));
         setBallStyle(item, owner);
       },
       async () => {
-        await apiFetch("put", "/api/v1/profile-items/loadout", { body: { stadium: item }, headers });
+        const loadout = await apiFetch("put", "/api/v1/profile-items/loadout", { body: { stadium: item }, headers });
+        await queryClient.cancelQueries({ queryKey: loadoutKey(owner), exact: true });
+        queryClient.setQueryData(loadoutKey(owner), loadout);
       },
     ];
     let all = true;
@@ -75,7 +82,7 @@ export function useWearStarPack() {
     } finally {
       done();
       setBusy(false);
-      void queryClient.invalidateQueries({ queryKey: LOCKER_KEY });
+      syncZone();
       void queryClient.invalidateQueries({ queryKey: ["profile-items"] });
     }
     if (!mineStill()) return false;

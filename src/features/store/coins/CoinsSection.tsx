@@ -387,6 +387,19 @@ function useShop() {
   const buyLabel = (slug: string, fallbackCents: number) =>
     (signedIn ? nativeStore ? device.price(slug) ?? "—" : formatUsd(offerBySlug.get(slug)?.quote.priceCents ?? fallbackCents) : t("store.rm.signInToBuy"));
 
+  // Back from Stripe with the browser's own button, the page returns as it was left: on the way out, with a sheet nobody can close.
+  const restored = useEffectEvent(() => {
+    setStarting(false);
+    setPending(null);
+    void offersQuery.refetch();
+    void starsQuery.refetch();
+  });
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => { if (event.persisted) restored(); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   const showStandard = useCallback(() => {
     markStandard();
     setStandard(true);
