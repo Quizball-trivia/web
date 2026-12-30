@@ -49,6 +49,8 @@ interface PossessionQuestionPanelProps {
   /** Takes the pill over from the counter text (the zone match puts the question's category there). */
   counterContent?: ReactNode;
   timeRemaining: number | null;
+  /** The last seconds: the clock turns red. */
+  timerUrgent?: boolean;
 
   showOptions: boolean;
   selectedAnswer: number | null;
@@ -150,6 +152,7 @@ export function PossessionQuestionPanel({
   counterLabel,
   counterContent,
   timeRemaining,
+  timerUrgent = false,
   showOptions,
   selectedAnswer,
   answerStates,
@@ -224,8 +227,9 @@ export function PossessionQuestionPanel({
 
   const questionPillClass =
     'flex items-center justify-center rounded-xl bg-brand-blue text-white';
-  const timerPillClass =
-    'flex shrink-0 items-center justify-center rounded-xl bg-brand-blue text-white tabular-nums';
+  const timerPillClass = `flex shrink-0 items-center justify-center rounded-xl tabular-nums ${
+    timerUrgent ? 'bg-brand-red text-play-ink' : 'bg-brand-blue text-white'
+  }`;
 
   const questionCounterLabel = counterLabel ?? (isPenaltyPhase
     ? isPenaltySuddenDeath
@@ -244,7 +248,7 @@ export function PossessionQuestionPanel({
   const questionPill = (
     <div
       className={`${questionPillClass} py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 ${compact ? 'min-h-[36px]' : 'min-h-[40px] sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px]'} ${
-        partyMatchHeader ? '' : 'px-5'
+        partyMatchHeader || (counterContent && timeRemaining !== null) ? '' : 'px-5'
       }`}
       style={{
         ...poppins,
@@ -260,8 +264,10 @@ export function PossessionQuestionPanel({
   // render no pill at all rather than a frozen 00.
   const timerPill = timeRemaining === null ? null : (
     <div
-      className={`${timerPillClass} ${compact ? 'h-[36px] w-[64px]' : 'h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]'}`}
-      style={{ ...poppins, fontSize: compact ? '14px' : 'clamp(14px, 2.2vw, 26px)' }}
+      // Beside a category (two lines) the clock is as tall as it, narrower on a phone, with large digits.
+      className={`${timerPillClass} ${counterContent ? `self-stretch font-bold ${compact ? 'w-[64px]' : 'w-[56px] sm:w-[92px] md:w-[116px] lg:w-[136px]'}` : compact ? 'h-[36px] w-[64px]' : 'h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]'}`}
+      style={{ ...poppins, fontSize: counterContent ? 'clamp(24px, 2.4vw, 32px)' : compact ? '14px' : 'clamp(14px, 2.2vw, 26px)' }}
+      data-question-timer={timerUrgent ? 'urgent' : 'running'}
     >
       {timerLabel}
     </div>
