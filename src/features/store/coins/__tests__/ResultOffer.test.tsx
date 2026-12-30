@@ -117,3 +117,13 @@ it("skips what is bought and never gets stuck on one", () => {
   expect(run([])).toEqual([null, null, null, null, null]);
   expect(nextTurn(() => true, "locked", "toxic_cards")).toBe("toxic_cards");
 });
+
+it("a toxic goal from a rival in a star's look: the Toxic Cards, or the look when those are already bought", () => {
+  mocks.stars = ["samba_magic", "curly_king"];
+  render(<Offer rivalToxic rivalLook={{ jersey: "jersey_star_curly_king_1" }} />);
+  expect(card()).toHaveTextContent("store.offer.toxicRival");
+  cleanup();
+  mocks.toxicClaimed = true;
+  render(<Offer rivalToxic rivalLook={{ jersey: "jersey_star_curly_king_1" }} />);
+  expect(star()).toHaveAttribute("data-star-strip", "curly_king");
+});
