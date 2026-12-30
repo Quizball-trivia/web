@@ -29,6 +29,7 @@ import {
 import {
   EXTRA_SLOTS,
   getPartsBySlot,
+  partOnSkin,
   type AvatarSlot,
   ALL_AVATAR_PARTS,
   HAIR_PARTS,
@@ -591,7 +592,7 @@ export function AvatarPicker({
                     <FigureItemIcon garment={kitSlot} colors={kitColors(kitSlot, part.id, draft.jersey)} art={part.art} className="w-full" />
                   ) : (
                     <Image
-                      src={part.asset}
+                      src={partOnSkin(part, draft.skin)?.asset ?? part.asset}
                       alt={partLabel(part)}
                       width={96}
                       height={96}
