@@ -1,6 +1,7 @@
 import { avatarAssetUrl } from "./assetUrl";
 import { COLLECTION_PARTS } from "./collection";
 import { FAN_JERSEY_PARTS, JERSEY_REDRAWS } from "./fanJerseys";
+import { STAR_PARTS } from "@/features/star-packs/parts";
 import { KIT_PARTS, type KitColors, type KitSlot } from "./kit";
 import type { AvatarCustomization } from "@/types/game";
 
@@ -54,6 +55,12 @@ export interface AvatarPart {
   localOnly?: boolean;
   /** Earned, never sold: hidden from the store and shown in the picker only once owned. */
   rewardOnly?: boolean;
+  /** Sold only inside a Star Pack: never in the store, and in the picker only once owned. */
+  packOnly?: boolean;
+  /** The same shirt with its number turned round: shown where the whole figure is drawn mirrored, so the number still reads. */
+  mirrored?: string;
+  /** Drawn like this on the two dark skins instead (a light stubble would disappear there). */
+  onDark?: { asset: string; position: AvatarPartPosition };
   group?: string;
   hideHair?: boolean;
   hairFrontPercent?: number;
@@ -753,6 +760,7 @@ export const ALL_AVATAR_PARTS: AvatarPart[] = [
   ...HAIR_PARTS,
   ...GLASSES_PARTS,
   ...FACIAL_HAIR_PARTS,
+  ...STAR_PARTS,
 ];
 
 const PART_BY_ID: Record<string, AvatarPart> = Object.fromEntries(
@@ -762,6 +770,12 @@ const PART_BY_ID: Record<string, AvatarPart> = Object.fromEntries(
 export function getAvatarPart(id: string | null | undefined): AvatarPart | null {
   if (!id) return null;
   return PART_BY_ID[id] ?? null;
+}
+
+const DARK_SKINS: ReadonlySet<string | undefined> = new Set(["skin_male_dark", "skin_male_dark_alt"]);
+/** The part as it is drawn on this skin. */
+export function partOnSkin(part: AvatarPart | null, skin: string | undefined): AvatarPart | null {
+  return part?.onDark && DARK_SKINS.has(skin) ? { ...part, ...part.onDark } : part;
 }
 
 export function getPartsBySlot(slot: AvatarSlot): AvatarPart[] {

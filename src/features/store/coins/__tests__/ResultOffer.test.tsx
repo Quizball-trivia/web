@@ -1,8 +1,12 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ChestView, RealMoneyOffer } from "../realMoney";
 
-const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false }));
+const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false, stars: undefined as string[] | undefined }));
+vi.mock("@/features/star-packs/offers", async (orig) => {
+  const real = await orig<typeof import("@/features/star-packs/offers")>();
+  return { ...real, useStarDeals: () => ({ isPending: false, data: mocks.stars && real.dealsOf({ tier: "standard", club: null, country: null, offers: mocks.stars.map((id) => ({ slug: `s3_star_${id}`, claimed: false, claimRefunded: false, priceCents: 499 })) } as never) }) };
+});
+vi.mock("../LinePreview", () => ({ useBuyer: () => ({ skin: "skin_male_white" }) }));
 const product = (slug: string, metadata: object, type = "chest") => ({ id: slug, slug, type, name: { en: slug }, description: {}, priceCents: 599, currency: "usd", metadata, displayAmount: 0 });
 vi.mock('../useCurrentCatalogue', () => ({ useCurrentCatalogue: () => {} }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
@@ -21,11 +25,11 @@ vi.mock("../realMoney", async (orig) => ({
 vi.mock("../OfferCards", () => ({ PlayerArt: () => null, useLaunchNote: () => null, fullPrice: () => null, StruckPrice: () => null }));
 vi.mock("@/features/store/toxic/ToxicReel", () => ({ ToxicReel: () => null }));
 
-const { default: Offer, pickOffer } = await import("../ResultOfferCard");
+const { default: Offer, nextTurn } = await import("../ResultOfferCard");
 const { noteToxicInterest } = await import("@/features/store/toxic/interest");
 
 const card = () => document.querySelector("[data-result-offer]");
-beforeEach(() => { window.sessionStorage.clear(); window.localStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false }); });
+beforeEach(() => { window.sessionStorage.clear(); window.localStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false, stars: undefined }); });
 afterEach(cleanup);
 
 it("offers the Toxic Cards and the Fan Kit by turns after ordinary matches, each opening its buy window", () => {
@@ -69,5 +73,47 @@ it("never offers what is bought, and nothing when both are", () => {
   mocks.toxicClaimed = true;
   render(<Offer />);
   expect(card()).toBeNull();
-  expect(pickOffer([{ tier: "toxic_cards", slug: "s3_toxic_cards" } as ChestView], new Map<string, RealMoneyOffer>(), "locked")).toBeNull();
+});
+
+const star = () => document.querySelector("[data-star-strip]");
+
+it("a star takes its turn: star, Toxic Cards, Fan Kit, and again", () => {
+  mocks.stars = ["samba_magic"];
+  const seen = Array.from({ length: 4 }, () => {
+    render(<Offer />);
+    const shown = star() ?? card();
+    const href = shown?.getAttribute("href");
+    cleanup();
+    return href;
+  });
+  expect(seen).toEqual(["/store?offer=s3_star_samba_magic", "/store?offer=s3_toxic_cards", "/store?offer=s3_fan_kit", "/store?offer=s3_star_samba_magic"]);
+});
+
+it("the look the rival wore comes first, whoever's turn it is; both bundles bought, a star is always left", () => {
+  mocks.stars = ["samba_magic", "curly_king"];
+  for (let match = 0; match < 2; match++) {
+    render(<Offer rivalLook={{ jersey: "jersey_star_curly_king_2" }} />);
+    expect(star()).toHaveAttribute("data-star-strip", "curly_king");
+    expect(star()).toHaveTextContent("starPacks.rivalLook");
+    cleanup();
+  }
+  Object.assign(mocks, { fanClaimed: true, toxicClaimed: true });
+  for (let match = 0; match < 2; match++) {
+    render(<Offer />);
+    expect(star()).not.toBeNull();
+    cleanup();
+  }
+});
+
+it("skips what is bought and never gets stuck on one", () => {
+  const run = (left: string[]) => {
+    let last: string | null = null;
+    return Array.from({ length: 5 }, () => (last = nextTurn((turn) => left.includes(turn), null, last)));
+  };
+  expect(run(["star", "toxic_cards", "fan_kit"])).toEqual(["star", "toxic_cards", "fan_kit", "star", "toxic_cards"]);
+  expect(run(["star", "toxic_cards"])).toEqual(["star", "toxic_cards", "star", "toxic_cards", "star"]);
+  expect(run(["star", "fan_kit"])).toEqual(["star", "fan_kit", "star", "fan_kit", "star"]);
+  expect(run(["star"])).toEqual(["star", "star", "star", "star", "star"]);
+  expect(run([])).toEqual([null, null, null, null, null]);
+  expect(nextTurn(() => true, "locked", "toxic_cards")).toBe("toxic_cards");
 });

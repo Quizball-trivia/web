@@ -59,7 +59,7 @@ const price = (slug: string, cents: number) => `$${((OFFERS.get(slug)?.quote.pri
 /** /dev/store-bundles: "buying" goes straight to the opening. */
 export function BundleLab() {
   const { t } = useLocale();
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [pending, setPending] = useState<Exclude<Pending, { kind: "star" }> | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [opening, setOpening] = useState<{ chest: ChestView; choice: string | null } | null>(null);
   const [coins, setCoins] = useState(0);

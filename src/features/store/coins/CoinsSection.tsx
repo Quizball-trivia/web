@@ -38,6 +38,8 @@ import { CoinRollUp } from "./Reveal";
 import { firstReturn } from "@/lib/analytics/storeSource";
 import { markStandard, readStandard } from "./standardPrices";
 import { useCurrentCatalogue } from "./useCurrentCatalogue";
+import { starPackOfSlug, type StarPack } from "@/features/star-packs/catalog";
+import { STAR_PACKS_KEY, useStarDeals, type StarDeal, type StarOffer } from "@/features/star-packs/offers";
 import { trackCheckout, trackCheckoutReturned } from "@/lib/analytics/game-events";
 import {
   REAL_MONEY_OFFERS_KEY,
@@ -69,6 +71,7 @@ const DRAW_AFTER_MS = 8_000;
 const GIVE_UP_AFTER_MS = 5 * 60_000;
 
 export type Pending =
+  | { kind: "star"; pack: StarPack; shirt: number; offer: StarOffer }
   | { kind: "pack"; pack: CoinPackView; offer: RealMoneyOffer }
   | { kind: "chest"; chest: ChestView; offer: RealMoneyOffer };
 
@@ -109,6 +112,10 @@ function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestVie
   );
 }
 
+const centsOf = (pending: Pending) => (pending.kind === "star" ? pending.offer.priceCents : pending.offer.quote.priceCents);
+/** What the open sheet would pay for: this quote, or null while its pick is missing. */
+const quoteOf = (pending: Pending, choice: string | null) => (pending.kind === "star" ? pending.offer : quoteFor(pending.offer, choice));
+
 /** The pick an opened offer starts with: a Fan Kit's is the server's (the versions the buyer doesn't own first), another bundle's is the buyer's to make. */
 const firstPick = (offer: RealMoneyOffer) => (offer.fanKit && offer.choices ? offer.quote.choice : null);
 
@@ -123,7 +130,7 @@ function reelFirst(chest: ChestView): ItemLine[] {
 
 /** Before Stripe: the pick (a Fan Kit's shirts), exactly what the quote gives, the price. The waiver line is on Stripe's page. */
 export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy, choice, setChoice }: {
-  pending: Pending | null;
+  pending: Exclude<Pending, { kind: "star" }> | null;
   onClose: () => void;
   onConfirm: (choice: string | null) => void;
   busy: boolean;
@@ -147,7 +154,7 @@ export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy,
     return coins === undefined ? [] : [[c.slug, coins] as const];
   })), [pending]);
   const text = useLineText();
-  const [look, setLook] = useState<{ sheet: Pending; slug: string } | null>(null);
+  const [look, setLook] = useState<{ sheet: NonNullable<typeof pending>; slug: string } | null>(null);
   /** The Toxic Cards show themselves one after another until one is picked. */
   const [tour, setTour] = useState(0);
   const lines = chest ? linesWithPick(chest, picked ? choice : null) : [];
@@ -310,6 +317,7 @@ export function usePurchaseReturn() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
     void queryClient.invalidateQueries({ queryKey: REAL_MONEY_OFFERS_KEY });
+    void queryClient.invalidateQueries({ queryKey: STAR_PACKS_KEY });
     void queryClient.invalidateQueries({ queryKey: REWARDS_QUERY_KEY });
     void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === "zone-match" || q.queryKey[0] === "moment-celebrations" || q.queryKey[0] === "profile-items" });
   }, [searchParams, pathname, router, queryClient]);
@@ -324,8 +332,10 @@ export function usePurchaseReturn() {
   };
 }
 
+const StarPackWindow = dynamic(() => import("@/features/star-packs/StarPackWindow").then((m) => m.StarPackWindow), { ssr: false });
 const PassStrip = dynamic(() => import("@/features/season-road/SeasonRoadBanners").then((m) => m.PassStrip), { ssr: false });
 
+const NO_STARS: readonly StarDeal[] = [];
 const NO_OFFERS: ReadonlyMap<string, RealMoneyOffer> = new Map();
 
 /**
@@ -343,6 +353,8 @@ function useShop() {
   const [standard, setStandard] = useState(() => typeof window !== "undefined" && readStandard());
   const offersQuery = useRealMoneyOffers(true, standard);
   const offers = offersQuery.data;
+  const starsQuery = useStarDeals(!nativeStore, standard);
+  const stars = starsQuery.data;
   useCurrentCatalogue(offers?.offers, products?.items);
   const offerBySlug = useMemo(() => new Map((offers?.offers ?? []).map((o) => [o.slug, o])), [offers]);
   const allPacks = useMemo(() => coinPacksFrom(products?.items ?? []), [products]);
@@ -375,6 +387,19 @@ function useShop() {
   const buyLabel = (slug: string, fallbackCents: number) =>
     (signedIn ? nativeStore ? device.price(slug) ?? "—" : formatUsd(offerBySlug.get(slug)?.quote.priceCents ?? fallbackCents) : t("store.rm.signInToBuy"));
 
+  // Back from Stripe with the browser's own button, the page returns as it was left: on the way out, with a sheet nobody can close.
+  const restored = useEffectEvent(() => {
+    setStarting(false);
+    setPending(null);
+    void offersQuery.refetch();
+    void starsQuery.refetch();
+  });
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => { if (event.persisted) restored(); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   const showStandard = useCallback(() => {
     markStandard();
     setStandard(true);
@@ -386,11 +411,11 @@ function useShop() {
       return;
     }
     if (!next) return;
-    setChoice(firstPick(next.offer));
+    setChoice(next.kind === "star" ? null : firstPick(next.offer));
     setRefreshing(false);
     setPendingOwner(useAuthStore.getState().user?.id ?? null);
     setPending(next);
-    trackCheckout("opened", next.offer.slug, next.offer.quote.priceCents);
+    trackCheckout("opened", next.offer.slug, centsOf(next));
   };
 
   // A link to one bundle or coin pack (`/store?offer=…`, from a result screen or an item too dear) opens on it. Once: then the link's word is dropped.
@@ -399,7 +424,7 @@ function useShop() {
   const wanted = params.get("offer");
   const wantedChest = wanted && signedIn && offersQuery.isSuccess ? chests.find((chest) => chest.slug === wanted) : undefined;
   const wantedPack = wanted && signedIn && offersQuery.isSuccess ? packs.find((pack) => pack.slug === wanted) : undefined;
-  const settled = Boolean(wanted) && signedIn && Boolean(products) && offersQuery.isSuccess
+  const settled = Boolean(wanted) && !starPackOfSlug(wanted) && signedIn && Boolean(products) && offersQuery.isSuccess
     && (offerBySlug.has(wanted!) || !offersQuery.isFetching);
   const openWanted = useEffectEvent(async (here: () => boolean) => {
     const offer = wanted ? offerBySlug.get(wanted) : undefined;
@@ -430,9 +455,31 @@ function useShop() {
     };
   }, [settled, wanted]);
 
+  // The same link to a Star Pack (`/store?offer=s3_star_…`): its window, also when it is the player's already.
+  const [openedId, setOpenedId] = useState<{ id: string; owner: string | null } | null>(null);
+  // Read from what the server says now: refunded meanwhile, it closes.
+  const openedStar = openedId?.owner === userId ? stars?.find((s) => s.pack.id === openedId?.id && s.offer.claimed) : undefined;
+  const openStar = (deal: StarDeal) => {
+    if (deal.offer.claimed) setOpenedId({ id: deal.pack.id, owner: userId });
+    else open({ kind: "star", pack: deal.pack, shirt: deal.shirt, offer: deal.offer });
+  };
+  const wantedStar = starPackOfSlug(wanted);
+  const starsKnown = wantedStar !== null && (stars !== undefined || starsQuery.isError);
+  const openWantedStar = useEffectEvent(() => {
+    const deal = stars?.find((s) => s.pack.id === wantedStar?.id);
+    if (deal && !openNow.current) openStar(deal);
+    const rest = new URLSearchParams(params.toString());
+    rest.delete("offer");
+    const query = rest.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+  });
+  useEffect(() => {
+    if (starsKnown) openWantedStar();
+  }, [starsKnown, wantedStar]);
+
   const confirm = async (choice: string | null) => {
     if (!pending || starting || refreshing || openNow.current !== pending) return;
-    const picked = quoteFor(pending.offer, choice);
+    const picked = quoteOf(pending, choice);
     if (!picked) return;
     const forAccount = pendingOwner;
     if (!forAccount || useAuthStore.getState().user?.id !== forAccount) {
@@ -451,7 +498,7 @@ function useShop() {
         if (useAuthStore.getState().user?.id === forAccount) {
           toast.success(pending.kind === "chest"
             ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[pending.chest.tier]) })
-            : t("store.rm.added", { count: picked.quote.coins.toLocaleString(locale) }));
+            : t("store.rm.added", { count: ("quote" in picked ? picked.quote.coins : 0).toLocaleString(locale) }));
         }
         return;
       }
@@ -462,7 +509,7 @@ function useShop() {
         setPending(null);
         return;
       }
-      trackCheckout("started", pending.offer.slug, picked.quote.priceCents);
+      trackCheckout("started", pending.offer.slug, "priceCents" in picked ? picked.priceCents : picked.quote.priceCents);
       window.location.assign(url);
     } catch (error) {
       setStarting(false);
@@ -474,6 +521,12 @@ function useShop() {
       if (code === "price_changed") {
         toast.error(t("store.rm.changed"));
         setRefreshing(true);
+        if (pending.kind === "star") {
+          const again = (await starsQuery.refetch()).data?.find((s) => s.pack.id === pending.pack.id);
+          if (openNow.current !== pending) return;
+          setRefreshing(false);
+          return setPending(again && !again.offer.claimed ? { ...pending, offer: again.offer } : null);
+        }
         const fresh = (await offersQuery.refetch()).data;
         if (openNow.current !== pending) return;
         setRefreshing(false);
@@ -494,6 +547,7 @@ function useShop() {
       } else if (code === "already_claimed") {
         toast.error(t("store.rm.claimedError"));
         void offersQuery.refetch();
+        void starsQuery.refetch();
       } else if (code === "CAPABILITY_REQUIRED" || (error instanceof ApiError && error.status === 401)) toast.error(t("store.rm.signInToBuy"));
       else if (code === "item_unavailable" || (error instanceof ApiError && error.status === 404)) toast.error(t("store.rm.unavailable"));
       else toast.error(t("store.rm.startFailed"));
@@ -540,11 +594,11 @@ function useShop() {
   const passReturn = purchase?.quote.kind === "season_pass";
   const paid = purchase?.status === "completed" && drawable && !duplicate && !passReturn && !freezeReturn ? purchase.result : null;
   // Kept from the moment it can be drawn: a refetch behind the opening must not start it again.
-  const [receipt, setReceipt] = useState<{ session: string; totalCoins: number; chest: ReturnType<typeof bundleReceipt> } | null>(null);
+  const [receipt, setReceipt] = useState<{ session: string; totalCoins: number; chest: ReturnType<typeof bundleReceipt>; star: StarPack | null; owner: string | null } | null>(null);
   if (paid && purchase && returnSession && receipt?.session !== returnSession) {
-    setReceipt({ session: returnSession, totalCoins: paid.totalCoins, chest: bundleReceipt(purchase, paid, allChests, products?.items ?? []) });
+    setReceipt({ session: returnSession, totalCoins: paid.totalCoins, chest: bundleReceipt(purchase, paid, allChests, products?.items ?? []), star: starPackOfSlug(purchase.productSlug), owner: userId });
   }
-  const result = receipt && receipt.session === returnSession && !outcome ? receipt : null;
+  const result = receipt && receipt.session === returnSession && receipt.owner === userId && !outcome ? receipt : null;
   const paidChest = result?.chest ?? null;
   // In the colours of the club it was bought for, whatever the player's club is now.
   const paidLook = useFanKitLook(paidChest?.tier === "fan_kit", paidChest?.kit);
@@ -561,19 +615,29 @@ function useShop() {
   }, [passReturn, passPaid, duplicate, returnSession, router, clearReturn, t]);
   const finish = () => {
     if (!result) return;
-    toast.success(paidChest
+    // A Star Pack's own window has said it.
+    if (!result.star) toast.success(paidChest
       ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[paidChest.tier]) })
       : t("store.rm.added", { count: result.totalCoins.toLocaleString() }));
     setCollected(result.session);
     back.clear();
   };
 
+  const closeSheet = () => {
+    if (pending) trackCheckout("closed", pending.offer.slug, centsOf(pending));
+    setPending(null);
+  };
+  /** The shirt a bought pack opens in: the one the buyer cares about. */
+  const paidShirt = stars?.find((s) => s.pack.id === result?.star?.id)?.shirt ?? 0;
+
   const overlays = (
     <>
-      <ConfirmSheet pending={pending} onClose={() => {
-        if (pending) trackCheckout("closed", pending.offer.slug, pending.offer.quote.priceCents);
-        setPending(null);
-      }} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
+      {pending?.kind === "star" && (
+        <StarPackWindow key={pending.pack.id} pack={pending.pack} shirt={pending.shirt} onClose={closeSheet}
+          buy={{ cents: pending.offer.priceCents, busy: starting || refreshing, locked: starting, confirm: () => void confirm(null) }} />
+      )}
+      {openedStar && <StarPackWindow key={`mine-${openedStar.pack.id}`} pack={openedStar.pack} shirt={openedStar.shirt} onClose={() => setOpenedId(null)} />}
+      <ConfirmSheet pending={pending?.kind === "star" ? null : pending} onClose={closeSheet} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
         choice={choice} setChoice={setChoice} />
 
       {back.sessionId && !result && !purchase?.voided && typeof document !== "undefined" && createPortal(
@@ -585,7 +649,9 @@ function useShop() {
       )}
 
       <AnimatePresence>
-        {result && result.session !== collected && (paidChest
+        {result && result.session !== collected && (result.star
+          ? <StarPackWindow key="star" pack={result.star} shirt={paidShirt} onClose={finish} />
+          : paidChest
           ? <PackLookContext.Provider key="chest" value={paidLook}><ChestOpening tier={paidChest.tier} name={t(TIER_NAME_KEY[paidChest.tier])} entries={paidChest.entries} onClose={finish} /></PackLookContext.Provider>
           : <CoinRollUp key="coins" coins={result.totalCoins} onClose={finish} />)}
       </AnimatePresence>
@@ -594,7 +660,7 @@ function useShop() {
 
   /** A signed-in buyer this account or device has no offer for: shown, not sold. */
   const unavailable = (slug: string) => signedIn && (!offerBySlug.has(slug) || (nativeStore && !device.price(slug)));
-  return { signedIn, packs, chests, offers, offerBySlug, buyLabel, unavailable, open, isLoading, products, productsQuery, offersQuery, device, wallet, overlays };
+  return { signedIn, packs, chests, stars: stars ?? NO_STARS, openStar, offers, offerBySlug, buyLabel, unavailable, open, isLoading, products, productsQuery, offersQuery, device, wallet, overlays };
 }
 
 export type RealMoneyShopState = Omit<ReturnType<typeof useShop>, "overlays">;
