@@ -13,6 +13,7 @@ import { ROAD_ITEM_ART, ROAD_ITEM_IDS } from "@/features/season-road/road";
 import { DARK_ART_GOALS } from "@/features/zone-match/dark-arts/moments";
 import { darkArtName } from "@/features/zone-match/dark-arts/names";
 import { BALL_STYLES } from "@/features/zone-match/zoneMatch.ballSkin";
+import { STAR_PACKS, starItemId, starPackOfItem } from "@/features/star-packs/catalog";
 import { useAuthStore } from "@/stores/auth.store";
 
 /** Every design a slot can hold: the shop's, then the earned ones (Season Road rewards, earned balls), shown once owned. */
@@ -26,7 +27,8 @@ function slotItems(kind: CosmeticKind): CosmeticItem[] {
     const name = (ROAD_COPY.en.items as Record<string, string>)[id] ?? id;
     items.push({ id, name, earned: true, rarity: !art.rarity || art.rarity === "iconic" ? "legendary" : art.rarity });
   }
-  if (kind === "ball") for (const { id, label } of BALL_STYLES) if (!has(id)) items.push({ id, name: label, earned: true, rarity: "common" });
+  if (kind === "ball") for (const { id, label } of BALL_STYLES) if (!has(id)) items.push({ id, name: label, earned: true, rarity: starPackOfItem(id) ? "legendary" : "common" });
+  if (kind === "celebration") for (const pack of STAR_PACKS) items.push({ id: starItemId(pack), name: pack.name, earned: true, rarity: "legendary" });
   if (kind === "celebration") for (const id of DARK_ART_GOALS) if (!has(id)) items.push({ id, name: darkArtName(id, "en")!, earned: true, rarity: "legendary" });
   return items;
 }

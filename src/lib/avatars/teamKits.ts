@@ -1,4 +1,5 @@
 import { FAN_TEAM_KITS } from "./fanJerseys";
+import { STAR_TEAM_KITS } from "@/features/star-packs/parts";
 import type { KitColors } from "./kit";
 
 /** The shorts and socks each jersey is worn with; the free "Team" shorts and socks follow them. */
@@ -78,6 +79,7 @@ export const TEAM_KITS: Record<string, TeamKit> = {
   jersey_wl_retro_training: { shorts: kit("#10235e", "#f3e7c8"), socks: kit("#10235e", "#a0102e") },
   // The new and redrawn club and country shirts (these win over the lines above).
   ...FAN_TEAM_KITS,
+  ...STAR_TEAM_KITS,
 };
 
 export const DEFAULT_TEAM_KIT = TEAM_KITS.jersey_green;

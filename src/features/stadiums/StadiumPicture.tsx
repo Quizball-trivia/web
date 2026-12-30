@@ -3,7 +3,9 @@
 import { RoadStadiumArt } from "@/features/season-road/art/RoadStadium";
 import { cn } from "@/lib/utils";
 import { StadiumArt } from "./art/StadiumArt";
+import { isStarItem } from "@/features/star-packs/types";
 import type { HomeStadiumId } from "./catalog";
+import { StadiumPhoto } from "./StadiumPhoto";
 
 /**
  * Any home stadium as a picture that fills its (relative) box: the drawn scenes, or the Season Road's own stadium,
@@ -24,5 +26,6 @@ export function StadiumPicture({ id, night = false, animate = false, align, clas
       </div>
     );
   }
+  if (isStarItem(id)) return <StadiumPhoto id={id} title={title} className={className} />;
   return <StadiumArt id={id} night={night} animate={animate} align={align} className={className} title={title} />;
 }

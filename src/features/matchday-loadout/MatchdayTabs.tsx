@@ -26,6 +26,7 @@ import { darkArtName } from "@/features/zone-match/dark-arts/names";
 import { clipOf, isToxicGoal } from "@/features/store/toxic/catalog";
 import type { Moment } from "@/features/zone-match/dark-arts/moments";
 import { MomentPreview, type MomentTap } from "./MomentPicker";
+import { starName, starPackOfItem } from "@/features/star-packs/catalog";
 import { useMatchdayEquipped, useMatchdaySlot } from "./state";
 import type { MessageKey } from "@/lib/i18n/messages";
 
@@ -130,7 +131,8 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
   const { owned: rawOwned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot(kind);
   // Toxic goal celebrations have their own dedicated Toxic Cards tab.
   const owned = kind === "celebration" ? rawOwned.filter((item) => !isToxicGoal(item.id) || item.id === equipped) : rawOwned;
-  const name = (item: CosmeticItem) => (kind === "celebration" ? darkArtName(item.id, locale) : null) ?? cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? item.name;
+  const star = (id: string) => { const pack = starPackOfItem(id); return pack && starName(pack, locale); };
+  const name = (item: CosmeticItem) => (kind === "celebration" ? darkArtName(item.id, locale) : null) ?? cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? (star(item.id) ?? item.name);
 
   return (
     <div className="space-y-4" data-matchday-tab={kind}>

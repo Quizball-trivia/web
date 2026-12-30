@@ -4149,6 +4149,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/real-money/star-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Star Packs on sale in the request country's price tier, with this buyer's quote for each */
+        get: {
+            parameters: {
+                query?: {
+                    tier?: "standard";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Star Packs with their quotes (none while they are off sale) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            tier: "standard" | "reduced";
+                            club: string | null;
+                            country: string | null;
+                            offers: {
+                                slug: string;
+                                priceCents: number;
+                                quoteHash: string;
+                                standardPriceCents: number;
+                                claimed: boolean;
+                                claimRefunded: boolean;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description The cash switch is off (feature_disabled) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Season 3 items are off */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/real-money/purchases/{sessionId}": {
         parameters: {
             query?: never;
