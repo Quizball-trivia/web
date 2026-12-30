@@ -63,7 +63,9 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
       const plate = document.querySelector<HTMLElement>(`[data-pitch-plate="${side}"]`);
       if (plate && Number(getComputedStyle(plate).opacity) >= 0.5) {
         const box = plate.getBoundingClientRect();
-        if (box.width >= 20 && box.top >= 40 && box.left >= -40 && box.right <= window.innerWidth + 40 && box.bottom < window.innerHeight) return { box, from: 'plate' };
+        if (box.width >= 20 && box.top >= 40 && box.left >= -40 && box.right <= window.innerWidth + 40 && box.bottom < window.innerHeight) {
+          return { box, from: 'plate', titles: Array.from(document.querySelectorAll('[data-under-score]'), (line) => line.getBoundingClientRect()).filter((line) => line.width > 0) };
+        }
       }
       const stand = document.querySelector<HTMLElement>(`[data-stage-seat="${side === 'player' ? 0 : 1}"]`);
       if (stand) {
@@ -83,7 +85,8 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
       return { box, from: 'figure', clearFrom: Math.max(box.bottom, header, ...lines.map((line) => line.bottom)) };
     };
     const same = (a: Speaker['box'] | null, b: Speaker['box'] | null) => a === b || Boolean(a && b && (['left', 'right', 'top', 'bottom'] as const).every((edge) => Math.abs(a[edge] - b[edge]) < 3));
-    const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && Math.abs((a?.clearFrom ?? 0) - (b?.clearFrom ?? 0)) < 3 && same(a?.box ?? null, b?.box ?? null);
+    const near = (a: Speaker | null, b: Speaker | null) => a?.from === b?.from && Math.abs((a?.clearFrom ?? 0) - (b?.clearFrom ?? 0)) < 3 && same(a?.box ?? null, b?.box ?? null)
+      && (a?.titles?.length ?? 0) === (b?.titles?.length ?? 0) && (a?.titles ?? []).every((title, i) => same(title, b?.titles?.[i] ?? null));
     const update = () => {
       const me = find('player'), rival = find('opponent');
       const size = { button: { width: button.current?.offsetWidth ?? 0, height: button.current?.offsetHeight ?? 0 }, screen: { width: window.innerWidth, height: window.innerHeight } };
