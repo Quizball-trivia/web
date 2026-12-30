@@ -103,7 +103,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
   });
 
   it.each([
-    ["a slow connection", 750, LATE_ANSWER_MS],
+    ["a slow connection", LATE_ANSWER_MS, LATE_ANSWER_MS],
     ["an unmeasured connection", null, LATE_ANSWER_MS],
     ["a server without the late moment", 40, 0],
   ])("waits for the server's word when the answer may be too late: %s", (_, rtt, late) => {
@@ -116,7 +116,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
   it.each([
     ["the server on this connection is an older one, which takes no late answer", () => recordRealtimeRtt(40)],
     ["the connection is a new one, not yet measured", () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeConnected(); }],
-    ["the connection has just become slow", () => { for (const ms of [40, 40, 900]) recordRealtimeRtt(ms, LATE_ANSWER_MS); }],
+    ["the connection has just become slow", () => { for (const ms of [40, 40, LATE_ANSWER_MS]) recordRealtimeRtt(ms, LATE_ANSWER_MS); }],
   ])("waits for the server's word when %s", (_, connection) => {
     connection();
     render(board(NOW + 100, NOW + 100 + LATE_ANSWER_MS));
@@ -128,7 +128,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
     ["a check just went unanswered", 1_100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingMissed(); }],
     ["the connection is lost", 5_000, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeDisconnected("transport close"); }],
     ["an older server is a long way off", 1_100, () => recordRealtimeRtt(2_000)],
-    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(800); }],
+    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(LATE_ANSWER_MS); }],
     ["the last measurement is old", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); vi.advanceTimersByTime(11_000); }],
   ])("shows no colour of its own when %s", (_, left, connection) => {
     connection();
