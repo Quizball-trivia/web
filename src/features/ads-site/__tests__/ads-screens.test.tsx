@@ -312,6 +312,45 @@ describe("what one person leaves in the browser", () => {
     expect(window.sessionStorage.getItem("qb-ads-draft")).toBeNull();
     expect(window.localStorage.getItem("qb-ads-invite")).toBeNull();
   });
+
+  function Brand({ since }: { since?: number }) {
+    const { brand, setBrand, forgetPerson } = useAdsMemory();
+    return (
+      <>
+        <p>brand: {brand.text || "none"}</p>
+        <button type="button" onClick={() => setBrand({ ...brand, text: "Visitor" }, true)}>visitor</button>
+        <button type="button" onClick={() => setBrand({ ...brand, text: "Campaign" })}>campaign</button>
+        <button type="button" onClick={() => forgetPerson(since)}>forget</button>
+      </>
+    );
+  }
+
+  it("drops the brand of the last company, on sign-out and when someone else signs in", async () => {
+    window.localStorage.setItem("qb-ads-brand", JSON.stringify({ text: "Lumo", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null }));
+    const first = renderWith(signedOut, <Brand />);
+    expect(await screen.findByText("brand: Lumo")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: none")).toBeInTheDocument();
+    expect(window.localStorage.getItem("qb-ads-brand")).toBeNull();
+    expect(window.sessionStorage.getItem("qb-ads-brand")).toBeNull();
+    first.unmount();
+    renderWith(signedOut, <Brand since={1} />);
+    fireEvent.click(await screen.findByText("campaign"));
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: none")).toBeInTheDocument();
+  });
+
+  it("keeps a brand typed on the home page since the last person, also after a reload", async () => {
+    const first = renderWith(signedOut, <Brand />);
+    fireEvent.click(await screen.findByText("visitor"));
+    first.unmount();
+    renderWith(signedOut, <Brand since={1} />);
+    expect(await screen.findByText("brand: Visitor")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: Visitor")).toBeInTheDocument();
+    window.localStorage.removeItem("qb-ads-brand");
+    window.sessionStorage.removeItem("qb-ads-brand");
+  });
 });
 
 describe("the team page of a company still being checked", () => {
