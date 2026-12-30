@@ -2,6 +2,7 @@
 
 import { D501Board, D501Results, type D501RoomLink } from "@/features/darts501/D501Room";
 import { D501EndView, D501PlayView, d501DailyGame } from "@/features/darts501/D501Solo";
+import type { AmbiguousChoice } from "@/features/darts501/d501.api";
 import type { D501SoloState, D501View, Dart } from "@/features/darts501/d501.view";
 import { DailyIntro } from "@/features/wordgames/daily/WordDailyShell";
 import { Frame } from "@/features/wordgames/ui";
@@ -43,10 +44,32 @@ const solo = (id: string, name: string, screen: SoloData["screen"], state: D501S
   });
 
 /** A free answer on top of the darts (repeat / unknown / ambiguous): nothing is thrown. */
-const free = (darts: Dart[], verdict: "repeat" | "unknown" | "ambiguous", text: string): Dart => {
+const free = (darts: Dart[], verdict: "repeat" | "unknown" | "ambiguous", text: string, choices?: AmbiguousChoice[]): Dart => {
   const left = darts.at(-1)?.after ?? 501;
-  return { id: 900, by: 0, text, name: verdict === "repeat" ? text : null, stat: null, verdict, before: left, after: left };
+  return { id: 900, by: 0, text, name: verdict === "repeat" ? text : null, stat: null, verdict, before: left, after: left, ...(choices ? { choices } : {}) };
 };
+
+const VARELO_CHOICES: AmbiguousChoice[] = [
+  { eid: "pl:adrian-varelo", label: "Adrián Varelo", qualifier: "Aurelia · Atlético Aurora, Solares" },
+  { eid: "pl:bruno-varelo", label: "Bruno Varelo", qualifier: "Aurelia · Vellmora FC, Miramar" },
+  { eid: "pl:carlos-varelo", label: "Carlos Varelo", qualifier: "Vestria · Lissandra, Norte FC" },
+  { eid: "pl:diego-varelo", label: "Diego Varelo", qualifier: "Aurelia · Atlético Aurora" },
+  { eid: "pl:esteban-varelo", label: "Esteban Varelo", qualifier: "Aurelia · Puerto Claro, Vellmora FC" },
+  { eid: "pl:fabian-varelo", label: "Fabián Varelo", qualifier: "Vestria · Real Montaña" },
+  { eid: "pl:gabriel-varelo", label: "Gabriel Varelo", qualifier: "Aurelia · Solares, Alborada" },
+  { eid: "pl:hugo-varelo", label: "Hugo Varelo", qualifier: "Aurelia · Atlético Aurora, Lissandra" },
+  { eid: "pl:ivan-varelo", label: "Iván Varelo", qualifier: "Vestria · Norte FC, Costa Azul" },
+  { eid: "pl:javier-varelo", label: "Javier Varelo", qualifier: "Aurelia · Miramar, Puerto Claro" },
+  { eid: "pl:lucas-varelo", label: "Lucas Varelo", qualifier: "Aurelia · Alborada, Vellmora FC" },
+  { eid: "pl:martin-varelo", label: "Martín Varelo", qualifier: "Vestria · Real Montaña, Solares" },
+];
+
+const SALCEDAL_CHOICES: AmbiguousChoice[] = [
+  { eid: "pl:bruno-salcedal", label: "Bruno Salcedal", qualifier: "Aurelia · Atlético Aurora, Solares" },
+  { eid: "pl:dario-salcedal", label: "Darío Salcedal", qualifier: "Vestria · Lissandra, Norte FC" },
+  { eid: "pl:mateo-salcedal", label: "Mateo Salcedal", qualifier: "Aurelia · Miramar, Vellmora FC" },
+  { eid: "pl:tomas-salcedal", label: "Tomás Salcedal", qualifier: "Vestria · Puerto Claro" },
+];
 
 // 501 → 341 → 214 → 108 → 63, then the finishing darts.
 const OPEN = throws([[0, 160], [1, 127], [2, 106], [3, 45]]);
@@ -72,6 +95,7 @@ export const D501_SOLO: Scenario<never>[] = [
   solo("bogey", "Play · pro rules: 173 can't be thrown (no score)", "play", soloState(throws([[0, 160], [1, 173]], {}).map((d, i) => (i === 1 ? { ...d, verdict: "bogey" as const, after: d.before } : d)))),
   solo("repeat", "Play · already thrown (free)", "play", { ...soloState(OPEN), last: free(OPEN, "repeat", PLAYERS[1]) }),
   solo("unknown", "Play · unknown name (free)", "play", { ...soloState(OPEN), last: free(OPEN, "unknown", "Nadie Inventado") }),
+  solo("ambiguous", "Play · shared surname (choose one)", "play", { ...soloState(OPEN), last: free(OPEN, "ambiguous", "Varelo", VARELO_CHOICES) }),
   solo("busy", "Play · answer sent, waiting", "play", soloState(OPEN), true),
   solo("sheet-checkout", "End sheet · checked out in 5", "play", soloState(CHECKOUT, { status: "done", endReason: "checkout" })),
   solo("end-checkout", "Result · checked out in 5", "end", soloState(CHECKOUT, { status: "done", endReason: "checkout", rank: 14 })),
@@ -112,6 +136,7 @@ function roomScreens(n: number): Scenario<never>[] {
   return [
     room("intro", "Leg intro countdown", n, roomView(n, [], { phase: "intro", leg: 0, turn: null })),
     room("my-turn", "Your throw (on the window)", n, roomView(n, darts)),
+    room("ambiguous", "Your throw · shared surname (choose one)", n, roomView(n, darts, { last: free(darts, "ambiguous", "Salcedal", SALCEDAL_CHOICES) })),
     room("their-turn", "Someone else's throw", n, roomView(n, darts, { turn: 1 })),
     room("last-throw", "A rival checked out: your last throw of the round", n, (() => {
       const fin = throws(at(1) > 177 ? [[12, 180, 1], [11, at(1) - 177, 1]] : [[11, at(1) + 3, 1]], { 1: at(1) });

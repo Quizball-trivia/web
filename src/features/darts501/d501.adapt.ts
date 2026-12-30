@@ -1,7 +1,10 @@
 import type { D501ServerRun, ServerDart } from "./d501.api";
 import type { Dart, D501SoloState } from "./d501.view";
 
-const toDart = (d: ServerDart, id: number): Dart => ({ id, by: 0, text: d.text, name: d.name, stat: d.value, verdict: d.verdict, before: d.before, after: d.after });
+const toDart = (d: ServerDart, id: number): Dart => ({
+  id, by: 0, text: d.text, name: d.name, stat: d.value, verdict: d.verdict, before: d.before, after: d.after,
+  ...(d.choices ? { choices: d.choices } : {}),
+});
 
 /** The server's run as the approved solo screens draw it. */
 export function toSoloState(run: D501ServerRun): D501SoloState {

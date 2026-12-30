@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
-import { Check, Target } from "lucide-react";
+import { Check, ChevronDown, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { poppins } from "@/features/wordgames/ui";
+import type { AmbiguousChoice } from "./d501.api";
 import { THROWN, checkoutWindow } from "./d501.rules";
 import { d501Copy } from "./d501.copy";
 import type { Dart } from "./d501.view";
@@ -207,9 +208,33 @@ export function DartLog({ locale, darts, who, limit = 6, className }: { locale: 
   );
 }
 
-/** The latest answer in one line. `prefix` names the thrower in a room. */
-export function DartFeedback({ locale, last, prefix, mine = true }: { locale: string; last: Dart | null; prefix?: string; mine?: boolean }) {
+/** The latest answer in one line, plus an inline "which one?" picker when a shared board surname returns choices. */
+export function DartFeedback({ locale, last, prefix, mine = true, onPick, disabled = false }: {
+  locale: string; last: Dart | null; prefix?: string; mine?: boolean;
+  onPick?: (choice: AmbiguousChoice) => void; disabled?: boolean;
+}) {
   const c = d501Copy(locale);
+  const headingId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
+  const choices = mine && last?.verdict === "ambiguous" && last.choices && last.choices.length > 0 && onPick ? last.choices : null;
+  const [moreBelow, setMoreBelow] = useState(false);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !choices) return;
+    const update = () => {
+      if (el.scrollHeight > 0 && el.clientHeight > 0) {
+        setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+      } else {
+        setMoreBelow(choices.length > 6);
+      }
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { el.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, [choices, last?.id]);
+
   const line = last && (() => {
     const name = last.name ?? last.text;
     switch (last.verdict) {
@@ -222,18 +247,45 @@ export function DartFeedback({ locale, last, prefix, mine = true }: { locale: st
       case "time": return { tone: "bad", text: c.time };
       default:
         if (!mine) return null;
-        return { tone: "warn", text: last.verdict === "repeat" ? c.repeat(name) : last.verdict === "uncovered" ? c.uncovered(name) : last.verdict === "unknown" ? c.unknown(last.text) : c.ambiguous(last.text) };
+        return {
+          tone: "warn",
+          text: last.verdict === "repeat" ? c.repeat(name) : last.verdict === "uncovered" ? c.uncovered(name) : last.verdict === "unknown" ? c.unknown(last.text) : choices ? c.chooseTitle(last.text) : c.ambiguous(last.text),
+        };
     }
   })();
   return (
-    <div className="min-h-6" aria-live="polite">
+    <div className="min-h-6">
       <AnimatePresence mode="wait">
         {line && last && (
-          <motion.p key={last.id} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: line.tone === "bad" ? [0, -6, 6, -3, 0] : 0 }} exit={{ opacity: 0 }}
-            className={cn("flex items-center gap-1.5 text-sm font-bold", line.tone === "ok" ? "text-white" : line.tone === "bad" ? "text-brand-red-light" : "text-brand-yellow")}>
-            {line.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-black" strokeWidth={3} /></span>}
-            <span className="min-w-0">{prefix ? `${prefix}: ${line.text}` : line.text}</span>
-          </motion.p>
+          <motion.div key={last.id} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0, x: line.tone === "bad" ? [0, -6, 6, -3, 0] : 0 }} exit={{ opacity: 0 }}>
+            <p id={headingId} role="status" aria-live="polite" aria-atomic="true"
+              className={cn("flex items-center gap-1.5 text-sm font-bold", line.tone === "ok" ? "text-white" : line.tone === "bad" ? "text-brand-red-light" : "text-brand-yellow")}>
+              {line.tone === "ok" && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green"><Check className="size-3.5 text-black" strokeWidth={3} /></span>}
+              <span className="min-w-0">{prefix ? `${prefix}: ${line.text}` : line.text}</span>
+            </p>
+            {choices && onPick && (
+              <div className="relative mt-2 overflow-hidden rounded-2xl bg-surface-card shadow-xl shadow-black/35 ring-1 ring-brand-yellow/35">
+                <ul ref={listRef} data-d501-choices aria-labelledby={headingId}
+                  className={cn("max-h-[32dvh] min-h-36 space-y-0.5 overflow-y-auto p-1 sm:max-h-72", moreBelow && "pb-7")}>
+                  {choices.map((choice) => (
+                    <li key={choice.eid}>
+                      <button type="button" disabled={disabled} onClick={() => onPick(choice)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-start text-sm text-white transition-colors hover:bg-white hover:text-black focus-visible:bg-white focus-visible:text-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <bdi dir="auto" className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-semibold">{choice.label}</bdi>
+                        {choice.qualifier && <bdi dir="auto" className="max-w-[45%] whitespace-normal [overflow-wrap:anywhere] text-end text-xs opacity-70">{choice.qualifier}</bdi>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {moreBelow && (
+                  <div data-d501-more aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-surface-card via-surface-card/90 to-transparent pb-1 pt-5 text-brand-yellow">
+                    <ChevronDown className="size-4" />
+                  </div>
+                )}
+              </div>
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

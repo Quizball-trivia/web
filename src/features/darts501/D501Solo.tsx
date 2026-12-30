@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { DailyEnd } from "@/features/wordgames/daily/WordDailyShell";
 import { TopBar, poppins } from "@/features/wordgames/ui";
+import { ANSWER_MAX_LENGTH } from "@/features/tenable/tenable.api";
 import { SuggestBox, type SuggestLookup } from "@/features/tenable/SuggestBox";
 import { DartFeedback, DartLog, Dartboard, dartEmoji } from "./D501Board";
 import { D501ScoreStage } from "./D501Stage";
@@ -53,7 +54,7 @@ export function D501PlayView({ locale, number, state, pending, notice, lookup, o
             </p>
           )}</div>
         : <div className="mt-3"><D501ScoreStage locale={locale} remaining={state.remaining} dartsUsed={used} maxDarts={state.maxDarts} darts={state.darts} outs={state.outs} /></div>}
-      {!done && <div className="mt-3"><DartFeedback locale={locale} last={state.last} /></div>}
+      {!done && <div className="mt-3"><DartFeedback locale={locale} last={state.last} disabled={pending} onPick={(choice) => { void onSay(choice.label.slice(0, ANSWER_MAX_LENGTH), choice.eid); }} /></div>}
       <DartLog className="mt-2" locale={locale} darts={state.darts} limit={3} />
       {notice && <p role="alert" className="mt-3 rounded-2xl bg-brand-red-soft/15 px-4 py-3 text-sm font-semibold text-brand-red-light">{notice}</p>}
       <div className="flex-1" />
