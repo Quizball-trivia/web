@@ -111,8 +111,9 @@ describe("how a missed answer is reported", () => {
     ["no_press", {}],
     ["pressed_early", { presses: 1, pressMs: -300, lastPressMs: -300 }],
     ["pressed_late", { presses: 1, pressMs: 7_900, lastPressMs: 7_900 }],
-    ["press_without_click", { presses: 1, pressMs: 2_000, lastPressMs: 2_000 }],
-    ["click_ignored", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050 }],
+    ["pressed_late", { presses: 2, pressMs: -300, lastPressMs: 7_900 }],
+    ["press_without_click", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, pressedOpen: true }],
+    ["click_ignored", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, pressedOpen: true, clicks: 1, clickMs: 2_050 }],
     ["no_reply", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051 }],
     ["refused", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051, error: "rejected" }],
     ["server_error", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051, error: "room_unavailable" }],
@@ -160,6 +161,33 @@ describe("how a missed answer is reported", () => {
     expect(reasonAfter("rejected", { type: "answer", key: base.key - 1 })).toBe("no_reply");
     expect(reasonAfter("stale", null)).toBe("no_reply");
     expect(reasonAfter("room_unavailable", null)).toBe("server_error");
+  });
+
+  it("keeps a refusal that arrives together with the reveal", () => {
+    const start = { match: matchOf(), error: null as string | null, refused: null as { type: string; key?: number } | null };
+    const { result, rerender } = renderHook((p: typeof start) => useAnswerTrace({ matchId: "m1", nowMs: () => 0, ...p }), { initialProps: start });
+    act(() => result.current.sent());
+    rerender({ match: matchOf({ battleStep: "mcqReveal" }), error: "rejected", refused: { type: "answer", key: base.key } });
+    expect(trackEvent.mock.calls[0][1]).toMatchObject({ reason: "refused", error: "rejected" });
+  });
+
+  it.each([
+    ["during the reading time and after the close", [-300, 7_900], "pressed_late"],
+    ["during the reading time and while open", [-300, 2_000], "press_without_click"],
+    ["while open and after the close", [2_000, 7_900], "press_without_click"],
+  ])("presses %s", (_, times, reason) => {
+    const now = { ms: 0 };
+    const option = document.createElement("button");
+    option.setAttribute("data-mcq-option-index", "0");
+    document.body.append(option);
+    const { rerender } = renderHook(({ match }) => useAnswerTrace({ matchId: "m1", match, nowMs: () => now.ms, error: null, refused: null }), { initialProps: { match: matchOf() } });
+    for (const ms of times) {
+      now.ms = base.startedAt + ms;
+      fireEvent.pointerDown(option, { clientX: 0, clientY: 0 });
+    }
+    rerender({ match: matchOf({ battleStep: "mcqReveal" }) });
+    option.remove();
+    expect(trackEvent.mock.calls[0][1]).toMatchObject({ presses: 2, reason });
   });
 
   it("a Second Ball's first miss counts as an answer that arrived", () => {

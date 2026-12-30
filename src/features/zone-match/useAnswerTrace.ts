@@ -24,6 +24,14 @@ export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
   const shownKey = mcq?.key ?? null;
   const { stage, duelNo } = match;
 
+  // Before the report below: a refusal can arrive together with the reveal that ends the question.
+  useEffect(() => {
+    const trace = open.current;
+    if (!error || !trace || trace.sentMs === null) return;
+    // A refusal without its command is about one already settled, not this answer.
+    if (refused ? refused.type === 'answer' && refused.key === trace.key : !isRefusal(error)) trace.error = error;
+  }, [error, refused]);
+
   useEffect(() => {
     const trace = open.current;
     if (trace && trace.key !== key) {
@@ -46,13 +54,6 @@ export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
   }, [key, shownKey, mine, openAt, closeAt, matchId, stage, duelNo, nowMs]);
 
   useEffect(() => {
-    const trace = open.current;
-    if (!error || !trace || trace.sentMs === null) return;
-    // A refusal without its command is about one already settled, not this answer.
-    if (refused ? refused.type === 'answer' && refused.key === trace.key : !isRefusal(error)) trace.error = error;
-  }, [error, refused]);
-
-  useEffect(() => {
     if (key === null) return;
     const at = () => (open.current ? Math.round(nowMs() - open.current.openAt) : 0);
     // By place, not by target: a closed answer takes no pointer events.
@@ -66,6 +67,7 @@ export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
       trace.presses += 1;
       trace.lastPressMs = at();
       trace.pressMs ??= trace.lastPressMs;
+      if (trace.lastPressMs >= 0 && trace.lastPressMs <= trace.closeAt - trace.openAt) trace.pressedOpen = true;
     };
     const click = (event: MouseEvent) => {
       const trace = open.current;
