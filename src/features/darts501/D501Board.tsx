@@ -221,7 +221,7 @@ export function DartFeedback({ locale, last, prefix, mine = true, onPick, disabl
 
   useEffect(() => {
     const el = listRef.current;
-    if (!el || !choices) { setMoreBelow(false); return; }
+    if (!el || !choices) return;
     const update = () => {
       if (el.scrollHeight > 0 && el.clientHeight > 0) {
         setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 2);
