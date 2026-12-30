@@ -45,3 +45,33 @@ it('the button stands by its player and never on the score or in a corner', () =
   // Kick Off has the score beside that figure, and the playstyles or the penalties under it: below that header.
   expect(buttonPlace({ ...figure(65), clearFrom: 96 }, figure(290), button, phone)).toEqual({ left: 54, top: 111, tail: 'up' });
 });
+
+it('the button never stands on the title of a round that is over', () => {
+  const title = { left: 60, right: 330, top: 88, bottom: 154 };
+  const by = (left: number, top: number): Speaker => ({ ...plate(left, top), titles: [title] });
+  for (const me of [by(80, 194), by(80, 160), by(4, 160), by(230, 120), by(80, 230), by(80, 100)]) {
+    const at = buttonPlace(me, plate(230, 260), button, phone);
+    expect(at.top >= 154 || at.left + button.width <= 60 || at.left >= 330).toBe(true);
+    expect(at.left).toBeGreaterThanOrEqual(4);
+    expect(at.left + button.width).toBeLessThanOrEqual(386);
+  }
+  // Room between the title and him: right over him, as always.
+  expect(buttonPlace(by(80, 230), plate(230, 230), button, phone)).toEqual({ left: 119, top: 174, tail: 'down' });
+});
+
+it('a title that the button does not touch moves nothing (the penalties, the result under his plate)', () => {
+  const result = { left: 60, right: 330, top: 186, bottom: 250 };
+  for (const top of [148, 152, 156, 160]) {
+    const me = plate(130, top), at = buttonPlace(me, null, button, phone);
+    expect(at.tail).toBe('down');
+    expect(buttonPlace({ ...me, titles: [result] }, null, button, phone)).toEqual(at);
+  }
+});
+
+it('two texts under each other: below both, and always on the screen', () => {
+  const small = { width: 320, height: 568 };
+  const me = { ...plate(30, 154, 160), box: { left: 30, right: 190, top: 154, bottom: 186 } };
+  const warning = { left: 20, right: 300, top: 130, bottom: 206 }, result = { left: 20, right: 300, top: 212, bottom: 274.4 };
+  for (const titles of [[warning, result], [result, warning]]) expect(buttonPlace({ ...me, titles }, null, button, small)).toEqual({ left: 84, top: 279, tail: 'up' });
+  expect(buttonPlace({ ...me, titles: [warning, result] }, null, button, { width: 320, height: 300 }).top).toBe(248);
+});
