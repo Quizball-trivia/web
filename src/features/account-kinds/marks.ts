@@ -66,7 +66,10 @@ export function startMarker(root: HTMLElement, selfId: string, ask: Ask): Marker
   const kinds = new Map<string, Kind | null>();
   const idsByName = new Map<string, Set<string>>();
   const nameless = new Set<string>();
+  /** Names the account itself goes by: another player with the same one must not get its own name marked. */
+  const ownNames = new Set<string>();
   const wanted = new Set<string>();
+  const asked = new Set<string>();
   const marked = new Set<Element>();
   let askTimer: ReturnType<typeof setTimeout> | null = null;
   let markTimer: ReturnType<typeof setTimeout> | null = null;
@@ -74,6 +77,7 @@ export function startMarker(root: HTMLElement, selfId: string, ask: Ask): Marker
 
   /** Nothing while it is not known, or when players of both kinds go by the name. */
   const kindOf = (name: string): Kind | null => {
+    if (ownNames.has(name)) return null;
     const all = new Set<Kind>(nameless.has(name) ? ["computer"] : []);
     for (const id of idsByName.get(name) ?? []) {
       const kind = kinds.get(id);
@@ -112,7 +116,10 @@ export function startMarker(root: HTMLElement, selfId: string, ask: Ask): Marker
     askTimer = null;
     const ids = [...wanted].slice(0, ASK_AT_ONCE);
     if (ids.length === 0) return;
-    ids.forEach((id) => wanted.delete(id));
+    for (const id of ids) {
+      wanted.delete(id);
+      asked.add(id);
+    }
     try {
       const { people, computers } = await ask(ids);
       for (const id of ids) kinds.set(id, null);
@@ -123,6 +130,8 @@ export function startMarker(root: HTMLElement, selfId: string, ask: Ask): Marker
     } catch {
       ids.forEach((id) => wanted.add(id));
       askSoon(RETRY_MS);
+    } finally {
+      ids.forEach((id) => asked.delete(id));
     }
   };
 
@@ -138,11 +147,14 @@ export function startMarker(root: HTMLElement, selfId: string, ask: Ask): Marker
           return;
         }
         const id = given.toLowerCase();
-        if (id === selfId.toLowerCase()) return;
+        if (id === selfId.toLowerCase()) {
+          ownNames.add(name);
+          return;
+        }
         const ids = idsByName.get(name) ?? new Set<string>();
         ids.add(id);
         idsByName.set(name, ids);
-        if (!kinds.has(id)) wanted.add(id);
+        if (!kinds.has(id) && !asked.has(id)) wanted.add(id);
       });
       if (wanted.size > 0) askSoon();
       markSoon();
@@ -160,19 +172,23 @@ export function startMarker(root: HTMLElement, selfId: string, ask: Ask): Marker
 
 const RULES = `[${ATTRIBUTE}]::before{margin-inline-end:.3em;font-size:.85em;font-style:normal;display:inline-block;transform:none}
 [${ATTRIBUTE}="computer"]::before{content:"\\1F916"}
-[${ATTRIBUTE}="person"]::before{content:"\\1F464"}`;
+[${ATTRIBUTE}="person"]::before{content:"\\1F7E2"}`;
 
 const askServer: Ask = (ids) =>
   // (Not in the generated API types: the route is there only for the accounts it is for.)
   apiFetch("post", "/api/v1/users/kinds" as never, { body: { ids } } as never) as unknown as ReturnType<Ask>;
 
-/** Reads everything the page is sent from now on, and what its queries already hold. Returns what takes it all off again. */
-export function installMarks(client: QueryClient, selfId: string): () => void {
+/**
+ * Reads everything the page is sent from now on, what its queries already hold and the socket messages that came
+ * `early`, while this file was loading. Returns what takes it all off again.
+ */
+export function installMarks(client: QueryClient, selfId: string, early: unknown[] = []): () => void {
   const style = document.createElement("style");
   style.textContent = RULES;
   document.head.append(style);
   const marker = startMarker(document.body, selfId, askServer);
 
+  marker.read(early);
   for (const query of client.getQueryCache().getAll()) marker.read(query.state.data);
   const unsubscribe = client.getQueryCache().subscribe((event) => {
     if (event.type === "updated" && event.action.type === "success") marker.read(event.query.state.data);

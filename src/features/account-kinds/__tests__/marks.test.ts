@@ -79,6 +79,26 @@ describe("startMarker", () => {
     expect(kind("a")).toBeNull();
   });
 
+  it("never marks his own name, also when another player has the same one", async () => {
+    marker.read([{ id: COMPUTER, username: "Me" }, { id: SELF, username: "Me" }]);
+    await settle();
+    expect(kind("c")).toBeNull();
+  });
+
+  it("does not ask about a player again while the answer is on its way", async () => {
+    let answer = () => {};
+    ask.mockImplementationOnce(() => new Promise((done) => { answer = () => done({ people: [PERSON], computers: [COMPUTER] }); }));
+    marker.read(payload);
+    await settle();
+    marker.read(payload);
+    await settle();
+    expect(ask).toHaveBeenCalledTimes(1);
+    answer();
+    await settle();
+    expect(kind("a")).toBe("person");
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
   it("asks again after a failure, and takes every mark off when stopped", async () => {
     ask.mockRejectedValueOnce(new Error("offline"));
     marker.read(payload);
