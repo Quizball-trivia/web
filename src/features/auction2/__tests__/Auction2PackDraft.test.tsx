@@ -74,6 +74,18 @@ describe('Auction2PackDraft', () => {
     expect(onBan.mock.calls).toEqual([['p3'], ['p4']]);
   });
 
+  it('opens the packs again when a block was never answered', () => {
+    const onBan = vi.fn();
+    render(view(draftAt(1), { onBan }));
+    fireEvent.click(pack('p3'));
+    fireEvent.click(pack('p3'));
+    expect(pack('p4').disabled).toBe(true);
+    act(() => { vi.advanceTimersByTime(3_000); });
+    fireEvent.click(pack('p4'));
+    fireEvent.click(pack('p4'));
+    expect(onBan.mock.calls).toEqual([['p3'], ['p4']]);
+  });
+
   it('sends what he picked at the last moment, and nothing when he picked nothing', () => {
     const onBan = vi.fn();
     const { unmount } = render(view(draftAt(1), { onBan }));

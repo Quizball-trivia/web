@@ -21,6 +21,8 @@ const heavy = { ...poppins, fontWeight: 700 } as const;
 const REVEAL_MS = 2_800;
 /** A pack he has picked but not confirmed is blocked when this little of his clock is left, rather than one drawn for him. */
 const LAST_MOMENT_MS = 700;
+/** A block the server has not shown by now may be lost (the connection dropped): the packs open again. */
+const UNANSWERED_MS = 2_500;
 
 /**
  * Ranked: the table settles which pack it plays. Five packs hang in the auction house over the four managers; each in
@@ -71,7 +73,7 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
   const [picked, setPicked] = useState<{ turn: number; slug: string } | null>(null);
   const [sent, setSent] = useState<{ turn: number; at: number } | null>(null);
   const choice = mine && picked?.turn === bans.length && !bans.some((ban) => ban.slug === picked.slug) ? picked.slug : null;
-  const waiting = mine && sent?.turn === bans.length && !(refusedAt !== null && refusedAt >= sent.at);
+  const waiting = mine && sent?.turn === bans.length && now - serverOffsetMs - sent.at < UNANSWERED_MS && !(refusedAt !== null && refusedAt >= sent.at);
   const canPick = mine && !waiting && now >= startMs - 200;
   const ban = (slug: string) => {
     if (!canPick) return;
