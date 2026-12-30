@@ -13,8 +13,9 @@ import { isLineupFormation, lineBySlot, lineupSlots, lineupStrength, OUT_OF_POSI
 import type { Auction2Footballer, Auction2FormationName, Auction2Seat, Auction2Tactic, PositionGroup } from '../types';
 import { styleEffect, styleName, type Auction2Manager } from '../managers';
 import { useServerNow } from '../useAuction2Match';
-import { FootballerPhoto, PositionBadge, RatingChip, VersionMark } from './Auction2Bits';
+import { FootballerPhoto, PositionBadge, RatingChip, VersionMark, VersionTag } from './Auction2Bits';
 import { Auction2LineupEditor } from './Auction2LineupEditor';
+import { PackWrapper } from '@/features/auction-packs/PackWrapper';
 import { Auction2PackDraw } from './Auction2PackDraw';
 
 export const AUCTION2_FORMATION_SHAPES: Record<Auction2FormationName, Record<PositionGroup, number>> = {
@@ -73,8 +74,29 @@ function PitchLines() {
   );
 }
 
+/** The pack this table settled on, and what the two tags on its cards mean. */
+function PackLine({ slug, title }: { slug: string; title: string }) {
+  const { t } = useLocale();
+  return (
+    <div className="mx-auto w-full max-w-xl rounded-3xl border-2 border-brand-blue bg-surface px-3 py-2.5" style={poppins}>
+      <div className="flex items-center gap-3">
+        <PackWrapper slug={slug} size="sm" lit className="w-12 shrink-0 sm:w-16" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-white/70">{t('auction2.packLabel')}</p>
+          <p className="truncate text-lg leading-tight text-brand-yellow sm:text-2xl">{title}</p>
+          <a href="/photo-credits" target="_blank" rel="noopener" className="inline-block text-xs text-white/70 underline underline-offset-2 hover:text-white">{t('auction2.photoCredits')}</a>
+        </div>
+      </div>
+      <div className="mt-2 grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1 text-xs leading-tight text-white/70">
+        <span className="flex"><VersionTag version="prime" size="sm" /></span><span>{t('auction2.packLegendPrime')}</span>
+        <span className="flex"><VersionTag version="today" size="sm" /></span><span>{t('auction2.packLegendToday')}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Before the first lot: three shapes, one tap. The choice decides which positions the manager has to buy. */
-export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, packSlug = null, drawnFrom, drawKey = '', initial = '4-3-3', initialReady = false }: {
+export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, packTitle = null, packSlug = null, drawnFrom, drawKey = '', settled = false, initial = '4-3-3', initialReady = false }: {
   /** Identifies the match, so the pack draw is shown once however often the screen is remounted. */
   drawKey?: string;
   /** The shape already chosen, when the screen is reopened after a reconnect. */
@@ -84,6 +106,8 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
   /** The pack this match drew, revealed here. */
   packTitle?: string | null;
   packSlug?: string | null;
+  /** The table settled the pack by blocking the others and has just seen it: named in a line instead of drawn. */
+  settled?: boolean;
   /** The packs the draw was made from (slugs): what the reel spins through. */
   drawnFrom?: readonly string[];
   endsAtMs: number | null;
@@ -98,7 +122,8 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
     // (Clipped, not hidden: a hidden overflow would keep the foot of the screen from sticking.)
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col overflow-clip">
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
-        {packTitle && packSlug && <Auction2PackDraw slug={packSlug} title={packTitle} drawnFrom={drawnFrom} drawKey={`${drawKey}|${packSlug}`} />}
+        {settled && packTitle && packSlug && <PackLine slug={packSlug} title={packTitle} />}
+        {!settled && packTitle && packSlug && <Auction2PackDraw slug={packSlug} title={packTitle} drawnFrom={drawnFrom} drawKey={`${drawKey}|${packSlug}`} />}
         <div className="text-center">
           <h1 className="text-xl text-white sm:text-2xl" style={poppins}>{t('auction2.chooseFormation')}</h1>
           <p className="mt-1 text-sm text-white/70" style={poppins}>{t('auction2.formationHint')}</p>
