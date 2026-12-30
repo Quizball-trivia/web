@@ -261,7 +261,7 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
   );
   const box = `relative block rounded-2xl ${lit ? 'ring-4 ring-brand-yellow/50' : 'shadow-xl'}`;
   return (
-    <div className="relative [transform-style:preserve-3d]" style={{ width, height: width * 1.42 }} data-deal-card={kind} data-taken={label !== null || undefined}>
+    <div className="pointer-events-auto relative [transform-style:preserve-3d]" style={{ width, height: width * 1.42 }} data-deal-card={kind} data-taken={label !== null || undefined}>
       {onPick ? (
         <button type="button" onClick={onPick} disabled={disabled} aria-pressed={lit} className={`${box} size-full outline-none transition focus-visible:ring-4 focus-visible:ring-white disabled:cursor-default hover:enabled:brightness-110`}>{body}</button>
       ) : <div className={`${box} size-full`}>{body}</div>}
@@ -279,9 +279,11 @@ function DealCard({ width, kind, footballer, price, clues, open, lit, dim, label
 }
 
 /** The controls during the last deal: the button that takes the card he picked, or what the others are waiting for. */
-export function LastDealDock({ state, lot, deal, selfSeat, choice }: { state: Auction2State; lot: Auction2Lot; deal: Auction2LastDeal; selfSeat: Auction2Seat | null; choice: LastDealChoice }) {
+export function LastDealDock({ state, lot, deal, selfSeat, choice, errorMessage }: { state: Auction2State; lot: Auction2Lot; deal: Auction2LastDeal; selfSeat: Auction2Seat | null; choice: LastDealChoice; errorMessage?: string | null }) {
   const { t } = useLocale();
   const chooser = seatOf(state, deal.seatId);
+  // (Also after the choice: "too late" comes once the lot has closed.)
+  const refused = errorMessage ? <p className="text-center text-xs text-brand-red" role="status">{errorMessage}</p> : null;
   const line = 'text-center text-xs leading-snug text-white/70 @2xl:text-sm';
   // Always as tall as with its button, so nothing over it moves as the choice is made.
   const frame = 'flex min-h-[5.5rem] flex-col items-center justify-center gap-2 sideways:min-h-0';
@@ -294,6 +296,7 @@ export function LastDealDock({ state, lot, deal, selfSeat, choice }: { state: Au
             ? t('auction2.dealTook', { name: chooser?.displayName ?? '', player: card.footballer.name, amount: formatMoney(card.price) })
             : t('auction2.dealTookMystery', { name: chooser?.displayName ?? '', amount: formatMoney(card.price) })) : t('auction2.unsold')}
         </p>
+        {refused}
       </div>
     );
   }
@@ -315,6 +318,7 @@ export function LastDealDock({ state, lot, deal, selfSeat, choice }: { state: Au
       <p className={line} style={poppins}>
         {picked ? t('auction2.dealLeft', { amount: formatMoney(left), count: more }) : t('auction2.dealTimeout', { amount: formatMoney(deal.mystery.price) })}
       </p>
+      {refused}
     </div>
   );
 }

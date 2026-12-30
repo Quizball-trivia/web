@@ -266,7 +266,7 @@ function BiddingRoom({
   const dock = (
     <>
             {lot && deal ? (
-              <LastDealDock state={state} lot={lot} deal={deal} selfSeat={selfSeat} choice={dealChoice} />
+              <LastDealDock state={state} lot={lot} deal={deal} selfSeat={selfSeat} choice={dealChoice} errorMessage={errorMessage} />
             ) : lot ? (
               <RoomDock state={state} lot={lot} selfSeat={selfSeat} errorMessage={errorMessage} onBid={onBid} onOut={onOut} sealedHeld={sealedHeld} ratingGame={ratingGame} />
             ) : (
@@ -346,7 +346,8 @@ function BiddingRoom({
           <div
             key={lot.lotId}
             inert={sheetOpen}
-            className="absolute left-0 top-0 z-[5] flex flex-col bg-gradient-to-b from-black/95 via-black/80 to-transparent"
+            // (Only the cards take taps: the managers and the squad behind it still open.)
+            className="pointer-events-none absolute left-0 top-0 z-[5] flex flex-col bg-gradient-to-b from-black/95 via-black/80 to-transparent"
             style={{ right: beside?.inset ?? insets.side, bottom: insets.controls + insets.strip + insets.bar, paddingTop: dealTop, paddingBottom: dealRoomBelow(insets.height - insets.controls - insets.strip - insets.bar - dealTop) }}
           >
             <LastDealStage state={state} lot={lot} deal={deal} choice={dealChoice} photoRef={photoRef} photoGone={flying || landed} className="min-h-0 w-full flex-1 pt-1" />
@@ -494,7 +495,7 @@ function BiddingRoom({
               <>
                 <div className="mb-3"><LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} /></div>
                 <LastDealStage key={lot.lotId} state={state} lot={lot} deal={deal} choice={dealChoice} photoRef={photoRef} photoGone={flying || landed} className="h-[26rem]" />
-                <div className="mt-3"><LastDealDock state={state} lot={lot} deal={deal} selfSeat={selfSeat} choice={dealChoice} /></div>
+                <div className="mt-3"><LastDealDock state={state} lot={lot} deal={deal} selfSeat={selfSeat} choice={dealChoice} errorMessage={errorMessage} /></div>
               </>
             ) : lot ? (
               <LotPanel
