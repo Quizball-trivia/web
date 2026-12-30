@@ -62,6 +62,7 @@ import { instantResult, type AnswerCheck } from './zoneMatch.instant';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
+import { useAnswerTrace } from './useAnswerTrace';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
 import { DRAFT_BANS, draftBans, roundOpening, type Category, type MatchState } from './zoneMatch.machine';
@@ -106,6 +107,7 @@ export type ZoneMatchCommand =
   | { type: 'answer'; key: number; index: number }
   | { type: 'guess'; key: number; value: number };
 
+const ANSWER_GIVE_UP_MS = 1_200;
 const answerSlot = (a: { key: number; index: number }) => `answer:${a.key}:${a.index}`;
 
 /**
@@ -134,6 +136,8 @@ export const zoneMatchRoomRules: RoomClientRules<ZoneMatchCommand> = {
         return `${c.type}:${c.duel}`;
     }
   },
+  // A question is open for seven seconds: a lost answer must go out again well inside them.
+  giveUpMs: (c) => (c.type === 'answer' ? ANSWER_GIVE_UP_MS : undefined),
   settled: (raw, c) => {
     const v = raw as Partial<ZoneMatchServerView>;
     const m = v.match;
@@ -359,14 +363,16 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // resend would turn that into a loop.
   const { resendRetained } = room;
   const answerSentAt = useRef(0);
+  const trace = useAnswerTrace({ matchId: snapshot.matchId, match: view.match, nowMs: room.nowMs, error, refused: room.refused ?? null, resentOnConnect: room.resentOnConnect });
   const answersCloseAt = view.match.mcq && Math.max(view.match.mcq.deadline, view.match.advanceAt ?? 0);
   useEffect(() => {
     const left = (answersCloseAt ?? 0) - clock.now();
     if (tick.lost === null || !answerPending || left <= 0) return;
     if (performance.now() - answerSentAt.current < (left < LAST_TRIES_MS ? LAST_RETRY_MS : ANSWER_RETRY_MS)) return;
     answerSentAt.current = performance.now();
+    if (room.connected) trace.resent();
     resendRetained();
-  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained]);
+  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained, trace, room.connected]);
   const answer = (index: number, questionId: string) => {
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
@@ -378,6 +384,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     const instant = surelyInTime(deadline - (squeeze?.player ?? 0) - at, (state.advanceAt ?? deadline) - deadline);
     setPendingAnswer({ key, index, at, instant });
     answerSentAt.current = performance.now();
+    trace.sent();
     send({ type: 'answer', key, index });
   };
   // The leave question belongs to the stage it was asked in, and goes once the match is decided: a yes to it then would
