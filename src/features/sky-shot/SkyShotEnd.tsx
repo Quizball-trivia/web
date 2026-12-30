@@ -18,10 +18,10 @@ import { TierIcon, tierColour } from "./skyShot.icons";
 import { betterThan, formatAltitude, heightOfScore, metresAt, verdictOf } from "./skyShot.logic";
 import { ReportRow } from "@/features/report";
 
-const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold uppercase text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
-export const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
+const CTA = "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-base font-bold text-black transition-colors hover:brightness-105 active:brightness-95 disabled:opacity-50";
+export const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md hover:bg-black/60";
 /** The result's cards: brand blue fading into deep navy, the scene faintly behind. */
-const PANEL = "border border-brand-blue-soft/20 bg-[linear-gradient(165deg,hsl(var(--brand-blue)/0.38)_0%,hsl(228_70%_12%/0.94)_60%)] shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-md";
+const PANEL = "bg-surface/90";
 const altitudeOfScore = (score: number) => formatAltitude(metresAt(heightOfScore(score)));
 
 /** A screen wide enough for the side-by-side result (Tailwind's lg). */
@@ -56,11 +56,11 @@ function KickList({ results, checks, copy, promptText }: { results: readonly Sky
           return (
             <li key={i}>
               <div className="flex items-center gap-1 text-white">
-              <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-white/[0.06]">
+              <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-line/30">
                 <TierIcon tier={r.tier} size={40} />
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-xs text-white/55", !expanded && "truncate")}>{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
-                  <span className={cn("block text-base font-black", !expanded && "truncate", r.found ? "text-white" : "text-white/40")} style={poppins}>{r.found ?? copy.notFound}</span>
+                  <span className={cn("block text-xs text-white/70", !expanded && "truncate")}>{r.prompt ? promptText(r.prompt) : `#${i + 1}`}</span>
+                  <span className={cn("block text-base font-black", !expanded && "truncate", r.found ? "text-white" : "text-white/50")} style={poppins}>{r.found ?? copy.notFound}</span>
                   {waits && <span className="flex items-center gap-1.5 text-xs font-bold text-brand-yellow" data-sky-shot-later><Loader2 className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />{(r.found ? copy.checkingBetter : copy.checkingLater)(waits.text)}</span>}
                 </span>
                 <span className="shrink-0 text-lg font-black tabular-nums" style={{ ...poppins, color: r.points ? tierColour(r.tier) : "rgba(255,255,255,0.35)" }}>+{r.points}</span>
@@ -69,8 +69,8 @@ function KickList({ results, checks, copy, promptText }: { results: readonly Sky
               </div>
               {expanded && (r.obvious || (r.rarest && r.rarest.length > 0)) && (
                 <div className="space-y-1 pb-3 pl-[60px] pr-2 text-xs">
-                  {r.obvious && <p className="text-white/60"><span className="font-bold text-white/40">{copy.obvious}:</span> {r.obvious}</p>}
-                  {r.rarest && r.rarest.length > 0 && <p className="text-white/75"><span className="font-bold" style={{ color: tierColour(4) }}>{copy.rarest}:</span> {r.rarest.join(" · ")}</p>}
+                  {r.obvious && <p className="text-white/70"><span className="font-bold text-white/50">{copy.obvious}:</span> {r.obvious}</p>}
+                  {r.rarest && r.rarest.length > 0 && <p className="text-white/70"><span className="font-bold" style={{ color: tierColour(4) }}>{copy.rarest}:</span> {r.rarest.join(" · ")}</p>}
                 </div>
               )}
             </li>
@@ -131,10 +131,10 @@ export function SkyShotEnd(props: SkyShotEndProps) {
     <div className={cn(!wide && "text-center")} data-sky-shot-end={wide ? undefined : ""} data-sky-shot-end-wide={wide ? "" : undefined}>
       <div className={cn("flex", wide ? "items-start justify-between gap-4" : "flex-col items-center text-center")}>
         <div className={cn(!wide && "flex flex-col items-center")}>
-          {!wide && <p className="mb-3 text-[11px] font-black uppercase tracking-[0.3em] text-white/60">{title}</p>}
+          {!wide && <p className="mb-3 text-xs font-black text-white/70">{title}</p>}
           {badges}
           <p className={cn("mt-3 font-black italic leading-none tabular-nums text-brand-yellow", wide ? "text-[clamp(4rem,6vw,5.5rem)]" : "text-7xl")} style={poppins} data-daily-final>
-            {state.score}<span className="ml-1.5 text-[0.32em] not-italic text-white/50">/{state.maxScore}</span>
+            {state.score}<span className="ml-1.5 text-[0.32em] not-italic text-white/70">/{state.maxScore}</span>
           </p>
         </div>
         {wide && <ChipStack altitude={altitudeOfScore(state.score)} rank={rankLabel} />}
@@ -142,19 +142,19 @@ export function SkyShotEnd(props: SkyShotEndProps) {
       {!wide && <div className="mt-3 flex justify-center"><ChipStack altitude={altitudeOfScore(state.score)} rank={rankLabel} row /></div>}
       <p className="mt-3 text-lg font-black leading-snug" style={poppins}>{g.verdicts[verdictOf(state.score)]}</p>
       {percent !== null && <p className="text-sm font-semibold text-white/70" data-sky-shot-percent>{g.betterThan(percent)}</p>}
-      {!state.ranked && <p className="mt-2 text-xs text-white/60">{practiceNote}</p>}
+      {!state.ranked && <p className="mt-2 text-xs text-white/70">{practiceNote}</p>}
 
       {(countdown || member) && (
-        <div className={cn("mt-5 grid divide-x divide-white/10 rounded-2xl bg-black/20 py-3 text-left", countdown && member ? "grid-cols-2" : "grid-cols-1")}>
+        <div className={cn("mt-5 grid divide-x divide-line rounded-2xl bg-black/20 py-3 text-left", countdown && member ? "grid-cols-2" : "grid-cols-1")}>
           {countdown && (
             <div className="px-4" data-sky-shot-countdown>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/55">{g.nextIn}</p>
+              <p className="text-xs font-black text-white/70">{g.nextIn}</p>
               <p className="mt-0.5 text-xl font-black tabular-nums" style={poppins}>{countdown}</p>
             </div>
           )}
           {member && (
             <div className="flex items-center gap-2.5 px-4" data-sky-shot-streak-card>
-              <Flame className={cn("size-6 shrink-0", streakDays ? "text-brand-yellow" : "text-white/40")} aria-hidden />
+              <Flame className={cn("size-6 shrink-0", streakDays ? "text-brand-yellow" : "text-white/50")} aria-hidden />
               <div className="min-w-0">
                 <p className="text-sm font-black leading-snug" style={poppins}>{streakDays > 0 ? g.streak(streakDays) : g.streakStart}</p>
                 {/* Played: what today paid. Not counted (an old day, a practice run): what playing today pays. */}
@@ -163,7 +163,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
                     <p className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-sm font-black tabular-nums text-brand-yellow" data-sky-shot-streak-pay={pay.today}>
                       <CoinIcon size={15} />+{pay.today.toLocaleString(locale)}
                     </p>
-                    {pay.next && <p className="mt-0.5 text-[11px] font-semibold leading-snug text-white/55">{tr("streak.payNext", { days: pay.next.days, coins: pay.next.coins.toLocaleString(locale) })}</p>}
+                    {pay.next && <p className="mt-0.5 text-xs font-semibold leading-snug text-white/70">{tr("streak.payNext", { days: pay.next.days, coins: pay.next.coins.toLocaleString(locale) })}</p>}
                   </>
                 )}
               </div>
@@ -174,7 +174,7 @@ export function SkyShotEnd(props: SkyShotEndProps) {
       {!member && <div className="mt-3">{signIn("end", cn("block text-sm font-semibold text-brand-yellow hover:underline", !wide && "text-center"), countdown ? g.guestPromptToday : g.guestPrompt)}</div>}
       <div className="mt-4 flex items-center gap-3">
         <button type="button" onClick={onShare} className={cn(CTA, "flex-1")} style={poppins} aria-live="polite"><Share2 className="size-5" aria-hidden />{copied ? d.copied : d.share}</button>
-        <button type="button" onClick={onArchive} aria-label={d.archive} title={d.archive} className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white/85 hover:bg-white/[0.12]">
+        <button type="button" onClick={onArchive} aria-label={d.archive} title={d.archive} className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-line/30 px-4 text-sm font-bold text-white hover:bg-line/50">
           <CalendarDays className="size-4" aria-hidden /><span className={cn(!wide && "sr-only")}>{d.archive}</span>
         </button>
       </div>
@@ -187,14 +187,14 @@ export function SkyShotEnd(props: SkyShotEndProps) {
       <header className="pointer-events-auto flex items-center justify-between lg:justify-end">
         <ExitButton onClick={onExit} label={exitLabel} />
         {streakDays > 0 && (
-          <span className="flex h-11 items-center gap-1 rounded-full border border-brand-yellow/60 bg-black/45 px-3 text-sm font-black tabular-nums text-brand-yellow backdrop-blur-md lg:hidden" data-sky-shot-streak><Flame className="size-4" aria-hidden />{streakDays}</span>
+          <span className="flex h-11 items-center gap-1 rounded-full bg-black/45 px-3 text-sm font-black tabular-nums text-brand-yellow backdrop-blur-md lg:hidden" data-sky-shot-streak><Flame className="size-4" aria-hidden />{streakDays}</span>
         )}
       </header>
 
       {/* Phone: the result rises from the bottom over the stadium; the ranking before the kicks. */}
       <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 30 }}
-        className={cn(PANEL, "pointer-events-auto absolute inset-x-0 bottom-0 max-h-[62%] overflow-y-auto rounded-b-none rounded-t-[32px] border-x-0 border-b-0 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 lg:hidden")}>
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
+        className={cn(PANEL, "pointer-events-auto absolute inset-x-0 bottom-0 max-h-[62%] overflow-y-auto rounded-b-none rounded-t-xl border-x-0 border-b-0 px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3 lg:hidden")}>
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line/80" />
         {todayMissing && <div className="mb-4">{todayMissing}</div>}
         {result(false)}
         <div className="mt-7">{ranking}</div>
@@ -203,16 +203,16 @@ export function SkyShotEnd(props: SkyShotEndProps) {
 
       {/* Wide screen: the result and the kicks on the left, the ball in the middle, the ranking on the right. */}
       <div className="hidden lg:block">
-        <p className="pointer-events-none fixed left-[max(2rem,4vw)] top-6 flex h-12 items-center text-xs font-black uppercase tracking-[0.34em] text-white/75">{title}</p>
+        <p className="pointer-events-none fixed left-[max(2rem,4vw)] top-6 flex h-12 items-center text-xs font-black text-white/70">{title}</p>
         <motion.section initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 220, damping: 28 }}
           className="pointer-events-auto fixed bottom-6 left-[max(2rem,4vw)] top-20 flex w-[min(30rem,34vw)] flex-col gap-4 overflow-y-auto">
           {todayMissing && <div>{todayMissing}</div>}
-          <div className={cn(PANEL, "shrink-0 rounded-[28px] p-6")}>{result(true)}</div>
-          <div className={cn(PANEL, "min-h-64 flex-1 overflow-y-auto rounded-[28px] p-4")}>{kicks}</div>
+          <div className={cn(PANEL, "shrink-0 rounded-xl p-6")}>{result(true)}</div>
+          <div className={cn(PANEL, "min-h-64 flex-1 overflow-y-auto rounded-xl p-4")}>{kicks}</div>
         </motion.section>
 
         <motion.aside initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 220, damping: 30, delay: 0.08 }}
-          className={cn(PANEL, "pointer-events-auto fixed bottom-6 right-6 top-20 w-[min(26rem,30vw)] overflow-y-auto rounded-[28px] p-5")} data-sky-shot-panel>
+          className={cn(PANEL, "pointer-events-auto fixed bottom-6 right-6 top-20 w-[min(26rem,30vw)] overflow-y-auto rounded-xl p-5")} data-sky-shot-panel>
           {ranking}
         </motion.aside>
       </div>
@@ -224,8 +224,8 @@ export function SkyShotEnd(props: SkyShotEndProps) {
 function ChipStack({ altitude, rank, row = false }: { altitude: string; rank: string | null; row?: boolean }) {
   return (
     <div className={cn("flex gap-2", row ? "flex-wrap justify-center" : "flex-col items-end pt-1")}>
-      <span className="rounded-full bg-white/10 px-3.5 py-1.5 text-base font-black tabular-nums" style={poppins} data-sky-shot-final-altitude>▲ {altitude}</span>
-      {rank && <span className="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-black" style={poppins}>{rank}</span>}
+      <span className="rounded-full bg-line/50 px-3.5 py-1.5 text-base font-black tabular-nums" style={poppins} data-sky-shot-final-altitude>▲ {altitude}</span>
+      {rank && <span className="rounded-full bg-line/50 px-3.5 py-1.5 text-sm font-black" style={poppins}>{rank}</span>}
     </div>
   );
 }

@@ -48,8 +48,8 @@ export function RevealScreen({
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col items-center gap-3 text-center"
         >
-          <div className="size-10 animate-spin rounded-full border-4 border-white/20 border-t-brand-yellow" />
-          <p className="font-poppins text-sm font-black uppercase tracking-[0.14em] text-white/75">
+          <div className="size-10 animate-spin rounded-full border-4 border-line border-t-brand-yellow" />
+          <p className="font-poppins text-sm font-black text-white/70">
             {t('auctionGame.confirmingTransfer')}
           </p>
         </motion.div>
@@ -183,7 +183,7 @@ function RevealBody({
                 initial={{ opacity: 0, y: 15, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                className="font-poppins text-[1.8rem] sm:text-[2.2rem] font-black uppercase text-white text-center leading-tight"
+                className="font-poppins text-3xl sm:text-4xl font-black text-white text-center leading-tight"
               >
                 {round.footballer.name}
               </motion.h2>
@@ -202,29 +202,29 @@ function RevealBody({
                 className="mt-2 flex flex-wrap items-center justify-center gap-1.5"
               >
                 <span
-                  className="rounded-[8px] px-2.5 py-1 font-poppins text-[10px] font-black uppercase text-black"
+                  className="rounded-lg px-2.5 py-1 font-poppins text-xs font-black text-black"
                   style={{ backgroundColor: posColor }}
                 >
                   {round.positionGroup}
                 </span>
-                <span className="flex items-center gap-1.5 rounded-[8px] bg-white/8 px-2 py-1">
+                <span className="flex items-center gap-1.5 rounded-lg bg-line/50 px-2 py-1">
                   <FlagChip country={round.footballer.nationality} width={18} height={12} />
-                  <span className="font-poppins text-[11px] font-semibold text-white/70">
+                  <span className="font-poppins text-xs font-semibold text-white/70">
                     {round.footballer.nationality}
                   </span>
                 </span>
                 {round.footballer.club && (
-                  <span className="flex items-center gap-1.5 rounded-[8px] bg-white/8 px-2 py-1">
+                  <span className="flex items-center gap-1.5 rounded-lg bg-line/50 px-2 py-1">
                     <ClubCrest club={round.footballer.club} size={16} />
-                    <span className="font-poppins text-[11px] font-semibold text-white/70">
+                    <span className="font-poppins text-xs font-semibold text-white/70">
                       {club?.label ?? round.footballer.club}
                     </span>
                   </span>
                 )}
                 {league && (
-                  <span className="flex items-center gap-1.5 rounded-[8px] bg-white/8 px-2 py-1">
+                  <span className="flex items-center gap-1.5 rounded-lg bg-line/50 px-2 py-1">
                     <LeagueLogo league={round.footballer.league} size={16} />
-                    <span className="font-poppins text-[11px] font-semibold text-white/70">
+                    <span className="font-poppins text-xs font-semibold text-white/70">
                       {league.abbr}
                     </span>
                   </span>
@@ -242,8 +242,8 @@ function RevealBody({
                 transition={{ type: 'spring', stiffness: 200 }}
                 className="mt-4 flex items-stretch gap-3"
               >
-                <div className="rounded-[16px] bg-brand-yellow px-6 py-3 text-center shadow-[0_4px_16px_rgba(255,229,0,0.25)]">
-                  <div className="text-[10px] font-black uppercase text-black/60" style={poppins}>
+                <div className="rounded-xl bg-brand-yellow px-6 py-3 text-center">
+                  <div className="text-xs font-black text-black/60" style={poppins}>
                     {valueSeason ? t('auctionGame.valueInSeason', { season: valueSeason }) : t('auctionGame.trueValue')}
                   </div>
                   <div className="font-poppins text-2xl font-black text-black tabular-nums leading-tight">
@@ -252,13 +252,13 @@ function RevealBody({
                 </div>
 
                 {winner && (
-                  <div className="relative rounded-[16px] bg-brand-green px-6 py-3 text-center shadow-[0_4px_16px_rgba(56,182,14,0.25)]">
+                  <div className="relative rounded-xl bg-brand-green px-6 py-3 text-center">
                     {/* Deal-quality badge — only for YOUR win (it's a you-centric
                         judgement of your deal; meaningless for an opponent's buy). */}
                     {stage >= 4 && isHumanWin && (
                       <DealBadge paid={round.winningBid} value={futureValue} />
                     )}
-                    <div className="text-[10px] font-black uppercase text-white/70" style={poppins}>
+                    <div className="text-xs font-black text-white/70" style={poppins}>
                       {t('auctionGame.soldFor')}
                     </div>
                     <div className="font-poppins text-2xl font-black text-white tabular-nums leading-tight">
@@ -268,11 +268,11 @@ function RevealBody({
                 )}
 
                 {!winner && stage >= 3 && (
-                  <div className="relative rounded-[16px] bg-white/10 px-6 py-3 text-center">
-                    <div className="font-poppins text-lg font-black uppercase tracking-wide text-white/85">
+                  <div className="relative rounded-xl bg-line/50 px-6 py-3 text-center">
+                    <div className="font-poppins text-lg font-black text-white">
                       {t('auctionGame.unsold')}
                     </div>
-                    <div className="mt-0.5 text-[10px] font-bold uppercase text-white/45" style={poppins}>
+                    <div className="mt-0.5 text-xs font-bold text-white/50" style={poppins}>
                       {t('auctionGame.unsoldSub')}
                     </div>
                   </div>
@@ -289,7 +289,7 @@ function RevealBody({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.15 }}
-                className="mt-3 w-full max-w-xs space-y-1 rounded-[12px] bg-black/25 px-3 py-2"
+                className="mt-3 w-full max-w-xs space-y-1 rounded-xl bg-black/25 px-3 py-2"
               >
                 {scoutSeason && scoutSeason.valueEur > 0 && (
                   <ValueTrailRow
@@ -325,7 +325,7 @@ function RevealBody({
                 transition={{ type: 'spring', stiffness: 200 }}
                 className="mt-4 flex flex-col items-center gap-2"
               >
-                <span className="font-poppins text-sm font-semibold text-white/80">
+                <span className="font-poppins text-sm font-semibold text-white/70">
                   {isHumanWin
                     ? t('auctionGame.joinedYourSquad', { name: round.footballer.name })
                     : t('auctionGame.joinedSquad', { name: round.footballer.name, owner: winner.username })}
@@ -336,8 +336,8 @@ function RevealBody({
                       initial={{ scale: 0.5, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ type: 'spring', stiffness: 320, damping: 14, delay: 0.15 }}
-                      className="flex items-center gap-1 rounded-full px-2.5 py-1 font-poppins text-[11px] font-black uppercase tabular-nums"
-                      style={{ backgroundColor: withAlpha('#58CC02', 0.18), color: '#58CC02' }}
+                      className="flex items-center gap-1 rounded-full px-2.5 py-1 font-poppins text-xs font-black tabular-nums"
+                      style={{ backgroundColor: withAlpha('#4BC81E', 0.18), color: '#4BC81E' }}
                     >
                       ⚡ {t('auctionGame.chemGainBadge', { chem: chemGain })}
                     </motion.span>
@@ -386,10 +386,10 @@ function RevealBody({
 function ValueTrailRow({ label, amount, strong = false }: { label: string; amount: string; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className={`min-w-0 font-poppins text-[11px] font-semibold leading-tight ${strong ? 'text-white' : 'text-white/65'}`}>
+      <dt className={`min-w-0 font-poppins text-xs font-semibold leading-tight ${strong ? 'text-white' : 'text-white/70'}`}>
         {label}
       </dt>
-      <dd className={`shrink-0 font-poppins text-xs font-black tabular-nums ${strong ? 'text-brand-yellow' : 'text-white/85'}`}>
+      <dd className={`shrink-0 font-poppins text-xs font-black tabular-nums ${strong ? 'text-brand-yellow' : 'text-white'}`}>
         {amount}
       </dd>
     </div>

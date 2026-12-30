@@ -133,18 +133,18 @@ export function DressingRoom({
     }
   }, [slot]);
   const stage = (
-    <div className={cn("relative overflow-hidden rounded-[16px] border border-white/10 bg-surface-card-deeper", desktop ? "h-[440px]" : layout === "stage" ? "h-[300px]" : "h-[280px]")} data-browse-stage>
+    <div className={cn("relative overflow-hidden rounded-xl bg-surface-card-deeper", desktop ? "h-[440px]" : layout === "stage" ? "h-[300px]" : "h-[280px]")} data-browse-stage>
       <LookPreview look={t.look} scene={scene} replay={replay} overlay />
       <div className="absolute inset-x-2 bottom-2 flex gap-1 rounded-full bg-black/55 p-1 backdrop-blur-sm">
         {SCENES.map((s) => (
           <button key={s} type="button" onClick={() => (s === scene ? setReplay((r) => r + 1) : setScene(s))}
-            className={cn("h-7 flex-1 rounded-full font-poppins text-[11px] font-semibold", s === scene ? "bg-white text-black" : "text-white/75")}>
+            className={cn("h-7 flex-1 rounded-full font-poppins text-xs font-semibold", s === scene ? "bg-white text-black" : "text-white/70")}>
             {SCENE_LABEL[s]}
           </button>
         ))}
       </div>
       {t.items.length > 0 && (
-        <button type="button" onClick={t.reset} className="absolute right-2 top-2 flex h-7 items-center gap-1 rounded-full bg-black/60 px-2.5 text-[11px] font-semibold text-white">
+        <button type="button" onClick={t.reset} className="absolute right-2 top-2 flex h-7 items-center gap-1 rounded-full bg-black/60 px-2.5 text-xs font-semibold text-white">
           <RotateCcw className="size-3.5" />{c.reset}
         </button>
       )}
@@ -160,20 +160,20 @@ export function DressingRoom({
         return (
           <button key={s} type="button" role="tab" aria-selected={slot === s} onClick={() => switchSlot(s)} data-dr-slot={s}
             className={cn(
-              "relative flex shrink-0 items-center gap-2 rounded-[12px] border text-left transition-colors",
+              "relative flex shrink-0 items-center gap-2 rounded-xl border text-left transition-colors",
               desktop ? "h-14 w-full px-2" : layout === "stage" ? "h-16 w-16 flex-col justify-center gap-0.5 px-1" : "h-9 rounded-full px-3",
-              slot === s ? "border-white bg-white/10" : "border-white/10 hover:border-white/30",
+              slot === s ? "border-white bg-line/50" : "border-line hover:border-line",
             )}>
             {(desktop || layout === "stage") && worn ? (
-              <span className={cn("relative shrink-0 overflow-hidden rounded-[8px] bg-store-card", desktop ? "size-10" : "size-9")}>
+              <span className={cn("relative shrink-0 overflow-hidden rounded-lg bg-store-card", desktop ? "size-10" : "size-9")}>
                 <ItemThumb item={worn} customization={b.look.customization} />
               </span>
             ) : (
-              <Icon className="size-4 shrink-0 text-white/80" />
+              <Icon className="size-4 shrink-0 text-white/70" />
             )}
-            <span className={cn("min-w-0 font-poppins font-semibold text-white", desktop ? "text-[13px]" : layout === "stage" ? "w-full truncate text-center text-[9px]" : "text-[12px]")}>
+            <span className={cn("min-w-0 font-poppins font-semibold text-white", desktop ? "text-sm" : layout === "stage" ? "w-full truncate text-center text-xs" : "text-xs")}>
               {slotName(s)}
-              {desktop && worn && <span className="block truncate text-[11px] font-normal text-white/50">{worn.name}</span>}
+              {desktop && worn && <span className="block truncate text-xs font-normal text-white/70">{worn.name}</span>}
             </span>
             {unseen > 0 && <span className="absolute right-1 top-1 size-2 rounded-full bg-brand-yellow" />}
           </button>
@@ -183,9 +183,9 @@ export function DressingRoom({
   );
 
   const entryToggle = onEntry && (
-    <div className="flex rounded-full border border-white/15 p-0.5">
+    <div className="flex rounded-full border border-line p-0.5">
       {(["store", "locker"] as const).map((e) => (
-        <button key={e} type="button" onClick={() => onEntry(e)} className={cn("h-7 rounded-full px-3 font-poppins text-[12px] font-semibold", entry === e ? "bg-white text-black" : "text-white/70")}>
+        <button key={e} type="button" onClick={() => onEntry(e)} className={cn("h-7 rounded-full px-3 font-poppins text-xs font-semibold", entry === e ? "bg-white text-black" : "text-white/70")}>
           {e === "store" ? "Store" : "Locker"}
         </button>
       ))}
@@ -207,7 +207,7 @@ export function DressingRoom({
         <SubChips slot={slot} items={all} api={api} />
       </div>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-poppins text-[13px] font-semibold text-white/70">
+        <span className="font-poppins text-sm font-semibold text-white/70">
           {slotName(slot)} · {fill(c.ownedCount, { owned, total })}
         </span>
         {all.some((i) => i.set) && <Chip active={bySet} onClick={() => setBySet((v) => !v)}>{c.bundles}</Chip>}
@@ -217,10 +217,10 @@ export function DressingRoom({
           const p = progress(items);
           return (
             <section key={name}>
-              <h4 className="mb-2 flex items-center gap-2 font-poppins text-[13px] font-bold text-white">
+              <h4 className="mb-2 flex items-center gap-2 font-poppins text-sm font-bold text-white">
                 {name === "—" ? c.all : name}
-                <span className="text-white/50">{p.owned}/{p.total}</span>
-                <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full bg-brand-green-light" style={{ width: `${p.total ? (p.owned / p.total) * 100 : 0}%` }} /></span>
+                <span className="text-white/70">{p.owned}/{p.total}</span>
+                <span className="h-1 flex-1 overflow-hidden rounded-full bg-line/50"><span className="block h-full bg-brand-green-light" style={{ width: `${p.total ? (p.owned / p.total) * 100 : 0}%` }} /></span>
               </h4>
               <Grid items={items} customization={b.look.customization} selectedKey={selected} onSelect={setTry} isUnseen={b.seen.isUnseen} />
             </section>
@@ -240,25 +240,25 @@ export function DressingRoom({
 
   const selectedItem = selected ? b.byKey.get(selected) ?? null : null;
   const cartBar = (t.cart.length > 0 || selectedItem) && (
-    <div className={cn("flex items-center gap-2 rounded-[16px] border border-white/15 bg-surface-page-alt/95 p-2 backdrop-blur", desktop ? "flex-wrap [&>*:last-child]:w-full [&>*:last-child]:justify-center" : "fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[60] shadow-[0_8px_30px_rgba(0,0,0,0.5)]")} data-browse-cart>
+    <div className={cn("flex items-center gap-2 rounded-xl bg-surface-page-alt/95 p-2 backdrop-blur", desktop ? "flex-wrap [&>*:last-child]:w-full [&>*:last-child]:justify-center" : "fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[60]")} data-browse-cart>
       {selectedItem && (
-        <button type="button" onClick={() => setDetail(selectedItem)} className="flex min-w-0 flex-1 items-center gap-2 rounded-[10px] px-1 text-left">
-          <span className="relative size-10 shrink-0 overflow-hidden rounded-[8px] bg-store-card"><ItemThumb item={selectedItem} customization={b.look.customization} /></span>
+        <button type="button" onClick={() => setDetail(selectedItem)} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-left">
+          <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-store-card"><ItemThumb item={selectedItem} customization={b.look.customization} /></span>
           <span className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wide text-white/50">{c.tryingOn}</span>
-            <span className="block truncate font-poppins text-[13px] font-semibold text-white">{selectedItem.name}</span>
+            <span className="block text-xs font-bold text-white/70">{c.tryingOn}</span>
+            <span className="block truncate font-poppins text-sm font-semibold text-white">{selectedItem.name}</span>
           </span>
-          <Info className="ml-auto size-4 shrink-0 text-white/50" />
+          <Info className="ml-auto size-4 shrink-0 text-white/70" />
         </button>
       )}
       {t.cart.length > 0 && b.coins !== null && t.total > b.coins && (
-        <span className="flex h-11 shrink-0 flex-col items-center justify-center rounded-full border border-white/15 px-4 font-poppins" data-browse-cart-short>
-          <span className="flex items-center gap-1 text-[13px] font-bold text-white"><CoinIcon size={14} />{t.total.toLocaleString(locale)}</span>
-          <span className="text-[10px] font-semibold text-brand-yellow-soft">{fill(c.needMore, { n: (t.total - b.coins).toLocaleString(locale) })}</span>
+        <span className="flex h-11 shrink-0 flex-col items-center justify-center rounded-full border border-line px-4 font-poppins" data-browse-cart-short>
+          <span className="flex items-center gap-1 text-sm font-bold text-white"><CoinIcon size={14} />{t.total.toLocaleString(locale)}</span>
+          <span className="text-xs font-semibold text-brand-yellow-soft">{fill(c.needMore, { n: (t.total - b.coins).toLocaleString(locale) })}</span>
         </span>
       )}
       {t.cart.length > 0 && (b.coins === null || t.total <= b.coins) && (
-        <button type="button" onClick={() => protoBuy(t.cart.map((i) => i.name).join(", "))} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-store-accent px-4 font-poppins text-[13px] font-bold text-white">
+        <button type="button" onClick={() => protoBuy(t.cart.map((i) => i.name).join(", "))} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-store-accent px-4 font-poppins text-sm font-bold text-white">
           {fill(c.buyLook, { n: t.cart.length })} <CoinIcon size={16} /> {t.total.toLocaleString(locale)}
         </button>
       )}
@@ -274,7 +274,7 @@ export function DressingRoom({
     return (
       <div className="flex gap-5">
         <nav className="w-[210px] shrink-0 space-y-3">
-          {back && <button type="button" onClick={back} className="text-[13px] font-semibold text-white/60 hover:text-white">← {c.back}</button>}
+          {back && <button type="button" onClick={back} className="text-sm font-semibold text-white/70 hover:text-white">← {c.back}</button>}
           {entryToggle}
           {slotBar}
         </nav>
@@ -292,20 +292,20 @@ export function DressingRoom({
     <div className="pb-28">
       {(back || entryToggle) && (
         <div className="mb-2 flex items-center justify-between pt-2">
-          {back ? <button type="button" onClick={back} className="text-[13px] font-semibold text-white/60">← {c.back}</button> : <span />}
+          {back ? <button type="button" onClick={back} className="text-sm font-semibold text-white/70">← {c.back}</button> : <span />}
           {entryToggle}
         </div>
       )}
       <div className="pt-1">{stage}</div>
-      <div className={cn("sticky top-0 z-[40] -mx-4 bg-surface-page px-4 pb-2 pt-2", collapsed && "shadow-[0_6px_20px_rgba(0,0,0,0.45)]")}>
+      <div className={cn("sticky top-0 z-[40] -mx-4 bg-surface-page px-4 pb-2 pt-2", collapsed && "")}>
         {collapsed && (
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="mb-2 flex h-14 w-full items-center gap-3 rounded-[12px] border border-white/10 bg-surface-card-deeper px-3 text-left" data-browse-strip-collapsed>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="mb-2 flex h-14 w-full items-center gap-3 rounded-xl bg-surface-card-deeper px-3 text-left" data-browse-strip-collapsed>
             <RankFrameCard tier="Academy" tierLabel="" customization={t.look.customization} flairFrame={t.look.frame} ballId={t.look.ball} className="w-[30px] shrink-0" sizes="30px" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-wide text-white/50">{selectedItem ? c.tryingOn : slotName(slot)}</span>
-              <span className="block truncate font-poppins text-[13px] font-semibold text-white">{selectedItem ? selectedItem.name : fill(c.ownedCount, { owned, total })}</span>
+              <span className="block text-xs font-bold text-white/70">{selectedItem ? c.tryingOn : slotName(slot)}</span>
+              <span className="block truncate font-poppins text-sm font-semibold text-white">{selectedItem ? selectedItem.name : fill(c.ownedCount, { owned, total })}</span>
             </span>
-            <ChevronUp className="size-4 text-white/60" />
+            <ChevronUp className="size-4 text-white/70" />
           </button>
         )}
         <div className="flex items-center gap-2">

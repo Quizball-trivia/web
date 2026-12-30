@@ -88,12 +88,12 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
 
   const top = (
     <TopBar brand={t.brand} seconds={view.phase === "turn" ? secs : null} exitLabel={c.leave} onExit={() => setLeaving(true)}
-      right={<span className="min-w-0 text-[11px] font-black uppercase tracking-wide text-white/55 [overflow-wrap:anywhere]">{t.listOf(view.list + 1, view.lists)}</span>} />
+      right={<span className="min-w-0 text-xs font-black text-white/70 [overflow-wrap:anywhere]">{t.listOf(view.list + 1, view.lists)}</span>} />
   );
   const turnSeat = view.turn !== null ? seatOf(view.turn) : null;
   const turnCard = view.phase === "turn" && view.turn !== null && (
-    <div data-tenable-turn={myTurn ? "me" : "other"} className={cn("mt-3 rounded-2xl px-4 py-2.5 text-white shadow-lg shadow-black/20", myTurn ? "bg-brand-green" : "bg-brand-blue")}>
-      <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase leading-snug tracking-wide" style={poppins}>
+    <div data-tenable-turn={myTurn ? "me" : "other"} className={cn("mt-3 rounded-2xl px-4 py-2.5 text-white shadow-lg shadow-black/20", myTurn ? "bg-friends" : "bg-tictactoe")}>
+      <div className="flex min-w-0 items-center gap-2 text-sm font-black leading-snug" style={poppins}>
         {!myTurn && turnSeat && <DuelAvatar customization={turnSeat.avatar} size="xs" />}
         <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", myTurn && "text-black")}>{myTurn ? t.yourTurn : t.seatTurn(nameOf(view.turn))}</span>
         {!duel && <Lives lives={view.seats[view.turn].lives} max={view.maxLives} label={t.livesLeft(view.seats[view.turn].lives)} small />}
@@ -149,20 +149,20 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
           {turnCard}
           {feedbackLine}
           {view.phase === "listEnd" && (
-            <div className="mt-3 rounded-2xl bg-brand-blue px-4 py-4 text-white shadow-lg shadow-black/20">
-              <p className="text-xs font-bold uppercase tracking-wide text-white/75">{t.listOf(view.list + 1, view.lists)}</p>
+            <div className="mt-3 rounded-2xl bg-raised px-4 py-4 text-white shadow-lg shadow-black/20">
+              <p className="text-xs font-bold text-white/70">{t.listOf(view.list + 1, view.lists)}</p>
               <p className="mt-1 text-2xl font-black" style={poppins}>{listHeadline}</p>
               <ul className="mt-3 space-y-1.5">
                 {seats.filter((s) => s.status !== "withdrawn").sort((a, b) => gains[b.seat] - gains[a.seat] || a.seat - b.seat).map((s) => (
-                  <li key={s.seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", s.seat === me ? "bg-white/20" : "bg-white/10", gains[s.seat] === 0 && "opacity-70")}>
+                  <li key={s.seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", s.seat === me ? "bg-line/80" : "bg-line/50", gains[s.seat] === 0 && "opacity-70")}>
                     <DuelAvatar customization={s.avatar} size="xs" />
                     <span className="min-w-0 flex-1 truncate">{nameOf(s.seat)}</span>
-                    <span {...scoreSourceAttr(s.seat)} className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", gains[s.seat] > 0 ? "bg-brand-yellow text-black" : "bg-white/15 text-white/70")} style={poppins}>+{gains[s.seat]}</span>
+                    <span {...scoreSourceAttr(s.seat)} className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", gains[s.seat] > 0 ? "bg-brand-yellow text-black" : "bg-line/80 text-white/70")} style={poppins}>+{gains[s.seat]}</span>
                   </li>
                 ))}
               </ul>
               {reports}
-              {!view.final && <p className="mt-3 text-sm text-white/75">{t.nextList}</p>}
+              {!view.final && <p className="mt-3 text-sm text-white/70">{t.nextList}</p>}
             </div>
           )}
           {tower}
@@ -188,20 +188,20 @@ export function TenableBoard({ view, snapshot, room, locale, error, lookup }: { 
       {turnCard}
       {feedbackLine}
       {view.phase === "listEnd" && (
-        <section aria-live="polite" aria-label={listHeadline} className="mt-3 rounded-2xl bg-brand-blue px-4 py-3 text-white shadow-lg shadow-black/20">
+        <section aria-live="polite" aria-label={listHeadline} className="mt-3 rounded-2xl bg-raised px-4 py-3 text-white shadow-lg shadow-black/20">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-xl font-black" style={poppins}>{listHeadline}</p>
-            <p className="shrink-0 text-xs font-bold uppercase tracking-wide text-white/75">{t.listOf(view.list + 1, view.lists)}</p>
+            <p className="shrink-0 text-xs font-bold text-white/70">{t.listOf(view.list + 1, view.lists)}</p>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 text-center">
             {[me, rival].map((seat) => (
-              <div key={seat} className="rounded-xl bg-white/10 px-3 py-2">
-                <p className="truncate text-xs font-bold text-white/75">{nameOf(seat)}</p>
+              <div key={seat} className="rounded-xl bg-line/50 px-3 py-2">
+                <p className="truncate text-xs font-bold text-white/70">{nameOf(seat)}</p>
                 <p className="text-xl font-black tabular-nums" style={poppins}>+{gains[seat]}</p>
               </div>
             ))}
           </div>
-          <p className="mt-2 text-sm text-white/80"><span className="scoreline font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</span>{!view.final && <> · {t.nextList}</>}</p>
+          <p className="mt-2 text-sm text-white/70"><span className="scoreline font-black tabular-nums" style={poppins}>{view.seats[me].score} – {view.seats[rival].score}</span>{!view.final && <> · {t.nextList}</>}</p>
           {reports}
         </section>
       )}
@@ -246,7 +246,7 @@ function TenableDuelResult({ view, locale, onRoom, onExit, seats, me, rival, own
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col">
         <div className="mt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
+          <p className="text-xs font-black opacity-75">{t.brand.join(" ")}</p>
           <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
             heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
             outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
@@ -257,10 +257,10 @@ function TenableDuelResult({ view, locale, onRoom, onExit, seats, me, rival, own
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/football-tenable" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
-            <div key={seat} className="flex min-w-0 flex-col items-center rounded-2xl border border-white/10 px-3 py-3">
+            <div key={seat} className="flex min-w-0 flex-col items-center rounded-2xl border border-line px-3 py-3">
               <p className="w-full truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].found}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.foundStat}</p>
+              <p className="text-xs font-bold text-white/70">{t.foundStat}</p>
             </div>
           ))}
         </div>

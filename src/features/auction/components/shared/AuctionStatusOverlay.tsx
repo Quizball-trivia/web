@@ -28,14 +28,14 @@ export function AuctionStatusOverlay({
         animate={{ y: 0, scale: 1, opacity: 1 }}
         exit={{ y: -12, scale: 0.96, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="w-full max-w-sm rounded-[20px] px-6 py-6 text-center shadow-2xl"
+        className="w-full max-w-sm rounded-xl px-6 py-6 text-center shadow-2xl"
         style={{ background: AUCTION_PURPLE }}
       >
         {spinner && (
-          <div className="mx-auto mb-4 size-9 rounded-full border-[4px] border-white/20 border-t-brand-yellow animate-spin" />
+          <div className="mx-auto mb-4 size-9 rounded-full border-[4px] border-line border-t-brand-yellow animate-spin" />
         )}
         <div
-          className="font-poppins text-xl font-semibold uppercase text-white"
+          className="font-poppins text-xl font-bold text-white"
           style={poppins}
         >
           {title}

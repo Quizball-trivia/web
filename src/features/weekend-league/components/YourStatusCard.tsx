@@ -7,7 +7,7 @@ import type { LeaguePhase } from '../types';
 type Tone = 'neutral' | 'green' | 'gold' | 'red' | 'cyan';
 
 const TONE_CLASS: Record<Tone, string> = {
-  neutral: 'border-white/10 bg-surface-card-deep',
+  neutral: 'border-line bg-surface-card-deep',
   green: 'border-brand-green/40 bg-brand-green/10',
   gold: 'border-brand-gold/40 bg-brand-gold/10',
   red: 'border-brand-red-soft/40 bg-brand-red-soft/10',
@@ -74,8 +74,8 @@ export function YourStatusCard({
     <div className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 ${TONE_CLASS[tone]}`}>
       <span className="text-2xl leading-none">{emoji}</span>
       <div className="min-w-0">
-        <div className={`font-poppins text-base font-black uppercase ${TONE_ACCENT[tone]}`} style={poppins}>{headline}</div>
-        <div className="mt-0.5 font-poppins text-[12px] font-semibold leading-snug text-white/60">{description}</div>
+        <div className={`font-poppins text-base font-black ${TONE_ACCENT[tone]}`} style={poppins}>{headline}</div>
+        <div className="mt-0.5 font-poppins text-xs font-semibold leading-snug text-white/70">{description}</div>
       </div>
     </div>
   );

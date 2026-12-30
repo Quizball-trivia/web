@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api/client";
+import { noted } from "@/features/store/maybeOwned";
 import { ApiError } from "@/lib/api/api";
 import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
@@ -218,7 +219,7 @@ export function useBuyZoneItem() {
         intentStore.set(key, requestId);
       }
       try {
-        const result = await apiFetch("post", "/api/v1/store/purchase-coins", { body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) } });
+        const result = await noted(slug, apiFetch("post", "/api/v1/store/purchase-coins", { body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) } }));
         intentStore.clear(key);
         return result;
       } catch (error) {
@@ -229,10 +230,10 @@ export function useBuyZoneItem() {
     onSettled: sync,
   });
   const buy = useCallback(
-    async (slug: string, maxPrice?: number): Promise<{ ok: true; granted: Record<string, number> } | { ok: false; reason: PurchaseFailure }> => {
+    async (slug: string, maxPrice?: number): Promise<{ ok: true; granted: Record<string, number>; spent?: number } | { ok: false; reason: PurchaseFailure }> => {
       try {
         const result = await mutation.mutateAsync({ slug, maxPrice });
-        return { ok: true, granted: result.receipt?.granted ?? {} };
+        return { ok: true, granted: result.receipt?.granted ?? {}, spent: result.receipt?.coinsSpent };
       } catch (error) {
         return { ok: false, reason: failureOf(error) };
       }

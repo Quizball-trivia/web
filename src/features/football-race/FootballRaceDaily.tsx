@@ -44,27 +44,27 @@ function ResultCard({ state, view, wording, locale, number }: { state: RaceDaily
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · #{number}</p>
+        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · #{number}</p>
         <span className="relative">
           {view.seats[0].avatar && <DuelAvatar size="lg" customization={view.seats[0].avatar} />}
           <NationFlag nation={view.seats[0].nation} round className="absolute -bottom-1 -right-2 size-9 ring-2 ring-surface-page-alt" />
         </span>
         <motion.p initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={cn("text-3xl font-black leading-tight", won ? "text-brand-yellow" : "text-white")} style={poppins} data-daily-final>{headline}</motion.p>
-        <p aria-label={line} className="text-2xl tracking-wider">{line}</p>
+        <p aria-label={line} className="text-2xl">{line}</p>
       </div>
       <LanesTrack view={view} locale={locale} rivalTarget={state.rivalTarget} />
       <section>
-        <h2 className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-white/60" style={poppins}>{copy.recap}</h2>
+        <h2 className="mb-2 text-xs font-black text-white/70" style={poppins}>{copy.recap}</h2>
         <ol className="flex flex-col gap-1.5">
           {view.history.map((p, i) => {
             const stat = statOf.get(p.statId);
             const good = p.leaders.includes(0);
             return (
-              <li key={p.statId} className="flex items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2">
-                <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black text-black", good ? "bg-brand-green" : "bg-brand-red-soft")} style={poppins}>{i + 1}</span>
+              <li key={p.statId} className="flex items-center gap-2 rounded-xl bg-line/30 px-3 py-2">
+                <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-black text-black", good ? "bg-brand-green" : "bg-brand-red-soft")} style={poppins}>{i + 1}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-black leading-tight break-words" style={poppins}>{stat ? l10n(metricOf.get(stat.metric)!.label, locale) : p.statId}</span>
-                  {stat && <span className="block text-[11px] text-white/55">{l10n(scopeOf.get(stat.scope)!.label, locale)}</span>}
+                  <span className="block text-sm font-black leading-tight break-words" style={poppins}>{stat ? l10n(metricOf.get(stat.metric)!.label, locale) : p.statId}</span>
+                  {stat && <span className="block text-xs text-white/70">{l10n(scopeOf.get(stat.scope)!.label, locale)}</span>}
                 </span>
                 <span className="flex shrink-0 -space-x-1.5">{p.leaders.map((seat) => <NationFlag key={seat} nation={view.seats[seat].nation} round className="size-6 ring-2 ring-surface-page-alt" />)}</span>
                 <span className="sr-only">{copy.movedBy(p.leaders.map((seat) => l10n(view.seats[seat].nation.name, locale)).join(", "), good)}</span>
@@ -83,11 +83,11 @@ function BareResult({ state, locale, number }: { state: RaceDailyState; locale: 
   const line = dailyShareLine(state);
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <p className="text-xs font-black uppercase tracking-[0.2em] text-white/70" style={poppins}>{copy.dailyTitle} · #{number}</p>
+      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · #{number}</p>
       <p className={cn("text-3xl font-black leading-tight", state.result === "won" ? "text-brand-yellow" : "text-white")} style={poppins} data-daily-final>
         {state.result === "won" ? copy.soloWon(state.picks) : copy.soloLostPlain}
       </p>
-      <p aria-label={line} className="text-2xl tracking-wider">{line}</p>
+      <p aria-label={line} className="text-2xl">{line}</p>
     </div>
   );
 }

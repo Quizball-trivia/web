@@ -39,7 +39,7 @@ const CARD = {
   star: "from-yellow-200 via-brand-yellow to-amber-500 text-surface-page ring-white",
   good: "from-brand-green-light to-brand-green text-white ring-white/80",
   plain: "from-blue-500 to-brand-blue text-white ring-white/70",
-  kid: "from-slate-400 to-slate-600 text-white ring-white/50",
+  kid: "from-slate-400 to-slate-600 text-white ring-line",
 } as const;
 
 /** The new player's card: flips up over the pitch, holds long enough to be read, then drops into its place. */
@@ -60,10 +60,10 @@ export function SigningCard({ signing, hidden, academy, name }: { signing: Signi
         initial={{ left: "50%", top: "62%", scale: 0.3, rotateY: 180, opacity: 0 }}
         animate={{ left: ["50%", "50%", "50%", `${slot.x}%`, `${slot.x}%`], top: ["62%", "46%", "46%", `${slot.y}%`, `${slot.y}%`], scale: [0.3, 1.08, 1, 0.26, 0.26], rotateY: [180, 0, 0, 0, 0], opacity: [0, 1, 1, 1, 0] }}
         transition={{ duration: SIGNING_MS / 1000, times: landing, ease: ["backOut", "linear", "easeIn", "linear"] }}>
-        <span className="w-full text-left text-[10px] font-black leading-none opacity-80" style={poppins}>{slot.label}</span>
+        <span className="w-full text-left text-xs font-black leading-none opacity-80" style={poppins}>{slot.label}</span>
         <span className="text-4xl font-black leading-none tabular-nums" style={poppins}>{hidden ? "✓" : rating}</span>
         <span className="line-clamp-2 w-full break-words text-xs font-black leading-tight" style={poppins}>{pick.academy ? academy : name}</span>
-        <span className="w-full truncate text-[9px] font-bold leading-none opacity-75">{pick.academy ? " " : pick.price != null ? `€${pick.price}M` : " "}</span>
+        <span className="w-full truncate text-xs font-bold leading-none opacity-75">{pick.academy ? " " : pick.price != null ? `€${pick.price}M` : " "}</span>
       </motion.span>
       {[0, 0.07].map((delay) => (
         <motion.span key={delay} className={cn("absolute -ml-6 -mt-6 size-12 rounded-full border-[3px]", look === "star" ? "border-brand-yellow" : "border-white")} style={{ left: `${slot.x}%`, top: `${slot.y}%` }}

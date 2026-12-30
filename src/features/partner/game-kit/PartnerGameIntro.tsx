@@ -51,7 +51,7 @@ export function PartnerGameIntro({
         type="button"
         onClick={onBack}
         data-testid={backTestId}
-        className="inline-flex h-10 w-fit items-center gap-1.5 rounded-full bg-white/[0.08] px-3 font-poppins text-xs font-semibold text-white transition-colors hover:bg-white/[0.14]"
+        className="inline-flex h-10 w-fit items-center gap-1.5 rounded-full bg-line/50 px-3 font-poppins text-xs font-semibold text-white transition-colors hover:bg-line/80"
       >
         <ArrowLeft className="size-4" aria-hidden />
         {backLabel}
@@ -68,12 +68,12 @@ export function PartnerGameIntro({
         </div>
         {/* Phones: Start right under the title, so a long rules list never pushes it off a short screen. */}
         <div className="flex flex-col gap-2 p-4 lg:justify-center lg:gap-3 lg:p-8">
-          <h1 className="font-poppins text-lg font-semibold uppercase text-white max-lg:order-first lg:text-2xl">{title}</h1>
+          <h1 className="font-poppins text-lg font-semibold text-white max-lg:order-first lg:text-2xl">{title}</h1>
           {description && <p className="font-poppins text-sm text-white/70 max-lg:order-3 lg:text-base">{description}</p>}
           {typeof rules === "string" ? (
             <p className="font-poppins text-sm font-semibold text-brand-yellow max-lg:order-4 lg:text-base">{rules}</p>
           ) : (
-            <ul className="space-y-1.5 font-poppins text-sm text-white/85 max-lg:order-4 lg:text-[15px]">
+            <ul className="space-y-1.5 font-poppins text-sm text-white max-lg:order-4 lg:text-base">
               {rules.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -90,7 +90,7 @@ export function PartnerGameIntro({
             onClick={onStart}
             disabled={busy}
             data-testid={startTestId}
-            className="mt-2 inline-flex h-11 w-fit min-w-32 max-lg:order-2 max-lg:mb-1 max-lg:mt-1 items-center justify-center gap-1.5 rounded-full bg-brand-yellow px-6 font-poppins text-sm font-semibold text-black transition-colors hover:bg-brand-yellow/90 disabled:opacity-60 lg:h-12 lg:px-8 lg:text-base"
+            className="mt-2 inline-flex h-12 w-fit min-w-32 max-lg:order-2 max-lg:mb-1 max-lg:mt-1 items-center justify-center gap-1.5 rounded-xl bg-brand-yellow px-6 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow/90 disabled:opacity-60 lg:h-12 lg:px-8 lg:text-base"
           >
             {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Play className="size-4" aria-hidden />}
             {startLabel}

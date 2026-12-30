@@ -37,7 +37,7 @@ import { CARD_PATH } from '@/features/flair/cardShape';
 import { frameWindow } from '@/features/flair/FrameWindowFigure';
 import { CountryFlag } from '@/components/CountryFlag';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
-import { clubOf } from '@/features/leaderboard/boards';
+import { useBoardClub } from '@/hooks/useClub';
 import { FULL_H, FULL_W } from '@/features/zone-match/zoneMatch.fullBody';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { cn } from '@/lib/utils';
@@ -221,7 +221,7 @@ export function HonourCard({ frame, frameOverride, look, tierLabel, rpLabel, cou
     badge: { cy: 241, d: 20 },
   };
   const w = (L.h * FULL_W) / FULL_H;
-  const crest = clubOf(club);
+  const crest = useBoardClub(club);
   const flag = normalizeCountryCode(country);
   // Completion frames (frameOverride) carry their own woven S3 tag; never add the metal medallion to them.
   const ownMedal = frame.kind === 'award' || frame.kind === 'season' || frame.kind === 'wl' || frameOverride != null;
@@ -236,11 +236,11 @@ export function HonourCard({ frame, frameOverride, look, tierLabel, rpLabel, cou
         {sleeve && <div className={cn('absolute inset-0', mirror && '-scale-x-100')}>{sleeve}</div>}
       </div>
       <div className="absolute inset-x-0 flex flex-col items-center text-center" style={{ top: pct(L.text, 320) }} data-card-rank>
-        <div className="max-w-[78%] whitespace-nowrap font-poppins font-semibold uppercase leading-none text-white [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: nameSize(tierLabel, L.name) }}>
+        <div className="max-w-[78%] whitespace-nowrap font-poppins font-semibold leading-none text-white [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: nameSize(tierLabel, L.name) }}>
           {tierLabel}
         </div>
         {rpLabel && (
-          <div className="mt-[1.6cqw] font-poppins font-semibold uppercase tabular-nums leading-none text-brand-yellow [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: `${L.rp}cqw` }}>
+          <div className="mt-[1.6cqw] font-poppins font-semibold tabular-nums leading-none text-brand-yellow [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: `${L.rp}cqw` }}>
             {rpLabel}
           </div>
         )}

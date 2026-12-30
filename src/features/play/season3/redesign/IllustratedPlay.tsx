@@ -1,7 +1,12 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
+import { trackPlayCardClicked } from "@/lib/analytics/game-events";
+import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { getAccessToken, getRefreshToken } from "@/lib/auth/tokenStorage";
 import { compactNumber } from "@/lib/i18n/compactNumber";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { skyShotBoardQuery } from "../gamePage/skyShotBoardQuery";
@@ -22,6 +27,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { playPopularityKey } from "@/features/play/playCatalog";
 import { usePlayOrder } from "../../PlayOrderProvider";
 import { formatUnlockIn } from "../../playCards";
+import { hrefFor } from "../../playCards";
 import { orderPlayList } from "../playLayout";
 import { type CardEnv, useCardPlay } from "../Season3Card";
 import type { Season3Card } from "../season3Cards";
@@ -168,14 +174,24 @@ const dailySamples = {
   done: { streak: 7, pay: samplePay(7), score: 500 },
 };
 
-function Sky({ card, env, preview }: CardProps) {
+function Sky({ card, env, preview, lead = false }: CardProps & { lead?: boolean }) {
   const { t, locale } = useLocale();
-  const play = useCardPlay(card, env);
+  const router = useRouter();
+  const cardPlay = useCardPlay(card, env);
   const client = useQueryClient();
   const id = useAuthStore((state) => state.user?.id);
   const { day, member: memberStreak, days, known, playedToday } = usePlayerStreak(!preview && !env.isGuest);
   const sample = preview ? dailySamples[preview === true ? "returning" : preview] : null;
   const played = sample ? sample.score !== null : card.dailyDone || playedToday;
+  // A visitor's Play starts the game itself (it needs no account). Once played, the card opens the game's page as before.
+  const direct = env.isGuest && !preview && !played && card.mode ? hrefFor(card.mode) : null;
+  const play = direct
+    ? () => {
+        trackPlayCardClicked({ slug: card.slug, group: "daily", destination: "quick_play" });
+        storage.set(STORAGE_KEYS.LOCALE, locale);
+        router.push(direct);
+      }
+    : cardPlay;
   const streak = sample?.streak ?? days;
   // What Longshot pays this player: today's coins (by the streak length today makes), then the next step.
   const pay: StreakPay | null = sample ? sample.pay : memberStreak?.pay ?? null;
@@ -201,6 +217,8 @@ function Sky({ card, env, preview }: CardProps) {
       } : undefined}
       title={card.title}
       guest={env.isGuest && !preview && !played}
+      hero={lead}
+      rankedLink={lead}
       played={played}
       pay={!pay ? null : played ? { label: t("streak.payTomorrow"), coins: coinsOnDay(pay.tiers, pay.todayDays + 1) } : { label: t("rewards.calendarToday"), coins: pay.today }}
       // No streak yet: say that this is the streak game and its pay grows. With one: the next step up.
@@ -338,15 +356,31 @@ function MoreGames({
   );
 }
 
+const subscribeNever = () => () => {};
+const holdsSession = () => getAccessToken() !== null || getRefreshToken() !== null;
+
+/**
+ * A browser that holds a session whose account is still being read: laid out as a member's from the first frame, so the
+ * visitor's page (Longshot on top, the account card under the games) never appears and jumps away under a returning
+ * player's thumb. The server and the first client render know nothing of the browser's storage and say no.
+ */
+function useReturningMember(): boolean {
+  const loading = useAuthStore((state) => state.status === "loading");
+  const held = useSyncExternalStore(subscribeNever, holdsSession, () => false);
+  return loading && held;
+}
+
 export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[]; env: CardEnv; preview: Sample }) {
   const { t } = useLocale();
   const openAuth = useAuthPromptStore((state) => state.open);
+  const returning = useReturningMember();
+  // The visitor's page: Longshot first, the account card after the games.
+  const visitor = env.isGuest && !preview && !returning;
   const games = useRankGames();
   const bySlug = new Map(cards.map((card) => [card.slug, card]));
   const sky = bySlug.get("sky-shot");
-  const { weeklyPlayers } = usePlayOrder();
-  // No pins on Play any more (no way to unpin): ranked games follow weekly players too.
-  const primary = orderPlayList(ranked, [], weeklyPlayers).map((game) => {
+  // Always the same three places (Kick Off, Tic Tac Toe, Auction): a card a player has learned to find does not move.
+  const primary = ranked.map((game) => {
     const card = bySlug.get(game.slug);
     return card ? (
       <Tile key={game.slug} game={game} card={card} env={env} primary preview={preview} games={games} />
@@ -355,19 +389,21 @@ export function IllustratedPlay({ cards, env, preview }: { cards: Season3Card[];
   return (
     <section className={s.frame + " " + s.body} data-play-grid>
       <PlayGrid
-        profile={!preview ? <PlayProfile /> : null}
-        sky={sky && <Sky card={sky} env={env} preview={preview} />}
+        profile={!preview && !visitor ? <PlayProfile /> : null}
+        lead={visitor && sky ? <Sky card={sky} env={env} preview={preview} lead /> : null}
+        join={visitor ? <PlayProfile /> : null}
+        sky={sky && !visitor ? <Sky card={sky} env={env} preview={preview} /> : null}
         primary={primary}
         more={<MoreGames bySlug={bySlug} env={env} preview={preview} />}
         copy={{
           ranked: t("playSeason3.rankedGames"),
           friendly: t("play.friendlyMatch"),
           hint: t("playSeason3.unrankedHint"),
-
         }}
         onFriendly={(event) => {
           if (!env.isGuest || GUEST_LOBBIES_ENABLED) return;
           event.preventDefault();
+          // Back to the rooms page once signed in.
           rememberPostAuthRedirect("/play/friend");
           openAuth("social");
         }}

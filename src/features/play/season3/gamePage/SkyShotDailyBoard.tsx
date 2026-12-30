@@ -43,11 +43,11 @@ export function SkyShotStreakSummary() {
     <div data-sky-shot-stats className="mt-3 flex flex-wrap items-center gap-2 font-poppins text-xs font-bold tabular-nums sm:text-sm">
       <button type="button" disabled={!interactive} aria-haspopup={interactive ? "dialog" : undefined}
         onClick={(event) => openStreakSheet("view", event.currentTarget)}
-        className="inline-flex items-center gap-1 rounded-full bg-brand-orange px-3 py-1.5 text-black enabled:hover:brightness-110 disabled:cursor-default">
+        className="inline-flex items-center gap-1 rounded-xl bg-raised px-3 py-1.5 text-white enabled:hover:brightness-110 disabled:cursor-default">
         <Flame aria-hidden className="size-4 fill-current" />
         {t("playSeason3.streak", { count: data.current })}
       </button>
-      <span className="rounded-full bg-white/10 px-3 py-1.5 text-white">{t("streak.best", { days: data.best })}</span>
+      <span className="rounded-full bg-line/50 px-3 py-1.5 text-white">{t("streak.best", { days: data.best })}</span>
       {data.playedToday && (
         <span className="inline-flex items-center gap-1 text-brand-green-light">
           <Check aria-hidden className="size-4" />{t("playSeason3.dailyDone")}

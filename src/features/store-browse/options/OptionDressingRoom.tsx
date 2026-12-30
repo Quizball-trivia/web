@@ -27,10 +27,10 @@ export function OptionDressingRoom({ b }: { b: Browse }) {
         {(["coins"] as const).filter((s) => (b.bySlot.get(s) ?? []).length > 0).map((s) => {
           const Icon = SLOT_ICON[s];
           return (
-            <button key={s} type="button" onClick={() => nav.open(s)} className="flex h-14 items-center gap-2.5 rounded-[14px] border border-white/10 bg-store-card px-3 text-left hover:border-white/30">
-              <Icon className="size-5 text-white/75" />
-              <span className="flex-1 font-poppins text-[14px] font-semibold text-white">{slotName(s)}</span>
-              <ChevronRight className="size-4 text-white/50" />
+            <button key={s} type="button" onClick={() => nav.open(s)} className="flex h-14 items-center gap-2.5 rounded-xl bg-store-card px-3 text-left hover:border-line">
+              <Icon className="size-5 text-white/70" />
+              <span className="flex-1 font-poppins text-sm font-semibold text-white">{slotName(s)}</span>
+              <ChevronRight className="size-4 text-white/70" />
             </button>
           );
         })}

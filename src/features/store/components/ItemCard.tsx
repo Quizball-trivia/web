@@ -16,13 +16,11 @@ import afford from "../afford.module.css";
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
-const PURPLE = "#BA02E8";
-const CARD_BG = "#0B1619";
+const PRICE_BG = "var(--color-raised)";
+const CARD_BG = "var(--color-surface)";
 
 export interface ItemCardProps {
   name: string;
@@ -122,7 +120,7 @@ export function MannequinPreview({ part }: { part: AvatarPart }) {
             <img
               src={part.asset}
               alt=""
-              className="pointer-events-none absolute object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+              className="pointer-events-none absolute object-contain"
               style={{
                 ...partTransformStyle(part, tuning, true),
                 clipPath: part.clipPath,
@@ -167,13 +165,13 @@ export function ItemCard({
       style={coins != null && !owned && priceValue > 0 ? ({ ["--price" as string]: priceValue } as CSSProperties) : undefined}
     >
       <div
-        className="relative flex w-full min-w-0 min-h-[218px] flex-col rounded-[16px] border-[3px] sm:aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
-        style={{ backgroundColor: CARD_BG, borderColor: PURPLE }}
+        className="relative flex w-full min-w-0 min-h-[218px] flex-col rounded-xl border-[3px] sm:aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-xl sm:px-5 sm:py-5"
+        style={{ backgroundColor: CARD_BG, borderColor: "transparent" }}
       >
         <RarityDot rarity={rarity} label={rarity ? t(`store.rarity.${rarity}` as MessageKey) : undefined} />
         {/* Title */}
         <div
-          className={`sm:line-clamp-2 min-h-[2.3em] min-w-0 break-words text-center text-[11px] uppercase leading-[1.15] text-white sm:text-[16px]${rarity && rarity !== "starter" ? " px-3 sm:px-2" : ""}`}
+          className={`sm:line-clamp-2 min-h-[2.3em] min-w-0 break-words text-center text-xs leading-[1.15] text-white sm:text-[16px]${rarity && rarity !== "starter" ? " px-3 sm:px-2" : ""}`}
           style={poppins}
         >
           {name}
@@ -202,7 +200,7 @@ export function ItemCard({
                 fill
                 // At most 142px tall, so about 166px wide.
                 sizes="170px"
-                className="object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+                className="object-contain"
               />
             </div>
           )}
@@ -213,7 +211,7 @@ export function ItemCard({
           <button
             type="button"
             onClick={onBuy}
-            className="flex h-9 w-full items-center justify-center rounded-[16px] border-2 text-[11px] uppercase text-white/80 transition-colors hover:bg-white/5 sm:h-[44px] sm:rounded-[20px] sm:text-[14px]"
+            className="flex h-9 w-full items-center justify-center rounded-xl border-2 text-xs text-white/70 transition-colors hover:bg-line/30 sm:h-[44px] sm:rounded-xl sm:text-sm"
             style={{ ...poppins, borderColor: "rgba(255,255,255,0.15)" }}
           >
             {t("store.owned")}
@@ -224,8 +222,8 @@ export function ItemCard({
             onClick={onBuy}
             aria-label={short ? `${name} — ${price} · ${t("store.moreCoins", { n: short.toLocaleString() })}` : `${name} — ${price}`}
             data-coins-short={short ?? undefined}
-            className={`${coins != null ? `${afford.price} ` : ""}flex h-9 w-full items-center justify-center gap-1 rounded-[16px] text-[12px] uppercase text-white transition-transform active:translate-y-[2px] sm:h-[44px] sm:gap-2 sm:rounded-[20px] sm:text-[18px]${short ? " border-2 text-white/75" : ""}`}
-            style={{ ...poppins, ...(short ? { borderColor: `${PURPLE}99` } : { backgroundColor: PURPLE }) }}
+            className={`${coins != null ? `${afford.price} ` : ""}flex h-9 w-full items-center justify-center gap-1 rounded-xl text-xs text-white transition-transform active:translate-y-[2px] sm:h-[44px] sm:gap-2 sm:rounded-xl sm:text-[18px]${short ? " border-2 text-white/70" : ""}`}
+            style={{ ...poppins, ...(short ? { borderColor: PRICE_BG } : { backgroundColor: PRICE_BG }) }}
           >
             <span className="tabular-nums">{short ? t("store.moreCoins", { n: short.toLocaleString() }) : price}</span>
             <CoinIcon size={22} />

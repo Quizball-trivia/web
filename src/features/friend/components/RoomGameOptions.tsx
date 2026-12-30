@@ -35,8 +35,8 @@ export function sharedPlayerScopeLabel(scope: SharedPlayerScope, t: (key: Messag
 
 const chip = (selected: boolean, canEdit: boolean) => cn(
   "min-h-9 rounded-full px-3 text-xs font-bold transition-colors",
-  selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75",
-  canEdit && !selected && "hover:bg-white/[0.12]",
+  selected ? "bg-white text-black" : "bg-line/50 text-white/70",
+  canEdit && !selected && "hover:bg-line/50",
   !canEdit && !selected && "opacity-45",
 );
 
@@ -81,7 +81,7 @@ export function RoomGameOptions({ options, canEdit, onChange }: {
   return (
     <div className="mt-1 flex w-full flex-col gap-3 text-left">
       <fieldset disabled={!canEdit} className="min-w-0">
-        <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{t("friend.roomOptionScope")}</legend>
+        <legend className="mb-1.5 text-xs font-bold text-white/70">{t("friend.roomOptionScope")}</legend>
         <div className="flex flex-wrap gap-1.5">
           {SHARED_PLAYER_SCOPES.map((scope) => (
             <button key={scope} type="button" aria-pressed={current.scope === scope} data-room-scope={scope}
@@ -92,7 +92,7 @@ export function RoomGameOptions({ options, canEdit, onChange }: {
         </div>
       </fieldset>
       <fieldset disabled={!canEdit} className="min-w-0">
-        <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{t("friend.roomOptionDifficulty")}</legend>
+        <legend className="mb-1.5 text-xs font-bold text-white/70">{t("friend.roomOptionDifficulty")}</legend>
         <div className="flex flex-wrap gap-1.5">
           {DIFFICULTIES.map(({ value, labelKey }) => {
             const selected = (current.difficulty ?? null) === value;
@@ -105,7 +105,7 @@ export function RoomGameOptions({ options, canEdit, onChange }: {
           })}
         </div>
       </fieldset>
-      {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
+      {!canEdit && <p className="text-xs text-white/70">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );
 }

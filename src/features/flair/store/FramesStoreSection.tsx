@@ -6,6 +6,7 @@
  * Hidden while the server says items are off. The store search shows and hides each card (`SearchItem`).
  */
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useLocalCosmetic } from "@/features/store/useLocalCosmetic";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
@@ -33,8 +34,8 @@ import { useBuyProfileItem, useFrameCatalogue, useIdentityLoadout, useSetIdentit
 import { STORE_FRAMES, type StoreFrameDef } from "../catalog";
 import { storeFrameName, useFlairCopy } from "../copy";
 
-const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
-const BUY = { backgroundColor: "#BA02E8" } as const;
+const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 500, lineHeight: 1 } as const;
+const BUY = { backgroundColor: "var(--color-raised)", color: "var(--color-white)" } as const;
 
 const FAILURE_KEY = {
   insufficient_coins: "store.notEnoughCoins",
@@ -115,6 +116,7 @@ export function FramesStoreSection() {
       if (result.reason !== "insufficient_coins") setPending(null);
       return;
     }
+    trackItemPurchased(pending.slug, pending.slug, result.spent ?? pending.price);
     toast.success(t("store.purchaseCompleted"));
     setPending(null);
   };
@@ -127,8 +129,8 @@ export function FramesStoreSection() {
   return (
     <section id="frames" data-store-frames>
       <div className="mb-6">
-        <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{copy.ui.framesStoreTitle}</h3>
-        <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{copy.ui.framesStoreSub}</p>
+        <h3 className="text-3xl text-white sm:text-3xl" style={HEADER}>{copy.ui.framesStoreTitle}</h3>
+        <p className="mt-1.5 text-sm text-white/70 sm:text-base" style={HEADER}>{copy.ui.framesStoreSub}</p>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {frames.map((def) => {
@@ -138,7 +140,7 @@ export function FramesStoreSection() {
           const words = text(def);
           return (
             <SearchItem key={def.id} section="frames" itemKey={def.id}>
-            <div className={`relative flex flex-col items-center rounded-[20px] bg-store-card px-3 pb-3 pt-4 [contain-intrinsic-size:auto_330px] [content-visibility:auto]${!has && product ? ` ${afford.card}` : ""}`}
+            <div className={`relative flex flex-col items-center rounded-xl bg-store-card px-3 pb-3 pt-4 [contain-intrinsic-size:auto_330px] [content-visibility:auto]${!has && product ? ` ${afford.card}` : ""}`}
               style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined} data-store-frame={def.id}>
               <RarityDot rarity={def.rarity} label={t(`cosmetics.rarity.${def.rarity}` as MessageKey)} />
               <div className={afford.art}>
@@ -151,20 +153,23 @@ export function FramesStoreSection() {
                   sizes="128px"
                 />
               </div>
-              <TileName name={words.name} country={def.country} className="mt-3 text-[14px]" />
-              <p className="mt-1.5 min-h-[3.6em] text-center font-poppins text-[11px] leading-[1.2] text-white/55" lang={words.ideaLang}>{words.idea}</p>
+              <TileName name={words.name} country={def.country} className="mt-3 text-sm" />
+              <p className="mt-1.5 min-h-[3.6em] text-center font-poppins text-xs leading-[1.2] text-white/70" lang={words.ideaLang}>{words.idea}</p>
               <div className={`mt-auto w-full pt-3 ${afford.price}`}>
                 {inUse ? (
-                  <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
+                  <div className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-green/15 text-xs font-bold text-brand-green-light">
                     <TickIcon />{copy.ui.equipped}
                   </div>
                 ) : has ? (
                   <button type="button" disabled={saving} onClick={() => void equip(def.id)} data-store-frame-equip={def.id}
-                    className="h-10 w-full rounded-[12px] border-2 border-brand-green text-[12px] font-bold uppercase text-white transition-colors hover:bg-brand-green/15 disabled:opacity-50">
+                    className="h-10 w-full rounded-xl border-2 border-brand-green text-xs font-bold text-white transition-colors hover:bg-brand-green/15 disabled:opacity-50">
                     {copy.ui.equip}
                   </button>
                 ) : product ? (
-                  <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => setPending({ def, slug: product.slug, price: product.price })}
+                  <BuyButton price={product.price} coins={wallet?.coins} disabled={busy || !signedIn} onClick={() => {
+                      trackCoinItemOpened(product.slug, product.price, wallet?.coins);
+                      setPending({ def, slug: product.slug, price: product.price });
+                    }}
                     style={{ ...HEADER, ...BUY }} data-store-frame-buy={def.id} label={words.name} />
                 ) : null}
               </div>
@@ -174,7 +179,7 @@ export function FramesStoreSection() {
         })}
       </div>
       <PurchaseConfirmModal
-        open={!!pending}
+        open={!!pending && !owned.has(pending.def.id)}
         onClose={() => {
           if (!busy) setPending(null);
         }}
@@ -185,6 +190,7 @@ export function FramesStoreSection() {
         priceInCoins
         preview={pending ? preview(pending.def, "w-[150px]") : undefined}
         affordable={affordable}
+        shortfall={pending && wallet ? { coins: wallet.coins, price: pending.price, slug: pending.slug } : undefined}
       />
     </section>
   );

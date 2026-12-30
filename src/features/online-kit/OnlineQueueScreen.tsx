@@ -22,6 +22,8 @@ import type { OnlineGameEntry } from "./onlineGames";
 import { useRankedOpenState } from "./useRankState";
 import { useRoomQueue, type QueuePhase } from "./useRoomQueue";
 import { useStartOnOpen } from "./useStartOnOpen";
+import { HomeStadiumBackdrop } from "@/features/stadiums/HomeStadiumBackdrop";
+import { SponsorQueueLine } from "@/features/ads/sponsors/SponsorCards";
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -44,8 +46,8 @@ export function OnlineQueueScreen({ game, brand }: { game: OnlineGameEntry; bran
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center" data-online-queue={state}>
         {state === "unknown"
-          ? <Loader2 className="size-8 animate-spin text-white/60 motion-reduce:animate-none" aria-label={c.connecting} />
-          : <p className="text-lg font-bold text-white/85">{c.notAvailable}</p>}
+          ? <Loader2 className="size-8 animate-spin text-white/70 motion-reduce:animate-none" aria-label={c.connecting} />
+          : <p className="text-lg font-bold text-white">{c.notAvailable}</p>}
         {state === "closed" && <div className="w-full max-w-xs"><QuietButton onClick={() => router.push("/play")}>{c.back}</QuietButton></div>}
       </div>
     </Frame>
@@ -139,9 +141,10 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
   return (
     <MotionConfig reducedMotion="user">
       <Frame lang={locale} wide>
+        <HomeStadiumBackdrop />
         <header className="flex h-10 items-center">
           {!found && (
-            <button type="button" onClick={onExit} aria-label={c.back} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+            <button type="button" onClick={onExit} aria-label={c.back} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80">
               <ArrowLeft className="size-5" aria-hidden />
             </button>
           )}
@@ -149,7 +152,7 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
         <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center" data-online-queue={phase}>
           <div>
             <Brand words={brand} fit className="leading-none" />
-            <p className="mt-3 text-xs font-black uppercase tracking-[0.2em] text-brand-yellow" style={poppins}>{c.ranked} · 1v1</p>
+            <p className="mt-3 text-xs font-black text-brand-yellow" style={poppins}>{c.ranked} · 1v1</p>
           </div>
 
           <SearchStage
@@ -159,7 +162,7 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
               customization: me.customization,
               extra: (
                 <>
-                  {me.sub && <span dir="auto" className="max-w-full truncate text-xs font-bold text-white/55">{me.sub}</span>}
+                  {me.sub && <span dir="auto" className="max-w-full truncate text-xs font-bold text-white/70">{me.sub}</span>}
                   <SeatFlairTitle flair={found ? me.flair ?? null : null} className="justify-center" />
                 </>
               ),
@@ -170,10 +173,12 @@ export function OnlineQueueView({ gameId, brand, phase, headline, elapsedMs, me,
           />
 
           <div aria-live="polite" className="min-h-16">
-            <p className={cn("text-2xl font-black uppercase", found && "text-brand-green-light")} style={poppins}>{headline}</p>
-            {searching && elapsedMs !== null && <p className="mt-1 text-sm font-bold tabular-nums text-white/60">{clock(elapsedMs)}</p>}
-            {searching && <p className="mx-auto mt-2 max-w-xs text-sm text-white/60">{c.rankedHint}</p>}
+            <p className={cn("text-2xl font-black", found && "text-brand-green-light")} style={poppins}>{headline}</p>
+            {searching && elapsedMs !== null && <p className="mt-1 text-sm font-bold tabular-nums text-white/70">{clock(elapsedMs)}</p>}
+            {searching && <p className="mx-auto mt-2 max-w-xs text-sm text-white/70">{c.rankedHint}</p>}
           </div>
+          {/* Outside the live region above: a screen reader hears the search's state, not the sponsor, on each change. */}
+          {searching && <SponsorQueueLine className="-mt-3" />}
 
           {(searching || found) && <GameBrief game={gameId} locale={locale} />}
 

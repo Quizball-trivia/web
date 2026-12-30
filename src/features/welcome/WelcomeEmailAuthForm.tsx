@@ -47,17 +47,17 @@ export function WelcomeEmailAuthForm({
   return (
     <form className="mt-5 space-y-3" onSubmit={onSubmit} noValidate>
       <label className="block">
-        <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+        <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
           {t('welcome.emailLabel')}
         </span>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45" />
+          <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/50" />
           <Input
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
             placeholder={t('welcome.emailPlaceholder')}
-            className="h-12 rounded-2xl border-white/15 bg-white/10 pl-11 font-poppins text-white placeholder:text-white/40 focus-visible:ring-white/25"
+            className="h-12 rounded-2xl border-line bg-raised pl-11 font-poppins text-white placeholder:text-white/50 focus-visible:ring-line"
             disabled={submitting}
             autoComplete="email"
           />
@@ -66,7 +66,7 @@ export function WelcomeEmailAuthForm({
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+        <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
           {t('welcome.passwordLabel')}
         </span>
         <Input
@@ -74,7 +74,7 @@ export function WelcomeEmailAuthForm({
           value={password}
           onChange={(event) => onPasswordChange(event.target.value)}
           placeholder={t('welcome.passwordPlaceholder')}
-          className="h-12 rounded-2xl border-white/15 bg-white/10 font-poppins text-white placeholder:text-white/40 focus-visible:ring-white/25"
+          className="h-12 rounded-2xl border-line bg-raised font-poppins text-white placeholder:text-white/50 focus-visible:ring-line"
           disabled={submitting}
           autoComplete={isSignup ? 'new-password' : 'current-password'}
         />
@@ -83,7 +83,7 @@ export function WelcomeEmailAuthForm({
 
       {isSignup ? (
         <label className="block">
-          <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+          <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
             {t('welcome.confirmPasswordLabel')}
           </span>
           <Input
@@ -91,7 +91,7 @@ export function WelcomeEmailAuthForm({
             value={confirmPassword}
             onChange={(event) => onConfirmPasswordChange(event.target.value)}
             placeholder={t('welcome.confirmPasswordPlaceholder')}
-            className="h-12 rounded-2xl border-white/15 bg-white/10 font-poppins text-white placeholder:text-white/40 focus-visible:ring-white/25"
+            className="h-12 rounded-2xl border-line bg-raised font-poppins text-white placeholder:text-white/50 focus-visible:ring-line"
             disabled={submitting}
             autoComplete="new-password"
           />
@@ -114,7 +114,7 @@ export function WelcomeEmailAuthForm({
       <Button
         type="submit"
         disabled={disabled}
-        className="h-12 w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep disabled:opacity-60"
+        className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:opacity-60"
       >
         {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
         {isSignup ? t('welcome.createAccount') : t('welcome.signInWithEmail')}

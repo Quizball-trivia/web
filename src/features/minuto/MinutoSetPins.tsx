@@ -35,7 +35,7 @@ export function MinutoSetPins({ view, order, state }: { view: MinutoDuelView; or
     <>
       <SetPin width={1.9} at={(now, out) => { out.x = SHOW.x + wobble(now); out.y = SHOW.y - 1.05; out.z = SHOW.z + 0.5; return true; }}>
         <motion.div key={answer ? `a${view.round}` : `q${view.round}`} data-minute-readout initial={{ scale: 0.5, rotateX: -90 }} animate={{ scale: 1, rotateX: 0 }} transition={{ type: "spring", stiffness: 320, damping: 15, delay: answer ? 0.5 : 0 }}
-          className={cn("flex h-[78px] w-[190px] items-center justify-center rounded-2xl border-4 font-poppins font-black tabular-nums shadow-2xl", answer ? "border-brand-yellow bg-brand-yellow text-black" : "border-white/30 bg-slate-950 text-brand-yellow", answer && answer.added > 0 ? "text-[42px]" : "text-[54px]")}>
+          className={cn("flex h-[78px] w-[190px] items-center justify-center rounded-2xl border-4 font-poppins font-black tabular-nums shadow-2xl", answer ? "border-brand-yellow bg-brand-yellow text-black" : "border-line bg-slate-950 text-brand-yellow", answer && answer.added > 0 ? "text-4xl" : "text-6xl")}>
           {answer ? formatMinute(answer) : "?'"}
         </motion.div>
       </SetPin>
@@ -48,7 +48,7 @@ export function MinutoSetPins({ view, order, state }: { view: MinutoDuelView; or
         return (
           <SetPin key={`${view.round}-${seat}`} width={1.05} at={(now, out) => { out.x = at.x + wobble(now); out.y = at.y; out.z = SHOW.z + 0.6; return true; }}>
             <motion.div data-minute-guess={index} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 14, delay: 0.1 + index * 0.15 }}
-              className={cn("flex size-[104px] items-center justify-center rounded-full border-[6px] border-white font-poppins text-[40px] font-black tabular-nums text-white shadow-2xl", index === 0 ? "bg-brand-green" : "bg-brand-blue")}>{guess}</motion.div>
+              className={cn("flex size-[104px] items-center justify-center rounded-full border-[6px] border-white font-poppins text-4xl font-black tabular-nums text-white shadow-2xl", index === 0 ? "bg-friends" : "bg-tictactoe")}>{guess}</motion.div>
           </SetPin>
         );
       })}

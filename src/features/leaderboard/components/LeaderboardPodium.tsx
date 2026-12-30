@@ -28,8 +28,6 @@ interface LeaderboardPodiumProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
@@ -48,8 +46,8 @@ const eventPodiumConfig: Record<
 > = {
   1: {
     barHeight: "h-36 sm:h-48",
-    ringColor: "#FFD700",
-    badgeColor: "#FFD700",
+    ringColor: "#FDB301",
+    badgeColor: "#FDB301",
     gradientFrom: "rgba(255,215,0,0.85)",
     gradientTo: "rgba(255,176,0,0.35)",
     order: "order-2",
@@ -84,7 +82,7 @@ const podiumConfig: Record<
 > = {
   1: {
     height: "h-40 sm:h-52",
-    bg: "#FFD700",
+    bg: "#FDB301",
     nameColor: "text-black",
     rpColor: "text-black",
     order: "order-2",
@@ -192,12 +190,12 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
 
                 {/* Bar */}
                 <div
-                  className={`relative w-full ${config.height} flex flex-col items-center justify-center gap-2 rounded-[10px] px-2 sm:px-3 overflow-hidden ${SEASON_3_ENABLED ? "z-30" : ""}`}
+                  className={`relative w-full ${config.height} flex flex-col items-center justify-center gap-2 rounded-lg px-2 sm:px-3 overflow-hidden ${SEASON_3_ENABLED ? "z-30" : ""}`}
                   style={{ backgroundColor: config.bg }}
                   data-podium-block={rank}
                 >
                   <span
-                    className={`w-full text-[10px] sm:text-xs uppercase ${config.nameColor} text-center font-fun font-black leading-tight break-all line-clamp-2`}
+                    className={`w-full text-xs sm:text-xs ${config.nameColor} text-center font-fun font-black leading-tight break-all line-clamp-2`}
                     title={entry.username}
                   >
                     {entry.username}
@@ -296,11 +294,11 @@ export function LeaderboardPodium({ topThree, onEntryClick, eventMode, renderBad
 
               {/* Gradient bar with dots */}
               <div
-                className={`relative w-full ${config.barHeight} flex flex-col items-center justify-center gap-1.5 rounded-t-[10px] overflow-hidden`}
+                className={`relative w-full ${config.barHeight} flex flex-col items-center justify-center gap-1.5 rounded-t-lg overflow-hidden`}
                 style={{ background: `linear-gradient(180deg, ${config.gradientFrom} 0%, ${config.gradientTo} 100%)` }}
               >
                 <span
-                  className="w-full text-[10px] sm:text-xs uppercase text-white text-center font-fun font-black leading-tight break-all line-clamp-2"
+                  className="w-full text-xs sm:text-xs text-white text-center font-fun font-black leading-tight break-all line-clamp-2"
                   title={entry.username}
                 >
                   {entry.username}

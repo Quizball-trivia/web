@@ -1,12 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Star } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
+import type { AvatarCustomization } from '@/types/game';
 import { poppins } from '@/features/auction/constants/auction.constants';
+import { randomBotAvatar } from '@/features/auction/data/botAvatars';
+import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark-arts/moments';
+import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatre';
+import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
-import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
+import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, shootoutRows, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
 import { lineBySlot } from '../positions';
 import type { Auction2Fixture, Auction2MatchEvent, Auction2MatchStats, Auction2Odds, Auction2Seat, Auction2State, PositionGroup } from '../types';
 import { MatchPitch, TEAM_COLORS } from './MatchPitch';
@@ -98,6 +103,9 @@ export function eventText(t: Translate, event: Auction2MatchEvent): string {
   return t('auction2.evYellow', values);
 }
 
+/** The ball is in the net this long before the scorer's manager starts on the other one (ms). */
+const GOAL_SCENE_AFTER_MS = 300;
+
 interface Auction2MatchViewProps {
   /** Told the score as it stands whenever it changes: what the live table counts. */
   onScore?: (home: number, away: number) => void;
@@ -115,12 +123,13 @@ interface Auction2MatchViewProps {
   now: number;
   serverOffsetMs: number;
   selfSeatId: string | null;
+  selfCustomization?: AvatarCustomization | null;
   /** The penalty shootout after this match, once it has begun: played on the same pitch. */
   shootout?: { startedAt: number; durationMs: number } | null;
 }
 
 /** One match, live: scoreboard, pitch, commentary and the numbers as they build. */
-export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageStartedAt, now, serverOffsetMs, selfSeatId, shootout = null, onScore, note }: Auction2MatchViewProps) {
+export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageStartedAt, now, serverOffsetMs, selfSeatId, selfCustomization = null, shootout = null, onScore, note }: Auction2MatchViewProps) {
   const { t } = useLocale();
   const { playSfx } = useGameSounds();
   const home = state.seats.find((seat) => seat.seatId === fixture.homeSeatId) ?? null;
@@ -175,6 +184,26 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
     else if (freshType === 'woodwork') playSfx('auctionCrowd');
     else if (freshType === 'red' || freshType === 'disallowed') playSfx('whistle');
   }, [freshKey, freshType, freshOwn, playSfx]);
+  // A goal the scorer's manager has a celebration for: its stage is set while the move is built up, and it plays over the
+  // pitch once the ball is in. Never for an own goal or one the video referee looks at, nor when the replay runs too fast.
+  const still = useReducedMotion();
+  const kit = useSceneKit(!still && hasMoment([home?.moments, away?.moments], 'auctionGoal'));
+  const coming = clock.highlight;
+  const goalAt = coming ? coming.startMs + coming.buildMs + coming.shotMs + GOAL_SCENE_AFTER_MS : 0;
+  const scorerSeat = coming?.event.seatId === fixture.homeSeatId ? home : away;
+  const beatenSeat = scorerSeat === home ? away : home;
+  const after = coming ? scoreAt(script, fixture, goalAt) : score;
+  const goalScore: [number, number] = scorerSeat === home ? [after.home, after.away] : [after.away, after.home];
+  // (By its place in the match: one side can score twice in the same added minute.)
+  const goalKey = coming ? `${fixture.fixtureId}:${script.highlights.indexOf(coming)}:${coming.event.seatId}` : '';
+  const goalArt = kit && coming && coming.event.type === 'goal' && !coming.event.ownGoal && !underReview(coming.event) && !shootout
+    && (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed >= 1200 ? pickMoment(scorerSeat?.moments, 'auctionGoal', goalKey) : null;
+  const [celebrated, setCelebrated] = useState('');
+  const celebrating = goalArt !== null && celebrated !== goalKey && elapsed >= goalAt;
+  const manager = (seat: Auction2Seat | null) => ({
+    name: seat?.displayName ?? '', color: colors[seat === home ? 0 : 1],
+    look: (seat?.avatarCustomization as AvatarCustomization | null) ?? (seat && seat.seatId === selfSeatId ? selfCustomization : null) ?? randomBotAvatar(seat?.seatId ?? ''),
+  });
   const inForm = (fixture.inForm ?? []).map((id) => fixture.players?.find((player) => player.footballerId === id)?.name.split(' ').slice(-1)[0]).filter(Boolean);
   const added = fixture.addedTime;
   const motm = clock.fullTime ? fixture.players?.find((player) => player.footballerId === fixture.manOfTheMatchId) ?? null : null;
@@ -200,38 +229,57 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const name = (seat: Auction2Seat | null, seatId: string, color: string, align: 'left' | 'right') => (
     <span className={`flex min-w-0 flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       <span className="size-3 shrink-0 rounded-full ring-2 ring-white/80" style={{ backgroundColor: color }} aria-hidden="true" />
-      <span className={`truncate text-sm sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+      <span className={`truncate text-sm sideways:text-xs tall:sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
         {seat?.displayName ?? ''}
       </span>
     </span>
   );
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="rounded-2xl border border-white/10 bg-black/50 px-3 py-2">
-        <div className="flex items-center gap-3">
+    // On a phone held sideways the pitch stands beside everything about the match, and stays while that is scrolled.
+    <div className="flex flex-col gap-3 sideways:grid sideways:grid-cols-[min(60%,calc((100dvh-4.5rem)*1.5))_minmax(0,1fr)] sideways:grid-rows-[auto_1fr] sideways:gap-2">
+      <div className="rounded-2xl bg-black/50 px-3 py-2 sideways:col-start-2 sideways:row-start-1">
+        <div className="flex items-center gap-3 sideways:flex-wrap sideways:justify-center sideways:gap-y-1">
           {name(home, fixture.homeSeatId, colors[0], 'right')}
-          <span className="scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 text-2xl tabular-nums text-white sm:text-3xl" style={poppins} aria-live="polite">
+          <span className="scoreline shrink-0 rounded-xl bg-line/50 px-3 py-1 text-2xl tabular-nums text-white sideways:-order-1 sideways:w-full sideways:py-0.5 sideways:text-center tall:sm:text-3xl" style={poppins} aria-live="polite">
             {score.home}{pens && <span className="text-base text-brand-yellow sm:text-lg"> ({pensScore(fixture.homeSeatId)})</span>}
             {' – '}
             {pens && <span className="text-base text-brand-yellow sm:text-lg">({pensScore(fixture.awaySeatId)}) </span>}{score.away}
           </span>
           {name(away, fixture.awaySeatId, colors[1], 'left')}
         </div>
-        <p className="mt-1 text-center text-[11px] uppercase tabular-nums text-white/60" style={poppins}>
+        <p className="mt-1 text-center text-xs tabular-nums text-white/70" style={poppins}>
           {pens ? t('auction2.shootout') : clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${minute}+${clock.extra}'` : `${minute}'`}
           {!pens && !clock.fullTime && added && ((minute >= 43 && minute <= 45) || minute >= 88) && (
             <span className="ml-1.5 rounded bg-brand-yellow px-1 text-black">+{added[minute >= 88 ? 1 : 0]}</span>
           )}
         </p>
-        {note && <div className="mt-1 text-center text-[11px] text-brand-yellow" style={poppins}>{note}</div>}
+        {note && <div className="mt-1 text-center text-xs text-brand-yellow" style={poppins}>{note}</div>}
         {inForm.length > 0 && !pens && (
-          <p className="mt-0.5 truncate text-center text-[10px] text-white/60" style={poppins}>🔥 {t('auction2.inForm')}: {inForm.join(', ')}</p>
+          <p className="mt-0.5 truncate text-center text-xs text-white/70" style={poppins}>🔥 {t('auction2.inForm')}: {inForm.join(', ')}</p>
         )}
       </div>
 
-      <div className="relative">
+      <div className="relative sideways:sticky sideways:top-2 sideways:col-start-1 sideways:row-span-2 sideways:row-start-1 sideways:self-start">
         <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} shootout={pitchShootout} />
+        {kit && goalArt && celebrated !== goalKey && coming && elapsed < goalAt + 900 * speed + coming.afterMs && (
+          <MomentTheatre
+            key={goalKey}
+            kit={kit}
+            className="absolute inset-0 overflow-hidden rounded-2xl"
+            colors={{ you: [colors[0], '#FFFFFF'], them: [colors[1], '#FFFFFF'] }}
+            // (The scorer's line stays at the bottom of the pitch.)
+            open={{ left: 0, top: 0, right: 0, bottom: 36 }}
+            zoom={1.18}
+            go={elapsed >= goalAt}
+            play={{
+              key: goalKey, art: goalArt, scorer: manager(scorerSeat), victim: manager(beatenSeat), dir: scorerSeat === home ? 1 : -1,
+              score: goalScore,
+              ...MOMENT_TIMING.auctionGoal, length: Math.min(MOMENT_TIMING.auctionGoal.length, (coming.afterMs - GOAL_SCENE_AFTER_MS) / speed / 1000),
+            }}
+            onDone={() => setCelebrated(goalKey)}
+          />
+        )}
         <AnimatePresence>
           {pens && pensElapsed < SHOOTOUT_INTRO_MS - 500 && (
             <motion.div
@@ -242,7 +290,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
               className="pointer-events-none absolute inset-0 flex items-center justify-center"
             >
-              <span className="-rotate-2 rounded-2xl bg-brand-yellow px-6 py-3 text-2xl uppercase tracking-wide text-black shadow-2xl sm:text-4xl" style={poppins}>
+              <span className="-rotate-2 rounded-2xl bg-brand-yellow px-6 py-3 text-2xl text-black shadow-2xl sm:text-4xl" style={poppins}>
                 {t('auction2.shootout')}
               </span>
             </motion.div>
@@ -288,7 +336,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               className="pointer-events-none absolute inset-0 flex items-center justify-center px-3"
               aria-hidden="true"
             >
-              <span className="max-w-full truncate rounded-2xl bg-brand-yellow px-5 py-2 text-xl uppercase text-black shadow-2xl sm:text-3xl" style={poppins}>
+              <span className="max-w-full truncate rounded-2xl bg-brand-yellow px-5 py-2 text-xl text-black shadow-2xl sm:text-3xl" style={poppins}>
                 {t('auction2.evGoal', { player: review.event.playerName ?? '' })}
               </span>
             </motion.div>
@@ -303,20 +351,20 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               className="pointer-events-none absolute inset-0 flex items-center justify-center px-3"
             >
               <div
-                className={`relative w-full max-w-sm overflow-hidden rounded-2xl border-4 text-center shadow-2xl ${review.stage === 'check' ? 'border-white bg-[#0B0F12]' : review.stands ? 'border-brand-green bg-[#0d2a08]' : 'border-[#FF5A5A] bg-[#2a0808]'}`}
+                className={`relative w-full max-w-sm overflow-hidden rounded-2xl border-4 text-center shadow-2xl ${review.stage === 'check' ? 'border-white bg-[#0B0F12]' : review.stands ? 'border-brand-green bg-[#0d2a08]' : 'border-[#FF6660] bg-[#2a0808]'}`}
                 style={poppins}
                 role="status"
               >
-                <div className={`flex items-center justify-center gap-2 py-1.5 text-black ${review.stage === 'check' ? 'bg-white' : review.stands ? 'bg-brand-green' : 'bg-[#FF5A5A]'}`}>
+                <div className={`flex items-center justify-center gap-2 py-1.5 text-black ${review.stage === 'check' ? 'bg-white' : review.stands ? 'bg-brand-green' : 'bg-brand-red-soft'}`}>
                   {review.stage === 'check' && <span className="size-2.5 animate-pulse rounded-full bg-[#FF3B3B]" aria-hidden="true" />}
-                  <span className="text-2xl leading-none tracking-[0.25em] sm:text-3xl">VAR</span>
+                  <span className="text-2xl leading-none sm:text-3xl">VAR</span>
                 </div>
                 <div className="px-4 py-3 sm:py-4">
                   {review.stage === 'check' ? (
                     <>
-                      <p className="text-[10px] uppercase tracking-[0.3em] text-white/60 sm:text-xs">{t('auction2.varChecking')}</p>
-                      <p className="mt-1 text-lg uppercase leading-tight text-white sm:text-2xl">{checkText(t, review.reason)}</p>
-                      <div className="relative mx-auto mt-3 h-1.5 w-4/5 overflow-hidden rounded-full bg-white/15">
+                      <p className="text-xs text-white/70 sm:text-xs">{t('auction2.varChecking')}</p>
+                      <p className="mt-1 text-lg leading-tight text-white sm:text-2xl">{checkText(t, review.reason)}</p>
+                      <div className="relative mx-auto mt-3 h-1.5 w-4/5 overflow-hidden rounded-full bg-line/80">
                         <motion.span
                           className="absolute inset-y-0 w-1/3 rounded-full bg-white"
                           animate={{ left: ['-35%', '100%'] }}
@@ -326,10 +374,10 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
                     </>
                   ) : (
                     <>
-                      <p className={`text-2xl uppercase leading-tight sm:text-4xl ${review.stands ? 'text-brand-green' : 'text-[#FF5A5A]'}`}>
+                      <p className={`text-2xl leading-tight sm:text-4xl ${review.stands ? 'text-brand-green' : 'text-[#FF6660]'}`}>
                         {review.stands ? t('auction2.varStands') : t('auction2.varNoGoal')}
                       </p>
-                      <p className="mt-1 text-sm text-white/85 sm:text-base">
+                      <p className="mt-1 text-sm text-white sm:text-base">
                         {review.stands ? t('auction2.varCleared') : reasonText(t, review.reason)}
                       </p>
                     </>
@@ -347,9 +395,10 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               animate={{ opacity: 1, scale: 1, rotate: -2 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-              className="pointer-events-none absolute inset-x-0 top-4 flex justify-center"
+              // (A small pitch has the two names of the celebration there meanwhile: it takes the line's place under them.)
+              className={`pointer-events-none absolute inset-x-0 top-4 flex justify-center ${celebrating ? 'max-sm:bottom-2 max-sm:top-auto sideways:bottom-2 sideways:top-auto' : ''}`}
             >
-              <span className="rounded-xl border-2 border-black bg-brand-yellow px-4 py-1.5 text-lg uppercase text-black shadow-2xl sm:text-2xl" style={poppins}>{headline}</span>
+              <span className="rounded-xl border-2 border-black bg-brand-yellow px-4 py-1.5 text-lg text-black shadow-2xl sm:text-2xl" style={poppins}>{headline}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -362,7 +411,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               initial={{ opacity: 0, y: 14, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center"
+              className={`pointer-events-none absolute inset-x-3 bottom-3 flex justify-center ${celebrating && headline ? 'max-sm:invisible sideways:invisible' : ''}`}
             >
               <span
                 className={`max-w-full truncate rounded-xl px-3 py-1.5 text-center text-white shadow-lg ${fresh.event.type === 'goal' ? 'text-base sm:text-lg' : 'bg-black/70 text-xs sm:text-sm'}`}
@@ -383,7 +432,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
           >
             <div className="flex flex-col items-center gap-1 rounded-2xl border border-brand-yellow bg-black/80 px-5 py-3 text-center">
               <Star className="size-6 fill-brand-yellow text-brand-yellow" aria-hidden="true" />
-              <p className="text-[10px] uppercase tracking-wide text-brand-yellow" style={poppins}>{t('auction2.manOfTheMatch')}</p>
+              <p className="text-xs text-brand-yellow" style={poppins}>{t('auction2.manOfTheMatch')}</p>
               <p className="text-lg text-white" style={poppins}>{motm.name}</p>
               <p className="text-xs tabular-nums text-white/70" style={poppins}>
                 {motm.rating.toFixed(1)}
@@ -396,8 +445,9 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
         )}
       </div>
 
+      <div className="flex min-w-0 flex-col gap-3 sideways:col-start-2 sideways:row-start-2">
       {pens && (
-        <div className="grid gap-2 rounded-2xl border border-white/10 bg-black/30 p-3 sm:grid-cols-2">
+        <div className="grid gap-2 rounded-2xl bg-black/30 p-3 tall:sm:grid-cols-2">
           {[fixture.homeSeatId, fixture.awaySeatId].map((seatId, sideIndex) => {
             const mine = kicks.map((kick, index) => ({ kick, index })).filter((entry) => entry.kick.seatId === seatId);
             const taking = pens.index >= 0 && !pens.over && kicks[pens.index]?.seatId === seatId && pens.decided === pens.index ? kicks[pens.index] : null;
@@ -405,19 +455,21 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
               <div key={seatId} className="flex items-center gap-2">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[sideIndex] }} aria-hidden="true" />
                 <span className="flex gap-1">
-                  {mine.map((entry) => {
-                    const done = entry.index < pens.decided;
+                  {Array.from({ length: shootoutRows(pens) }, (_, round) => {
+                    // A kick that was never needed stays an empty circle.
+                    const entry = mine[round];
+                    const done = entry !== undefined && entry.index < pens.decided;
                     return (
                       <motion.span
-                        key={`${entry.index}-${done}`}
+                        key={`${round}-${done}`}
                         initial={done ? { scale: 0.2 } : false}
                         animate={{ scale: 1 }}
-                        className={`size-3.5 rounded-full ${!done ? 'border border-white/30' : entry.kick.scored ? 'bg-brand-green' : 'bg-brand-red'}`}
+                        className={`size-3.5 rounded-full ${!done ? 'border border-line' : entry.kick.scored ? 'bg-brand-green' : 'bg-tictactoe'}`}
                       />
                     );
                   })}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-right text-[11px] text-white/70" style={poppins}>{taking?.playerName ?? ''}</span>
+                <span className="min-w-0 flex-1 truncate text-right text-xs text-white/70" style={poppins}>{taking?.playerName ?? ''}</span>
               </div>
             );
           })}
@@ -432,15 +484,16 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
         <StatsSheet home={fixture.stats.home} away={fixture.stats.away} minute={clock.fullTime ? 90 : clock.minute} fullTime={clock.fullTime} colors={colors} shown={shown.map((entry) => entry.event)} fixture={fixture} />
       )}
 
-      <ul className="flex max-h-28 flex-col-reverse gap-0.5 overflow-hidden rounded-2xl border border-white/10 bg-black/30 px-3 py-2" aria-label={t('auction2.commentary')}>
+      <ul className="flex max-h-28 flex-col-reverse gap-0.5 overflow-hidden rounded-2xl bg-black/30 px-3 py-2" aria-label={t('auction2.commentary')}>
         {[...shown].reverse().slice(0, 5).map((entry, index) => (
-          <li key={`${entry.event.minute}-${entry.event.type}-${index}`} className={`flex items-center gap-2 text-[11px] ${entry.event.type === 'goal' ? 'text-white' : 'text-white/60'}`} style={poppins}>
+          <li key={`${entry.event.minute}-${entry.event.type}-${index}`} className={`flex items-center gap-2 text-xs ${entry.event.type === 'goal' ? 'text-white' : 'text-white/70'}`} style={poppins}>
             <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entry.event.seatId === fixture.homeSeatId ? colors[0] : colors[1] }} aria-hidden="true" />
             <span className="w-9 shrink-0 tabular-nums">{minuteText(entry.event)}</span>
             <span className="truncate">{eventText(t, entry.event)}</span>
           </li>
         ))}
       </ul>
+      </div>
     </div>
   );
 }
@@ -461,7 +514,7 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
   const icon = (event: Auction2MatchEvent) => (event.type === 'goal'
     ? <span className="text-sm leading-none" aria-hidden="true">⚽</span>
     : event.type === 'disallowed'
-      ? <span className="shrink-0 rounded-[3px] border border-[#FF5A5A] px-1 text-[9px] leading-4 text-[#FF5A5A]">VAR</span>
+      ? <span className="shrink-0 rounded-[3px] border border-[#FF6660] px-1 text-xs leading-4 text-[#FF6660]">VAR</span>
       : event.type === 'red'
         ? (
           <span className="flex shrink-0 gap-0.5" aria-hidden="true">
@@ -472,18 +525,18 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
         : <span className="block h-3.5 w-2.5 shrink-0 rounded-[2px] bg-[#FFD84D]" aria-hidden="true" />);
   const hot = new Set(fixture.inForm ?? []);
   const side = (row: (typeof rows)[number], mine: boolean, align: 'left' | 'right') => (
-    <div className={`flex min-w-0 flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
+    <div className={`flex min-w-0 flex-1 items-center gap-2 ${mine ? '' : 'sideways:hidden'} ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       {mine && (
         <>
           {icon(row.event)}
           <span className="min-w-0">
-            <span className={`block truncate text-xs ${row.event.type === 'goal' ? 'text-white' : row.event.type === 'disallowed' ? 'text-white/50 line-through' : 'text-white/80'}`}>{row.event.playerName}{row.event.ownGoal ? ` (${t('auction2.ownGoalShort')})` : ''}{row.event.type === 'goal' && !row.event.ownGoal && row.event.playerId && hot.has(row.event.playerId) ? ' 🔥' : ''}</span>
-            {row.event.type === 'goal' && goalTag(t, row.event) && <span className="block truncate text-[10px] text-brand-yellow">{goalTag(t, row.event)}</span>}
-            {row.event.type === 'disallowed' && <span className="block truncate text-[10px] text-[#FF5A5A]">{t('auction2.varNoGoal')}{row.event.reason ? ` · ${reasonText(t, row.event.reason)}` : ''}</span>}
-            {row.event.type === 'goal' && row.event.var && <span className="block truncate text-[10px] text-brand-green">VAR · {t('auction2.varStands')}</span>}
-            {row.event.type === 'goal' && row.event.otherName && <span className="block truncate text-[10px] text-white/50">{t('auction2.assistBy', { player: row.event.otherName })}</span>}
+            <span className={`block truncate text-xs ${row.event.type === 'goal' ? 'text-white' : row.event.type === 'disallowed' ? 'text-white/70 line-through' : 'text-white/70'}`}>{row.event.playerName}{row.event.ownGoal ? ` (${t('auction2.ownGoalShort')})` : ''}{row.event.type === 'goal' && !row.event.ownGoal && row.event.playerId && hot.has(row.event.playerId) ? ' 🔥' : ''}</span>
+            {row.event.type === 'goal' && goalTag(t, row.event) && <span className="block truncate text-xs text-brand-yellow">{goalTag(t, row.event)}</span>}
+            {row.event.type === 'disallowed' && <span className="block truncate text-xs text-[#FF6660]">{t('auction2.varNoGoal')}{row.event.reason ? ` · ${reasonText(t, row.event.reason)}` : ''}</span>}
+            {row.event.type === 'goal' && row.event.var && <span className="block truncate text-xs text-brand-green">VAR · {t('auction2.varStands')}</span>}
+            {row.event.type === 'goal' && row.event.otherName && <span className="block truncate text-xs text-white/70">{t('auction2.assistBy', { player: row.event.otherName })}</span>}
           </span>
-          {row.event.type === 'goal' && <span className="shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] scoreline tabular-nums text-white">{row.score}</span>}
+          {row.event.type === 'goal' && <span className="shrink-0 rounded-md bg-line/50 px-1.5 py-0.5 text-xs scoreline tabular-nums text-white">{row.score}</span>}
         </>
       )}
     </div>
@@ -491,33 +544,33 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
   const line = (row: (typeof rows)[number], index: number) => (
     <li key={`${row.event.minute}-${row.event.type}-${index}`} className="flex items-center gap-2">
       {side(row, row.isHome, 'left')}
-      <span className="w-11 shrink-0 text-center text-[11px] tabular-nums text-white/60">{minuteText(row.event)}</span>
+      <span className="w-11 shrink-0 text-center text-xs tabular-nums text-white/70">{minuteText(row.event)}</span>
       {side(row, !row.isHome, 'right')}
     </li>
   );
   const first = rows.filter((row) => row.event.minute <= 45);
   const second = rows.filter((row) => row.event.minute > 45);
   return (
-    <section className="rounded-2xl border border-white/10 bg-black/30 px-3 py-2.5" style={poppins} aria-label={t('auction2.matchSummary')}>
-      <p className="mb-1.5 text-center text-[10px] uppercase tracking-wide text-white/50">{t('auction2.matchSummary')}</p>
+    <section className="rounded-2xl bg-black/30 px-3 py-2.5" style={poppins} aria-label={t('auction2.matchSummary')}>
+      <p className="mb-1.5 text-center text-xs text-white/70">{t('auction2.matchSummary')}</p>
       <ol className="flex flex-col gap-1.5">
         {first.map(line)}
         {minute >= 45 && (
-          <li className="flex items-center gap-2 text-[10px] uppercase text-white/50">
-            <span className="h-px flex-1 bg-white/10" />
-            {t('auction2.halfTime')} · <span className="scoreline tabular-nums text-white/80">{breakScore}</span>
-            <span className="h-px flex-1 bg-white/10" />
+          <li className="flex items-center gap-2 text-xs text-white/70">
+            <span className="h-px flex-1 bg-line/50" />
+            {t('auction2.halfTime')} · <span className="scoreline tabular-nums text-white/70">{breakScore}</span>
+            <span className="h-px flex-1 bg-line/50" />
           </li>
         )}
         {second.map(line)}
         {fullTime && (
-          <li className="flex items-center gap-2 text-[10px] uppercase text-white/50">
-            <span className="h-px flex-1 bg-white/10" />
-            {t('auction2.fullTime')} · <span className="scoreline tabular-nums text-white/80">{home} – {away}</span>
-            <span className="h-px flex-1 bg-white/10" />
+          <li className="flex items-center gap-2 text-xs text-white/70">
+            <span className="h-px flex-1 bg-line/50" />
+            {t('auction2.fullTime')} · <span className="scoreline tabular-nums text-white/70">{home} – {away}</span>
+            <span className="h-px flex-1 bg-line/50" />
           </li>
         )}
-        {rows.length === 0 && minute < 45 && <li className="text-center text-[11px] text-white/40">—</li>}
+        {rows.length === 0 && minute < 45 && <li className="text-center text-xs text-white/50">—</li>}
       </ol>
     </section>
   );
@@ -527,20 +580,20 @@ function MatchSummary({ fixture, shown, minute, fullTime }: { fixture: Auction2F
 function OddsStrip({ odds, home, away }: { odds: Auction2Odds; home: string; away: string }) {
   const { t } = useLocale();
   const price = (label: string, value: number, wide = false) => (
-    <li className={`flex min-w-0 items-center justify-between gap-2 rounded-xl bg-white/10 px-2.5 py-1.5 ${wide ? 'flex-[1.4]' : 'flex-1'}`}>
-      <span className="truncate text-[10px] uppercase text-white/60">{label}</span>
+    <li className={`flex min-w-0 items-center justify-between gap-2 rounded-xl bg-line/50 px-2.5 py-1.5 ${wide ? 'flex-[1.4]' : 'flex-1'}`}>
+      <span className="truncate text-xs text-white/70">{label}</span>
       <span className="shrink-0 text-sm tabular-nums text-brand-yellow">{value.toFixed(2)}</span>
     </li>
   );
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-black/30 p-2.5" style={poppins} aria-label={t('auction2.odds')}>
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-black/30 p-2.5" style={poppins} aria-label={t('auction2.odds')}>
       <ul className="flex gap-1.5">
         {price(home, odds.home, true)}
         {price(t('auction2.oddsDraw'), odds.draw)}
         {price(away, odds.away, true)}
       </ul>
       <ul className="flex items-center gap-1.5">
-        <li className="min-w-0 flex-[1.4] truncate px-1 text-[10px] uppercase text-white/60">{t('auction2.oddsBothScore')}</li>
+        <li className="min-w-0 flex-[1.4] truncate px-1 text-xs text-white/70">{t('auction2.oddsBothScore')}</li>
         {price(t('auction2.oddsYes'), odds.bothScore)}
         {price(t('auction2.oddsNo'), odds.bothScoreNo)}
       </ul>
@@ -568,12 +621,12 @@ function StatsSheet({ home, away, minute, fullTime, colors, shown, fixture }: {
     const share = sum === 0 ? 50 : (a / sum) * 100;
     return (
       <li key={label} className="flex flex-col gap-0.5">
-        <div className="flex items-center justify-between text-[11px] tabular-nums text-white" style={poppins}>
+        <div className="flex items-center justify-between text-xs tabular-nums text-white" style={poppins}>
           <span>{a}{suffix}</span>
-          <span className="uppercase text-white/50">{label}</span>
+          <span className="text-white/70">{label}</span>
           <span>{b}{suffix}</span>
         </div>
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-white/10">
+        <div className="flex h-1.5 overflow-hidden rounded-full bg-line/50">
           <div className="h-full transition-[width] duration-500" style={{ width: `${share}%`, backgroundColor: colors[0] }} />
           <div className="h-full flex-1" style={{ backgroundColor: colors[1] }} />
         </div>
@@ -584,7 +637,7 @@ function StatsSheet({ home, away, minute, fullTime, colors, shown, fixture }: {
   const onTarget = (seatId: string) => seen(seatId, ['goal', 'save']);
   const shots = (seatId: string) => seen(seatId, ['goal', 'save', 'miss', 'block', 'woodwork']);
   return (
-    <ul className="grid gap-2 rounded-2xl border border-white/10 bg-black/30 p-3 sm:grid-cols-2">
+    <ul className="grid gap-2 rounded-2xl bg-black/30 p-3 tall:sm:grid-cols-2">
       {row(t('auction2.statPossession'), home.possession, away.possession, '%')}
       {row(t('auction2.statShots'), live(home.shots, shots(h)), live(away.shots, shots(a)))}
       {row(t('auction2.statOnTarget'), live(home.shotsOnTarget, onTarget(h)), live(away.shotsOnTarget, onTarget(a)))}

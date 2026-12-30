@@ -116,6 +116,7 @@ export function useRealtimeFootballGrid({
   const search = useFootballGridStore((current) => current.search);
   const state = useFootballGridStore((current) => current.state);
   const opponent = useFootballGridStore((current) => current.opponent);
+  const myMoments = useFootballGridStore((current) => current.myMoments);
   const capabilities = useFootballGridStore((current) => current.capabilities);
   const completed = useFootballGridStore((current) => current.completed);
   const series = useFootballGridStore((current) => current.series);
@@ -581,6 +582,7 @@ export function useRealtimeFootballGrid({
     lastGameResult,
     me,
     opponent,
+    myMoments,
     capabilities,
     completed,
     rematch,

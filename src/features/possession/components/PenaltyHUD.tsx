@@ -130,8 +130,8 @@ export function PenaltyHUD({
   ).slice(-MAX_PENALTY_ROUNDS);
   const pipClassName = (result: 'goal' | 'miss' | undefined) => {
     if (result === 'goal') return 'bg-brand-green-light border-brand-green-light';
-    if (result === 'miss') return 'bg-brand-red-soft border-brand-red-soft';
-    return 'bg-transparent border-white/20';
+    if (result === 'miss') return 'bg-tictactoe border-brand-red-soft';
+    return 'bg-transparent border-line';
   };
 
   return (
@@ -153,20 +153,20 @@ export function PenaltyHUD({
 
       <div className="flex items-center justify-between gap-1 px-12 sm:gap-3 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
-          {renderAvatar ? renderAvatar('player') : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
+          {renderAvatar ? <div className="shrink-0" data-hud-figure="player" data-score-beside>{renderAvatar('player')}</div> : <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />}
           <div className="min-w-0">
-            <div className="hidden truncate text-xs font-bold text-white/85 sm:block">{playerName}</div>
+            <div className="hidden truncate text-xs font-bold text-white sm:block">{playerName}</div>
             <div className="text-2xl font-black leading-6 tabular-nums text-white sm:text-3xl sm:leading-7">{penaltyPlayerScore}</div>
             <div className="hidden sm:block">
               <AnimatedPointsCounter value={playerPoints} accentClassName="text-brand-yellow" />
             </div>
-            <div className="text-[8px] font-black uppercase leading-none tracking-[0.08em] text-white/45 sm:hidden">
+            <div className="text-xs font-black leading-none text-white/50 sm:hidden">
               {playerPoints} {t('possession.pointsLabel')}
             </div>
           </div>
         </div>
         <div className="flex min-w-[44px] shrink-0 flex-col items-center justify-center sm:min-w-[100px]">
-          <div className="mb-1 hidden text-[10px] font-black uppercase tracking-[0.18em] text-brand-orange sm:block">
+          <div className="mb-1 hidden text-xs font-black text-white/70 sm:block">
             {isPenaltySuddenDeath ? t('possession.suddenDeath') : t('possession.penaltyRound', { round: penaltyRound, max: MAX_PENALTY_ROUNDS })}
           </div>
           <motion.div
@@ -177,7 +177,7 @@ export function PenaltyHUD({
             } ${
               phase === 'penalty-playing'
                 ? timeRemaining <= 2 ? 'text-red-500' : 'text-white'
-                : 'text-white/40'
+                : 'text-white/50'
             }`}
           >
             {phase === 'penalty-playing' ? timeRemaining : '\u2014'}
@@ -185,7 +185,7 @@ export function PenaltyHUD({
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-3">
           <div className="min-w-0 text-right">
-            <div className="ml-auto hidden truncate text-xs font-bold text-white/85 sm:block">{opponentName}</div>
+            <div className="ml-auto hidden truncate text-xs font-bold text-white sm:block">{opponentName}</div>
             <div className="text-2xl font-black leading-6 tabular-nums text-white sm:text-3xl sm:leading-7">{penaltyOpponentScore}</div>
             <div className="hidden sm:block">
               <AnimatedPointsCounter
@@ -194,11 +194,11 @@ export function PenaltyHUD({
                 accentClassName="text-brand-red-soft"
               />
             </div>
-            <div className="text-[8px] font-black uppercase leading-none tracking-[0.08em] text-white/45 sm:hidden">
+            <div className="text-xs font-black leading-none text-white/50 sm:hidden">
               {opponentPoints} {t('possession.pointsLabel')}
             </div>
           </div>
-          {renderAvatar ? renderAvatar('opponent') : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" rankPoints={opponentRankPoints} />}
+          {renderAvatar ? <div className="shrink-0" data-hud-figure="opponent" data-score-beside>{renderAvatar('opponent')}</div> : <MatchHudAvatar customization={opponentAvatarCustomization} side="opponent" rankPoints={opponentRankPoints} />}
         </div>
       </div>
       {/* Penalty score pips */}
@@ -208,7 +208,7 @@ export function PenaltyHUD({
             <div key={`pp-${i}`} data-testid="penalty-player-pip" className={`size-3 rounded-full border-2 ${pipClassName(playerPips[i])}`} />
           ))}
         </div>
-        <div className="text-[10px] font-black text-white/30 tracking-wider">{t('possession.pens')}</div>
+        <div className="text-xs font-black text-white/50">{t('possession.pens')}</div>
         <div className="flex gap-1.5">
           {Array.from({ length: MAX_PENALTY_ROUNDS }).map((_, i) => (
             <div key={`op-${i}`} data-testid="penalty-opponent-pip" className={`size-3 rounded-full border-2 ${pipClassName(opponentPips[i])}`} />

@@ -39,12 +39,12 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
   const { icon: Icon, tint, text } = ICONS[variant];
 
   return (
-    <div className="relative min-h-screen w-full bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat text-white font-poppins">
+    <div className="relative min-h-screen w-full bg-surface-page-alt text-white font-poppins">
       <header className="sticky top-0 z-50 flex h-16 md:h-20 items-center justify-between px-6 md:px-12 lg:px-20 bg-surface-page-alt/80 backdrop-blur-md">
         <Button
           variant="ghost"
           size="sm"
-          className="gap-2 rounded-full bg-white/10 px-4 font-poppins text-sm font-semibold text-white hover:bg-white/20 hover:text-white"
+          className="gap-2 rounded-full bg-line/50 px-4 font-poppins text-sm font-semibold text-white hover:bg-line/80 hover:text-white"
           onClick={handleBack}
         >
           <ChevronLeft className="size-4" />
@@ -62,20 +62,20 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <div className="rounded-[24px] bg-surface-card/40 backdrop-blur-sm p-6 md:p-10">
+          <div className="rounded-xl bg-surface-card/40 backdrop-blur-sm p-6 md:p-10">
             <div className="flex items-center gap-3 mb-3">
               <div className={`flex size-10 items-center justify-center rounded-xl ${tint} ${text}`}>
                 <Icon className="size-5" />
               </div>
-              <h1 className="font-poppins text-2xl md:text-3xl font-semibold tracking-tight text-white">
+              <h1 className="font-poppins text-2xl md:text-3xl font-bold text-white">
                 {copy.title}
               </h1>
             </div>
-            <p className="font-poppins text-sm font-medium text-white/55">
+            <p className="font-poppins text-sm font-medium text-white/70">
               {copy.updated}
             </p>
 
-            <div className="my-6 h-px w-full bg-white/10" />
+            <div className="my-6 h-px w-full bg-line/50" />
 
             <div className="space-y-8">
               {copy.sections.map((section) => (
@@ -83,7 +83,7 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
                   <h2 className="mb-3 font-poppins text-base md:text-lg font-semibold text-white">
                     {section.title}
                   </h2>
-                  <p className="font-poppins text-sm md:text-[15px] leading-relaxed text-white/70">
+                  <p className="font-poppins text-sm md:text-base leading-relaxed text-white/70">
                     {section.body}
                   </p>
                   {section.bullets && (
@@ -91,7 +91,7 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
                       {section.bullets.map((bullet) => (
                         <li
                           key={bullet}
-                          className="flex items-start gap-2 font-poppins text-sm md:text-[15px] text-white/70"
+                          className="flex items-start gap-2 font-poppins text-sm md:text-base text-white/70"
                         >
                           <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-green" />
                           {bullet}
@@ -113,7 +113,7 @@ export function LegalScreen({ copy, locale, variant }: LegalScreenProps) {
       </main>
 
       <footer className="py-8">
-        <p className="text-center font-poppins text-xs font-medium tracking-[0.18em] text-white/35">
+        <p className="text-center font-poppins text-xs font-medium text-white/50">
           &copy; 2026 Quizball
         </p>
       </footer>

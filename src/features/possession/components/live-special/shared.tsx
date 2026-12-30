@@ -118,7 +118,7 @@ export function QuestionKindBadge({ kind }: { kind: LiveSpecialQuestion['kind'] 
   // reads as a chunky physical object landing — not just a spring slide.
   return (
     <motion.div
-      className="inline-flex max-w-full items-center justify-center rounded-[18px] bg-brand-yellow px-4 py-1.5"
+      className="inline-flex max-w-full items-center justify-center rounded-xl bg-brand-yellow px-4 py-1.5"
       initial={{ y: -1000, opacity: 0, rotate: -28, scale: 0.55 }}
       animate={{
         opacity: 1,
@@ -135,8 +135,8 @@ export function QuestionKindBadge({ kind }: { kind: LiveSpecialQuestion['kind'] 
       style={{ transformOrigin: 'center' }}
     >
       <span
-        className="font-poppins text-surface-page uppercase text-center [overflow-wrap:anywhere]"
-        style={{ fontWeight: 600, fontSize: 14 }}
+        className="font-poppins text-surface-page text-center [overflow-wrap:anywhere]"
+        style={{ fontSize: 14 }}
       >
         {labels[kind]}
       </span>
@@ -183,7 +183,7 @@ export function SpecialResultSummary({
       initial={{ opacity: 0, y: 12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.28, ease: 'easeOut' }}
-      className="grid grid-cols-2 gap-2 rounded-[30px] bg-surface-card-deeper p-3"
+      className="grid grid-cols-2 gap-2 rounded-xl bg-surface-card-deeper p-3"
     >
       {sides.map((side) => {
         const safeTotal = Math.max(1, side.total);
@@ -196,12 +196,11 @@ export function SpecialResultSummary({
           fontSize: 'clamp(22px, 6vw, 36px)',
         } as const;
         const tailStyle = {
-          fontWeight: 500,
           fontSize: 'clamp(11px, 2.5vw, 16px)',
         } as const;
         return (
           <div key={side.label} className={`min-w-0 px-3 py-2.5 ${isOpp ? 'text-right' : ''}`}>
-            <span className="text-[10px] font-fun font-black uppercase text-white/45">{side.label}</span>
+            <span className="text-xs font-fun font-black text-white/50">{side.label}</span>
             <div className={`mt-1 flex items-end gap-1 tabular-nums text-brand-yellow ${isOpp ? 'justify-end' : ''}`}>
               {singleAnswerRound ? (
                 <>
@@ -224,15 +223,14 @@ export function SpecialResultSummary({
               )}
             </div>
             <div className={`mt-1 flex min-h-4 items-center gap-2 ${isOpp ? 'flex-row-reverse' : 'justify-between'}`}>
-              <p className="min-w-0 text-[10px] font-fun font-black uppercase leading-tight text-white/50 [overflow-wrap:anywhere]">{side.detail}</p>
+              <p className="min-w-0 text-xs font-fun font-black leading-tight text-white/70 [overflow-wrap:anywhere]">{side.detail}</p>
               {!singleAnswerRound && pointsText && (
                 <span
                   className="font-poppins shrink-0 tabular-nums text-brand-yellow"
                   style={{
                     fontWeight: 700,
                     fontSize: 'clamp(15px, 3.5vw, 20px)',
-                    letterSpacing: '0.02em',
-                  }}
+                    }}
                 >
                   {upperText(pointsText)}
                 </span>

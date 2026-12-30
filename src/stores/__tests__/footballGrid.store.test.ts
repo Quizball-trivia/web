@@ -48,6 +48,20 @@ function state(overrides: Partial<FootballGridState> = {}): FootballGridState {
 describe('footballGrid.store', () => {
   beforeEach(() => useFootballGridStore.getState().clear());
 
+  it("keeps both players' celebrations when the same match is delivered again without them, and drops them with the match", () => {
+    const found = (matchId: string, rival: string, moments?: Record<string, string[]>) => ({
+      matchId, state: state({ matchId }), series: null, opponent: { id: rival, username: 'Rival', avatarUrl: null, ...(moments ? { items: { moments } } : {}) },
+      capabilities: { canAddFriend: true, canChallenge: true }, ...(moments ? { moments } : {}), serverNow: new Date().toISOString(),
+    });
+    const { setMatchFound } = useFootballGridStore.getState();
+    setMatchFound(found('one', 'rival', { gridWon: ['caught'] }));
+    setMatchFound(found('one', 'rival'));
+    expect(useFootballGridStore.getState()).toMatchObject({ myMoments: { gridWon: ['caught'] }, opponent: { items: { moments: { gridWon: ['caught'] } } } });
+    setMatchFound(found('two', 'somebody'));
+    expect(useFootballGridStore.getState().myMoments).toBeNull();
+    expect(useFootballGridStore.getState().opponent?.items).toBeUndefined();
+  });
+
   it('accepts board 1 of a new rematch series and ignores the prior series expiry', () => {
     const old: FootballGridSeriesInfo = { seriesId: 'old', format: 'bo3', gameIndex: 3, targetWins: 2, wins: { self: 2, rival: 0 }, draws: 0, winnerUserId: 'self', finished: true };
     const found = (matchId: string, series: FootballGridSeriesInfo) => ({ matchId, state: state({ matchId }), series, opponent: { id: 'rival', username: 'Rival', avatarUrl: null }, capabilities: { canAddFriend: true, canChallenge: true }, serverNow: new Date().toISOString() });

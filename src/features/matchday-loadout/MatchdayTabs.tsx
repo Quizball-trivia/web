@@ -2,6 +2,7 @@
 
 /** The avatar editor's Ball, Celebrations and Tifos tabs (owner 12-16): tap one item you own and it plays in every game. */
 
+import { markStoreSource } from "@/lib/analytics/storeSource";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
@@ -21,10 +22,14 @@ import { cn } from "@/lib/utils";
 import type { BrowseItem } from "@/features/store-browse/catalog";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import type { AvatarCustomization } from "@/types/game";
+import { darkArtName } from "@/features/zone-match/dark-arts/names";
+import { clipOf, isToxicGoal } from "@/features/store/toxic/catalog";
+import type { Moment } from "@/features/zone-match/dark-arts/moments";
+import { MomentPreview, type MomentTap } from "./MomentPicker";
 import { useMatchdayEquipped, useMatchdaySlot } from "./state";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-const PURPLE = "#BA02E8";
+const SELECTED = "var(--color-white)";
 const IDLE_BORDER = "rgba(255,255,255,0.1)";
 
 export const MATCHDAY_TABS = ["ball", "celebration", "tifo"] as const;
@@ -46,11 +51,12 @@ const artOf = (kind: CosmeticKind, id: string) =>
   ({ art: kind === "ball" ? { kind: "ball", id, src: ballImage(id as BallStyle) } : { kind, id } }) as unknown as BrowseItem;
 
 /** The editor's top preview for these tabs: only the item itself, the way a match shows it. */
-export function MatchdayPreview({ kind, customization, replay }: { kind: MatchdayTab; customization: AvatarCustomization; replay: number }) {
+export function MatchdayPreview({ kind, customization, replay, moment, onMomentDone }: { kind: MatchdayTab; customization: AvatarCustomization; replay: number; moment?: MomentTap | null; onMomentDone?: () => void }) {
   const equipped = useMatchdayEquipped(kind);
   return (
     <div className="relative h-[230px] w-full overflow-hidden rounded-2xl" data-matchday-preview={kind}>
       {kind === "celebration" && <CelebrationStage id={equipped} customization={customization} replay={replay} />}
+      {kind === "celebration" && moment && onMomentDone && <MomentPreview tap={moment} customization={customization} onDone={onMomentDone} />}
       {kind === "tifo" && <TifoStage id={equipped} />}
       {kind === "ball" && <BallStage id={equipped} customization={customization} />}
     </div>
@@ -119,16 +125,18 @@ function BallStage({ id, customization }: { id: string; customization: AvatarCus
   );
 }
 
-export function MatchdayTabContent({ kind, customization, onPicked }: { kind: MatchdayTab; customization: AvatarCustomization; onPicked: () => void }) {
+export function MatchdayTabContent({ kind, customization, onPicked }: { kind: MatchdayTab; customization: AvatarCustomization; onPicked: () => void; onMoment?: (moment: Moment, art: string) => void }) {
   const { locale, t } = useLocale();
-  const { owned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot(kind);
-  const name = (item: CosmeticItem) => cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? item.name;
+  const { owned: rawOwned, equipped, ready, failed, saveFailed, equip } = useMatchdaySlot(kind);
+  // Toxic goal celebrations have their own dedicated Toxic Cards tab.
+  const owned = kind === "celebration" ? rawOwned.filter((item) => !isToxicGoal(item.id) || item.id === equipped) : rawOwned;
+  const name = (item: CosmeticItem) => (kind === "celebration" ? darkArtName(item.id, locale) : null) ?? cosmeticName(kind, item.id, locale) ?? (ROAD_COPY[locale]?.items as Record<string, string> | undefined)?.[item.id] ?? item.name;
 
   return (
     <div className="space-y-4" data-matchday-tab={kind}>
-      <p className="font-poppins text-[12px] font-semibold text-white/55">{t(HINT_KEY[kind])}</p>
+      <p className="font-poppins text-xs font-semibold text-white/70">{t(HINT_KEY[kind])}</p>
       {failed ? (
-        <p className="font-poppins text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>
+        <p className="font-poppins text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.lockerError")}</p>
       ) : !ready ? (
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4" aria-busy>
           {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[140px] animate-pulse rounded-2xl bg-surface-card sm:h-[156px]" />)}
@@ -148,17 +156,20 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
                   equip(item.id);
                 }}
                 className="relative flex flex-col items-center gap-1 overflow-hidden rounded-2xl bg-surface-card pb-2.5 outline-none transition-all focus-visible:ring-2 focus-visible:ring-white/70 active:translate-y-[1px]"
-                style={{ border: `2px solid ${inUse ? PURPLE : IDLE_BORDER}` }}
+                style={{ border: `2px solid ${inUse ? SELECTED : IDLE_BORDER}` }}
                 data-matchday-item={item.id}
               >
                 <span className="relative flex h-[96px] w-full items-center justify-center sm:h-[112px]">
-                  <Art item={artOf(kind, item.id)} customization={customization} />
+                  {kind === "celebration" && isToxicGoal(item.id)
+                    // eslint-disable-next-line @next/next/no-img-element -- static recorded still
+                    ? <img src={clipOf(item.id).still} alt="" className="size-full object-cover" />
+                    : <Art item={artOf(kind, item.id)} customization={customization} />}
                 </span>
-                <span className="max-w-full px-1 text-center text-[10px] font-black uppercase leading-tight tracking-wider text-white/80">{name(item)}</span>
-                <span className="text-[9px] font-bold uppercase tracking-wide" style={{ color: RARITY_COLOR[item.rarity] }}>{t(`cosmetics.rarity.${item.rarity}` as MessageKey)}</span>
+                <span className="max-w-full px-1 text-center text-xs font-black leading-tight text-white/70">{name(item)}</span>
+                <span className="text-xs font-bold" style={{ color: RARITY_COLOR[item.rarity] }}>{t(`cosmetics.rarity.${item.rarity}` as MessageKey)}</span>
                 {inUse && (
-                  <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: PURPLE }}>
-                    <Check className="size-3 text-white" strokeWidth={3} />
+                  <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full" style={{ backgroundColor: SELECTED }}>
+                    <Check className="size-3 text-black" strokeWidth={3} />
                   </span>
                 )}
               </button>
@@ -166,9 +177,9 @@ export function MatchdayTabContent({ kind, customization, onPicked }: { kind: Ma
           })}
         </div>
       )}
-      {saveFailed && <p className="font-poppins text-[12px] font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
+      {saveFailed && <p className="font-poppins text-xs font-semibold text-brand-red" role="alert">{t("profile.avatarPicker.equipFailed")}</p>}
 
-      <Link href="/store" className="inline-block font-poppins text-[12px] font-semibold text-white/65 underline decoration-white/30 underline-offset-2 hover:text-white">
+      <Link href="/store" onClick={() => markStoreSource("customise")} className="inline-block font-poppins text-xs font-semibold text-white/70 underline decoration-white/30 underline-offset-2 hover:text-white">
         {t("profile.avatarPicker.getMore")}
       </Link>
     </div>

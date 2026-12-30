@@ -14,7 +14,7 @@ interface PossessionFeedProps {
 const DIRECTION_COLORS = {
   forward: 'text-emerald-400',
   backward: 'text-red-400',
-  neutral: 'text-white/60',
+  neutral: 'text-white/70',
 };
 
 export function PossessionFeed({ message, direction, side = 'left' }: PossessionFeedProps) {
@@ -32,7 +32,7 @@ export function PossessionFeed({ message, direction, side = 'left' }: Possession
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: slideFrom, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className={`text-sm font-black font-fun uppercase tracking-wide ${DIRECTION_COLORS[direction]}`}
+          className={`text-sm font-black font-fun ${DIRECTION_COLORS[direction]}`}
         >
           {message}
         </motion.div>

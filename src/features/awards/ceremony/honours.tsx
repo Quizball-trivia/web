@@ -79,7 +79,7 @@ export function HonourStage({ award, you, onDone }: { award: AwardDef; you: You;
         data-honour-award={award.id}
       >
         <Scene kind={kind} award={award} you={you} />
-        <button type="button" autoFocus onClick={(e) => (e.stopPropagation(), onDone())} className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 h-10 -translate-x-1/2 rounded-full px-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/45 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60" data-honour-skip>
+        <button type="button" autoFocus onClick={(e) => (e.stopPropagation(), onDone())} className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-1/2 h-10 -translate-x-1/2 rounded-full px-5 text-xs font-bold text-white/50 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60" data-honour-skip>
           Tap to skip
         </button>
       </motion.div>
@@ -170,15 +170,15 @@ function AwardsNight({ award, you }: { award: AwardDef; you: You }) {
       <AnimatePresence>
         {!onStage && (
           <motion.div key="intro" className="absolute inset-0 flex flex-col items-center justify-center" exit={{ opacity: 0, y: -40, scale: 0.85 }} transition={{ duration: 0.3 }}>
-            <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E9C85B]">{nightKicker(award)}</p>
+            <p className="mb-5 text-xs font-bold text-[#E9C85B]">{nightKicker(award)}</p>
             {intro === 'team' ? <TeamIntro you={you} step={step} label={award.labels?.team} /> : intro === 'nations' ? <NationsIntro step={step} /> : <Envelope award={award} nick={you.nick} step={step} />}
           </motion.div>
         )}
       </AnimatePresence>
       {onStage && (
         <motion.div className="absolute inset-x-0 top-[max(56px,8vh)] z-10 px-4 text-center" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E9C85B]">{intro === 'nations' ? `${award.name} · ${NATION.name}` : award.when === 'era' ? `${award.name} · Seasons 3–6` : award.name}</p>
-          <p className="mt-1 truncate text-[28px] font-extrabold uppercase leading-tight">{intro === 'nations' ? `Captain ${you.nick}` : you.nick}</p>
+          <p className="text-xs font-bold text-[#E9C85B]">{intro === 'nations' ? `${award.name} · ${NATION.name}` : award.when === 'era' ? `${award.name} · Seasons 3–6` : award.name}</p>
+          <p className="mt-1 truncate text-3xl font-extrabold leading-tight">{intro === 'nations' ? `Captain ${you.nick}` : you.nick}</p>
         </motion.div>
       )}
 
@@ -216,11 +216,11 @@ function Envelope({ award, nick, step }: { award: AwardDef; nick: string; step: 
   const open = step >= 1;
   return (
     <motion.div className="relative mt-[120px] h-[140px] w-[220px] [perspective:600px]" initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35 }} data-envelope={open ? 'open' : 'shut'}>
-      <div className="absolute inset-0 rounded-[8px]" style={{ backgroundColor: '#13224D' }} />
-      <motion.div className="absolute inset-x-3 top-2 flex h-[124px] flex-col items-center justify-center rounded-[6px] bg-[#FBF7EC] text-center" style={{ zIndex: step >= 3 ? 4 : 1 }} initial={false} animate={{ y: step >= 2 ? -128 : 0, opacity: open ? 1 : 0 }} transition={{ type: 'spring', stiffness: 220, damping: 22, opacity: { duration: 0.1 } }}>
-        <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/60">{award.labels?.seasonLine ?? (award.when === 'era' ? 'Seasons 3–6' : `${award.name} · Season ${award.seasonNo ?? 3}`)}</p>
-        <p className="mt-1 text-[10px] font-semibold text-[#0E1B3D]/70">{award.labels?.goesTo ?? 'goes to'}</p>
-        <motion.p className="mt-1 max-w-[180px] truncate text-[22px] font-extrabold uppercase leading-none text-[#0E1B3D]" initial={false} animate={{ opacity: step >= 3 ? 1 : 0, scale: step >= 3 ? 1 : 0.8 }}>
+      <div className="absolute inset-0 rounded-lg" style={{ backgroundColor: '#13224D' }} />
+      <motion.div className="absolute inset-x-3 top-2 flex h-[124px] flex-col items-center justify-center rounded-lg bg-[#FBF7EC] text-center" style={{ zIndex: step >= 3 ? 4 : 1 }} initial={false} animate={{ y: step >= 2 ? -128 : 0, opacity: open ? 1 : 0 }} transition={{ type: 'spring', stiffness: 220, damping: 22, opacity: { duration: 0.1 } }}>
+        <p className="text-[9px] font-bold text-[#0E1B3D]/60">{award.labels?.seasonLine ?? (award.when === 'era' ? 'Seasons 3–6' : `${award.name} · Season ${award.seasonNo ?? 3}`)}</p>
+        <p className="mt-1 text-xs font-semibold text-[#0E1B3D]/70">{award.labels?.goesTo ?? 'goes to'}</p>
+        <motion.p className="mt-1 max-w-[180px] truncate text-xl font-extrabold leading-none text-[#0E1B3D]" initial={false} animate={{ opacity: step >= 3 ? 1 : 0, scale: step >= 3 ? 1 : 0.8 }}>
           {nick}
         </motion.p>
       </motion.div>
@@ -242,15 +242,15 @@ function TeamIntro({ you, step, label }: { you: You; step: number; label?: strin
   const order = XI_SPOTS.map((_, i) => i).filter((i) => i !== TEAM_SPOT);
   const shown = step >= 3 ? order.length + 1 : Math.round((step / 3) * order.length);
   return (
-    <div className="relative h-[min(46vh,320px)] w-[min(76vw,260px)] rounded-[16px] border-2 border-white/15" style={{ backgroundColor: '#13351F' }} data-team-intro>
-      <div className="absolute inset-x-0 top-1/2 h-0.5 bg-white/15" />
-      <div className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/15" />
+    <div className="relative h-[min(46vh,320px)] w-[min(76vw,260px)] rounded-xl border-2 border-line" style={{ backgroundColor: '#13351F' }} data-team-intro>
+      <div className="absolute inset-x-0 top-1/2 h-0.5 bg-line/80" />
+      <div className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-line" />
       {XI_SPOTS.map(([x, y], i) => {
         const mine = i === TEAM_SPOT;
         const on = mine ? shown > order.length : order.indexOf(i) < shown;
         return (
           <div key={i} className="absolute size-[min(12vw,46px)] -translate-x-1/2 -translate-y-1/2" style={{ left: `${((x - 23) / 54) * 84 + 8}%`, top: `${((y - 15) / 66) * 84 + 8}%` }}>
-            <div className="absolute inset-0 rounded-full border-2 border-dashed border-white/20" />
+            <div className="absolute inset-0 rounded-full border-2 border-dashed border-line" />
             {on && (
               <motion.div className="absolute inset-0 overflow-hidden rounded-full" style={{ backgroundColor: mine ? GOLD.base : '#24476A', boxShadow: mine ? `0 0 0 3px ${GOLD.light}` : undefined }} initial={{ scale: mine ? 1.8 : 0.4, opacity: 0 }} animate={{ scale: 1, opacity: mine ? 1 : 0.75 }} transition={{ type: 'spring', stiffness: 380, damping: 22 }} data-team-spot={mine ? 'you' : 'mate'}>
                 <div className="absolute left-1/2 top-[8%] w-[120%] -translate-x-1/2">
@@ -261,7 +261,7 @@ function TeamIntro({ you, step, label }: { you: You; step: number; label?: strin
           </div>
         );
       })}
-      <p className="absolute inset-x-0 -bottom-9 text-center text-[13px] font-extrabold uppercase">{label ?? 'Team of the Season'}</p>
+      <p className="absolute inset-x-0 -bottom-9 text-center text-sm font-extrabold">{label ?? 'Team of the Season'}</p>
     </div>
   );
 }
@@ -271,14 +271,14 @@ function NationsIntro({ step }: { step: number }) {
   return (
     <div className="flex flex-col items-center" data-nations-intro>
       <div className="relative w-[min(60vw,220px)]">
-        <NationFlag className="block w-full rounded-[6px]" />
+        <NationFlag className="block w-full rounded-lg" />
         {step >= 2 && (
           <motion.svg viewBox="0 0 24 23" className="absolute -right-[7%] -top-[16%] w-[26%]" initial={{ y: -120, rotate: -40, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 360, damping: 20 }} aria-hidden data-flag-star>
             <path d="M12 0 L15 8 L24 8 L17 13 L20 22 L12 17 L4 22 L7 13 L0 8 L9 8 Z" fill={GOLD.base} stroke={GOLD.dark} strokeWidth="1" />
           </motion.svg>
         )}
       </div>
-      <motion.p className="mt-5 text-center text-[22px] font-extrabold uppercase leading-tight" initial={false} animate={{ opacity: step >= 3 ? 1 : 0.0001, y: step >= 3 ? 0 : 8 }}>
+      <motion.p className="mt-5 text-center text-xl font-extrabold leading-tight" initial={false} animate={{ opacity: step >= 3 ? 1 : 0.0001, y: step >= 3 ? 0 : 8 }}>
         {NATION.name} are
         <br />
         <span style={{ color: GOLD.base }}>Nations champions</span>

@@ -14,6 +14,7 @@ import { badgeView, frameRefOf, titleView } from "@/features/flair/display";
 import { CelebrationFigure } from "@/features/play-redesign/cosmetics/CosmeticsShop";
 import { TifoPreview } from "@/features/play-redesign/cosmetics/TifoPreview";
 import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
+import { useClub } from "@/hooks/useClub";
 import { seatColors } from "@/features/zone-match/zoneMatch.crowd";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { ROAD_BALL_LOOK_BY_ITEM_ID, roadBallImage } from "@/features/season-road/road";
@@ -48,7 +49,8 @@ export function ItemThumb({ entry, owner, still = true, playing = false, classNa
   const reduced = usePrefersReducedMotion();
   const moving = (!still || playing) && !reduced;
   const club = useContext(OwnerClubContext);
-  const tifoColors = useMemo(() => seatColors({ avatarCustomization: owner, clubId: club }), [owner, club]);
+  const clubColor = useClub(club)?.primaryColor;
+  const tifoColors = useMemo(() => seatColors({ avatarCustomization: owner, clubColor }), [owner, clubColor]);
   const box = cn("relative flex size-full items-center justify-center", className);
   const fallback = <BrandIcon name="ball" className="size-10 opacity-70" />;
 
@@ -83,7 +85,7 @@ export function ItemThumb({ entry, owner, still = true, playing = false, classNa
       return (
         <div className={box}>
           <img src={road ? roadBallImage(road) : ballImage(id as BallStyle)} alt="" loading="lazy" decoding="async" draggable={false}
-            className={cn("aspect-square w-[62%] max-w-[140px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]", moving && "animate-[spin_2.4s_linear_infinite]")} />
+            className={cn("aspect-square w-[62%] max-w-[140px]", moving && "animate-[spin_2.4s_linear_infinite]")} />
         </div>
       );
     }
@@ -114,7 +116,7 @@ export function ItemThumb({ entry, owner, still = true, playing = false, classNa
     case "stadium": {
       if (!(id in STADIUM_BY_ID)) return <div className={box}>{fallback}</div>;
       return (
-        <div className={cn(box, "overflow-hidden rounded-[10px]")}>
+        <div className={cn(box, "overflow-hidden rounded-lg")}>
           <div className="relative aspect-[400/240] w-full">
             <StadiumPicture id={id as HomeStadiumId} animate={moving} title={entry.name?.en} />
           </div>
@@ -172,7 +174,7 @@ export function TitleChip({ title, large = false }: { title: NonNullable<Collect
   const { copy, locale } = useFlairCopy();
   const view = titleView(title, copy, locale);
   return (
-    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1.5 font-poppins font-extrabold uppercase leading-tight tracking-[0.04em] text-white", large ? "text-[16px]" : "text-[11px] sm:text-[12px]")}
+    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1.5 font-poppins font-extrabold leading-tight text-white", large ? "text-base" : "text-xs sm:text-xs")}
       data-title-chip={title.id}>
       <GoldMark size={large ? 20 : 15} metal={view.seal} className="shrink-0" />
       <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{view.text}</span>

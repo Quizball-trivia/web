@@ -13,17 +13,17 @@ const THEMES: Record<
 > = {
   1: {
     border: "border-brand-gold/60",
-    glow: "shadow-[0_0_24px_rgba(255,215,0,0.18)]",
+    glow: "",
     title: "text-brand-gold",
   },
   2: {
-    border: "border-white/30",
-    glow: "shadow-[0_0_24px_rgba(255,255,255,0.10)]",
-    title: "text-white/85",
+    border: "border-line",
+    glow: "",
+    title: "text-white",
   },
   3: {
     border: "border-brand-orange/50",
-    glow: "shadow-[0_0_24px_rgba(255,150,0,0.14)]",
+    glow: "",
     title: "text-brand-orange",
   },
 };
@@ -58,7 +58,7 @@ export function WorldCupAchievementCard({
   return (
     <div
       className={cn(
-        "relative flex items-center gap-3 overflow-hidden rounded-[14px] border-2 bg-surface-card px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3",
+        "relative flex items-center gap-3 overflow-hidden rounded-xl border-2 bg-surface-card px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3",
         theme.border,
         !flat && theme.glow,
         flat && "border bg-transparent shadow-none",
@@ -76,7 +76,7 @@ export function WorldCupAchievementCard({
       <div className="min-w-0 flex-1">
         <div
           className={cn(
-            "font-poppins text-[12.5px] font-bold uppercase leading-tight sm:text-base",
+            "font-poppins text-xs font-bold leading-tight sm:text-base",
             theme.title,
           )}
         >
@@ -84,12 +84,12 @@ export function WorldCupAchievementCard({
         </div>
         {/* The verbose subtitle is desktop-only — on phones the medal + title
             already say everything and three wrapped lines read as clutter. */}
-        <div className="mt-1 hidden text-[11px] font-semibold leading-snug text-white/60 sm:block sm:text-xs">
+        <div className="mt-1 hidden text-xs font-semibold leading-snug text-white/70 sm:block sm:text-xs">
           {t(SUBTITLE_KEYS[place])}
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="hidden text-[7px] font-bold uppercase tracking-[0.14em] text-white/45 sm:block">
+        <span className="hidden text-xs font-bold text-white/50 sm:block">
           {t("welcome.poweredBy")}
         </span>
         <Image

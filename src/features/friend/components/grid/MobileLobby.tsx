@@ -116,7 +116,7 @@ export function MobileLobby({ navigation, setup, controls, members, name, code, 
       </div>}
       <div hidden={section==="players"} data-browsing={section==="games"}>
         {hostStrip && <div className="mb-2">{hostStrip}</div>}
-        {!host && <p className="mb-2 text-xs text-white/75">{t("friend.hostOnly")}</p>}
+        {!host && <p className="mb-2 text-xs text-white/70">{t("friend.hostOnly")}</p>}
         {setup}
         <div className={styles.options}>{controls}</div>
       </div>

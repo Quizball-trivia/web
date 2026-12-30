@@ -46,7 +46,7 @@ export function AllCollectiblesPage() {
   const name = isSelf ? user?.nickname ?? "You" : visited.data?.nickname ?? "Player";
   const customization = (isSelf ? user?.avatar_customization : visited.data?.avatarCustomization) as AvatarCustomization | null | undefined;
   const album = usePlayerAlbum(ownerId, isSelf ? user?.country ?? null : visited.data?.country ?? null);
-  if (!ownerId) return <div className="mx-auto mt-10 h-40 max-w-[1240px] animate-pulse rounded-[18px] bg-white/[0.04]" />;
+  if (!ownerId) return <div className="mx-auto mt-10 h-40 max-w-[1240px] animate-pulse rounded-xl bg-line/30" />;
   return (
     // One group, the album or only what is still to earn would hide what is new: those views leave it waiting.
     <PreviewProvider layout={layout} owner={{ id: ownerId, name, customization: customization ?? null, album, isSelf }} takeNew={!params.get("group") && params.get("filter") !== "locked"}>
@@ -97,20 +97,20 @@ function Catalogue({ back, loading }: { back: string; loading: boolean }) {
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 pb-36 pt-4 md:px-8 md:pt-6" data-all-collectibles data-view={view} data-group={group ?? "all"}>
-      <Link href={back} className="-ml-2 inline-flex h-9 items-center gap-1 rounded-full pl-1.5 pr-3 font-poppins text-[13px] font-semibold text-white/65 hover:bg-white/[0.05] hover:text-white" data-back-to-profile>
+      <Link href={back} className="-ml-2 inline-flex h-9 items-center gap-1 rounded-full pl-1.5 pr-3 font-poppins text-sm font-semibold text-white/70 hover:bg-line/30 hover:text-white" data-back-to-profile>
         <ChevronLeft className="size-4" aria-hidden />{data.isSelf ? t("profileCollection.shelf.profile") : data.ownerName} · {t("profileCollection.tabs.collection")}
       </Link>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           {group === "album" && a ? (
             <>
-              <h1 className="font-poppins text-[24px] font-bold uppercase leading-tight [overflow-wrap:anywhere] text-white md:text-[30px]">{t("profileCollection.album.title")}</h1>
-              <p className="mt-2 font-poppins text-[13px] text-white/55">{t("profileCollection.album.progress", { owned: a.have, total: a.total })}</p>
+              <h1 className="font-poppins text-3xl font-bold leading-tight [overflow-wrap:anywhere] text-white md:text-3xl">{t("profileCollection.album.title")}</h1>
+              <p className="mt-2 font-poppins text-sm text-white/70">{t("profileCollection.album.progress", { owned: a.have, total: a.total })}</p>
             </>
           ) : (
             <>
-              <h1 className="font-poppins text-[24px] font-bold uppercase leading-tight [overflow-wrap:anywhere] text-white md:text-[30px]">{current ? current.name : t("profileCollection.shelf.all")}</h1>
-              <p className="mt-2 font-poppins text-[13px] text-white/55">
+              <h1 className="font-poppins text-3xl font-bold leading-tight [overflow-wrap:anywhere] text-white md:text-3xl">{current ? current.name : t("profileCollection.shelf.all")}</h1>
+              <p className="mt-2 font-poppins text-sm text-white/70">
                 {t("profileCollection.collection.collectibles", { owned: currentCount?.have ?? owned, total: currentCount?.total ?? items.length })}
               </p>
             </>
@@ -136,22 +136,22 @@ function Catalogue({ back, loading }: { back: string; loading: boolean }) {
         </nav>
 
         <main className="mt-5 min-w-0 xl:mt-0">
-          {loading ? <div className="h-64 animate-pulse rounded-[16px] bg-white/[0.04]" /> : group === "album" && data.album ? (
+          {loading ? <div className="h-64 animate-pulse rounded-xl bg-line/30" /> : group === "album" && data.album ? (
             <section data-group-section="album">
-              <p className="mb-3 font-poppins text-[12.5px] text-white/55">{t("profileCollection.album.regions")}</p>
+              <p className="mb-3 font-poppins text-xs text-white/70">{t("profileCollection.album.regions")}</p>
               <AlbumBrowser album={data.album} />
             </section>
           ) : (
             <>
               {closest.length > 0 && (
                 <section className="mb-8">
-                  <h2 className="mb-3 font-poppins text-[12px] font-bold uppercase tracking-[0.14em] text-brand-yellow">{t("profileCollection.shelf.closest")}</h2>
+                  <h2 className="mb-3 font-poppins text-xs font-bold text-brand-yellow">{t("profileCollection.shelf.closest")}</h2>
                   <div className="grid gap-2 md:grid-cols-3 md:gap-3">{closest.map((c) => <Spotlight key={c.key} c={c} />)}</div>
                 </section>
               )}
               {shown.map((g) => <Group key={g.id} def={g} items={items.filter(g.match)} filter={filter} preview={group === null} onAll={() => set({ group: g.id })} headed={group === null} />)}
               {shown.every((g) => { const l = items.filter(g.match); return filter === "earned" ? !l.some((c) => c.owned) : filter === "locked" ? l.every((c) => c.owned) : l.length === 0; }) && (
-                <p className="rounded-[14px] bg-white/[0.04] px-4 py-6 text-center font-poppins text-[13px] text-white/55" data-collection-state="empty">
+                <p className="rounded-xl bg-line/30 px-4 py-6 text-center font-poppins text-sm text-white/70" data-collection-state="empty">
                   {filter === "earned" ? t("profileCollection.collection.emptyOther") : t("profileCollection.collection.complete")}
                 </p>
               )}
@@ -165,10 +165,10 @@ function Catalogue({ back, loading }: { back: string; loading: boolean }) {
 
 function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return (
-    <div className="inline-flex max-w-full rounded-[18px] bg-white/[0.07] p-0.5" role="radiogroup" aria-label={label}>
+    <div className="inline-flex max-w-full rounded-xl bg-line/50 p-0.5" role="radiogroup" aria-label={label}>
       {options.map(([id, text]) => (
         <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)}
-          className={cn("min-h-9 min-w-0 rounded-[18px] px-2 py-1 [overflow-wrap:anywhere] sm:px-3 font-poppins text-[12px] font-bold transition-colors", value === id ? "bg-white text-surface-page" : "text-white/65 hover:text-white")}>
+          className={cn("min-h-9 min-w-0 rounded-xl px-2 py-1 [overflow-wrap:anywhere] sm:px-3 font-poppins text-xs font-bold transition-colors", value === id ? "bg-white text-surface-page" : "text-white/70 hover:text-white")}>
           {text}
         </button>
       ))}
@@ -179,11 +179,11 @@ function Segmented<T extends string>({ label, value, onChange, options }: { labe
 function RailItem({ active, onClick, name, color, have, total }: { active: boolean; onClick: () => void; name: string; color?: string; have: number; total: number }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={cn("flex h-11 shrink-0 items-center gap-2 rounded-full px-4 font-poppins text-[12.5px] font-bold transition-colors xl:h-10 xl:w-full xl:rounded-[10px] xl:px-3 xl:text-[13px]",
-        active ? "bg-white/[0.12] text-white" : "bg-white/[0.04] text-white/60 hover:text-white xl:bg-transparent")}>
+      className={cn("flex h-11 shrink-0 items-center gap-2 rounded-full px-4 font-poppins text-xs font-bold transition-colors xl:h-10 xl:w-full xl:rounded-lg xl:px-3 xl:text-sm",
+        active ? "bg-line/50 text-white" : "bg-line/30 text-white/70 hover:text-white xl:bg-transparent")}>
       {color && <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />}
       <span className="whitespace-nowrap xl:flex-1 xl:text-left">{name}</span>
-      <span className="tabular-nums text-white/40">{have}/{total}</span>
+      <span className="tabular-nums text-white/50">{have}/{total}</span>
     </button>
   );
 }
@@ -192,14 +192,14 @@ function Spotlight({ c }: { c: Collectible }) {
   const how = useHow();
   const p = c.progress!;
   return (
-    <Tap c={c} className="flex w-full min-w-0 items-center gap-3 rounded-[14px] bg-white/[0.035] p-3 transition-colors hover:bg-white/[0.06] md:flex-col md:items-stretch md:p-4">
-      <span className="relative size-[64px] shrink-0 overflow-hidden rounded-[10px] bg-white/[0.04] md:h-[110px] md:w-full"><span className="absolute inset-[6%]"><Thing c={c} sealSize={40} /></span></span>
+    <Tap c={c} className="flex w-full min-w-0 items-center gap-3 rounded-xl bg-line/30 p-3 transition-colors hover:bg-line/30 md:flex-col md:items-stretch md:p-4">
+      <span className="relative size-[64px] shrink-0 overflow-hidden rounded-lg bg-line/30 md:h-[110px] md:w-full"><span className="absolute inset-[6%]"><Thing c={c} sealSize={40} /></span></span>
       <span className="min-w-0 flex-1">
-        <span className="block [overflow-wrap:anywhere] font-poppins text-[14px] font-bold text-white">{c.name}</span>
-        <span className="mt-0.5 block [overflow-wrap:anywhere] font-poppins text-[12px] leading-snug text-white/60">{how(c)}</span>
+        <span className="block [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">{c.name}</span>
+        <span className="mt-0.5 block [overflow-wrap:anywhere] font-poppins text-xs leading-snug text-white/70">{how(c)}</span>
         <span className="mt-2 flex items-center gap-2">
           <Bar value={p.value} target={p.target} className="h-1.5 flex-1" />
-          <span className="font-poppins text-[12px] font-bold tabular-nums text-white">{p.value}<span className="text-white/40"> / {p.target}</span></span>
+          <span className="font-poppins text-xs font-bold tabular-nums text-white">{p.value}<span className="text-white/50"> / {p.target}</span></span>
         </span>
       </span>
     </Tap>
@@ -221,11 +221,11 @@ function Group({ def, items, filter, preview, onAll, headed }: { def: GroupDef; 
   const more = `${t("profileCollection.shelf.view")} (${count})`;
   return (
     <section className="mb-9" data-group-section={def.id}>
-      <header className={cn("mb-3 flex items-center gap-3 border-b border-white/[0.07] pb-2.5", !headed && "hidden")}>
+      <header className={cn("mb-3 flex items-center gap-3 border-b border-line pb-2.5", !headed && "hidden")}>
         {def.color && <span className="size-2.5 shrink-0 rounded-full" style={{ background: def.color }} />}
-        <h2 className="font-poppins text-[16px] font-bold uppercase text-white md:text-[18px]">{def.name}</h2>
-        {def.line && <span className="hidden font-poppins text-[12px] text-white/45 sm:inline">{def.line}</span>}
-        <span className="ml-auto font-poppins text-[13px] font-bold tabular-nums text-white">{earned.length}<span className="text-white/40"> / {items.length}</span></span>
+        <h2 className="font-poppins text-base font-bold text-white md:text-xl">{def.name}</h2>
+        {def.line && <span className="hidden font-poppins text-xs text-white/50 sm:inline">{def.line}</span>}
+        <span className="ml-auto font-poppins text-sm font-bold tabular-nums text-white">{earned.length}<span className="text-white/50"> / {items.length}</span></span>
       </header>
       {filter !== "locked" && earned.length === 1 && <EarnedRow c={earned[0]!} />}
       {filter !== "locked" && earned.length > 1 && (
@@ -234,10 +234,10 @@ function Group({ def, items, filter, preview, onAll, headed }: { def: GroupDef; 
         </div>
       )}
       {filter !== "earned" && locked.length > 0 && (
-        <div className="divide-y divide-white/[0.05]">{rows.map((c) => <Row key={c.key} c={c} />)}</div>
+        <div className="divide-y divide-line">{rows.map((c) => <Row key={c.key} c={c} />)}</div>
       )}
       {preview && (hidden > 0 || (filter !== "locked" && earned.length > 3)) && (
-        <button type="button" onClick={onAll} className="mt-1.5 inline-flex h-10 items-center gap-1 rounded-full bg-white/[0.06] px-4 font-poppins text-[12.5px] font-bold text-white/80 hover:bg-white/[0.1] hover:text-white" data-show-all={def.id}>
+        <button type="button" onClick={onAll} className="mt-1.5 inline-flex h-10 items-center gap-1 rounded-full bg-line/30 px-4 font-poppins text-xs font-bold text-white/70 hover:bg-line/50 hover:text-white" data-show-all={def.id}>
           {more}<span aria-hidden>›</span>
         </button>
       )}
@@ -250,11 +250,11 @@ function EarnedRow({ c }: { c: Collectible }) {
   const { t } = useLocale();
   const kind = useKindWord(c);
   return (
-    <Tap c={c} className="mb-3 flex w-full min-w-0 items-center gap-3 rounded-[12px] bg-white/[0.035] p-2 pr-4 transition-colors hover:bg-white/[0.06]">
-      <span className="relative size-[60px] shrink-0 overflow-hidden rounded-[10px] bg-white/[0.04]"><span className="absolute inset-[6%]"><Thing c={c} sealSize={30} /></span></span>
+    <Tap c={c} className="mb-3 flex w-full min-w-0 items-center gap-3 rounded-xl bg-line/30 p-2 pr-4 transition-colors hover:bg-line/30">
+      <span className="relative size-[60px] shrink-0 overflow-hidden rounded-lg bg-line/30"><span className="absolute inset-[6%]"><Thing c={c} sealSize={30} /></span></span>
       <span className="min-w-0 flex-1">
-        <span className="block [overflow-wrap:anywhere] font-poppins text-[13.5px] font-bold text-white">{c.name}</span>
-        <span className="mt-0.5 flex items-center gap-2">{kind ? <span className="font-poppins text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">{kind}</span> : <TierTag c={c} />}{c.entry.ownedShare && c.entry.ownedShare.owners > 0 && <span className="font-poppins text-[11px] text-white/45">{t("profileCollection.collection.ownCount", { n: c.entry.ownedShare.owners.toLocaleString() })}</span>}</span>
+        <span className="block [overflow-wrap:anywhere] font-poppins text-sm font-bold text-white">{c.name}</span>
+        <span className="mt-0.5 flex items-center gap-2">{kind ? <span className="font-poppins text-xs font-bold text-white/70">{kind}</span> : <TierTag c={c} />}{c.entry.ownedShare && c.entry.ownedShare.owners > 0 && <span className="font-poppins text-xs text-white/50">{t("profileCollection.collection.ownCount", { n: c.entry.ownedShare.owners.toLocaleString() })}</span>}</span>
       </span>
       <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-surface-page"><TickIcon className="size-3" /></span>
     </Tap>
@@ -264,13 +264,13 @@ function EarnedRow({ c }: { c: Collectible }) {
 function EarnedCard({ c, className }: { c: Collectible; className?: string }) {
   const kind = useKindWord(c);
   return (
-    <Tap c={c} className={cn(className, "flex flex-col gap-1.5 rounded-[12px] bg-white/[0.035] p-2 transition-colors hover:bg-white/[0.06]", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/50")}>
+    <Tap c={c} className={cn(className, "flex flex-col gap-1.5 rounded-xl bg-line/30 p-2 transition-colors hover:bg-line/30", c.iconic && "ring-1 ring-inset ring-[#E9C85B]/50")}>
       <span className="relative block aspect-square">
         <span className="absolute inset-[6%] overflow-hidden"><Thing c={c} sealSize={36} /></span>
         <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-brand-yellow text-surface-page"><TickIcon className="size-2.5" /></span>
       </span>
-      <span className="block [overflow-wrap:anywhere] min-h-[2.4em] font-poppins text-[11.5px] font-bold leading-tight text-white">{c.name}</span>
-      <span className="flex items-center gap-1.5">{kind ? <span className="font-poppins text-[9.5px] font-bold uppercase tracking-[0.08em] text-white/45">{kind}</span> : <TierTag c={c} className="text-[9.5px]" />}</span>
+      <span className="block [overflow-wrap:anywhere] min-h-[2.4em] font-poppins text-xs font-bold leading-tight text-white">{c.name}</span>
+      <span className="flex items-center gap-1.5">{kind ? <span className="font-poppins text-xs font-bold text-white/50">{kind}</span> : <TierTag c={c} className="text-xs" />}</span>
     </Tap>
   );
 }
@@ -280,27 +280,27 @@ function Row({ c }: { c: Collectible }) {
   const p = c.progress;
   const kind = useKindWord(c);
   return (
-    <Tap c={c} className="grid w-full min-w-0 grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 transition-colors hover:bg-white/[0.02] md:grid-cols-[56px_minmax(0,1fr)_minmax(0,220px)_84px] md:gap-x-4">
-      <span className="relative size-[52px] rounded-[10px] bg-white/[0.04] md:size-[56px]">
+    <Tap c={c} className="grid w-full min-w-0 grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 transition-colors hover:bg-line/30 md:grid-cols-[56px_minmax(0,1fr)_minmax(0,220px)_84px] md:gap-x-4">
+      <span className="relative size-[52px] rounded-lg bg-line/30 md:size-[56px]">
         <span className="absolute inset-[6%]"><Thing c={c} sealSize={26} /></span>
         <span className="absolute bottom-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-black/60"><Lock className="size-2.5" /></span>
       </span>
       <span className="min-w-0">
         <span className="flex items-center gap-2">
-          <span className="block [overflow-wrap:anywhere] font-poppins text-[13.5px] font-bold leading-tight text-white/90">{c.name}</span>
-          {kind && <span className="shrink-0 rounded-[4px] bg-white/[0.07] px-1.5 py-px font-poppins text-[9.5px] font-bold uppercase tracking-[0.06em] text-white/55">{kind}</span>}
+          <span className="block [overflow-wrap:anywhere] font-poppins text-sm font-bold leading-tight text-white">{c.name}</span>
+          {kind && <span className="shrink-0 rounded-[4px] bg-line/50 px-1.5 py-px font-poppins text-xs font-bold text-white/70">{kind}</span>}
         </span>
-        <span className="mt-0.5 block [overflow-wrap:anywhere] font-poppins text-[12px] leading-snug text-white/60">{how(c)}</span>
+        <span className="mt-0.5 block [overflow-wrap:anywhere] font-poppins text-xs leading-snug text-white/70">{how(c)}</span>
         <span className="mt-1 flex items-center gap-2 md:hidden">
-          <TierTag c={c} className="text-[9.5px]" />
+          <TierTag c={c} className="text-xs" />
           {p && <Bar value={p.value} target={p.target} className="h-1 max-w-[140px] flex-1" />}
         </span>
       </span>
       <span className="flex items-center gap-2 md:min-w-0">
         {p && <Bar value={p.value} target={p.target} className="hidden h-1.5 flex-1 md:block" />}
         {!p && <span className="hidden flex-1 md:block" />}
-        <span className="max-w-[92px] whitespace-nowrap text-right font-poppins text-[12px] font-bold tabular-nums text-white/80 md:w-[64px] md:max-w-none">
-          {p ? <>{p.value}<span className="text-white/40"> / {p.target}</span></> : <span className="block truncate text-white/40">{c.entry.path?.source === "event" || c.entry.path?.source === "road" ? c.stepLabel : ""}</span>}
+        <span className="max-w-[92px] whitespace-nowrap text-right font-poppins text-xs font-bold tabular-nums text-white/70 md:w-[64px] md:max-w-none">
+          {p ? <>{p.value}<span className="text-white/50"> / {p.target}</span></> : <span className="block truncate text-white/50">{c.entry.path?.source === "event" || c.entry.path?.source === "road" ? c.stepLabel : ""}</span>}
         </span>
       </span>
       <TierTag c={c} className="hidden text-right md:block" />

@@ -33,7 +33,7 @@ describe('PossessionQuestionPanel', () => {
 
     const marker = screen.getByLabelText('Opponent selected this answer');
     expect(marker).toHaveClass('bg-white');
-    expect(marker.querySelector('span')).toHaveStyle({ backgroundColor: '#38B60E' });
+    expect(marker.querySelector('span')).toHaveStyle({ backgroundColor: '#4BC81E' });
   });
 
   it('keeps the opponent wrong pick marker visible when the player answer is correct', () => {
@@ -62,7 +62,7 @@ describe('PossessionQuestionPanel', () => {
 
     const marker = screen.getByLabelText('Opponent selected this answer');
     expect(marker).toHaveClass('bg-white');
-    expect(marker.querySelector('span')).toHaveStyle({ backgroundColor: '#FB3101' });
+    expect(marker.querySelector('span')).toHaveStyle({ backgroundColor: '#FF6660' });
   });
 
   it('scrolls the answer grid into view on short mobile screens when options appear', () => {

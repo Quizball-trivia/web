@@ -130,11 +130,11 @@ export function GoldenGoal({ backHref }: { backHref?: string } = {}) {
         {phase === 'idle' && (
           <motion.div key="idle" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <div className="text-5xl">⚡</div>
-            <div className="font-poppins text-xl font-black uppercase text-brand-yellow">{t('Golden Goal')}</div>
-            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/60">
+            <div className="font-poppins text-xl font-black text-brand-yellow">{t('Golden Goal')}</div>
+            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/70">
               {t('Both of you answer the same question — faster and righter pushes the ball. Reach ±{n} and it is a goal. First goal wins.', { n: GOAL_AT })}
             </p>
-            <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-yellow font-poppins text-lg font-black uppercase tracking-wide text-black">
+            <button type="button" onClick={start} className="h-14 w-full max-w-xs rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-black">
               {t('Kick off')}
             </button>
           </motion.div>
@@ -143,14 +143,14 @@ export function GoldenGoal({ backHref }: { backHref?: string } = {}) {
         {(phase === 'question' || phase === 'reveal' || phase === 'goal') && question && (
           <motion.div key="game" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex flex-1 flex-col">
             {/* Possession bar */}
-            <div className="mb-3 rounded-2xl border-2 border-white/10 bg-white/[0.03] p-3">
-              <div className="mb-1.5 flex items-center justify-between font-poppins text-[10px] font-black uppercase tracking-wider">
+            <div className="mb-3 rounded-2xl border-2 border-line bg-line/30 p-3">
+              <div className="mb-1.5 flex items-center justify-between font-poppins text-xs font-black">
                 <span className="text-brand-red-soft">{t('AI net')}</span>
-                <span className="text-white/40">{bar > 0 ? `+${bar}` : bar}</span>
+                <span className="text-white/50">{bar > 0 ? `+${bar}` : bar}</span>
                 <span className="text-brand-cyan">{t('Your attack')}</span>
               </div>
-              <div className="relative h-4 overflow-hidden rounded-full bg-gradient-to-r from-brand-red-soft/25 via-white/5 to-brand-cyan/25">
-                <div className="absolute inset-y-0 left-1/2 w-px bg-white/25" />
+              <div className="relative h-4 overflow-hidden rounded-full bg-win">
+                <div className="absolute inset-y-0 left-1/2 w-px bg-line/80" />
                 <motion.div
                   className="absolute top-1/2 -translate-y-1/2"
                   animate={{ left: `calc(${ballPct}% - 8px)` }}
@@ -164,32 +164,32 @@ export function GoldenGoal({ backHref }: { backHref?: string } = {}) {
             {phase === 'goal' ? (
               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
                 <div className="text-5xl">{winner === 'you' ? '🥅' : '😖'}</div>
-                <div className={`font-poppins text-3xl font-black uppercase ${winner === 'you' ? 'text-brand-yellow' : 'text-brand-red'}`}>
+                <div className={`font-poppins text-3xl font-black ${winner === 'you' ? 'text-brand-yellow' : 'text-brand-red'}`}>
                   {winner === 'you' ? t('GOLDEN GOAL!') : t('AI scores')}
                 </div>
-                <p className="font-poppins text-xs font-semibold text-white/55">
+                <p className="font-poppins text-xs font-semibold text-white/70">
                   {t('Decided in {n} rounds.', { n: round + 1 })}
                 </p>
-                <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black uppercase text-black">
+                <button type="button" onClick={start} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-yellow py-3.5 font-poppins text-base font-black text-black">
                   {t('Rematch')}
                 </button>
               </motion.div>
             ) : (
               <>
                 {phase === 'reveal' && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-2 flex items-center justify-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2">
-                    <span className="flex items-center gap-1 font-poppins text-sm font-black tabular-nums text-brand-cyan">
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-2 flex items-center justify-center gap-3 rounded-xl bg-line/30 px-3 py-2">
+                    <span className="flex items-center gap-1 font-poppins text-sm font-black tabular-nums text-white/70">
                       <Zap className="size-3.5" /> +{lastYou}
                     </span>
-                    <span className="font-poppins text-xs font-bold text-white/35">{t('vs')}</span>
+                    <span className="font-poppins text-xs font-bold text-white/50">{t('vs')}</span>
                     <span className="font-poppins text-sm font-black tabular-nums text-brand-red-soft">+{lastAi}</span>
                     <span className={`font-poppins text-xs font-black tabular-nums ${lastYou - lastAi >= 0 ? 'text-brand-green-light' : 'text-brand-red'}`}>
                       ({lastYou - lastAi >= 0 ? '+' : ''}{lastYou - lastAi})
                     </span>
                   </motion.div>
                 )}
-                <div className="mb-2 h-1 overflow-hidden rounded-full bg-white/10">
-                  <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${phase === 'question' ? pctBar * 100 : 0}%` }} />
+                <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
+                  <div className={`h-full rounded-full transition-[width] duration-100 ${pctBar < 0.3 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${phase === 'question' ? pctBar * 100 : 0}%` }} />
                 </div>
                 <p className="[overflow-wrap:anywhere] mb-2.5 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -203,14 +203,14 @@ export function GoldenGoal({ backHref }: { backHref?: string } = {}) {
                         type="button"
                         disabled={selected !== null}
                         onClick={() => answer(i)}
-                        className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-[13px] font-bold transition-colors ${
+                        className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-start font-poppins text-sm font-bold transition-colors ${
                           state === 'idle'
-                            ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-yellow/50'
+                            ? 'border-line bg-line/30 text-white hover:border-brand-yellow/50'
                             : state === 'correct'
                               ? 'border-brand-green bg-brand-green/15 text-white'
                               : state === 'wrong'
                                 ? 'border-brand-red bg-brand-red/15 text-white'
-                                : 'border-white/5 bg-white/[0.02] text-white/35'
+                                : 'border-line bg-line/30 text-white/50'
                         }`}
                       >
                         <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{opt}</span>

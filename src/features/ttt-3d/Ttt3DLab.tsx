@@ -179,11 +179,11 @@ export function Ttt3DLab({ tier: tierPreset = 'auto', demo = false, reduced: red
       <TopBar state={state} names={NAMES} looks={looks} colors={colors} barRef={topRef} />
       <NoteToast note={state.note} top={topH + 34} />
       <div className="absolute z-20 flex gap-2" style={{ top: topH + 4, right: (panelOpen && !phone ? PANEL_W : 0) + 12 }}>
-        <span className="hidden items-center gap-1 rounded-full bg-surface-page/75 px-2.5 py-1 text-[10px] font-bold text-white/85 backdrop-blur sm:flex">
+        <span className="hidden items-center gap-1 rounded-full bg-surface-page/75 px-2.5 py-1 text-xs font-bold text-white backdrop-blur sm:flex">
           <Gauge className="size-3" />
           <QualityReadout tier={shownTier} choice={choice} meter={shownTier && shownTier !== '2d' ? meter : null} stepped={stepped} dpr={dpr} />
         </span>
-        <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex items-center gap-1 rounded-full bg-brand-blue px-3 py-1 text-[11px] font-extrabold uppercase text-white shadow-lg" aria-expanded={panelOpen}>
+        <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex items-center gap-1 rounded-xl bg-raised px-3 py-1 text-xs font-extrabold text-white shadow-lg" aria-expanded={panelOpen}>
           <Shirt className="size-3.5" /> Locker · {(shownTier ?? '…').toUpperCase()}
         </button>
       </div>

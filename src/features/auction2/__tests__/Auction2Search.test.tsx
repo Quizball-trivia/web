@@ -18,7 +18,7 @@ const screenFor = (players: typeof table, key: string) => (
   <Auction2Search key={key} joined={players.length} total={4} players={players} selfUserId="a" selfDisplayName="a" />
 );
 /** The number on the board: how many managers have reached their spot. */
-const onBoard = (root: HTMLElement) => [...root.querySelectorAll('.bg-brand-blue\\/40')].at(-1)?.textContent;
+const onBoard = (root: HTMLElement) => [...root.querySelectorAll('.bg-raised')].at(-1)?.textContent;
 const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
 describe('walking in to the search room', () => {
@@ -64,7 +64,7 @@ describe('walking in to the search room', () => {
       <Auction2Search joined={2} total={4} players={table.slice(0, 2)} selfUserId="b" selfDisplayName="b" />,
     );
     pass(1000);
-    const names = [...container.querySelectorAll('.border-white\\/20')].map((el) => el.textContent);
+    const names = [...container.querySelectorAll('.border-line.bg-black\\/60')].map((el) => el.textContent);
     expect(names).toEqual(['a', 'b']);
   });
 

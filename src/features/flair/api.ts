@@ -10,6 +10,7 @@ import { useCallback, useMemo } from "react";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api/client";
+import { noted } from "@/features/store/maybeOwned";
 import { ApiError } from "@/lib/api/api";
 import { expectedUserHeaders, isAccountMismatch } from "@/lib/auth/expectedUser";
 import { SEASON_3_ENABLED } from "@/lib/config";
@@ -245,9 +246,9 @@ export function useBuyProfileItem() {
         intentStore.set(key, requestId);
       }
       try {
-        const result = await apiFetch("post", "/api/v1/store/purchase-coins", {
+        const result = await noted(slug, apiFetch("post", "/api/v1/store/purchase-coins", {
           body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) },
-        });
+        }));
         intentStore.clear(key);
         return result;
       } catch (error) {
@@ -258,10 +259,10 @@ export function useBuyProfileItem() {
     onSettled: sync,
   });
   const buy = useCallback(
-    async (slug: string, maxPrice?: number): Promise<{ ok: true } | { ok: false; reason: ProfileItemBuyFailure }> => {
+    async (slug: string, maxPrice?: number): Promise<{ ok: true; spent?: number } | { ok: false; reason: ProfileItemBuyFailure }> => {
       try {
-        await mutation.mutateAsync({ slug, maxPrice });
-        return { ok: true };
+        const result = await mutation.mutateAsync({ slug, maxPrice });
+        return { ok: true, spent: result?.receipt?.coinsSpent };
       } catch (error) {
         const reason = buyFailure(error);
         if (reason === "price_changed" || reason === "unavailable") void queryClient.invalidateQueries({ queryKey: queryKeys.store.products() });

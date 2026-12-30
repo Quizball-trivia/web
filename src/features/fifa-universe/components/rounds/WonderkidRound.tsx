@@ -57,17 +57,17 @@ export function WonderkidRound({ level, used, onDone }: RoundProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mb-2 flex items-center justify-between font-poppins text-[11px] font-black uppercase tracking-wider text-white/55">
+      <div className="mb-2 flex items-center justify-between font-poppins text-xs font-black text-white/70">
         <span>{t('Who is the wonderkid?')}</span>
         <span className="text-brand-yellow">{over ? '' : `${ladder(clues, POINTS)} ${t('pts')}`}</span>
       </div>
       <div className="flex items-center justify-center gap-4">
         <MiniFutCard card={first} size="lg" masked={!over} highlight={over ? (correct ? 'correct' : 'wrong') : null} />
-        <div className="flex flex-col items-center rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-center">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-widest text-white/50">{editionLabel(first.edition)}</span>
-          <span className="mt-1 font-poppins text-[10px] font-black uppercase tracking-widest text-white/50">OVR</span>
+        <div className="flex flex-col items-center rounded-2xl bg-line/30 px-4 py-3 text-center">
+          <span className="font-poppins text-xs font-black text-white/70">{editionLabel(first.edition)}</span>
+          <span className="mt-1 font-poppins text-xs font-black text-white/70">OVR</span>
           <span className="font-poppins text-3xl font-black text-white">{first.overall}</span>
-          <span className="mt-1 font-poppins text-[10px] font-black uppercase tracking-widest text-white/50">POT</span>
+          <span className="mt-1 font-poppins text-xs font-black text-white/70">POT</span>
           <motion.span animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 1.6 }} className="font-poppins text-3xl font-black" style={{ color: GOLD }}>{peak.overall}</motion.span>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function WonderkidRound({ level, used, onDone }: RoundProps) {
       <div className="mt-2.5 flex min-h-[28px] flex-wrap justify-center gap-1.5">
         {chips.map((c, i) =>
           i < clues || over ? (
-            <motion.span key={c.key} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/40 px-2.5 py-1 font-poppins text-[11px] font-black uppercase tracking-wide text-white">
+            <motion.span key={c.key} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/40 px-2.5 py-1 font-poppins text-xs font-black text-white">
               {c.node}
             </motion.span>
           ) : null,

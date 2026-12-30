@@ -53,20 +53,20 @@ export function LockerGamesLab({ initial }: { initial?: Partial<Loadout> & { mod
 
   return (
     <div className="min-h-dvh bg-surface-page-alt text-white" style={poppins}>
-      <div className="z-50 border-b border-white/10 bg-surface-page-alt/95 backdrop-blur lg:sticky lg:top-0">
+      <div className="z-50 border-b border-line bg-surface-page-alt/95 backdrop-blur lg:sticky lg:top-0">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="mr-auto text-base font-black uppercase tracking-tight lg:text-lg">Your items, <span className="text-brand-green-light">every game its own way</span></h1>
-            <span className="text-[10px] font-black uppercase tracking-wide text-white/50">Your rival&apos;s setting</span>
-            <div className="flex rounded-full bg-white/[0.07] p-1" role="radiogroup" aria-label="Other players' moments">
+            <h1 className="mr-auto text-base font-black lg:text-lg">Your items, <span className="text-brand-green-light">every game its own way</span></h1>
+            <span className="text-xs font-black text-white/70">Your rival&apos;s setting</span>
+            <div className="flex rounded-full bg-line/50 p-1" role="radiogroup" aria-label="Other players' moments">
               {MODES.map((m) => (
                 <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => { setMode(m.id); bumpAll(); }}
-                  className={cn("h-8 rounded-full px-3.5 text-[11px] font-black uppercase tracking-wide", mode === m.id ? "bg-brand-yellow text-black" : "text-white/60")}>
+                  className={cn("h-8 rounded-full px-3.5 text-xs font-black", mode === m.id ? "bg-white text-black" : "text-white/70")}>
                   {m.label}
                 </button>
               ))}
             </div>
-            <button type="button" onClick={bumpAll} className="h-9 rounded-full bg-brand-green px-4 text-[11px] font-black uppercase tracking-wide text-white">Replay all</button>
+            <button type="button" onClick={bumpAll} className="h-10 rounded-xl bg-brand-yellow px-4 text-xs font-black text-play-ink">Replay all</button>
           </div>
           <Picker label="Celebration" items={CELEBRATIONS} value={items.celebration} onPick={(celebration) => pick({ celebration })}
             art={(id) => {
@@ -87,13 +87,13 @@ export function LockerGamesLab({ initial }: { initial?: Partial<Loadout> & { mod
         <Race items={items} mode={mode} replay={replays.race} onReplay={onReplay.race} />
         <Auction items={items} mode={mode} replay={replays.auction} onReplay={onReplay.auction} />
         <Ttt items={items} mode={mode} replay={replays.ttt} onReplay={onReplay.ttt} />
-        <aside className="flex max-w-[390px] flex-col gap-2 justify-self-center rounded-3xl border border-white/10 bg-white/[0.03] p-4 text-[12px] leading-relaxed text-white/70">
-          <p className="text-sm font-black uppercase text-white">How to read this</p>
+        <aside className="flex max-w-[390px] flex-col gap-2 justify-self-center rounded-3xl bg-line/30 p-4 text-xs leading-relaxed text-white/70">
+          <p className="text-sm font-black text-white">How to read this</p>
           <p>Each card is one game, drawn in that game&apos;s own look (Tenable uses the real tower component). The strip at the bottom of each scene names the beat that is playing.</p>
           <p><b className="text-white">Same item, different expression:</b> the celebration keeps its move, mark and colour; the ball keeps its pattern; the entrance keeps its colours and picture. Where a game has no place for an item, the card says so instead of forcing it.</p>
           <p><b className="text-white">Full / Short / Off</b> is your rival&apos;s setting for other players&apos; moments: the scenes show your items as they would see them (your own view always plays Full). Short is the 1 s version, Off a still with no figure on the board. Reduced motion always shows the still.</p>
           <p><b className="text-white">Timing is the game&apos;s own:</b> each beat in the strip is the real pause from the game&apos;s code (Tenable list end 5 s, Darts leg end 4 s, Horserace finale 3.5 s, Auction reveal 4.5 s, Tic Tac Toe line hold 1.8 s). A move longer than its beat is cut to its peak; full moves go to the results.</p>
-          <p className="text-white/45">Invented players and lists only. Design: docs/season3/SHARED-LOCKER-PER-GAME.md.</p>
+          <p className="text-white/50">Invented players and lists only. Design: docs/season3/SHARED-LOCKER-PER-GAME.md.</p>
         </aside>
       </main>
     </div>
@@ -103,11 +103,11 @@ export function LockerGamesLab({ initial }: { initial?: Partial<Loadout> & { mod
 function Picker({ label, items, value, onPick, art }: { label: string; items: CosmeticItem[]; value: string; onPick: (id: string) => void; art: (id: string) => ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-[86px] shrink-0 text-[10px] font-black uppercase tracking-wide text-white/50">{label}</span>
+      <span className="w-[86px] shrink-0 text-xs font-black text-white/70">{label}</span>
       <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]" role="radiogroup" aria-label={label}>
         {items.map((it) => (
           <button key={it.id} type="button" role="radio" aria-checked={value === it.id} onClick={() => onPick(it.id)}
-            className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-2.5 text-[11px] font-bold", value === it.id ? "bg-white text-black" : "bg-white/[0.07] text-white/75 hover:bg-white/15")}>
+            className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-2.5 text-xs font-bold", value === it.id ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/80")}>
             {art(it.id)}
             <span className="whitespace-nowrap">{it.name}</span>
             <span className="size-1.5 rounded-full" style={{ background: RARITY_COLOR[it.rarity] }} aria-hidden />

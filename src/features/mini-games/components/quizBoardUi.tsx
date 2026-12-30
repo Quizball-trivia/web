@@ -9,7 +9,7 @@ import { useMiniT } from '../lib/i18n';
 
 /** Quiz Board visuals shared by the demo (client-side AI) and the Freecroco screen (server-driven). */
 
-export const QUIZ_BOARD_ACCENT = '#CE82FF';
+export const QUIZ_BOARD_ACCENT = '#B98AE6';
 export const QUIZ_BOARD_ROWS = 3;
 
 export type QuizBoardTileOwner = 'player' | 'ai' | 'none' | null;
@@ -22,16 +22,16 @@ function gridTileClass(
   { isActive, owner, isUsed, canPick }: { isActive: boolean; owner: QuizBoardTileOwner; isUsed: boolean; canPick: boolean },
 ): string {
   if (variant === 'partner') {
-    return `flex h-12 items-center justify-center gap-1 rounded-[16px] border-2 font-poppins text-base font-semibold sm:h-14 sm:text-lg tabular-nums transition-colors ${
+    return `flex h-12 items-center justify-center gap-1 rounded-xl border-2 font-poppins text-base font-semibold sm:h-14 sm:text-lg tabular-nums transition-colors ${
       isActive
         ? 'border-brand-yellow bg-brand-yellow text-black'
         : owner === 'player'
           ? 'border-brand-green/30 bg-brand-green/[0.08] text-brand-green/80'
           : isUsed
-            ? 'border-white/5 bg-white/[0.01] text-white/15'
+            ? 'border-line bg-line/30 text-white/15'
             : canPick
-              ? 'border-brand-yellow bg-transparent text-white shadow-[0_0_6px_1px_hsl(var(--brand-yellow)/0.25)] hover:bg-brand-yellow/10'
-              : 'border-brand-yellow/30 bg-transparent text-white/50'
+              ? 'border-brand-yellow bg-transparent text-white hover:bg-brand-yellow/10'
+              : 'border-line bg-transparent text-white/70'
     }`;
   }
   return `flex h-12 items-center justify-center gap-1 rounded-lg border-2 font-poppins text-base font-black tabular-nums transition-colors ${
@@ -42,10 +42,10 @@ function gridTileClass(
         : owner === 'ai'
           ? 'border-brand-red-soft/25 bg-brand-red-soft/[0.06] text-brand-red-soft/70'
           : isUsed
-            ? 'border-white/5 bg-white/[0.01] text-white/15'
+            ? 'border-line bg-line/30 text-white/15'
             : canPick
               ? 'border-brand-purple/30 bg-brand-purple/[0.06] text-white hover:border-brand-purple'
-              : 'border-white/10 bg-white/[0.03] text-white/50'
+              : 'border-line bg-line/30 text-white/70'
   }`;
 }
 
@@ -80,8 +80,8 @@ export function QuizBoardGrid({
           key={`${i}-${cat}`}
           className={
             partner
-              ? 'flex min-h-[2.25rem] items-center justify-center rounded-[12px] bg-brand-blue px-1.5 py-1.5 [overflow-wrap:anywhere] text-center font-poppins text-[10px] font-semibold uppercase leading-snug text-white'
-              : 'rounded-lg bg-white/[0.05] py-1.5 [overflow-wrap:anywhere] text-center font-poppins text-[9px] font-black uppercase tracking-wider text-brand-purple'
+              ? 'flex min-h-[2.25rem] items-center justify-center rounded-xl bg-brand-blue px-1.5 py-1.5 [overflow-wrap:anywhere] text-center font-poppins text-xs font-semibold leading-snug text-white'
+              : 'rounded-lg bg-line/30 py-1.5 [overflow-wrap:anywhere] text-center font-poppins text-xs font-black text-white/70'
           }
         >
           {cat}
@@ -130,8 +130,8 @@ export function QuizBoardBanner({
 }) {
   if (variant === 'partner') {
     return (
-      <div className={`rounded-[16px] px-4 py-3 text-center ${tone === 'player' ? 'bg-brand-blue' : 'bg-brand-red-soft/20'}`}>
-        <span className="font-poppins text-sm font-semibold uppercase text-white">{children}</span>
+      <div className={`rounded-xl px-4 py-3 text-center ${tone === 'player' ? 'bg-brand-blue' : 'bg-brand-red-soft/20'}`}>
+        <span className="font-poppins text-sm font-semibold text-white">{children}</span>
       </div>
     );
   }
@@ -142,7 +142,7 @@ export function QuizBoardBanner({
       }`}
     >
       <span
-        className={`font-poppins text-sm font-black uppercase tracking-wide ${
+        className={`font-poppins text-sm font-black ${
           tone === 'player' ? 'text-brand-purple' : 'text-brand-red-soft'
         }`}
       >
@@ -163,15 +163,15 @@ export function QuizBoardAiCard({
 }) {
   const t = useMiniT();
   return (
-    <div className="rounded-2xl border-2 border-brand-red-soft/30 bg-white/[0.03] p-3" data-testid="quiz-board-ai-card">
-      <div className="mb-1.5 font-poppins text-[10px] font-black uppercase tracking-wider text-brand-red-soft">
+    <div className="rounded-2xl border-2 border-brand-red-soft/30 bg-line/30 p-3" data-testid="quiz-board-ai-card">
+      <div className="mb-1.5 font-poppins text-xs font-black text-brand-red-soft">
         {t('AI plays for {v}', { v: value })}
       </div>
       {/* No prompt while its question is a pending steal: the AI's turn shows without it. */}
-      {prompt ? <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{footballText(prompt)}</p> : null}
+      {prompt ? <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-sm font-bold leading-snug text-white">{footballText(prompt)}</p> : null}
       <div
-        className={`py-2 text-center font-poppins text-sm font-black uppercase ${
-          result === 'correct' ? 'text-brand-red-soft' : result === 'wrong' ? 'text-brand-yellow' : 'text-white/40'
+        className={`py-2 text-center font-poppins text-sm font-black ${
+          result === 'correct' ? 'text-brand-red-soft' : result === 'wrong' ? 'text-brand-yellow' : 'text-white/50'
         }`}
       >
         {result === 'correct' ? t('AI banks it') : result === 'wrong' ? t('AI is wrong — steal it!') : t('AI answering…')}
@@ -217,13 +217,13 @@ export function QuizBoardQuestionCard({
   if (variant === 'partner') {
     return (
       <div data-testid="quiz-board-question">
-        <div className="flex flex-col items-center gap-1.5 rounded-[24px] border border-white/10 bg-white/5 px-5 py-3 text-center sm:py-4">
-          <span className="font-poppins text-[11px] font-semibold uppercase text-brand-yellow">{t('For {v}', { v: value })}</span>
+        <div className="flex flex-col items-center gap-1.5 rounded-xl bg-line/30 px-5 py-3 text-center sm:py-4">
+          <span className="font-poppins text-xs font-semibold text-brand-yellow">{t('For {v}', { v: value })}</span>
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element -- question images come from the content CDN at any size
             <img src={image.url} width={image.width} height={image.height} alt="" className="max-h-36 w-auto rounded-lg object-contain" />
           ) : null}
-          <p className="[overflow-wrap:anywhere] font-poppins text-sm font-bold leading-snug text-white sm:text-[15px]">{footballText(prompt)}</p>
+          <p className="[overflow-wrap:anywhere] font-poppins text-sm font-bold leading-snug text-white sm:text-base">{footballText(prompt)}</p>
         </div>
         <div className="mt-2.5 grid grid-cols-1 gap-2">
           {options.map((opt, i) => {
@@ -236,16 +236,16 @@ export function QuizBoardQuestionCard({
                 onClick={() => onAnswer(i)}
                 data-testid={`quiz-board-option-${i}`}
                 data-state={state}
-                className={`flex min-h-[46px] items-center justify-between gap-2 rounded-[16px] border-2 px-4 py-2 sm:min-h-[52px] text-start font-poppins text-sm font-semibold transition-colors ${
+                className={`flex min-h-[46px] items-center justify-between gap-2 rounded-xl border-2 px-4 py-2 sm:min-h-[52px] text-start font-poppins text-sm font-semibold transition-colors ${
                   state === 'idle'
-                    ? 'border-brand-yellow text-white shadow-[0_0_6px_1px_hsl(var(--brand-yellow)/0.25)] hover:bg-brand-yellow/10'
+                    ? 'border-brand-yellow text-white hover:bg-brand-yellow/10'
                     : state === 'picked'
-                      ? 'border-brand-yellow bg-brand-yellow/20 text-white'
+                      ? 'border-white bg-raised text-white'
                       : state === 'correct'
-                        ? 'border-brand-green bg-brand-green text-white'
+                        ? 'border-brand-green bg-brand-green text-play-ink'
                         : state === 'wrong'
                           ? 'border-brand-red text-brand-red'
-                          : 'border-white/10 text-white/35'
+                          : 'border-line text-white/50'
                 }`}
               >
                 <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{footballText(opt)}</span>
@@ -261,11 +261,11 @@ export function QuizBoardQuestionCard({
   }
   return (
     <div
-      className={`rounded-2xl border-2 p-3 ${steal ? 'border-brand-yellow/50 bg-brand-yellow/[0.05]' : 'border-brand-purple/40 bg-white/[0.03]'}`}
+      className={`rounded-2xl border-2 p-3 ${steal ? 'border-white bg-raised' : 'border-brand-purple/40 bg-line/30'}`}
       data-testid="quiz-board-question"
     >
       <div
-        className={`mb-1.5 flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-wider ${
+        className={`mb-1.5 flex items-center gap-1.5 font-poppins text-xs font-black ${
           steal ? 'text-brand-yellow' : 'text-brand-purple'
         }`}
       >
@@ -282,7 +282,7 @@ export function QuizBoardQuestionCard({
           className="mx-auto mb-2 max-h-36 w-auto rounded-lg object-contain"
         />
       ) : null}
-      <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-[13px] font-bold leading-snug text-white">{footballText(prompt)}</p>
+      <p className="[overflow-wrap:anywhere] mb-2 font-poppins text-sm font-bold leading-snug text-white">{footballText(prompt)}</p>
       <div className="grid grid-cols-1 gap-1.5">
         {options.map((opt, i) => {
           const state = optionState(i, selected, correctIndex);
@@ -296,14 +296,14 @@ export function QuizBoardQuestionCard({
               data-state={state}
               className={`flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-start font-poppins text-xs font-bold transition-colors ${
                 state === 'idle'
-                  ? 'border-white/10 bg-white/[0.03] text-white hover:border-brand-purple/60'
+                  ? 'border-line bg-line/30 text-white hover:border-brand-purple/60'
                   : state === 'picked'
                     ? 'border-brand-purple bg-brand-purple/15 text-white'
                     : state === 'correct'
                       ? 'border-brand-green bg-brand-green/15 text-white'
                       : state === 'wrong'
                         ? 'border-brand-red bg-brand-red/15 text-white'
-                        : 'border-white/5 bg-white/[0.02] text-white/35'
+                        : 'border-line bg-line/30 text-white/50'
               }`}
             >
               <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] leading-snug">{footballText(opt)}</span>
@@ -333,18 +333,18 @@ export function QuizBoardOverCard({
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center gap-2 rounded-2xl border-2 border-white/10 bg-white/[0.04] p-4 text-center"
+      className="flex flex-col items-center gap-2 rounded-2xl border-2 border-line bg-line/30 p-4 text-center"
       data-testid="quiz-board-over"
     >
       <div className="text-3xl">{result === 'you' ? '🏆' : result === 'ai' ? '🤖' : '🤝'}</div>
       <div
-        className={`font-poppins text-xl font-black uppercase ${
+        className={`font-poppins text-xl font-black ${
           result === 'you' ? 'text-brand-green-light' : result === 'ai' ? 'text-brand-red' : 'text-white/70'
         }`}
       >
         {result === 'you' ? t('You win!') : result === 'ai' ? t('AI wins') : t('Draw')}
       </div>
-      <p className="font-poppins text-xs font-semibold text-white/50">
+      <p className="font-poppins text-xs font-semibold text-white/70">
         {t('Final banks — you {a}, AI {b}.', { a: money(you), b: money(ai) })}
       </p>
       {action}

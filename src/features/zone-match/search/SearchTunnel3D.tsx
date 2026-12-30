@@ -42,7 +42,7 @@ function signTexture(text: string, bg: string, ink: string) {
 function Tunnel({ flare }: { flare: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null);
   const exit = useRef<THREE.MeshBasicMaterial>(null);
-  const signs = useMemo(() => [signTexture('QUIZBALL', '#1645FF', '#FFE500'), signTexture('ZONE MATCH', '#58CC02', '#ffffff'), signTexture('RANKED', '#FF4B4B', '#ffffff')], []);
+  const signs = useMemo(() => [signTexture('QUIZBALL', '#1645FF', '#FFE500'), signTexture('KICK OFF', '#58CC02', '#ffffff'), signTexture('RANKED', '#FF4B4B', '#ffffff')], []);
   useEffect(() => () => signs.forEach((s) => s.dispose()), [signs]);
   useFrame(({ clock }) => {
     if (group.current) group.current.position.z = (clock.elapsedTime * SPEED) % SEG;
@@ -167,8 +167,8 @@ export function SearchTunnel3D({ self, deck, startedAt, opponent, opponentDeck, 
         {!versus && (
           <motion.div exit={{ opacity: 0 }} className="absolute inset-0">
             <div className="pointer-events-none absolute inset-x-0 top-6 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-yellow">Ranked · {clockText(seconds)}</p>
-              <h1 className="mt-1 text-3xl font-black uppercase drop-shadow-lg">{opponent ? `${opponent.name} is here` : 'Walking out…'}</h1>
+              <p className="text-xs font-bold text-brand-yellow">Ranked · {clockText(seconds)}</p>
+              <h1 className="mt-1 text-3xl font-black drop-shadow-lg">{opponent ? `${opponent.name} is here` : 'Walking out…'}</h1>
             </div>
             <div className="absolute bottom-0 left-[14%] h-[62vh]">
               <div className="absolute -top-16 left-1/2 flex -translate-x-1/2 gap-2">
@@ -191,7 +191,7 @@ export function SearchTunnel3D({ self, deck, startedAt, opponent, opponentDeck, 
       </AnimatePresence>
       <AnimatePresence>
         {versus && opponent && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 grid place-items-center bg-white/10">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 grid place-items-center bg-line/50">
             <VersusReveal self={self} deck={deck} opponent={opponent} opponentDeck={opponentDeck} width={210} />
           </motion.div>
         )}

@@ -18,7 +18,7 @@ const pct = (p: { owned: number; total: number }) => (p.total ? Math.round((p.ow
 
 function Bar({ value, className }: { value: number; className?: string }) {
   return (
-    <span className={cn("block h-1.5 overflow-hidden rounded-full bg-white/10", className)}>
+    <span className={cn("block h-1.5 overflow-hidden rounded-full bg-line/50", className)}>
       <span className="block h-full rounded-full bg-brand-green-light" style={{ width: `${value}%` }} />
     </span>
   );
@@ -50,15 +50,15 @@ function Overview({ b, open }: { b: Browse; open: (s: SlotId, group?: "rarity" |
 
   return (
     <div className="space-y-6 pb-10">
-      <header className="rounded-[16px] border border-white/10 bg-surface-card-deeper p-4">
-        <h2 className="font-poppins text-[22px] font-bold text-white">{c.yourCollection}</h2>
+      <header className="rounded-xl bg-surface-card-deeper p-4">
+        <h2 className="font-poppins text-xl font-bold text-white">{c.yourCollection}</h2>
         {pct(total) >= 10 ? (
           <div className="mt-2 flex items-center gap-3">
             <Bar value={pct(total)} className="flex-1" />
-            <span className="font-poppins text-[14px] font-bold text-white">{total.owned}/{total.total}</span>
+            <span className="font-poppins text-sm font-bold text-white">{total.owned}/{total.total}</span>
           </div>
         ) : (
-          <p className="mt-1 text-[13px] text-white/60">{fill(c.items, { n: total.total })}</p>
+          <p className="mt-1 text-sm text-white/70">{fill(c.items, { n: total.total })}</p>
         )}
       </header>
 
@@ -69,18 +69,18 @@ function Overview({ b, open }: { b: Browse; open: (s: SlotId, group?: "rarity" |
           const Icon = SLOT_ICON[s];
           const best = sortItems(items.filter((i) => i.owned), "rarity")[0] ?? sortItems(items, "rarity")[0];
           return (
-            <button key={s} type="button" onClick={() => open(s)} className="flex flex-col gap-2 rounded-[14px] border border-white/10 bg-store-card p-3 text-left hover:border-white/30" data-collection-slot={s}>
+            <button key={s} type="button" onClick={() => open(s)} className="flex flex-col gap-2 rounded-xl bg-store-card p-3 text-left hover:border-line" data-collection-slot={s}>
               <span className="flex items-center gap-2">
                 <Icon className="size-4 text-white/70" />
-                <span className="flex-1 truncate font-poppins text-[14px] font-bold text-white">{slotName(s)}</span>
-                <ChevronRight className="size-4 text-white/40" />
+                <span className="flex-1 truncate font-poppins text-sm font-bold text-white">{slotName(s)}</span>
+                <ChevronRight className="size-4 text-white/50" />
               </span>
-              <span className="relative mx-auto block h-[84px] w-full overflow-hidden rounded-[10px] bg-white/[0.03]">
+              <span className="relative mx-auto block h-[84px] w-full overflow-hidden rounded-lg bg-line/30">
                 {best && <ItemThumb item={best} customization={b.look.customization} ghost={!best.owned && best.acquire === "earn"} />}
               </span>
               <span className="flex items-center gap-2">
                 <Bar value={pct(p)} className="flex-1" />
-                <span className="font-poppins text-[12px] font-bold text-white">{p.owned}/{p.total}</span>
+                <span className="font-poppins text-xs font-bold text-white">{p.owned}/{p.total}</span>
               </span>
               <RarityDots items={items} />
             </button>
@@ -90,10 +90,10 @@ function Overview({ b, open }: { b: Browse; open: (s: SlotId, group?: "rarity" |
 
       {sets.length > 0 && (
         <section>
-          <h3 className="mb-2 font-poppins text-[17px] font-bold text-white">{c.bundles}</h3>
+          <h3 className="mb-2 font-poppins text-base font-bold text-white">{c.bundles}</h3>
           <div className="grid gap-2 lg:grid-cols-2">
             {sets.map((set) => (
-              <button key={set.name} type="button" onClick={() => open(set.items[0].slot, "set")} className="flex items-center gap-3 rounded-[12px] border border-white/10 bg-store-card p-2.5 text-left hover:border-white/30">
+              <button key={set.name} type="button" onClick={() => open(set.items[0].slot, "set")} className="flex items-center gap-3 rounded-xl bg-store-card p-2.5 text-left hover:border-line">
                 <span className="flex shrink-0 -space-x-3">
                   {set.items.slice(0, 4).map((i) => (
                     <span key={i.key} className="relative size-10 overflow-hidden rounded-full border-2 border-store-card bg-surface-card-deeper">
@@ -102,10 +102,10 @@ function Overview({ b, open }: { b: Browse; open: (s: SlotId, group?: "rarity" |
                   ))}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-poppins text-[14px] font-semibold text-white">{set.name}</span>
+                  <span className="block truncate font-poppins text-sm font-semibold text-white">{set.name}</span>
                   <Bar value={pct(set.p)} className="mt-1" />
                 </span>
-                <span className="font-poppins text-[13px] font-bold text-white">{set.p.owned}/{set.p.total}</span>
+                <span className="font-poppins text-sm font-bold text-white">{set.p.owned}/{set.p.total}</span>
               </button>
             ))}
           </div>
@@ -116,8 +116,8 @@ function Overview({ b, open }: { b: Browse; open: (s: SlotId, group?: "rarity" |
         {(["coins"] as const).filter((s) => (b.bySlot.get(s) ?? []).length).map((s) => {
           const Icon = SLOT_ICON[s];
           return (
-            <button key={s} type="button" onClick={() => open(s)} className="flex h-12 items-center gap-2 rounded-[12px] border border-white/10 px-3 text-left text-white/80 hover:border-white/30">
-              <Icon className="size-4" /><span className="flex-1 font-poppins text-[13px] font-semibold">{slotName(s)}</span><ChevronRight className="size-4 text-white/40" />
+            <button key={s} type="button" onClick={() => open(s)} className="flex h-12 items-center gap-2 rounded-xl border border-line px-3 text-left text-white/70 hover:border-line">
+              <Icon className="size-4" /><span className="flex-1 font-poppins text-sm font-semibold">{slotName(s)}</span><ChevronRight className="size-4 text-white/50" />
             </button>
           );
         })}
@@ -135,7 +135,7 @@ function RarityDots({ items }: { items: BrowseItem[] }) {
   return (
     <span className="flex flex-wrap gap-x-2 gap-y-0.5">
       {rows.map((x) => (
-        <span key={x.r} className="flex items-center gap-1 text-[10px] text-white/60">
+        <span key={x.r} className="flex items-center gap-1 text-xs text-white/70">
           <span className="size-1.5 rounded-full" style={{ background: RARITY_HEX[x.r] }} />
           {x.owned}/{x.total}
         </span>
@@ -174,12 +174,12 @@ function Album({ b, slot, initialGroup, onBack, onSlot }: { b: Browse; slot: Slo
       <div className="min-w-0 flex-1 space-y-4">
         <div className="sticky top-0 z-[30] -mx-4 space-y-2 bg-surface-page px-4 pb-2 pt-2 lg:static lg:mx-0 lg:px-0">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => leaveTo(null)} className="text-[13px] font-semibold text-white/60 hover:text-white">← {c.back}</button>
+            <button type="button" onClick={() => leaveTo(null)} className="text-sm font-semibold text-white/70 hover:text-white">← {c.back}</button>
             <div className="-mr-4 flex min-w-0 flex-1 justify-end gap-1.5 overflow-x-auto pr-4 [scrollbar-width:none] lg:mr-0 lg:pr-0">
               {ALBUM_SLOTS.map((s) => {
                 const Icon = SLOT_ICON[s];
                 return (
-                  <button key={s} type="button" onClick={() => s !== slot && leaveTo(s)} aria-label={slotName(s)} className={cn("flex size-8 shrink-0 items-center justify-center rounded-full border", s === slot ? "border-white bg-white text-black" : "border-white/15 text-white/70")}>
+                  <button key={s} type="button" onClick={() => s !== slot && leaveTo(s)} aria-label={slotName(s)} className={cn("flex size-8 shrink-0 items-center justify-center rounded-full border", s === slot ? "border-white bg-white text-black" : "border-line text-white/70")}>
                     <Icon className="size-4" />
                   </button>
                 );
@@ -187,8 +187,8 @@ function Album({ b, slot, initialGroup, onBack, onSlot }: { b: Browse; slot: Slo
             </div>
           </div>
           <div className="flex items-end justify-between gap-3">
-            <h2 className="font-poppins text-[22px] font-bold text-white">{slotName(slot)}</h2>
-            <span className="font-poppins text-[15px] font-bold text-white">{p.owned}/{p.total}</span>
+            <h2 className="font-poppins text-xl font-bold text-white">{slotName(slot)}</h2>
+            <span className="font-poppins text-base font-bold text-white">{p.owned}/{p.total}</span>
           </div>
           <Bar value={pct(p)} />
           {hasSets && (
@@ -202,16 +202,16 @@ function Album({ b, slot, initialGroup, onBack, onSlot }: { b: Browse; slot: Slo
           const gp = progress(list);
           return (
             <section key={name}>
-              <h3 className="mb-2 flex items-center gap-2 font-poppins text-[13px] font-bold uppercase tracking-wide text-white/75">
+              <h3 className="mb-2 flex items-center gap-2 font-poppins text-sm font-bold text-white/70">
                 {name === "—" ? c.all : name}
-                <span className="font-semibold normal-case text-white/45">{gp.owned}/{gp.total}</span>
+                <span className="font-semibold text-white/50">{gp.owned}/{gp.total}</span>
               </h3>
               <Grid items={list} customization={b.look.customization} selectedKey={selected} onSelect={(i) => setSelected(i.key)} isUnseen={b.seen.isUnseen} ghostEarn dimUnowned />
             </section>
           );
         })}
       </div>
-      <DetailHost desktop={desktop} open={!!shown} onClose={() => setSelected(null)} empty={<p className="text-[13px] text-white/50">{fill(c.ownedCount, p)}</p>}>
+      <DetailHost desktop={desktop} open={!!shown} onClose={() => setSelected(null)} empty={<p className="text-sm text-white/70">{fill(c.ownedCount, p)}</p>}>
         {shown && <ItemDetail coins={b.coins} item={shown} look={b.look} byKey={b.byKey} customization={b.look.customization} onEquip={b.equip} onSelect={(i) => setSelected(i.key)} showPreview={LOOK_SLOTS.includes(shown.slot)} />}
       </DetailHost>
     </div>

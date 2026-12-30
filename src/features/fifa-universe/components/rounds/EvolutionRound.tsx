@@ -89,7 +89,7 @@ export function EvolutionRound({ level, used, onDone }: RoundProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mb-2 flex items-center justify-between font-poppins text-[11px] font-black uppercase tracking-wider text-white/55">
+      <div className="mb-2 flex items-center justify-between font-poppins text-xs font-black text-white/70">
         <span>{t('Same player, year after year')}</span>
         <span className="text-brand-yellow">{over ? '' : `${live} ${t('pts')}`}</span>
       </div>
@@ -112,7 +112,7 @@ export function EvolutionRound({ level, used, onDone }: RoundProps) {
       <div className="mt-2 flex min-h-[28px] flex-wrap gap-1.5">
         {chips.map((c, i) =>
           i < clues || over ? (
-            <motion.span key={c.key} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/40 px-2.5 py-1 font-poppins text-[11px] font-black uppercase tracking-wide text-white">
+            <motion.span key={c.key} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/40 px-2.5 py-1 font-poppins text-xs font-black text-white">
               {c.node}
             </motion.span>
           ) : null,
@@ -122,7 +122,7 @@ export function EvolutionRound({ level, used, onDone }: RoundProps) {
       <div className="mt-3">
         <Choices options={options.map((o) => ({ id: o.name, label: o.name }))} picked={over ? picked : null} correctId={over ? journey.name : null} onPick={pick} disabled={locked} />
         {!over && (locked || wrongs > 0) && (
-          <p className="mt-2 text-center font-poppins text-[11px] font-black uppercase tracking-wider" style={{ color: locked ? RED : GREEN }}>
+          <p className="mt-2 text-center font-poppins text-xs font-black" style={{ color: locked ? RED : GREEN }}>
             {locked ? t('Wrong — locked for 2s (−{n})', { n: WRONG_PENALTY }) : t('One more miss ends the round')}
           </p>
         )}

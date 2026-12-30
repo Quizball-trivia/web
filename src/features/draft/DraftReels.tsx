@@ -52,7 +52,7 @@ export function SpinCard({ c, spin, league, spinning = false, stage = 2, armed, 
   if (spinning && held !== (spinning === "season")) setHeld(spinning === "season");
   const legend = !armed && stage === 2 && spin.legend;
   return (
-    <div className={cn("relative rounded-[20px] p-[7px] shadow-xl transition-colors duration-300", legend ? "bg-brand-yellow" : "bg-surface-card")} data-draft-reels={armed ? "armed" : live ? "rolling" : "stopped"}>
+    <div className={cn("relative rounded-xl p-[7px] shadow-xl transition-colors duration-300", legend ? "bg-brand-yellow" : "bg-surface-card")} data-draft-reels={armed ? "armed" : live ? "rolling" : "stopped"}>
       <Bulbs live={live} lit={!armed} dark={legend} />
       <div className="relative grid grid-cols-[1fr_auto] items-stretch gap-1.5">
         <Reel label={c.club} value={spin.club} names={pool} rolling={clubRolls && !held} known={!spinning} stopMs={REEL_STOP_MS.club} armed={armed} sub={league.name} tone="blue" tight={tight} />
@@ -63,7 +63,7 @@ export function SpinCard({ c, spin, league, spinning = false, stage = 2, armed, 
           </span>
         )}
       </div>
-      {legend && !reduce && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[20px] ring-4 ring-brand-yellow" initial={{ scale: 1, opacity: 0.9 }} animate={{ scale: 1.14, opacity: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} />}
+      {legend && !reduce && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl ring-4 ring-brand-yellow" initial={{ scale: 1, opacity: 0.9 }} animate={{ scale: 1.14, opacity: 0 }} transition={{ duration: 0.8, ease: "easeOut" }} />}
       <p className="sr-only" aria-live="polite">{!armed && stage === 2 && spin.id ? `${spin.club} ${spin.season}${spin.legend ? ` · ${c.legendTag}` : ""}` : ""}</p>
     </div>
   );
@@ -149,9 +149,9 @@ function Reel({ label, value, names, rolling, known, stopMs, armed, sub, tone, t
         </div>
       ) : (
         <motion.div key={value} initial={reduce ? false : { scale: 1.08 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 600, damping: 16 }} className="relative flex h-full flex-col justify-center" aria-hidden>
-          {!tight && <p className={cn("text-[10px] font-bold uppercase leading-tight tracking-[0.12em]", blue ? "text-white/70" : "text-surface-page/70")} style={poppins}>{label}</p>}
+          {!tight && <p className={cn("text-xs font-bold leading-tight", blue ? "text-white/70" : "text-surface-page/70")} style={poppins}>{label}</p>}
           <p className={cn("line-clamp-2 break-words font-black leading-tight", reduce && (rolling || armed) ? "text-lg" : reelSize(value))} style={poppins}>{reduce && (rolling || armed) ? "?" : value}</p>
-          {sub && !tight && <p className={cn("flex items-center gap-1 truncate text-[11px] font-semibold leading-tight", blue ? "text-white/75" : "text-surface-page/80")}>{!blue && <Star className="size-3 shrink-0 fill-current" />}<span className="truncate">{sub}</span></p>}
+          {sub && !tight && <p className={cn("flex items-center gap-1 truncate text-xs font-semibold leading-tight", blue ? "text-white/70" : "text-surface-page/80")}>{!blue && <Star className="size-3 shrink-0 fill-current" />}<span className="truncate">{sub}</span></p>}
         </motion.div>
       )}
     </div>

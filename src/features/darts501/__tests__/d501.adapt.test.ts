@@ -29,6 +29,16 @@ describe("toSoloState", () => {
     const closed = toSoloState(run({ done: true, end: "gaveUp", finishes: { count: 1, shown: [{ name: "Ceto Darrin", value: 60 }] } }));
     expect(closed.finishes).toEqual([{ name: "Ceto Darrin", stat: 60 }]);
   });
+
+  it("preserves ambiguous choice lists from the server without filtering", () => {
+    const choices = [
+      { eid: "p1", label: "Rik Zeller", qualifier: "GER · 1991" },
+      { eid: "p2", label: "Tam Zeller", qualifier: "AUT · 1994" },
+    ];
+    const s = toSoloState(run({ last: { name: null, text: "Zeller", verdict: "ambiguous", value: null, before: 321, after: 321, n: 3, choices } }));
+    expect(s.last?.verdict).toBe("ambiguous");
+    expect(s.last?.choices).toEqual(choices);
+  });
 });
 
 describe("d501Places", () => {

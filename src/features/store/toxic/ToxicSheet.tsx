@@ -1,0 +1,81 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { motion } from "motion/react";
+import { Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useModalFocus } from "@/features/awards/ceremony/modal";
+import { useBuyer } from "@/features/store/coins/LinePreview";
+import { cn } from "@/lib/utils";
+import { TOXIC, TOXIC_CELEBRATIONS, TOXIC_EMOTES, type ToxicItem } from "./catalog";
+import { EmoteLines } from "./EmoteLines";
+import { useToxicText } from "./ToxicContents";
+import { ToxicPackButton } from "./ToxicPackButton";
+import { ToxicStage } from "./ToxicStage";
+import type { ToxicItemsState } from "./useToxicItems";
+
+const heavy = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
+const BUTTON = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-base leading-tight transition-opacity disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+
+/** One item of the Toxic Cards, done by the buyer's own player: put it on, or buy the pack it comes in. */
+export function ToxicSheet({ item, state, onClose }: { item: ToxicItem; state: ToxicItemsState; onClose: () => void }) {
+  const { t } = useLocale();
+  const buyer = useBuyer();
+  const text = useToxicText();
+  const dialog = useRef<HTMLDivElement>(null);
+  const [working, setWorking] = useState(false);
+  useModalFocus(dialog);
+  const { name, when } = text(item);
+  const is = state.stateOf(item);
+  const run = async (what: () => Promise<boolean>, done: string) => {
+    if (working) return;
+    setWorking(true);
+    const ok = await what();
+    setWorking(false);
+    if (ok) toast.success(done);
+  };
+  const owned = is !== "sale";
+  return createPortal(
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: "none" }} onClick={onClose}
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4">
+      <motion.div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name} data-toxic-sheet={item.slug} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+        initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
+        className="relative flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-xl border-[3px] border-b-0 text-white sm:rounded-xl sm:border-b-[3px] md:max-w-[640px]" style={{ borderColor: "transparent", backgroundColor: TOXIC.floor }}>
+        <ModalCloseButton onClose={onClose} />
+        <div className="min-h-0 overflow-y-auto">
+          <div className={cn("w-full", item.kind === "emotes" ? "h-[min(32dvh,260px)] md:h-[340px]" : "h-[min(46dvh,340px)] md:h-[400px]")}>
+            <ToxicStage show={item.kind === "emotes" ? { kind: "emotes", id: item.id } : { kind: "art", id: item.id }} customization={buyer} />
+          </div>
+          <div className="space-y-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
+            <div>
+              <h2 className="text-xl leading-tight" style={heavy}>{name}</h2>
+              <p className="mt-1 text-sm font-medium leading-snug text-white/70">{item.kind === "emotes" ? t("store.toxic.emotesSub") : when}</p>
+            </div>
+            {item.kind === "emotes" && <EmoteLines id={item.id} />}
+            {is === "equipped" || (owned && item.kind !== "goal") ? (
+              <p className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-line/50 px-4 py-2 text-center text-sm leading-tight" style={{ ...heavy, color: TOXIC.main }} data-toxic-owned>
+                <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />{t(is === "equipped" ? "cosmetics.equipped" : item.kind === "emotes" ? "store.toxic.ready" : "store.toxic.auto")}
+              </p>
+            ) : owned ? (
+              <button type="button" disabled={working} onClick={() => void run(() => state.wear(item), t("store.equipped", { name }))} className={`${BUTTON} text-black`} style={{ ...heavy, backgroundColor: TOXIC.main }} data-toxic-wear>
+                {working && <Loader2 className="size-4 animate-spin" aria-hidden />}{t("store.equip")}
+              </button>
+            ) : (
+              <>
+                <p className="text-sm font-medium leading-snug text-white/70">{t("store.toxic.tagline", { celebrations: TOXIC_CELEBRATIONS, emotes: TOXIC_EMOTES })}</p>
+                <div className="sticky bottom-0 -mx-5 -mb-[max(1.25rem,env(safe-area-inset-bottom))] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2" style={{ backgroundColor: TOXIC.floor }}>
+                  <ToxicPackButton className="min-h-12 bg-brand-yellow text-base text-play-ink" onOpen={onClose} />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
+  );
+}

@@ -16,15 +16,13 @@ export interface BundleProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
-const CARD_BG = "#0B1619";
-const ACCENT_PURPLE = "#BA02E8";
+const CARD_BG = "var(--color-surface)";
+const PRICE_BG = "var(--color-raised)";
 const ACCENT_YELLOW = "#FFE500";
-const TEXT_DARK = "#071013";
+const TEXT_DARK = "#03101F";
 
 export function BundleCard({
   title,
@@ -35,8 +33,8 @@ export function BundleCard({
   onBuy,
 }: BundleProps) {
   const { t } = useLocale();
-  const accent = isPopular ? ACCENT_YELLOW : ACCENT_PURPLE;
-  const buttonTextColor = isPopular ? TEXT_DARK : "#FFFFFF";
+  const accent = isPopular ? ACCENT_YELLOW : PRICE_BG;
+  const buttonTextColor = isPopular ? TEXT_DARK : "var(--color-white)";
   // Bundles ship their title as a static English string (Handful/Pouch/Chest/
   // Vault). Pass it through the i18n dictionary so Georgian users see the
   // translated label; unknown titles fall back to the raw value.
@@ -59,7 +57,7 @@ export function BundleCard({
       {isPopular && (
         <div className="absolute -top-3 right-4 z-20 -rotate-[6deg]">
           <div
-            className="rounded-[20px] px-5 py-2 text-[14px] uppercase tracking-[0.04em] shadow-md whitespace-nowrap"
+            className="rounded-xl px-5 py-2 text-sm shadow-md whitespace-nowrap"
             style={{ ...poppins, backgroundColor: ACCENT_YELLOW, color: TEXT_DARK }}
           >
             {t("store.mostPopular")}
@@ -69,19 +67,19 @@ export function BundleCard({
 
       {/* Card matches the avatar item-card footprint so store grids stay aligned on mobile. */}
       <div
-        className="relative flex min-h-[218px] flex-col rounded-[16px] border-[3px] sm:aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-[20px] sm:px-5 sm:py-5"
-        style={{ backgroundColor: CARD_BG, borderColor: accent }}
+        className="relative flex min-h-[218px] flex-col rounded-xl border-[3px] sm:aspect-[4/5] px-2.5 py-3 sm:min-h-[270px] sm:rounded-xl sm:px-5 sm:py-5"
+        style={{ backgroundColor: CARD_BG, borderColor: isPopular ? accent : "transparent" }}
       >
         {/* Top: amount + label (centered) */}
         <div className="text-center">
           <div
-            className="text-[18px] tabular-nums leading-none text-white sm:text-[28px]"
+            className="text-xl tabular-nums leading-none text-white sm:text-3xl"
             style={poppins}
           >
             {amount.toLocaleString()}
           </div>
           <div
-            className="mt-1.5 text-[8px] uppercase tracking-[0.04em] text-white/50 sm:mt-2 sm:text-[11px]"
+            className="mt-1.5 text-xs text-white/70 sm:mt-2 sm:text-xs"
             style={poppins}
           >
             {displayTitle}
@@ -99,12 +97,12 @@ export function BundleCard({
               alt={title}
               width={200}
               height={200}
-              className={`h-[clamp(84px,25vw,142px)] w-auto max-w-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] ${
+              className={`h-[clamp(84px,25vw,142px)] w-auto max-w-full object-contain ${
                 amount <= 100 ? "max-h-[54px] sm:max-h-[78px]" : "max-h-[112px] sm:max-h-[142px]"
               }`}
             />
           ) : (
-            <div className="size-20 rounded-2xl" style={{ backgroundColor: `${accent}20` }} />
+            <div className="size-20 rounded-2xl" style={{ backgroundColor: PRICE_BG }} />
           )}
         </div>
 
@@ -112,7 +110,7 @@ export function BundleCard({
         <button
           type="button"
           onClick={onBuy}
-          className="flex h-9 w-full items-center justify-center rounded-[16px] text-[12px] uppercase transition-transform active:translate-y-[2px] sm:h-[44px] sm:rounded-[20px] sm:text-[18px]"
+          className="flex h-9 w-full items-center justify-center rounded-xl text-xs transition-transform active:translate-y-[2px] sm:h-[44px] sm:rounded-xl sm:text-xl"
           style={{ ...poppins, backgroundColor: accent, color: buttonTextColor }}
         >
           {price}

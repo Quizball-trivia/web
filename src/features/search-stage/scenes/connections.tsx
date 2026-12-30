@@ -7,8 +7,8 @@ import { SIDE_COLOR, other, useSceneLoop, type Side } from '../stageApi';
 
 /** Flat group colours, with the icon colour that reads on each. */
 const GROUPS = [
-  { fill: '#F5C518', ink: '#0A0F1C' },
-  { fill: '#3FB950', ink: '#0A0F1C' },
+  { fill: '#F5C518', ink: '#03101F' },
+  { fill: '#3FB950', ink: '#03101F' },
   { fill: '#4C6FFF', ink: '#FFFFFF' },
   { fill: '#A162F7', ink: '#FFFFFF' },
 ];
@@ -110,7 +110,7 @@ function Falling({ tile, side }: { tile: number; side: Side }) {
   const head = HEAD[side];
   return (
     <motion.div
-      className="pointer-events-none absolute grid -translate-x-1/2 -translate-y-full place-items-center rounded-[18%] shadow-[0_6px_14px_rgba(0,0,0,.4)]"
+      className="pointer-events-none absolute grid -translate-x-1/2 -translate-y-full place-items-center rounded-[18%]"
       style={{ left: `${head.x * 100}%`, width: `${SIZE * 0.8}%`, height: `${SIZE * 0.8}%`, background: group.fill, color: group.ink, zIndex: 3 }}
       initial={{ top: `${(head.y - 0.55) * 100}%`, opacity: 0, rotate: side === 'me' ? -40 : 40 }}
       animate={{ top: `${head.y * 100}%`, opacity: 1, rotate: 0 }}
@@ -209,7 +209,7 @@ function ConnectionsProp({ api, running, reduced }: SceneProps) {
   });
 
   return (
-    <div className="relative aspect-square w-full rounded-[7%] border border-white/15 bg-stage-ink">
+    <div className="relative aspect-square w-full rounded-[7%] border border-line bg-stage-ink">
       {GROUPS.map((group, row) => (
         <div
           key={row}

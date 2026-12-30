@@ -66,8 +66,8 @@ function Overlay({ label, onClose, children }: { label: string; onClose: () => v
   return (
     <div ref={ref} role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[120] flex flex-col bg-[#070D1F] font-poppins text-white" data-moment-player={label}>
       <div className="flex h-14 shrink-0 items-center justify-between px-4">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">{label}</p>
-        <button type="button" onClick={onClose} aria-label="Close" data-autofocus className="grid size-10 place-items-center rounded-full bg-white/10 hover:bg-white/15">
+        <p className="text-xs font-bold text-white/70">{label}</p>
+        <button type="button" onClick={onClose} aria-label="Close" data-autofocus className="grid size-10 place-items-center rounded-full bg-line/50 hover:bg-line/80">
           <X className="size-4" />
         </button>
       </div>

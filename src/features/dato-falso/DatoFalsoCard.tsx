@@ -21,9 +21,9 @@ function RemoteImg({ src, width, className, onGone }: { src: string; width: numb
 export function DfPortrait({ src, className }: { src: string | null; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
-    return <span aria-hidden className={cn("grid place-items-center bg-white/10 text-white/50", className)}><UserRound className="size-1/2" /></span>;
+    return <span aria-hidden className={cn("grid place-items-center bg-line/50 text-white/70", className)}><UserRound className="size-1/2" /></span>;
   }
-  return <RemoteImg key={src} src={src} width={72} onGone={() => setFailed(true)} className={cn("bg-white/10 object-cover object-top", className)} />;
+  return <RemoteImg key={src} src={src} width={72} onGone={() => setFailed(true)} className={cn("bg-line/50 object-cover object-top", className)} />;
 }
 
 /** The player (or coach) and the claim, "Played for ALL these clubs" with the ALL in red. */
@@ -32,11 +32,11 @@ export function DfClaim({ card, copy, className }: { card: DfCard; copy: DatoFal
   const onSet = useStageSet() !== null;
   return (
     <div className={cn("flex items-center gap-3.5", className)}>
-      <DfPortrait key={card.subject.portrait ?? ""} src={card.subject.portrait} className={cn("shrink-0 rounded-2xl ring-2 ring-white/15", onSet ? "size-[72px] max-[899px]:hidden" : "size-[72px]")} />
+      <DfPortrait key={card.subject.portrait ?? ""} src={card.subject.portrait} className={cn("shrink-0 rounded-2xl ring-2 ring-line", onSet ? "size-[72px] max-[899px]:hidden" : "size-[72px]")} />
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-black uppercase tracking-[0.12em] text-brand-yellow">{copy.eyebrow}</p>
+        <p className="text-xs font-black text-brand-yellow">{copy.eyebrow}</p>
         <p className="mt-0.5 text-xl font-black leading-tight text-white" style={poppins}>{card.subject.name}</p>
-        <p className="mt-0.5 text-base font-black uppercase leading-tight tracking-tight text-white/90" style={poppins}>
+        <p className="mt-0.5 text-base font-black leading-tight text-white" style={poppins}>
           {before} <span className="text-brand-red-light">{key}</span> {after}
         </p>
       </div>
@@ -101,32 +101,32 @@ function OptionTile({ option, number, copy, gone, selected, mine, state, pickers
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-default",
           state === "fake" ? "border-brand-red-soft bg-brand-red-soft/15"
             : mine && revealed ? "border-white/70 bg-transparent"
-              : selected ? "border-brand-yellow bg-brand-yellow/10"
-                : "border-white/15 bg-transparent enabled:hover:border-white/35",
+              : selected ? "border-white bg-raised"
+                : "border-line bg-transparent enabled:hover:border-line",
         )}>
-        <span className="absolute left-2 top-1.5 hidden text-[10px] font-black text-white/40 @xl:block" style={poppins}>{number}</span>
+        <span className="absolute left-2 top-1.5 hidden text-xs font-black text-white/50 @xl:block" style={poppins}>{number}</span>
         {state === "true" && <Check aria-hidden className="hidden size-4 text-brand-green-light @xl:absolute @xl:right-2 @xl:top-1.5 @xl:block" strokeWidth={3} />}
-        <span className={cn(onSet && "max-[899px]:!size-9", "relative grid size-12 shrink-0 place-items-center @xl:mt-3 @xl:aspect-square @xl:size-auto @xl:w-full @xl:rounded-xl @xl:bg-white/[0.06] @xl:p-3")}>
+        <span className={cn(onSet && "max-[899px]:!size-9", "relative grid size-12 shrink-0 place-items-center @xl:mt-3 @xl:aspect-square @xl:size-auto @xl:w-full @xl:rounded-xl @xl:bg-line/30 @xl:p-3")}>
           <DfArtwork art={option.art} className={cn("max-h-full max-w-full", option.art.kind === "flag" ? "w-11 @xl:w-full" : "size-11 @xl:size-full")} />
           {state === "fake" && (
             <motion.span initial={{ scale: 1.8, opacity: 0, rotate: -18 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} transition={{ type: "spring", stiffness: 420, damping: 18 }}
-              className={cn("absolute inset-x-[-6px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border-2 border-brand-red-soft bg-surface-page-alt/90 px-1 py-0.5 text-center font-black uppercase text-brand-red-light @xl:text-sm", copy.fakeStamp.length > 5 ? "text-[8px]" : "text-[10px] tracking-wider")} style={poppins}>
+              className={cn("absolute inset-x-[-6px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border-2 border-brand-red-soft bg-surface-page-alt/90 px-1 py-0.5 text-center font-black text-brand-red-light @xl:text-sm", copy.fakeStamp.length > 5 ? "text-xs" : "text-xs")} style={poppins}>
               {copy.fakeStamp}
             </motion.span>
           )}
         </span>
-        <span className={cn("min-w-0 flex-1 text-[15px] font-bold leading-tight text-white @xl:mt-2 @xl:flex-none @xl:text-sm", gone && "line-through decoration-white/50")}>
+        <span className={cn("min-w-0 flex-1 text-base font-bold leading-tight text-white @xl:mt-2 @xl:flex-none @xl:text-sm", gone && "line-through decoration-white/50")}>
           {option.label}
         </span>
         {(mine && revealed) || pickers.length > 0 ? (
           <span className="flex shrink-0 items-center gap-2 @xl:mt-2 @xl:min-h-6 @xl:flex-wrap @xl:justify-center">
-            {mine && revealed && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-black" style={poppins}>{copy.yourPick}</span>}
+            {mine && revealed && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-black text-black" style={poppins}>{copy.yourPick}</span>}
             {pickers.length > 0 && (
               <span className="flex -space-x-1">
                 {pickers.map((p) => (
                   <span key={p.seat} className="relative">
                     {p.avatar}
-                    {p.doubled && <span className="absolute -right-1 -top-1 rounded-full bg-brand-yellow px-1 text-[9px] font-black leading-tight text-black" style={poppins}>×2</span>}
+                    {p.doubled && <span className="absolute -right-1 -top-1 rounded-full bg-brand-yellow px-1 text-xs font-black leading-tight text-black" style={poppins}>×2</span>}
                   </span>
                 ))}
               </span>
@@ -148,10 +148,10 @@ export function DfJokers({ copy, used, doubled, disabled, onJoker, className }: 
     const active = joker === "double" && doubled;
     return (
       <button type="button" onClick={() => onJoker(joker)} disabled={disabled || spent} aria-label={spent ? `${label} · ${copy.used}` : label} data-df-joker={joker}
-        className={cn("flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border px-3 py-1 text-center text-[13px] font-black uppercase leading-tight tracking-wide transition-colors",
+        className={cn("flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border px-3 py-1 text-center text-sm font-black leading-tight transition-colors",
           active ? "border-brand-yellow bg-brand-yellow text-black"
-            : spent ? "border-white/10 text-white/30 line-through decoration-white/40"
-              : "border-brand-yellow/60 text-brand-yellow enabled:hover:bg-brand-yellow/10 disabled:opacity-50")} style={poppins}>
+            : spent ? "border-line text-white/50 line-through decoration-white/40"
+              : "border-line text-brand-yellow enabled:hover:bg-brand-yellow/10 disabled:opacity-50")} style={poppins}>
         {icon}<span className="min-w-0 text-balance">{label}</span>
       </button>
     );
@@ -170,7 +170,7 @@ export function DfProgress({ marks, total, index, className }: { marks: readonly
     <div className={cn("flex gap-1", className)} aria-hidden>
       {Array.from({ length: total }, (_, i) => {
         const m = marks[i];
-        return <span key={i} className={cn("h-1.5 flex-1 rounded-full", m ? (m.right ? "bg-brand-green-light" : "bg-brand-red-soft") : i === index ? "bg-white" : "bg-white/15")} />;
+        return <span key={i} className={cn("h-1.5 flex-1 rounded-full", m ? (m.right ? "bg-brand-green-light" : "bg-tictactoe") : i === index ? "bg-white" : "bg-line/80")} />;
       })}
     </div>
   );
@@ -186,7 +186,7 @@ export function DfVerdict({ copy, fakeLabel, points, pick, explain, children }: 
     <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} aria-live="polite" data-df-verdict={right ? "right" : "wrong"}
       className={cn("mt-5 rounded-2xl border-2 px-4 py-3", right ? "border-brand-green-light/70 bg-brand-green/15" : "border-brand-red-soft/70 bg-brand-red-soft/10")}>
       <p className={cn("text-lg font-black leading-tight", right ? "text-white" : "text-brand-red-light")} style={poppins}>{headline}</p>
-      <p className="mt-1 text-sm leading-snug text-white/80">{explain}</p>
+      <p className="mt-1 text-sm leading-snug text-white/70">{explain}</p>
       {children}
     </motion.section>
   );

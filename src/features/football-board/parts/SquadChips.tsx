@@ -15,7 +15,7 @@ export function SquadChips({ state, idx, seat, copy }: { state: BoardState; idx:
   return (
     <span className="mt-1 flex flex-wrap gap-1">
       {[...byLeague].map(([l, n]) => (
-        <span key={l} title={sets.includes(l) ? copy.setTag : undefined} className={cn("rounded px-1 py-px text-[9px] font-black leading-tight", sets.includes(l) ? "bg-brand-yellow text-black" : "bg-white/10 text-white")} style={poppins}>
+        <span key={l} title={sets.includes(l) ? copy.setTag : undefined} className={cn("rounded px-1 py-px text-xs font-black leading-tight", sets.includes(l) ? "bg-brand-yellow text-black" : "bg-line/50 text-white")} style={poppins}>
           {l === "LEG" ? copy.squaresShort.legend : idx.leagues.get(l)!.short}{n > 1 ? ` ×${n}` : ""}
         </span>
       ))}

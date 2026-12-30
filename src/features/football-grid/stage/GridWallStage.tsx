@@ -26,6 +26,9 @@ import { claimedPlayerName } from '@/lib/football-grid/playerName';
 import { ALREADY_USED, MATCH_POINT } from './gridStage.copy';
 import { useStageLab } from '@/features/stage/lab/stageLab';
 import type { KickKind } from '@/features/stage/kicks';
+import { GRID_SCENE_GAP_MS, MOMENT_TIMING, hasMoment, pickMoment, type Moment } from '@/features/zone-match/dark-arts/moments';
+import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
+import type { ScenePlace } from '@/features/zone-match/dark-arts/host/SceneDriver';
 import { WALL_W, WALL_Z, onWall, threats, wallBottom, wallLayout, type WallRect } from './gridWall';
 
 const GoalWallScene = lazy(() => import('./GoalWallScene'));
@@ -70,9 +73,18 @@ export interface GridWallStageProps {
   onShooting?: (shooting: boolean) => void;
 }
 
-const YOU = '#1CB0F6';
+const YOU = '#7FA4FF';
 const LAB_CELLS = ['Top left', 'Top', 'Top right', 'Left', 'Centre', 'Right', 'Bottom left', 'Bottom', 'Bottom right'].map((label, cell) => ({ label, cell }));
-const RIVAL = '#FF4B4B';
+const RIVAL = '#FF6660';
+/** A taken square's scene, beside the wall: large enough to read. On a phone nearer the middle, where both of them fit the picture. */
+const TALL_SCENE = { x: 0.45, z: 1.3, scale: 1.45 };
+const WIDE_SCENE = { x: 1.08, z: 0.4, scale: 1.45 };
+/** A short phone has the wide layout with little room beside the wall: on the grass in front of it, under the names. */
+const SHORT_PHONE_SCENE = { x: 0.28, z: 8.6, scale: 0.88 };
+/** From a shot leaving to the scorer starting on the other one (ms): the ball is in and the square has shown whose it is. */
+const SCENE_AFTER_MS = { gridSquare: KICK_LAND_MS + GRID_SCENE_GAP_MS, gridMiss: KICK_LAND_MS + GRID_SCENE_GAP_MS, gridWon: KICK_LAND_MS + 550 } as const;
+/** The win's scene ends with the time the finished board is held (GRID_WALL_WIN_HOLD_MS). */
+const WIN_SCENE_S = 3.2;
 const NO_CELLS: ReadonlySet<number> = new Set();
 /** How long the square already holding a refused footballer stays ringed. */
 const USED_SHOWN_MS = 4_200;
@@ -175,6 +187,38 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     return true;
   }, [cue, later, spotOf]);
 
+  /* ── celebrations at the other one's expense ── */
+  const kit = useSceneKit(shooting && !solo && hasMoment(seats.map((s) => s.items.moments), 'gridSquare', 'gridMiss', 'gridWon'));
+  const [stamped, setStamped] = useState<{ key: string; cell: number; tone: string } | null>(null);
+  const scenePlace = useRef<ScenePlace>({ x: 0, y: 0, z: 2.5, scale: 1, cut: false });
+  /** `by` does it to the other seat, once the ball is there. The win is a close-up; the rest happens where the other one stands, with the board in view. */
+  const celebrate = (moment: Extract<Moment, 'gridSquare' | 'gridMiss' | 'gridWon'>, by: number, key: string, cell: number | null = null): boolean => {
+    const scorer = seats[by];
+    const victim = seats[1 - by];
+    const art = kit && shooting && scorer && victim ? pickMoment(scorer.items.moments, moment, key) : null;
+    if (!kit || !art) return false;
+    const cut = moment === 'gridWon';
+    const { rate, length } = MOMENT_TIMING[moment];
+    later(SCENE_AFTER_MS[moment], () => {
+      const home = wallLayout(tallRef.current, ratio).spots[1 - by];
+      const beside = tallRef.current ? TALL_SCENE : window.innerWidth < 640 ? SHORT_PHONE_SCENE : WIDE_SCENE;
+      scenePlace.current = cut ? { x: 0, y: 0, z: 2.5, scale: 1, cut } : { x: home.x * beside.x, y: 0, z: home.z + beside.z, scale: beside.scale, cut };
+      const seconds = cut ? WIN_SCENE_S : length;
+      const who = (seat: number) => ({ name: seats[seat].name, look: seats[seat].look, color: seat === 0 ? YOU : RIVAL });
+      kit.host.play({ key, art, scorer: who(by), victim: who(1 - by), dir: by === 0 ? 1 : -1, at: kit.host.clock() + 0.03, length: seconds, rate });
+      stageBurst(seconds + 0.6);
+      if (art === 'stamp' && cell !== null) setStamped({ key, cell, tone: by === 0 ? YOU : RIVAL });
+    });
+    return true;
+  };
+  // A new shot (or a new board) takes the stage back.
+  const stopScene = useCallback(() => kit?.host.stop(), [kit]);
+  useEffect(() => cue.subscribe((e) => { if (e.kind === 'reset') stopScene(); }), [cue, stopScene]);
+  const onScene = useCallback((on: boolean) => {
+    const root = host.current?.closest('[data-match-stage]');
+    if (root && root.hasAttribute('data-scene') !== on) root.toggleAttribute('data-scene', on);
+  }, []);
+
   const lab = useStageLab();
   useEffect(() => (lab && shooting && boxes ? lab.shooter({ shoot: (seat, target, kind, kick) => { if (target.cell !== undefined) shoot(seat, target.cell, kind === 'big' ? 'in' : kind, kick); }, targets: LAB_CELLS }) : undefined), [lab, shooting, boxes, shoot]);
 
@@ -199,7 +243,10 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       const match = state.matchId;
       added.forEach((c) => {
         const seat = seatOf(c.claimantUserId) ?? 1;
-        const flies = shooting && shoot(seat, c.cellIndex, lineWon && (full || c.claimantUserId === state.winnerUserId) ? 'win' : 'in');
+        const wins = lineWon && (full || c.claimantUserId === state.winnerUserId);
+        stopScene();
+        const flies = shooting && shoot(seat, c.cellIndex, wins ? 'win' : 'in');
+        if (flies && !over) celebrate('gridSquare', seat, `${match}:${c.cellIndex}`, c.cellIndex);
         if (!flies) cue.onCorrect(seat);
         const put = () => setLanded((l) => (l.match === match ? { match, cells: new Set([...l.cells, c.cellIndex]) } : l));
         if (flies) later(KICK_LAND_MS, put);
@@ -208,14 +255,21 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     }
     if (miss && miss.key !== prev.miss) {
       const seat = seatOf(miss.userId) ?? 1;
-      if (shooting && miss.cell !== null && shoot(seat, miss.cell, 'off')) later(KICK_LAND_MS + 60, () => cue.onMiss(seat));
-      else cue.onMiss(seat);
+      if (shooting && miss.cell !== null && shoot(seat, miss.cell, 'off')) {
+        stopScene();
+        later(KICK_LAND_MS + 60, () => cue.onMiss(seat));
+        // (Right, but already on the board: that is not a wrong answer.)
+        if (!over && !miss.used) celebrate('gridMiss', 1 - seat, miss.key);
+      } else cue.onMiss(seat);
     }
     if (over && !prev.over) {
       const winner = full ? 0 : seatOf(state.winnerUserId);
       // A daily that ends short of nine is not a defeat (nor a draw): the player just stops there.
       if (solo && !full) cue.onTurn(null);
-      else if (shooting && lineWon) later(KICK_LAND_MS + 500, () => cue.onWin(winner));
+      else if (shooting && lineWon) {
+        later(KICK_LAND_MS + 500, () => cue.onWin(winner));
+        if (winner !== null && !solo) celebrate('gridWon', winner, `${state.matchId}:won`);
+      }
       else cue.onWin(winner);
     }
     played.current = { match: state.matchId, claims: new Set(state.claims.map((c) => c.cellIndex)), over, miss: miss?.key ?? null };
@@ -305,7 +359,12 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
     const n = next.mouth;
     if (before.hits !== next.hits || before.turn !== next.turn || before.tense !== next.tense || before.tall !== next.tall || m.x !== n.x || m.y !== n.y || m.w !== n.w || m.h !== n.h) stageBurst(0.2);
   });
-  const scene = useMemo(() => <Suspense fallback={null}><GoalWallScene input={input} /></Suspense>, []);
+  const scene = useMemo(() => (
+    <>
+      <Suspense fallback={null}><GoalWallScene input={input} /></Suspense>
+      {kit && <kit.SceneDriver host={kit.host} place={() => scenePlace.current} onFrame={() => onScene(true)} onEnd={() => onScene(false)} />}
+    </>
+  ), [kit, onScene]);
 
   // The camera leans in on the square you picked.
   const shot = useRef<StageShot | null>(null);
@@ -336,14 +395,14 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
       {board(shown)}
       {line && <GridWinLine cells={line} tone={state.winnerUserId === selfUserId ? 'self' : 'rival'} />}
       {boxes && !line && [...mine.map((cell) => [cell, YOU] as const), ...theirs.map((cell) => [cell, RIVAL] as const)].map(([cell, tone]) => (
-        <span key={`${tone}-${cell}`} aria-hidden data-grid-threat={cell} className="pointer-events-none absolute animate-pulse rounded-[18px] border-[3px]" style={{ left: boxes.cells[cell].x, top: boxes.cells[cell].y, width: boxes.cells[cell].w, height: boxes.cells[cell].h, borderColor: tone, boxShadow: `0 0 22px ${tone}, inset 0 0 18px ${tone}55` }} />
+        <span key={`${tone}-${cell}`} aria-hidden data-grid-threat={cell} className="pointer-events-none absolute animate-pulse rounded-xl border-[3px]" style={{ left: boxes.cells[cell].x, top: boxes.cells[cell].y, width: boxes.cells[cell].w, height: boxes.cells[cell].h, borderColor: tone, boxShadow: `0 0 22px ${tone}, inset 0 0 18px ${tone}55` }} />
       ))}
       {boxes && usedKey && usedCell !== null && boxes.cells[usedCell] && (
         <motion.span
           key={`used-${usedKey}`}
           aria-hidden
           data-grid-used={usedCell}
-          className="pointer-events-none absolute z-10 rounded-[18px] border-4 border-brand-yellow shadow-[0_0_26px_rgba(255,200,0,0.9),inset_0_0_18px_rgba(255,200,0,0.45)]"
+          className="pointer-events-none absolute z-10 rounded-xl border-4 border-brand-yellow"
           style={{ left: boxes.cells[usedCell].x, top: boxes.cells[usedCell].y, width: boxes.cells[usedCell].w, height: boxes.cells[usedCell].h }}
           initial={{ opacity: 0, scale: 1 }}
           animate={mode.reduced ? { opacity: [0, 1, 1, 0] } : { opacity: [0, 1, 0.35, 1, 0.35, 1, 1, 0], scale: [1.18, 1, 1.05, 1, 1.05, 1, 1, 1] }}
@@ -355,16 +414,17 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
           key={`tried-${tried.key}`}
           role="status"
           data-grid-tried={tried.cell}
-          className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[18px] border-2 border-brand-red-soft bg-brand-red-rust-deep/90 px-1.5 text-center shadow-[0_0_18px_rgba(255,75,75,0.55)]"
+          className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl border-2 border-brand-red-soft bg-brand-red-rust-deep/90 px-1.5 text-center"
           style={{ left: boxes.cells[tried.cell].x, top: boxes.cells[tried.cell].y, width: boxes.cells[tried.cell].w, height: boxes.cells[tried.cell].h }}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: [0, 1, 1, 0], scale: mode.reduced ? 1 : [0.9, 1, 1, 1] }}
           transition={{ duration: TRIED_SHOWN_MS / 1000, delay: tried.delayMs / 1000, times: [0, 0.1, 0.85, 1], ease: 'easeOut' }}
         >
           <span aria-hidden className="font-poppins text-sm font-black leading-none text-brand-red-soft">✕</span>
-          <span dir="auto" className="line-clamp-3 w-full font-poppins text-[11px] font-black leading-tight text-white line-through decoration-brand-red-soft decoration-2 [overflow-wrap:anywhere]">{tried.name}</span>
+          <span dir="auto" className="line-clamp-3 w-full font-poppins text-xs font-black leading-tight text-white line-through decoration-brand-red-soft decoration-2 [overflow-wrap:anywhere]">{tried.name}</span>
         </motion.span>
       )}
+      {stamped && boxes && boxes.cells[stamped.cell] && <StampMark key={stamped.key} box={boxes.cells[stamped.cell]} tone={stamped.tone} />}
       {impact && boxes && mode.wall && <Impact key={impact.id} box={boxes.cells[impact.cell]} tone={impact.tone} off={impact.off} />}
     </div>
   );
@@ -394,6 +454,7 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
             </div>
           </div>
         ),
+        over: kit && <kit.SceneLayer host={kit.host} />,
         pins: (
           <>
             <SetPin at={place} width={WALL_W} className="pointer-events-auto">
@@ -411,11 +472,21 @@ export function GridWallStage({ state, selfUserId, locale, seats, theme = null, 
   );
 }
 
+/** The Stamp: the square gets one too, as he slams the first one down. */
+function StampMark({ box, tone }: { box: WallRect; tone: string }) {
+  return (
+    <motion.span aria-hidden className="pointer-events-none absolute z-20 grid place-items-center" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+      initial={{ scale: 2.4, opacity: 0, rotate: -30 }} animate={{ scale: [2.4, 0.94, 1, 1], opacity: [0, 1, 1, 0], rotate: -14 }} transition={{ duration: 2.6, times: [0, 0.07, 0.12, 1], ease: 'easeOut' }}>
+      <span className="grid aspect-square w-[78%] place-items-center rounded-full border-[5px] border-double text-4xl font-black" style={{ borderColor: '#fff', color: '#fff', background: `${tone}66` }}>✓</span>
+    </motion.span>
+  );
+}
+
 /** The ball arriving: a ring off the square and pieces of it flying (red and short when it comes back out). */
 function Impact({ box, tone, off }: { box: WallRect; tone: string; off: boolean }) {
   return (
     <span aria-hidden className="pointer-events-none absolute z-20" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
-      <motion.span className="absolute inset-0 rounded-[18px]" style={{ background: off ? tone : '#fff' }} initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: off ? 0.5 : 0.35 }} />
+      <motion.span className="absolute inset-0 rounded-xl" style={{ background: off ? tone : '#fff' }} initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: off ? 0.5 : 0.35 }} />
       <motion.span className="absolute inset-0 rounded-full border-[5px]" style={{ borderColor: tone }} initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: off ? 1.3 : 2.1, opacity: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }} />
       {Array.from({ length: off ? 6 : 14 }, (_, i) => {
         const a = (i / (off ? 6 : 14)) * Math.PI * 2 + 0.3;

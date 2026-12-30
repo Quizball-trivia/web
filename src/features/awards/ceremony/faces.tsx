@@ -30,9 +30,9 @@ import { MomentCard } from './kit';
 /** An engraved plate under an item. */
 export function Plate({ lines, metal = GOLD }: { lines: string[]; metal?: Metal }) {
   return (
-    <div className="rounded-[6px] px-2.5 py-1.5 text-center font-poppins leading-tight" style={{ backgroundColor: metal.dark, color: metal.pale }} data-plate>
+    <div className="rounded-lg px-2.5 py-1.5 text-center font-poppins leading-tight" style={{ backgroundColor: metal.dark, color: metal.pale }} data-plate>
       {lines.map((l, i) => (
-        <p key={i} className={i === 0 ? 'truncate text-[11px] font-extrabold uppercase' : 'truncate text-[8.5px] font-bold uppercase tracking-[0.12em] opacity-80'}>
+        <p key={i} className={i === 0 ? 'truncate text-xs font-extrabold ' : 'truncate text-[8.5px] font-bold opacity-80'}>
           {l}
         </p>
       ))}
@@ -104,8 +104,8 @@ function TitleFace({ text, you }: { text: string; you: You }) {
       <div className="w-[58%]">
         <AvatarPreview customization={you.look} width="100%" />
       </div>
-      <div className="-mt-1 w-full rounded-[12px] bg-[#0E1B3D] px-3 py-3 text-center ring-1 ring-white/10">
-        <p className="truncate font-poppins text-[14px] font-extrabold uppercase text-white">{you.nick}</p>
+      <div className="-mt-1 w-full rounded-xl bg-[#0E1B3D] px-3 py-3 text-center ring-1 ring-line">
+        <p className="truncate font-poppins text-sm font-extrabold text-white">{you.nick}</p>
         <div className="mt-1.5 flex justify-center">
           <PlayerTitle title={{ text, seal: 'gold' }} size="lg" />
         </div>
@@ -182,7 +182,7 @@ function FlagStarFace() {
   return (
     <div className="flex size-full flex-col items-center justify-center gap-4">
       <div className="relative w-[78%]">
-        <NationFlag className="block w-full rounded-[6px]" />
+        <NationFlag className="block w-full rounded-lg" />
         <svg viewBox="0 0 24 23" className="absolute -right-[8%] -top-[18%] w-[30%]" aria-hidden>
           <path d="M12 0 L15 8 L24 8 L17 13 L20 22 L12 17 L4 22 L7 13 L0 8 L9 8 Z" fill={GOLD.base} stroke={GOLD.dark} strokeWidth="1" />
         </svg>
@@ -211,8 +211,8 @@ function SpecialTitleFace({ you, children }: { you: You; children: ReactNode }) 
       <div className="w-[58%]">
         <AvatarPreview customization={you.look} width="100%" />
       </div>
-      <div className="-mt-1 flex w-full flex-col items-center rounded-[12px] bg-[#0E1B3D] px-3 py-3 text-center ring-1 ring-white/10">
-        <p className="truncate font-poppins text-[14px] font-extrabold uppercase text-white">{you.nick}</p>
+      <div className="-mt-1 flex w-full flex-col items-center rounded-xl bg-[#0E1B3D] px-3 py-3 text-center ring-1 ring-line">
+        <p className="truncate font-poppins text-sm font-extrabold text-white">{you.nick}</p>
         <div className="mt-1.5">{children}</div>
       </div>
     </div>
@@ -224,7 +224,7 @@ function CrestFace() {
   return (
     <div className="flex size-full flex-col items-center justify-center gap-4">
       <PageCrestFor page={page} className="w-[52%]" />
-      <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">{page ? `${page.name} · page complete` : 'Page complete'}</p>
+      <p className="font-poppins text-xs font-bold text-white/70">{page ? `${page.name} · page complete` : 'Page complete'}</p>
     </div>
   );
 }
@@ -264,8 +264,8 @@ function faceFor(award: AwardDef, item: AwardItem, you: You): ReactNode {
       if (isCloth(award.id)) return <ClothFrameFace award={award.id} you={you} />;
       return <FrameFace award={award.id} you={you} />;
     case 'title':
-      if (award.id === 'every-title') return <SpecialTitleFace you={you}><WovenTitleLabel text="Name on the Shirt" className="text-[13px]" /></SpecialTitleFace>;
-      if (award.id === 'perfect-season') return <SpecialTitleFace you={you}><MarbleSeal className="text-[11px]" /></SpecialTitleFace>;
+      if (award.id === 'every-title') return <SpecialTitleFace you={you}><WovenTitleLabel text="Name on the Shirt" className="text-sm" /></SpecialTitleFace>;
+      if (award.id === 'perfect-season') return <SpecialTitleFace you={you}><MarbleSeal className="text-xs" /></SpecialTitleFace>;
       return <TitleFace text={item.name} you={you} />;
     case 'featured_sticker':
       return (
@@ -294,7 +294,7 @@ function faceFor(award: AwardDef, item: AwardItem, you: You): ReactNode {
           art={
             <div className="relative aspect-square w-full">
               <GameItem game={g.id} />
-              <GoatStamp top="S3 · GOAT" bottom={g.name} className="absolute -bottom-[4%] -right-[8%] size-[44%] -rotate-12 rounded-full bg-[#070D1F] text-[12px]" />
+              <GoatStamp top="S3 · GOAT" bottom={g.name} className="absolute -bottom-[4%] -right-[8%] size-[44%] -rotate-12 rounded-full bg-[#070D1F] text-xs" />
             </div>
           }
           lines={[g.item, `S3 · GOAT · ${g.name}`]}

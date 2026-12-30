@@ -5,6 +5,7 @@ import { LAST_AUCTION_MATCH_KEY, useAuctionActiveMatchStore } from '@/stores/auc
 import { reconnectSocket } from '@/lib/realtime/socket-client';
 import { useRealtimeMatchSocket } from '@/lib/realtime/useRealtimeConnection';
 import { REACTION_EVERY_MS } from './pace';
+import { AUCTION2_REACTIONS } from './types';
 import type {
   Auction2FinishedPayload,
   Auction2FormationName,
@@ -51,7 +52,7 @@ export interface UseAuction2MatchResult {
   setLineup: (formation: string, order: string[]) => void;
   forfeit: () => void;
   /** A reaction for the room. At most one every two seconds: more are dropped here. */
-  react?: (kind: Auction2ReactionKind) => void;
+  react?: (kind: Auction2ReactionKind) => boolean | void;
   /** The host of a friendly table: how fast the league plays. */
   setSpeed?: (speed: number) => void;
   /** The reactions the room has just seen, oldest first (each drops out a few seconds after it came). */
@@ -91,9 +92,9 @@ function forgetActiveAuctionMatch(): void {
 }
 
 /**
- * Live Auction 2.0 match for this user. The server sends the whole public
- * state with every change, so there is nothing to reconcile here: keep the
- * newest version, drop anything older.
+ * Live Auction 2.0 match for this user. Every change arrives here as the whole
+ * public state (`lib/realtime/auction2-patches` rebuilds it), so there is
+ * nothing to reconcile: keep the newest version, drop anything older.
  */
 export function useAuction2Match(params: {
   enabled: boolean;
@@ -196,11 +197,12 @@ export function useAuction2Match(params: {
     // this screen existed, and it reconnects on its own after a drop: ask.
     const sync = () => {
       const matchId = stateRef.current?.matchId;
-      socket.emit('auction2:sync', matchId ? { matchId } : {});
+      socket.emit('auction2:sync', matchId ? { matchId, patches: true } : { patches: true });
     };
 
     const onReaction = (payload: Auction2ReactionPayload) => {
-      if (payload.matchId !== stateRef.current?.matchId) return;
+      // (One this page is too old to know is nothing it can show.)
+      if (payload.matchId !== stateRef.current?.matchId || !AUCTION2_REACTIONS.includes(payload.kind)) return;
       // Kept a little: the room shows each one at its sender's seat, the newest of a seat replacing his last.
       setReactions((shown) => [...shown.filter((entry) => entry.seatId !== payload.seatId).slice(-11), payload]);
     };
@@ -208,6 +210,7 @@ export function useAuction2Match(params: {
     socket.on('auction2:finished', onFinished);
     socket.on('auction2:error', onError);
     socket.on('auction2:reaction', onReaction);
+    socket.on('auction2:emote', onReaction);
     socket.on('connect', sync);
     if (socket.connected) sync();
     // A phone that slept: the connection may be gone, or have missed what happened meanwhile.
@@ -223,6 +226,7 @@ export function useAuction2Match(params: {
       socket.off('auction2:finished', onFinished);
       socket.off('auction2:error', onError);
       socket.off('auction2:reaction', onReaction);
+      socket.off('auction2:emote', onReaction);
       socket.off('connect', sync);
     };
   }, [enabled, selfUserId, socket]);
@@ -231,7 +235,7 @@ export function useAuction2Match(params: {
   const payAwaited = enabled && finished?.payoutPending ? finished.matchId : null;
   useEffect(() => {
     if (!payAwaited) return;
-    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited }); }, PAY_CHECK_MS);
+    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited, patches: true }); }, PAY_CHECK_MS);
     return () => window.clearInterval(timer);
   }, [payAwaited, socket]);
 
@@ -302,9 +306,10 @@ export function useAuction2Match(params: {
   const react = useCallback((kind: Auction2ReactionKind) => {
     const current = stateRef.current;
     const now = Date.now();
-    if (!current || now - lastReactAt.current < REACTION_EVERY_MS) return;
+    if (!current || now - lastReactAt.current < REACTION_EVERY_MS) return false;
     lastReactAt.current = now;
     socket.emit('auction2:react', { matchId: current.matchId, kind });
+    return true;
   }, [socket]);
 
   const setSpeed = useCallback((speed: number) => {

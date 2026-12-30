@@ -50,7 +50,7 @@ export function MatchCountdownPuck({
   return (
     <div className={cn('flex flex-col items-center', className)}>
       {!waiting && label ? (
-        <div className="w-full min-w-0 text-balance text-center font-poppins text-[clamp(0.55rem,1.8cqw,0.7rem)] font-semibold uppercase leading-tight tracking-[0.16em] text-brand-yellow">
+        <div className="w-full min-w-0 text-balance text-center font-poppins text-[clamp(0.55rem,1.8cqw,0.7rem)] font-semibold leading-tight text-brand-yellow">
           {label}
         </div>
       ) : null}
@@ -63,13 +63,13 @@ export function MatchCountdownPuck({
           'flex items-center justify-center rounded-full border-4',
           waiting ? 'mt-0' : 'mt-2',
           waiting
-            ? 'border-white/18 bg-white/8 shadow-[0_0_28px_rgba(28,176,246,0.22)] backdrop-blur-sm'
-            : 'border-brand-cyan bg-brand-blue shadow-[0_0_60px_rgba(28,176,246,0.45)]',
+            ? 'border-line bg-line/50 backdrop-blur-sm'
+            : 'border-brand-cyan bg-brand-blue ',
           tokens.circle,
         )}
       >
         {waiting ? (
-          <span className="font-poppins text-[clamp(1rem,5cqw,1.75rem)] font-black uppercase tracking-[0.08em] text-white">
+          <span className="font-poppins text-[clamp(1rem,5cqw,1.75rem)] font-black text-white">
             VS
           </span>
         ) : (
@@ -79,7 +79,7 @@ export function MatchCountdownPuck({
         )}
       </motion.div>
       {!waiting && durationMs ? (
-        <div className={cn('mt-3 h-1 overflow-hidden rounded-full bg-white/15', tokens.bar)}>
+        <div className={cn('mt-3 h-1 overflow-hidden rounded-full bg-line/80', tokens.bar)}>
           <motion.div
             key={`bar-${runKey}`}
             initial={{ width: '0%' }}

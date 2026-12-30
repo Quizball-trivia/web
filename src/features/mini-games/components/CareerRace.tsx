@@ -175,18 +175,18 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
       backHref={backHref}
       title={t('Career Race')}
       subtitle={t('The transfer trail reveals — buzz before your rival')}
-      accent="#1CB0F6"
-      headerRight={<StatPill label={t('You · AI')} value={`${youScore} · ${aiScore}`} color="#1CB0F6" />}
+      accent="#7FA4FF"
+      headerRight={<StatPill label={t('You · AI')} value={`${youScore} · ${aiScore}`} color="#7FA4FF" />}
     >
       <AnimatePresence mode="wait">
         {phase === 'idle' && (
           <motion.div key="idle" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <div className="text-5xl">🛤️</div>
-            <div className="font-poppins text-xl font-black uppercase text-brand-cyan">{t('Career Race')}</div>
-            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/60">
+            <div className="font-poppins text-xl font-black text-white/70">{t('Career Race')}</div>
+            <p className="max-w-xs font-poppins text-sm font-semibold leading-snug text-white/70">
               {t('Clubs appear one by one. Buzz early for 100 points — every extra club cuts the prize. Wrong buzz and you are out of the round. Best of {n}.', { n: ROUNDS })}
             </p>
-            <button type="button" onClick={beginGame} className="h-14 w-full max-w-xs rounded-2xl bg-brand-cyan font-poppins text-lg font-black uppercase tracking-wide text-black">
+            <button type="button" onClick={beginGame} className="h-14 w-full max-w-xs rounded-2xl bg-raised font-poppins text-lg font-black text-white">
               {t('Start race')}
             </button>
           </motion.div>
@@ -195,8 +195,8 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
         {phase !== 'idle' && phase !== 'over' && player && (
           <motion.div key={`round-${roundIdx}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex flex-1 flex-col">
             <div className="mb-2 flex items-center justify-between">
-              <span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/40">{t('Round {n} / {total}', { n: roundIdx + 1, total: ROUNDS })}</span>
-              <span className="rounded-full bg-brand-yellow/15 px-2.5 py-0.5 font-poppins text-[10px] font-black uppercase text-brand-yellow">
+              <span className="font-poppins text-xs font-black text-white/50">{t('Round {n} / {total}', { n: roundIdx + 1, total: ROUNDS })}</span>
+              <span className="rounded-full bg-brand-yellow/15 px-2.5 py-0.5 font-poppins text-xs font-black text-brand-yellow">
                 {t('Buzz now: {pts} pts', { pts: buzzPoints(revealed) })}
               </span>
             </div>
@@ -210,16 +210,16 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
                     key={club + i}
                     initial={false}
                     animate={{ opacity: shown ? 1 : 0.25 }}
-                    className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2 ${shown ? 'border-brand-cyan/40 bg-brand-cyan/[0.07]' : 'border-white/5 bg-white/[0.02]'}`}
+                    className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2 ${shown ? 'border-brand-cyan/40 bg-brand-cyan/[0.07]' : 'border-line bg-line/30'}`}
                   >
-                    <span className="font-poppins text-[10px] font-black tabular-nums text-white/35">{i + 1}</span>
+                    <span className="font-poppins text-xs font-black tabular-nums text-white/50">{i + 1}</span>
                     {shown ? (
                       <>
                         <ClubCrest club={club} size={20} />
                         <span className="font-poppins text-sm font-bold text-white">{club}</span>
                       </>
                     ) : (
-                      <span className="font-poppins text-sm font-bold text-white/20">???</span>
+                      <span className="font-poppins text-sm font-bold text-white/50">???</span>
                     )}
                     {shown && i === revealed - 1 && <ArrowRight className="ml-auto size-3.5 text-brand-cyan/60" />}
                   </motion.div>
@@ -236,25 +236,25 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
                       type="button"
                       onClick={buzz}
                       disabled={youOut}
-                      className={`flex h-14 items-center justify-center gap-2 rounded-2xl font-poppins text-lg font-black uppercase tracking-wide ${
-                        youOut ? 'bg-white/[0.04] text-white/25' : 'bg-brand-yellow text-black'
+                      className={`flex h-14 items-center justify-center gap-2 rounded-2xl font-poppins text-lg font-black ${
+                        youOut ? 'bg-line/30 text-white/50' : 'bg-brand-yellow text-black'
                       }`}
                     >
                       <Zap className="size-5" /> {youOut ? t('Locked out') : t('BUZZ!')}
                     </button>
-                    <p className="text-center font-poppins text-[10px] font-semibold text-white/35">
+                    <p className="text-center font-poppins text-xs font-semibold text-white/50">
                       {aiOut ? t('Rival buzzed wrong — they are out!') : t('Your rival is watching the same trail…')}
                     </p>
                   </motion.div>
                 )}
 
                 {phase === 'typing' && (
-                  <motion.div key="type" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`rounded-2xl border-2 p-3 ${wrongFlash ? 'border-brand-red bg-brand-red/10' : 'border-brand-yellow/50 bg-white/[0.04]'}`}>
-                    <div className="mb-2 h-1 overflow-hidden rounded-full bg-white/10">
-                      <div className={`h-full rounded-full transition-[width] duration-100 ${typeBar < 0.3 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${typeBar * 100}%` }} />
+                  <motion.div key="type" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`rounded-2xl border-2 p-3 ${wrongFlash ? 'border-brand-red bg-brand-red/10' : 'border-line bg-line/30'}`}>
+                    <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/50">
+                      <div className={`h-full rounded-full transition-[width] duration-100 ${typeBar < 0.3 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${typeBar * 100}%` }} />
                     </div>
                     {wrongFlash ? (
-                      <div className="py-1.5 text-center font-poppins text-sm font-black uppercase text-brand-red">{t('Wrong — locked out!')}</div>
+                      <div className="py-1.5 text-center font-poppins text-sm font-black text-brand-red">{t('Wrong — locked out!')}</div>
                     ) : (
                       <div className="flex gap-1.5">
                         <input
@@ -263,9 +263,9 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
                           onChange={(e) => setInput(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && submit()}
                           placeholder={t('Whose career is this?')}
-                          className="h-11 min-w-0 flex-1 rounded-xl border-2 border-white/10 bg-surface-input px-3 font-poppins text-sm font-bold text-white placeholder:text-white/30 focus:border-brand-yellow focus:outline-none"
+                          className="h-11 min-w-0 flex-1 rounded-xl border-2 border-line bg-raised px-3 font-poppins text-sm font-bold text-white placeholder:text-white/50 focus:border-brand-yellow focus:outline-none"
                         />
-                        <button type="button" onClick={submit} className="h-11 shrink-0 rounded-xl bg-brand-yellow px-4 font-poppins text-sm font-black uppercase text-black">
+                        <button type="button" onClick={submit} className="h-12 shrink-0 rounded-xl bg-brand-yellow px-4 font-poppins text-sm font-black text-black">
                           {t('Go')}
                         </button>
                       </div>
@@ -275,16 +275,16 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
 
                 {phase === 'ai-buzz' && (
                   <motion.div key="aibuzz" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="rounded-2xl border-2 border-brand-red-soft/40 bg-brand-red-soft/[0.07] p-4 text-center">
-                    <span className="font-poppins text-sm font-black uppercase tracking-wide text-brand-red-soft">{t('⚡ Rival buzzes…')}</span>
+                    <span className="font-poppins text-sm font-black text-brand-red-soft">{t('⚡ Rival buzzes…')}</span>
                   </motion.div>
                 )}
 
                 {phase === 'round-over' && result && (
-                  <motion.div key="ro" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1.5 rounded-2xl border-2 border-white/10 bg-white/[0.04] p-4 text-center">
-                    <div className={`font-poppins text-lg font-black uppercase ${result.winner === 'you' ? 'text-brand-green-light' : result.winner === 'ai' ? 'text-brand-red' : 'text-white/60'}`}>
+                  <motion.div key="ro" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-1.5 rounded-2xl border-2 border-line bg-line/30 p-4 text-center">
+                    <div className={`font-poppins text-lg font-black ${result.winner === 'you' ? 'text-brand-green-light' : result.winner === 'ai' ? 'text-brand-red' : 'text-white/70'}`}>
                       {result.winner === 'you' ? t('+{pts} — yours!', { pts: result.points }) : result.winner === 'ai' ? t('Rival takes {pts}', { pts: result.points }) : t('Nobody got it')}
                     </div>
-                    <p className="font-poppins text-xs font-semibold text-white/55">
+                    <p className="font-poppins text-xs font-semibold text-white/70">
                       {t('It was {name}', { name: player.name })}
                     </p>
                   </motion.div>
@@ -297,11 +297,11 @@ export function CareerRace({ backHref }: { backHref?: string } = {}) {
         {phase === 'over' && (
           <motion.div key="over" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <div className="text-5xl">{youScore > aiScore ? '🏆' : youScore < aiScore ? '🤖' : '🤝'}</div>
-            <div className={`font-poppins text-2xl font-black uppercase ${youScore > aiScore ? 'text-brand-green-light' : youScore < aiScore ? 'text-brand-red' : 'text-white/70'}`}>
+            <div className={`font-poppins text-2xl font-black ${youScore > aiScore ? 'text-brand-green-light' : youScore < aiScore ? 'text-brand-red' : 'text-white/70'}`}>
               {youScore > aiScore ? t('You win the race!') : youScore < aiScore ? t('Rival wins') : t('Draw')}
             </div>
             <p className="font-poppins text-sm font-bold text-white">{youScore} · {aiScore}</p>
-            <button type="button" onClick={beginGame} className="mt-2 w-full max-w-xs rounded-2xl bg-brand-cyan py-3.5 font-poppins text-base font-black uppercase text-black">
+            <button type="button" onClick={beginGame} className="mt-2 w-full max-w-xs rounded-2xl bg-raised py-3.5 font-poppins text-base font-black text-white">
               {t('Race again')}
             </button>
           </motion.div>

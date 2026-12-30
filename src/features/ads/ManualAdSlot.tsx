@@ -73,7 +73,7 @@ function DisplayAd({ slot }: { slot: string }) {
 
   return (
     <section aria-label="Advertisement" className="mx-auto my-8 w-full max-w-[728px] px-3">
-      <p className="mb-2 text-center text-xs text-white/50">Advertisement</p>
+      <p className="mb-2 text-center text-xs text-white/70">Advertisement</p>
       <ins
         ref={adRef}
         className="adsbygoogle"
@@ -83,7 +83,7 @@ function DisplayAd({ slot }: { slot: string }) {
         data-ad-format="horizontal"
         data-full-width-responsive="true"
       />
-      <button type="button" onClick={reopenAdPrivacyChoices} className="mx-auto mt-3 block text-xs text-white/50 underline underline-offset-4 hover:text-white">
+      <button type="button" onClick={reopenAdPrivacyChoices} className="mx-auto mt-3 block text-xs text-white/70 underline underline-offset-4 hover:text-white">
         Privacy and cookie settings
       </button>
     </section>

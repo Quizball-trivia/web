@@ -4,7 +4,7 @@ import { HonourCard } from '@/features/awards/card/HonourCard';
 import { completionFrame } from '@/features/awards/profile/completion';
 import { STORE_FRAME_BY_ID, TIERS, tierLabel } from '@/features/flair/catalog';
 import { YOU_PRESET } from '@/features/stage-games/fixtures';
-import { BOARD_CLUB_IDS } from '@/features/leaderboard/boards';
+import { BOARD_CLUB_IDS } from '@/lib/fanClubs';
 import type { AvatarCustomization } from '@/types/game';
 import { COMPLETION_FRAME_OPTIONS, EARNED_FRAMES, STORE_FRAMES_SHOWN, completionId, frameRef } from './loadout';
 
@@ -33,24 +33,24 @@ export function CardFramesGrid() {
   return (
     <div className="min-h-dvh bg-surface-page p-6 font-poppins text-white" data-frames-grid>
       <section className="mb-10" data-frames-40>
-        <h2 className="mb-4 text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-yellow">40 px · leaderboard row</h2>
+        <h2 className="mb-4 text-sm font-extrabold text-brand-yellow">40 px · leaderboard row</h2>
         <div className="flex flex-wrap items-end gap-2.5">
           {frames.map((f, i) => (
             <figure key={`${f.choice}-${f.tier}`} className="flex flex-col items-center gap-1" data-strip-frame={f.choice}>
               <div style={{ width: 40 }}>{card(f, i, true)}</div>
-              <figcaption className="w-[52px] truncate text-center text-[8px] font-bold uppercase text-white/45">{f.name}</figcaption>
+              <figcaption className="w-[52px] truncate text-center text-xs font-bold text-white/50">{f.name}</figcaption>
             </figure>
           ))}
         </div>
       </section>
       {[120, 300].map((w) => (
         <section key={w} className="mb-10">
-          <h2 className="mb-4 text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-yellow">{w} px</h2>
+          <h2 className="mb-4 text-sm font-extrabold text-brand-yellow">{w} px</h2>
           <div className="flex flex-wrap gap-5">
             {frames.map((f, i) => (
               <figure key={`${f.choice}-${f.tier}`} className="flex flex-col items-center gap-2" data-grid-frame={f.choice}>
                 <div style={{ width: w }}>{card(f, i, false)}</div>
-                <figcaption className="max-w-[120px] truncate text-[10px] font-bold uppercase text-white/50">{f.name}</figcaption>
+                <figcaption className="max-w-[120px] truncate text-xs font-bold text-white/70">{f.name}</figcaption>
               </figure>
             ))}
           </div>

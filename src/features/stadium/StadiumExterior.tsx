@@ -148,7 +148,7 @@ const concourseTexture = () =>
     ctx.font = '900 9px Poppins, Arial, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.fillText('QUIZBALL', 20, 104);
-    ctx.fillText('ZONE MATCH', 150, 104);
+    ctx.fillText('KICK OFF', 150, 104);
   });
 
 /** The roof's underside: steel trusses (top and bottom chords, diagonals) over dark cladding, a few service lights. */

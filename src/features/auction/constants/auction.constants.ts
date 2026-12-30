@@ -3,7 +3,6 @@ import type { PositionGroup } from '../types';
 /** Shared Poppins inline-style for auction UI text (font + tight metrics). */
 export const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
   letterSpacing: '0',
   lineHeight: 1,
 } as const;
@@ -21,8 +20,8 @@ export const AUCTION_PURPLE = '#6B2FB3';
 
 /** Quit/leave modal theme so it matches the auction card (vs the ranked blue). */
 export const AUCTION_QUIT_MODAL_THEME = {
-  background: 'linear-gradient(to bottom, #6B2FB3 35%, #401C6B)',
-  borderColor: '#401C6B',
+  background: 'var(--color-surface)',
+  borderColor: 'transparent',
 } as const;
 
 /** Podium / rank medal colours (gold, silver, bronze), neutral for 4th+. */

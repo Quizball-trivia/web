@@ -53,7 +53,7 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
   return (
     <div className="flex flex-1 flex-col">
       <TopBar wrap brand={c.brand} seconds={live ? Math.ceil(msLeft / 1000) : null} exitLabel={c.leave} onExit={onExit}
-        right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums" style={poppins}>{c.boardOf(state.index + 1, state.boards.length)}</span>} />
+        right={<span className="shrink-0 text-xs font-black text-white/70 tabular-nums" style={poppins}>{c.boardOf(state.index + 1, state.boards.length)}</span>} />
       <div className="mt-3 flex gap-2">
         <SeatCard name={c.you} avatar={seats[me].avatar} flair={seats[me].flair} tone="you" active={live && myTurn} score={state.scores[me]} />
         <SeatCard name={seats[rival].name} avatar={seats[rival].avatar} flair={seats[rival].flair} tone="rival" active={live && !myTurn} score={state.scores[rival]}
@@ -62,16 +62,16 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
       {live && <TimeBar className="mt-2" share={msLeft / totalMs} urgent={msLeft <= 10_000} />}
 
       <div className="mb-2 mt-2 min-h-[52px] text-center" aria-live="polite" data-cx-status>
-        <p className={cn("text-sm font-black uppercase tracking-wide", myTurn && live ? "text-brand-green-light" : "text-white/80")} style={poppins}>
+        <p className={cn("text-sm font-black", myTurn && live ? "text-brand-green-light" : "text-white/70")} style={poppins}>
           {state.phase === "name" ? (myTurn ? c.nameTitle : c.rivalNaming(seats[rival].name)) : state.phase === "turn" ? (myTurn ? c.yourTurn : c.rivalTurn(seats[rival].name)) : c.boardDone}
         </p>
         {notice && <p role="alert" className="mt-0.5 text-xs font-bold text-brand-yellow" data-cx-refused>{notice}</p>}
         {/* The result sheet has no button in a room (it moves on by itself), so focus stays on the board: read it out here. */}
         {state.phase === "reveal" && <span className="sr-only" data-cx-reveal-said>{[revealedLink && textIn(revealedLink, locale), `${c.you} ${state.scores[me]}`, `${seats[rival].name} ${state.scores[rival]}`].filter(Boolean).join(". ")}</span>}
         {last && !notice && (
-          <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-white/65">
+          <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-white/70">
             {lastLine(c, last, who(last.seat), last.seat === me)}
-            {rivalTry.length > 0 && <> · <span className="text-white/85">{namesOf(board, rivalTry, locale).join(", ")}</span></>}
+            {rivalTry.length > 0 && <> · <span className="text-white">{namesOf(board, rivalTry, locale).join(", ")}</span></>}
           </p>
         )}
       </div>
@@ -82,16 +82,16 @@ export function ConexionesDuelView({ locale, state, me, seats, selected, msLeft,
         bandTone={(s) => (s.by === null ? "none" : s.by === me ? "you" : "rival")}
         bandLabel={(s) => (s.by === null ? c.unsolved : who(s.by as CxSeat))} onToggle={onToggle} />
 
-      {state.phase === "turn" && <p className="mt-3 text-center text-[11px] font-bold text-white/55">{c.missesLeft(missesLeft)}</p>}
+      {state.phase === "turn" && <p className="mt-3 text-center text-xs font-bold text-white/70">{c.missesLeft(missesLeft)}</p>}
       <div className="flex-1" />
 
       {state.phase === "name" && state.nameOptions && (
-        <div className="mt-4 rounded-3xl bg-white/[0.07] p-3" data-cx-naming>
+        <div className="mt-4 rounded-3xl bg-line/50 p-3" data-cx-naming>
           <p className="text-center text-xs font-semibold text-white/70">{c.nameHint}</p>
           <div className="mt-2 grid gap-2">
             {state.nameOptions.map((o) => (
               <button key={o.en} type="button" disabled={!myTurn || pending} onClick={() => onName(o.en)}
-                className="min-h-12 rounded-2xl bg-brand-blue px-4 py-2 text-start text-sm font-bold text-white hover:bg-brand-blue/85 disabled:opacity-60">
+                className="min-h-12 rounded-2xl bg-raised px-4 py-2 text-start text-sm font-bold text-white hover:bg-line disabled:opacity-60">
                 {footballText(textIn(o, locale))}
               </button>
             ))}
@@ -121,19 +121,19 @@ function BoardSheet({ state, me, seats, locale, onNext }: { state: CxDuelState; 
   const naming = state.last && (state.last.kind === "named" || state.last.kind === "misnamed") ? state.last : null;
   return (
     <Sheet label={c.boardDone}>
-      <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75" style={poppins}>{c.boardOf(state.index + 1, state.boards.length)} · {c.boardDone}</p>
+      <p className="text-xs font-black text-white/70" style={poppins}>{c.boardOf(state.index + 1, state.boards.length)} · {c.boardDone}</p>
       {naming && g && (
-        <p className="mt-2 flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold">
+        <p className="mt-2 flex items-center gap-2 rounded-xl bg-line/80 px-3 py-2 text-sm font-bold">
           {naming.kind === "named" ? <Check className="size-4 shrink-0 text-brand-green-light" /> : <X className="size-4 shrink-0 text-brand-red-light" />}
           <span className="min-w-0">{footballText(textIn(g.link, locale))}</span>
         </p>
       )}
       <div className="mt-3 space-y-1.5">
         {([me, me === 0 ? 1 : 0] as CxSeat[]).map((seat) => (
-          <div key={seat} className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3 py-2">
+          <div key={seat} className="flex items-center gap-2 rounded-xl bg-line/50 px-3 py-2">
             <DuelAvatar customization={seats[seat].avatar} size="xs" />
             <span className="min-w-0 flex-1 truncate text-sm font-bold">{seat === me ? c.you : seats[seat].name}</span>
-            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", gained[seat] > 0 ? "bg-brand-green-light text-black" : "bg-white/15 text-white/70")} style={poppins}>+{gained[seat]}</span>
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums", gained[seat] > 0 ? "bg-brand-green-light text-black" : "bg-line/80 text-white/70")} style={poppins}>+{gained[seat]}</span>
             <span className="w-8 text-right text-lg font-black tabular-nums" style={poppins}>{state.scores[seat]}</span>
           </div>
         ))}
@@ -159,8 +159,8 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
         scores={[state.scores[me], state.scores[rival]]}>
         {state.result?.reason === "forfeit" && <p className="mt-1 text-sm font-bold opacity-70">{c.byForfeit}</p>}
       </ResultSeats>
-      <div className="mt-4 rounded-2xl bg-white/[0.06] p-3">
-        <p className="text-xs font-black uppercase tracking-wide text-white/55" style={poppins}>{c.boards}</p>
+      <div className="mt-4 rounded-2xl bg-line/30 p-3">
+        <p className="text-xs font-black text-white/70" style={poppins}>{c.boards}</p>
         <div className="mt-2 grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-x-2 gap-y-1.5 text-center text-sm font-black tabular-nums" style={poppins}>
           {([me, rival] as CxSeat[]).map((seat) => (
             <div key={seat} className="contents">
@@ -168,7 +168,7 @@ export function ConexionesDuelResult({ locale, state, me, seats, onRoom, onLeave
               {Array.from({ length: state.boards.length }, (_, i) => {
                 const p = state.perBoard[i];
                 const v = p ? p[seat] : null;
-                return <span key={i} className={cn("rounded-lg py-1", v === null ? "bg-white/[0.04] text-white/30" : v > 0 ? (seat === me ? "bg-brand-green text-black" : "bg-brand-blue text-white") : "bg-white/10 text-white/60")}>{v ?? "–"}</span>;
+                return <span key={i} className={cn("rounded-lg py-1", v === null ? "bg-line/30 text-white/50" : v > 0 ? (seat === me ? "bg-friends text-white" : "bg-tictactoe text-white") : "bg-line/50 text-white/70")}>{v ?? "–"}</span>;
               })}
             </div>
           ))}

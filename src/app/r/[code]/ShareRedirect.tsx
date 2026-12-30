@@ -9,7 +9,7 @@ export function ShareRedirect({ href, label }: { href: string; label: string }) 
   useEffect(() => { router.replace(href); }, [href, router]);
   return (
     <main className="flex min-h-dvh items-center justify-center bg-surface-page-alt p-6">
-      <Link href={href} className="rounded-full bg-brand-green px-8 py-4 text-base font-black uppercase text-white">{label}</Link>
+      <Link href={href} className="rounded-xl bg-brand-yellow px-8 py-4 text-base font-black text-play-ink">{label}</Link>
     </main>
   );
 }

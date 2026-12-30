@@ -44,7 +44,7 @@ export function BidTicker({
                   from={-260}
                   landingRotate={4}
                   duration={0.85}
-                  className="pointer-events-none absolute -top-2.5 right-2 z-30 flex items-center gap-1 rounded-lg bg-brand-red px-2.5 py-1 font-poppins text-xs font-black uppercase tracking-wide text-white shadow-[0_4px_14px_rgba(255,75,75,0.55)]"
+                  className="pointer-events-none absolute -top-2.5 right-2 z-30 flex items-center gap-1 rounded-lg bg-brand-red px-2.5 py-1 font-poppins text-xs font-black text-play-ink"
                 >
                   <span>⚠️</span>
                   {t('auctionGame.outbid')}
@@ -55,16 +55,16 @@ export function BidTicker({
                 animate={{ opacity: isLatest ? 1 : 0.6, x: 0, height: 'auto' }}
                 exit={{ opacity: 0, x: 30, height: 0 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className={`flex items-center gap-2.5 rounded-[12px] border-2 px-3.5 py-2.5 ${
+                className={`flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-2.5 ${
                   isHuman ? 'border-brand-green bg-brand-green/5' : 'border-brand-red-deep bg-brand-red/5'
-                } ${isLatest ? 'shadow-[0_0_14px_rgba(0,0,0,0.35)]' : ''}`}
+                } ${isLatest ? '' : ''}`}
               >
                 {isHuman && (
-                  <span className="shrink-0 rounded-md bg-brand-green px-2 py-0.5 text-[11px] font-black uppercase text-white" style={poppins}>
+                  <span className="shrink-0 rounded-md bg-brand-green px-2 py-0.5 text-xs font-black text-play-ink" style={poppins}>
                     {t('auctionGame.you')}
                   </span>
                 )}
-                <span className="text-sm font-bold truncate text-white/85" style={poppins}>
+                <span className="text-sm font-bold truncate text-white" style={poppins}>
                   {isHuman ? '' : player?.username}
                 </span>
                 <span className="ml-auto text-base font-black tabular-nums text-white" style={poppins}>

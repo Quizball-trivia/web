@@ -176,8 +176,8 @@ function SearchFor({ game, found, startedAt, you, opp, youLook, oppLook }: {
 function MatchStarts({ name }: { name: string }) {
   return (
     <div className="flex h-dvh flex-col items-center justify-center gap-2 bg-surface-page font-poppins text-white">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/50">{name}</p>
-      <p className="text-2xl font-black uppercase">Match starts</p>
+      <p className="text-xs font-bold text-white/70">{name}</p>
+      <p className="text-2xl font-black">Match starts</p>
     </div>
   );
 }
@@ -236,7 +236,7 @@ function Lab() {
   };
   const showOptions = [['game', 'Play game'], ['tour', 'All games'], ...STEPS.map((st) => [st, `Hold: ${STEP_LABEL[st]}`])] as const;
   const replay = (
-    <button type="button" onClick={again} aria-label="Replay" className="flex h-8 shrink-0 items-center gap-1 rounded-[8px] bg-brand-yellow px-2.5 text-[11px] font-black uppercase text-surface-page">
+    <button type="button" onClick={again} aria-label="Replay" className="flex h-8 shrink-0 items-center gap-1 rounded-lg bg-brand-yellow px-2.5 text-xs font-black text-surface-page">
       {play === 'hold' ? <Pause className="size-3.5" /> : run ? <RotateCcw className="size-3.5" /> : <Play className="size-3.5" />}{!narrow && ' Replay'}
     </button>
   );
@@ -247,7 +247,7 @@ function Lab() {
   );
   const oppSeg = <Seg value={opp} onChange={(v) => { setOpp(v); again(); }} options={['player', 'bot'] as const} labels={{ player: 'vs player', bot: 'vs bot' }} />;
   const searchSelect = play !== 'hold' && (
-    <label className="flex shrink-0 items-center gap-1 text-[11px] font-bold text-white/60">
+    <label className="flex shrink-0 items-center gap-1 text-xs font-bold text-white/70">
       Search
       <select value={searchS} onChange={(e) => { setSearchS(Number(e.target.value)); again(); }} className={field}>
         {[1.5, 3.5, 6, 12].map((sec) => <option key={sec} value={sec}>{sec}s</option>)}
@@ -259,7 +259,7 @@ function Lab() {
     <div className="flex h-dvh flex-col overflow-hidden bg-road-deep font-poppins text-white">
       {narrow ? (
         // A real phone: one row of controls, the rest behind "more"; the screen gets the height.
-        <div className="z-20 flex flex-col gap-1.5 border-b border-white/10 px-2 py-1.5">
+        <div className="z-20 flex flex-col gap-1.5 border-b border-line px-2 py-1.5">
           <div className="flex items-center gap-1.5">
             <select value={game} onChange={(e) => pick(e.target.value)} className={cn(field, 'min-w-0 flex-1')} aria-label="Game">
               {INTRO_GAMES.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -269,7 +269,7 @@ function Lab() {
             </select>
             {replay}
             <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} aria-label="More settings"
-              className={cn('flex size-8 shrink-0 items-center justify-center rounded-[8px]', more ? 'bg-white text-surface-page' : 'bg-white/[0.08]')}>
+              className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', more ? 'bg-white text-surface-page' : 'bg-line/50')}>
               <SlidersHorizontal className="size-4" />
             </button>
           </div>
@@ -279,13 +279,13 @@ function Lab() {
               <Seg value={view} onChange={setView} options={['full', 'phone', 'both'] as const} labels={{ full: 'Full', phone: 'Phone', both: 'Both' }} />
             </div>
           )}
-          {play === 'tour' && <span className="text-[10px] font-bold text-white/50" data-now>{shown.name} · {STEP_LABEL[now?.step ?? step]}</span>}
+          {play === 'tour' && <span className="text-xs font-bold text-white/70" data-now>{shown.name} · {STEP_LABEL[now?.step ?? step]}</span>}
         </div>
       ) : (
-        <div className="z-20 flex flex-col gap-2 border-b border-white/10 px-3 py-2">
+        <div className="z-20 flex flex-col gap-2 border-b border-line px-3 py-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-black uppercase tracking-wide">Match intro</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/80" data-now>
+            <span className="text-sm font-black">Match intro</span>
+            <span className="rounded-full bg-line/50 px-2.5 py-1 text-xs font-bold text-white/70" data-now>
               {shown.name} · {STEP_LABEL[now?.step ?? step]}
             </span>
             <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -298,7 +298,7 @@ function Lab() {
           <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
             {INTRO_GAMES.map((g) => (
               <button key={g.id} type="button" onClick={() => pick(g.id)} aria-pressed={g.id === game}
-                className={cn('shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors', g.id === game ? 'bg-white text-surface-page' : 'bg-white/[0.07] text-white/70 hover:text-white', now?.game === g.id && g.id !== game && 'ring-1 ring-brand-yellow')}>
+                className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors', g.id === game ? 'bg-white text-surface-page' : 'bg-line/50 text-white/70 hover:text-white', now?.game === g.id && g.id !== game && 'ring-1 ring-brand-yellow')}>
                 {g.name}
               </button>
             ))}
@@ -312,7 +312,7 @@ function Lab() {
   );
 }
 
-const field = 'h-8 rounded-[8px] bg-white/[0.08] px-2 text-[11px] font-bold text-white';
+const field = 'h-8 rounded-lg bg-line/50 px-2 text-xs font-bold text-white';
 
 /** Narrower than a tablet: the controls fold into one row. */
 function useNarrow() {
@@ -357,13 +357,13 @@ function Frames({ view, src }: { view: View; src: string }) {
     <div ref={ref} className="flex h-full items-start justify-center gap-6 p-2">
       {box && showDesk && (
         <Scaled w={DESKTOP.w} h={DESKTOP.h} scale={deskScale} label={`Web ${DESKTOP.w}×${DESKTOP.h}`}>
-          <iframe key={src} src={src} title="Web" className="size-full rounded-[10px] border-0" />
+          <iframe key={src} src={src} title="Web" className="size-full rounded-lg border-0" />
         </Scaled>
       )}
       {box && showPhone && (
         <Scaled w={phoneW} h={phoneH} scale={phoneScale} label={`Phone ${PHONE.w}×${PHONE.h}`}>
-          <div className="size-full rounded-[44px] border-[12px] border-black bg-black shadow-[0_0_0_2px_rgba(255,255,255,0.12)]">
-            <iframe key={src} src={src} title="Phone" className="size-full rounded-[32px] border-0" />
+          <div className="size-full rounded-xl border-[12px] border-black bg-black">
+            <iframe key={src} src={src} title="Phone" className="size-full rounded-xl border-0" />
           </div>
         </Scaled>
       )}
@@ -377,17 +377,17 @@ function Scaled({ w, h, scale, label, children }: { w: number; h: number; scale:
       <div style={{ width: w * scale, height: h * scale }}>
         <div className="origin-top-left" style={{ width: w, height: h, transform: `scale(${scale})` }}>{children}</div>
       </div>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">{label}</span>
+      <span className="text-xs font-bold text-white/50">{label}</span>
     </div>
   );
 }
 
 function Seg<T extends string>({ value, options, onChange, labels }: { value: T; options: readonly T[]; onChange: (v: T) => void; labels?: Partial<Record<T, string>> }) {
   return (
-    <div className="flex rounded-[8px] bg-white/[0.07] p-0.5">
+    <div className="flex rounded-lg bg-line/50 p-0.5">
       {options.map((o) => (
         <button key={o} type="button" onClick={() => onChange(o)} aria-pressed={value === o}
-          className={cn('h-7 rounded-[6px] px-2 text-[10.5px] font-extrabold uppercase tracking-wide transition-colors', value === o ? 'bg-white text-surface-page' : 'text-white/55 hover:text-white')}>
+          className={cn('h-7 rounded-lg px-2 text-xs font-extrabold transition-colors', value === o ? 'bg-white text-surface-page' : 'text-white/70 hover:text-white')}>
           {labels?.[o] ?? o}
         </button>
       ))}

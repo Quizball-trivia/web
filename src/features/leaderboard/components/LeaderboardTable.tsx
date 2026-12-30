@@ -41,8 +41,6 @@ interface LeaderboardTableProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: "0",
   lineHeight: 1,
 } as const;
 
@@ -60,9 +58,9 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
     <div className="relative">
       {/* Column labels */}
       <div className={cn(
-        "grid grid-cols-12 px-3 pb-3 text-[10px] font-fun font-black uppercase text-white/45",
+        "grid grid-cols-12 px-3 pb-3 text-xs font-fun font-black text-white/50",
         // Compact columns are narrow: long headings (Georgian) wrap inside their own column instead of running into the next.
-        compact ? "gap-2 tracking-[0.04em] leading-tight [&>div]:min-w-0 [&>div]:[overflow-wrap:anywhere]" : "gap-2 [overflow-wrap:anywhere] sm:tracking-[0.12em] sm:gap-4 sm:px-4 sm:text-xs",
+        compact ? "gap-2 leading-tight [&>div]:min-w-0 [&>div]:[overflow-wrap:anywhere]" : "gap-2 [overflow-wrap:anywhere] sm:gap-4 sm:px-4 sm:text-xs",
       )}>
         <div className={cn(compact ? "col-span-2" : "col-span-2 sm:col-span-3", "text-center")}>{t('leaderboard.colRank')}</div>
         <div className={cn(playerColumns, "text-left")}>{t('leaderboard.colPlayer')}</div>
@@ -76,19 +74,19 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
         {isEventMode && (
           <div
             className="absolute -top-1 -right-2 z-20 flex flex-col items-start rounded-md px-2 py-1"
-            style={{ backgroundColor: '#FF6C0A', width: 120, height: 34, rotate: '-5.8deg', border: '2px solid #000', boxShadow: '0 4px 12px rgba(0,0,0,0.4)' }}
+            style={{ backgroundColor: '#FF6C0A', width: 120, height: 34, rotate: '-5.8deg', border: '2px solid #000', }}
           >
-            <span className="text-[6px] font-bold uppercase tracking-wider text-white/80 leading-none">{t('welcome.poweredBy')}</span>
+            <span className="text-xs font-bold text-white/70 leading-none">{t('welcome.poweredBy')}</span>
             <Image src="/assets/betsson/3.png" alt="Betsson Sport" width={96} height={18} className="h-4 w-auto object-contain mt-0.5" />
           </div>
         )}
 
         {/* Bordered table */}
         <div
-          className="overflow-visible rounded-[10px] border-2"
-          style={{ borderColor: isEventMode ? "#FF6C0A" : "#38B60E" }}
+          className={cn("overflow-visible rounded-xl bg-surface", isEventMode && "border-2")}
+          style={isEventMode ? { borderColor: "#FF6C0A" } : undefined}
         >
-          <div className={cn("divide-y", isEventMode ? "divide-white/5" : "divide-brand-green/25")}>
+          <div className={cn("divide-y", isEventMode ? "divide-line" : "divide-line/50")}>
             {entries.map((entry) => {
               const isCurrentUser = entry.isCurrentUser || entry.id === currentUserId;
               const isFirst = entry.rank === 1;
@@ -118,8 +116,8 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                       isEventMode && isFirst
                         ? "text-white"
                         : isCurrentUser
-                          ? "bg-brand-green"
-                          : "hover:bg-white/[0.03]",
+                          ? "bg-raised"
+                          : "hover:bg-line/30",
                       interactive && "cursor-pointer",
                     )}
                     style={isEventMode && isFirst ? { backgroundColor: '#FF6C0A' } : undefined}
@@ -183,8 +181,8 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                       )}
                       <span className="flex min-w-0 flex-col">
                         <span title={entry.username} className={compact
-                          ? "min-w-0 truncate text-xs leading-tight font-fun font-black uppercase text-white"
-                          : "[overflow-wrap:anywhere] text-sm sm:text-base font-fun font-black uppercase text-white"}>
+                          ? "min-w-0 truncate text-xs leading-tight font-fun font-black text-white"
+                          : "[overflow-wrap:anywhere] text-sm sm:text-base font-fun font-black text-white"}>
                           {entry.username}
                         </span>
                         {SEASON_3_ENABLED && entry.flair?.title && (
@@ -193,7 +191,7 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                         {/* Phones have no tier column: the rank sits under the name. */}
                         {SEASON_3_ENABLED && !compact && entry.tier && (
                           <span
-                            className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] font-fun font-black uppercase leading-tight sm:hidden"
+                            className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-fun font-black leading-tight sm:hidden"
                             style={{ color: (isEventMode && isFirst) || isCurrentUser ? "#FFFFFF" : tierAccent }}
                           >
                             <RankEmblem tier={entry.tier} className="size-7" />
@@ -208,8 +206,8 @@ export function LeaderboardTable({ entries, currentUserId, onEntryClick, eventMo
                       {SEASON_3_ENABLED && <RankEmblem tier={entry.tier} className={cn("mx-auto", compact ? "size-8" : "size-13")} />}
                       <span
                         className={compact
-                          ? "block whitespace-normal text-[10px] leading-tight font-fun font-black uppercase tracking-wide"
-                          : "block truncate text-[10px] sm:text-sm font-fun font-black uppercase tracking-wide"}
+                          ? "block whitespace-normal text-xs leading-tight font-fun font-black "
+                          : "block truncate text-xs sm:text-sm font-fun font-black "}
                         style={{ color: (isEventMode && isFirst) || isCurrentUser ? "#FFFFFF" : tierAccent }}
                       >
                         {entry.tier ? tierLabelOf(entry.tier) : t('profileScreen.unranked')}

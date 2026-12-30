@@ -46,7 +46,7 @@ export default function MobileCallbackPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#071013",
+        background: "#03101F",
         color: "#fff",
         fontFamily: "sans-serif",
         textAlign: "center",

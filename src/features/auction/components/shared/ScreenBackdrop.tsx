@@ -24,7 +24,7 @@ export function ScreenBackdrop({ glow }: { glow?: string }) {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+        className="pointer-events-none absolute inset-0 bg-surface-page-alt"
       />
       {glow && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: glow }} />

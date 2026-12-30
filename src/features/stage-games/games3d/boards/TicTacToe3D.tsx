@@ -173,19 +173,19 @@ export function TicTacToe3D({ cue, seats, setSeats, setScene, shot, locale }: St
   }, [state.status, state.series.game]);
 
   const scope = useMemo<CSSProperties>(
-    () => ({ ['--brand-cyan' as string]: hslTriplet(board3[0]?.color ?? '#1CB0F6'), ['--brand-red-soft' as string]: hslTriplet(board3[1]?.color ?? '#FF4B4B') }),
+    () => ({ ['--brand-cyan' as string]: hslTriplet(board3[0]?.color ?? '#7FA4FF'), ['--brand-red-soft' as string]: hslTriplet(board3[1]?.color ?? '#FF6660') }),
     [board3],
   );
 
   const felt = (
-    <div className="relative rounded-[24px] p-2.5" style={{ background: 'rgba(7,18,43,0.5)', boxShadow: '0 0 0 3px rgba(255,255,255,0.7), 0 14px 30px rgba(0,0,0,0.35)' }} data-b3-ttt>
+    <div className="relative rounded-xl p-2.5" style={{ background: 'rgba(7,18,43,0.5)', boxShadow: '0 0 0 3px rgba(255,255,255,0.7), 0 14px 30px rgba(0,0,0,0.35)' }} data-b3-ttt>
       {board}
       {lineShown && state.line && boxes && (
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           {state.line.map((c, k) => (
             <span
               key={c}
-              className="absolute rounded-[16px]"
+              className="absolute rounded-xl"
               style={{
                 left: boxes[c].x,
                 top: boxes[c].y,
@@ -225,7 +225,7 @@ export function TicTacToe3D({ cue, seats, setSeats, setScene, shot, locale }: St
             <img ref={pinRef(rig, `ball-${s.cell}`, { x: b.x + b.w / 2, y: b.y + b.h * 0.42, mode: 'ball', r: TTT_SPEC.ballR })} src={ballImage(seat?.ball ?? 'classic')} alt="" className="absolute left-0 top-0 z-[1] opacity-0 drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)]" />
             <span
               ref={pinRef(rig, `name-${s.cell}`, { x: b.x + b.w / 2, y: b.y + b.h - 6, mode: 'fixed', ox: -0.5, oy: -1 })}
-              className="absolute left-0 top-0 z-[2] line-clamp-2 w-max max-w-[92px] rounded-xl px-2 py-0.5 text-center text-[11.5px] font-black leading-tight opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+              className="absolute left-0 top-0 z-[2] line-clamp-2 w-max max-w-[92px] rounded-xl px-2 py-0.5 text-center text-xs font-black leading-tight opacity-0"
               style={{ background: seat?.color, color: inkOn(seat?.color ?? '#ffffff') }}
             >
               {s.name}
@@ -244,13 +244,13 @@ export function TicTacToe3D({ cue, seats, setSeats, setScene, shot, locale }: St
       {winner && winnerCard && (
         <div className="mx-auto mt-3 flex w-full max-w-[28rem] items-center justify-between gap-2 rounded-2xl border border-brand-yellow/60 bg-black/30 px-3 py-2" data-b3-winner>
           <StageSeatCard seat={winner} color={board3[scorer]?.color ?? '#ffffff'} />
-          <span className="text-[11px] font-black uppercase text-brand-yellow">Three in a row</span>
+          <span className="text-xs font-black text-brand-yellow">Three in a row</span>
         </div>
       )}
       {hud}
       {/* No canvas (2D tier, or the scene still loading): the real board flat, where the stage band would be. */}
       {!live && (band ? createPortal(<div className="absolute inset-0 overflow-y-auto px-3 pt-1" data-b3-flat><div className="mx-auto w-full max-w-[26rem]">{board}</div></div>, band) : <div className="mx-auto w-full max-w-[28rem] px-3 pt-3">{board}</div>)}
-      {live && state.status === 'play' && state.turn === 'you' && <p className="mx-auto -mb-1 mt-1 text-center text-[11px] font-bold uppercase tracking-wide text-white/55">Pick a square on the pitch</p>}
+      {live && state.status === 'play' && state.turn === 'you' && <p className="mx-auto -mb-1 mt-1 text-center text-xs font-bold text-white/70">Pick a square on the pitch</p>}
       {body}
     </div>
   );

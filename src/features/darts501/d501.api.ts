@@ -4,7 +4,8 @@ import { createWordDailyApi, DailyGameApiError, isNetworkFailure, type WordRunSt
 import { createDailyGameCall } from "@/lib/repositories/dailyGameApi";
 import type { DartVerdict } from "./d501.rules";
 
-export interface ServerDart { name: string | null; text: string; verdict: DartVerdict; value: number | null; before: number; after: number }
+export interface AmbiguousChoice { eid: string; label: string; qualifier: string | null }
+export interface ServerDart { name: string | null; text: string; verdict: DartVerdict; value: number | null; before: number; after: number; choices?: AmbiguousChoice[] }
 
 /** Server-held run state (backend darts501-daily.rules PublicRunState). */
 export interface D501ServerRun extends WordRunStateBase {

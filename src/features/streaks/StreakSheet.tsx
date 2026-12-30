@@ -70,17 +70,17 @@ function StreakSheet({ streak, coins, mode, returnTo, onClose, demo }: {
     >
       <motion.section
         role="dialog" aria-modal="true" aria-labelledby="streak-sheet-title"
-        className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[24px] border border-b-0 border-white/20 bg-brand-blue px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-white sm:max-w-md sm:rounded-[24px] sm:border-b sm:px-5 sm:pb-5"
+        className="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-xl border-b-0 bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 text-white sm:max-w-md sm:rounded-xl sm:border-b sm:px-5 sm:pb-5"
         initial={reduced ? false : { y: 48, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: 48, opacity: 0 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
         onKeyDown={onKeyDown}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line/80 sm:hidden" aria-hidden />
         <header className="mb-3 flex items-center justify-between gap-3">
-          <h2 id="streak-sheet-title" className="font-poppins text-[18px] font-extrabold uppercase leading-none">{tr("streak.skyTitle")}</h2>
+          <h2 id="streak-sheet-title" className="font-poppins text-xl font-extrabold leading-none">{tr("streak.skyTitle")}</h2>
           <button
             ref={closeRef} type="button" onClick={onClose} aria-label={tr("common.close")}
-            className="grid size-9 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="grid size-9 place-items-center rounded-full bg-line/80 text-white transition-colors hover:bg-line/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             data-streak-sheet-close
           >
             <X className="size-4" strokeWidth={2.5} aria-hidden />

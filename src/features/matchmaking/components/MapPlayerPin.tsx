@@ -101,7 +101,7 @@ function MapPlayerPinComponent({
             cx="0"
             cy="-7.5"
             r="6.1"
-            fill="#0D1117"
+            fill="#03101F"
             stroke={player.color}
             strokeWidth="0.9"
           />
@@ -126,7 +126,7 @@ function MapPlayerPinComponent({
 
         {(isOpponent || (highlighted && !showFoundState)) && (
           <div
-            className="absolute left-1/2 whitespace-nowrap rounded-[3px] bg-black/70 px-1.5 py-0.5 text-center text-[5.5px] font-bold leading-none text-white"
+            className="absolute left-1/2 whitespace-nowrap rounded-[3px] bg-black/70 px-1.5 py-0.5 text-center text-xs font-bold leading-none text-white"
             style={{
               bottom: "calc(100% + 2px)",
               transform: "translateX(-50%)",
@@ -141,7 +141,7 @@ function MapPlayerPinComponent({
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 1.35, duration: 0.3 }}
-            className="absolute right-[-24%] top-[8%] flex items-center justify-center rounded-[3px] border border-white/35 bg-surface-darkest/90 px-1 py-0.5 text-[5.7px] leading-none"
+            className="absolute right-[-24%] top-[8%] flex items-center justify-center rounded-[3px] bg-surface-darkest/90 px-1 py-0.5 text-xs leading-none"
           >
             {player.flag}
           </motion.div>

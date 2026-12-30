@@ -32,9 +32,9 @@ export function ClientOnly({ children, fallback = null }: { children: ReactNode;
 export function MinState({ item }: { item: BrowseItem }) {
   const { c, locale } = useBrowseCopy();
   if (item.equipped) return <span className="text-brand-green-light">{c.equipped}</span>;
-  if (item.owned || item.acquire === "free") return <span className="text-white/45">{c.owned}</span>;
-  if (item.acquire === "earn") return <span className="text-white/45">{c.earnShort}</span>;
-  if (item.acquire === "cash") return <span className="text-white/45">{item.cashCents ? formatUsd(item.cashCents) : ""} · {c.coinsSoon}</span>;
+  if (item.owned || item.acquire === "free") return <span className="text-white/50">{c.owned}</span>;
+  if (item.acquire === "earn") return <span className="text-white/50">{c.earnShort}</span>;
+  if (item.acquire === "cash") return <span className="text-white/50">{item.cashCents ? formatUsd(item.cashCents) : ""} · {c.coinsSoon}</span>;
   return (
     <span className="flex items-center gap-1 text-white">
       <CoinIcon size={13} />
@@ -56,16 +56,16 @@ export const MinTile = memo(function MinTile({ item, customization, onSelect, un
       data-browse-item={item.key}
       className={cn("group flex w-full min-w-0 flex-col gap-2 text-left [contain-intrinsic-size:auto_240px] [content-visibility:auto] focus-visible:outline-none", className)}
     >
-      <span className={cn("relative block w-full overflow-hidden rounded-[18px]", wide ? "aspect-[2/1]" : "aspect-square", "bg-white/[0.04] transition-colors group-hover:bg-white/[0.07] group-focus-visible:ring-2 group-focus-visible:ring-brand-cyan", item.equipped && "ring-2 ring-brand-green-light")}>
+      <span className={cn("relative block w-full overflow-hidden rounded-xl", wide ? "aspect-[2/1]" : "aspect-square", "bg-line/30 transition-colors group-hover:bg-line/50 group-focus-visible:ring-2 group-focus-visible:ring-brand-cyan", item.equipped && "ring-2 ring-brand-green-light")}>
         <ItemThumb item={item} customization={customization} />
         {unseen && <span className="absolute right-2.5 top-2.5 size-1.5 rounded-full bg-brand-yellow"><span className="sr-only">{c.isNew}</span></span>}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
         <span className="flex min-w-0 items-center gap-1.5">
           {showRarity && item.rarity && item.rarity !== "free" && <span className="size-1.5 shrink-0 rounded-full" style={{ background: RARITY_HEX[item.rarity] }} aria-hidden />}
-          <span className="truncate font-poppins text-[14px] font-medium text-white">{item.name}</span>
+          <span className="truncate font-poppins text-sm font-medium text-white">{item.name}</span>
         </span>
-        <span className="font-poppins text-[13px] font-medium">
+        <span className="font-poppins text-sm font-medium">
           <MinState item={item} />
         </span>
       </span>
@@ -76,7 +76,7 @@ export const MinTile = memo(function MinTile({ item, customization, onSelect, un
 /** 2 columns on a phone (bigger art), 3 on a tablet, 4–5 on desktop. */
 export function MinGrid({ items, customization, onSelect, isUnseen, showRarity, itemClass }: { items: BrowseItem[]; customization: AvatarCustomization; onSelect: (i: BrowseItem) => void; isUnseen?: (key: string) => boolean; showRarity?: boolean; /** Per-position classes (a section that shows full rows at every width). */ itemClass?: (index: number) => string | undefined }) {
   const { c } = useBrowseCopy();
-  if (!items.length) return <p className="py-16 text-center text-[14px] text-white/50">{c.noResults}</p>;
+  if (!items.length) return <p className="py-16 text-center text-sm text-white/70">{c.noResults}</p>;
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-5" data-browse-grid>
       {items.map((i, n) => <MinTile key={i.key} item={i} customization={customization} onSelect={onSelect} unseen={!!isUnseen && i.isNew && isUnseen(i.key)} showRarity={showRarity} className={itemClass?.(n)} />)}
@@ -110,20 +110,20 @@ export function CategoryRow({ b, slot, onOpen }: { b: Browse; slot: SlotId; onOp
   const peek = [...items].sort((a, z) => Number(z.owned) - Number(a.owned) || a.order - z.order).slice(0, 3);
   const collectible = slot !== "coins";
   return (
-    <button type="button" onClick={() => onOpen(slot)} className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-left transition-colors hover:bg-white/[0.05]" data-min-row={slot}>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06]"><Icon className="size-[18px] text-white/80" /></span>
+    <button type="button" onClick={() => onOpen(slot)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-line/30" data-min-row={slot}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line/30"><Icon className="size-[18px] text-white/70" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-poppins text-[15px] font-semibold text-white">{slotName(slot)}</span>
-        <span className="block text-[12px] text-white/45">{collectible ? fill(c.ofOwned, p) : fill(c.items, { n: items.length })}</span>
+        <span className="block truncate font-poppins text-base font-semibold text-white">{slotName(slot)}</span>
+        <span className="block text-xs text-white/50">{collectible ? fill(c.ofOwned, p) : fill(c.items, { n: items.length })}</span>
       </span>
       <span className="hidden shrink-0 gap-1.5 min-[360px]:flex">
         {peek.map((i) => (
-          <span key={i.key} className="relative size-10 overflow-hidden rounded-[10px] bg-white/[0.05]">
+          <span key={i.key} className="relative size-10 overflow-hidden rounded-lg bg-line/30">
             <ItemThumb item={i} customization={b.look.customization} />
           </span>
         ))}
       </span>
-      <ChevronRight className="size-4 shrink-0 text-white/35" />
+      <ChevronRight className="size-4 shrink-0 text-white/50" />
     </button>
   );
 }
@@ -137,9 +137,9 @@ export function SearchField({ value, onChange, onSubmit, onFocus, autoFocus, big
         e.preventDefault();
         onSubmit?.();
       }}
-      className={cn("flex items-center gap-3 rounded-full bg-white/[0.07] px-4 focus-within:bg-white/[0.1] focus-within:ring-1 focus-within:ring-white/25", big ? "h-14" : "h-11")}
+      className={cn("flex items-center gap-3 rounded-full bg-line/50 px-4 focus-within:bg-line/50 focus-within:ring-1 focus-within:ring-line", big ? "h-14" : "h-11")}
     >
-      <Search className={cn("shrink-0 text-white/50", big ? "size-5" : "size-4")} />
+      <Search className={cn("shrink-0 text-white/70", big ? "size-5" : "size-4")} />
       <input
         type="search"
         value={value}
@@ -149,7 +149,7 @@ export function SearchField({ value, onChange, onSubmit, onFocus, autoFocus, big
         aria-label={c.search}
         autoFocus={autoFocus}
         enterKeyHint="search"
-        className={cn("min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-white/40 [&::-webkit-search-cancel-button]:appearance-none", big ? "text-[17px]" : "text-[15px]")}
+        className={cn("min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-white/50 [&::-webkit-search-cancel-button]:appearance-none", big ? "text-base" : "text-base")}
         data-min-search
       />
       {value && (
@@ -160,7 +160,7 @@ export function SearchField({ value, onChange, onSubmit, onFocus, autoFocus, big
             (e.currentTarget.closest("form")?.querySelector("input") as HTMLInputElement | null)?.focus();
           }}
           aria-label={c.clearRecent}
-          className="flex size-7 items-center justify-center rounded-full bg-white/10">
+          className="flex size-7 items-center justify-center rounded-full bg-line/50">
           <X className="size-4 text-white/70" />
         </button>
       )}
@@ -171,7 +171,7 @@ export function SearchField({ value, onChange, onSubmit, onFocus, autoFocus, big
 function RefineChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-poppins text-[13px]", active ? "bg-white text-black" : "bg-white/[0.06] text-white/80 hover:bg-white/[0.1]")}>
+      className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-poppins text-sm", active ? "bg-white text-black" : "bg-line/30 text-white/70 hover:bg-line/50")}>
       {children}
     </button>
   );
@@ -182,12 +182,12 @@ function SuggestionGroup({ title, items, onPick, action }: { title: string; item
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-white/40">{title}</h3>
+        <h3 className="text-xs font-semibold text-white/50">{title}</h3>
         {action}
       </div>
       <div className="flex flex-wrap gap-2">
         {items.map((q) => (
-          <button key={q} type="button" onClick={() => onPick(q)} className="h-9 rounded-full bg-white/[0.06] px-3.5 font-poppins text-[13px] text-white/85 hover:bg-white/[0.1]">
+          <button key={q} type="button" onClick={() => onPick(q)} className="h-9 rounded-full bg-line/30 px-3.5 font-poppins text-sm text-white hover:bg-line/50">
             {q}
           </button>
         ))}
@@ -229,16 +229,16 @@ export function SearchPanel({ b, onSelect, empty, autoFocus = false }: { b: Brow
         s.results.length === 0 ? (
           <div className="space-y-6">
             <div className="py-4 text-center">
-              <p className="text-[15px] text-white/60">{fill(c.noMatch, { q: s.query.trim() })}</p>
+              <p className="text-base text-white/70">{fill(c.noMatch, { q: s.query.trim() })}</p>
               {s.didYouMean && (
-                <button type="button" onClick={() => pick(s.didYouMean!)} className="mt-2 font-poppins text-[15px] font-medium text-brand-cyan">
+                <button type="button" onClick={() => pick(s.didYouMean!)} className="mt-2 font-poppins text-base font-medium text-white/70">
                   {fill(c.didYouMean, { q: s.didYouMean })}
                 </button>
               )}
             </div>
             {fresh.length > 0 && (
               <section>
-                <h3 className="mb-3 font-poppins text-[17px] font-semibold text-white">{c.isNew}</h3>
+                <h3 className="mb-3 font-poppins text-base font-semibold text-white">{c.isNew}</h3>
                 <MinGrid items={fresh} customization={b.look.customization} onSelect={openResult} />
               </section>
             )}
@@ -252,7 +252,7 @@ export function SearchPanel({ b, onSelect, empty, autoFocus = false }: { b: Brow
                     {slotName(g.slot)} <span className="opacity-50">{g.items.length}</span>
                   </RefineChip>
                 ))}
-                {s.results.length > 1 && b.signedIn && <span className="mx-1 w-px shrink-0 bg-white/10" />}
+                {s.results.length > 1 && b.signedIn && <span className="mx-1 w-px shrink-0 bg-line/50" />}
                 {b.signedIn && (
                   <>
                     <RefineChip active={s.refineOwn === "owned"} onClick={() => s.setRefineOwn(s.refineOwn === "owned" ? "all" : "owned")}>{c.owned}</RefineChip>
@@ -261,17 +261,17 @@ export function SearchPanel({ b, onSelect, empty, autoFocus = false }: { b: Brow
                 )}
               </div>
             )}
-            {s.refined.length === 0 && <p className="py-6 text-center text-[14px] text-white/50">{c.noResults}</p>}
+            {s.refined.length === 0 && <p className="py-6 text-center text-sm text-white/70">{c.noResults}</p>}
             {s.refined.map(({ slot, items }) => {
               const showAll = isExpanded(slot) || s.refineSlot === slot || items.length <= 6;
               return (
                 <section key={slot}>
-                  <h3 className="mb-3 flex items-baseline gap-2 font-poppins text-[17px] font-semibold text-white">
-                    {slotName(slot)} <span className="text-[13px] font-normal text-white/40">{items.length}</span>
+                  <h3 className="mb-3 flex items-baseline gap-2 font-poppins text-base font-semibold text-white">
+                    {slotName(slot)} <span className="text-sm font-normal text-white/50">{items.length}</span>
                   </h3>
                   <MinGrid items={showAll ? items : items.slice(0, 6)} customization={b.look.customization} isUnseen={b.seen.isUnseen} onSelect={openResult} />
                   {!showAll && (
-                    <button type="button" onClick={() => setExpanded((e) => ({ q: s.query, slots: new Set(e.q === s.query ? [...e.slots, slot] : [slot]) }))} className="mt-4 font-poppins text-[14px] font-medium text-brand-cyan">
+                    <button type="button" onClick={() => setExpanded((e) => ({ q: s.query, slots: new Set(e.q === s.query ? [...e.slots, slot] : [slot]) }))} className="mt-4 font-poppins text-sm font-medium text-white/70">
                       {c.showAll} ({items.length})
                     </button>
                   )}
@@ -283,7 +283,7 @@ export function SearchPanel({ b, onSelect, empty, autoFocus = false }: { b: Brow
       ) : (
         <>
           {focused && <div className="space-y-5" data-min-suggest>
-            <SuggestionGroup title={c.recent} items={s.recent} onPick={pick} action={s.recent.length ? <button type="button" onClick={s.clearRecent} className="text-[12px] text-white/45 hover:text-white">{c.clearRecent}</button> : null} />
+            <SuggestionGroup title={c.recent} items={s.recent} onPick={pick} action={s.recent.length ? <button type="button" onClick={s.clearRecent} className="text-xs text-white/50 hover:text-white">{c.clearRecent}</button> : null} />
             <SuggestionGroup title={c.suggestions} items={s.suggestions.popular} onPick={pick} />
             <SuggestionGroup title={c.gamesLabel} items={s.suggestions.games} onPick={pick} />
             <SuggestionGroup title={c.countries} items={s.suggestions.countries} onPick={pick} />
@@ -300,12 +300,12 @@ export function MinHeader({ title, sub, onBack, right }: { title: string; sub?: 
   const { c } = useBrowseCopy();
   return (
     <div className="space-y-1 pb-5 pt-1">
-      {onBack && <button type="button" onClick={onBack} className="mb-2 text-[14px] text-white/55 hover:text-white">← {c.back}</button>}
+      {onBack && <button type="button" onClick={onBack} className="mb-2 text-sm text-white/70 hover:text-white">← {c.back}</button>}
       <div className="flex items-end justify-between gap-3">
-        <h2 className="font-poppins text-[26px] font-semibold leading-tight text-white lg:text-[30px]">{title}</h2>
+        <h2 className="font-poppins text-3xl font-bold leading-tight text-white lg:text-3xl">{title}</h2>
         {right}
       </div>
-      {sub && <p className="text-[13px] text-white/45">{sub}</p>}
+      {sub && <p className="text-sm text-white/50">{sub}</p>}
     </div>
   );
 }

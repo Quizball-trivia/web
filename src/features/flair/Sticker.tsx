@@ -15,9 +15,9 @@ import s from "./sticker.module.css";
 export type StickerDetail = "full" | "card" | "thumb" | "mini";
 
 export const FAMILY: Record<StickerFamily, { label: string; color: string }> = {
-  moment: { label: "Moments", color: "#1CB0F6" },
-  stadium: { label: "Stadiums", color: "#FF9600" },
-  qb: { label: "Quizball", color: "#CE82FF" },
+  moment: { label: "Moments", color: "#7FA4FF" },
+  stadium: { label: "Stadiums", color: "#FDB301" },
+  qb: { label: "Quizball", color: "#B98AE6" },
 };
 
 const FINISH_LABEL: Record<Finish, string> = { base: "Base", shiny: "Shiny", extra: "Extra · Gold" };
@@ -45,7 +45,7 @@ function observePause(el: HTMLElement) {
 /** Art-less stickers (art not made yet, or the invented fallback): the family colour, pitch lines, the number. */
 function Placeholder({ num, accent, detail }: { num: string; accent: string; detail: StickerDetail }) {
   return (
-    <div className="absolute inset-0" style={{ background: `linear-gradient(160deg, ${accent}66 0%, #0d1b21 62%, #071013 100%)` }} aria-hidden>
+    <div className="absolute inset-0" style={{ background: `linear-gradient(160deg, ${accent}66 0%, #051A32 62%, #03101F 100%)` }} aria-hidden>
       <svg viewBox="0 0 300 400" className="absolute inset-0 h-full w-full opacity-25" preserveAspectRatio="none">
         <g fill="none" stroke="#fff" strokeWidth="2">
           <rect x="30" y="40" width="240" height="320" />
@@ -56,10 +56,10 @@ function Placeholder({ num, accent, detail }: { num: string; accent: string; det
         </g>
       </svg>
       {detail !== "mini" && (
-        <div className="absolute inset-x-0 top-[30%] text-center font-poppins text-[17cqw] font-extrabold leading-none tracking-tight text-white/15">{num.split(" ")[1] ?? num}</div>
+        <div className="absolute inset-x-0 top-[30%] text-center font-poppins text-[17cqw] font-extrabold leading-none text-white/15">{num.split(" ")[1] ?? num}</div>
       )}
       {(detail === "full" || detail === "card") && (
-        <div className="absolute inset-x-0 top-[50%] text-center font-poppins text-[3.6cqw] font-semibold uppercase tracking-[0.18em] text-white/35">Art to come</div>
+        <div className="absolute inset-x-0 top-[50%] text-center font-poppins text-[3.6cqw] font-semibold text-white/50">Art to come</div>
       )}
     </div>
   );
@@ -70,7 +70,7 @@ export function Sticker({
   finish = sticker.rarity,
   detail,
   artStyle,
-  accent = "#1CB0F6",
+  accent = "#7FA4FF",
   place,
   interactive = false,
   animate = true,
@@ -150,7 +150,7 @@ export function Sticker({
   return (
     <div
       ref={rootRef}
-      className={cn(s.sticker, onOpen && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page rounded-[12px]", className)}
+      className={cn(s.sticker, onOpen && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page rounded-xl", className)}
       style={{ ...style, touchAction: live ? "pan-y" : undefined }}
       data-sticker={sticker.num}
       data-finish={finish}
@@ -181,14 +181,14 @@ export function Sticker({
           {detail !== "mini" && (
             <>
               <span
-                className={cn("absolute left-[3.5cqw] top-[3.5cqw] rounded-[1.4cqw] px-[2.2cqw] py-[0.6cqw] font-poppins font-extrabold leading-tight tracking-[0.06em]", t.num, finish === "extra" ? "bg-[#f5d77a] text-[#2a1d00]" : "bg-[#f6f4ef] text-[#111]")}
+                className={cn("absolute left-[3.5cqw] top-[3.5cqw] rounded-[1.4cqw] px-[2.2cqw] py-[0.6cqw] font-poppins font-extrabold leading-tight", t.num, finish === "extra" ? "bg-[#f5d77a] text-[#2a1d00]" : "bg-[#f6f4ef] text-[#111]")}
                 data-sticker-num
               >
                 {sticker.num}
               </span>
               {finish === "shiny" && detail !== "thumb" && (
                 <span
-                  className={cn("absolute right-[3.5cqw] top-[3.5cqw] rounded-[1.4cqw] px-[2.2cqw] py-[0.8cqw] font-poppins font-extrabold uppercase leading-none tracking-[0.08em] text-[#0a0d12]", t.tag)}
+                  className={cn("absolute right-[3.5cqw] top-[3.5cqw] rounded-[1.4cqw] px-[2.2cqw] py-[0.8cqw] font-poppins font-extrabold leading-none text-[#0a0d12]", t.tag)}
                   style={{ background: "linear-gradient(90deg,#ff5fa2,#ffd75e,#5fffc8,#5fb4ff)" }}
                   data-sticker-finish
                 >
@@ -205,10 +205,10 @@ export function Sticker({
               <div className={cn("absolute inset-x-0 bottom-0", t.band)} style={{ background: "linear-gradient(180deg, rgba(8,10,14,0) 0%, rgba(8,10,14,0.82) 36%, rgba(8,10,14,0.96) 100%)" }}>
                 <div className="mb-[1.6cqw] h-[0.9cqw] w-[14cqw] rounded-full" style={{ background: fam.color }} data-family={sticker.family} />
                 <div className={cn("font-poppins font-extrabold leading-[1.1] text-white", t.title, detail === "thumb" ? "line-clamp-2" : "line-clamp-2")}>{sticker.title}</div>
-                {t.fact && <div className={cn("mt-[1.2cqw] line-clamp-2 font-poppins font-semibold uppercase leading-snug tracking-[0.05em] text-[#f2c94c]", t.fact)}>{sticker.fact}</div>}
+                {t.fact && <div className={cn("mt-[1.2cqw] line-clamp-2 font-poppins font-semibold leading-snug text-[#f2c94c]", t.fact)}>{sticker.fact}</div>}
                 {t.cap && <div className={cn("mt-[1.4cqw] font-poppins leading-[1.4] text-[#cdd5db]", t.cap)}>{sticker.caption}</div>}
                 {detail === "full" && (
-                  <div className="mt-[2.4cqw] flex items-center justify-between gap-2 font-poppins text-[2.9cqw] font-semibold uppercase tracking-[0.1em] text-white/50">
+                  <div className="mt-[2.4cqw] flex items-center justify-between gap-2 font-poppins text-[2.9cqw] font-semibold text-white/70">
                     <span className="inline-flex items-center gap-[1.4cqw]"><i className="inline-block size-[2.2cqw] rounded-full" style={{ background: fam.color }} />{fam.label}{place ? ` · ${place}` : ""}</span>
                     {src && <span data-illustration>Illustration</span>}
                   </div>
@@ -217,7 +217,7 @@ export function Sticker({
             </>
           )}
           {finish === "extra" && detail !== "mini" && detail !== "thumb" && (
-            <div className="pointer-events-none absolute right-[-14cqw] top-[14cqw] w-[56cqw] rotate-45 bg-gradient-to-r from-[#b8860b] via-[#ffe27a] to-[#b8860b] py-[0.8cqw] text-center font-poppins text-[3.2cqw] font-extrabold uppercase tracking-[0.2em] text-[#2a1d00] shadow-md" aria-hidden>
+            <div className="pointer-events-none absolute right-[-14cqw] top-[14cqw] w-[56cqw] rotate-45 bg-gradient-to-r from-[#C98A00] via-[#ffe27a] to-[#C98A00] py-[0.8cqw] text-center font-poppins text-[3.2cqw] font-extrabold text-[#2a1d00] shadow-md" aria-hidden>
               Extra
             </div>
           )}
@@ -233,7 +233,7 @@ export function AlbumSlot({ sticker, compact = false, className }: { sticker: Pa
   return (
     <div
       className={cn(
-        "@container relative aspect-[3/4] rounded-[8px] border-2 border-dashed text-center",
+        "@container relative aspect-[3/4] rounded-lg border-2 border-dashed text-center",
         shiny ? "border-[#c9a227]" : "border-[#c9c0ae] bg-[#ebe5d8]",
         className,
       )}
@@ -244,12 +244,12 @@ export function AlbumSlot({ sticker, compact = false, className }: { sticker: Pa
       role="img"
     >
       {shiny && (
-        <span className="absolute right-[5cqw] top-[5cqw] rounded-[3px] px-[3cqw] py-[1cqw] font-poppins text-[6cqw] font-extrabold leading-none tracking-[0.08em] text-[#0a0d12]" style={{ background: "linear-gradient(90deg,#ff5fa2,#ffd75e,#5fffc8,#5fb4ff)" }}>
+        <span className="absolute right-[5cqw] top-[5cqw] rounded-[3px] px-[3cqw] py-[1cqw] font-poppins text-[6cqw] font-extrabold leading-none text-[#0a0d12]" style={{ background: "linear-gradient(90deg,#ff5fa2,#ffd75e,#5fffc8,#5fb4ff)" }}>
           SHINY
         </span>
       )}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-[7cqw]">
-        <div className="font-poppins text-[14cqw] font-extrabold leading-none tracking-[0.03em] text-[#b3a990]">{sticker.num}</div>
+        <div className="font-poppins text-[14cqw] font-extrabold leading-none text-[#b3a990]">{sticker.num}</div>
         <div className={cn("mt-[4cqw] line-clamp-3 font-poppins font-semibold leading-tight text-[#3a372f]", compact ? "text-[9cqw]" : "text-[7.4cqw]")}>{sticker.title}</div>
         {!compact && <div className="mt-[3cqw] line-clamp-2 font-poppins text-[5.6cqw] leading-snug text-[#857d6c]">{sticker.fact}</div>}
       </div>
@@ -261,11 +261,11 @@ export function AlbumSlot({ sticker, compact = false, className }: { sticker: Pa
 export function StickerBack() {
   return (
     <div className="@container relative h-full w-full" aria-hidden>
-     <div className="absolute inset-0 overflow-hidden rounded-[5cqw] border-[2.6cqw] border-[#f6f4ef] bg-[#0d1b21]">
+     <div className="absolute inset-0 overflow-hidden rounded-[5cqw] border-[2.6cqw] border-[#f6f4ef] bg-[#051A32]">
       <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(45deg, rgba(255,229,0,0.08) 0 6cqw, transparent 6cqw 12cqw)" }} />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-[2cqw]">
         <div className="flex size-[30cqw] items-center justify-center rounded-full border-[1.6cqw] border-brand-yellow bg-surface-page font-poppins text-[11cqw] font-extrabold text-brand-yellow">S3</div>
-        <div className="font-poppins text-[6cqw] font-extrabold uppercase tracking-[0.2em] text-white/70">Quizball</div>
+        <div className="font-poppins text-[6cqw] font-extrabold text-white/70">Quizball</div>
       </div>
      </div>
     </div>

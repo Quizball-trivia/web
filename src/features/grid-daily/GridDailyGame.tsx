@@ -10,7 +10,6 @@ import { AvatarDisplay } from "@/components/AvatarDisplay";
 import {
   FOOTBALL_GRID_COPY,
   FootballGridTurnPanel,
-  GRID_BACKGROUND_STYLE,
   GridRulesPanel,
   MatchBoard,
 } from "@/features/football-grid/FootballGridFlowScreen";
@@ -375,9 +374,9 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   // The pieces both looks share: the plain page, and the goal wall with them under it.
   const missingNote = load.kind === "ready" && load.todayMissing ? <TodayMissingNote locale={locale} day={day} className="mt-4" /> : null;
   const guestNote = member ? null : (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-blue px-4 py-3">
-      <p className="min-w-0 flex-1 text-sm font-semibold text-white/90">{copy.guestNote}</p>
-      <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black uppercase text-black">{copy.signIn}</button>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
+      <p className="min-w-0 flex-1 text-sm font-semibold text-white">{copy.guestNote}</p>
+      <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
     </div>
   );
   const kickOffPanel = (
@@ -385,7 +384,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
       <p className="mx-auto mt-5 max-w-xs text-center text-sm font-semibold text-white/70">{copy.kickOffNote}</p>
       {kickOffFailed && <p role="alert" data-daily-kickoff-error className="mx-auto mt-3 max-w-xs text-center text-sm font-bold text-brand-red-soft">{copy.kickOffFailed}</p>}
       <button type="button" disabled={pending} onClick={() => void kickOff()} data-daily-action="kickoff"
-        className="mt-4 h-14 w-full rounded-2xl bg-brand-green text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:opacity-50">
+        className="mt-4 h-14 w-full rounded-2xl bg-brand-yellow text-base font-black text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-50">
         {copy.kickOff}
       </button>
     </>
@@ -393,8 +392,8 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   const stageHeader = (n: number, under: ReactNode) => (
     <div className="mx-auto w-full max-w-[28rem] px-3 pt-2">
       <div className="relative flex min-h-10 items-center justify-center px-12 text-center">
-        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/80 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
-        <h1 className="font-poppins text-lg font-black uppercase leading-tight">{copy.title} <span className="text-white/55">#{n}</span></h1>
+        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/70 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
+        <h1 className="font-poppins text-lg font-black leading-tight">{copy.title} <span className="text-white/70">#{n}</span></h1>
       </div>
       {under}
     </div>
@@ -403,22 +402,22 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   // Before the kick-off the squares are not on this device at all: the first look and the clock start together.
   if (!SEASON_3_ENABLED && load.kind === "ready" && run && day && !run.state.done && run.state.startedAt === null) {
     return (
-      <main className="min-h-dvh bg-surface-page-alt bg-cover bg-center bg-no-repeat px-4 pb-16 pt-6 text-white" style={GRID_BACKGROUND_STYLE} data-daily-grid="intro">
+      <main className="min-h-dvh bg-surface-page-alt px-4 pb-16 pt-6 text-white" data-daily-grid="intro">
         <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
           <header className="text-center">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{gridCopy.title}</p>
-            <h1 className="mt-1 text-3xl font-black uppercase leading-tight">{copy.title} <span className="text-white/45">#{puzzleNumber(day)}</span></h1>
-            <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/60">{copy.subtitle}</p>
+            <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
+            <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span className="text-white/50">#{puzzleNumber(day)}</span></h1>
+            <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/70">{copy.subtitle}</p>
           </header>
           {missingNote}
           {guestNote}
           <div aria-hidden="true" dir="ltr" className="mx-auto mt-6 grid w-full max-w-[17rem] grid-cols-3 gap-2">
             {Array.from({ length: TOTAL_CELLS }, (_, index) => (
-              <span key={index} className="grid aspect-square place-items-center rounded-[18px] border-2 border-white/10 bg-white/[0.03] text-2xl font-black text-white/20">?</span>
+              <span key={index} className="grid aspect-square place-items-center rounded-xl border-2 border-line bg-line/30 text-2xl font-black text-white/50">?</span>
             ))}
           </div>
           {kickOffPanel}
-          <button type="button" onClick={onExit} className="mt-5 text-center text-sm font-bold text-white/55 underline underline-offset-4">{copy.back}</button>
+          <button type="button" onClick={onExit} className="mt-5 text-center text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
         </div>
       </main>
     );
@@ -430,19 +429,19 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         {load.kind === "loading" || authStatus === "loading" ? (
           <>
             <LoaderCircle className="size-8 animate-spin text-brand-yellow" aria-hidden="true" />
-            <p className="text-sm font-bold uppercase tracking-wide text-white/70">{copy.loading}</p>
+            <p className="text-sm font-bold text-white/70">{copy.loading}</p>
           </>
         ) : load.kind === "signin" ? (
           <>
-            <p className="max-w-xs text-sm font-semibold text-white/75">{copy.signInToday}</p>
-            <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black uppercase text-black">{copy.signIn}</button>
-            <button type="button" onClick={onExit} className="text-sm font-bold text-white/60 underline underline-offset-4">{copy.back}</button>
+            <p className="max-w-xs text-sm font-semibold text-white/70">{copy.signInToday}</p>
+            <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-black">{copy.signIn}</button>
+            <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
           </>
         ) : (
           <>
-            <p className="max-w-xs text-sm font-semibold text-white/75">{copy.unavailable}</p>
-            <button type="button" onClick={() => void open()} className="h-12 rounded-2xl bg-brand-green px-8 text-sm font-black uppercase text-white">{copy.retry}</button>
-            <button type="button" onClick={onExit} className="text-sm font-bold text-white/60 underline underline-offset-4">{copy.back}</button>
+            <p className="max-w-xs text-sm font-semibold text-white/70">{copy.unavailable}</p>
+            <button type="button" onClick={() => void open()} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.retry}</button>
+            <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
           </>
         )}
       </main>
@@ -452,7 +451,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   const refusedRow = refusal ? state.board.rows[Math.floor(refusal.cellIndex / 3)] : null;
   const refusedColumn = refusal ? state.board.columns[refusal.cellIndex % 3] : null;
   const reportRow = refusal && refusedRow && refusedColumn ? (
-    <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center" data-daily-report={refusal.status}>
+    <div className="mt-2 rounded-xl bg-line/30 px-3 py-2 text-center" data-daily-report={refusal.status}>
       {refusal.status === "sent" ? (
         <p role="status" className="text-xs font-bold text-brand-green-light">{copy.reported}</p>
       ) : (
@@ -461,11 +460,11 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
             {fillDaily(copy.reportPrompt, { name: refusal.text, square: `${criterionLabel(refusedRow, locale)} × ${criterionLabel(refusedColumn, locale)}` })}
           </p>
           <button type="button" onClick={() => void report()} disabled={refusal.status === "sending"} data-daily-action="report"
-            className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-white/15 px-3 text-[11px] font-black uppercase tracking-wide text-white/80 transition-colors hover:bg-white/5 disabled:opacity-50">
+            className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-line px-3 text-xs font-black text-white/70 transition-colors hover:bg-line/30 disabled:opacity-50">
             {refusal.status === "sending" && <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />}
             {copy.reportAction}
           </button>
-          {refusal.status === "failed" && <p role="alert" className="mt-1 text-[11px] font-bold text-brand-red-soft">{copy.reportFailed}</p>}
+          {refusal.status === "failed" && <p role="alert" className="mt-1 text-xs font-bold text-brand-red-soft">{copy.reportFailed}</p>}
         </>
       )}
     </div>
@@ -480,28 +479,28 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         { label: copy.time, value: formatClock(elapsed), key: "time" },
       ].map((stat) => (
         <div key={stat.key} className="rounded-xl bg-surface-card/80 px-2 py-2" data-daily-stat={stat.key}>
-          <dt className="text-[10px] font-bold uppercase tracking-wide text-white/50">{stat.label}</dt>
+          <dt className="text-xs font-bold text-white/70">{stat.label}</dt>
           <dd className="text-xl font-black tabular-nums text-brand-yellow">{stat.value}</dd>
         </div>
       ))}
     </dl>
   );
   const result = done ? (
-    <section className="mt-4 rounded-2xl border border-white/10 bg-surface-card/80 p-4 text-center" data-daily-result>
-      <h2 className={cn("text-3xl font-black uppercase", run.state.score === TOTAL_CELLS ? "text-brand-green" : "text-brand-yellow")}>
+    <section className="mt-4 rounded-2xl bg-surface-card/80 p-4 text-center" data-daily-result>
+      <h2 className={cn("text-3xl font-black", run.state.score === TOTAL_CELLS ? "text-brand-green" : "text-brand-yellow")}>
         {run.state.score === TOTAL_CELLS ? copy.resultPerfect : fillDaily(copy.resultTitle, { score: run.state.score })}
       </h2>
-      <p className="mt-1 text-sm font-semibold text-white/65">{fillDaily(copy.resultTime, { time: formatClock(elapsed) })}</p>
+      <p className="mt-1 text-sm font-semibold text-white/70">{fillDaily(copy.resultTime, { time: formatClock(elapsed) })}</p>
       {/* The other tab finished the run while this one was sending a guess: the result alone would not say where it went. */}
       {movedElsewhere && <p role="status" data-daily-feedback="moved" className="mt-2 text-xs font-bold text-brand-yellow">{copy.movedElsewhereDone}</p>}
-      <p className="mt-2 text-xs font-bold text-white/55">
+      <p className="mt-2 text-xs font-bold text-white/70">
         {run.state.ranked && run.state.rank ? fillDaily(copy.rank, { rank: run.state.rank }) : run.state.ranked ? "" : copy.practice}
       </p>
       <button type="button" onClick={() => void share()} data-daily-action="share"
-        className="mt-3 h-12 w-full rounded-2xl bg-brand-green text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep">
+        className="mt-3 h-12 w-full rounded-2xl bg-brand-yellow text-sm font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">
         {copied ? copy.copied : copy.share}
       </button>
-      <p className="mt-2 text-xs text-white/45">{copy.comeBack}</p>
+      <p className="mt-2 text-xs text-white/50">{copy.comeBack}</p>
       <ReportFlag target={{ game: "grid-daily", place: "daily", context: day }} locale={locale} className="mx-auto" />
     </section>
   ) : null;
@@ -512,7 +511,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   const play = (
     <>
       <p role="status" data-daily-feedback={movedElsewhere ? "moved" : repeatTried ? "repeat" : feedback ?? ""} className={cn("mt-3 min-h-5 text-center text-xs font-bold",
-        movedElsewhere || repeatTried || feedback === "ambiguous" ? "text-brand-yellow" : feedback === "correct" ? "text-brand-green-light" : feedback ? "text-brand-red-soft" : "text-white/55")}>
+        movedElsewhere || repeatTried || feedback === "ambiguous" ? "text-brand-yellow" : feedback === "correct" ? "text-brand-green-light" : feedback ? "text-brand-red-soft" : "text-white/70")}>
         {movedElsewhere ? copy.movedElsewhere : repeatTried === "maybe" ? copy.maybeTried : repeatTried ? copy.alreadyTried : feedbackLine ?? (SEASON_3_ENABLED ? null : copy.tapCell)}
       </p>
       {reportRow}
@@ -530,17 +529,17 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
           portalSheet={SEASON_3_ENABLED}
       />
       {confirmFinish ? (
-        <div role="dialog" aria-label={fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })} className="mt-3 rounded-2xl border-2 border-brand-orange bg-brand-orange/10 p-3 text-center">
-          <p className="text-sm font-black uppercase tracking-wide text-brand-orange">{fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })}</p>
+        <div role="dialog" aria-label={fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })} className="mt-3 rounded-2xl bg-raised p-3 text-center">
+          <p className="text-sm font-black text-white/70">{fillDaily(copy.finishConfirm, { n: run.state.guessesLeft })}</p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" data-daily-action="finish-yes" onClick={() => void finish()} className="h-10 flex-1 rounded-xl bg-brand-green text-xs font-black uppercase text-white">{copy.yes}</button>
+            <button type="button" data-daily-action="finish-yes" onClick={() => void finish()} className="h-10 flex-1 rounded-xl bg-brand-yellow text-xs font-black text-play-ink">{copy.yes}</button>
             <button type="button" autoFocus onClick={() => { setConfirmFinish(false); window.requestAnimationFrame(() => finishButton.current?.focus()); }}
-              className="h-10 flex-1 rounded-xl border-2 border-white/15 text-xs font-black uppercase text-white/80">{copy.no}</button>
+              className="h-10 flex-1 rounded-xl border-2 border-line text-xs font-black text-white/70">{copy.no}</button>
           </div>
         </div>
       ) : (
         <button ref={finishButton} type="button" disabled={pending} onClick={() => setConfirmFinish(true)} data-daily-action="finish"
-          className="mt-3 h-10 w-full rounded-xl border-2 border-white/15 text-xs font-black uppercase tracking-wide text-white/70 transition-colors hover:bg-white/5 disabled:opacity-40">
+          className="mt-3 h-10 w-full rounded-xl border-2 border-line text-xs font-black text-white/70 transition-colors hover:bg-line/30 disabled:opacity-40">
           {copy.finish}
         </button>
       )}
@@ -549,29 +548,29 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   const rankings = done ? (
     <section className="mt-6" aria-label={copy.leaderboard} data-daily-leaderboard>
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-black uppercase">{boardHeading(copy.leaderboard, day, releaseDay(), locale)}</h2>
-        {board && board.players > 0 && <span className="text-xs text-white/60">{fillDaily(copy.players, { n: board.players })}</span>}
+        <h2 className="text-lg font-black">{boardHeading(copy.leaderboard, day, releaseDay(), locale)}</h2>
+        {board && board.players > 0 && <span className="text-xs text-white/70">{fillDaily(copy.players, { n: board.players })}</span>}
       </div>
       {boardFailed ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/5 px-4 py-6 text-center">
-          <p className="text-sm text-white/75">{copy.leaderboardFailed}</p>
+        <div className="flex flex-col items-center gap-3 rounded-2xl bg-line/30 px-4 py-6 text-center">
+          <p className="text-sm text-white/70">{copy.leaderboardFailed}</p>
           <button type="button" onClick={() => { setBoard(null); setBoardAttempt((current) => current + 1); }} data-daily-action="leaderboard-retry"
-            className="h-10 rounded-xl border-2 border-white/15 px-5 text-xs font-black uppercase tracking-wide text-white/80">{copy.retry}</button>
+            className="h-10 rounded-xl border-2 border-line px-5 text-xs font-black text-white/70">{copy.retry}</button>
         </div>
       ) : !board ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-40 animate-pulse rounded-2xl bg-line/30" />
       ) : board.top.length === 0 ? (
-        <p className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm text-white/75">{copy.empty}</p>
+        <p className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">{copy.empty}</p>
       ) : (
         <ol className="overflow-hidden rounded-2xl bg-surface-card/80">
           {[...board.top.slice(0, 10), ...(board.me && !board.top.slice(0, 10).some((row) => row.userId === board.me!.userId) ? [board.me] : [])].map((row) => (
-            <li key={row.userId} className={cn("flex items-center gap-3 border-b border-white/5 px-3 py-2 last:border-b-0", row.userId === myId && "bg-brand-blue/25")}>
-              <span className="w-6 text-center text-sm font-black tabular-nums text-white/60">{row.rank}</span>
+            <li key={row.userId} className={cn("flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0", row.userId === myId && "bg-brand-blue/25")}>
+              <span className="w-6 text-center text-sm font-black tabular-nums text-white/70">{row.rank}</span>
               {SEASON_3_ENABLED ? <TierFrameAvatar leaderboard tier={row.tier ?? "Academy"} avatarCustomization={row.avatarCustomization} avatarFallback={row.avatarUrl ?? undefined} ballId={row.ballId} size="sm" /> : <AvatarDisplay customization={row.avatarCustomization ?? { base: row.avatarUrl ?? undefined }} size="sm" shape="square" />}
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{row.username}</span>
               {SEASON_3_ENABLED && <RankEmblem tier={row.tier} label={row.tier ? tierLabelOf(row.tier) : ""} className="size-7 max-[419px]:hidden" />}
               <span className="text-sm font-black tabular-nums text-brand-yellow">{row.score}/{TOTAL_CELLS}</span>
-              <span className="w-14 text-right text-xs tabular-nums text-white/55">{rowTime(row.speed)}</span>
+              <span className="w-14 text-right text-xs tabular-nums text-white/70">{rowTime(row.speed)}</span>
             </li>
           ))}
         </ol>
@@ -593,7 +592,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         board={(shown) => (intro ? <HiddenBoard /> : boardOf(shown))}
         foot={
           <div className="font-poppins" data-daily-grid={intro ? "intro" : done ? "done" : "play"}>
-            {intro ? <><p className="text-center text-sm text-white/75">{copy.subtitle}</p>{missingNote}{guestNote}{kickOffPanel}</>
+            {intro ? <><p className="text-center text-sm text-white/70">{copy.subtitle}</p>{missingNote}{guestNote}{kickOffPanel}</>
               : done ? !settling && <>{missingNote}{result}{reportRow}{rankings}<GridRulesPanel board={state.board} locale={locale} /></>
               : <>{play}<GridRulesPanel board={state.board} locale={locale} /></>}
           </div>
@@ -602,12 +601,12 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
     );
   }
   return (
-    <main className="min-h-dvh bg-surface-page-alt bg-cover bg-center bg-no-repeat px-4 pb-16 pt-6 text-white" style={GRID_BACKGROUND_STYLE} data-daily-grid={done ? "done" : "play"}>
+    <main className="min-h-dvh bg-surface-page-alt px-4 pb-16 pt-6 text-white" data-daily-grid={done ? "done" : "play"}>
       <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
         <header className="text-center">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{gridCopy.title}</p>
-          <h1 className="mt-1 text-3xl font-black uppercase leading-tight">{copy.title} <span className="text-white/45">#{puzzleNumber(day)}</span></h1>
-          {!done && <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/60">{copy.subtitle}</p>}
+          <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
+          <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span className="text-white/50">#{puzzleNumber(day)}</span></h1>
+          {!done && <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/70">{copy.subtitle}</p>}
         </header>
         {missingNote}
         {guestNote}
@@ -625,7 +624,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         {rankings}
 
         <GridRulesPanel board={state.board} locale={locale} />
-        <button type="button" onClick={onExit} className="mt-5 text-center text-sm font-bold text-white/55 underline underline-offset-4">{copy.back}</button>
+        <button type="button" onClick={onExit} className="mt-5 text-center text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
       </div>
     </main>
   );

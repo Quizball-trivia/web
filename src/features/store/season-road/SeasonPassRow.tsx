@@ -18,11 +18,11 @@ export function SeasonPassRow() {
   if (!road || (!buy && pass.state !== "owned" && !pass.allHeld)) return <TicketBanner />;
 
   return (
-    <div className="flex items-stretch overflow-hidden rounded-[14px] bg-road-night">
+    <div className="flex items-stretch overflow-hidden rounded-xl bg-road-night">
       <TicketBanner compact className="min-w-0 flex-1" />
       <Link
         href={buy ? `${seasonRoadHref()}?pass=buy` : seasonRoadHref()}
-        className="flex w-[34%] max-w-44 shrink-0 flex-col items-center justify-center gap-1 rounded-r-[14px] bg-road-stub px-1 text-center font-poppins text-road-night hover:bg-road-stub-hover focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-blue"
+        className="flex w-[34%] max-w-44 shrink-0 flex-col items-center justify-center gap-1 rounded-r-xl bg-road-stub px-1 text-center font-poppins text-road-night hover:bg-road-stub-hover focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-blue"
       >
         {buy ? (
           <>

@@ -28,6 +28,7 @@ import {
   type ArmPose,
   type FullBodyPose,
 } from './zoneMatch.fullBody';
+import type { Wear } from './dark-arts/types';
 import { CELEBRATION_BY_CLIP, STRIKE_RATE, seg, smooth } from './zoneMatch3d.script';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -62,10 +63,23 @@ export interface CutoutPose {
   body: FullBodyPose;
   /** Where the gloves have the ball, up the figure's axis (a share of its height): only in the keeper moves that catch it. */
   hands?: number;
+  /** Standing in something (Bin Day): the world corners of its mouth. What is below its near edge is hidden. */
+  inside?: THREE.Vector3[];
+  /** Where the nameplate goes instead of over the head (world). */
+  plate?: THREE.Vector3;
+  /** What the Dark Arts have put on him. */
+  wear?: Wear;
 }
 
 export function blankPose(): CutoutPose {
   return { x: 0, y: 0, z: 0, up: UP.clone(), sx: 1, sy: 1, face: 1, spin: 0, blur: 0, party: 0, body: { ...STAND } };
+}
+
+/** Nothing round him and nothing on him. */
+export function clearProps(out: CutoutPose) {
+  out.inside = undefined;
+  out.plate = undefined;
+  out.wear = undefined;
 }
 
 /** Lean `out.up` from vertical towards world direction (dx, dz) by `angle` radians. */
@@ -92,6 +106,7 @@ export function clipPose(out: CutoutPose, clip: string, time: number, yaw: numbe
   // Only celebrations move the arms: the next clip's pose doesn't overwrite them by itself.
   out.body.arms = undefined;
   out.hands = undefined;
+  clearProps(out);
   if (clip === 'dribble' || clip === 'run') {
     // Alternating strides; the hips bob on the boots by themselves (runPose keeps a boot on the ground).
     const k = Math.min(1, speed / 9);

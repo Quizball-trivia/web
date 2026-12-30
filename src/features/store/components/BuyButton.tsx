@@ -37,11 +37,11 @@ export function BuyButton({ price, coins, onClick, disabled, label, style, class
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] text-[14px] uppercase text-white disabled:opacity-50",
-        short && "border-2 border-white/20 text-white/75",
+        "inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-sm text-white disabled:opacity-50",
+        short && "border-2 border-line text-white/70",
         className,
       )}
-      style={short ? { ...style, background: "transparent", boxShadow: "none" } : style}
+      style={short ? { ...style, background: "transparent", } : style}
       aria-label={short ? `${label} · ${n(price)} · ${t("store.moreCoins", { n: n(short) })}` : `${label} · ${n(price)}`}
       data-coins-short={short ?? undefined}
       {...data}

@@ -100,7 +100,7 @@ export function usePlayerAlbum(userId: string, country: string | null): PlayerAl
         const extra = item.finish === "extra";
         const code = extra ? EXTRA_PAGE : item.page;
         const name = extra ? extraName : localName(item.pageName, locale);
-        if (!regions.has(code)) regions.set(code, {code, name, title:name, accent:extra ? GOLD : item.accent ?? "#1645ff", stickers:[]});
+        if (!regions.has(code)) regions.set(code, {code, name, title:name, accent:extra ? GOLD : item.accent ?? "#0643FB", stickers:[]});
         const page = regions.get(code)!;
         page.stickers.push({
           num:item.code, slot:extra ? page.stickers.length + 1 : item.slot,
@@ -143,16 +143,16 @@ function StickerCard({ sticker, accent, onOpen, size = "grid", copies = 1 }: { s
   const shiny = sticker.rarity === "shiny";
   const body = (
     <span className="relative block">
-    <span className={cn("@container relative block aspect-[5/7] overflow-hidden bg-[#0d1b21] shadow-[0_2px_6px_rgba(0,0,0,0.35)]", size === "strip" ? "rounded-[3px] border" : "rounded-[5px] border-2", isExtra(sticker) ? "border-[#E2B53A]" : "border-white")}
+    <span className={cn("@container relative block aspect-[5/7] overflow-hidden bg-[#051A32]", size === "strip" ? "rounded-[3px] border" : "rounded-lg border-2", isExtra(sticker) ? "border-[#E2B53A]" : "border-white")}
       data-sticker={sticker.num} data-art={src ? "real" : "placeholder"}>
       {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 size-full object-cover" /> : <PlaceholderFace sticker={sticker} accent={accent} title={size === "grid"} />}
       {shiny && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,0.28)_48%,rgba(255,240,200,0.18)_52%,transparent_65%)] mix-blend-screen" />}
       {size === "grid" && src && (
-        <span className="absolute left-[5%] top-[4%] rounded-[3px] bg-black/55 px-1 py-px font-poppins text-[8px] font-bold leading-none text-white/90">{sticker.slot}</span>
+        <span className="absolute left-[5%] top-[4%] rounded-[3px] bg-black/55 px-1 py-px font-poppins text-xs font-bold leading-none text-white">{sticker.slot}</span>
       )}
     </span>
     {size === "grid" && copies > 1 && (
-      <span className="absolute -right-1.5 -top-1.5 min-w-[26px] rounded-full bg-brand-yellow px-1.5 py-0.5 text-center font-poppins text-[12px] font-extrabold leading-none tabular-nums text-black" data-copies={copies}>
+      <span className="absolute -right-1.5 -top-1.5 min-w-[26px] rounded-full bg-brand-yellow px-1.5 py-0.5 text-center font-poppins text-xs font-extrabold leading-none tabular-nums text-black" data-copies={copies}>
         ×{copies}
       </span>
     )}
@@ -160,7 +160,7 @@ function StickerCard({ sticker, accent, onOpen, size = "grid", copies = 1 }: { s
   );
   if (!onOpen) return body;
   return (
-    <button type="button" onClick={onOpen} className="block w-full rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={sticker.title}>
+    <button type="button" onClick={onOpen} className="block w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={sticker.title}>
       {body}
     </button>
   );
@@ -170,12 +170,12 @@ function StickerCard({ sticker, accent, onOpen, size = "grid", copies = 1 }: { s
 function PlaceholderFace({ sticker, accent, title }: { sticker: PaniniSticker; accent: string; title: boolean }) {
   const [code] = sticker.num.split(" ");
   return (
-    <span className="absolute inset-0" style={{ background: `linear-gradient(165deg, ${accent} 0%, ${accent}cc 45%, #0d1b21 100%)` }} data-needs-art={sticker.num}>
+    <span className="absolute inset-0" style={{ background: `linear-gradient(165deg, ${accent} 0%, ${accent}cc 45%, #051A32 100%)` }} data-needs-art={sticker.num}>
       <span aria-hidden className="absolute inset-0 opacity-[0.12]" style={{ background: "repeating-linear-gradient(135deg,#fff 0 2cqw,transparent 2cqw 7cqw)" }} />
-      <span className="absolute left-[7cqw] top-[6cqw] font-poppins text-[10cqw] font-extrabold uppercase leading-none tracking-wide text-white/90">{code}</span>
-      <span className="absolute inset-x-0 top-[26%] text-center font-poppins text-[34cqw] font-extrabold leading-none text-white/25">{sticker.slot}</span>
+      <span className="absolute left-[7cqw] top-[6cqw] font-poppins text-[10cqw] font-extrabold leading-none text-white">{code}</span>
+      <span className="absolute inset-x-0 top-[26%] text-center font-poppins text-[34cqw] font-extrabold leading-none text-white/50">{sticker.slot}</span>
       {title && (
-        <span className="absolute inset-x-0 bottom-0 bg-black/45 px-[6cqw] py-[5cqw] text-center font-poppins text-[9cqw] font-bold uppercase leading-[1.15] text-white">
+        <span className="absolute inset-x-0 bottom-0 bg-black/45 px-[6cqw] py-[5cqw] text-center font-poppins text-[9cqw] font-bold leading-[1.15] text-white">
           <span className="line-clamp-2">{sticker.title}</span>
         </span>
       )}
@@ -187,11 +187,11 @@ function PlaceholderFace({ sticker, accent, title }: { sticker: PaniniSticker; a
 function EmptySlot({ sticker, onOpen, size = "grid", canSwap = false }: { sticker: PaniniSticker; onOpen?: () => void; size?: "grid" | "strip"; canSwap?: boolean }) {
   const { t } = useLocale();
   const body = (
-    <span className={cn("relative flex aspect-[5/7] flex-col items-center justify-center gap-1.5 border border-dashed font-poppins font-bold", canSwap ? "border-brand-yellow/50 text-white/45" : "border-white/15 text-white/30", size === "strip" ? "rounded-[3px] text-[8px]" : "rounded-[5px] text-[11px]")}
+    <span className={cn("relative flex aspect-[5/7] flex-col items-center justify-center gap-1.5 border border-dashed font-poppins font-bold", canSwap ? "border-line text-white/50" : "border-line text-white/50", size === "strip" ? "rounded-[3px] text-xs" : "rounded-lg text-xs")}
       data-sticker-empty={sticker.num} data-can-swap={canSwap || undefined}>
       {sticker.slot}
       {canSwap && size === "grid" && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase text-black">
+        <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-xs font-extrabold text-black">
           <Repeat2 className="size-3" aria-hidden />{t("stickers.swap")}
         </span>
       )}
@@ -199,7 +199,7 @@ function EmptySlot({ sticker, onOpen, size = "grid", canSwap = false }: { sticke
   );
   if (!onOpen) return body;
   return (
-    <button type="button" onClick={onOpen} className="block w-full rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={`${sticker.num}, ${sticker.title}, ${t("profileCollection.album.missing")}`}>
+    <button type="button" onClick={onOpen} className="block w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={`${sticker.num}, ${sticker.title}, ${t("profileCollection.album.missing")}`}>
       {body}
     </button>
   );
@@ -212,16 +212,16 @@ export function AlbumHeader({ album, as: Tag = "h3", right }: { album: PlayerAlb
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <Tag className="min-w-0 truncate font-poppins text-[14px] font-semibold uppercase text-white md:text-[15px]" data-album-progress>
+        <Tag className="min-w-0 truncate font-poppins text-sm font-semibold text-white md:text-base" data-album-progress>
           {t("profileCollection.album.title")}
-          <span className="ml-2 text-[12px] font-semibold normal-case tabular-nums text-white/60">
+          <span className="ml-2 text-xs font-semibold tabular-nums text-white/70">
             {t("profileCollection.album.progress", { owned: have.toLocaleString(locale), total: total.toLocaleString(locale) })}
             {have < total ? ` · ${t("profileCollection.collection.toGo", { n: (total - have).toLocaleString(locale) })}` : ` · ${t("profileCollection.collection.complete")}`}
           </span>
         </Tag>
         {right}
       </div>
-      <div className="mt-1.5 h-1 max-w-[320px] overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
+      <div className="mt-1.5 h-1 max-w-[320px] overflow-hidden rounded-full bg-line/50" aria-hidden>
         <div className="h-full rounded-full bg-brand-yellow" style={{ width: `${(100 * have) / Math.max(1, total)}%` }} />
       </div>
     </div>
@@ -238,7 +238,7 @@ function TinyRow({ album, pages, max = 6 }: { album: PlayerAlbum; pages: PaniniP
       {owned.slice(0, max).map(({ s, p }) => (
         <span key={s.num} className="w-[26px] shrink-0"><StickerCard sticker={s} accent={p.accent} size="strip" /></span>
       ))}
-      {owned.length > max && <span className="ml-1 font-poppins text-[11px] font-bold text-white/50">+{owned.length - max}</span>}
+      {owned.length > max && <span className="ml-1 font-poppins text-xs font-bold text-white/70">+{owned.length - max}</span>}
     </div>
   );
 }
@@ -249,14 +249,14 @@ function RegionTile({ album, page, onOpen, hint }: { album: PlayerAlbum; page: P
   const c = countOf(album, [page]);
   return (
     <button type="button" onClick={onOpen} data-album-region={page.code}
-      className="flex min-w-0 flex-col gap-2 rounded-[14px] bg-white/[0.04] p-2.5 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+      className="flex min-w-0 flex-col gap-2 rounded-xl bg-line/30 p-2.5 text-left transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 truncate font-poppins text-[12px] font-bold uppercase text-white">
+        <span className="min-w-0 truncate font-poppins text-xs font-bold text-white">
           <span className="mr-1.5 inline-block size-2 rounded-full align-middle" style={{ background: page.accent }} aria-hidden />{page.name}
         </span>
-        <span className="shrink-0 font-poppins text-[11px] font-semibold tabular-nums text-white/55">{c.have.toLocaleString(locale)} / {c.total.toLocaleString(locale)}</span>
+        <span className="shrink-0 font-poppins text-xs font-semibold tabular-nums text-white/70">{c.have.toLocaleString(locale)} / {c.total.toLocaleString(locale)}</span>
       </span>
-      <span className="block h-1 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
+      <span className="block h-1 overflow-hidden rounded-full bg-line/50" aria-hidden>
         <span className="block h-full rounded-full bg-brand-yellow" style={{ width: `${(100 * c.have) / Math.max(1, c.total)}%` }} />
       </span>
       <span className="mx-auto grid w-full max-w-[150px] grid-cols-3 gap-1" aria-hidden>
@@ -266,7 +266,7 @@ function RegionTile({ album, page, onOpen, hint }: { album: PlayerAlbum; page: P
           </span>
         ))}
       </span>
-      {hint && <span className="font-poppins text-[11px] font-bold text-white/60">{hint} ›</span>}
+      {hint && <span className="font-poppins text-xs font-bold text-white/70">{hint} ›</span>}
     </button>
   );
 }
@@ -306,13 +306,13 @@ export function AlbumBrowser({ album, startAt = null, regionHint, className }: {
       {page ? (
         <div data-album-page={page.code}>
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setPage(null)} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.07] pl-2 pr-3 font-poppins text-[12px] font-bold uppercase text-white/80 hover:text-white" data-album-back>
+            <button type="button" onClick={() => setPage(null)} className="inline-flex h-8 items-center gap-1 rounded-full bg-line/50 pl-2 pr-3 font-poppins text-xs font-bold text-white/70 hover:text-white" data-album-back>
               <ChevronLeft className="size-4" aria-hidden />{t("profileCollection.album.regions")}
             </button>
-            <span className="font-poppins text-[13px] font-bold uppercase text-white">
+            <span className="font-poppins text-sm font-bold text-white">
               <span className="mr-1.5 inline-block size-2 rounded-full align-middle" style={{ background: page.accent }} aria-hidden />{page.name}
             </span>
-            <span className="font-poppins text-[12px] font-semibold tabular-nums text-white/55">{countOf(album, [page]).have} / {page.stickers.length}</span>
+            <span className="font-poppins text-xs font-semibold tabular-nums text-white/70">{countOf(album, [page]).have} / {page.stickers.length}</span>
           </div>
           <div className="grid max-w-[330px] grid-cols-3 gap-2.5 sm:max-w-none sm:grid-cols-[repeat(5,minmax(0,124px))] sm:gap-3">
             {page.stickers.map((st, i) => (
@@ -344,13 +344,13 @@ function PacksWaiting({ unopened }: { unopened: StickerGrant[] }) {
   return (
     <>
       {unopened.length > 0 && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-[14px] border border-brand-yellow/30 bg-brand-yellow/[0.07] p-3" data-unopened={unopened.length}>
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-raised bg-raised p-3" data-unopened={unopened.length}>
           <span className="flex items-center gap-3">
             <PackArt kind={packKindOf(unopened[0]?.source)} className="h-11 w-8 shrink-0" />
-            <span className="font-poppins text-[14px] font-bold text-white">{t("stickers.packsWaiting", { count: String(unopened.length) })}</span>
+            <span className="font-poppins text-sm font-bold text-white">{t("stickers.packsWaiting", { count: String(unopened.length) })}</span>
           </span>
           <button type="button" data-open-packs onClick={() => setOpening(unopened)}
-            className="h-9 shrink-0 rounded-[10px] bg-brand-yellow px-5 font-poppins text-[14px] font-bold text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            className="h-10 shrink-0 rounded-lg bg-brand-yellow px-5 font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
             {t("stickers.open")}
           </button>
         </div>
@@ -368,11 +368,11 @@ function SwapFor({ live, sticker, onSwap }: { live: LiveAlbum; sticker: PaniniSt
   const cost = sticker.rarity === "shiny" ? live.data.swapCost.shiny : live.data.swapCost.base;
   const spares = live.data.spares;
   if (spares < cost) {
-    return <p className="mt-3 font-poppins text-[12px] font-semibold text-white/55" data-swap-short>{t("stickers.swapShort", { have: String(spares), cost: String(cost) })}</p>;
+    return <p className="mt-3 font-poppins text-xs font-semibold text-white/70" data-swap-short>{t("stickers.swapShort", { have: String(spares), cost: String(cost) })}</p>;
   }
   return (
     <button type="button" onClick={() => onSwap(id)} data-swap={sticker.num}
-      className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-brand-yellow px-5 font-poppins text-[13px] font-bold text-black hover:bg-brand-yellow-deep">
+      className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-brand-yellow px-5 font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep">
       <Repeat2 className="size-4" aria-hidden />{t("stickers.swapFor", { count: String(cost) })}
     </button>
   );
@@ -384,13 +384,13 @@ function SwapBar({ live, onOpen }: { live: LiveAlbum; onOpen: () => void }) {
   const { spares, swapCost } = live.data;
   const ready = spares >= swapCost.base;
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 rounded-[14px] bg-white/[0.05] p-3" data-swap-bar={spares}>
-      <span className="font-poppins text-[13px] font-semibold text-white/80">
+    <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-line/30 p-3" data-swap-bar={spares}>
+      <span className="font-poppins text-sm font-semibold text-white/70">
         <span className="font-extrabold text-white">{t("stickers.sparesCount", { count: String(spares) })}</span>
-        <span className="text-white/55"> · {t("stickers.swapBarHint", { base: String(swapCost.base), shiny: String(swapCost.shiny) })}</span>
+        <span className="text-white/70"> · {t("stickers.swapBarHint", { base: String(swapCost.base), shiny: String(swapCost.shiny) })}</span>
       </span>
       <button type="button" disabled={!ready} onClick={onOpen} data-open-swap
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-brand-yellow px-4 font-poppins text-[13px] font-bold text-black hover:bg-brand-yellow-deep disabled:bg-white/10 disabled:text-white/40">
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-brand-yellow px-4 font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:bg-line/50 disabled:text-white/50">
         <Repeat2 className="size-4" aria-hidden />{t("stickers.swap")}
       </button>
     </div>
@@ -461,11 +461,11 @@ function InspectView({ page, index, owned, live, onIndex, onClose, onSwap }: {
   return createPortal(
     <div className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-y-auto bg-black/85 px-4 py-10" role="dialog" aria-modal="true" aria-label={sticker.title}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} data-sticker-inspect={sticker.num}>
-      <button ref={closeRef} type="button" onClick={onClose} aria-label={t("profileCollection.collection.close")} className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" data-inspect-close>
+      <button ref={closeRef} type="button" onClick={onClose} aria-label={t("profileCollection.collection.close")} className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-line/50 text-white hover:bg-line/80" data-inspect-close>
         <X className="size-5" aria-hidden />
       </button>
       <div className="flex w-full max-w-[480px] items-center justify-center gap-3">
-        <button type="button" onClick={() => go(-1)} aria-label={t("profileCollection.album.previous")} className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:flex"><ChevronLeft className="size-5" aria-hidden /></button>
+        <button type="button" onClick={() => go(-1)} aria-label={t("profileCollection.album.previous")} className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-line/50 text-white hover:bg-line/80 sm:flex"><ChevronLeft className="size-5" aria-hidden /></button>
         <div
           ref={card}
           className="relative w-[70vw] max-w-[360px] touch-none select-none will-change-transform sm:w-[360px]"
@@ -482,13 +482,13 @@ function InspectView({ page, index, owned, live, onIndex, onClose, onSwap }: {
           onPointerCancel={rest}
           data-inspect-card
         >
-          <span className={cn("@container relative block aspect-[5/7] overflow-hidden rounded-[14px] border-[5px] bg-[#0d1b21]", isExtra(sticker) ? "border-[#E2B53A]" : "border-white", "shadow-[0_18px_50px_rgba(0,0,0,0.6)]")}>
+          <span className={cn("@container relative block aspect-[5/7] overflow-hidden rounded-xl border-[5px] bg-[#051A32]", isExtra(sticker) ? "border-[#E2B53A]" : "border-white", "")}>
             {have ? (
               full ? <img src={full} alt="" draggable={false} className="absolute inset-0 size-full object-cover" /> : <PlaceholderFace sticker={sticker} accent={page.accent} title />
             ) : (
-              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#132229] text-white/40">
-                <span className="font-poppins text-[54px] font-extrabold leading-none">{sticker.slot}</span>
-                <span className="font-poppins text-[12px] font-bold uppercase tracking-wide">{t("profileCollection.album.missing")}</span>
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#132229] text-white/50">
+                <span className="font-poppins text-6xl font-extrabold leading-none">{sticker.slot}</span>
+                <span className="font-poppins text-xs font-bold">{t("profileCollection.album.missing")}</span>
               </span>
             )}
             {have && sticker.rarity === "shiny" && (
@@ -498,25 +498,25 @@ function InspectView({ page, index, owned, live, onIndex, onClose, onSwap }: {
             <span ref={glare} aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" />
           </span>
         </div>
-        <button type="button" onClick={() => go(1)} aria-label={t("profileCollection.album.next")} className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:flex"><ChevronRight className="size-5" aria-hidden /></button>
+        <button type="button" onClick={() => go(1)} aria-label={t("profileCollection.album.next")} className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-line/50 text-white hover:bg-line/80 sm:flex"><ChevronRight className="size-5" aria-hidden /></button>
       </div>
       <div className="mt-5 w-full max-w-[400px] text-center">
-        <div className="font-poppins text-[11px] font-bold uppercase tracking-wide text-white/55">
+        <div className="font-poppins text-xs font-bold text-white/70">
           {[sticker.num, page.name, sticker.rarity === "shiny" ? t("profileCollection.album.shiny") : null, have ? null : t("profileCollection.album.missing")].filter(Boolean).join(" · ")}
         </div>
-        <div className="mt-1 font-poppins text-[18px] font-bold uppercase leading-tight text-white">{sticker.title}</div>
-        <div className="mt-1 font-poppins text-[12px] font-semibold text-white/55">{sticker.fact}</div>
-        <p className="mt-2 font-poppins text-[13px] leading-snug text-white/75">{have ? sticker.caption : t("profileCollection.album.how", { base: String(live?.data.swapCost.base ?? 7), shiny: String(live?.data.swapCost.shiny ?? 20) })}</p>
+        <div className="mt-1 font-poppins text-xl font-bold leading-tight text-white">{sticker.title}</div>
+        <div className="mt-1 font-poppins text-xs font-semibold text-white/70">{sticker.fact}</div>
+        <p className="mt-2 font-poppins text-sm leading-snug text-white/70">{have ? sticker.caption : t("profileCollection.album.how", { base: String(live?.data.swapCost.base ?? 7), shiny: String(live?.data.swapCost.shiny ?? 20) })}</p>
         {have && live && (
-          <p className="mt-2 font-poppins text-[13px] font-bold text-brand-yellow" data-have-copies={live.copies.get(sticker.num) ?? 1}>
+          <p className="mt-2 font-poppins text-sm font-bold text-brand-yellow" data-have-copies={live.copies.get(sticker.num) ?? 1}>
             {t("stickers.haveCopies", { count: String(live.copies.get(sticker.num) ?? 1) })}
           </p>
         )}
         {!have && live && <SwapFor live={live} sticker={sticker} onSwap={onSwap} />}
         <div className="mt-3 flex justify-center gap-2 sm:hidden">
-          <button type="button" onClick={() => go(-1)} aria-label={t("profileCollection.album.previous")} className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white"><ChevronLeft className="size-4" aria-hidden /></button>
-          <span className="self-center font-poppins text-[12px] font-semibold tabular-nums text-white/50">{index + 1} / {n}</span>
-          <button type="button" onClick={() => go(1)} aria-label={t("profileCollection.album.next")} className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white"><ChevronRight className="size-4" aria-hidden /></button>
+          <button type="button" onClick={() => go(-1)} aria-label={t("profileCollection.album.previous")} className="flex size-9 items-center justify-center rounded-full bg-line/50 text-white"><ChevronLeft className="size-4" aria-hidden /></button>
+          <span className="self-center font-poppins text-xs font-semibold tabular-nums text-white/70">{index + 1} / {n}</span>
+          <button type="button" onClick={() => go(1)} aria-label={t("profileCollection.album.next")} className="flex size-9 items-center justify-center rounded-full bg-line/50 text-white"><ChevronRight className="size-4" aria-hidden /></button>
         </div>
       </div>
     </div>,
@@ -536,12 +536,12 @@ export function AlbumStrip({ album, onOpen }: { album: PlayerAlbum; onOpen: () =
   return (
     <section data-profile-album-strip aria-label={t("profileCollection.album.title")}>
       <AlbumHeader album={album} as="h2" right={
-        <button type="button" onClick={onOpen} className="inline-flex shrink-0 items-center gap-0.5 font-poppins text-[12px] font-bold uppercase tracking-wide text-brand-yellow hover:underline" data-album-open>
+        <button type="button" onClick={onOpen} className="inline-flex shrink-0 items-center gap-0.5 font-poppins text-xs font-bold text-brand-yellow hover:underline" data-album-open>
           {t("profileCollection.album.open")}
           <ChevronRight className="size-3.5" aria-hidden />
         </button>
       } />
-      <button type="button" onClick={onOpen} className="mt-2.5 grid w-full max-w-[460px] grid-cols-9 gap-1 rounded-[8px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={t("profileCollection.album.open")}>
+      <button type="button" onClick={onOpen} className="mt-2.5 grid w-full max-w-[460px] grid-cols-9 gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" aria-label={t("profileCollection.album.open")}>
         {row.map(({ s, p }) => (
           <span key={s.num} className="min-w-0">
             {album.owned.has(s.num) ? <StickerCard sticker={s} accent={p.accent} size="strip" /> : <EmptySlot sticker={s} size="strip" />}

@@ -6,8 +6,8 @@ export const W10 = 90, H10 = 120;
 const cx = (f: number) => f * 10 + 5;
 const cy = (r: number) => (r >= H ? 2.6 : r < 0 ? (H + 1) * 10 - 2.6 : 10 + (H - 1 - r) * 10);
 export type Head = "w" | "b" | "r" | "g";
-export const HEAD_FILL: Record<Head, string> = { w: "#fff", b: "#8FA6FF", r: "#FF8A8A", g: "#FFE500" };
-export const ARROW = { you: "#8FA6FF", rival: "#FF8A8A", gold: "#FFE500", bad: "#FF8A8A", white: "#fff" };
+export const HEAD_FILL: Record<Head, string> = { w: "#fff", b: "#7FA4FF", r: "#FF6660", g: "#FFE500" };
+export const ARROW = { you: "#7FA4FF", rival: "#FF6660", gold: "#FFE500", bad: "#FF6660", white: "#fff" };
 
 /** The arrow-head markers, once per pitch. */
 export function ArrowDefs() {
@@ -38,7 +38,7 @@ export function Arrow({ a, b, col, head, w = 0.9, dash, bend = 0.14, n, leaves }
       <path d={`M${x1.toFixed(2)} ${y1.toFixed(2)} Q${mx.toFixed(2)} ${my.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}`} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash} markerEnd={`url(#fc-ah-${head})`} />
       {!!n && (
         <>
-          <circle cx={bx.toFixed(2)} cy={by.toFixed(2)} r="2.5" fill="#0F1420" stroke={col} strokeWidth=".55" />
+          <circle cx={bx.toFixed(2)} cy={by.toFixed(2)} r="2.5" fill="#03101F" stroke={col} strokeWidth=".55" />
           <text x={bx.toFixed(2)} y={(by + 1.05).toFixed(2)} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight="800" fontSize="3" fill="#fff">{n}</text>
         </>
       )}

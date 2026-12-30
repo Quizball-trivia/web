@@ -5,17 +5,18 @@
  * these without dragging extra deps.
  */
 
-import { CalendarDays, Home, Medal, Gem, Users } from 'lucide-react';
+import { CalendarDays, CircleUserRound, Home, Medal, Gem, Users } from 'lucide-react';
 import type { MessageKey } from '@/lib/i18n/messages';
 import { isHubPath, isPlaySurface } from '@/lib/routes/publicHub';
 
 export const MOBILE_NAV_ITEMS = [
   { path: '/play', labelKey: 'navigation.home', icon: Home },
   { path: '/social', labelKey: 'navigation.friends', icon: Users },
-  // A fifth of a 390px phone: the full word broke mid-word in Spanish and Georgian.
+  // Five or six tabs share a phone's width: the full word broke mid-word in Spanish and Georgian.
   { path: '/leaderboard', labelKey: 'navigation.leaderboardShort', icon: Medal },
   { path: '/events', labelKey: 'navigation.events', icon: CalendarDays },
   { path: '/store', labelKey: 'navigation.store', icon: Gem },
+  { path: '/profile', labelKey: 'navigation.profile', icon: CircleUserRound },
 ] as const;
 
 /** The Events tab is there only on a day with an event (owner 12-27); its page stays open to direct links. */

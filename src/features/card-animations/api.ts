@@ -10,6 +10,7 @@ import { useCallback, useMemo } from "react";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/lib/api/client";
+import { noted } from "@/features/store/maybeOwned";
 import { ApiError } from "@/lib/api/api";
 import { expectedUserHeaders } from "@/lib/auth/expectedUser";
 import { accountMismatch } from "@/features/flair/api";
@@ -171,9 +172,9 @@ export function useBuyCardAnimation() {
         intentStore.set(key, requestId);
       }
       try {
-        const result = await apiFetch("post", "/api/v1/store/purchase-coins", {
+        const result = await noted(slug, apiFetch("post", "/api/v1/store/purchase-coins", {
           body: { productSlug: slug, requestId, ...(maxPrice !== undefined ? { maxPrice } : {}) },
-        });
+        }));
         intentStore.clear(key);
         return result;
       } catch (error) {
@@ -184,10 +185,10 @@ export function useBuyCardAnimation() {
     onSettled: sync,
   });
   const buy = useCallback(
-    async (slug: string, maxPrice?: number): Promise<{ ok: true } | { ok: false; reason: CardAnimationBuyFailure }> => {
+    async (slug: string, maxPrice?: number): Promise<{ ok: true; spent?: number } | { ok: false; reason: CardAnimationBuyFailure }> => {
       try {
-        await mutation.mutateAsync({ slug, maxPrice });
-        return { ok: true };
+        const result = await mutation.mutateAsync({ slug, maxPrice });
+        return { ok: true, spent: result?.receipt?.coinsSpent };
       } catch (error) {
         const reason = failureOf(error);
         // The shown price or sale status was stale: fetch the catalogue again before the next confirm.

@@ -38,9 +38,9 @@ export function DrawBall({ x, y, shell }: { x: number; y: number; shell: string 
     <g transform={`translate(${x} ${y})`}>
       <path d={`M${-r} 0 A${r} ${r} 0 0 1 ${r} 0 Z`} fill={shell} />
       <path d={`M${-r} 0 A${r} ${r} 0 0 0 ${r} 0 Z`} fill={BALL_WHITE} />
-      <path d={`M${-r} 0 A${r} ${r} 0 0 0 ${r} 0 A${r} ${r * 0.55} 0 0 1 ${-r} 0 Z`} fill="#0B1220" opacity="0.12" />
-      <rect x={-r} y={-1} width={r * 2} height={2} fill="#0B1220" opacity="0.3" />
-      <circle r={r - 0.75} fill="none" stroke="#0B1220" strokeOpacity="0.28" strokeWidth="1.5" />
+      <path d={`M${-r} 0 A${r} ${r} 0 0 0 ${r} 0 A${r} ${r * 0.55} 0 0 1 ${-r} 0 Z`} fill="#03101F" opacity="0.12" />
+      <rect x={-r} y={-1} width={r * 2} height={2} fill="#03101F" opacity="0.3" />
+      <circle r={r - 0.75} fill="none" stroke="#03101F" strokeOpacity="0.28" strokeWidth="1.5" />
       <path d={`M${-r * 0.66} ${-r * 0.22} A${r * 0.7} ${r * 0.7} 0 0 1 ${-r * 0.12} ${-r * 0.66}`} fill="none" stroke="#FFFFFF" strokeOpacity="0.75" strokeWidth="3" strokeLinecap="round" />
     </g>
   );

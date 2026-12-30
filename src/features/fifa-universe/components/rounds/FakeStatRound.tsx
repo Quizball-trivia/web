@@ -31,7 +31,7 @@ export function FakeStatRound({ level, used, onDone }: RoundProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mb-3 text-center font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">
+      <p className="mb-3 text-center font-poppins text-xs font-black text-brand-yellow">
         {t('One stat is fake — which?')} · ±{FAKE_DELTA[tier]}
       </p>
       <div className="flex justify-center">

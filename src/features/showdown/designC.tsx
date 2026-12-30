@@ -84,7 +84,7 @@ function WalkOut({ s, x, bottom, h, from }: { s: Side; x: number; bottom: number
     <div className="absolute" style={{ left: x, bottom, height: h, transform: 'translateX(-50%)' }}>
       <motion.div initial={reduce ? { opacity: 0 } : { x: from.dx, y: from.dy, scale: 0.28, opacity: 0 }} animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
         transition={{ delay: T.walk + (s.side === 'opponent' ? 0.12 : 0), duration: 0.95, ease: [0.3, 0.7, 0.3, 1] }} className="relative h-full" style={{ transformOrigin: '50% 100%' }}>
-        <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-[50%] bg-black/35" aria-hidden />
+        <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-full bg-black/35" aria-hidden />
         <Fig s={s} mirror={s.side === 'opponent'} className="h-full" />
       </motion.div>
     </div>
@@ -106,9 +106,9 @@ function Sign({ gameMode, ranked, size }: { gameMode?: string; ranked: boolean; 
   const { kind, kickoff } = useKind(ranked, gameMode);
   return (
     <motion.div initial={reduce ? { opacity: 0 } : { y: -size, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.sign, duration: 0.4, ease: EASE }}
-      className="flex max-w-full flex-col items-center rounded-[8px] bg-[#0B1220] text-center text-white" style={{ padding: `${size * 0.22}px ${size * 0.5}px`, gap: size * 0.14, boxShadow: '0 0 0 2px rgba(255,255,255,0.14)' }} data-showdown-bug>
-      {gameMode && <span className="max-w-full truncate font-semibold uppercase leading-none" style={{ fontSize: size * 0.42 }} data-showdown-mode>{gameMode}</span>}
-      <span className="max-w-full truncate font-semibold uppercase leading-none tracking-[0.14em] text-white/65" style={{ fontSize: Math.max(11, size * 0.27) }} data-showdown-kind><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
+      className="flex max-w-full flex-col items-center rounded-lg bg-[#03101F] text-center text-white" style={{ padding: `${size * 0.22}px ${size * 0.5}px`, gap: size * 0.14, boxShadow: '0 0 0 2px rgba(255,255,255,0.14)' }} data-showdown-bug>
+      {gameMode && <span className="max-w-full truncate font-semibold leading-none" style={{ fontSize: size * 0.42 }} data-showdown-mode>{gameMode}</span>}
+      <span className="max-w-full truncate font-semibold leading-none text-white/70" style={{ fontSize: Math.max(11, size * 0.27) }} data-showdown-kind><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
     </motion.div>
   );
 }

@@ -251,16 +251,16 @@ export function MobileVerificationReminderExperiment() {
     return (
       <section
         aria-live="polite"
-        className="flex items-center gap-3 rounded-[10px] border border-brand-green-light/30 bg-transparent px-4 py-3.5 shadow-none md:px-5"
+        className="flex items-center gap-3 rounded-lg border border-line bg-transparent px-4 py-3.5 shadow-none md:px-5"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-green-light text-black">
           <Check className="size-5" strokeWidth={3} aria-hidden />
         </div>
         <div>
-          <p className="font-poppins text-sm font-semibold uppercase text-white">
+          <p className="font-poppins text-sm font-semibold text-white">
             {t('mobileVerificationReminder.verified')}
           </p>
-          <p className="mt-0.5 font-poppins text-[11px] font-medium text-white/55">
+          <p className="mt-0.5 font-poppins text-xs font-medium text-white/70">
             {t('mobileVerificationReminder.verifiedBody')}
           </p>
         </div>
@@ -272,34 +272,34 @@ export function MobileVerificationReminderExperiment() {
 
   return (
     <>
-      <section className="relative overflow-hidden rounded-[10px] border border-brand-yellow/25 bg-transparent px-4 py-3.5 shadow-none md:px-5 md:py-4">
+      <section className="relative overflow-hidden rounded-lg border border-line bg-transparent px-4 py-3.5 shadow-none md:px-5 md:py-4">
         <button
           type="button"
           onClick={dismissReminder}
           aria-label={t('mobileVerificationReminder.later')}
-          className="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full text-white/45 transition-colors hover:bg-white/8 hover:text-white"
+          className="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-line/50 hover:text-white"
         >
           <X className="size-4" aria-hidden />
         </button>
 
         <div className="flex items-start gap-3 pr-7 sm:items-center sm:gap-4">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-brand-yellow text-black sm:size-12">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-yellow text-black sm:size-12">
             <ShieldCheck className="size-5 sm:size-6" aria-hidden />
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="font-poppins text-[9px] font-semibold uppercase tracking-[0.14em] text-brand-yellow sm:text-[10px]">
+              <p className="font-poppins text-xs font-semibold text-brand-yellow sm:text-xs">
                 {t('mobileVerificationReminder.eyebrow')}
               </p>
-              <span className="rounded-full border border-white/12 px-2 py-0.5 font-poppins text-[8px] font-semibold uppercase tracking-wide text-white/50">
+              <span className="rounded-full border border-line px-2 py-0.5 font-poppins text-xs font-semibold text-white/70">
                 {t('mobileVerificationReminder.time')}
               </span>
             </div>
-            <h2 className="mt-1 font-poppins text-[15px] font-semibold uppercase leading-tight text-white sm:text-[17px]">
+            <h2 className="mt-1 font-poppins text-base font-semibold leading-tight text-white sm:text-base">
               {t('mobileVerificationReminder.title')}
             </h2>
-            <p className="mt-1 max-w-2xl font-poppins text-[11px] font-medium leading-snug text-white/55 sm:text-xs">
+            <p className="mt-1 max-w-2xl font-poppins text-xs font-medium leading-snug text-white/70 sm:text-xs">
               {t('mobileVerificationReminder.body')}
             </p>
           </div>
@@ -307,7 +307,7 @@ export function MobileVerificationReminderExperiment() {
           <Button
             type="button"
             onClick={openVerification}
-            className="hidden h-11 shrink-0 rounded-[8px] bg-brand-yellow px-5 font-poppins text-[11px] font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep sm:flex"
+            className="hidden h-12 shrink-0 rounded-lg bg-brand-yellow px-5 font-poppins text-xs font-bold text-black hover:bg-brand-yellow-deep sm:flex"
           >
             <Phone className="mr-2 size-4" aria-hidden />
             {t('mobileVerificationReminder.cta')}
@@ -318,7 +318,7 @@ export function MobileVerificationReminderExperiment() {
           <Button
             type="button"
             onClick={openVerification}
-            className="h-10 flex-1 rounded-[8px] bg-brand-yellow font-poppins text-[10px] font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep"
+            className="h-10 flex-1 rounded-lg bg-brand-yellow font-poppins text-xs font-bold text-black hover:bg-brand-yellow-deep"
           >
             <Phone className="mr-2 size-3.5" aria-hidden />
             {t('mobileVerificationReminder.cta')}
@@ -326,7 +326,7 @@ export function MobileVerificationReminderExperiment() {
           <button
             type="button"
             onClick={dismissReminder}
-            className="px-2 font-poppins text-[10px] font-semibold uppercase text-white/50"
+            className="px-2 font-poppins text-xs font-semibold text-white/70"
           >
             {t('mobileVerificationReminder.later')}
           </button>
@@ -337,7 +337,7 @@ export function MobileVerificationReminderExperiment() {
         if (isSubmitting) return;
         setDialogOpen(open);
       }}>
-        <DialogContent className="max-w-md rounded-[24px] border-0 bg-brand-blue p-7 sm:p-9 [&>button:last-child]:hidden">
+        <DialogContent className="max-w-md rounded-xl border-0 bg-surface p-7 sm:p-9 [&>button:last-child]:hidden">
           <ModalCloseButton
             onClose={() => {
               if (!isSubmitting) setDialogOpen(false);
@@ -351,10 +351,10 @@ export function MobileVerificationReminderExperiment() {
                 <MessageSquareText className="size-6" aria-hidden />
               )}
             </div>
-            <DialogTitle className="px-8 text-center font-poppins text-[22px] font-semibold uppercase leading-tight text-white sm:text-[25px]">
+            <DialogTitle className="px-8 text-center font-poppins text-xl font-bold leading-tight text-white sm:text-3xl">
               {t('mobileVerificationReminder.dialogTitle')}
             </DialogTitle>
-            <DialogDescription className="mt-2 text-center font-poppins text-[13px] font-medium leading-snug text-white/75">
+            <DialogDescription className="mt-2 text-center font-poppins text-sm font-medium leading-snug text-white/70">
               {step === 'phone'
                 ? t('mobileVerificationReminder.phoneDescription')
                 : t('mobileVerificationReminder.otpDescription')}
@@ -363,12 +363,12 @@ export function MobileVerificationReminderExperiment() {
 
           <form className="mt-6 space-y-4" onSubmit={handlePhoneSubmit}>
             <label className="block">
-              <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+              <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
                 {step === 'phone' ? t('welcome.phoneLabel') : t('welcome.otpLabel')}
               </span>
               {step === 'phone' ? (
                 <div className="relative">
-                  <Phone className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/45" />
+                  <Phone className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/50" />
                   <Input
                     autoFocus
                     autoComplete="tel"
@@ -379,7 +379,7 @@ export function MobileVerificationReminderExperiment() {
                       setError(null);
                     }}
                     placeholder={t('welcome.phonePlaceholder')}
-                    className="h-[54px] rounded-[18px] border-2 border-white/15 bg-white/10 pl-11 font-poppins text-base font-semibold text-white placeholder:text-white/40 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+                    className="h-[54px] rounded-xl border-2 border-line bg-raised pl-11 font-poppins text-base font-semibold text-white placeholder:text-white/50 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
                     disabled={isSubmitting}
                   />
                 </div>
@@ -395,14 +395,14 @@ export function MobileVerificationReminderExperiment() {
                     setError(null);
                   }}
                   placeholder={t('welcome.otpPlaceholder')}
-                  className="h-[54px] rounded-[18px] border-2 border-white/15 bg-white/10 text-center font-poppins text-lg font-bold tracking-[0.45em] text-white placeholder:tracking-normal placeholder:text-white/40 focus-visible:border-white/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="h-[54px] rounded-xl border-2 border-line bg-raised text-center font-poppins text-lg font-bold text-white placeholder:text-white/50 focus-visible:border-line focus-visible:ring-0 focus-visible:ring-offset-0"
                   disabled={isSubmitting}
                 />
               )}
             </label>
 
             {notice ? (
-              <p className="rounded-[16px] bg-white/10 px-4 py-3 text-center font-poppins text-xs font-semibold leading-snug text-white/85">
+              <p className="rounded-xl bg-line/50 px-4 py-3 text-center font-poppins text-xs font-semibold leading-snug text-white">
                 {notice}
               </p>
             ) : null}
@@ -415,7 +415,7 @@ export function MobileVerificationReminderExperiment() {
             <Button
               type="submit"
               disabled={isSubmitting || !phoneInput || (step === 'otp' && otp.length === 0)}
-              className="h-[54px] w-full rounded-[27px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep disabled:opacity-55"
+              className="h-[54px] w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:opacity-55"
             >
               {isSubmitting ? (
                 <Loader2 className="size-5 animate-spin" aria-label={t('onboarding.saving')} />
@@ -436,7 +436,7 @@ export function MobileVerificationReminderExperiment() {
                   setError(null);
                   setNotice(null);
                 }}
-                className="w-full text-center font-poppins text-xs font-semibold uppercase text-white/65 transition-colors hover:text-white disabled:opacity-50"
+                className="w-full text-center font-poppins text-xs font-semibold text-white/70 transition-colors hover:text-white disabled:opacity-50"
               >
                 {t('mobileVerificationExperiment.changeNumber')}
               </button>

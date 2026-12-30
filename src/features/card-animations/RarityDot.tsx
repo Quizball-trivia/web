@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { CardAnimationRarity } from "./catalog";
 
 export const RARITY_BG: Record<CardAnimationRarity, string> = {
-  free: "bg-white/40",
+  free: "bg-line/80",
   common: "bg-brand-slate-light",
   rare: "bg-brand-blue-light",
   epic: "bg-brand-purple",
@@ -10,7 +10,7 @@ export const RARITY_BG: Record<CardAnimationRarity, string> = {
 };
 
 export const RARITY_TEXT: Record<CardAnimationRarity, string> = {
-  free: "text-white/55",
+  free: "text-white/70",
   common: "text-brand-slate-light",
   rare: "text-brand-blue-light",
   epic: "text-brand-purple",

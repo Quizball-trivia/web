@@ -133,8 +133,8 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
     // The match is gone or not this player's any more: whatever was on screen is not playable.
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <p role="alert" className="text-white/80">{copy.errors[fatal] ?? copy.errors.default}</p>
-        <button type="button" onClick={toRoom} className="h-11 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
+        <p role="alert" className="text-white/70">{copy.errors[fatal] ?? copy.errors.default}</p>
+        <button type="button" onClick={toRoom} className="h-11 rounded-full bg-line/50 px-6 text-sm font-bold" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
       </div>
     );
   } else if (!snapshot) {
@@ -173,7 +173,7 @@ export function AproximadoRoomMatch({ room }: { room: ReturnType<typeof useRoom>
         onGuess={(value) => room.guess(view.round, value)} onLeave={room.leave} retry={room.retained?.round === view.round ? room.retained.value : null} layout={staged && duel ? "stage" : layout} />
     );
   } else {
-    body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/60" /></div>;
+    body = <div className="flex flex-1 items-center justify-center"><Loader2 className="size-8 animate-spin text-white/70" /></div>;
   }
   const boardShown = snapshot?.status === "active" && snapshot.me.active && view && view.phase !== "intro" && !fatal;
   const screen = <AproximadoFrame clear={staged} wide={layout === "party" && Boolean(boardShown) && (!staged || !duel)}>{body}</AproximadoFrame>;
@@ -194,8 +194,8 @@ function Gate({ snapshot, locale, secondsLeft, onLeave, leaving, error }: {
   return (
     <div className="flex flex-1 flex-col justify-center gap-6">
       <div className="text-center">
-        <p className="text-4xl font-black leading-none" style={poppins}><span className="text-white">{copy.brandA} </span><span className="text-brand-yellow">{copy.brandB}</span></p>
-        <p className="mt-3 text-sm font-black uppercase tracking-[0.2em] text-white/60" style={poppins} aria-live="polite">{copy.gateTitle}</p>
+        <p className="text-4xl font-black leading-none" style={poppins}><span className="text-white">{copy.brandA} </span><span>{copy.brandB}</span></p>
+        <p className="mt-3 text-sm font-black text-white/70" style={poppins} aria-live="polite">{copy.gateTitle}</p>
       </div>
       <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {seats.map((s) => (
@@ -205,7 +205,7 @@ function Gate({ snapshot, locale, secondsLeft, onLeave, leaving, error }: {
               {s.userId === snapshot.me.userId ? copy.you : s.username}
             </span>
             <SeatFlairTitle flair={s.flair} className="justify-center" />
-            <span className={cn("flex items-center gap-1 text-[11px] font-bold", s.ready ? "text-brand-green-light" : "text-white/60")}>
+            <span className={cn("flex items-center gap-1 text-xs font-bold", s.ready ? "text-brand-green-light" : "text-white/70")}>
               {s.ready ? <><Check className="size-3" aria-hidden />{copy.gateReady}</> : copy.gateWaiting}
             </span>
           </li>
@@ -213,7 +213,7 @@ function Gate({ snapshot, locale, secondsLeft, onLeave, leaving, error }: {
       </ul>
       {secondsLeft !== null && <p className="text-center text-lg font-black tabular-nums text-brand-yellow" style={poppins}>{copy.seconds(secondsLeft)}</p>}
       {error && <p role="alert" className="text-center text-sm font-semibold text-brand-red-light">{copy.errors[error] ?? copy.errors.default}</p>}
-      <button type="button" onClick={onLeave} disabled={leaving} aria-busy={leaving} className="mx-auto h-11 w-full max-w-xs rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15 disabled:opacity-60" style={poppins}>
+      <button type="button" onClick={onLeave} disabled={leaving} aria-busy={leaving} className="mx-auto h-11 w-full max-w-xs rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80 disabled:opacity-60" style={poppins}>
         {leaving ? <Loader2 className="mx-auto size-4 animate-spin" aria-label={copy.sending} /> : copy.leaveYes}
       </button>
     </div>

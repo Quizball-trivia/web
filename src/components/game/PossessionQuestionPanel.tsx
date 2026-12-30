@@ -15,8 +15,6 @@ import { useLocale } from '@/contexts/LocaleContext';
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -51,6 +49,8 @@ interface PossessionQuestionPanelProps {
   /** Takes the pill over from the counter text (the zone match puts the question's category there). */
   counterContent?: ReactNode;
   timeRemaining: number | null;
+  /** The last seconds: the clock turns red. */
+  timerUrgent?: boolean;
 
   showOptions: boolean;
   selectedAnswer: number | null;
@@ -76,6 +76,14 @@ interface PossessionQuestionPanelProps {
   onOpponentSplashComplete?: () => void;
 
   onAnswer: (index: number) => void;
+  /**
+   * Given by a mode that says when a tap counts: answers not open yet look it, they never glide under a finger, and a
+   * press counts even if its answer moved before the release.
+   */
+  answersOpen?: boolean;
+
+  /** Little height, whatever the width (a phone held sideways): the sizes of a small phone. */
+  compact?: boolean;
 
   /** Party quiz mobile: mute · question · timer · quit in one aligned row. */
   partyMatchHeader?: {
@@ -107,7 +115,6 @@ function renderPartyPickChip(
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 380, damping: 24 }}
       className={`flex h-5 w-[8px] items-center bg-white ${wrapperRadius} ${justify}`}
-      style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.35)' }}
       aria-label={t('possession.partyPickSelected', { username: pick.username })}
       title={pick.username}
     >
@@ -118,6 +125,11 @@ function renderPartyPickChip(
     </motion.span>
   );
 }
+
+/** A press that wandered further than this was a scroll, not a tap. */
+const PRESS_SLOP_PX = 12;
+/** A release's own click comes within this; only without one does the press stand for it. */
+const CLICK_WAIT_MS = 60;
 
 function getButtonState(
   index: number,
@@ -150,6 +162,7 @@ export function PossessionQuestionPanel({
   counterLabel,
   counterContent,
   timeRemaining,
+  timerUrgent = false,
   showOptions,
   selectedAnswer,
   answerStates,
@@ -165,6 +178,8 @@ export function PossessionQuestionPanel({
   onPlayerSplashComplete,
   onOpponentSplashComplete,
   onAnswer,
+  answersOpen,
+  compact = false,
   partyMatchHeader,
 }: PossessionQuestionPanelProps) {
   const { t } = useLocale();
@@ -178,6 +193,7 @@ export function PossessionQuestionPanel({
   const optionsRef = useRef<HTMLDivElement | null>(null);
   const questionId = question?.id ?? null;
   const autoScrolledQuestionRef = useRef<string | null>(null);
+  const tapsJudged = answersOpen !== undefined;
   useEffect(() => {
     if (!showOptions || !questionId) return;
     if (autoScrolledQuestionRef.current === questionId) return;
@@ -192,14 +208,48 @@ export function PossessionQuestionPanel({
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
-        optionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
+        optionsRef.current?.scrollIntoView({ behavior: tapsJudged ? 'auto' : 'smooth', block: 'end', inline: 'nearest' });
       });
     });
     return () => {
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
     };
-  }, [questionId, showOptions]);
+  }, [questionId, showOptions, tapsJudged]);
+
+  // The browser sends no click when the button moved between press and release: the press stands for it.
+  const pressed = useRef<{ pointerId: number; option: string; questionId: string; x: number; y: number } | null>(null);
+  const answerRef = useRef({ onAnswer, options: question?.options });
+  useEffect(() => { answerRef.current = { onAnswer, options: question?.options }; }, [onAnswer, question?.options]);
+  useEffect(() => {
+    if (!tapsJudged) return;
+    let timer = 0;
+    const clicked = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.('[data-mcq-option-index]')) window.clearTimeout(timer);
+    };
+    const release = (event: PointerEvent) => {
+      const press = pressed.current;
+      if (!press || press.pointerId !== event.pointerId) return;
+      pressed.current = null;
+      if (event.type !== 'pointerup' || press.questionId !== questionId) return;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > PRESS_SLOP_PX) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        // The answer that was pressed, wherever it stands by now.
+        const index = answerRef.current.options?.indexOf(press.option) ?? -1;
+        if (index >= 0) answerRef.current.onAnswer(index);
+      }, CLICK_WAIT_MS);
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('click', clicked, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('click', clicked, true);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, [tapsJudged, questionId]);
 
   if (phase === 'goal') return null;
   if (!question) return null;
@@ -222,9 +272,10 @@ export function PossessionQuestionPanel({
   const stackedAnswers = isLongAnswerSet(question.options);
 
   const questionPillClass =
-    'flex items-center justify-center rounded-[16px] bg-brand-blue text-white';
-  const timerPillClass =
-    'flex shrink-0 items-center justify-center rounded-[16px] bg-brand-blue text-white tabular-nums';
+    'flex items-center justify-center rounded-xl bg-brand-blue text-white';
+  const timerPillClass = `flex shrink-0 items-center justify-center rounded-xl tabular-nums ${
+    timerUrgent ? 'bg-brand-red text-play-ink' : 'bg-brand-blue text-white'
+  }`;
 
   const questionCounterLabel = counterLabel ?? (isPenaltyPhase
     ? isPenaltySuddenDeath
@@ -242,13 +293,13 @@ export function PossessionQuestionPanel({
 
   const questionPill = (
     <div
-      className={`${questionPillClass} min-h-[40px] py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px] ${
-        partyMatchHeader ? '' : 'px-5'
+      className={`${questionPillClass} py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 ${compact ? 'min-h-[36px]' : 'min-h-[40px] sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px]'} ${
+        partyMatchHeader || (counterContent && timeRemaining !== null) ? '' : 'px-5'
       }`}
       style={{
         ...poppins,
         lineHeight: 1.4,
-        fontSize: partyMatchHeader ? 'clamp(12px, 3vw, 18px)' : 'clamp(14px, 2.2vw, 26px)',
+        fontSize: compact ? '14px' : partyMatchHeader ? 'clamp(12px, 3vw, 18px)' : 'clamp(14px, 2.2vw, 26px)',
       }}
     >
       {counterContent ?? questionCounterLabel}
@@ -259,8 +310,10 @@ export function PossessionQuestionPanel({
   // render no pill at all rather than a frozen 00.
   const timerPill = timeRemaining === null ? null : (
     <div
-      className={`${timerPillClass} h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]`}
-      style={{ ...poppins, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
+      // Beside a category (two lines) the clock is as tall as it, narrower on a phone, with large digits.
+      className={`${timerPillClass} ${counterContent ? `self-stretch font-bold ${compact ? 'w-[64px]' : 'w-[56px] sm:w-[92px] md:w-[116px] lg:w-[136px]'}` : compact ? 'h-[36px] w-[64px]' : 'h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]'}`}
+      style={{ ...poppins, fontSize: counterContent ? 'clamp(24px, 2.4vw, 32px)' : compact ? '14px' : 'clamp(14px, 2.2vw, 26px)' }}
+      data-question-timer={timerUrgent ? 'urgent' : 'running'}
     >
       {timerLabel}
     </div>
@@ -329,27 +382,29 @@ export function PossessionQuestionPanel({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="relative mt-3"
+          className={compact ? 'relative mt-2' : 'relative mt-3'}
         >
           {hasQuestionImage && (
-            <QuestionImageCard image={question.image!} />
+            <QuestionImageCard image={question.image!} compact={compact} />
           )}
           {/* Compact when an image is shown: the photo band already eats a lot
               of vertical space, so the prompt box tightens (smaller min-height,
               padding, font) to keep the options grid above the fold. */}
           <div
             className={
-              hasQuestionImage
-                ? 'flex items-center rounded-[24px] bg-surface-page px-5 py-3.5 text-white sm:px-6 sm:py-4 md:px-8 md:py-5'
-                : 'flex items-center rounded-[24px] bg-surface-page px-5 py-5 text-white sm:px-6 sm:py-6 md:px-8 md:py-7'
+              compact
+                ? 'flex items-center rounded-xl bg-surface-page px-4 py-2.5 text-white'
+                : hasQuestionImage
+                ? 'flex items-center rounded-xl bg-surface-page px-5 py-3.5 text-white sm:px-6 sm:py-4 md:px-8 md:py-5'
+                : 'flex items-center rounded-xl bg-surface-page px-5 py-5 text-white sm:px-6 sm:py-6 md:px-8 md:py-7'
             }
             style={{
               fontFamily: "'Poppins', sans-serif",
               fontWeight: 700,
-              fontSize: hasQuestionImage
+              fontSize: compact ? '14px' : hasQuestionImage
                 ? 'clamp(14px, 1.6vw, 21px)'
                 : 'clamp(15px, 1.9vw, 26px)',
-              minHeight: hasQuestionImage
+              minHeight: compact ? 60 : hasQuestionImage
                 ? 'clamp(72px, 9vw, 112px)'
                 : 'clamp(108px, 15vw, 176px)',
             }}
@@ -401,7 +456,7 @@ export function PossessionQuestionPanel({
       <div
         ref={optionsRef}
         data-mcq-options-grid="true"
-        className={`mt-2.5 gap-2.5 ${
+        className={`${compact ? 'mt-2 gap-2' : 'mt-2.5 gap-2.5'} ${
           stackedAnswers ? 'flex flex-col' : 'grid grid-cols-2 items-stretch'
         } ${showOptions ? 'pointer-events-auto' : 'pointer-events-none'} scroll-mb-[calc(env(safe-area-inset-bottom)+var(--party-dock-height,1.5rem))]`}
         aria-hidden={!showOptions}
@@ -437,14 +492,18 @@ export function PossessionQuestionPanel({
               type="button"
               data-mcq-option-index={i}
               data-guided-answer={isGuidedTarget ? 'true' : undefined}
-              disabled={!showOptions || !isPlaying || isGuidedBlocked}
+              disabled={!showOptions || !isPlaying || isGuidedBlocked || answersOpen === false}
+              onPointerDown={(event) => {
+                if (!tapsJudged || !event.isPrimary || event.button !== 0 || !showOptions || !isPlaying || !answersOpen) return;
+                pressed.current = { pointerId: event.pointerId, option: opt, questionId: question.id, x: event.clientX, y: event.clientY };
+              }}
               onClick={() => {
                 if (!showOptions || !isPlaying || isGuidedBlocked) return;
                 onAnswer(i);
               }}
               initial={false}
               animate={{
-                opacity: isGuidedBlocked && isPlaying ? 0.38 : 1,
+                opacity: isGuidedBlocked && isPlaying ? 0.38 : answersOpen === false && !showOptions ? 0.45 : 1,
                 scale: isGuidedTarget && isPlaying ? [1, 1.018, 1] : 1,
               }}
               transition={{
@@ -452,8 +511,10 @@ export function PossessionQuestionPanel({
                   ? { duration: 1.25, repeat: Infinity, ease: 'easeInOut' as const }
                   : { type: 'spring' as const, stiffness: 320, damping: 24, mass: 0.75 }),
               }}
-              className={`relative flex items-center justify-center overflow-hidden rounded-[16px] transition-shadow duration-150 ${
-                stackedAnswers
+              className={`relative flex items-center justify-center overflow-hidden rounded-xl transition-shadow duration-150 ${
+                compact
+                  ? stackedAnswers ? 'min-h-[42px]' : 'min-h-[56px]'
+                  : stackedAnswers
                   ? 'min-h-[64px]'
                   : hasQuestionImage
                     ? 'min-h-[62px] sm:min-h-[72px] md:min-h-[82px] lg:min-h-[92px]'
@@ -461,13 +522,12 @@ export function PossessionQuestionPanel({
               }`}
               style={{
                 ...poppins,
-                textTransform: 'uppercase',
-                color: isWrongPick ? '#FB3101' : '#FFFFFF',
-                backgroundColor: isWinningAnswer ? '#38B60E' : 'transparent',
+                color: isWrongPick ? '#FF6660' : '#FFFFFF',
+                backgroundColor: isWinningAnswer ? '#4BC81E' : 'transparent',
                 border: isWinningAnswer
                   ? 'none'
                   : isWrongPick
-                    ? '2px solid #FB3101'
+                    ? '2px solid #FF6660'
                     : '2px solid #FFE500',
                 boxShadow: isWinningAnswer
                   ? '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)'
@@ -476,7 +536,7 @@ export function PossessionQuestionPanel({
                     : isGuidedTarget && isPlaying
                       ? '0 0 14px 3px rgba(255,229,0,0.48)'
                       : '0 0 6.334px 1.32px rgba(255,229,0,0.25)',
-                cursor: !showOptions || !isPlaying || isGuidedBlocked ? 'default' : 'pointer',
+                cursor: !showOptions || !isPlaying || isGuidedBlocked || answersOpen === false ? 'default' : 'pointer',
               }}
             >
               {/* Player's pick notch (left) */}
@@ -500,7 +560,7 @@ export function PossessionQuestionPanel({
                 >
                   <span
                     className="h-9 w-[4px] rounded-l-sm"
-                    style={{ backgroundColor: opponentPickCorrect ? '#38B60E' : '#FB3101' }}
+                    style={{ backgroundColor: opponentPickCorrect ? '#4BC81E' : '#FF6660' }}
                   />
                 </motion.div>
               )}
@@ -525,7 +585,9 @@ export function PossessionQuestionPanel({
 
               <motion.span
                 className={`relative z-[1] flex min-w-0 w-full items-center justify-center ${
-                  stackedAnswers
+                  compact
+                    ? 'px-3 py-1.5'
+                    : stackedAnswers
                     ? 'px-5 py-4'
                     : 'px-3.5 py-2.5 sm:px-4 sm:py-3'
                 }`}
@@ -540,7 +602,7 @@ export function PossessionQuestionPanel({
                 <span
                   className="block w-full text-center leading-tight [overflow-wrap:anywhere]"
                   style={{
-                    fontSize: hasQuestionImage
+                    fontSize: compact ? '14px' : hasQuestionImage
                       ? 'clamp(13px, 3.4vw, 18px)'
                       : 'clamp(14px, 3.8vw, 20px)',
                   }}

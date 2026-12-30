@@ -168,7 +168,7 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
   if (failed) {
     return (
       <div className="mt-10 flex flex-col items-center gap-4 text-center">
-        <p className="font-poppins text-sm text-white/80">{copy.unavailable}</p>
+        <p className="font-poppins text-sm text-white/70">{copy.unavailable}</p>
         <BackButton label={copy.back} onClick={onExit} />
       </div>
     );
@@ -292,7 +292,7 @@ function PartnerRankedResultView({
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 text-center" data-testid="partner-ranked-settling">
         <Loader2 className="size-7 animate-spin text-brand-yellow" aria-hidden />
-        <p className="font-poppins text-sm text-white/80">{copy.settling}</p>
+        <p className="font-poppins text-sm text-white/70">{copy.settling}</p>
       </div>
     );
   }
@@ -304,9 +304,9 @@ function PartnerRankedResultView({
       : copy.cancelledUsed;
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center" data-testid="partner-ranked-cancelled">
-      <p className="font-poppins text-xs font-semibold uppercase tracking-wide text-white/60">{player.username}</p>
+      <p className="font-poppins text-xs font-semibold text-white/70">{player.username}</p>
       <h2 className="font-poppins text-2xl font-bold text-white">{cancelled ? copy.cancelledTitle : copy.resultTitle}</h2>
-      <p className="max-w-sm font-poppins text-sm text-white/75">{body}</p>
+      <p className="max-w-sm font-poppins text-sm text-white/70">{body}</p>
       <BackButton label={copy.back} onClick={onExit} />
     </div>
   );

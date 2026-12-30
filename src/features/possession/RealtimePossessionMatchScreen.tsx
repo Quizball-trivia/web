@@ -267,7 +267,7 @@ export function RealtimePossessionMatchScreen(props: RealtimePossessionMatchScre
             opponentAvatarCustomization={props.opponentAvatarCustomization}
             playerRankPoints={props.playerRankPoints}
             opponentRankPoints={props.opponentRankPoints ?? opponentInfo?.rp ?? null}
-            className="h-dvh min-h-dvh w-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+            className="h-dvh min-h-dvh w-screen bg-surface-page-alt"
           />
         ) : waitingForReady ? (
           <MatchWaitingForReadyOverlay
@@ -291,7 +291,7 @@ export function RealtimePossessionMatchScreen(props: RealtimePossessionMatchScre
             opponentRankPoints={props.opponentRankPoints ?? opponentInfo?.rp ?? null}
             playerReady={showKickoffCountdownReadyBadges ? true : undefined}
             opponentReady={showKickoffCountdownReadyBadges ? true : undefined}
-            className="h-dvh min-h-dvh w-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+            className="h-dvh min-h-dvh w-screen bg-surface-page-alt"
           />
         ) : (
           <LoadingScreen fullScreen={false} className="h-auto min-h-0" />
@@ -301,7 +301,7 @@ export function RealtimePossessionMatchScreen(props: RealtimePossessionMatchScre
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-surface-page-alt">
       <MatchHudIconButton
         onClick={toggleMuted}
         className="fixed left-[calc(env(safe-area-inset-left)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[70] sm:left-[calc(env(safe-area-inset-left)+0.5rem)] sm:top-[calc(env(safe-area-inset-top)+0.5rem)] lg:left-[calc(env(safe-area-inset-left)+1rem)] lg:top-[calc(env(safe-area-inset-top)+1rem)]"
@@ -361,7 +361,7 @@ export function RealtimePossessionMatchScreen(props: RealtimePossessionMatchScre
               opponentAvatarCustomization={props.opponentAvatarCustomization}
               playerRankPoints={props.playerRankPoints}
               opponentRankPoints={props.opponentRankPoints ?? opponentInfo?.rp ?? null}
-              className="h-dvh min-h-dvh w-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+              className="h-dvh min-h-dvh w-screen bg-surface-page-alt"
             />
           </motion.div>
         )}
@@ -388,12 +388,12 @@ export function RealtimePossessionMatchScreen(props: RealtimePossessionMatchScre
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: -12, scale: 0.96, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              className="w-full max-w-sm rounded-[20px] bg-brand-blue px-6 py-6 text-center shadow-2xl"
+              className="w-full max-w-sm rounded-xl bg-raised px-6 py-6 text-center shadow-2xl"
             >
-              <div className="font-poppins text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-yellow">
+              <div className="font-poppins text-xs font-semibold text-brand-yellow">
                 {t('possession.finalizingMatch')}
               </div>
-              <div className="mt-2 font-poppins text-xl font-semibold uppercase text-white">
+              <div className="mt-2 font-poppins text-xl font-bold text-white">
                 {forfeitPendingTitle}
               </div>
               <div className="mt-1 font-poppins text-sm font-semibold text-white/70">
@@ -419,22 +419,22 @@ export function RealtimePossessionMatchScreen(props: RealtimePossessionMatchScre
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: -12, scale: 0.96, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              className="w-full max-w-sm rounded-[20px] bg-brand-blue px-6 py-6 text-center shadow-2xl"
+              className="w-full max-w-sm rounded-xl bg-raised px-6 py-6 text-center shadow-2xl"
             >
-              <div className="font-poppins text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60">
+              <div className="font-poppins text-xs font-semibold text-white/70">
                 {t('possession.matchPaused')}
               </div>
-              <div className="mt-2 font-poppins text-xl font-semibold uppercase text-white">
+              <div className="mt-2 font-poppins text-xl font-bold text-white">
                 {t('possession.opponentDisconnected')}
               </div>
               <div className="mt-1 font-poppins text-sm font-semibold text-white/70">
                 {t('possession.opponentDisconnectedEndsIfNotReturn', { seconds: pauseSeconds })}
               </div>
-              <div className="mt-4 inline-flex items-center justify-center rounded-full bg-black/30 px-6 py-2 font-poppins text-3xl font-semibold tabular-nums text-white">
+              <div className="mt-4 inline-flex items-center justify-center rounded-full bg-black/30 px-6 py-2 font-poppins text-3xl font-bold tabular-nums text-white">
                 {pauseSeconds}
               </div>
               {reconnectCopy && (
-                <div className="mt-3 font-poppins text-xs font-semibold uppercase tracking-wide text-brand-yellow">
+                <div className="mt-3 font-poppins text-xs font-semibold text-brand-yellow">
                   {reconnectCopy}
                 </div>
               )}

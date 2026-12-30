@@ -49,3 +49,27 @@ describe("the language onboarding submits", () => {
     await expect(submitted("de")).resolves.toBe("de");
   }, 30_000);
 });
+
+describe("the first steps", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mocks.inferred = "en";
+    mocks.user = { preferred_language: "en", onboarding_complete: false, favorite_club: null };
+  });
+
+  it("offer every language and let a player without a club go on", async () => {
+    const onComplete = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<LocaleProvider><OnboardingFlow onComplete={onComplete} /></LocaleProvider>);
+    expect([...container.querySelectorAll("[data-language]")].map((node) => node.getAttribute("data-language")).sort())
+      .toEqual(["ar", "de", "el", "en", "es", "fr", "id", "it", "ka", "pt", "ru", "tr"]);
+    const { letsGo, noClub } = messages.en.onboarding;
+    await user.click(await screen.findByRole("button", { name: letsGo }));
+    await user.click(await screen.findByRole("button", { name: noClub }));
+    await user.type(await screen.findByRole("textbox"), "Tester");
+    await user.click(screen.getAllByRole("button", { pressed: false })[0]);
+    await user.click(await screen.findByRole("button", { name: letsGo }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalled());
+    expect(onComplete.mock.calls[0][0].favoriteClub).toBe("");
+  });
+});

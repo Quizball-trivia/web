@@ -48,7 +48,7 @@ export function AuctionRoundIntro({ roundIndex, positionGroup, onDone }: Auction
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.35 } }}
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat px-6"
+      className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-surface-page-alt px-6"
     >
       {/* Position-tinted glow behind the stack */}
       <div
@@ -61,7 +61,7 @@ export function AuctionRoundIntro({ roundIndex, positionGroup, onDone }: Auction
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="relative font-poppins text-5xl font-black uppercase tracking-[0.12em] text-white sm:text-6xl"
+        className="relative font-poppins text-5xl font-black text-white sm:text-6xl"
       >
         {t('auctionGame.round', { round: roundIndex })}
       </motion.div>
@@ -70,7 +70,7 @@ export function AuctionRoundIntro({ roundIndex, positionGroup, onDone }: Auction
         initial={{ opacity: 0, scale: 0.82 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: 'spring', stiffness: 240, damping: 16, delay: 0.2 }}
-        className="relative rounded-[20px] px-8 py-4 font-poppins text-3xl font-black uppercase tracking-wide text-white sm:text-4xl"
+        className="relative rounded-xl px-8 py-4 font-poppins text-3xl font-black text-white sm:text-4xl"
         style={{ backgroundColor: posColor, boxShadow: `0 8px 40px ${posColor}55` }}
       >
         {posLabel(positionGroup)}
@@ -80,7 +80,7 @@ export function AuctionRoundIntro({ roundIndex, positionGroup, onDone }: Auction
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.45, duration: 0.3 }}
-        className="relative font-poppins text-sm font-semibold uppercase tracking-[0.18em] text-white/55"
+        className="relative font-poppins text-sm font-semibold text-white/70"
       >
         {t('auctionGame.mysteryPlayer')}
       </motion.div>

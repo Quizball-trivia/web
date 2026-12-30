@@ -28,7 +28,7 @@ import type { FutSeat } from './ZoneMatchFutCard';
 import type { ZoneMatchServerView } from './ZoneMatchRoom';
 import { useZoneCopy } from './useZoneCopy';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 800 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 /** The room's ready gate (s): the ring is full at its start. */
 const GATE_S = 20;
 /** The rival turning up in the stadium before the versus screen (the server's showdown is this plus five seconds). */
@@ -47,7 +47,7 @@ function Ring({ seconds }: { seconds: number }) {
         <circle cx="24" cy="24" r={r} fill="none" stroke="var(--color-brand-yellow, #FFE500)" strokeWidth="5" strokeLinecap="round"
           strokeDasharray={len} strokeDashoffset={len * (1 - left)} style={{ transition: 'stroke-dashoffset 0.9s linear' }} />
       </svg>
-      <span className="text-[10px] tabular-nums text-brand-yellow" style={poppins}>{seconds}</span>
+      <span className="text-xs tabular-nums text-brand-yellow" style={poppins}>{seconds}</span>
     </span>
   );
 }
@@ -63,7 +63,7 @@ export function ZoneMatchReadyGate({ snapshot, seconds, error, leaving, onLeave 
   return (
     <div data-zm-ready-gate data-zm-gate-status={ready ? 'ready' : 'joining'}>
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-4">
-        <p className="flex items-center gap-2 rounded-full bg-black/55 py-1 pl-1 pr-4 text-xs uppercase tracking-wide text-white/85 backdrop-blur" style={poppins} aria-live="polite">
+        <p className="flex items-center gap-2 rounded-full bg-black/55 py-1 pl-1 pr-4 text-xs text-white backdrop-blur" style={poppins} aria-live="polite">
           {seconds !== null ? <Ring seconds={seconds} /> : <span className="size-1" />}
           {ready ? <Check className="size-3.5 text-brand-green-light" strokeWidth={3} aria-hidden /> : <Loader2 className="size-3.5 animate-spin" aria-hidden />}
           {ready ? copy.gateReady : c.search.opponentJoining}
@@ -72,7 +72,7 @@ export function ZoneMatchReadyGate({ snapshot, seconds, error, leaving, onLeave 
       </div>
       {/* Where Cancel was while searching (an icon on phones, clear of the title). */}
       <button type="button" onClick={onLeave} disabled={leaving} aria-busy={leaving} aria-label={copy.leaveYes}
-        className="fixed left-[max(14px,env(safe-area-inset-left))] top-[max(14px,env(safe-area-inset-top))] inline-flex items-center gap-2 rounded-full bg-white/10 p-2.5 text-sm font-bold uppercase tracking-wide text-white/80 backdrop-blur hover:bg-white/20 disabled:opacity-60 sm:left-auto sm:right-6 sm:top-6 sm:px-5"
+        className="fixed left-[max(14px,env(safe-area-inset-left))] top-[max(14px,env(safe-area-inset-top))] inline-flex items-center gap-2 rounded-full bg-line/50 p-2.5 text-sm font-bold text-white/70 backdrop-blur hover:bg-line/80 disabled:opacity-60 sm:left-auto sm:right-6 sm:top-6 sm:px-5"
         style={poppins}>
         {leaving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <X className="size-4" aria-hidden />}
         <span className="hidden sm:inline">{copy.leaveYes}</span>

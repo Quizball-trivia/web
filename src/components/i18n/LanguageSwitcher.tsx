@@ -42,14 +42,14 @@ const OPTIONS_BY_CODE = Object.fromEntries(
 ) as Record<Locale, (typeof LOCALE_OPTIONS)[number]>;
 
 // The menu item's own focus colours would turn the label dark on the dark menu.
-const ITEM_CLASS = "flex h-11 w-full items-center gap-2 rounded-[12px] px-2 text-left text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:!text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80";
-const ACTIVE_CLASS = "bg-brand-blue hover:bg-brand-blue focus:!bg-brand-blue";
+const ITEM_CLASS = "flex h-11 w-full items-center gap-2 rounded-xl px-2 text-left text-white outline-none transition-colors hover:bg-line/50 focus:bg-line/50 focus:!text-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80";
+const ACTIVE_CLASS = "bg-raised hover:bg-line focus:!bg-line";
 
 function ItemBody({ option, active }: { option: (typeof LOCALE_OPTIONS)[number]; active: boolean }) {
   return (
     <>
-      <LanguageFlag code={option.countryCode} className="w-6 rounded-[3px] shadow-[0_0_0_1px_rgba(255,255,255,0.14)]" />
-      <span className="min-w-0 flex-1 text-[13px] font-bold leading-tight">{option.nativeName}</span>
+      <LanguageFlag code={option.countryCode} className="w-6 rounded-[3px]" />
+      <span className="min-w-0 flex-1 text-sm font-bold leading-tight">{option.nativeName}</span>
       {active ? <Check className="size-4 shrink-0 text-brand-yellow max-[359px]:hidden" aria-hidden /> : null}
     </>
   );
@@ -100,13 +100,13 @@ function LanguageMenu({ activeLocale, locales, className, renderItem, open, onOp
             aria-disabled={disabled || undefined}
             data-language-field
             className={cn(
-              "inline-flex h-8 min-w-0 items-center gap-2 rounded-[10px] bg-white/[0.06] pl-2.5 pr-2 font-poppins text-[12px] font-semibold text-white outline-none transition-colors hover:bg-white/[0.1] focus-visible:ring-2 focus-visible:ring-brand-yellow/60 aria-disabled:opacity-50 data-[state=open]:bg-white/[0.1]",
+              "inline-flex h-8 min-w-0 items-center gap-2 rounded-lg bg-line/30 pl-2.5 pr-2 font-poppins text-xs font-semibold text-white outline-none transition-colors hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 aria-disabled:opacity-50 data-[state=open]:bg-line/50",
               className,
             )}
           >
             <LanguageFlag code={activeOption.countryCode} className="w-5 rounded-[2px]" />
             <span lang={activeLocale} className="truncate">{activeOption.nativeName}</span>
-            <ChevronDown className="size-3.5 shrink-0 text-white/50" aria-hidden />
+            <ChevronDown className="size-3.5 shrink-0 text-white/70" aria-hidden />
           </button>
         ) : (
           <button
@@ -116,7 +116,7 @@ function LanguageMenu({ activeLocale, locales, className, renderItem, open, onOp
             aria-disabled={disabled || undefined}
             className={cn(
               // Flag only, no card: the language name lives in the tooltip and the accessible name (owner, 2026-09-18).
-              "group inline-flex size-10 items-center justify-center rounded-full bg-transparent text-white outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-white/10",
+              "group inline-flex size-10 items-center justify-center rounded-full bg-transparent text-white outline-none transition-colors hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-line/50",
               className,
             )}
           >
@@ -130,9 +130,9 @@ function LanguageMenu({ activeLocale, locales, className, renderItem, open, onOp
         align="end"
         sideOffset={8}
         collisionPadding={8}
-        className={cn("max-w-[calc(100vw-1rem)] rounded-[18px] border-0 bg-black/90 p-2 font-poppins text-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-md", twoColumns ? "w-[360px]" : "w-52")}
+        className={cn("max-w-[calc(100vw-1rem)] rounded-xl border-0 bg-black/90 p-2 font-poppins text-white backdrop-blur-md", twoColumns ? "w-[360px]" : "w-52")}
       >
-        <DropdownMenuLabel className="px-2.5 pb-1.5 pt-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{t("languageSwitcher.title")}</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-2.5 pb-1.5 pt-1 text-xs font-black text-white/50">{t("languageSwitcher.title")}</DropdownMenuLabel>
         <div
           data-language-list
           onKeyDown={twoColumns ? (event) => moveAcross(event, rows, rtl) : undefined}

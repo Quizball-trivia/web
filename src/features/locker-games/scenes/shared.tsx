@@ -17,7 +17,7 @@ export function MoveChip({ id, className }: { id: string; className?: string }) 
   const sig = celebrationSignature(id);
   const Icon = sig.icon;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full bg-black/75 py-0.5 pl-1 pr-2 text-[10px] font-black uppercase tracking-wide text-white shadow-lg ${className ?? ""}`} style={poppins}>
+    <span className={`inline-flex items-center gap-1 rounded-full bg-black/75 py-0.5 pl-1 pr-2 text-xs font-black text-white shadow-lg ${className ?? ""}`} style={poppins}>
       <span className="flex size-4 items-center justify-center rounded-full" style={{ background: sig.accent }}>
         <Icon className="size-2.5 text-black" strokeWidth={3} />
       </span>

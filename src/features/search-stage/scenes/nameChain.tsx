@@ -194,7 +194,7 @@ function NameChainProp({ api, running, reduced }: SceneProps) {
         <path d={GUIDE} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth={2} strokeDasharray="2 10" strokeLinecap="round" />
         {SLOTS.map((s, i) => (
           <g key={i} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}>
-            <circle r={13} fill="#0A0F1C" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
+            <circle r={13} fill="#03101F" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
             <circle r={4} fill={i < play.links ? '#FFE500' : 'rgba(255,255,255,0.16)'} />
           </g>
         ))}

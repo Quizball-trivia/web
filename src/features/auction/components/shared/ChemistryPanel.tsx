@@ -26,16 +26,16 @@ import { FlagChip } from './FlagChip';
 
 /** Colour + label for a chemistry total, out of MAX_SQUAD_CHEMISTRY (21). */
 export function chemistryTier(total: number): { label: string; color: string } {
-  if (total >= 17) return { label: 'Elite', color: '#58CC02' };
-  if (total >= 11) return { label: 'Strong', color: '#85E000' };
+  if (total >= 17) return { label: 'Elite', color: '#4BC81E' };
+  if (total >= 11) return { label: 'Strong', color: '#4BC81E' };
   if (total >= 5) return { label: 'Building', color: '#FFE500' };
   return { label: 'Low', color: '#8A97A5' };
 }
 
 const DIMENSION_COLOR: Record<ChemDimension, string> = {
-  club: '#1CB0F6',
+  club: '#7FA4FF',
   league: '#C77DFF',
-  nation: '#FF9600',
+  nation: '#FDB301',
 };
 
 const DIMENSION_LABEL_KEY: Record<ChemDimension, MessageKey> = {
@@ -97,7 +97,7 @@ export function ChemistryBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-black uppercase tabular-nums',
+        'inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-black tabular-nums',
         className,
       )}
       style={{ ...poppins, backgroundColor: withAlpha(tier.color, 0.15), color: tier.color }}
@@ -125,10 +125,10 @@ function ChemLinkRow({ link }: { link: ChemLink }) {
       <span className="flex size-5 shrink-0 items-center justify-center">
         <LinkIcon link={link} />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-white/85" style={poppins}>
+      <span className="min-w-0 flex-1 truncate text-xs font-bold text-white" style={poppins}>
         {linkLabel(link)}
       </span>
-      <span className="shrink-0 text-[10px] font-black tabular-nums text-white/45" style={poppins}>
+      <span className="shrink-0 text-xs font-black tabular-nums text-white/50" style={poppins}>
         ×{link.count}
       </span>
       <TierDots tier={link.tier} color={color} />
@@ -156,12 +156,12 @@ export function ChemistryBreakdown({
   const tier = chemistryTier(total);
 
   return (
-    <div className={cn('rounded-[14px] border border-white/10 bg-white/[0.03] p-3', className)}>
+    <div className={cn('rounded-xl bg-line/30 p-3', className)}>
       {/* Header */}
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Zap className="size-4" style={{ color: tier.color }} fill="currentColor" />
-          <span className="text-[11px] font-black uppercase tracking-wide text-white/50" style={poppins}>
+          <span className="text-xs font-black text-white/70" style={poppins}>
             {t('auctionGame.chemTitle')}
           </span>
           {showInfo && <ChemistryInfoButton />}
@@ -170,9 +170,9 @@ export function ChemistryBreakdown({
           <span className="text-lg font-black tabular-nums" style={{ ...poppins, color: tier.color }}>
             {total}
           </span>
-          <span className="text-[10px] font-bold tabular-nums text-white/40">/{maxSquadChemistryOf(team.formation)}</span>
+          <span className="text-xs font-bold tabular-nums text-white/50">/{maxSquadChemistryOf(team.formation)}</span>
           <span
-            className="ml-1 rounded px-1.5 py-0.5 text-[10px] font-black tabular-nums"
+            className="ml-1 rounded px-1.5 py-0.5 text-xs font-black tabular-nums"
             style={{ backgroundColor: withAlpha(tier.color, 0.15), color: tier.color }}
           >
             ×{multiplier.toFixed(1)}
@@ -182,7 +182,7 @@ export function ChemistryBreakdown({
 
       {/* Links */}
       {links.length === 0 ? (
-        <p className="px-1 py-2 text-center text-[11px] text-white/60" style={poppins}>
+        <p className="px-1 py-2 text-center text-xs text-white/70" style={poppins}>
           {t('auctionGame.chemNoLinks')}
         </p>
       ) : (
@@ -207,7 +207,7 @@ export function ChemistryInfoButton({ className = '' }: { className?: string }) 
         onClick={() => setOpen(true)}
         aria-label={t('auctionGame.chemHelpTitle')}
         className={cn(
-          'flex size-4 items-center justify-center rounded-full text-white/40 transition-colors hover:text-white/80',
+          'flex size-4 items-center justify-center rounded-full text-white/50 transition-colors hover:text-white/70',
           className,
         )}
       >
@@ -256,12 +256,12 @@ export function ChemistryHelpModal({ open, onClose }: { open: boolean; onClose: 
             exit={{ scale: 0.9, y: 20, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-[20px] border-2 border-white/20 bg-brand-blue p-5 shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
+            className="w-full max-w-sm rounded-xl border-2 border-line bg-surface p-5"
           >
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Zap className="size-5 text-brand-yellow" fill="currentColor" />
-                <h2 className="text-base font-black uppercase text-white" style={poppins}>
+                <h2 className="text-base font-black text-white" style={poppins}>
                   {t('auctionGame.chemHelpTitle')}
                 </h2>
               </div>
@@ -269,13 +269,13 @@ export function ChemistryHelpModal({ open, onClose }: { open: boolean; onClose: 
                 type="button"
                 onClick={onClose}
                 aria-label={t('auctionGame.chemClose')}
-                className="flex size-7 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="flex size-7 items-center justify-center rounded-full bg-line/80 text-white hover:bg-line/80"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <p className="mb-4 text-[13px] font-semibold leading-relaxed text-white" style={poppins}>
+            <p className="mb-4 text-sm font-semibold leading-relaxed text-white" style={poppins}>
               {t('auctionGame.chemHelpBody', { max: 3, squadMax: MAX_SQUAD_CHEMISTRY })}
             </p>
 
@@ -286,15 +286,15 @@ export function ChemistryHelpModal({ open, onClose }: { open: boolean; onClose: 
                   className="flex items-center justify-between rounded-xl bg-black/25 px-3 py-2"
                 >
                   <span
-                    className="text-[12px] font-black uppercase"
+                    className="text-xs font-black"
                     style={{ ...poppins, color: DIMENSION_COLOR[dim] }}
                   >
                     {t(DIMENSION_LABEL_KEY[dim])}
                   </span>
-                  <span className="flex items-center gap-2 text-[11px] font-bold tabular-nums text-white">
+                  <span className="flex items-center gap-2 text-xs font-bold tabular-nums text-white">
                     {thresholds.map((threshold, i) => (
                       <span key={i} className="flex items-center gap-1">
-                        <span className="text-white/80">{threshold}+</span>
+                        <span className="text-white/70">{threshold}+</span>
                         <span className="flex items-center gap-[2px]">
                           {[0, 1, 2].map((d) => (
                             <span
@@ -314,7 +314,7 @@ export function ChemistryHelpModal({ open, onClose }: { open: boolean; onClose: 
               ))}
             </div>
 
-            <p className="mt-3 text-[11px] font-semibold leading-relaxed text-white/80" style={poppins}>
+            <p className="mt-3 text-xs font-semibold leading-relaxed text-white/70" style={poppins}>
               {t('auctionGame.chemHelpFooter')}
             </p>
           </motion.div>

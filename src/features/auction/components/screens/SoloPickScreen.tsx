@@ -77,13 +77,13 @@ export function SoloPickScreen({
           >
             {pickerIsBot ? <BrandIcon name="robot" className="size-12" /> : '⏳'}
           </motion.div>
-          <div className="font-poppins text-base font-semibold text-white/60">
+          <div className="font-poppins text-base font-semibold text-white/70">
             {t('auctionGame.opponentPicking', {
               name: pickerName,
               position: posLabel(pick.positionGroup).toLowerCase(),
             })}
           </div>
-          <div className="mt-1.5 font-poppins text-xs font-semibold uppercase tracking-wide text-white/35">
+          <div className="mt-1.5 font-poppins text-xs font-semibold text-white/50">
             {t('auctionGame.opponentPickingHint')}
           </div>
         </div>
@@ -105,12 +105,12 @@ export function SoloPickScreen({
             </div>
           )}
           <div
-            className="inline-block rounded-[12px] px-4 py-2 font-poppins text-xs font-black uppercase text-black mb-3"
+            className="inline-block rounded-xl px-4 py-2 font-poppins text-xs font-black text-black mb-3"
             style={{ backgroundColor: posColor }}
           >
             {t('auctionGame.onlyYouNeedPosition', { position: posLabel(pick.positionGroup) })}
           </div>
-          <h2 className="font-poppins text-2xl sm:text-3xl font-black uppercase text-white">
+          <h2 className="font-poppins text-2xl sm:text-3xl font-black text-white">
             {t('auctionGame.chooseYourPlayer')}
           </h2>
         </div>
@@ -127,16 +127,16 @@ export function SoloPickScreen({
             onClick={() => actions.pickSoloOption('A')}
             disabled={Boolean(picked)}
             className={cn(
-              'flex w-full items-center gap-3 rounded-[18px] bg-brand-green p-4 text-left active:translate-y-[2px]',
+              'flex w-full items-center gap-3 rounded-xl bg-raised p-4 text-left active:translate-y-[2px]',
               picked && picked !== 'A' && 'opacity-45',
               picked === 'A' && 'ring-4 ring-white/70',
             )}
           >
             <PlayerPhoto footballer={pick.optionA.footballer} size={56} className="shrink-0" />
             <div className="min-w-0 flex-1">
-              <div className="font-poppins text-[10px] font-black uppercase text-black/70">{t('auctionGame.knownPlayer')}</div>
+              <div className="font-poppins text-xs font-black text-black/70">{t('auctionGame.knownPlayer')}</div>
               <div className="font-poppins text-base font-black text-white whitespace-normal [overflow-wrap:anywhere]">{pick.optionA.footballer.name}</div>
-              <div className="mt-0.5 flex items-center gap-1.5 font-poppins text-[11px] font-bold text-black/70">
+              <div className="mt-0.5 flex items-center gap-1.5 font-poppins text-xs font-bold text-black/70">
                 <FlagChip country={pick.optionA.footballer.nationality} width={16} height={11} />
                 <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere]">
                   {pick.optionA.footballer.nationality} · {t('auctionGame.valueAmount', { amount: formatMoney(pick.optionA.footballer.value) })}
@@ -156,15 +156,15 @@ export function SoloPickScreen({
             onClick={() => actions.pickSoloOption('B')}
             disabled={Boolean(picked)}
             className={cn(
-              'flex w-full items-center gap-3 rounded-[18px] p-4 text-left active:translate-y-[2px]',
+              'flex w-full items-center gap-3 rounded-xl p-4 text-left active:translate-y-[2px]',
               picked && picked !== 'B' && 'opacity-45',
               picked === 'B' && 'ring-4 ring-white/70',
             )}
             style={{ backgroundColor: AUCTION_PURPLE }}
           >
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white/15 text-3xl">❓</div>
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-line/80 text-3xl">❓</div>
             <div className="min-w-0 flex-1">
-              <div className="mb-1 font-poppins text-[10px] font-black uppercase text-white/80">{t('auctionGame.mysteryPlayer')}</div>
+              <div className="mb-1 font-poppins text-xs font-black text-white/70">{t('auctionGame.mysteryPlayer')}</div>
               {/* Fully blind until chosen: the mystery's snapshot NUMBERS are
                   server-side only (a devtools reader could otherwise identify
                   the player), so render skeleton rows, never zeroed stats. */}
@@ -178,7 +178,7 @@ export function SoloPickScreen({
               ) : (
                 <div className="space-y-0.5">
                   {pick.optionB.clues?.map((clue, i) => (
-                    <p key={i} className="[overflow-wrap:anywhere] font-poppins text-[10px] font-semibold text-white/85 leading-snug">{clue}</p>
+                    <p key={i} className="[overflow-wrap:anywhere] font-poppins text-xs font-semibold text-white leading-snug">{clue}</p>
                   ))}
                 </div>
               )}
@@ -200,13 +200,13 @@ export function SoloPickScreen({
             onClick={() => actions.pickSoloOption('A')}
             disabled={Boolean(picked)}
             className={cn(
-              'flex flex-col items-center gap-3 rounded-[22px] bg-brand-green p-6 sm:p-8 text-center transition-transform hover:brightness-105 active:translate-y-[2px]',
+              'flex flex-col items-center gap-3 rounded-xl bg-raised p-6 sm:p-8 text-center transition-transform hover:brightness-105 active:translate-y-[2px]',
               picked && picked !== 'A' && 'opacity-45',
               picked === 'A' && 'ring-4 ring-white/70',
             )}
           >
             <PlayerPhoto footballer={pick.optionA.footballer} size={80} />
-            <div className="font-poppins text-sm font-black uppercase text-black/70">
+            <div className="font-poppins text-sm font-black text-black/70">
               {t('auctionGame.knownPlayer')}
             </div>
             <div className="font-poppins text-lg font-black text-white">{pick.optionA.footballer.name}</div>
@@ -216,7 +216,7 @@ export function SoloPickScreen({
             <MoneyChip amount={pick.optionA.footballer.startingPrice} size="lg" />
             <div className="flex items-center gap-2">
               <FlagChip country={pick.optionA.footballer.nationality} />
-              <span className="font-poppins text-sm font-bold uppercase text-black/70">
+              <span className="font-poppins text-sm font-bold text-black/70">
                 {pick.optionA.footballer.nationality}
               </span>
             </div>
@@ -233,7 +233,7 @@ export function SoloPickScreen({
             onClick={() => actions.pickSoloOption('B')}
             disabled={Boolean(picked)}
             className={cn(
-              'flex flex-col items-center gap-3 rounded-[22px] p-6 sm:p-8 text-center transition-transform hover:brightness-110 active:translate-y-[2px]',
+              'flex flex-col items-center gap-3 rounded-xl p-6 sm:p-8 text-center transition-transform hover:brightness-110 active:translate-y-[2px]',
               picked && picked !== 'B' && 'opacity-45',
               picked === 'B' && 'ring-4 ring-white/70',
             )}
@@ -242,11 +242,11 @@ export function SoloPickScreen({
             <motion.div
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 3, repeat: Infinity }}
-              className="size-20 rounded-full bg-white/15 flex items-center justify-center text-4xl"
+              className="size-20 rounded-full bg-line/80 flex items-center justify-center text-4xl"
             >
               ❓
             </motion.div>
-            <div className="font-poppins text-sm font-black text-white/80 uppercase">
+            <div className="font-poppins text-sm font-black text-white/70">
               {t('auctionGame.mysteryPlayer')}
             </div>
             {pick.optionB.footballer.snapshots?.length ? (
@@ -261,7 +261,7 @@ export function SoloPickScreen({
             ) : (
               <div className="space-y-2 mt-1">
                 {pick.optionB.clues?.map((clue, i) => (
-                  <p key={i} className="font-poppins text-xs font-semibold text-white/85 leading-snug">
+                  <p key={i} className="font-poppins text-xs font-semibold text-white leading-snug">
                     {clue}
                   </p>
                 ))}

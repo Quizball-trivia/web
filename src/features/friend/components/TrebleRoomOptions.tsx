@@ -17,8 +17,8 @@ export function readTrebleOptions(raw: Record<string, unknown> | null | undefine
 
 const chip = (selected: boolean, enabled: boolean) => cn(
   "min-h-9 rounded-full px-3 text-xs font-bold transition-colors disabled:cursor-not-allowed",
-  selected ? "bg-brand-blue text-white" : "bg-white/[0.07] text-white/75",
-  enabled && !selected && "hover:bg-white/[0.12]",
+  selected ? "bg-white text-black" : "bg-line/50 text-white/70",
+  enabled && !selected && "hover:bg-line/50",
   !enabled && !selected && "opacity-45",
 );
 
@@ -65,7 +65,7 @@ export function TrebleRoomOptions({ options, canEdit, onChange, onPendingChange,
   return (
     <div className="mt-1 flex w-full flex-col gap-2 text-left">
       <fieldset disabled={!canEdit} className="min-w-0">
-        <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{copy.lengthTitle}</legend>
+        <legend className="mb-1.5 text-xs font-bold text-white/70">{copy.lengthTitle}</legend>
         <div className="flex flex-wrap gap-1.5">
           {GAME_LENGTHS.map((length) => {
             const selected = current.length === length;
@@ -79,7 +79,7 @@ export function TrebleRoomOptions({ options, canEdit, onChange, onPendingChange,
         </div>
       </fieldset>
       <fieldset disabled={!canEdit} className="min-w-0">
-        <legend className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-white/55">{copy.rulesTitle}</legend>
+        <legend className="mb-1.5 text-xs font-bold text-white/70">{copy.rulesTitle}</legend>
         <div className="flex flex-wrap gap-1.5" data-treble-extras={current.extras ? "on" : "off"}>
           {[false, true].map((extras) => {
             const selected = current.extras === extras;
@@ -91,9 +91,9 @@ export function TrebleRoomOptions({ options, canEdit, onChange, onPendingChange,
             );
           })}
         </div>
-        <p className="mt-1.5 text-[11px] text-white/50">{copy.extrasHelp}</p>
+        <p className="mt-1.5 text-xs text-white/70">{copy.extrasHelp}</p>
       </fieldset>
-      {!canEdit && <p className="text-[11px] text-white/50">{t("friend.roomOptionsHostOnly")}</p>}
+      {!canEdit && <p className="text-xs text-white/70">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );
 }

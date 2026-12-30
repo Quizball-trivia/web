@@ -20,6 +20,8 @@ import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import type { PlayerTitleValue } from '@/features/flair/catalog';
 import type { StandTeams } from '@/features/stadium/Stadium3D';
 import type { StadiumTheme } from '@/features/stadium/theme';
+import type { SeatMoments } from '@/features/zone-match/dark-arts/moments';
+import { useGroundKit, useGroundSettled } from '@/features/stadium/ground/load';
 import type { StageShot } from './stageExtras';
 import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/stageSet';
 import type { AvatarCustomization } from '@/types/game';
@@ -46,6 +48,8 @@ export interface StageSeat {
     tricks?: readonly StreetTrick[];
     frame?: FrameRef | null;
     title?: PlayerTitleValue | null;
+    /** What this seat plays at the moments of the game it wins (features/zone-match/dark-arts). */
+    moments?: SeatMoments;
   };
 }
 
@@ -114,6 +118,8 @@ export interface StageSet {
   layout: (tall: boolean) => StageSetLayout;
   dock: 'foot' | 'side';
   pins?: ReactNode;
+  /** Over the figures, under the header and the foot: players of its own the game puts on for a moment. While the stage's root has `data-scene`, the figures leave the picture to them. */
+  over?: ReactNode;
   /** Shown in the body while the set is not (no 3D, still loading): the game's flat board. */
   flat?: ReactNode;
 }
@@ -279,7 +285,7 @@ function Scoreboard({ cue, className, top }: { cue: StageCue; className?: string
   // Six three-digit scores (Darts 501) overflow the board on a phone at the normal size: tighten long lines instead.
   const long = text.length > 24;
   return (
-    <div aria-hidden dir="auto" style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-yellow shadow-[0_0_14px_rgba(255,214,10,0.25)]', long && 'px-2 text-[10px] tracking-normal', className)} data-stage-scoreboard>
+    <div aria-hidden dir="auto" style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md bg-black/80 px-2.5 py-1 font-mono text-xs font-bold text-brand-yellow', long && 'px-2 text-xs ', className)} data-stage-scoreboard>
       {text}
     </div>
   );
@@ -296,7 +302,7 @@ export function StageSeatCard({ seat, color, align = 'left', animate = true, com
         </div>
       </div>
       <div className="min-w-0">
-        <div className="font-poppins text-xs font-black uppercase leading-tight text-white"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{seat.name}</span></div>
+        <div className="font-poppins text-xs font-black leading-tight text-white"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{seat.name}</span></div>
         <div className="mt-0.5 h-0.5 w-8 rounded-full" style={{ background: color, marginLeft: align === 'right' ? 'auto' : undefined }} />
         {title && !compact && <PlayerTitle title={title} size="sm" className="mt-0.5" />}
       </div>
@@ -464,14 +470,17 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
     else setRevived(true);
   }, [revived]);
   const timed = useCadenceReady();
-  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0;
+  // Your home stadium as the real ground it is modelled on (not on the weakest tier); the scene waits for its code.
+  const kit = useGroundKit((shownTier === 'high' || shownTier === 'medium') && arena !== 'futsal' && theme?.stadium ? theme.id : null);
+  const groundReady = useGroundSettled(kit);
+  const live3d = timed && shownTier !== null && shownTier !== '2d' && root.w > 0 && groundReady;
 
   return (
     <div ref={rootRef} className="relative h-dvh w-full overflow-hidden bg-surface-page font-poppins text-white" data-match-stage={mode} data-stage-painted={painted ? 'yes' : 'no'} data-stage-tier={shownTier ?? ''}>
       <div className="absolute inset-0" style={{ background: FLAT_BACKDROP }} aria-hidden />
       {live3d && (
         <div className="absolute inset-0" style={{ opacity: painted ? 1 : 0, transition: 'opacity 0.4s' }} aria-hidden>
-          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kicks={kicks} arena={arena} />
+          <StageScene namesOnScores={plateless} key={`${shownTier}:${revived ? 1 : 0}`} input={input} seats={views} teams={teams} tier={shownTier} meter={meter} onSlow={choice === 'auto' ? onSlow : noop} onPainted={onPainted} onFailure={onFailure} tifos={tifos} ballStyles={balls} front={onGround || onSet ? front : null} pins={link} extra={onSet || !set ? scene : null} shot={shot} stadium={theme?.stadium ?? null} kit={kit} kicks={kicks} arena={arena} />
         </div>
       )}
       <div ref={setSwellEl} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden />
@@ -483,16 +492,17 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
             {header}
           </div>
           {onSet && <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" data-stage-pins>{set.pins}</div>}
-          {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden" aria-hidden />}
+          {onSet && <div ref={setFront} className="pointer-events-none absolute inset-0 z-[14] overflow-hidden in-data-scene:invisible" aria-hidden />}
+          {onSet && set.over && <div className="pointer-events-none absolute inset-0 z-[15]" aria-hidden>{set.over}</div>}
           {!onSet && !wings && <Scoreboard cue={cue} className="absolute left-1/2 z-20 max-w-[60%] -translate-x-1/2 truncate" top={head.h + bandH - 34} />}
           <div
             ref={footSet ? footRef : undefined}
             className={cn(
               'absolute z-20 flex flex-col overflow-y-auto overscroll-contain',
               footSet ? 'inset-x-0 bottom-0'
-                : sideSet ? 'bottom-3 right-3 rounded-[24px] border border-white/10'
-                : !onSet && wings ? 'bottom-3 rounded-[24px] border border-white/10'
-                : 'inset-x-0 bottom-0 rounded-t-[24px] border-t border-white/10',
+                : sideSet ? 'bottom-3 right-3 rounded-xl border border-line'
+                : !onSet && wings ? 'bottom-3 rounded-xl border border-line'
+                : 'inset-x-0 bottom-0 rounded-t-xl border-t border-line',
               clearBody && 'stage-clear-body',
             )}
             // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
@@ -557,7 +567,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
           )}
           <div className={cn('relative z-10 flex min-h-0 flex-1 justify-center', wings ? 'px-0 pb-3' : '')}>
             <div
-              className={cn('relative flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain', wings ? 'rounded-[24px] border border-white/10' : 'rounded-t-[24px] border-t border-white/10', clearBody && 'stage-clear-body')}
+              className={cn('relative flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain', wings ? 'rounded-xl border border-line' : 'rounded-t-xl border-t border-line', clearBody && 'stage-clear-body')}
               // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
               style={{ maxWidth: wings ? column : undefined, background: PANEL_BG, backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined, transform: clearBody ? 'translateZ(0)' : undefined }}
               data-stage-body

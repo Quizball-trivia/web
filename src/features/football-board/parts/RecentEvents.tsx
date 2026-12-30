@@ -27,7 +27,7 @@ export function RecentEvents({ state, idx, mySeat, copy, locale, hideFrom }: { s
           );
         })}
       </ol>
-      <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white/60 hover:bg-white/5">{more ? copy.less : copy.more}</button>
+      <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold text-white/70 hover:bg-line/30">{more ? copy.less : copy.more}</button>
     </div>
   );
 }

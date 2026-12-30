@@ -56,7 +56,7 @@ describe("store search: names, groups and rarity", () => {
     const georgianName = translateDictionary(ka, "cardAnimations.names.keepyUps");
     expect(ranked(georgianName, "card-animations", "ka")[0]).toBe("keepy-ups");
     expect(ranked("keepy", "card-animations", "ka")[0]).toBe("keepy-ups");
-    expect(ranked(translateDictionary(ka, "store.collection_jersey_chelsea"), "jerseys", "ka")).toEqual(["jersey_chelsea"]);
+    expect(ranked(translateDictionary(ka, "store.collection_jersey_chelsea"), "jerseys", "ka")).toEqual(["jersey_chelsea", "jersey_chelsea_retro"]);
   });
 
   it("matches rarity words in both languages", () => {
@@ -105,7 +105,7 @@ describe("store search: what the player means", () => {
       ["რეალი", "ka"],
       ["real ma", "en"],
     ]) {
-      expect(ranked(query, "jerseys", locale), `${query} (${locale})`).toEqual(["jersey_real"]);
+      expect(ranked(query, "jerseys", locale), `${query} (${locale})`).toEqual(["jersey_real", "jersey_real_retro"]);
       const kit = ranked(query, "kit", locale);
       expect(kit[0], `${query} (${locale})`).toBe("boots_madrid_debut_09");
       expect(kit.slice(1).sort(), `${query} (${locale})`).toEqual(["boots_golden_farewell_06", "boots_golden_year_24", "boots_kite_flyer_25", "boots_teal_pride_18"]);
@@ -114,22 +114,22 @@ describe("store search: what the player means", () => {
     }
   });
 
-  it("madrid: both Madrid shirts and the Madrid boots (by their shown names)", () => {
-    expect(sorted("madrid", "jerseys")).toEqual(["jersey_atletico_madrid", "jersey_real"]);
+  it("madrid: both Madrid clubs' shirts and the Madrid boots (by their shown names)", () => {
+    expect(sorted("madrid", "jerseys")).toEqual(["jersey_atletico_madrid", "jersey_atletico_madrid_retro", "jersey_real", "jersey_real_retro"]);
     expect(ranked("madrid", "kit")).toEqual(["boots_madrid_debut_09"]);
-    expect(sorted("мадрид", "jerseys", "ru")).toEqual(["jersey_atletico_madrid", "jersey_real"]);
+    expect(sorted("мадрид", "jerseys", "ru")).toEqual(["jersey_atletico_madrid", "jersey_atletico_madrid_retro", "jersey_real", "jersey_real_retro"]);
   });
 
   it("barca / barcelona", () => {
     for (const query of ["barca", "barça", "barcelona", "blaugrana", "барса"]) {
-      expect(ranked(query, "jerseys"), query).toEqual(["jersey_barcelona"]);
+      expect(ranked(query, "jerseys"), query).toEqual(["jersey_barcelona", "jersey_barcelona_retro"]);
       expect(ranked(query, "tifos"), query).toEqual(["tifo:twelfth-man"]);
     }
   });
 
   it("brazil: shirt, frame, boots, ball, celebration and haircuts, the item itself before what is linked", () => {
     for (const [query, locale] of [["brazil", "en"], ["brasil", "es"], ["бразилия", "ru"], ["ბრაზილია", "ka"]]) {
-      expect(ranked(query, "jerseys", locale), query).toEqual(["jersey_brazil_retro"]);
+      expect(ranked(query, "jerseys", locale), query).toEqual(["jersey_brazil_retro", "jersey_brazil"]);
       expect(ranked(query, "frames", locale), query).toEqual(["frame_brazil", "frame_kit_brazil"]);
       expect(ranked(query, "kit", locale).slice(0, 3), query).toEqual(["boots_third_star_70", "boots_phenomenon_98", "boots_golden_samba"]);
       expect(ranked(query, "hair", locale)[0], query).toBe("hair_ronaldo_brazil");
@@ -141,16 +141,16 @@ describe("store search: what the player means", () => {
   it("georgia / საქართველო: the Georgia frame and shirt", () => {
     for (const [query, locale] of [["georgia", "en"], ["საქართველო", "ka"], ["საქართველოს", "ka"], ["грузия", "ru"], ["sakartvelo", "en"]]) {
       expect(ranked(query, "frames", locale), query).toEqual(["frame_georgia", "frame_kit_georgia"]);
-      expect(ranked(query, "jerseys", locale)[0], query).toBe("jersey_georgia_retro");
+      expect(ranked(query, "jerseys", locale).slice(0, 3).sort(), query).toEqual(["jersey_georgia", "jersey_georgia_90s", "jersey_georgia_retro"]);
     }
   });
 
   it("forgives one typo in a word of 5+ letters", () => {
-    expect(sorted("madird", "jerseys")).toEqual(["jersey_atletico_madrid", "jersey_real"]);
-    expect(ranked("real madird", "jerseys")).toEqual(["jersey_real"]);
-    expect(ranked("brazl", "jerseys")).toEqual(["jersey_brazil_retro"]);
+    expect(sorted("madird", "jerseys")).toEqual(["jersey_atletico_madrid", "jersey_atletico_madrid_retro", "jersey_real", "jersey_real_retro"]);
+    expect(ranked("real madird", "jerseys")).toEqual(["jersey_real", "jersey_real_retro"]);
+    expect(ranked("brazl", "jerseys")).toEqual(["jersey_brazil_retro", "jersey_brazil"]);
     expect(ranked("brazl", "frames")).toEqual(["frame_brazil", "frame_kit_brazil"]);
-    expect(ranked("barcelno", "jerseys")).toEqual(["jersey_barcelona"]);
+    expect(ranked("barcelno", "jerseys")).toEqual(["jersey_barcelona", "jersey_barcelona_retro"]);
     // Not for a word something starts with: "boots" doesn't also find "boost".
     expect(search("boots")?.has("kit")).toBe(true);
   });
@@ -167,7 +167,7 @@ describe("store search: what the player means", () => {
     expect([...goldBall!.get("balls")!.keys()].slice(0, 5).sort()).toEqual(["ball:goldfinal06", "ball:goldfinal10", "ball:goldflow26", "ball:goldribbons14", "ball:goldwaves22"]);
     expect(ranked("georgia frame", "frames")).toEqual(["frame_georgia", "frame_kit_georgia"]);
     expect(search("georgia frame")?.has("jerseys")).toBe(false);
-    expect(ranked("london blue", "jerseys")).toEqual(["jersey_chelsea"]);
+    expect(ranked("london blue", "jerseys")).toEqual(["jersey_chelsea", "jersey_chelsea_retro"]);
     expect(ranked("золотой мяч", "balls", "ru").length).toBeGreaterThanOrEqual(5);
   });
 
@@ -185,8 +185,8 @@ describe("store search: what the player means", () => {
     expect(search("the")?.has("jerseys")).toBe(false);
     expect(ranked("blues", "jerseys")[0]).toBe("jersey_chelsea");
     expect(ranked("мю", "jerseys", "ru")[0]).toBe("jersey_man_united");
-    expect(ranked("barclon", "jerseys")).toEqual(["jersey_barcelona"]);
-    expect(ranked("real real", "jerseys")).toEqual(["jersey_real"]);
+    expect(ranked("barclon", "jerseys")).toEqual(["jersey_barcelona", "jersey_barcelona_retro"]);
+    expect(ranked("real real", "jerseys")).toEqual(["jersey_real", "jersey_real_retro"]);
     expect(search("real real")?.get("jerseys")?.get("jersey_real")).toBe(search("real")?.get("jerseys")?.get("jersey_real"));
     expect(search("top")?.has("jerseys")).toBe(false);
   });
@@ -234,11 +234,11 @@ describe("store search: weak colour matches", () => {
     expect(liverpool.slice(1).sort()).toEqual(["shorts_red", "socks_hoops_red", "socks_red"]);
   });
 
-  it("don't flood the store: one shirt for real madrid, not every white item", () => {
+  it("don't flood the store: its two shirts for real madrid, not every white item", () => {
     const hits = search("real madrid")!;
-    expect([...hits.get("jerseys")!.keys()]).toEqual(["jersey_real"]);
+    expect([...hits.get("jerseys")!.keys()]).toEqual(["jersey_real", "jersey_real_retro"]);
     const total = [...hits.values()].reduce((n, keys) => n + keys.size, 0);
-    expect(total).toBeLessThan(16);
+    expect(total).toBeLessThan(17);
     expect(search("white")!.get("jerseys")!.size).toBeGreaterThan(5);
   });
 });

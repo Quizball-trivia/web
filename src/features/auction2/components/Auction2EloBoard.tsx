@@ -11,7 +11,7 @@ import type { RankResultPayload } from '@/lib/realtime/socket.types';
 import type { Auction2Seat, Auction2State } from '../types';
 import { SeatAvatar } from './Auction2Bits';
 
-const heavy = { ...poppins, fontWeight: 900 } as const;
+const heavy = { ...poppins, fontWeight: 700 } as const;
 const elo = (n: number) => Math.round(n).toLocaleString('en-US');
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 const tone = (n: number) => (n > 0 ? 'text-brand-green-light' : n < 0 ? 'text-brand-red-light' : 'text-white/70');
@@ -61,12 +61,12 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
       initial={{ opacity: 0, y: 24, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 200, damping: 22 }}
-      className={`grid gap-5 rounded-3xl border-2 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-1 lg:content-center ${delta > 0 ? 'border-brand-green/60 bg-gradient-to-br from-brand-green/20 to-black/50' : delta < 0 ? 'border-brand-red-rust/60 bg-gradient-to-br from-brand-red-rust/20 to-black/50' : 'border-white/15 bg-black/40'}`}
+      className="grid gap-5 rounded-3xl bg-line/30 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-1 lg:content-center"
       style={poppins}
       data-elo-board
     >
       <div className="flex flex-col items-center justify-center gap-2 text-center">
-        <p className="text-xs uppercase tracking-[0.2em] text-white/70">{t('auction2.eloTitle')}</p>
+        <p className="text-xs text-white/70">{t('auction2.eloTitle')}</p>
         <motion.p
           initial={{ scale: 0.3, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -80,22 +80,22 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
         {after !== undefined ? (
           <>
             <p className="flex items-center gap-2.5 text-xl tabular-nums sm:text-2xl" style={heavy}>
-              <span className="text-white/50">{elo(after - delta)}</span>
-              <span className="text-white/40" aria-hidden="true">→</span>
+              <span className="text-white/70">{elo(after - delta)}</span>
+              <span className="text-white/50" aria-hidden="true">→</span>
               <span className="text-white"><Counting from={after - delta} to={after} /></span>
             </p>
             {result.tier && (
-              <p className="flex items-center gap-2 text-base uppercase text-white" style={heavy}>
+              <p className="flex items-center gap-2 text-base text-white" style={heavy}>
                 {emblem && <span aria-hidden="true" className="size-10 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(/dev-emblems/patch/${emblem}.webp)` }} />}
                 {tierLabel(result.tier)}
               </p>
             )}
             {next && (
               <div className="w-full max-w-xs">
-                <div className="h-3 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div className="h-3 overflow-hidden rounded-full bg-line/80" aria-hidden="true">
                   <motion.div className={`h-full rounded-full ${delta < 0 ? 'bg-brand-red-rust' : 'bg-brand-green'}`} initial={{ width: `${share(after - delta) * 100}%` }} animate={{ width: `${share(after) * 100}%` }} transition={{ delay: 0.7, duration: 1.3, ease: 'easeOut' }} />
                 </div>
-                <p className="mt-1.5 text-xs text-white/60">{tierLabel(next.tier)} · {elo(next.minRp)}</p>
+                <p className="mt-1.5 text-xs text-white/70">{tierLabel(next.tier)} · {elo(next.minRp)}</p>
               </div>
             )}
           </>
@@ -106,7 +106,7 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
 
       {rows.length > 0 && (
         <div>
-          <p className="mb-2 text-xs uppercase tracking-[0.2em] text-white/70">{t('auction2.eloTable')}</p>
+          <p className="mb-2 text-xs text-white/70">{t('auction2.eloTable')}</p>
           <ol className="flex flex-col gap-1.5">
             {rows.map((row, index) => (
               <motion.li
@@ -114,14 +114,14 @@ export function Auction2EloBoard({ state, result, selfSeat }: { state: Auction2S
                 initial={{ opacity: 0, x: 24 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.5 + index * 0.14 }}
-                className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 ${row.seat.seatId === selfSeat?.seatId ? 'border-brand-yellow bg-brand-yellow/15' : 'border-white/10 bg-black/35'}`}
+                className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 ${row.seat.seatId === selfSeat?.seatId ? 'border-white bg-raised' : 'border-line bg-black/35'}`}
                 data-elo-row={row.seat.seatId}
               >
                 <span className="w-8 shrink-0 whitespace-nowrap text-lg tabular-nums text-white/70" style={heavy}>#{row.place}</span>
                 <SeatAvatar seat={row.seat} size={38} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-white sm:text-base">{row.seat.displayName}</span>
-                  <span className="block text-xs tabular-nums text-white/60">
+                  <span className="block text-xs tabular-nums text-white/70">
                     {row.rp !== undefined ? <>{elo(row.rp - row.deltaRp)} → <span className="text-white">{elo(row.rp)}</span></> : t('auction2.eloPlacing')}
                   </span>
                 </span>

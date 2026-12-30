@@ -15,10 +15,10 @@ export function PlayerRank({ tier, label, rp, caption, detail }: {
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <Icon weight="fill" size={24} className="shrink-0" style={{ color: getTierAccent(tier) }} />
         <div className="min-w-0">
-          {caption && <div className="text-[10px] font-semibold uppercase tracking-wide text-white/60">{caption}</div>}
+          {caption && <div className="text-xs font-semibold text-white/70">{caption}</div>}
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-sm font-bold [overflow-wrap:anywhere]">{label}</span>
-            {rp && <span className="whitespace-nowrap text-[13px] font-bold tabular-nums text-brand-yellow">{rp}</span>}
+            {rp && <span className="whitespace-nowrap text-sm font-bold tabular-nums text-brand-yellow">{rp}</span>}
           </div>
         </div>
       </div>

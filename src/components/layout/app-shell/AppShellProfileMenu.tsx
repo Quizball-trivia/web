@@ -53,11 +53,11 @@ export function AppShellProfileMenu({
   // Until the standings are read the pill waits; "Unranked" only for a read that found no rank.
   const waiting = SEASON_3_ENABLED && !known;
   const hasNew = useHasNewUnlocks();
-  // Computers have the dotted Profile link in the sidebar; phones reach the profile only through this avatar.
+  // Computers have the dotted Profile link in the sidebar; on phones this avatar is there on screens without the tab bar too.
   const phoneDot = hasNew && !isDesktop;
 
   const trigger = isDesktop ? (
-    <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-white/5 transition-colors focus:outline-none">
+    <button data-qb-profile-trigger="desktop" className="flex items-center gap-3 rounded-full px-1 py-1 hover:bg-line/30 transition-colors focus:outline-none">
       <TierFrameAvatar
         tier={tier}
         ballId={ballId}
@@ -67,7 +67,7 @@ export function AppShellProfileMenu({
         size="sm"
       />
       <div className="text-left">
-        <div className="text-sm font-black uppercase tracking-wide text-white">
+        <div className="text-sm font-black text-white">
           {playerStats.username}
         </div>
         <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">
@@ -90,12 +90,12 @@ export function AppShellProfileMenu({
         {phoneDot && <NewDot className="absolute -right-0.5 -top-0.5 z-10" />}
       </span>
       <div className={`flex min-w-0 flex-col items-start text-left ${compactOnPhone ? "max-md:sr-only" : ""}`}>
-        <div className="max-w-[min(100%,8.5rem)] truncate text-sm max-[360px]:text-xs font-black uppercase tracking-[0.03em] text-white">
+        <div className="max-w-[min(100%,8.5rem)] truncate text-sm max-[360px]:text-xs font-black text-white">
           {playerStats.username}
         </div>
-        <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black">
-          <span className="text-[12px] tabular-nums">{waiting ? '…' : rp === null ? t('profileScreen.unranked') : SEASON_3_ENABLED ? rp.toLocaleString('en-US') : rp}</span>
-          {!waiting && rp !== null && <span className="text-[9px] tracking-wide">{SEASON_3_ENABLED ? unit : 'RP'}</span>}
+        <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black leading-none text-black">
+          <span className="text-xs tabular-nums">{waiting ? '…' : rp === null ? t('profileScreen.unranked') : SEASON_3_ENABLED ? rp.toLocaleString('en-US') : rp}</span>
+          {!waiting && rp !== null && <span className="text-xs">{SEASON_3_ENABLED ? unit : 'RP'}</span>}
         </div>
       </div>
     </button>

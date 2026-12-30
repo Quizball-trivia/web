@@ -274,7 +274,7 @@ function MatchScenario({ scenario }: { scenario: ScenarioId }) {
   return (
     <MiniGameShell
       title={copy.title}
-      accent="#1CB0F6"
+      accent="#7FA4FF"
       onBack={() => undefined}
       disclaimer={false}
       backgroundImageUrl={footballGridAssetUrl('/assets/bg-pattern.webp')!}
@@ -323,10 +323,10 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
     <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-center text-white" style={{ backgroundImage: `url(${footballGridAssetUrl('/assets/bg-pattern.webp')})` }}>
       <div className="mx-auto max-w-3xl font-poppins">
         <div className="mx-auto max-w-xl">
-        <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">{copy.title}</p>
+        <p className="text-xs font-black text-white/50">{copy.title}</p>
         <h1
           className={cn(
-            'mt-2 font-poppins text-[2.5rem] font-black uppercase leading-[1.3] tracking-[0] sm:text-[3rem]',
+            'mt-2 font-poppins text-4xl font-black leading-[1.3] sm:text-4xl',
             won ? 'text-brand-green' : draw ? 'text-brand-yellow' : 'text-brand-red',
           )}
         >
@@ -335,9 +335,9 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
         <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
           <div className="flex min-w-0 flex-col items-center gap-2">
             <AvatarDisplay customization={player.avatarCustomization ?? { base: player.avatar }} size="lg" shape="square" />
-            <span className="w-full truncate text-sm font-semibold uppercase text-white">{player.username}</span>
+            <span className="w-full truncate text-sm font-semibold text-white">{player.username}</span>
           </div>
-          <div className="flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 text-2xl font-semibold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]">
+          <div className="flex h-[44px] min-w-[110px] items-center justify-center rounded-xl bg-raised px-5 text-2xl font-bold tabular-nums text-white sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-4xl">
             <AnimatedCounter from={0} to={myScore} delay={0.25} />
             <span className="mx-1 sm:mx-1.5">:</span>
             <AnimatedCounter from={0} to={opponentScore} delay={0.25} />
@@ -349,7 +349,7 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
               shape="square"
               className="-scale-x-100"
             />
-            <span className="w-full truncate text-sm font-semibold uppercase text-white">{PREVIEW_OPPONENT.username}</span>
+            <span className="w-full truncate text-sm font-semibold text-white">{PREVIEW_OPPONENT.username}</span>
           </div>
         </div>
         {won && <GridRematchOffer accepted={false} clock={rematchClock} copy={copy} locale={locale} onAccept={() => {}} onDecline={() => {}} />}
@@ -378,8 +378,8 @@ function ResultScenario({ outcome, rewards }: { outcome: 'win' | 'loss' | 'draw'
           body={copy.sampleAnswersBody}
         />
         <div className="mx-auto mt-7 max-w-xl space-y-3">
-          {!won && <button type="button" className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">{copy.newOpponent}</button>}
-          <button type="button" className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
+          {!won && <button type="button" className="w-full rounded-2xl bg-brand-yellow px-6 py-4 font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">{copy.newOpponent}</button>}
+          <button type="button" className="w-full rounded-2xl border border-line px-6 py-4 font-bold text-white/70">{copy.backToPlay}</button>
         </div>
       </div>
     </main>
@@ -488,12 +488,12 @@ function PackBrowserScenario() {
   return (
     <main className="min-h-dvh overflow-y-auto bg-surface-page-alt px-5 py-8 text-white">
       <div className="mx-auto max-w-5xl">
-        <h1 className="font-poppins text-2xl font-black uppercase">League pack review</h1>
-        <p className="mt-1 text-sm text-white/50">
+        <h1 className="font-poppins text-2xl font-black">League pack review</h1>
+        <p className="mt-1 text-sm text-white/70">
           Release: {payload?.release ? `v${payload.release.version} (${payload.release.status})` : '—'}
           <button
             type="button"
-            className="ml-3 rounded-lg border border-white/20 px-2 py-0.5 text-xs font-bold"
+            className="ml-3 rounded-lg border border-line px-2 py-0.5 text-xs font-bold"
             onClick={() => {
               const next = releaseKind === 'draft' ? 'published' : 'draft';
               setReleaseKind(next); setTheme(null); void load(null, next);
@@ -511,8 +511,8 @@ function PackBrowserScenario() {
               type="button"
               onClick={() => { setTheme(entry.theme); void load(entry.theme, releaseKind); }}
               className={cn(
-                'rounded-xl border px-3 py-2 font-poppins text-xs font-black uppercase',
-                theme === entry.theme ? 'border-brand-yellow bg-brand-yellow text-surface-page' : 'border-white/15 bg-white/[0.05] text-white/80',
+                'rounded-xl border px-3 py-2 font-poppins text-xs font-black ',
+                theme === entry.theme ? 'border-brand-yellow bg-brand-yellow text-surface-page' : 'border-line bg-line/30 text-white/70',
               )}
             >
               {entry.theme} · {entry.boards}
@@ -522,29 +522,29 @@ function PackBrowserScenario() {
 
         <div className="mt-6 space-y-8">
           {(payload?.boards ?? []).map((board) => (
-            <section key={board.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="mb-3 text-xs font-bold uppercase tracking-wide text-white/45">
+            <section key={board.id} className="rounded-2xl bg-line/30 p-4">
+              <p className="mb-3 text-xs font-bold text-white/50">
                 {board.difficulty} · familiarity {Math.round(board.familiarityScore)}
               </p>
               <div className="grid max-w-xl grid-cols-[90px_repeat(3,minmax(0,1fr))] gap-1.5">
                 <div />
                 {board.columns.map((column) => (
-                  <div key={column.key} className="flex flex-col items-center gap-1 rounded-xl bg-brand-blue/25 p-2 text-center">
+                  <div key={column.key} className="flex flex-col items-center gap-1 rounded-xl bg-raised p-2 text-center">
                     <CriterionAsset criterion={toCriterionView2(column)} className="size-8" />
-                    <span className="text-[10px] font-bold leading-tight text-white/80">{column.labelEn}</span>
+                    <span className="text-xs font-bold leading-tight text-white/70">{column.labelEn}</span>
                   </div>
                 ))}
                 {board.rows.flatMap((row, rowIndex) => [
-                  <div key={row.key} className="flex flex-col items-center justify-center gap-1 rounded-xl bg-brand-blue/25 p-2 text-center">
+                  <div key={row.key} className="flex flex-col items-center justify-center gap-1 rounded-xl bg-raised p-2 text-center">
                     <CriterionAsset criterion={toCriterionView2(row)} className="size-8" />
-                    <span className="text-[10px] font-bold leading-tight text-white/80">{row.labelEn}</span>
+                    <span className="text-xs font-bold leading-tight text-white/70">{row.labelEn}</span>
                   </div>,
                   ...board.columns.map((column, columnIndex) => {
                     const cell = board.cells.find((candidate) => candidate.cellIndex === rowIndex * 3 + columnIndex);
                     return (
-                      <div key={`${row.key}-${column.key}`} className="rounded-xl border border-white/10 bg-black/25 p-2">
-                        <p className="text-right font-poppins text-[10px] font-black text-brand-cyan">{cell?.answers ?? 0}</p>
-                        <p className="mt-1 text-[10px] leading-snug text-white/60">{(cell?.samples ?? []).join(', ')}</p>
+                      <div key={`${row.key}-${column.key}`} className="rounded-xl bg-black/25 p-2">
+                        <p className="text-right font-poppins text-xs font-black text-white/70">{cell?.answers ?? 0}</p>
+                        <p className="mt-1 text-xs leading-snug text-white/70">{(cell?.samples ?? []).join(', ')}</p>
                       </div>
                     );
                   }),
@@ -563,6 +563,13 @@ export function FootballGridDevPreview() {
   const { locale, setLocale } = useLocale();
   const [scenario, setScenario] = useState<ScenarioId>('board-labels');
   const [panelOpen, setPanelOpen] = useState(false);
+  // `?s=fb-emotes` opens straight on that screen.
+  useEffect(() => {
+    const wanted = SCENARIOS.find((item) => item.id === new URLSearchParams(window.location.search).get('s'));
+    // Read after mount so the server and the first client render agree.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted) setScenario(wanted.id);
+  }, []);
   // Played again from the start: what a state shows for a few seconds (a miss, a refusal) is gone otherwise.
   const [run, setRun] = useState(0);
   const selected = SCENARIOS.find((item) => item.id === scenario)!;
@@ -575,26 +582,26 @@ export function FootballGridDevPreview() {
         type="button"
         onClick={() => setPanelOpen((open) => !open)}
         aria-label={panelOpen ? 'Close UI workshop' : 'Open UI workshop'}
-        className="fixed right-4 top-4 z-[220] grid size-11 place-items-center rounded-2xl border border-white/15 bg-black/75 text-white shadow-2xl backdrop-blur-xl"
+        className="fixed right-4 top-4 z-[220] grid size-11 place-items-center rounded-2xl bg-black/75 text-white shadow-2xl backdrop-blur-xl"
       >
         {panelOpen ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
 
       {panelOpen && (
-        <aside className="fixed bottom-4 right-4 top-4 z-[210] w-[min(340px,calc(100vw-32px))] overflow-y-auto rounded-[28px] border border-white/15 bg-surface-page-alt/95 p-4 text-white shadow-[0_30px_100px_rgba(0,0,0,.55)] backdrop-blur-2xl">
+        <aside className="fixed bottom-4 right-4 top-4 z-[210] w-[min(340px,calc(100vw-32px))] overflow-y-auto rounded-xl bg-surface-page-alt/95 p-4 text-white backdrop-blur-2xl">
           <div className="pr-12">
-            <p className="font-poppins text-[10px] font-black uppercase tracking-[0.22em] text-brand-yellow">Development route</p>
-            <h1 className="mt-1 font-poppins text-xl font-black uppercase leading-tight">Tic Tac Toe UI workshop</h1>
-            <p className="mt-2 text-xs leading-relaxed text-white/45">Choose any screen or match state. This panel is never included in production.</p>
+            <p className="font-poppins text-xs font-black text-brand-yellow">Development route</p>
+            <h1 className="mt-1 font-poppins text-xl font-black leading-tight">Tic Tac Toe UI workshop</h1>
+            <p className="mt-2 text-xs leading-relaxed text-white/50">Choose any screen or match state. This panel is never included in production.</p>
             <Link href="/dev/tic-tac-toe/clues" className="mt-4 block rounded-xl bg-brand-yellow px-3 py-3 text-center text-sm font-bold text-black">Review all clues ↗</Link>
           </div>
 
-          <div className="mt-5 rounded-2xl border border-brand-blue-light/30 bg-brand-blue/10 p-3">
-            <p className="text-[10px] font-black uppercase tracking-wider text-brand-blue-light">Now previewing</p>
-            <p className="mt-1 font-poppins text-sm font-black uppercase">{selected.label}</p>
-            {selected.hint && <p className="mt-1.5 text-xs leading-relaxed text-white/60">{selected.hint}</p>}
+          <div className="mt-5 rounded-2xl bg-raised p-3">
+            <p className="text-xs font-black text-white/70">Now previewing</p>
+            <p className="mt-1 font-poppins text-sm font-black">{selected.label}</p>
+            {selected.hint && <p className="mt-1.5 text-xs leading-relaxed text-white/70">{selected.hint}</p>}
             {isFeedbackScenario(scenario) && (
-              <button type="button" onClick={() => { setRun((count) => count + 1); setPanelOpen(false); }} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 py-2 text-xs font-bold text-white">
+              <button type="button" onClick={() => { setRun((count) => count + 1); setPanelOpen(false); }} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-line/50 py-2 text-xs font-bold text-white">
                 <RotateCcw className="size-3.5" /> Replay
               </button>
             )}
@@ -603,7 +610,7 @@ export function FootballGridDevPreview() {
           <div className="mt-4 flex gap-2" aria-label="Preview language">
             {(['en', 'ka', 'es', 'tr', 'ru', 'pt', 'de', 'fr', 'el', 'it', 'id', 'ar'] as const).map((language) => (
               <button key={language} type="button" aria-pressed={locale === language} onClick={() => setLocale(language)}
-                className={cn('rounded-lg px-3 py-2 text-xs font-bold uppercase', locale === language ? 'bg-brand-yellow text-black' : 'bg-white/10 text-white')}>
+                className={cn('rounded-lg px-3 py-2 text-xs font-bold ', locale === language ? 'bg-white text-black' : 'bg-line/50 text-white')}>
                 {language}
               </button>
             ))}
@@ -612,7 +619,7 @@ export function FootballGridDevPreview() {
           <div className="mt-5 space-y-5">
             {GROUPS.map((group) => (
               <section key={group}>
-                <h2 className="mb-2 px-1 text-[10px] font-black uppercase tracking-[0.18em] text-white/35">{group}</h2>
+                <h2 className="mb-2 px-1 text-xs font-black text-white/50">{group}</h2>
                 <div className="grid grid-cols-2 gap-2">
                   {SCENARIOS.filter((item) => item.group === group).map((item) => {
                     const Icon = item.icon;
@@ -626,11 +633,11 @@ export function FootballGridDevPreview() {
                           'flex min-h-16 items-center gap-2 rounded-2xl border px-3 py-2 text-left transition',
                           active
                             ? 'border-brand-yellow bg-brand-yellow text-surface-page'
-                            : 'border-white/10 bg-white/[0.04] text-white/70 hover:border-white/20 hover:bg-white/[0.07]',
+                            : 'border-line bg-line/30 text-white/70 hover:border-line hover:bg-line/50',
                         )}
                       >
                         <Icon className="size-4 shrink-0" />
-                        <span className="text-[11px] font-black uppercase leading-tight">{item.label}</span>
+                        <span className="text-xs font-black leading-tight">{item.label}</span>
                       </button>
                     );
                   })}
@@ -639,7 +646,7 @@ export function FootballGridDevPreview() {
             ))}
           </div>
 
-          <button type="button" onClick={() => setPanelOpen(false)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 py-3 text-xs font-bold text-white/50">
+          <button type="button" onClick={() => setPanelOpen(false)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-line py-3 text-xs font-bold text-white/70">
             <ChevronLeft className="size-4" /> Hide workshop
           </button>
         </aside>

@@ -18,6 +18,7 @@ import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { useMyCosmetics } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { ballImage, portraitBall } from '@/features/zone-match/zoneMatch.ballSkin';
 import { CountryFlag } from '@/components/CountryFlag';
+import { CrestDisc } from '@/components/shared/CrestDisc';
 import { useHideRank } from '@/contexts/HideRankContext';
 import { onlineCopy } from '@/features/online-kit/copy';
 import { KarmaBadge } from '@/features/karma/KarmaParts';
@@ -26,7 +27,7 @@ import type { RankStakesPayload } from '@/lib/realtime/socket.types';
 import { formatMoney } from '@/features/auction/data';
 import { TIERS } from '@/features/flair/catalog';
 import { EMBLEM } from '@/features/showdown/emblems';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { BASE_H, BASE_W, Paddle } from './AuctionRoom';
 import { ROOM_AVATAR_HEIGHT, ROOM_SPOTS, ROOM_WALL_Z, type Project, type WallRect } from './AuctionRoomScene';
 import { GATHER_MS, TALL_ASPECT, type SearchStage } from './AuctionSearchScene';
@@ -89,22 +90,21 @@ const STARTING_BUDGET = 300_000_000;
 
 function SeatCard({ number, info, color, ranked }: { number: number; info: SearchSlot; color: string; ranked: boolean }) {
   const { t, locale } = useLocale();
-  const club = info.favoriteClub ? getClub(info.favoriteClub) : null;
+  const club = useClub(info.favoriteClub);
   const tier = ranked ? TIERS.find((value) => value === info.tier) : undefined;
   const copy = onlineCopy(locale).result;
   const { placement } = info;
   return (
-    <div className="relative bg-gradient-to-br from-[#122444] to-[#070e21] text-center uppercase leading-tight shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+    <div className="relative bg-gradient-to-br from-[#122444] to-[#070e21] text-center leading-tight"
       style={{ ...poppins, width: u(CARD_W), padding: `${u(12)} ${u(8)} ${u(8)}`, borderRadius: u(16), borderTop: `${u(5)} solid ${color}` }}>
       {info.isSelf && <small className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-[60%] rounded-full text-[#031426]" style={{ background: color, fontSize: u(12), padding: `${u(2)} ${u(12)}` }}>{t('common.you')}</small>}
       <span className="absolute grid place-items-center rounded-full bg-white text-[#111]" style={{ left: u(7), top: u(7), width: u(25), height: u(25), fontSize: u(13), border: `${u(3)} solid ${color}` }}>{number}</span>
       <strong className="block truncate" style={{ fontSize: u(20), padding: `0 ${u(26)}` }}>{info.displayName}</strong>
       {ranked && info.karma && <span className="absolute" style={{ right: u(8), top: u(9), fontSize: u(20) }}><KarmaBadge band={info.karma} size="1em" /></span>}
       {(info.country || club) && (
-        <div className="flex items-center justify-center font-semibold normal-case" style={{ fontSize: u(13), marginTop: u(6), gap: u(6) }}>
+        <div className="flex items-center justify-center font-semibold" style={{ fontSize: u(13), marginTop: u(6), gap: u(6) }}>
           {info.country && <CountryFlag code={info.country} style={{ width: '1.65em', height: '1.15em' }} />}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {club && <><img src={club.logo} alt="" className="shrink-0 rounded-full bg-white object-contain" style={{ width: u(20), height: u(20), padding: 1 }} /><span className="truncate">{club.label}</span></>}
+          {club && <><CrestDisc src={club.logo} style={{ width: u(20), height: u(20) }} /><span className="truncate">{club.label}</span></>}
         </div>
       )}
       {ranked && (tier || info.rp != null || placement) && (
@@ -115,11 +115,11 @@ function SeatCard({ number, info, color, ranked }: { number: number; info: Searc
             {tier && <div className="truncate leading-normal">{t(`tiers.${tier}`)}</div>}
             {info.rp != null
               ? <b className="block text-[#ffdf23]" style={{ fontSize: u(16) }}>{info.rp.toLocaleString(locale)} {copy.rp}</b>
-              : placement && <b className="block text-center normal-case text-[#ffdf23]" style={{ fontSize: u(12) }}>{placement.played >= placement.needed ? copy.placementWaiting : copy.placement(placement.played + 1, placement.needed)}</b>}
+              : placement && <b className="block text-center text-[#ffdf23]" style={{ fontSize: u(12) }}>{placement.played >= placement.needed ? copy.placementWaiting : copy.placement(placement.played + 1, placement.needed)}</b>}
           </div>
         </div>
       )}
-      <div className="flex items-center justify-center border-t border-white/15 text-[#d3dcee]" style={{ fontSize: u(11), marginTop: u(7), paddingTop: u(6), gap: u(6) }}>
+      <div className="flex items-center justify-center border-t border-line text-[#d3dcee]" style={{ fontSize: u(11), marginTop: u(7), paddingTop: u(6), gap: u(6) }}>
         {t('auctionGame.budgetLabel')} <b className="text-[#91f8bb]" style={{ fontSize: u(15) }}>{formatMoney(info.budget ?? STARTING_BUDGET)}</b>
       </div>
     </div>
@@ -144,8 +144,8 @@ function useElapsedSeconds(): number {
 function MysterySeat() {
   return (
     <div className="absolute inset-x-0 bottom-0 flex origin-bottom scale-[1.6] justify-center">
-      <div className="relative grid h-[230px] w-[146px] place-items-center overflow-hidden rounded-[22px] border-[3px] border-brand-blue bg-gradient-to-b from-brand-blue/35 to-black/80">
-        <span className="text-[86px] leading-none text-brand-yellow/85" style={poppins}>?</span>
+      <div className="relative grid h-[230px] w-[146px] place-items-center overflow-hidden rounded-xl border-[3px] border-brand-blue bg-surface">
+        <span className="text-7xl leading-none text-brand-yellow/85" style={poppins}>?</span>
         <motion.div
           className="absolute inset-x-0 h-12"
           style={{ background: 'linear-gradient(180deg, transparent, rgba(255,229,0,0.35), transparent)' }}
@@ -163,7 +163,7 @@ function Ball({ src, keep }: { src: string; keep: (ball: HTMLDivElement | null, 
   const size = BALL_R * 2 * ART;
   return (
     <>
-      <div ref={shadow} className="absolute left-0 top-0 rounded-[50%] bg-black/45 opacity-0" style={{ width: size * 1.1, height: size * 0.28 }} />
+      <div ref={shadow} className="absolute left-0 top-0 rounded-full bg-black/45 opacity-0" style={{ width: size * 1.1, height: size * 0.28 }} />
       <div ref={(el) => keep(el, shadow.current)} className="absolute left-0 top-0 opacity-0" style={{ width: size, height: size }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" draggable={false} className="size-full select-none object-contain" />
@@ -272,7 +272,7 @@ export function Auction2Search({
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       frame.current = { width: entry.contentRect.width, height: entry.contentRect.height };
-      setPhone(entry.contentRect.width <= 640);
+      setPhone(entry.contentRect.width < 640);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -587,18 +587,18 @@ export function Auction2Search({
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            className="max-w-full whitespace-nowrap px-6 text-center uppercase tabular-nums text-brand-yellow"
+            className="max-w-full whitespace-nowrap px-6 text-center tabular-nums text-brand-yellow"
             style={{ ...poppins, fontSize: u(called ? 44 : 50), lineHeight: 1.1 }}
           >
             {called ? t('auctionGame.auctionStarting') : t('auction2.searchBoard', { clock: clockText(elapsed) })}
           </motion.p>
         </AnimatePresence>
-        <p className="mt-[0.3em] flex tabular-nums tracking-[0.3em] text-white/85 [perspective:200px]" style={{ ...poppins, fontSize: u(26) }}>
+        <p className="mt-[0.3em] flex tabular-nums text-white [perspective:200px]" style={{ ...poppins, fontSize: u(26) }}>
           {fx.walkIn ? (
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={arrived}
-                className="inline-block rounded-md bg-brand-blue/40 px-1"
+                className="inline-block rounded-md bg-raised px-1"
                 initial={{ rotateX: -90, opacity: 0 }}
                 animate={{ rotateX: 0, opacity: 1 }}
                 exit={{ rotateX: 90, opacity: 0 }}
@@ -622,7 +622,7 @@ export function Auction2Search({
             return (
               <span
                 key={index}
-                className={`max-w-[42cqw] truncate rounded-xl border px-3 py-1.5 text-sm ${slot ? 'border-white/20 bg-black/60' : 'border-dashed border-white/15 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
+                className={`max-w-[42cqw] truncate rounded-xl border px-3 py-1.5 text-sm ${slot ? 'border-line bg-black/60' : 'border-dashed border-line text-white/50'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
                 style={poppins}
               >
                 {slot?.displayName ?? t('auctionGame.waitingBidder')}
@@ -676,7 +676,7 @@ export function Auction2Search({
         return (
           <div key={index} ref={(el) => { labels.current[index] = el; }} className="pointer-events-none absolute left-0 top-0 z-30">
             <span
-              className={`block truncate rounded-xl border px-2 py-0.5 text-center backdrop-blur-sm ${phone ? 'max-w-[21cqw] text-[9px]' : 'max-w-36 text-xs'} ${slot ? 'border-white/15 bg-black/60' : 'border-white/10 bg-black/40 text-white/45'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
+              className={`block truncate rounded-xl border px-2 py-0.5 text-center backdrop-blur-sm ${phone ? 'max-w-[21cqw] text-xs' : 'max-w-36 text-xs'} ${slot ? 'border-line bg-black/60' : 'border-line bg-black/40 text-white/50'} ${slot?.isSelf ? 'text-brand-yellow' : ''}`}
               style={poppins}
             >
               {slot?.displayName ?? t('auctionGame.waitingBidder')}
@@ -697,7 +697,7 @@ export function Auction2Search({
 
       {room && fx.pass && (
         <>
-          <div ref={(el) => { passBall.current.shadow = el; }} className="pointer-events-none absolute left-0 top-0 origin-top-left rounded-[50%] bg-black/45 opacity-0" style={{ width: BALL_R * 2 * ART * 1.1, height: BALL_R * 2 * ART * 0.28 }} />
+          <div ref={(el) => { passBall.current.shadow = el; }} className="pointer-events-none absolute left-0 top-0 origin-top-left rounded-full bg-black/45 opacity-0" style={{ width: BALL_R * 2 * ART * 1.1, height: BALL_R * 2 * ART * 0.28 }} />
           <div ref={(el) => { passBall.current.ball = el; }} className="pointer-events-none absolute left-0 top-0 origin-top-left opacity-0" style={{ width: BALL_R * 2 * ART, height: BALL_R * 2 * ART }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img ref={(el) => { passBall.current.img = el; }} alt="" draggable={false} className="size-full select-none object-contain" />
@@ -706,7 +706,7 @@ export function Auction2Search({
       )}
 
       <div className={`pointer-events-none absolute inset-x-0 z-40 px-4 text-center ${phone ? 'top-[max(14px,env(safe-area-inset-top))]' : 'top-6'}`}>
-        {!(called && showdownOn) && <p className="text-[10px] uppercase tracking-[0.3em] text-brand-yellow sm:text-xs" style={poppins}>{t('auctionGame.searchMode')}</p>}
+        {!(called && showdownOn) && <p className="text-xs text-brand-yellow sm:text-xs" style={poppins}>{t('auctionGame.searchMode')}</p>}
       </div>
 
       {called && showRank && showdown?.stakes?.state === 'rated' && (
@@ -740,7 +740,7 @@ export function Auction2Search({
         <button
           type="button"
           onClick={() => { if (leaveArmed) onLeave(); else setLeaveArmed(true); }}
-          className={`absolute z-50 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm uppercase tracking-wide text-white backdrop-blur ${leaveArmed ? 'bg-brand-red hover:bg-brand-red/90' : 'bg-white/10 hover:bg-white/20'} ${phone ? 'left-3 top-[max(14px,env(safe-area-inset-top))] px-3.5 py-2 text-xs' : 'right-6 top-6'}`}
+          className={`absolute z-50 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm text-white backdrop-blur ${leaveArmed ? 'bg-tictactoe hover:bg-brand-red/90' : 'bg-line/50 hover:bg-line/80'} ${phone ? 'left-3 top-[max(14px,env(safe-area-inset-top))] px-3.5 py-2 text-xs' : 'right-6 top-6'}`}
           style={poppins}
           data-table-leave
         >
@@ -752,7 +752,7 @@ export function Auction2Search({
         <button
           type="button"
           onClick={onCancel}
-          className={`absolute z-50 inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm uppercase tracking-wide text-white backdrop-blur hover:bg-white/20 ${phone ? 'bottom-[max(18px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2' : 'right-6 top-6'}`}
+          className={`absolute z-50 inline-flex items-center gap-2 rounded-full bg-line/50 px-5 py-2.5 text-sm text-white backdrop-blur hover:bg-line/80 ${phone ? 'bottom-[max(18px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2' : 'right-6 top-6'}`}
           style={poppins}
         >
           <X className="size-4" aria-hidden="true" /> {t('common.cancel')}

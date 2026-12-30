@@ -35,6 +35,7 @@ import {
   activeCards,
   attackNumber,
   attacksLeft,
+  LATE_ANSWER_MS,
   roundOpening,
   sabotageOn,
   type Category,
@@ -45,6 +46,7 @@ import {
   type NumericDuel,
   unusedCategories,
 } from './zoneMatch.machine';
+import { useSideways } from '@/hooks/useSideways';
 import { CardClash, useDesktop } from './ZoneMatchCards';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { drawEveryFrame } from './zoneMatch.motion';
@@ -66,7 +68,7 @@ import { playSfx } from '@/lib/sounds/gameSounds';
 import { useMatchBallImage } from './zoneMatch.ballSkin';
 import type { FormResult } from './ZoneMatchFutCard';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 /** Pitch share for each zone column — the full visible travel of PitchVisualization's ball. */
 const PITCH_POSITION = [30, 50, 70] as const;
@@ -78,8 +80,8 @@ const MUD_SPLASH_MS = 1200;
 /** When the mud hits: [earliest, spread] in ms from the question opening. */
 const MUD_FIRST_MS = [1800, 1000] as const;
 const MUD_SECOND_MS = [5500, 1500] as const;
-const BLUE = 'linear-gradient(100deg, #1645FF 0%, #1CB0F6 100%)';
-const RED = 'linear-gradient(100deg, #B8401D 0%, #FF4B4B 100%)';
+const BLUE = '#0643FB';
+const RED = '#DC3E41';
 const WHITE = '#FFFFFF';
 const GOAL_YELLOW = '#FFE500';
 const GOAL_INK = '#0E1E27';
@@ -97,6 +99,8 @@ export const STEP_CARD_BG = 'rgba(10,19,28,0.86)';
 export const SPLIT_GAP = 24;
 /** Phone: the band above the card kept for the players (the card's contents shrink rather than cover them). */
 export const PHONE_PLAYER_BAND = 150;
+/** A phone held sideways: the step's card on the right, the players in what is left of it. */
+export const SIDEWAYS_CARD = 'ml-auto mr-0 max-w-[min(430px,52vw)]';
 /** Sky shot: the share of the screen height kept above the players for the balls' flight. */
 const SKY_SHARE = 0.42;
 /** Between the sky shot's result box and the launch line: a ball on the line and the label under it. */
@@ -185,7 +189,7 @@ export function ZoneMatchStage({
   );
   const attackerIsMe = shotAttacker === 'player';
 
-  // One clock, the scoreboard's. Not over face-up cards: no answer time is draining there (the panel counts to the question).
+  // The scoreboard's clock; a question also shows its own, large, beside the category (McqPanel). Not over face-up cards: no answer time is draining there (the panel counts to the question).
   const clockRunning = ['category', 'cards', 'mcq', 'numeric'].includes(state.battleStep);
   const mcqOpen = state.battleStep === 'mcq' && state.mcq !== null;
 
@@ -281,13 +285,14 @@ export function ZoneMatchStage({
   // Desktop (and tablet landscape): the card floats between the players, one each side. Phone: the players stand in the
   // band under the HUD and the card floats below them, over the hand.
   const desktop = useDesktop();
+  const sideways = useSideways();
   const flat = useWebGL() === false;
   const pitch = useMemo(() => hudModel(null).pitchProps, [hudModel]);
   const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
   // A notice moves only the result title down: the question card must not jump under a finger.
   const [noticeRef, noticeHeight] = useBoxHeight<HTMLDivElement>();
   const [titleRef, titleHeight] = useBoxHeight<HTMLDivElement>();
-  const [resultRef, resultHeight] = useBoxHeight<HTMLDivElement>();
+  const [resultRef, resultHeight, resultWidth] = useBoxSize<HTMLDivElement>();
   const [verdictRef, verdictHeight] = useBoxHeight<HTMLDivElement>();
   const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
@@ -299,14 +304,16 @@ export function ZoneMatchStage({
         ? // The players just above the result box, as big as without it, the sky above them.
           { top: hudHeight + Math.max(0, Math.round(window.innerHeight * SKY_SHARE) - verdictHeight), bottom: verdictHeight, left: 0, right: 0 }
         : showResult || !overlayOpen
-        ? { top: hudHeight + (showResult ? titleHeight + RESULT_TITLE_GAP : 0), bottom: showResult ? resultHeight : 0, left: 0, right: 0 }
+        ? { top: hudHeight + (showResult ? titleHeight + RESULT_TITLE_GAP : 0), bottom: showResult && !sideways ? resultHeight : 0, left: 0, right: showResult && sideways ? resultWidth + 8 : 0 }
+        : sideways
+          ? { top: hudHeight, bottom: 0, left: 0, right: cardWidth ? cardWidth + 16 : 0, both: true }
         : desktop
           ? { top: hudHeight, bottom: 0, left: 0, right: 0, split: cardWidth ? cardWidth / 2 + SPLIT_GAP : 0 }
           : { top: hudHeight, bottom: cardHeight ? cardHeight + 16 : 0, left: 0, right: 0, both: true },
-    [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, desktop, cardWidth, cardHeight],
+    [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, resultWidth, desktop, sideways, cardWidth, cardHeight],
   );
   // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band.
-  const cardMax = Math.max(0, areaHeight - 16 - (desktop ? 0 : PHONE_PLAYER_BAND));
+  const cardMax = Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND));
 
   const clearStep = state.battleStep === 'cards' || state.battleStep === 'reveal';
   const overlayStyle: CSSProperties & { '--party-dock-height': string } = {
@@ -326,7 +333,7 @@ export function ZoneMatchStage({
           opponent={opponent}
           insets={insets}
           moment={moment}
-          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop} />}
+          fallback={<ZoneMatchFlatPitch pitch={pitch} top={hudHeight} bottom={insets.bottom} beside={desktop || sideways} />}
         />
       </div>
 
@@ -336,7 +343,7 @@ export function ZoneMatchStage({
 
       {/* Top: the slim HUD and any effects in play, over a soft gradient. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[45]" style={{ background: HUD_FADE }}>
-        <div ref={hudRef} className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
+        <div ref={hudRef} data-score-header className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col pb-1.5">
           <StageHud model={hudModel} state={state} now={now} running={clockRunning} />
           {/* Each side's playstyles, under its score (the hand lives in the step card now). */}
           <HudLoadouts state={state} opponentName={opponent.name} phase={handPhase} onPlay={playCard} />
@@ -363,15 +370,15 @@ export function ZoneMatchStage({
             data-zm-sheet={state.battleStep}
           >
             <div className="shrink-0" style={{ height: hudHeight }} aria-hidden />
-            <div ref={areaRef} className={cn('flex min-h-0 flex-1 flex-col px-4 py-2', desktop ? 'justify-center' : 'justify-end')}>
+            <div ref={areaRef} className={cn('flex min-h-0 flex-1 flex-col py-2', sideways ? 'px-2' : 'px-4', desktop || sideways ? 'justify-center' : 'justify-end')}>
               <motion.div
                 ref={cardRef}
                 className={cn(
-                  'pointer-events-auto mx-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-[26px]',
+                  'pointer-events-auto max-h-full w-full overflow-y-auto overscroll-contain rounded-xl',
                   // The playstyle pick floats on the pitch (see-through); the other steps sit on a card.
-                  clearStep ? '' : 'border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md',
+                  clearStep ? '' : 'border border-line backdrop-blur-md',
                   // Desktop: narrower on narrow screens, so the players beside it keep room (the camera fits the rest).
-                  desktop ? 'max-w-[min(600px,calc(100vw-480px))]' : 'max-w-[600px]',
+                  sideways ? SIDEWAYS_CARD : desktop ? 'mx-auto max-w-[min(600px,calc(100vw-480px))]' : 'mx-auto max-w-[600px]',
                 )}
                 style={{ background: clearStep ? 'transparent' : STEP_CARD_BG }}
                 initial={{ y: 24, scale: 0.97 }}
@@ -476,6 +483,7 @@ export function ZoneMatchStage({
             top={hudHeight + noticeHeight + RESULT_TITLE_GAP}
             titleRef={titleRef}
             panelRef={resultRef}
+            sideways={sideways ? resultWidth + 8 : null}
             attacks={state.outcome.roundOver ? { player: attacksLeft(state, 'player'), opponent: attacksLeft(state, 'opponent') } : null}
             tiebreak={Boolean(state.numeric?.result)}
           />
@@ -613,16 +621,16 @@ function CategoryPick({ state, now, opponentName, onPick }: { state: MatchState;
   if (shown) return <CategoryShown category={shown} side={attacker} opponentName={opponentName} />;
   return (
     <div className="flex flex-col gap-2.5" data-zm-category-pick={attacker}>
-      <div className="rounded-[20px] px-4 py-3 text-center text-white" style={{ background: mine ? BLUE : RED }}>
-        <div className="text-[11px] uppercase tracking-[0.18em] text-white/80" style={poppins}>
+      <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: mine ? BLUE : RED }}>
+        <div className="text-xs text-white/70" style={poppins}>
           {fill(mine ? c.stage.yourAttackOf : c.stage.theirAttackOf, { n: attackNumber(state.round), total: ATTACKS_EACH })}
           {timeLeft !== null ? ` · ${fill(c.common.secondsShort, { s: timeLeft })}` : ''}
         </div>
-        <div className="mt-0.5 text-lg uppercase leading-tight sm:text-xl" style={poppins}>
+        <div className="mt-0.5 text-lg leading-tight sm:text-xl" style={poppins}>
           {mine ? c.stage.chooseCategory : fill(c.stage.isChoosing, { name: opponentName })}
         </div>
         {lastAttack && (
-          <div className="mx-auto mt-1 w-fit rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] uppercase text-surface-page" style={poppins} data-zm-last-attack>
+          <div className="mx-auto mt-1 w-fit rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs text-surface-page" style={poppins} data-zm-last-attack>
             {mine ? c.stage.yourLastAttack : c.stage.theirLastAttack}
           </div>
         )}
@@ -662,12 +670,12 @@ function CategoryShown({ category, side, opponentName }: { category: Category; s
   useEffect(() => { playSfx('draftLand'); }, [category.id]);
   return (
     <div className="flex flex-col gap-2.5" data-zm-category-shown={category.id} aria-live="polite">
-      <div className="rounded-[20px] px-4 py-3 text-center text-white" style={{ background: mine ? BLUE : RED }}>
-        <div className="text-[11px] uppercase tracking-[0.18em] text-white/80" style={poppins}>
+      <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: mine ? BLUE : RED }}>
+        <div className="text-xs text-white/70" style={poppins}>
           {mine ? c.stage.youAttackWith : fill(c.stage.theirAttackWith, { name: opponentName })}
         </div>
         <motion.div
-          className="mt-0.5 text-2xl uppercase leading-tight text-brand-yellow drop-shadow-[0_2px_0_rgba(0,0,0,0.35)] sm:text-3xl"
+          className="mt-0.5 text-2xl leading-tight text-brand-yellow drop-shadow-[0_2px_0_rgba(0,0,0,0.35)] sm:text-3xl"
           style={poppins}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: [0.6, 1.12, 1] }}
@@ -736,7 +744,7 @@ function StandingEffects({ state, opponentName }: { state: MatchState; opponentN
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }}
-            className={cn('flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2 text-[10px] uppercase text-white', chip.side === 'player' ? 'bg-brand-blue/30' : 'bg-brand-red-soft/30')}
+            className={cn('flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2 text-xs text-white', chip.side === 'player' ? 'bg-brand-blue/30' : 'bg-brand-red-soft/30')}
             style={poppins}
           >
             <MiniGlyph id={chip.card} /> {chip.label}
@@ -750,7 +758,7 @@ function StandingEffects({ state, opponentName }: { state: MatchState; opponentN
 function MiniGlyph({ id }: { id: CardId }) {
   const theme = CARD_TYPE_THEME[CARD_BY_ID[id].type];
   return (
-    <span className="grid size-[18px] shrink-0 place-items-center rounded-full text-[11px]" style={{ background: theme.color, color: theme.ink }}>
+    <span className="grid size-[18px] shrink-0 place-items-center rounded-full text-xs" style={{ background: theme.color, color: theme.ink }}>
       <CardGlyph id={id} />
     </span>
   );
@@ -792,7 +800,7 @@ export function CardsInPlay({ state, now, opponentName }: { state: MatchState; n
             animate={{ scale: 1, opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 20 }}
             className={cn(
-              'flex items-center gap-1.5 rounded-[14px] py-1 pl-1 pr-2.5 text-[11px] leading-tight text-white shadow-md',
+              'flex items-center gap-1.5 rounded-xl py-1 pl-1 pr-2.5 text-xs leading-tight text-white shadow-md',
               chip.side === 'player' ? 'bg-brand-blue/50' : 'bg-brand-red-soft/50',
             )}
             style={poppins}
@@ -814,14 +822,15 @@ export function numericLightsOut(state: MatchState, now: number): boolean {
 export function NumericPanel({ numeric, dark, opponentName, opponentGuessed = false, onGuess }: { numeric: NumericDuel; dark: boolean; opponentName: string; opponentGuessed?: boolean; onGuess: (value: number) => void }) {
   const { locale } = useLocale();
   const { c } = useZoneCopy();
+  const sideways = useSideways();
   return (
     <div className="relative flex flex-col gap-2">
       <div className="flex flex-col gap-2">
-        <p className="text-center text-xs uppercase tracking-[0.14em] text-brand-yellow" style={poppins}>
+        <p className="text-center text-xs text-brand-yellow" style={poppins}>
           {c.stage.numericTitle}
         </p>
         <div
-          className="flex items-center justify-center rounded-[20px] bg-surface-page px-4 py-2.5 text-center text-white"
+          className="flex items-center justify-center rounded-xl bg-surface-page px-4 py-2.5 text-center text-white"
           style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, lineHeight: 1.3, fontSize: 'clamp(15px, 1.9vw, 22px)' }}
         >
           {getI18nText(numeric.question.prompt, locale)}
@@ -834,6 +843,7 @@ export function NumericPanel({ numeric, dark, opponentName, opponentGuessed = fa
         locked={numeric.guesses.player.value !== null}
         disabled={dark}
         compact
+        low={sideways}
         onSubmit={onGuess}
       />
       {/* Short screens: the pad needs the room; the reveal says who locked in. */}
@@ -850,7 +860,7 @@ function Blackout() {
   const { c } = useZoneCopy();
   return (
     <motion.div
-      className="absolute inset-0 z-20 flex items-center justify-center rounded-[24px] bg-black text-sm uppercase text-white/60"
+      className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-black text-sm text-white/70"
       style={poppins}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -859,6 +869,9 @@ function Blackout() {
     </motion.div>
   );
 }
+
+/** The question's clock turns red for its last seconds. */
+const TIMER_URGENT_S = 3;
 
 /**
  * PossessionQuestionPanel fed through an adapter: the cards' option effects (50/50 removals, Muddy Pitch's reshuffle,
@@ -885,6 +898,7 @@ export function McqPanel({
   opponentAnswered?: boolean;
 }) {
   const { c } = useZoneCopy();
+  const sideways = useSideways();
   const opponentName = opponentNameProp ?? c.common.opponent;
   const sabotage = sabotageOn(state, 'player');
   const dark = !revealed && sabotage.includes('floodlight-failure') && now < mcq.startedAt + FLOODLIGHT_MS;
@@ -892,7 +906,8 @@ export function McqPanel({
   const reading = !revealed && now < mcq.startedAt;
   // Time Wasting: their clock runs out early, and answers after it are refused.
   const myDeadline = mcq.deadline - (mcq.squeeze?.player ?? 0);
-  const expired = !revealed && now > myDeadline;
+  // The server takes an answer a moment past the clock, so a tap at zero still goes out.
+  const closed = !revealed && now > myDeadline + LATE_ANSWER_MS;
   const round = state.shootout ? penaltyRound(state.shootout) : null;
   const shownLeft = timeLeft === null ? null : Math.min(timeLeft, Math.max(0, Math.ceil((myDeadline - now) / 1000)));
   const nowRef = useRef(now);
@@ -1016,6 +1031,7 @@ export function McqPanel({
           transition={{ duration: 0.28, ease: 'easeOut' }}
         >
           <PossessionQuestionPanel
+            compact={sideways}
             phase={revealed ? 'reveal' : 'playing'}
             isPenaltyPhase={false}
             isShotPhase={false}
@@ -1027,6 +1043,7 @@ export function McqPanel({
             counterContent={
               state.shootout ? undefined : (
                 <CategoryBanner
+                  wrap
                   category={mcq.offCategory ? null : questionCategory}
                   name={mcq.offCategory ? c.banner.general : mcq.categoryName}
                   label={mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : fill(c.banner.theirAttack, { name: shortName(opponentName) })}
@@ -1034,8 +1051,10 @@ export function McqPanel({
               )
             }
             // At the reveal the time is over: the step's own clock would count up again.
-            timeRemaining={state.shootout ? (revealed ? 0 : shownLeft) : null}
+            timeRemaining={revealed ? 0 : shownLeft}
+            timerUrgent={!revealed && !reading && mine === null && shownLeft !== null && shownLeft <= TIMER_URGENT_S}
             showOptions={!dark && !reading}
+            answersOpen={revealed || mine !== null || (!reading && !closed)}
             selectedAnswer={toView(mine)}
             answerStates={answerStates}
             opponentAnswer={revealed ? theirView : mine !== null ? toView(theirs) : null}
@@ -1044,20 +1063,20 @@ export function McqPanel({
               // One answer per question: once yours is locked (or on its way) a tap sends nothing. Only Second Ball's
               // retry on another option goes out. Tagged with this question: the outgoing one stays tappable while a
               // Substitution flips it away.
-              if (real === undefined || reading || expired || revealed || !canAnswer(mcq, real)) return;
+              if (real === undefined || reading || closed || revealed || !canAnswer(mcq, real)) return;
               onAnswer(real, mcq.question.id);
             }}
           />
         </motion.div>
       </AnimatePresence>
       {(mcq.squeeze?.player ?? 0) > 0 && state.played.opponent.includes('time-wasting') && mine === null && !revealed && (
-        <div className="mt-2 text-center text-xs uppercase tracking-[0.12em] text-brand-red-soft" style={poppins} data-zm-squeeze>
+        <div className="mt-2 text-center text-xs text-brand-red-soft" style={poppins} data-zm-squeeze>
           ⏳ {fill(c.stage.squeeze, { card: c.cards['time-wasting'].name, s: Math.round((mcq.squeeze?.player ?? 0) / 1000) })}
         </div>
       )}
       {/* Season 3 notes float over the top of the sheet: appearing or going mid-question they never move the answers. */}
       {mcq.firstMiss.player !== null && mine === null && !revealed && (
-        <div className="mt-2 text-center text-xs uppercase tracking-[0.12em] text-brand-yellow" style={poppins}>
+        <div className="mt-2 text-center text-xs text-brand-yellow" style={poppins}>
           {c.stage.secondBallTry}
         </div>
       )}
@@ -1065,7 +1084,7 @@ export function McqPanel({
           at the reveal. */}
       {mine !== null && !revealed && (
         <div
-          className={cn('mt-2 text-center text-xs uppercase tracking-[0.12em]', ownResult === 'correct' ? 'text-brand-green' : ownResult === 'wrong' ? 'text-brand-red-soft' : 'text-white/70')}
+          className={cn('mt-2 text-center text-xs ', ownResult === 'correct' ? 'text-brand-green' : ownResult === 'wrong' ? 'text-brand-red-soft' : 'text-white/70')}
           style={poppins}
           data-zm-answer-status
           data-zm-own-result={ownResult ?? 'pending'}
@@ -1074,7 +1093,7 @@ export function McqPanel({
         </div>
       )}
       {revealed && answerKnown && (
-        <div className="mt-2 text-center text-xs uppercase tracking-[0.1em] text-white/80" style={poppins} data-zm-answer-status>
+        <div className="mt-2 text-center text-xs text-white/70" style={poppins} data-zm-answer-status>
           {revealWords(c, mine === correctIndex, theirs === correctIndex, opponentName)}
         </div>
       )}
@@ -1111,12 +1130,12 @@ function pickChipStyle(scope: string, mine: number | null, theirs: number | null
   const chip =
     'position:absolute;top:4px;z-index:12;padding:1px 6px;border-radius:999px;font-size:9px;line-height:14px;letter-spacing:.06em;font-weight:700;pointer-events:none;max-width:46%;overflow:hidden;white-space:nowrap;';
   const at = (i: number) => `[data-fifty-cut="${scope}"] [data-mcq-option-index="${i}"]`;
-  const look = result === 'correct' ? 'background:#fff;color:#1f7a08;' : result === 'wrong' ? 'background:#FB3101;color:#fff;' : 'background:#fff;color:#0b1020;';
+  const look = result === 'correct' ? 'background:#fff;color:#1f7a08;' : result === 'wrong' ? 'background:#DC3E41;color:#fff;' : 'background:#fff;color:#051A32;';
   return [
     mine !== null ? `${at(mine)}::before{content:var(--zm-you);left:8px;${look}${chip}}` : '',
     theirs !== null ? `${at(theirs)}::after{content:var(--zm-opp);right:14px;background:rgba(8,12,28,.82);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);${chip}}` : '',
     // A Second Ball's first miss, when another answer followed it: never the option that carries the side's main tag.
-    myMiss !== null && myMiss !== mine ? `${at(myMiss)}::before{content:var(--zm-you-miss);left:8px;background:#FB3101;color:#fff;opacity:.85;${chip}}` : '',
+    myMiss !== null && myMiss !== mine ? `${at(myMiss)}::before{content:var(--zm-you-miss);left:8px;background:#DC3E41;color:#fff;opacity:.85;${chip}}` : '',
     theirMiss !== null && theirMiss !== theirs ? `${at(theirMiss)}::after{content:var(--zm-opp-miss);right:14px;background:rgba(8,12,28,.7);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);opacity:.85;${chip}}` : '',
   ].join('');
 }
@@ -1144,7 +1163,7 @@ function fiftyCutStyle(scope: string, viewIndexes: number[]): string {
     ...viewIndexes.map((i) => `${target(i)}{opacity:.3!important;transform:scale(.94)!important;border-color:rgba(255,255,255,.25)!important;transition:opacity .3s,transform .3s}`),
     ...viewIndexes.map(
       (i) =>
-        `${target(i)}::after{content:'';position:absolute;left:8%;right:8%;top:50%;height:4px;border-radius:4px;background:#FF4B4B;transform:rotate(-10deg) scaleX(0);transform-origin:left center;animation:zm-fifty-cut .35s .1s ease-out forwards}`,
+        `${target(i)}::after{content:'';position:absolute;left:8%;right:8%;top:50%;height:4px;border-radius:4px;background:#FF6660;transform:rotate(-10deg) scaleX(0);transform-origin:left center;animation:zm-fifty-cut .35s .1s ease-out forwards}`,
     ),
     '@keyframes zm-fifty-cut{to{transform:rotate(-10deg) scaleX(1)}}',
   ].join('');
@@ -1160,7 +1179,7 @@ function MudSplash({ top }: { top: number }) {
   const { c } = useZoneCopy();
   return (
     <motion.div
-      className="absolute inset-x-0 bottom-0 z-20 grid place-items-center overflow-hidden rounded-[22px]"
+      className="absolute inset-x-0 bottom-0 z-20 grid place-items-center overflow-hidden rounded-xl"
       style={{ top }}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.35 } }}
@@ -1177,7 +1196,7 @@ function MudSplash({ top }: { top: number }) {
         />
       ))}
       <motion.span
-        className="relative z-[1] rounded-full bg-black/80 px-3 py-1 text-center text-xs uppercase text-white"
+        className="relative z-[1] rounded-full bg-black/80 px-3 py-1 text-center text-xs text-white"
         style={poppins}
         initial={{ y: 8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -1232,10 +1251,10 @@ function CardMoments({ state, opponentName, onMoment }: { state: MatchState; opp
             <div className="flex max-w-sm items-center gap-2 rounded-full py-1 pl-1 pr-3 text-white shadow-lg" style={{ background: current.side === 'player' ? BLUE : RED }}>
               <CardFace id={current.card} width={34} size="compact" showCost={false} />
               <div className="min-w-0 leading-tight" style={poppins}>
-                <div className="truncate text-[9px] uppercase tracking-[0.14em] text-white/80">
+                <div className="truncate text-xs text-white/70">
                   {current.side === 'player' ? c.common.you : opponentName} · {c.cards[current.card].name}
                 </div>
-                <div className="truncate text-[12px] uppercase">{cardEventLine(c, current, state)}</div>
+                <div className="truncate text-xs">{cardEventLine(c, current, state)}</div>
               </div>
             </div>
           </motion.div>
@@ -1271,7 +1290,7 @@ function CardMoments({ state, opponentName, onMoment }: { state: MatchState; opp
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.45, type: 'spring', stiffness: 420, damping: 16 }}
                 >
-                  <span className="-rotate-12 rounded-md bg-brand-red-soft px-2 py-0.5 text-[10px] font-black uppercase text-white">{c.stage.beaten}</span>
+                  <span className="-rotate-12 rounded-md bg-brand-red-soft px-2 py-0.5 text-xs font-black text-play-ink">{c.stage.beaten}</span>
                 </motion.span>
               </motion.div>
             )}
@@ -1287,13 +1306,13 @@ function CardMoments({ state, opponentName, onMoment }: { state: MatchState; opp
             </motion.div>
           </div>
           <div className="mt-2 max-w-md rounded-2xl px-4 py-2 text-center text-white shadow-xl" style={{ background: current.side === 'player' ? BLUE : RED }}>
-            <div className="flex items-center justify-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-white/80" style={poppins}>
-              <span className="rounded-full bg-black/25 px-1.5 py-px text-[9px] tracking-[0.1em] text-white">
+            <div className="flex items-center justify-center gap-1.5 text-xs text-white/70" style={poppins}>
+              <span className="rounded-full bg-black/25 px-1.5 py-px text-xs text-white">
                 {current.against ? c.stage.countered : current.phase === 'result' ? c.stage.tookEffect : c.stage.activated}
               </span>
               {current.side === 'player' ? c.common.you : opponentName} · {c.cards[current.card].name}
             </div>
-            <div className="text-[15px] uppercase leading-tight" style={poppins}>{cardEventLine(c, current, state)}</div>
+            <div className="text-base leading-tight" style={poppins}>{cardEventLine(c, current, state)}</div>
           </div>
         </motion.div>
       )}
@@ -1318,7 +1337,7 @@ function OutcomeFeed({ outcome, note, show, opponentName }: { outcome: BattleOut
   // A dark pill, readable over the pitch (the possession feed's coloured text on green was not).
   return (
     <div className="flex justify-center">
-      <div className="max-w-full truncate rounded-full bg-surface-page/80 px-3 py-1 text-[11px] uppercase tracking-[0.08em] text-white/80 ring-1 ring-white/10" style={poppins}>
+      <div className="max-w-full truncate rounded-full bg-surface-page/80 px-3 py-1 text-xs text-white/70 ring-1 ring-line" style={poppins}>
         {c.stage.lastDuel} · <span className={good ? 'text-brand-green' : 'text-brand-red-soft'}>{note ? `${c.notes[note] ?? note} · ` : ''}{message}</span>
       </div>
     </div>
@@ -1338,8 +1357,8 @@ function NumericVerdict({ boxRef, result, precision, unit, opponentName }: { box
     const diff = result.diffs[side];
     const won = result.winner === side;
     return (
-      <div className={cn('flex items-center justify-between gap-3 rounded-xl px-3 py-1.5', won ? 'bg-brand-green/20 ring-1 ring-brand-green/60' : 'bg-white/[0.06]')}>
-        <span className="truncate text-xs uppercase" style={poppins}>{name}</span>
+      <div className={cn('flex items-center justify-between gap-3 rounded-xl px-3 py-1.5', won ? 'bg-brand-green/20 ring-1 ring-brand-green/60' : 'bg-line/30')}>
+        <span className="truncate text-xs" style={poppins}>{name}</span>
         <span className="shrink-0 text-sm tabular-nums" style={poppins}>
           {guess === null ? c.sky.noAnswer : `${fmt(guess)}${diff !== null ? ` · ${diff === 0 ? v.exact : fill(v.offBy, { off: fmt(Math.abs(diff)) })}` : ''}`}
         </span>
@@ -1356,15 +1375,15 @@ function NumericVerdict({ boxRef, result, precision, unit, opponentName }: { box
       transition={{ delay: skyWinnerAt(result, precision), duration: 0.3 }}
       data-zm-numeric-verdict
     >
-      <div className="flex w-full max-w-sm flex-col gap-1.5 rounded-2xl bg-surface-page/90 p-3 text-white ring-1 ring-white/10 backdrop-blur-sm">
-        <div className="text-center text-[11px] uppercase tracking-[0.12em] text-brand-yellow" style={poppins}>
+      <div className="flex w-full max-w-sm flex-col gap-1.5 rounded-2xl bg-surface-page/90 p-3 text-white ring-1 ring-line backdrop-blur-sm">
+        <div className="text-center text-xs text-brand-yellow" style={poppins}>
           {c.sky.answer} · {fmt(result.answer)}{unit ? ` ${unit}` : ''}
         </div>
         {row('player', c.common.you)}
         {row('opponent', opponentName)}
-        <div className="text-center text-xs uppercase" style={poppins}>
+        <div className="text-center text-xs" style={poppins}>
           {result.winner === 'player' ? v.youWin : fill(v.themWin, { name: opponentName })}
-          {reason && <span className="text-white/60"> · {reason}</span>}
+          {reason && <span className="text-white/70"> · {reason}</span>}
         </div>
       </div>
     </motion.div>
@@ -1390,8 +1409,8 @@ function ZoneTrack({ from, outcome, last }: { from: Possession; outcome: BattleO
           <div
             key={label}
             className={cn(
-              'grid place-items-end justify-center rounded-lg pb-0.5 text-[8px] uppercase tracking-wide transition-colors duration-500',
-              column === toColumn ? (nextIsMe ? 'bg-brand-blue/50 text-white' : 'bg-brand-red-soft/50 text-white') : 'bg-black/20 text-white/50',
+              'grid place-items-end justify-center rounded-lg pb-0.5 text-xs transition-colors duration-500',
+              column === toColumn ? (nextIsMe ? 'bg-brand-blue/50 text-white' : 'bg-brand-red-soft/50 text-white') : 'bg-black/20 text-white/70',
             )}
             style={poppins}
           >
@@ -1470,6 +1489,7 @@ function ResultOverlay({
   panelRef,
   attacks,
   tiebreak,
+  sideways,
 }: {
   outcome: BattleOutcome;
   from: Possession;
@@ -1487,6 +1507,8 @@ function ResultOverlay({
   attacks: { player: number; opponent: number } | null;
   /** Both were right and the number question settled it. */
   tiebreak: boolean;
+  /** A phone held sideways: the panel stands on the right, this wide; the title is over what is left of it. */
+  sideways: number | null;
 }) {
   const { c } = useZoneCopy();
   const last = !!attacks && attacks.player + attacks.opponent === 0;
@@ -1496,22 +1518,24 @@ function ResultOverlay({
       <motion.div
         ref={titleRef}
         className="pointer-events-none fixed inset-x-0 z-[35] flex justify-center px-4"
-        style={{ top }}
+        style={{ top, ...(sideways === null ? {} : { right: sideways }) }}
         initial={{ opacity: 0, scale: 0.6, y: -12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, y: -16, transition: { duration: 0.2 } }}
         transition={{ type: 'spring', stiffness: 320, damping: 18 }}
         data-zm-result-title
       >
-        <div className="max-w-full rounded-[22px] border-2 border-white/70 px-6 py-1.5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.45)]" style={{ background: v.background, color: v.ink }}>
-          <div className="text-[28px] uppercase leading-tight sm:text-4xl" style={poppins}>{v.title}</div>
-          {v.detail && <div className="text-[11px] uppercase tracking-[0.1em] opacity-85" style={poppins}>{v.detail}</div>}
+        <div data-under-score className="max-w-full rounded-xl border-2 border-white/70 px-6 py-1.5 text-center" style={{ background: v.background, color: v.ink }}>
+          <div className="text-3xl leading-tight sm:text-4xl" style={poppins}>{v.title}</div>
+          {v.detail && <div className="text-xs opacity-85" style={poppins}>{v.detail}</div>}
         </div>
       </motion.div>
 
       <motion.div
         ref={panelRef}
-        className="fixed inset-x-0 bottom-0 z-[35] mx-auto max-w-[680px] rounded-t-[28px] border-x border-t border-white/10 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-center text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+        className={cn('fixed z-[35] border-line pt-3 text-center text-white backdrop-blur-xl', sideways === null
+          ? 'inset-x-0 bottom-0 mx-auto max-w-[680px] rounded-t-xl border-x border-t px-4 pb-[calc(env(safe-area-inset-bottom)+12px)]'
+          : 'bottom-2 right-2 w-[min(17rem,34vw)] rounded-xl border px-3 pb-3')}
         style={{ background: SHEET_BG }}
         initial={{ y: '105%' }}
         animate={{ y: 0 }}
@@ -1524,7 +1548,7 @@ function ResultOverlay({
             {fired.map((event, i) => (
               <motion.div
                 key={event.id}
-                className="flex max-w-full items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-left text-[11px] uppercase leading-tight"
+                className="flex max-w-full items-center gap-2 rounded-full bg-line/50 py-1 pl-1 pr-3 text-left text-xs leading-tight"
                 style={poppins}
                 initial={{ scale: 0.3, opacity: 0, rotate: -8 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
@@ -1537,7 +1561,7 @@ function ResultOverlay({
                 {event.against && (
                   <span className="relative shrink-0 opacity-70 grayscale" title={fill(c.stage.cardBeaten, { card: c.cards[event.against.card].name })}>
                     <MiniGlyph id={event.against.card} />
-                    <span className="absolute inset-x-[-2px] top-1/2 h-0.5 -rotate-45 rounded bg-brand-red-soft" />
+                    <span className="absolute inset-x-[-2px] top-1/2 h-0.5 -rotate-45 rounded bg-tictactoe" />
                   </span>
                 )}
               </motion.div>
@@ -1545,14 +1569,14 @@ function ResultOverlay({
           </div>
         ) : (
           note && (
-            <div className="mx-auto mb-2 w-fit rounded-full bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.12em]" style={poppins}>
+            <div className="mx-auto mb-2 w-fit rounded-full bg-line/50 px-3 py-1 text-xs" style={poppins}>
               {c.notes[note] ?? note}
             </div>
           )
         )}
         {reason && (
           <motion.div
-            className="mx-auto w-fit max-w-full rounded-full border-2 border-white/80 px-3 py-1 text-[12px] uppercase leading-tight shadow-[0_4px_14px_rgba(0,0,0,0.4)]"
+            className="mx-auto w-fit max-w-full rounded-full border-2 border-white/80 px-3 py-1 text-xs leading-tight"
             style={{ ...poppins, background: SIDE_COLOR[reason.side] }}
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -1564,7 +1588,7 @@ function ResultOverlay({
         )}
         <ZoneTrack from={from} outcome={outcome} last={last} />
         {last && (
-          <div className="mt-1.5 text-[11px] uppercase tracking-[0.08em] text-white/70" style={poppins} data-zm-attacks-after>
+          <div className="mt-1.5 text-xs text-white/70" style={poppins} data-zm-attacks-after>
             {c.stage.lastAttackDone}
           </div>
         )}

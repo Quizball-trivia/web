@@ -32,8 +32,8 @@ export const boardHeading = (title: string, shownDay: string | null | undefined,
 export function TodayMissingNote({ locale, day, className }: { locale: string; day: string | null; className?: string }) {
   const c = copy[asWordLocale(locale)];
   return (
-    <div role="status" data-today-missing className={cn("rounded-2xl border border-dashed border-white/25 bg-white/5 px-4 py-3 text-left", className)}>
-      <p className="text-sm font-bold text-white/90">{c.title}</p>
+    <div role="status" data-today-missing className={cn("rounded-2xl border border-dashed border-line bg-line/30 px-4 py-3 text-left", className)}>
+      <p className="text-sm font-bold text-white">{c.title}</p>
       {day && <p className="mt-0.5 text-xs text-white/70">{c.older(longDay(day, locale))}</p>}
     </div>
   );

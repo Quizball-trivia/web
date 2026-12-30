@@ -12,7 +12,7 @@ import { ArrowRight } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { LEAGUE_TAB_HREF } from './StatusBandVariants';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 export function WlQpToast({
   gainedQp,
@@ -55,27 +55,27 @@ export function WlQpToast({
       <Link
         href={href}
         onClick={onOpen}
-        className="block rounded-[14px] px-4 py-3 text-left transition-[filter] hover:brightness-110 active:brightness-95"
-        style={{ backgroundImage: 'linear-gradient(180deg, #1645FF 0%, #1A35A1 100%)' }}
+        className="block rounded-xl px-4 py-3 text-left transition-[filter] hover:brightness-110 active:brightness-95"
+        style={{ backgroundColor: 'var(--color-surface)' }}
       >
         <div className="flex items-center justify-between">
-          <span className="text-[15px] uppercase text-brand-yellow" style={poppins}>
+          <span className="text-base text-brand-yellow" style={poppins}>
             +{gainedQp} QP
           </span>
-          <span className="flex items-center gap-1.5 text-[12px] uppercase text-white" style={poppins}>
+          <span className="flex items-center gap-1.5 text-xs text-white" style={poppins}>
             {tail}
             <span className="flex size-5 items-center justify-center rounded-full bg-white">
-              <ArrowRight className="size-3.5 text-brand-blue" />
+              <ArrowRight className="size-3.5 text-play-ink" />
             </span>
           </span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line/80">
           <div
             className="h-full rounded-full bg-brand-yellow transition-[width] duration-700 ease-out"
             style={{ width: `${Math.round(fill * 100)}%` }}
           />
         </div>
-        <div className="mt-1 text-right text-[11px] tabular-nums text-white/60" style={poppins}>
+        <div className="mt-1 text-right text-xs tabular-nums text-white/70" style={poppins}>
           {newQp}/{targetQp} QP
         </div>
       </Link>

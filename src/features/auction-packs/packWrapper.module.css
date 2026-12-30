@@ -20,7 +20,7 @@
 .wrap[data-size="lg"] { --t: 7px; }
 .wrap[data-tilting] { transition: transform 0.08s linear, filter 0.35s; }
 .wrap[data-lit] {
-  filter: drop-shadow(0 0 1px #ffe500) drop-shadow(0 0 14px rgb(255 229 0 / 0.55)) drop-shadow(0 10px 14px rgb(0 0 0 / 0.5));
+  filter: drop-shadow(0 0 1px #FFE500) drop-shadow(0 0 14px rgb(255 229 0 / 0.55)) drop-shadow(0 10px 14px rgb(0 0 0 / 0.5));
 }
 
 .body {
@@ -66,7 +66,6 @@
   margin-top: 5cqw;
   font-size: max(6px, 5.6cqw);
   font-weight: 900;
-  letter-spacing: 0.22em;
   color: rgb(255 255 255 / 0.7);
   white-space: nowrap;
 }
@@ -109,8 +108,6 @@
   font-size: max(9px, 10.5cqw);
   font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
   color: #fff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
   overflow-wrap: anywhere;
@@ -119,7 +116,7 @@
   position: relative;
   margin: 2cqw 0 4cqw;
   font-size: max(7px, 6.4cqw);
-  font-weight: 800;
+  font-weight: 700;
   color: rgb(255 255 255 / 0.72);
 }
 
@@ -150,7 +147,7 @@
 .foil {
   position: absolute;
   inset: 0;
-  background: conic-gradient(from var(--spin, 0deg), #ff5ea8, #ffe500, #5effc8, #5ea8ff, #c55eff, #ff5ea8);
+  background: conic-gradient(from var(--spin, 0deg), #ff5ea8, #FFE500, #5effc8, #5ea8ff, #c55eff, #ff5ea8);
   mix-blend-mode: color-dodge;
   opacity: 0.22;
   animation: spin 6s linear infinite;
@@ -197,18 +194,18 @@
 .bundle {
   position: relative;
   isolation: isolate;
-  border-radius: 22px;
+  border-radius: 16px;
   padding: 2px;
-  background: conic-gradient(from var(--spin, 0deg), #ffe500, #1645ff 25%, #ffe500 50%, #1645ff 75%, #ffe500);
+  background: conic-gradient(from var(--spin, 0deg), #FFE500, #0643FB 25%, #FFE500 50%, #0643FB 75%, #FFE500);
   animation: spin 5s linear infinite;
 }
 .bundleInner {
   position: relative;
-  border-radius: 20px;
+  border-radius: 16px;
   background:
     radial-gradient(90% 140% at 0% 50%, rgb(22 69 255 / 0.55), transparent 60%),
     radial-gradient(60% 120% at 100% 0%, rgb(255 229 0 / 0.16), transparent 60%),
-    #0d1117;
+    #03101F;
 }
 .fan {
   position: relative;
@@ -237,7 +234,7 @@
 }
 .spark {
   position: absolute;
-  color: #ffe500;
+  color: #FFE500;
   animation: twinkle 2.2s ease-in-out var(--d, 0s) infinite;
   pointer-events: none;
 }

@@ -70,7 +70,7 @@ export function EventsDashboard({
       <section>
          <div className="flex items-center gap-2 mb-4 px-1">
             <Zap className="size-5 text-yellow-500" />
-            <h3 className="font-bold text-lg uppercase tracking-wide text-muted-foreground">Featured Event</h3>
+            <h3 className="font-bold text-lg text-muted-foreground">Featured Event</h3>
          </div>
          {featuredEvent && (
             <FeaturedEventCard 
@@ -137,7 +137,7 @@ export function EventsDashboard({
                   } relative flex items-end p-6`}>
                      <div className="absolute inset-0 bg-black/20" />
                      <div className="text-white relative z-10 w-full">
-                        <Badge className="bg-white/20 hover:bg-white/30 text-white border-0 mb-2">
+                        <Badge className="bg-line/80 hover:bg-line/80 text-white border-0 mb-2">
                            {selectedEvent.type}
                         </Badge>
                         <SheetTitle className="text-2xl font-bold text-white">{selectedEvent.name}</SheetTitle>
@@ -157,7 +157,7 @@ export function EventsDashboard({
                      </div>
 
                      <div className="space-y-3">
-                        <h4 className="font-semibold flex items-center gap-2 text-sm uppercase text-muted-foreground">Rewards Breakdown</h4>
+                        <h4 className="font-semibold flex items-center gap-2 text-sm text-muted-foreground">Rewards Breakdown</h4>
                         <div className="space-y-2">
                            {Object.entries(selectedEvent.rewards).map(([place, reward]) => (
                                <div key={place} className="flex justify-between items-center text-sm p-3 rounded bg-card border border-border/50">
@@ -169,7 +169,7 @@ export function EventsDashboard({
                      </div>
 
                      <div className="space-y-3">
-                        <h4 className="font-semibold flex items-center gap-2 text-sm uppercase text-muted-foreground">Participation</h4>
+                        <h4 className="font-semibold flex items-center gap-2 text-sm text-muted-foreground">Participation</h4>
                         <div className="space-y-2">
                             <div className="flex justify-between text-sm">
                                <span>Registered Players</span>

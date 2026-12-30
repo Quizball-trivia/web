@@ -82,10 +82,10 @@ export function RewardStage({ o, you }: { o: StageOpts; you: You }) {
       ) : (
         <div className="absolute" style={{ left: 446, top: 70, width: 184 }} data-stage-info>
           <div className="flex items-center gap-1.5">
-            <p className="min-w-0 truncate text-[24px] font-extrabold uppercase leading-none">{you.nick}</p>
+            <p className="min-w-0 truncate text-3xl font-extrabold leading-none">{you.nick}</p>
             {o.marks?.map((g) => <GoldenMark key={g} game={g} className="!size-7 shrink-0" />)}
           </div>
-          {o.rollCall ? <RollCallLabel text="Name on the Shirt" className="mt-2 text-[11px]" /> : <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">Legend · 2840 RP</p>}
+          {o.rollCall ? <RollCallLabel text="Name on the Shirt" className="mt-2 text-xs" /> : <p className="mt-2 text-xs font-bold text-white/70">Legend · 2840 RP</p>}
         </div>
       )}
       {o.sticker && (
@@ -100,7 +100,7 @@ export function RewardStage({ o, you }: { o: StageOpts; you: You }) {
 /** The stage scaled to the width it gets. */
 export function RewardStageFit({ o, you, maxH = 480 }: { o: StageOpts; you: You; maxH?: number }) {
   return (
-    <Scaled w={640} h={480} maxH={maxH} className="rounded-[14px]">
+    <Scaled w={640} h={480} maxH={maxH} className="rounded-xl">
       <RewardStage o={o} you={you} />
     </Scaled>
   );

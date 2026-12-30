@@ -52,8 +52,8 @@ function Crest({ color, device, clip }: { color: string; device: Device; clip: s
 function Silhouette({ number }: { number: number }) {
   return (
     <svg viewBox="0 0 60 80" className="size-full" aria-hidden>
-      <circle cx={30} cy={24} r={12} fill="#0A0F1C" />
-      <path d="M6 80 C6 56 16 44 30 44 C44 44 54 56 54 80 Z" fill="#0A0F1C" />
+      <circle cx={30} cy={24} r={12} fill="#03101F" />
+      <path d="M6 80 C6 56 16 44 30 44 C44 44 54 56 54 80 Z" fill="#03101F" />
       <text x={30} y={70} textAnchor="middle" fontSize={20} fontWeight={900} fill="#fff" fontFamily="var(--font-poppins), sans-serif">
         {number}
       </text>
@@ -157,7 +157,7 @@ function CareerPathProp({ api, running, reduced }: SceneProps) {
         )}
       </svg>
       {/* Steps taken, top left. */}
-      <span className="absolute left-[2%] top-[4%] rounded-full border border-white/15 bg-stage-ink px-[3%] py-[1%] font-poppins text-[min(3.4cqw,1rem)] font-black tabular-nums text-white">
+      <span className="absolute left-[2%] top-[4%] rounded-full border border-line bg-stage-ink px-[3%] py-[1%] font-poppins text-[min(3.4cqw,1rem)] font-black tabular-nums text-white">
         {lit.length}/{STONES.length}
       </span>
       {STONES.map((stone, i) => {
@@ -207,7 +207,7 @@ function CareerPathProp({ api, running, reduced }: SceneProps) {
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ type: 'spring', stiffness: 200, damping: 18 }}
         >
-          <div className="absolute inset-0 grid place-items-center rounded-[14%] border-2 border-white/20 bg-stage-panel shadow-[0_8px_20px_rgba(0,0,0,.45)] [backface-visibility:hidden]">
+          <div className="absolute inset-0 grid place-items-center rounded-[14%] border-2 border-line bg-stage-panel [backface-visibility:hidden]">
             <motion.span
               className="font-poppins text-[min(9cqw,2.8rem)] font-black leading-none text-brand-yellow"
               animate={running ? { scale: [1, 1.12, 1] } : { scale: 1 }}

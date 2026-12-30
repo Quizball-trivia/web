@@ -23,9 +23,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 1.25rem;
   font-weight: 900;
-  text-transform: uppercase;
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {

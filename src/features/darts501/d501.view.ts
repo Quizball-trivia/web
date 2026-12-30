@@ -1,4 +1,5 @@
 import type { RoomClientRules } from "@/features/room/useRoomConnection";
+import type { AmbiguousChoice } from "./d501.api";
 import type { DartVerdict } from "./d501.rules";
 
 /** One leg's category: who counts and which number comes off. */
@@ -24,6 +25,8 @@ export interface Dart {
   verdict: DartVerdict;
   before: number;
   after: number;
+  /** Alphabetically sorted choices shown when ≥2 board players share the typed surname (board holders + release fillers up to 8, unmarked). */
+  choices?: AmbiguousChoice[];
 }
 
 export interface D501SoloState {

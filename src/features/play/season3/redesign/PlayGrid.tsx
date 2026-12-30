@@ -156,6 +156,8 @@ export function SkyBanner({
   pay,
   payNote,
   guest,
+  hero = false,
+  rankedLink = true,
 }: {
   played: boolean;
   title: string;
@@ -170,8 +172,27 @@ export function SkyBanner({
   /** One line on how the pay grows with the streak (the next step, or that it grows at all for a streak not started). */
   payNote: string | null;
   guest: boolean;
+  /** A visitor's first screen: the one game they can start right now, as a large card with its own Play button. */
+  hero?: boolean;
+  /** "See ranked" after a finished round: only where the banner sits above the ranked games. */
+  rankedLink?: boolean;
 } & Action) {
   const { t, locale } = useLocale();
+  if (hero && !played) {
+    return (
+      <div className={s.lead} data-play-lead>
+        <span className={s.leadArt} aria-hidden />
+        <span className={s.leadTag}>{t("playSeason3.dailyChallenge")}</span>
+        <b>{t("playSeason3.longshotTitle", { title })}</b>
+        {subtitle && <p>{subtitle}</p>}
+        <button type="button" className={s.leadPlay} data-play-card="sky-shot" onClick={onClick} disabled={!onClick}
+          aria-label={`${t("playSeason3.longshotTitle", { title })}: ${t("weekendLeague.playNow")}`}>
+          <Play size={16} fill="currentColor" aria-hidden />{t("weekendLeague.playNow")}
+        </button>
+        <small>{t("playSeason3.gamePage.freePlay")}</small>
+      </div>
+    );
+  }
   const summary = (
     <>
       <span className={s.sky} aria-hidden />
@@ -207,7 +228,7 @@ export function SkyBanner({
         {summary}
         <div className={s.skyActions}>
           <button type="button" data-play-card="sky-shot" onClick={onClick} disabled={!onClick}>{cta}</button>
-          <a href="#ranked-games" className={s.dailyPlay}>{t("playSeason3.seeRanked")} <ArrowDown size={15} strokeWidth={3} aria-hidden /></a>
+          {rankedLink && <a href="#ranked-games" className={s.dailyPlay}>{t("playSeason3.seeRanked")} <ArrowDown size={15} strokeWidth={3} aria-hidden /></a>}
         </div>
       </div>
     );
@@ -229,9 +250,11 @@ export function GameTile({
   badge,
   done,
   onClick,
-}: { game: GameArt; primary?: boolean; label: ReactNode; footer?: ReactNode; description?: string; badge?: string | null; done?: boolean } & Action) {
+}: {
+  game: GameArt; primary?: boolean; label: ReactNode; footer?: ReactNode; description?: string; badge?: string | null; done?: boolean;
+} & Action) {
   const { show, handlers } = usePreview(game.slug);
-  if (primary)
+  if (primary) {
     return (
       <div className={s.rankSlot}>
         <button
@@ -255,6 +278,7 @@ export function GameTile({
         </button>
       </div>
     );
+  }
   return (
     <div className={s.tile}>
       <button
@@ -267,7 +291,12 @@ export function GameTile({
       >
         <span className={s.pic}>
           <LibraryArt game={game} />
-          {badge && <span className={s.dailyBadge} data-done={done || undefined}>{done && <Check size={11} strokeWidth={3.4} aria-hidden />}{badge}</span>}
+          {badge && (
+            <span className={s.dailyBadge} data-done={done || undefined}>
+              {done && <Check size={11} strokeWidth={3.4} aria-hidden />}
+              <span className={s.badgeText}>{badge}</span>
+            </span>
+          )}
           {show && (
             <span className={s.clip}>
               <GameplayPreview slug={game.slug} glow={game.color} />
@@ -289,13 +318,20 @@ export interface PlayCopy {
 }
 export function PlayGrid({
   profile,
+  lead,
+  join,
   sky,
   primary,
   more,
   onFriendly,
   copy,
 }: {
+  /** Members: their own strip (avatar, name, Customise, Store) above the games. */
   profile?: ReactNode;
+  /** Visitors: the game they can start right now, above the ranked games. */
+  lead?: ReactNode;
+  /** Visitors: the account prompt, after the games they have just seen. */
+  join?: ReactNode;
   sky: ReactNode;
   primary: ReactNode;
   more: ReactNode;
@@ -307,18 +343,22 @@ export function PlayGrid({
   return (
     <PreviewContext.Provider value={preview}>
       {profile}
-      {sky}
+      {lead}
       <h2 id="ranked-games" tabIndex={-1} className={s.rankedHeading}>{copy.ranked}</h2>
       <div className={s.main4}>
         {primary}
-        {/* One tap to the rooms page: create, join by code or pick a public room there (owner 12-20). */}
-        <Link href="/play/friend" className={s.rk + " " + s.fr} data-play-card="friendly" onClick={onFriendly}>
-          <span>
-            <b>{copy.friendly}</b>
-            <em>{copy.hint}</em>
-          </span>
-        </Link>
+        {/* One tap to the rooms page (owner 12-20): a new room and joining by code are both there. */}
+        <div className={s.rk + " " + s.fr}>
+          <Link href="/play/friend" className={s.frMain} data-play-card="friendly" onClick={onFriendly}>
+            <span>
+              <b>{copy.friendly}</b>
+              <em>{copy.hint}</em>
+            </span>
+          </Link>
+        </div>
       </div>
+      {join}
+      {sky && <div className={s.dailyRow}>{sky}</div>}
       {more}
     </PreviewContext.Provider>
   );

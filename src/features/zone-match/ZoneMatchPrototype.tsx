@@ -39,7 +39,10 @@ import { ResultsHero } from '@/features/game/results/ResultsHero';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FullTimeCards } from './ZoneMatchFullTimeHero';
 import { GoalReplayGate, useGoalLog, winningGoal } from './ZoneMatchGoalReplay';
-import { ZoneMatchSeedContext } from './zoneMatch.loadouts';
+import { WinSceneGate } from './ZoneMatchWinScene';
+import { useDevMoments } from './dark-arts/devMoments';
+import { DARK_ART_GOALS } from './dark-arts/moments';
+import { ZoneLoadoutsContext, ZoneMatchSeedContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
 import { MatchStatsDropdown } from '@/features/game/results/ResultsStatsPanel';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import type { SampleNumericQuestion } from '@/features/numeric-question/sampleNumericQuestions';
@@ -152,6 +155,13 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   // the same shot and celebration for it.
   const [matchSeed, setMatchSeed] = useState(1);
   const [now, setNow] = useState(() => Date.now());
+  // Dev: `?art=doormat,nottoday` gives both sides those celebrations (and the goal one, if it names one).
+  const moments = useDevMoments();
+  const devLoadouts = useMemo<ZoneSeatLoadouts | null>(() => {
+    if (!moments) return null;
+    const seat = { celebration: DARK_ART_GOALS.find((id) => moments.gridWon?.includes(id)) ?? 'knee', tifo: 'hoops', moments };
+    return { you: seat, them: seat };
+  }, [moments]);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -402,11 +412,11 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     body = (
       <ScreenFrame>
         <div className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center gap-6 font-poppins">
-          <h1 className="text-3xl font-semibold uppercase md:text-5xl">Kick Off</h1>
+          <h1 className="text-3xl font-bold md:text-5xl">Kick Off</h1>
           <button
             type="button"
             onClick={findMatch}
-            className="h-16 w-full max-w-sm rounded-[20px] bg-brand-green text-xl font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep"
+            className="h-14 w-full max-w-sm rounded-xl bg-brand-yellow text-xl font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep"
           >
             Find match
           </button>
@@ -516,14 +526,18 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     const winner = mine === theirs ? null : mine > theirs ? 'player' : 'opponent';
     body = (
       <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
-        <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
+        <WinSceneGate winner={fullTimeWinner(state)} player={playerSeat} opponent={opponentSeat}>
+          <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
+        </WinSceneGate>
       </GoalReplayGate>
     );
   }
 
   return (
     <div className="min-h-dvh bg-surface-page text-white" data-zm-stage={screen === 'match' ? state.stage : screen} data-zm-step={state.battleStep}>
-      <ZoneMatchSeedContext.Provider value={matchSeed}>{body}</ZoneMatchSeedContext.Provider>
+      <ZoneLoadoutsContext.Provider value={devLoadouts}>
+        <ZoneMatchSeedContext.Provider value={matchSeed}>{body}</ZoneMatchSeedContext.Provider>
+      </ZoneLoadoutsContext.Provider>
       {!asPlayed && <DevPanel
         skill={skill}
         onSkill={setSkill}
@@ -545,7 +559,7 @@ export const showdownFullBody: RenderCharacter = (customization, width) => <Avat
 /** `wide`: a two-column screen; `'full'`: one that fills a desktop (the draft's pool of big cards). */
 export function ScreenFrame({ children, wide = false }: { children: ReactNode; wide?: boolean | 'full' }) {
   return (
-    <div className="min-h-dvh bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat pb-12 text-white">
+    <div className="min-h-dvh bg-surface-page-alt pb-12 text-white">
       <div className={cn('mx-auto w-full px-4 pt-6', wide === 'full' ? 'max-w-[1624px] md:px-8' : wide ? 'max-w-5xl' : 'max-w-2xl')}>{children}</div>
     </div>
   );
@@ -561,9 +575,18 @@ function isPlayableMcq(question: GameQuestion): boolean {
   return !question.image && question.options.length === 4 && question.correctIndex >= 0 && question.correctIndex < 4;
 }
 
+/** Who won a match that ran its course: on the score, or on penalties after a level one. */
+export function fullTimeWinner({ score, shootout }: Pick<MatchState, 'score' | 'shootout'>): DuelSide | null {
+  if (shootout?.winner) return shootout.winner;
+  return score.player === score.opponent ? null : score.player > score.opponent ? 'player' : 'opponent';
+}
+
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
   rankResult,
+  shirt,
+  offer,
+  emotes,
   state,
   player,
   opponent,
@@ -577,6 +600,12 @@ export function FullTime({
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
   rankResult?: React.ReactNode;
+  /** The shirt this player saves for, right under the two players: on screen without scrolling. */
+  shirt?: React.ReactNode;
+  /** What the Store has for this player, under the buttons. */
+  offer?: React.ReactNode;
+  /** Season 3: over each player's head, what he says. */
+  emotes?: (side: 'me' | 'rival') => React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   onExit?: () => void;
@@ -606,7 +635,7 @@ export function FullTime({
           : c.common.fullTime;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overflow-x-hidden bg-surface-page-alt p-3 md:p-6">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt" />
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 my-auto w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
         {SEASON_3_ENABLED ? (
           <FullTimeCards
@@ -620,6 +649,7 @@ export function FullTime({
             pens={left || idle ? null : pens}
             countsForm={playAgainLabel !== 'rematch'}
             friendId={opponent.friendId}
+            emotes={emotes}
           />
         ) : (
           <ResultsHero
@@ -648,19 +678,20 @@ export function FullTime({
         {!SEASON_3_ENABLED && (
           <div className="mx-auto -mt-2 flex w-full max-w-[498px] items-start justify-between gap-3 px-1 text-sm font-semibold sm:hidden" data-zm-ft-names>
             <span className="min-w-0 truncate text-left">{c.common.you} · {player.name}</span>
-            <span className="min-w-0 truncate text-right text-white/80">{opponent.name}</span>
+            <span className="min-w-0 truncate text-right text-white/70">{opponent.name}</span>
           </div>
         )}
+        {shirt}
         {rankResult}
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
           <div className="text-sm font-semibold text-white/70">
             {c.fullTime.answersRight} <span className="text-white">{c.common.you} {correct('player')}</span>
             <span> · </span>
             <span className="text-white">{opponent.name} {correct('opponent')}</span>
-            <span className="text-white/50"> ({fill(c.fullTime.ofQuestions, { n: results('player').length })})</span>
+            <span className="text-white/70"> ({fill(c.fullTime.ofQuestions, { n: results('player').length })})</span>
           </div>
           {/* Season 3 awards no rank points from Kick Off yet: no line either way rather than a stale one. */}
-          {!SEASON_3_ENABLED && <div className="text-[11px] uppercase tracking-[0.12em] text-white/50">{c.fullTime.betaNoRp}</div>}
+          {!SEASON_3_ENABLED && <div className="text-xs text-white/70">{c.fullTime.betaNoRp}</div>}
         </div>
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">
           <MatchStatsDropdown
@@ -676,12 +707,14 @@ export function FullTime({
           />
           <button
             onClick={onPlayAgain}
-            className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green font-poppins text-[1.15rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep sm:text-[1.5rem] md:h-[80px] md:text-[28px]"
+            className="flex h-[64px] w-full items-center justify-center rounded-xl bg-brand-yellow font-poppins text-xl font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep sm:text-3xl md:h-[80px] md:text-3xl"
           >
             {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
           </button>
+          {/* Under the button: the next match always comes before a purchase. */}
+          {offer}
           {onExit && (
-            <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-white/60 transition-colors hover:text-white">
+            <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold text-white/70 transition-colors hover:text-white">
               {c.fullTime.exit}
             </button>
           )}
@@ -751,7 +784,7 @@ function DevPanel({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Dev controls"
-        className="inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white/60 backdrop-blur hover:text-white"
+        className="inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white/70 backdrop-blur hover:text-white"
       >
         <Settings2 className={cn('size-3.5 transition', open && 'rotate-90')} />
       </button>
@@ -770,7 +803,7 @@ function DevPanel({
       )}
       {open && (
         <div className="w-72 rounded-2xl bg-black/85 p-3 text-white shadow-2xl backdrop-blur">
-          <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Opponent</div>
+          <div className="mb-1 text-xs font-black text-white/70">Opponent</div>
           <div className="mb-3 flex gap-1.5">
             {(Object.keys(SKILLS) as Skill[]).map((value) => (
               <DevChip key={value} active={skill === value} onClick={() => onSkill(value)}>
@@ -778,15 +811,15 @@ function DevPanel({
               </DevChip>
             ))}
           </div>
-          <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Timers</div>
+          <div className="mb-1 text-xs font-black text-white/70">Timers</div>
           <div className="mb-3 flex gap-1.5">
             <DevChip active={!timersOff} onClick={() => onTimersOff(false)}>On</DevChip>
             <DevChip active={timersOff} onClick={() => onTimersOff(true)}>Off — I press Next</DevChip>
           </div>
           {feed.length > 0 && (
             <>
-              <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Match log</div>
-              <ul className="mb-3 max-h-56 space-y-0.5 overflow-y-auto text-[11px] text-white/75">
+              <div className="mb-1 text-xs font-black text-white/70">Match log</div>
+              <ul className="mb-3 max-h-56 space-y-0.5 overflow-y-auto text-xs text-white/70">
                 {feed.map((line, i) => (
                   <li key={`${i}-${line}`} className={i === 0 ? 'text-white' : undefined}>
                     {line}
@@ -801,7 +834,7 @@ function DevPanel({
               setOpen(false);
               onPenalties();
             }}
-            className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[11px] font-black uppercase tracking-wide text-white hover:bg-white/20"
+            className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-line/50 px-3 py-2 text-xs font-black text-white hover:bg-line/80"
             data-zm-penalties
           >
             <Goal className="size-3.5" /> Penalties
@@ -810,7 +843,7 @@ function DevPanel({
             <button
               type="button"
               onClick={onSkip}
-              className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[11px] font-black uppercase tracking-wide text-white hover:bg-white/20"
+              className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-line/50 px-3 py-2 text-xs font-black text-white hover:bg-line/80"
             >
               <FastForward className="size-3.5" /> Skip step
             </button>
@@ -821,7 +854,7 @@ function DevPanel({
               setOpen(false);
               onNewMatch();
             }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-green px-3 py-2 text-[11px] font-black uppercase tracking-wide text-white hover:bg-brand-green-deep"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-yellow px-3 py-2 text-xs font-black text-play-ink hover:bg-brand-yellow-deep"
           >
             <RefreshCw className="size-3.5" /> New match
           </button>
@@ -837,8 +870,8 @@ function DevChip({ active, onClick, children }: { active: boolean; onClick: () =
       type="button"
       onClick={onClick}
       className={cn(
-        'rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-colors',
-        active ? 'bg-brand-blue text-white' : 'bg-white/10 text-white/70 hover:bg-white/20',
+        'rounded-full px-3 py-1.5 text-xs font-black transition-colors',
+        active ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80',
       )}
     >
       {children}

@@ -131,7 +131,7 @@ function ReportSheet({ target, locale, items, typed, typedText, onClose }: {
       className="fixed inset-0 z-[120] flex items-end justify-center bg-black/60 font-poppins sm:items-center">
       <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={c.title} lang={locale} data-report-sheet
         initial={{ y: 24 }} animate={{ y: 0 }} exit={{ y: 24 }} transition={{ duration: 0.18 }} onClick={(event) => event.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl border border-white/10 bg-popover px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 text-start text-popover-foreground outline-none sm:rounded-3xl">
+        className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl border border-line bg-popover px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 text-start text-popover-foreground outline-none sm:rounded-3xl">
         <div className="flex items-center gap-2">
           <p className="min-w-0 flex-1 px-1 text-base font-semibold">{status === "sent" ? "" : writing ? c.kinds[writing] : c.title}</p>
           <button type="button" onClick={onClose} aria-label={c.close} className="flex size-10 shrink-0 items-center justify-center rounded-full opacity-60 hover:opacity-100"><X className="size-4" aria-hidden /></button>
@@ -146,7 +146,7 @@ function ReportSheet({ target, locale, items, typed, typedText, onClose }: {
                 ? <textarea autoFocus rows={3} maxLength={COMMENT_MAX} value={text} onChange={(event) => setText(event.target.value)} className={BOX} />
                 : <input autoFocus autoComplete="off" spellCheck={false} maxLength={TYPED_MAX} value={text} onChange={(event) => setText(event.target.value)} className={BOX} />}
             </label>
-            <button type="submit" disabled={status === "sending" || (writing === "answer_right" && !text.trim())} className="h-11 w-full rounded-full bg-brand-green text-sm font-semibold text-white hover:bg-brand-green-deep disabled:opacity-50">{c.send}</button>
+            <button type="submit" disabled={status === "sending" || (writing === "answer_right" && !text.trim())} className="h-12 w-full rounded-xl bg-brand-yellow text-sm font-bold text-play-ink hover:bg-brand-yellow-deep disabled:opacity-50">{c.send}</button>
           </form>
         ) : (
           <>
@@ -159,17 +159,17 @@ function ReportSheet({ target, locale, items, typed, typedText, onClose }: {
                     return (
                       <button key={keyOf(i)} type="button" aria-pressed={chosen} disabled={reported(i) || status === "sending"} onClick={() => { setChosenKey(keyOf(i)); setStatus("idle"); }}
                         className={cn("shrink-0 rounded-xl border text-sm font-semibold transition-colors disabled:opacity-35", wordy ? "px-3 py-2 text-start leading-snug" : "size-10 tabular-nums",
-                          chosen ? "border-transparent bg-brand-blue text-white" : "border-white/15 hover:bg-white/[0.06]")}>{i.label}</button>
+                          chosen ? "border-transparent bg-brand-blue text-white" : "border-line hover:bg-line/30")}>{i.label}</button>
                     );
                   })}
                 </div>
               </div>
             )}
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-line">
               {kinds.map((kind) => (
                 <li key={kind}>
                   <button type="button" data-report-kind={kind} disabled={waiting || status === "sending" || (kind !== "answer_right" && reports.has(reportKey(target, { kind, ...partOf(item) })))} onClick={() => choose(kind)}
-                    className="min-h-12 w-full rounded-lg px-1 text-start text-sm font-semibold transition-colors hover:bg-white/[0.06] disabled:opacity-40">{c.kinds[kind]}</button>
+                    className="min-h-12 w-full rounded-lg px-1 text-start text-sm font-semibold transition-colors hover:bg-line/30 disabled:opacity-40">{c.kinds[kind]}</button>
                 </li>
               ))}
             </ul>
@@ -181,7 +181,7 @@ function ReportSheet({ target, locale, items, typed, typedText, onClose }: {
   );
 }
 
-const BOX = "mt-1.5 block w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-base font-medium outline-none focus:border-white/40";
+const BOX = "mt-1.5 block w-full resize-none rounded-xl border border-line bg-line/30 px-3 py-2.5 text-base font-medium outline-none focus:border-line";
 
 type Scope = Pick<ReportFlagProps, "target" | "locale" | "typed"> & { rounds: number };
 const ReportContext = createContext<Scope | null>(null);

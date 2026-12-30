@@ -34,12 +34,12 @@ function Frame({ copy, onRules, children }: { copy: Copy; onRules?: () => void; 
   return (
     <div className={cn(css.root, "min-h-dvh bg-surface-page pb-10 text-white")} style={poppins} data-football-chess-game>
       <header className="mx-auto flex max-w-[1180px] items-center gap-3 px-4 pb-2.5 pt-3">
-        <Link href="/play" aria-label={copy.back} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-page-alt text-white/80 ring-1 ring-white/10 hover:text-white">
+        <Link href="/play" aria-label={copy.back} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-page-alt text-white/70 ring-1 ring-line hover:text-white">
           <ArrowLeft className="size-4" />
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-[17px] font-black uppercase tracking-wide">{copy.title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-base font-black">{copy.title}</h1>
         {onRules && (
-          <button type="button" onClick={onRules} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white/75 ring-1 ring-white/15 hover:text-white" data-chess-rules>
+          <button type="button" onClick={onRules} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-white/70 ring-1 ring-line hover:text-white" data-chess-rules>
             <BookOpen className="size-4" />{copy.g("rules")}
           </button>
         )}
@@ -58,12 +58,12 @@ function RulesSheet({ copy, onClose }: { copy: Copy; onClose: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={copy.g("rules")} className="fixed inset-0 z-[60] overflow-y-auto bg-surface-page text-white" data-chess-rules-sheet>
       <div className="sticky top-0 z-10 flex items-center justify-between bg-surface-page/95 px-4 py-2.5 backdrop-blur">
-        <p className="text-sm font-black uppercase" style={poppins}>{copy.g("rules")}</p>
-        <button type="button" onClick={onClose} aria-label={copy.g("close")} className="flex size-9 items-center justify-center rounded-full bg-surface-page-alt hover:bg-white/5"><X className="size-4" /></button>
+        <p className="text-sm font-black" style={poppins}>{copy.g("rules")}</p>
+        <button type="button" onClick={onClose} aria-label={copy.g("close")} className="flex size-9 items-center justify-center rounded-full bg-surface-page-alt hover:bg-line/30"><X className="size-4" /></button>
       </div>
       <div className="px-4 md:px-6">
         <FootballChessPreview embedded />
-        <p className="mx-auto max-w-5xl pb-10 font-poppins text-[12.5px] leading-snug text-white/55">{copy.g("controls")}</p>
+        <p className="mx-auto max-w-5xl pb-10 font-poppins text-xs leading-snug text-white/70">{copy.g("controls")}</p>
       </div>
     </div>
   );

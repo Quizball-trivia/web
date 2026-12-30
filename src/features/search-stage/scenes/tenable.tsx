@@ -122,10 +122,10 @@ function TenableProp({ api, running, reduced }: SceneProps) {
   const nextRung = running && !winner ? lit.indexOf(null) : -1;
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-[6%] border border-white/10 bg-stage-ink">
+    <div className="relative aspect-square w-full overflow-hidden rounded-[6%] border border-line bg-stage-ink">
       {/* The rails. */}
       {['left-[22%]', 'right-[22%]'].map((pos) => (
-        <div key={pos} className={`absolute ${pos} top-[2.5%] bottom-[2.5%] w-[1.6%] rounded-full bg-white/15`} />
+        <div key={pos} className={`absolute ${pos} top-[2.5%] bottom-[2.5%] w-[1.6%] rounded-full bg-line/80`} />
       ))}
       {lit.map((side, k) => {
         const dim = winner && winner !== 'both' && side && side !== winner;
@@ -155,7 +155,7 @@ function TenableProp({ api, running, reduced }: SceneProps) {
               )}
             </AnimatePresence>
             <span
-              className={`relative w-full text-center font-poppins text-[min(2.6cqw,0.75rem)] font-black leading-none tabular-nums ${side ? 'text-white' : 'text-white/45'}`}
+              className={`relative w-full text-center font-poppins text-[min(2.6cqw,0.75rem)] font-black leading-none tabular-nums ${side ? 'text-white' : 'text-white/50'}`}
             >
               {RUNGS - k}
             </span>

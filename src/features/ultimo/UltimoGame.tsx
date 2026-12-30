@@ -385,8 +385,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     <UltimoFrame>
         {versions === null ? (
           <Centered>
-            <p className="text-center text-sm text-white/80">{c.loadError}</p>
-            <button type="button" onClick={() => { setVersions(undefined); setBoardsAttempt((n) => n + 1); }} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>
+            <p className="text-center text-sm text-white/70">{c.loadError}</p>
+            <button type="button" onClick={() => { setVersions(undefined); setBoardsAttempt((n) => n + 1); }} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{c.retry}</button>
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : versions === undefined || !authReady ? (
@@ -395,8 +395,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered>
             {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
-            <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.soon}</p>
-            {guestLockedOut && signIn("mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep", c.playToday)}
+            <p className="mt-3 text-center text-sm text-white/70">{guestLockedOut ? c.guestYesterday : c.soon}</p>
+            {guestLockedOut && signIn("mt-4 inline-flex h-10 items-center rounded-xl bg-brand-yellow px-5 text-xs font-black text-black hover:bg-brand-yellow-deep", c.playToday)}
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : view === "archive" ? (

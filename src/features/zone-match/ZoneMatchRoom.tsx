@@ -27,19 +27,28 @@ import { tierFromRp } from '@/utils/rankedTier';
 import { ZoneLoadoutsContext, ZoneMatchSeedContext, type ZoneSeatLoadouts } from './zoneMatch.loadouts';
 import { seedOf } from '@/features/locker-games/shuffle';
 import { CoinToss } from './ZoneMatchCoinToss';
+import { useHomeGround } from './useHomeGround';
 import { DeckReveal } from './ZoneMatchCards';
 import { CategoriesReveal } from './ZoneMatchCategories';
 import { ZoneMatchDraft } from './ZoneMatchDraft';
 import { KarmaVersus } from '@/features/karma/KarmaVersus';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
+import { MatchEmotes, useSeatEmotes } from '@/features/emotes/MatchEmotes';
+import { emotePlaceOf } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
-import { FullTime, ScreenFrame, showdownFullBody } from './ZoneMatchPrototype';
+import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
+import { isToxicGoal } from '@/features/store/toxic/catalog';
+import { FullTime, ScreenFrame, fullTimeWinner, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
 import { ZoneMatchStage, type ZoneMatchSeat } from './ZoneMatchStage';
 import { ZONE_3D_PAINTED } from './zoneMatch3d.clock';
 import { GoalReplayGate, winningGoal } from './ZoneMatchGoalReplay';
+import { preloadSceneKit } from './dark-arts/host/useSceneKit';
+import { hasMoment } from './dark-arts/moments';
+import { WinSceneGate } from './ZoneMatchWinScene';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
 import { noteQuestion, questionsSeen } from './zoneMatch.seen';
 import { ReportFlag } from '@/features/report';
@@ -53,6 +62,7 @@ import { instantResult, type AnswerCheck } from './zoneMatch.instant';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
+import { useAnswerTrace } from './useAnswerTrace';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
 import { DRAFT_BANS, draftBans, roundOpening, type Category, type MatchState } from './zoneMatch.machine';
@@ -97,6 +107,7 @@ export type ZoneMatchCommand =
   | { type: 'answer'; key: number; index: number }
   | { type: 'guess'; key: number; value: number };
 
+const ANSWER_GIVE_UP_MS = 1_200;
 const answerSlot = (a: { key: number; index: number }) => `answer:${a.key}:${a.index}`;
 
 /**
@@ -125,6 +136,8 @@ export const zoneMatchRoomRules: RoomClientRules<ZoneMatchCommand> = {
         return `${c.type}:${c.duel}`;
     }
   },
+  // A question is open for seven seconds: a lost answer must go out again well inside them.
+  giveUpMs: (c) => (c.type === 'answer' ? ANSWER_GIVE_UP_MS : undefined),
   settled: (raw, c) => {
     const v = raw as Partial<ZoneMatchServerView>;
     const m = v.match;
@@ -204,12 +217,18 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   });
   if (left === null) return null;
   return (
-    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning>
+    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black text-play-ink shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning data-under-score>
       {fill(text, { s: left })}
     </div>
   );
 }
 
+
+/** Your stadium's code comes while the match is being set up, so the coin toss opens in it. */
+function StadiumPreload() {
+  useHomeGround();
+  return null;
+}
 
 export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null }) {
   const { locale } = useLocale();
@@ -344,14 +363,16 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // resend would turn that into a loop.
   const { resendRetained } = room;
   const answerSentAt = useRef(0);
+  const trace = useAnswerTrace({ matchId: snapshot.matchId, match: view.match, nowMs: room.nowMs, error, refused: room.refused ?? null, resentOnConnect: room.resentOnConnect });
   const answersCloseAt = view.match.mcq && Math.max(view.match.mcq.deadline, view.match.advanceAt ?? 0);
   useEffect(() => {
     const left = (answersCloseAt ?? 0) - clock.now();
     if (tick.lost === null || !answerPending || left <= 0) return;
     if (performance.now() - answerSentAt.current < (left < LAST_TRIES_MS ? LAST_RETRY_MS : ANSWER_RETRY_MS)) return;
     answerSentAt.current = performance.now();
+    if (room.connected) trace.resent();
     resendRetained();
-  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained]);
+  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained, trace, room.connected]);
   const answer = (index: number, questionId: string) => {
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
@@ -363,6 +384,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     const instant = surelyInTime(deadline - (squeeze?.player ?? 0) - at, (state.advanceAt ?? deadline) - deadline);
     setPendingAnswer({ key, index, at, instant });
     answerSentAt.current = performance.now();
+    trace.sent();
     send({ type: 'answer', key, index });
   };
   // The leave question belongs to the stage it was asked in, and goes once the match is decided: a yes to it then would
@@ -411,6 +433,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     </MatchHudIconButton>
   );
 
+  // Full time may open with the winner's celebration: its stage is fetched during the match, not at the whistle.
+  const winScene = hasMoment([view.loadouts?.you.moments, view.loadouts?.them.moments], 'kickoffWon');
+  useEffect(() => { if (winScene) preloadSceneKit(); }, [winScene]);
+
   // A match stored before loadouts were removed still waits for one: send an empty one (the server ignores it).
   const legacyLoadoutSent = useRef(false);
   useEffect(() => {
@@ -423,7 +449,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return (
       <ScreenFrame wide>
         <div className="flex min-h-[calc(100dvh-1.5rem)] flex-col items-center justify-center gap-2 text-center" data-zm-room="loadout">
-          <div className="text-2xl uppercase text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>
+          <div className="text-2xl text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>
             {view.loadoutIn.them ? c.room.kickOff : fill(c.room.waitingFor, { name: seats.opponent.name })}
           </div>
         </div>
@@ -561,6 +587,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <div className={sceneStage ? 'min-h-dvh text-white' : 'min-h-dvh bg-surface-page text-white'} data-zm-stage={state.stage} data-zm-step={state.battleStep}>
+      {webgl && <StadiumPreload />}
       {body}
       {state.stage !== 'play' && speaker}
       {tossLayer && (
@@ -588,6 +615,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
+      {/* Only while the two players are on the pitch: not over the bans, the categories or the coin toss. */}
+      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} />}
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
@@ -614,7 +643,11 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
   const asked = useMemo(() => questionsSeen(snapshot.matchId).map((q) => ({ refId: q.id, label: q.prompt })), [snapshot.matchId]);
+  // Undefined until the server has said so.
+  const rated = !queued || rank?.state === 'unrated' ? false : rank ? true : undefined;
+  const emotes = useSeatEmotes({ source: 'room', matchId: snapshot.matchId, place: (verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost', selfUserId: snapshot.me.userId });
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
+  const winner = verdict ? verdict.winner : fullTimeWinner(view.match);
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;
     const winner = verdict ? verdict.winner : mine === theirs ? null : mine > theirs ? ('player' as const) : ('opponent' as const);
@@ -626,6 +659,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
     <ZoneMatchSeedContext.Provider value={seedOf(snapshot.matchId)}>
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
+    <WinSceneGate winner={winner} player={seats.player} opponent={seats.opponent}>
     <FullTime
       rankResult={<>
         {rank && rank.state !== 'unrated' ? (
@@ -635,6 +669,9 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
         ) : null}
         <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
       </>}
+      shirt={<SaveForShirt ranked={rated} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
+      offer={<WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} /></WithoutShirt>}
+      emotes={emotes}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}
@@ -643,6 +680,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
       onExit={onExit}
       verdict={verdict}
     />
+    </WinSceneGate>
     </GoalReplayGate>
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>

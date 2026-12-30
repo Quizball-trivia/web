@@ -391,10 +391,10 @@ function Figure({
 function FloorGlow({ color, radar = false }: { color: string; radar?: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-x-[-15%] bottom-[-4%] h-[14%]">
-      <div className="absolute inset-0 rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${color}66, ${color}22 60%, transparent)` }} />
+      <div className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(closest-side, ${color}66, ${color}22 60%, transparent)` }} />
       {radar && (
         <motion.div
-          className="absolute inset-0 rounded-[50%] border-2"
+          className="absolute inset-0 rounded-full border-2"
           style={{ borderColor: color }}
           initial={{ opacity: 0.7, scale: 0.5 }}
           animate={{ opacity: 0, scale: 1.3 }}
@@ -438,7 +438,7 @@ function Question({ reduced }: { reduced: boolean }) {
 function Bubble({ side, emote }: { side: Side; emote: Emote }) {
   return (
     <motion.span
-      className="grid min-w-[min(9cqw,3rem)] place-items-center rounded-full [grid-area:1/1] border-2 bg-white px-[min(1.6cqw,0.5rem)] py-[min(0.6cqw,0.2rem)] font-poppins text-[min(5cqw,1.6rem)] font-black leading-none text-stage-ink shadow-[0_6px_16px_rgba(0,0,0,.35)]"
+      className="grid min-w-[min(9cqw,3rem)] place-items-center rounded-full [grid-area:1/1] border-2 bg-white px-[min(1.6cqw,0.5rem)] py-[min(0.6cqw,0.2rem)] font-poppins text-[min(5cqw,1.6rem)] font-black leading-none text-stage-ink"
       style={{ borderColor: SIDE_COLOR[side] }}
       initial={{ scale: 0, y: 10 }}
       animate={{ scale: 1, y: 0 }}
@@ -457,7 +457,7 @@ export function VsBadge({ className }: { className?: string }) {
       initial={{ scale: 0, rotate: -25 }}
       animate={{ scale: 1, rotate: 0 }}
       transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.25 }}
-      className={className ?? 'grid size-[min(16cqw,5.5rem)] place-items-center rounded-full bg-white font-poppins text-[min(5.5cqw,1.75rem)] font-black text-surface-page shadow-[0_10px_30px_rgba(0,0,0,.45)]'}
+      className={className ?? 'grid size-[min(16cqw,5.5rem)] place-items-center rounded-full bg-white font-poppins text-[min(5.5cqw,1.75rem)] font-black text-surface-page '}
     >
       VS
     </motion.span>
@@ -1380,7 +1380,7 @@ export function SearchStage({
           <NamePill side="rival" extra={opponent.extra}>{opponent.name}</NamePill>
         ) : (
           <div className="flex justify-center">
-            <span className="rounded-full border border-dashed border-brand-red-soft/50 px-3 py-1 font-poppins text-[min(3.2cqw,0.875rem)] font-black text-white/60">
+            <span className="rounded-full border border-dashed border-brand-red-soft/50 px-3 py-1 font-poppins text-[min(3.2cqw,0.875rem)] font-black text-white/70">
               <span aria-hidden="true">???</span>
               <span className="sr-only">{waitingLabel}</span>
             </span>

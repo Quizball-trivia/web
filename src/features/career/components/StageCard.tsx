@@ -43,7 +43,7 @@ export function StageCard({
       className={cn(
         "relative w-full max-w-sm rounded-2xl overflow-hidden border-2 transition-all duration-300",
         isActive 
-          ? "border-primary shadow-[0_0_30px_-5px_hsl(var(--primary)/0.5)] z-10" 
+          ? "border-primary z-10" 
           : isLocked 
             ? "border-muted bg-muted/20 cursor-not-allowed" 
             : "border-primary/20 hover:border-primary/40 cursor-pointer bg-card/60 backdrop-blur-sm"
@@ -78,19 +78,19 @@ export function StageCard({
               {name}
             </h3>
             {isActive && (
-              <Badge className="bg-primary text-primary-foreground animate-pulse text-[10px] py-0 h-5">
+              <Badge className="bg-primary text-primary-foreground animate-pulse text-xs py-0 h-5">
                 current
               </Badge>
             )}
           </div>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             {stage}
           </p>
         </div>
 
         {/* Stats / Action */}
         {!isLocked && (
-          <div className="w-full flex items-center justify-between border-t border-white/10 pt-3 mt-1">
+          <div className="w-full flex items-center justify-between border-t border-line pt-3 mt-1">
             {isCompleted ? (
               <div className="flex items-center gap-1">
                 {[1, 2, 3].map((s) => (

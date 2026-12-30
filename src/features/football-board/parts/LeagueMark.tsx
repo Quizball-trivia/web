@@ -6,12 +6,12 @@ import { leagueLogo, SQUARE_ART } from "../board.art";
 import { poppins } from "../board.style";
 
 /** Three letters are smaller, or they break over two lines in a phone's square. */
-const shortSize = (short: string) => (short.length > 2 ? "text-[9px] lg:text-sm" : "text-[11px] lg:text-sm");
+const shortSize = (short: string) => (short.length > 2 ? "text-xs lg:text-sm" : "text-xs lg:text-sm");
 
 /** A league as players know it: its logo on a white badge (the logos are made for light backgrounds), else its short name. */
 export function LeagueMark({ league, short, className }: { league: string; short: string; className?: string }) {
   const src = leagueLogo(league);
-  if (league === "LEG") return <span className={cn("flex items-center justify-center rounded-lg bg-white/10 p-1", className)}><img src={SQUARE_ART.legend} alt={short} className="size-full object-contain" /></span>;
+  if (league === "LEG") return <span className={cn("flex items-center justify-center rounded-lg bg-line/50 p-1", className)}><img src={SQUARE_ART.legend} alt={short} className="size-full object-contain" /></span>;
   if (!src) return <span className={cn("flex items-center justify-center rounded-lg bg-white font-black text-black", shortSize(short), className)} style={poppins}>{short}</span>;
   return <LogoBadge src={src} short={short} className={className} />;
 }

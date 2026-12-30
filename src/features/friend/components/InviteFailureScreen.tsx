@@ -45,9 +45,9 @@ function reloadOnWeb(): void {
 function ActionButton({ onClick, icon, children, primary = false }: { onClick: () => void; icon: ReactNode; children: ReactNode; primary?: boolean }) {
   return (
     <button type="button" onClick={onClick}
-      className={cn("flex h-12 items-center justify-center gap-2 rounded-[16px] px-5 uppercase transition-all active:scale-[0.98]",
-        primary ? "bg-brand-green text-white hover:bg-brand-green-deep" : "bg-white/10 text-white hover:bg-white/15")}
-      style={{ fontFamily: poppins, fontWeight: 600, fontSize: 13, letterSpacing: "0.04em" }}>
+      className={cn("flex h-12 items-center justify-center gap-2 rounded-xl px-5 transition-all active:scale-[0.98]",
+        primary ? "bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep" : "bg-line/50 text-white hover:bg-line/80")}
+      style={{ fontFamily: poppins, fontSize: 14, }}>
       {icon}
       {children}
     </button>
@@ -97,14 +97,14 @@ export function InviteFailureScreen({ failure, code, onRetry, onBack, onSignUp, 
 
   return (
     <div className="container mx-auto max-w-5xl px-3 py-6 animate-in fade-in lg:px-0">
-      <div className={cn("flex min-h-[420px] flex-col items-center justify-center gap-5 rounded-[20px] border px-6 text-center",
-        isError ? "border-brand-red/40 bg-brand-red/10" : "border-white/10 bg-white/[0.04]")}>
+      <div className={cn("flex min-h-[420px] flex-col items-center justify-center gap-5 rounded-xl border px-6 text-center",
+        isError ? "border-brand-red/40 bg-brand-red/10" : "border-line bg-line/30")}>
         <Icon className={cn("size-10", isError ? "text-brand-red" : kind === "account" ? "text-brand-yellow" : "text-white/70")} aria-hidden />
         <div className="max-w-md space-y-3">
-          <h1 className="text-white uppercase" style={{ fontFamily: poppins, fontWeight: 700, fontSize: 24, letterSpacing: "0.04em" }}>{title}</h1>
-          <p className="text-white/65" style={{ fontFamily: poppins, fontWeight: 500, fontSize: 14, lineHeight: 1.45 }}>{description}</p>
+          <h1 className="text-white" style={{ fontFamily: poppins, fontWeight: 700, fontSize: 28, }}>{title}</h1>
+          <p className="text-white/70" style={{ fontFamily: poppins, fontSize: 14, lineHeight: 1.45 }}>{description}</p>
           {kind === "failed" && (
-            <p className="text-white/45 uppercase" style={{ fontFamily: poppins, fontWeight: 600, fontSize: 11, letterSpacing: "0.08em" }}>
+            <p className="text-white/50" style={{ fontFamily: poppins, fontSize: 12, }}>
               {t(failure.messageKey)}
             </p>
           )}

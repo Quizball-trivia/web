@@ -12,7 +12,7 @@ import { LeagueLogo } from '../shared/LeagueLogo';
 import { FlagChip } from '../shared/FlagChip';
 import { getLeagueForClub } from '../../data/leagues';
 
-const CHEM_DOT_COLOR = '#58CC02';
+const CHEM_DOT_COLOR = '#4BC81E';
 
 /** Vertical stadium pitch — lays out the formation rows + filled/empty slots. */
 export function SquadPitch({
@@ -79,7 +79,7 @@ export function SquadPitch({
   return (
     <motion.div
       ref={measureRef}
-      className={`relative overflow-hidden rounded-[12px] ${fill ? 'h-full w-full' : ''}`}
+      className={`relative overflow-hidden rounded-xl ${fill ? 'h-full w-full' : ''}`}
       style={fill ? undefined : { aspectRatio: '4/5' }}
       animate={
         needGlow
@@ -121,7 +121,7 @@ export function SquadPitch({
       {/* "YOU" badge — top-right corner of the pitch */}
       {showYouBadge && (
         <span
-          className="absolute right-2 top-2 z-30 rounded-full bg-brand-yellow px-3 py-1 text-sm font-black uppercase text-surface-page shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
+          className="absolute right-2 top-2 z-30 rounded-full bg-brand-yellow px-3 py-1 text-sm font-black text-surface-page"
           style={poppins}
         >
           {t('auctionGame.youBadge')}
@@ -226,8 +226,8 @@ export function SquadPitch({
                           initial={isNew ? { opacity: 0, y: 4 } : false}
                           animate={isNew ? { opacity: 1, y: 0 } : {}}
                           transition={isNew ? { delay: 0.3 } : undefined}
-                          className="text-white/90 text-center leading-tight font-semibold"
-                          style={{ fontSize: nameFsPx, maxWidth: circle + 20, ...poppins, textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}
+                          className="text-white text-center leading-tight font-semibold"
+                          style={{ fontSize: nameFsPx, maxWidth: circle + 20, ...poppins, }}
                         >
                           {lastName(f.name)}
                         </motion.span>
@@ -239,7 +239,7 @@ export function SquadPitch({
                               visible on the turf. League falls back to the club's
                               country league when the player has no explicit league
                               (display only). */}
-                          <div className="flex items-center justify-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 shadow-[0_1px_3px_rgba(0,0,0,0.55)]">
+                          <div className="flex items-center justify-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5">
                             <FlagChip country={f.nationality} width={badgeSize + 4} height={Math.round((badgeSize + 4) * 0.67)} />
                             <LeagueLogo league={f.league ?? getLeagueForClub(f.club)?.name} size={badgeSize} />
                             <ClubCrest club={f.club} size={badgeSize} />

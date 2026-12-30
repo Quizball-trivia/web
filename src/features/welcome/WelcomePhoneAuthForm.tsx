@@ -63,10 +63,10 @@ export function WelcomePhoneAuthForm({
       {otpSent ? (
         // Code-sent step: the number collapses to a compact confirmation row
         // (with a "change number" affordance) so the modal focuses on the code.
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/8 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-line/50 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Phone className="size-4 shrink-0 text-white/45" />
-            <span className="min-w-0 truncate font-poppins text-sm font-semibold text-white/90">
+            <Phone className="size-4 shrink-0 text-white/50" />
+            <span className="min-w-0 truncate font-poppins text-sm font-semibold text-white">
               {formatDisplayNumber(phone)}
             </span>
           </div>
@@ -74,23 +74,23 @@ export function WelcomePhoneAuthForm({
             type="button"
             onClick={() => onPhoneChange(phone)}
             disabled={submitting}
-            className="shrink-0 font-poppins text-xs font-semibold text-brand-cyan underline-offset-2 hover:underline disabled:opacity-50"
+            className="shrink-0 font-poppins text-xs font-semibold text-white/70 underline-offset-2 hover:underline disabled:opacity-50"
           >
             {t('welcome.changeNumber')}
           </button>
         </div>
       ) : (
         <label className="block">
-          <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+          <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
             {t('welcome.phoneLabel')}
           </span>
           <div
-            className={`flex h-12 items-center gap-2.5 rounded-2xl border bg-white/10 px-4 transition-colors ${
-              error ? 'border-brand-red-soft' : 'border-white/15 focus-within:border-white/30'
+            className={`flex h-12 items-center gap-2.5 rounded-2xl border bg-line/50 px-4 transition-colors ${
+              error ? 'border-brand-red-soft' : 'border-line focus-within:border-line'
             }`}
           >
-            <Phone className="size-4 shrink-0 text-white/45" />
-            <span className="shrink-0 font-poppins font-semibold text-white/80">{GE_PREFIX}</span>
+            <Phone className="size-4 shrink-0 text-white/50" />
+            <span className="shrink-0 font-poppins font-semibold text-white/70">{GE_PREFIX}</span>
             <input
               type="tel"
               inputMode="numeric"
@@ -98,7 +98,7 @@ export function WelcomePhoneAuthForm({
               onChange={(event) => handleLocalChange(event.target.value)}
               placeholder={t('welcome.phoneLocalPlaceholder')}
               aria-invalid={Boolean(error)}
-              className="min-w-0 flex-1 border-0 bg-transparent p-0 font-poppins text-white outline-none placeholder:text-white/40 focus:outline-none focus:ring-0"
+              className="min-w-0 flex-1 border-0 bg-transparent p-0 font-poppins text-white outline-none placeholder:text-white/50 focus:outline-none focus:ring-0"
               disabled={submitting}
             />
           </div>
@@ -109,15 +109,15 @@ export function WelcomePhoneAuthForm({
         <>
           {/* Persistent, legible "code sent" hint sitting right above the code
               field — survives the user leaving to fetch the SMS (the toast does not). */}
-          <div className="flex items-start gap-2 rounded-2xl bg-brand-cyan/12 px-4 py-3">
-            <Check className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
-            <p className="font-poppins text-[13px] font-medium leading-snug text-white/85">
+          <div className="flex items-start gap-2 rounded-2xl bg-raised px-4 py-3">
+            <Check className="mt-0.5 size-4 shrink-0 text-white/70" />
+            <p className="font-poppins text-sm font-medium leading-snug text-white">
               {t('welcome.otpSentHint')}
             </p>
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block font-poppins text-xs font-semibold uppercase tracking-wide text-white/70">
+            <span className="mb-1.5 block font-poppins text-xs font-semibold text-white/70">
               {t('welcome.otpLabel')}
             </span>
             <Input
@@ -127,7 +127,7 @@ export function WelcomePhoneAuthForm({
               value={otp}
               onChange={(event) => onOtpChange(latinDigits(event.target.value).replace(/\D/g, '').slice(0, 6))}
               placeholder={t('welcome.otpPlaceholder')}
-              className="h-12 rounded-2xl border-white/15 bg-white/10 text-center font-poppins text-lg font-bold tracking-[0.5em] text-white placeholder:tracking-normal placeholder:text-white/40 focus-visible:ring-white/25"
+              className="h-12 rounded-2xl border-line bg-raised text-center font-poppins text-lg font-bold text-white placeholder:text-white/50 focus-visible:ring-line"
               disabled={submitting}
             />
           </label>
@@ -143,7 +143,7 @@ export function WelcomePhoneAuthForm({
       <Button
         type="submit"
         disabled={submitting || localDigits.length !== LOCAL_DIGITS || (otpSent && otp.length !== 6)}
-        className="h-12 w-full rounded-[28px] bg-brand-yellow font-poppins text-sm font-semibold uppercase tracking-wide text-black hover:bg-brand-yellow-deep disabled:opacity-60"
+        className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-black hover:bg-brand-yellow-deep disabled:opacity-60"
       >
         {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
         {otpSent ? t('welcome.verifyCode') : t('welcome.sendCode')}

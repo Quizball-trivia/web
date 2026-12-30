@@ -51,9 +51,9 @@ const SEAL_TEXT: Record<SealMetal, string> = {
 };
 
 const SIZE = {
-  lg: { text: "text-[14px]", mark: 16, gap: "gap-1.5" },
-  md: { text: "text-[12px]", mark: 13, gap: "gap-1" },
-  sm: { text: "text-[10px]", mark: 11, gap: "gap-1" },
+  lg: { text: "text-sm", mark: 16, gap: "gap-1.5" },
+  md: { text: "text-xs", mark: 13, gap: "gap-1" },
+  sm: { text: "text-xs", mark: 11, gap: "gap-1" },
 } as const;
 
 /**
@@ -76,7 +76,7 @@ export function PlayerTitle({ title, size = "md", className, fontSize }: {
         "inline-flex min-w-0 max-w-full items-center font-poppins leading-none",
         s.gap,
         !fontSize && s.text,
-        seal ? cn("font-extrabold uppercase tracking-[0.06em]", SEAL_TEXT[seal]) : "font-semibold text-white/70",
+        seal ? cn("font-extrabold", SEAL_TEXT[seal]) : "font-semibold text-white/70",
         className,
       )}
       style={fontSize ? { fontSize } : undefined}

@@ -76,9 +76,9 @@ export function CodenamesWordsPractice({ locale, onExit, invite, surface = "publ
     return (
       <Frame lang={locale}>
         <Centered>
-          <p role="alert" className="text-center text-sm text-white/80">{failed === "unavailable" ? c.words.unavailable : d.loadError}</p>
-          <button type="button" onClick={deal} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{d.retry}</button>
-          <button type="button" onClick={onExit} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{d.exit}</button>
+          <p role="alert" className="text-center text-sm text-white/70">{failed === "unavailable" ? c.words.unavailable : d.loadError}</p>
+          <button type="button" onClick={deal} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{d.retry}</button>
+          <button type="button" onClick={onExit} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{d.exit}</button>
         </Centered>
       </Frame>
     );
@@ -100,16 +100,16 @@ export function CodenamesWordsPractice({ locale, onExit, invite, surface = "publ
   return (
     <Frame lang={locale}>
       <header className="mb-4 flex h-10 items-center">
-        <button type="button" onClick={onExit} aria-label={d.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+        <button type="button" onClick={onExit} aria-label={d.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
       </header>
-      <div data-codenames-practice-result className="rounded-3xl bg-brand-blue px-5 pb-5 pt-4 text-center text-white">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-white/75">{c.brand.join(" ")} · {c.boardName}</p>
+      <div data-codenames-practice-result className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center text-white">
+        <p className="text-xs font-black text-white/70">{c.brand.join(" ")} · {c.boardName}</p>
         <p className="mt-2 text-6xl font-black tabular-nums" style={poppins}>{found}/{total}</p>
-        <p className="mt-1 text-sm font-bold text-white/85">{state.endReason === "complete" ? c.words.endComplete : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
+        <p className="mt-1 text-sm font-bold text-white">{state.endReason === "complete" ? c.words.endComplete : state.endReason === "owngoal" ? c.endOwnGoal : c.endClues}</p>
       </div>
       <GreenButton className="mt-4" onClick={deal}>{c.words.newBoard}</GreenButton>
       {invite && <div className="mt-4">{invite}</div>}
-      <p className="mt-6 text-xs font-black uppercase tracking-wide text-white/55">{c.history}</p>
+      <p className="mt-6 text-xs font-black text-white/70">{c.history}</p>
       <div className="mt-2"><ClueRecap state={state} kinds={c.kinds} /></div>
       <CodenamesBoard className="mt-4" cards={soloCards(state, true)} mode="end" kinds={c.kinds} cardLabel={c.cardLabel} />
       <CodenamesMeanings cards={board.cards} />

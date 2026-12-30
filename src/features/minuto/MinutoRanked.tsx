@@ -67,7 +67,7 @@ function Board({ view, snapshot, room, locale }: { view: MinutoRankedView; snaps
   return (
     <>
       <TopBar brand={[brand.brandA, brand.brandB]} seconds={seconds} exitLabel={shared.leave} onExit={() => setLeaving(true)}
-        right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums">{view.scores[mySeat]} – {view.scores[mySeat === 0 ? 1 : 0]}</span>} />
+        right={<span className="shrink-0 text-xs font-black text-white/70 tabular-nums">{view.scores[mySeat]} – {view.scores[mySeat === 0 ? 1 : 0]}</span>} />
       <div className="mt-3 flex flex-1 flex-col" data-minuto-ranked={view.phase}>
         <MinutoDuelBoard key={view.round} view={view} mySeat={mySeat} names={[seats[0]?.name ?? "—", seats[1]?.name ?? "—"]} avatars={[seats[0].avatar, seats[1].avatar]}
           copy={duelCopy(locale as Locale)} locale={locale as Locale} finished={view.over} busy={room.inFlight > 0 || unconfirmed}
@@ -93,7 +93,7 @@ function Results({ view, snapshot, locale, onRoom, onExit }: { view: MinutoRanke
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col px-4 pb-6 pt-4">
         <div className="mt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{brand.brandA} {brand.brandB}</p>
+          <p className="text-xs font-black opacity-75">{brand.brandA} {brand.brandB}</p>
           <ResultSeats seats={seats} me={me} rival={rival} youLabel={shared.you}
             heading={firsts.length > 1 ? shared.draw : won ? shared.won : shared.lost}
             outcome={firsts.length > 1 ? "draw" : won ? "win" : "loss"}

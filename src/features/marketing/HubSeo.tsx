@@ -8,16 +8,16 @@ import { isSeoPageLocale } from "@/lib/seo/game-pages";
 import { SignInLink } from "./public/PublicLinks";
 import { DOWNLOAD_COPY, GOOGLE_PLAY_URL, downloadPath } from "@/lib/seo/app-download";
 
-const h2 = "font-poppins text-balance text-lg font-bold uppercase md:text-xl";
-const pill = "inline-block rounded-full border border-white/20 px-4 py-2 text-sm font-semibold hover:border-white";
+const h2 = "font-poppins text-balance text-lg font-bold md:text-xl";
+const pill = "inline-block rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-white";
 
 /** Server-rendered heading block above the ranked hero on the guest hub (the page's only H1). */
 export function HubIntro({ locale }: { locale: Locale }) {
   const copy = HOME_COPY[locale];
   return (
     <section className="max-w-5xl pt-8 text-left font-poppins text-white md:pt-12">
-      <h1 className="text-balance text-2xl font-black uppercase leading-tight md:text-3xl">{copy.h1}</h1>
-      <p className="mt-3 max-w-3xl text-pretty text-sm leading-relaxed text-white/75 md:text-base">{copy.intro}</p>
+      <h1 className="text-balance text-2xl font-black leading-tight md:text-3xl">{copy.h1}</h1>
+      <p className="mt-3 max-w-3xl text-pretty text-sm leading-relaxed text-white/70 md:text-base">{copy.intro}</p>
       <p className="mt-2 max-w-3xl text-pretty text-xs font-semibold text-brand-yellow md:text-sm">{copy.accessLine}</p>
     </section>
   );
@@ -31,14 +31,14 @@ export function HubBody({ locale }: { locale: Locale }) {
     <div className="max-w-3xl space-y-8 pt-8 text-left font-poppins text-white md:space-y-10 md:pt-10">
       <section>
         <h2 className={h2}>{copy.sections.daily}</h2>
-        <p className="mt-1 text-pretty text-sm text-white/60">{copy.sections.dailyHint}</p>
-        <Link href={dailyCollectionPath(isSeoPageLocale(locale) ? locale : "en")} prefetch={false} className="mt-2 inline-block text-sm font-bold uppercase tracking-wide text-brand-yellow hover:underline">{copy.sections.dailyAll}</Link>
+        <p className="mt-1 text-pretty text-sm text-white/70">{copy.sections.dailyHint}</p>
+        <Link href={dailyCollectionPath(isSeoPageLocale(locale) ? locale : "en")} prefetch={false} className="mt-2 inline-block text-sm font-bold text-brand-yellow hover:underline">{copy.sections.dailyAll}</Link>
       </section>
 
       <section>
         <h2 className={h2}>{copy.sections.whyAccount}</h2>
-        {copy.whyAccount.map((p) => <p key={p} className="mt-3 text-pretty text-sm leading-relaxed text-white/75 md:text-base">{p}</p>)}
-        <SignInLink placement="home_why_account" className="mt-4 inline-flex h-11 items-center rounded-full bg-brand-yellow px-6 text-sm font-bold uppercase tracking-wide text-black hover:bg-brand-yellow-deep">{copy.nav.signIn}</SignInLink>
+        {copy.whyAccount.map((p) => <p key={p} className="mt-3 text-pretty text-sm leading-relaxed text-white/70 md:text-base">{p}</p>)}
+        <SignInLink placement="home_why_account" className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand-yellow px-6 text-sm font-bold text-black hover:bg-brand-yellow-deep">{copy.nav.signIn}</SignInLink>
       </section>
 
       <section>
@@ -52,27 +52,27 @@ export function HubBody({ locale }: { locale: Locale }) {
 
       <section>
         <h2 className={h2}>{copy.about.title}</h2>
-        <p className="mt-3 text-pretty text-sm leading-relaxed text-white/75 md:text-base">{copy.about.text}</p>
+        <p className="mt-3 text-pretty text-sm leading-relaxed text-white/70 md:text-base">{copy.about.text}</p>
       </section>
 
       <section>
         <h2 className={h2}><Link href={downloadPath(locale)} prefetch={false} className="hover:text-brand-yellow">{DOWNLOAD_COPY[locale].homeCta}</Link></h2>
-        <p className="mt-3 text-pretty text-sm leading-relaxed text-white/75">{DOWNLOAD_COPY[locale].description}</p>
-        <p className="mt-2 text-sm text-white/75">{DOWNLOAD_COPY[locale].free}</p>
-        <a href={GOOGLE_PLAY_URL} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-yellow px-5 py-2 text-sm font-bold text-black hover:bg-brand-yellow-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow">{DOWNLOAD_COPY[locale].storeCta} →</a>
+        <p className="mt-3 text-pretty text-sm leading-relaxed text-white/70">{DOWNLOAD_COPY[locale].description}</p>
+        <p className="mt-2 text-sm text-white/70">{DOWNLOAD_COPY[locale].free}</p>
+        <a href={GOOGLE_PLAY_URL} className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-brand-yellow px-5 py-2 text-sm font-bold text-black hover:bg-brand-yellow-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow">{DOWNLOAD_COPY[locale].storeCta} →</a>
       </section>
 
       <section>
         <h2 className={h2}>{copy.sections.faq}</h2>
         {/* Native disclosure: answers stay in the server HTML (crawlable) and open without JavaScript. */}
-        <div className="mt-4 divide-y divide-white/10">
+        <div className="mt-4 divide-y divide-line">
           {copy.faq.map((item) => (
             <details key={item.q} className="group py-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
                 <span>{item.q}</span>
-                <ChevronDown className="size-4 shrink-0 text-white/60 transition-transform group-open:rotate-180" aria-hidden />
+                <ChevronDown className="size-4 shrink-0 text-white/70 transition-transform group-open:rotate-180" aria-hidden />
               </summary>
-              <p className="mt-2 text-sm leading-relaxed text-white/75">{item.a}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">{item.a}</p>
             </details>
           ))}
         </div>

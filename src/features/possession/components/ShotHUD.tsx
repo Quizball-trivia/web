@@ -61,12 +61,12 @@ export function ShotHUD({
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
           <MatchHudAvatar customization={playerAvatarCustomization} side="player" rankPoints={playerRankPoints} />
           <div className="min-w-0">
-            <div className="hidden truncate text-xs font-bold text-white/85 sm:block">{playerName}</div>
+            <div className="hidden truncate text-xs font-bold text-white sm:block">{playerName}</div>
             <div className="text-2xl font-black leading-6 tabular-nums text-white sm:text-3xl sm:leading-7">{playerGoals}</div>
             <div className="hidden sm:block">
               <AnimatedPointsCounter value={playerPoints} accentClassName="text-brand-yellow" />
             </div>
-            <div className="text-[8px] font-black uppercase leading-none tracking-[0.08em] text-white/45 sm:hidden">
+            <div className="text-xs font-black leading-none text-white/50 sm:hidden">
               {playerPoints} {t('possession.pointsLabel')}
             </div>
           </div>
@@ -75,7 +75,7 @@ export function ShotHUD({
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="mb-1 hidden text-[10px] font-black uppercase tracking-[0.18em] text-brand-orange sm:block"
+            className="mb-1 hidden text-xs font-black text-white/70 sm:block"
           >
             Shot on Goal
           </motion.div>
@@ -87,18 +87,18 @@ export function ShotHUD({
             } ${
               phase === 'shot'
                 ? timeRemaining <= 3 ? 'text-red-500' : 'text-white'
-                : 'text-white/40'
+                : 'text-white/50'
             }`}
           >
             {phase === 'shot' ? timeRemaining : '\u2014'}
           </motion.div>
-          <div className="-mt-0.5 hidden text-[10px] font-black tracking-[0.18em] text-brand-orange/70 sm:block">
+          <div className="-mt-0.5 hidden text-xs font-black text-white/70 sm:block">
             {isPlayerAttacker ? t('possession.youShoot') : t('possession.youSave')}
           </div>
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-3">
           <div className="min-w-0 text-right">
-            <div className="ml-auto hidden truncate text-xs font-bold text-white/85 sm:block">{opponentName}</div>
+            <div className="ml-auto hidden truncate text-xs font-bold text-white sm:block">{opponentName}</div>
             <div className="text-2xl font-black leading-6 tabular-nums text-white sm:text-3xl sm:leading-7">{opponentGoals}</div>
             <div className="hidden sm:block">
               <AnimatedPointsCounter
@@ -107,7 +107,7 @@ export function ShotHUD({
                 accentClassName="text-brand-red-soft"
               />
             </div>
-            <div className="text-[8px] font-black uppercase leading-none tracking-[0.08em] text-white/45 sm:hidden">
+            <div className="text-xs font-black leading-none text-white/50 sm:hidden">
               {opponentPoints} {t('possession.pointsLabel')}
             </div>
           </div>

@@ -12,6 +12,7 @@ import { CspNonceProvider } from "@/contexts/CspNonceContext";
 import { PostHogPageView } from "@/components/PostHogProvider";
 import { AuthSessionBridge } from "@/components/auth/AuthSessionBridge";
 import { AccountScopeSync } from "@/components/auth/AccountScopeSync";
+import { AccountKinds } from "@/features/account-kinds/AccountKinds";
 import type { Locale } from "@/lib/i18n/messages";
 import type { MessageDictionary } from "@/lib/i18n/client-messages";
 import dynamic from "next/dynamic";
@@ -61,6 +62,7 @@ export function Providers({ children, initialLocale, initialMessages, geoCountry
               <OpenedPage />
               <AuthSessionBridge />
               {SEASON_3_ENABLED && <AccountScopeSync />}
+              <AccountKinds />
               <PostHogPageView />
               {children}
               <Toaster />

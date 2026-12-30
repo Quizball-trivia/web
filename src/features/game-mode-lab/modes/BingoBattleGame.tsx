@@ -125,7 +125,7 @@ export function BingoBattleGame({ backHref }: LabProps) {
         youValue={`${yourFilled}/9 squares`}
         oppValue={<OppMiniBoard filled={oppBoard} />}
         centerLabel={
-          <span className="text-[11px] font-bold text-brand-slate-light">
+          <span className="text-xs font-bold text-brand-slate-light">
             {Math.min(queueIdx + 1, bingoQueue.length)}/{bingoQueue.length}
           </span>
         }
@@ -136,9 +136,9 @@ export function BingoBattleGame({ backHref }: LabProps) {
         key={queueIdx}
         initial={{ opacity: 0, y: -10, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="mb-3 rounded-2xl border border-brand-orange/40 bg-brand-orange/10 px-4 py-3 text-center"
+        className="mb-3 rounded-2xl bg-raised px-4 py-3 text-center"
       >
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-orange">
+        <div className="text-xs font-semibold text-white/70">
           Place this player
         </div>
         <div className="text-xl font-extrabold text-white">{player?.name ?? "—"}</div>
@@ -166,14 +166,14 @@ export function BingoBattleGame({ backHref }: LabProps) {
                   : "border-border bg-surface-card hover:bg-surface-card-tint",
               )}
             >
-              <span className="text-[10px] font-semibold leading-tight text-brand-slate-light">
+              <span className="text-xs font-semibold leading-tight text-brand-slate-light">
                 {category}
               </span>
               {filledBy ? (
                 <motion.span
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="text-[11px] font-extrabold leading-tight text-white"
+                  className="text-xs font-extrabold leading-tight text-white"
                 >
                   {filledBy}
                 </motion.span>
@@ -223,7 +223,7 @@ function OppMiniBoard({ filled }: { filled: boolean[] }) {
           key={i}
           className={cn(
             "size-2 rounded-[3px]",
-            isFilled ? "bg-brand-red-soft" : "bg-surface-card-tint",
+            isFilled ? "bg-tictactoe" : "bg-surface-card-tint",
           )}
         />
       ))}

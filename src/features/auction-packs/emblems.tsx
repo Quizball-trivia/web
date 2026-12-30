@@ -73,7 +73,7 @@ const shirt = (body: React.ReactNode) => function Shirt(clip: string) {
 };
 
 const LOOKS: Record<string, PackLook> = {
-  "all-stars": { color: "#1645FF", emblem: stars },
+  "all-stars": { color: "#0643FB", emblem: stars },
   "champions-league": { color: "#101B52", emblem: ring },
   "premier-league": { color: "#5B1A86", emblem: englandCross },
   "la-liga": { color: "#EF6A3A", emblem: horizontal(["#C8102E", "#FFD23F", "#C8102E"]) },
@@ -130,7 +130,7 @@ const LOOKS: Record<string, PackLook> = {
   },
 };
 
-const FALLBACK: PackLook = { color: "#243B44", emblem: stars };
+const FALLBACK: PackLook = { color: "#0D2A4A", emblem: stars };
 
 export function packLook(slug: string): PackLook {
   return LOOKS[slug] ?? FALLBACK;

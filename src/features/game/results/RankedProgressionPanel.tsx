@@ -103,23 +103,23 @@ export function RankedProgressionPanel({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: 0.3 }}
-                  className="border-t border-white/10 pt-3 md:pt-4"
+                  className="border-t border-line pt-3 md:pt-4"
                 >
                     <div className="mb-2 flex items-center justify-between">
-                      <div className="text-xs font-black uppercase tracking-wide text-brand-green-light md:text-sm">{t('results.placementProgress')}</div>
+                      <div className="text-xs font-black text-brand-green-light md:text-sm">{t('results.placementProgress')}</div>
                       <div className="text-xs font-black text-brand-green-bright md:text-sm">{placementPlayed}/{placementRequired}</div>
                     </div>
-                    <div className="relative mb-2 h-3 md:h-4 bg-white/10 rounded-full overflow-hidden">
+                    <div className="relative mb-2 h-3 md:h-4 bg-line/50 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: `${(Math.max(0, placementPlayed - 1) / placementRequired) * 100}%` }}
                       animate={{ width: `${(placementPlayed / placementRequired) * 100}%` }}
                       transition={{ duration: 0.7, ease: 'easeOut' }}
-                      className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brand-green-light to-brand-green-bright"
+                      className="absolute inset-y-0 left-0 rounded-full bg-win"
                     >
                       <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/25 to-transparent h-1/2" />
                     </motion.div>
                   </div>
-                    <div className="text-[11px] font-semibold text-white/60 md:text-xs">
+                    <div className="text-xs font-semibold text-white/70 md:text-xs">
                     {justPlaced
                       ? t('results.placementsComplete')
                       : t('results.placementsRemaining', { n: placementMatchesLeft })
@@ -135,7 +135,7 @@ export function RankedProgressionPanel({
                   className={cn(
                     // No overflow-hidden: it would clip the tier glow into a
                     // hard-edged box. Nothing here needs clipping anymore.
-                    'border-t border-white/10 pt-4 md:pt-6 text-center relative',
+                    'border-t border-line pt-4 md:pt-6 text-center relative',
                     hasServerReveal && revealTierVisual.glow
                   )}
                 >
@@ -167,7 +167,7 @@ export function RankedProgressionPanel({
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 }}
                       >
-                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-white/40 md:text-xs">{t('results.yourRank')}</div>
+                        <div className="mb-1 text-xs font-bold text-white/50 md:text-xs">{t('results.yourRank')}</div>
                       </motion.div>
                     </>
                   ) : (
@@ -175,9 +175,9 @@ export function RankedProgressionPanel({
                       <motion.div
                         animate={{ rotate: 360 }}
                         transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-                        className="size-10 rounded-full border-3 border-white/10 border-t-[#58CC02]"
+                        className="size-10 rounded-full border-3 border-line border-t-[#4BC81E]"
                       />
-                      <div className="text-xs font-bold text-white/50 md:text-sm">{t('results.calculatingRank')}</div>
+                      <div className="text-xs font-bold text-white/70 md:text-sm">{t('results.calculatingRank')}</div>
                     </div>
                   )}
                 </motion.div>
@@ -269,8 +269,7 @@ export function RankedProgressionPanel({
                       initial={{ opacity: 0, y: 8, scale: 0.7 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ delay: 0.25, type: 'spring', stiffness: 260, damping: 16 }}
-                      className="mt-3 font-poppins text-[12px] font-semibold uppercase tracking-wide text-brand-yellow sm:text-[14px]"
-                      style={{ textShadow: '0 2px 0 rgba(0,0,0,0.45)' }}
+                      className="mt-3 font-poppins text-xs font-semibold text-brand-yellow sm:text-sm"
                     >
                       {t('results.rankUnlocked')}
                     </motion.div>
@@ -295,8 +294,7 @@ export function RankedProgressionPanel({
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 }}
-                      className="mt-3 font-poppins text-[12px] font-semibold uppercase tracking-wide text-brand-red sm:text-[14px]"
-                      style={{ textShadow: '0 2px 0 rgba(0,0,0,0.45)' }}
+                      className="mt-3 font-poppins text-xs font-semibold text-brand-red sm:text-sm"
                     >
                       {t('results.rankLost')}
                     </motion.div>
@@ -308,26 +306,25 @@ export function RankedProgressionPanel({
 
           <div className="flex flex-col items-center text-center">
             <div
-              className="font-poppins font-semibold uppercase text-white text-[11px] sm:text-[13px] md:text-[14px]"
+              className="font-poppins font-semibold text-white text-xs sm:text-sm md:text-sm"
               style={{ opacity: 0.6 }}
             >
               {t('results.newRank')}
             </div>
             <div className="mt-1 flex items-baseline gap-2 sm:gap-3">
-              <span className="font-poppins font-semibold tabular-nums leading-none text-brand-green text-[28px] sm:text-[36px] md:text-[44px]">
+              <span className="font-poppins font-bold tabular-nums leading-none text-brand-green text-3xl sm:text-4xl md:text-4xl">
                 <AnimatedCounter from={oldRP} to={newRP} delay={0.5} />
-                <span className="ml-1 text-[18px] sm:text-[24px] md:text-[28px]">RP</span>
+                <span className="ml-1 text-xl sm:text-3xl md:text-3xl">RP</span>
               </span>
               {rpChange !== 0 && (
                 <motion.span
                   initial={{ opacity: 0, y: -6, scale: 0.6 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.9, type: 'spring', stiffness: 260, damping: 14 }}
-                  className="font-poppins font-semibold leading-none text-[18px] sm:text-[22px] md:text-[26px]"
+                  className="font-poppins font-bold leading-none text-xl sm:text-xl md:text-3xl"
                   style={{
-                    color: rpChange > 0 ? '#FFE500' : '#FF4B4B',
-                    textShadow: '0 3px 0 rgba(0,0,0,0.55)',
-                  }}
+                    color: rpChange > 0 ? '#FFE500' : '#FF6660',
+                    }}
                 >
                   {rpChange > 0 ? '+' : ''}{rpChange}
                 </motion.span>
@@ -376,7 +373,7 @@ export function RankedProgressionPanel({
           </div>
 
           <div
-            className="mt-3 text-center font-poppins font-semibold uppercase text-white text-[12px] sm:text-[14px] md:text-[16px]"
+            className="mt-3 text-center font-poppins font-semibold text-white text-xs sm:text-sm md:text-base"
             style={{ opacity: 0.55 }}
           >
             {rpTierInfo.pointsToNext !== null
@@ -412,8 +409,8 @@ export function RewardChip({
       initial={{ opacity: 0, y: 18, scale: 0.4 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay, type: 'spring', stiffness: 320, damping: 15 }}
-      className="relative mt-4 inline-flex items-center gap-2 overflow-hidden rounded-full px-4 py-1.5 font-poppins font-semibold tabular-nums leading-none text-[17px] sm:py-2 sm:text-[21px]"
-      style={{ backgroundColor: bg, color: '#071013' }}
+      className="relative mt-4 inline-flex items-center gap-2 overflow-hidden rounded-full px-4 py-1.5 font-poppins font-semibold tabular-nums leading-none text-base sm:py-2 sm:text-xl"
+      style={{ backgroundColor: bg, color: '#03101F' }}
     >
       {icon && (
         <motion.span
@@ -428,7 +425,7 @@ export function RewardChip({
       <span className="inline-flex items-baseline">
         +<AnimatedCounter from={0} to={amount} delay={delay + 0.15} />
         {suffix && (
-          <span className="ml-1 text-[13px] font-black sm:text-[15px]">{suffix}</span>
+          <span className="ml-1 text-sm font-black sm:text-base">{suffix}</span>
         )}
       </span>
       <motion.span
@@ -447,7 +444,7 @@ export function CoinRewardChip({ amount, delay }: { amount: number; delay: numbe
 }
 
 function QpRewardChip({ amount, delay }: { amount: number; delay: number }) {
-  return <RewardChip amount={amount} delay={delay} bg="#1CB0F6" suffix="QP" />;
+  return <RewardChip amount={amount} delay={delay} bg="#7FA4FF" suffix="QP" />;
 }
 
 /**
@@ -473,7 +470,7 @@ function TierEndMarker({ label, align }: { label: string; align: 'left' | 'right
           Without this, the centered label is clipped off-screen on mobile. */}
       <span
         className={cn(
-          'absolute bottom-full mb-2 max-w-[42vw] truncate font-poppins font-semibold uppercase tracking-wide text-white text-[11px] sm:text-[13px] md:text-[14px]',
+          'absolute bottom-full mb-2 max-w-[42vw] truncate font-poppins font-semibold text-white text-xs sm:text-sm md:text-sm',
           align === 'left' ? 'left-0 text-left' : 'right-0 text-right',
         )}
         style={{ opacity: 0.78 }}
