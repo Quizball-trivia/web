@@ -39,6 +39,8 @@ jobs:
             echo "::warning::No preview for this commit (Railway said: $state)."
             exit 0
           fi
+          # A reopened request keeps its old green status while Railway builds the copy again.
+          curl -sf -o /dev/null --max-time 60 --retry 40 --retry-delay 15 --retry-all-errors "$ADDRESS/api/geo" || { echo "::warning::$ADDRESS does not answer."; exit 0; }
           id=$(jq -n --arg sha "$SHA" '{ref: $sha, environment: "preview", transient_environment: true, auto_merge: false, required_contexts: []}' |
             gh api "repos/$REPO/deployments" --input - --jq .id)
           gh api "repos/$REPO/deployments/$id/statuses" -f state=success -f environment_url="$ADDRESS" --silent
