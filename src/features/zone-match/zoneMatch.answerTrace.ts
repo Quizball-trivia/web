@@ -12,6 +12,8 @@ export interface AnswerTrace {
   presses: number;
   pressMs: number | null;
   lastPressMs: number | null;
+  /** Whether any press came while the answers were open. */
+  pressedOpen: boolean;
   clicks: number;
   clickMs: number | null;
   sentMs: number | null;
@@ -25,7 +27,7 @@ export interface AnswerTrace {
 export type AnswerTraceReason = 'answered' | 'no_press' | 'pressed_early' | 'pressed_late' | 'press_without_click' | 'click_ignored' | 'refused' | 'server_error' | 'no_reply';
 
 export const newTrace = (key: number, openAt: number, closeAt: number, now: number): AnswerTrace => ({
-  key, openAt, closeAt, seenMs: Math.round(now - openAt), presses: 0, pressMs: null, lastPressMs: null, clicks: 0, clickMs: null,
+  key, openAt, closeAt, seenMs: Math.round(now - openAt), presses: 0, pressMs: null, lastPressMs: null, pressedOpen: false, clicks: 0, clickMs: null,
   sentMs: null, retries: 0, error: null, gapMs: 0, hidden: false,
 });
 
@@ -36,8 +38,7 @@ export function traceReason(t: AnswerTrace, answered: boolean): AnswerTraceReaso
   if (answered) return 'answered';
   if (t.sentMs !== null) return t.error === null ? 'no_reply' : isRefusal(t.error) ? 'refused' : 'server_error';
   if (t.presses === 0) return 'no_press';
-  if ((t.lastPressMs ?? 0) < 0) return 'pressed_early';
-  if ((t.pressMs ?? 0) > t.closeAt - t.openAt) return 'pressed_late';
+  if (!t.pressedOpen) return (t.lastPressMs ?? 0) < 0 ? 'pressed_early' : 'pressed_late';
   return t.clicks === 0 ? 'press_without_click' : 'click_ignored';
 }
 
