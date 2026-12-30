@@ -3443,6 +3443,7 @@
     "draftTurn": "Sıra {turn}",
     "draftBlock": "Engelle: {pack}",
     "draftPick": "Engellenecek paketi seç",
+    "draftRefused": "Engelleme sayılmadı. Yeniden bir paket seç.",
     "draftBlockedBy": "Engelleyen: {name}",
     "dealYours": "Seçim senin",
     "dealTheirs": "{name} seçiyor",

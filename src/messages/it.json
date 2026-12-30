@@ -3406,6 +3406,7 @@
     "draftTurn": "Turno {turn}",
     "draftBlock": "Blocca {pack}",
     "draftPick": "Tocca il pacchetto da bloccare",
+    "draftRefused": "Il blocco non è valido. Scegli di nuovo un pacchetto.",
     "draftBlockedBy": "Bloccato da {name}",
     "dealYours": "Scegli tu",
     "dealTheirs": "{name} sta scegliendo",

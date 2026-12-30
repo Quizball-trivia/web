@@ -102,7 +102,7 @@ const DRAFT_PACKS: [string, string][] = [['premier-league', 'Premier League'], [
 const DRAFT_TURN_MS = 10_000;
 
 /** The pack draft, played by the page: the three others block one after a few seconds, the viewer when he does (or time runs out). */
-function DraftDemo({ state, onDone }: { state: Auction2State; onDone: () => void }) {
+function DraftDemo({ state, onDone }: { state: Auction2State; onDone: (pack: (typeof DRAFT_PACKS)[number]) => void }) {
   const [setup] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const turn = Math.min(state.seats.length, Math.max(1, Number(params.get('turn')) || 2)) - 1;
@@ -129,7 +129,7 @@ function DraftDemo({ state, onDone }: { state: Auction2State; onDone: () => void
       selfSeatId={state.seats[0].seatId}
       serverOffsetMs={0}
       onBan={ban}
-      onDone={setup.hold ? () => {} : onDone}
+      onDone={setup.hold ? () => {} : () => onDone(DRAFT_PACKS.find(([slug]) => !bans.some((entry) => entry.slug === slug)) ?? DRAFT_PACKS[0])}
     />
   );
 }
@@ -200,6 +200,7 @@ function Stages() {
   const [penalties, setPenalties] = useState(false);
   // The formation screen as it opens after the pack draft (`?settled=1`).
   const [settled, setSettled] = useState(false);
+  const [[packSlug, packTitle], setPack] = useState<readonly [string, string]>(['la-liga', 'La Liga']);
   useEffect(() => { setSettled(new URLSearchParams(window.location.search).get('settled') === '1'); }, []);
   const [managerLot, setManagerLot] = useState(false);
   const [dealLot, setDealLot] = useState(false);
@@ -445,9 +446,9 @@ function Stages() {
           <Auction2SearchShowdownDemo key={openedAt} wall={wall} onDone={holdShowdown ? undefined : () => { setOpenedAt(Date.now()); setScreen('formation'); }} />
         </div>
       ) : <Auction2SearchShowdownDemo key={openedAt} wall={wall} onDone={holdShowdown ? undefined : () => { setOpenedAt(Date.now()); setScreen('formation'); }} />)}
-      {screen === 'draft' && <DraftDemo key={openedAt} state={state} onDone={() => { setSettled(true); setOpenedAt(Date.now()); setScreen('formation'); }} />}
+      {screen === 'draft' && <DraftDemo key={openedAt} state={state} onDone={([slug, title]) => { setPack([slug, title]); setSettled(true); setOpenedAt(Date.now()); setScreen('formation'); }} />}
       {screen === 'formation' && (
-        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="La Liga" packSlug="la-liga" settled={settled} drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
+        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle={packTitle} packSlug={packSlug} settled={settled} drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
       )}
       {screen === 'bidding' && dealLot && <DealDemo state={state} emotes={emoteProps} />}
       {screen === 'bidding' && !dealLot && <PreviewAudio state={bidding} />}

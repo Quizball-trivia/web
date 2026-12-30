@@ -3443,6 +3443,7 @@
     "draftTurn": "الدور {turn}",
     "draftBlock": "احظر {pack}",
     "draftPick": "اضغط على الحزمة التي تريد حظرها",
+    "draftRefused": "لم يُحتسب الحظر. اختر حزمة مرة أخرى.",
     "draftBlockedBy": "حظرها {name}",
     "dealYours": "الاختيار لك",
     "dealTheirs": "{name} يختار",

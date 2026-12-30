@@ -3443,6 +3443,7 @@
     "draftTurn": "Ход {turn}",
     "draftBlock": "Заблокировать: {pack}",
     "draftPick": "Нажми на набор для блокировки",
+    "draftRefused": "Блокировка не засчитана. Выбери набор ещё раз.",
     "draftBlockedBy": "Блокирует: {name}",
     "dealYours": "Выбор за тобой",
     "dealTheirs": "Выбирает {name}",
