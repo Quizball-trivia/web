@@ -81,6 +81,22 @@ export interface Auction2Seat {
   paid: Record<string, number>;
 }
 
+/** One very general thing about the mystery player. */
+export type Auction2DealClue =
+  | { kind: 'region'; value: 'europe' | 'south_america' | 'north_america' | 'africa' | 'asia' | 'oceania' }
+  /** The decade he was born in: 1980. */
+  | { kind: 'born'; value: number }
+  | { kind: 'position'; value: NonNullable<Auction2Footballer['position']> }
+  | { kind: 'career'; value: 'playing' | 'retired' };
+export type Auction2DealPick = 'named' | 'mystery';
+export interface Auction2LastDeal {
+  seatId: string;
+  named: { footballer: Auction2Footballer; price: number };
+  /** `footballer` is null until he has chosen. */
+  mystery: { footballer: Auction2Footballer | null; price: number; clues: Auction2DealClue[] };
+  pick: Auction2DealPick | null;
+}
+
 export interface Auction2Lot {
   lotId: string;
   lotIndex: number;
@@ -106,6 +122,8 @@ export interface Auction2Lot {
   penalties: { seatId: string; amount: number }[];
   /** The silent auction: when the numbers can be written, and who has written one. How much is in `bids`, once it is settled. */
   silent?: { from: string; seatIds: string[] };
+  /** The last deal: the only manager who still needs a player here chooses between two cards. */
+  deal?: Auction2LastDeal;
 }
 
 /** What the table can see of the pack while it is being bought. */

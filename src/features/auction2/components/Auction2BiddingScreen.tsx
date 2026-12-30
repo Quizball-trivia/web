@@ -21,10 +21,12 @@ import { SQUAD_BESIDE_GAP, SQUAD_BOARD_H, WALL_SQUAD_W, squadBeside, squadStripF
 import { WAIT_GAME_LOTS, clockTotalMs, foldCost, lotsToSitOut, paceServer, type RatingBand } from '../pace';
 import { FirstHint, RatingGame, ReactionButton, RoomNotices, useSeatNotices } from './Auction2RoomExtras';
 import { styleEffect, styleName } from '../managers';
-import { POSITIONS, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
+import { POSITIONS, type Auction2DealPick, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
+import { LastDealDock, LastDealStage, useLastDeal } from './Auction2LastDeal';
+import { DEAL_FLIGHT_MS, dealRoomBelow } from '../lastDeal';
 import { Auction2ManagerBar, MANAGER_BAR_GAP } from './Auction2ManagerBar';
 import { AuctionRoom } from './AuctionRoom';
 import { BotTakeoverTag } from './BotTakeover';
@@ -40,6 +42,8 @@ interface Auction2BiddingScreenProps {
   errorMessage?: string | null;
   onBid: (amount: number) => void;
   onOut: () => void;
+  /** The last deal: the card he takes. */
+  onDeal?: (pick: Auction2DealPick) => void;
   /** The silent auction: the number he has written, as the server holds it. */
   sealedHeld?: { lotId: string; amount: number } | null;
   /** Every emote he has, once he has bought any. */
@@ -74,6 +78,7 @@ function BiddingRoom({
   errorMessage,
   onBid,
   onOut,
+  onDeal,
   sealedHeld = null,
   emotes,
   onReact,
@@ -89,14 +94,16 @@ function BiddingRoom({
   // "Guess the rating": only for a manager whose line is full and who has a while to wait. It stays on this screen.
   const [ratingPick, setRatingPick] = useState<{ lotId: string; band: RatingBand } | null>(null);
   const picked = lot && ratingPick?.lotId === lot.lotId ? ratingPick.band : null;
-  const ratingGame = lot && (picked || (lot.resolution === null && lotsToSitOut(state, selfSeat, lot) >= WAIT_GAME_LOTS))
+  const deal = lot?.deal ?? null;
+  const dealChoice = useLastDeal(lot, selfSeat, serverOffsetMs, onDeal);
+  const ratingGame = lot && !deal && (picked || (lot.resolution === null && lotsToSitOut(state, selfSeat, lot) >= WAIT_GAME_LOTS))
     ? <RatingGame lot={lot} picked={picked} onPick={(band) => setRatingPick({ lotId: lot.lotId, band })} />
     : null;
   // One rule at a time, each the first time it matters: the lines, the manager lots, and money that will be left over.
   const firstLot = lot !== null && lot.lotIndex <= 2 && lot.resolution === null;
   const coachLot = lot?.positionGroup === 'MGR' && lot.resolution === null;
   const lastLine = lot?.positionGroup === 'FWD' && lot.resolution === null && Boolean(selfSeat && selfSeat.budget > 12 * state.rules.minBid);
-  const hint = coachLot
+  const hint = deal ? null : coachLot
     ? <FirstHint id="coach" show text={t('auction2.hintCoach')} />
     : lastLine
       ? <FirstHint id="leftover" show text={t(state.friendly ? 'auction2.hintLeftoverFriendly' : 'auction2.hintLeftoverRanked')} />
@@ -116,6 +123,8 @@ function BiddingRoom({
   const [landedLotId, setLandedLotId] = useState<string | null>(null);
   const signingLotId = signedBy && lot ? lot.lotId : null;
   const signedId = signedBy && lot ? lot.footballer.id : null;
+  // (After the last deal both cards are turned over first.)
+  const flightMs = deal ? DEAL_FLIGHT_MS : 600;
   useEffect(() => {
     if (!signingLotId || !signedId) return;
     const id = window.setTimeout(() => {
@@ -128,9 +137,9 @@ function BiddingRoom({
       if (!from || !to || still || cut) setLandedLotId(signingLotId);
       else setFlight({ lotId: signingLotId, from, to });
       // The settled lot is on screen two seconds: he sets off as the hammer's second knock lands, and is in his slot before the next lot.
-    }, 600);
+    }, flightMs);
     return () => window.clearTimeout(id);
-  }, [signedId, signingLotId]);
+  }, [flightMs, signedId, signingLotId]);
   const flying = flight !== null && flight.lotId === signingLotId;
   const landed = signingLotId !== null && landedLotId === signingLotId;
   // How much of the room the controls cover, so the room can frame itself in the rest.
@@ -165,6 +174,8 @@ function BiddingRoom({
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
   }, [webgl, sideways]);
   const low = insets.height < 480;
+  // Under the header: on a narrow screen its two lines, on a wider one its one.
+  const dealTop = insets.width >= 576 ? (low ? 48 : 60) : 88;
   // An upright phone: the managers' names and numbers stand in a bar over the controls, where all of them can be read.
   const bar = insets.width > 0 && insets.width < 576 && !sideways;
   // A laptop: too low for the squad on the wall, wide enough to keep it beside the room. Only a phone has to open it.
@@ -254,7 +265,9 @@ function BiddingRoom({
 
   const dock = (
     <>
-            {lot ? (
+            {lot && deal ? (
+              <LastDealDock state={state} lot={lot} deal={deal} selfSeat={selfSeat} choice={dealChoice} errorMessage={errorMessage} />
+            ) : lot ? (
               <RoomDock state={state} lot={lot} selfSeat={selfSeat} errorMessage={errorMessage} onBid={onBid} onOut={onOut} sealedHeld={sealedHeld} ratingGame={ratingGame} />
             ) : (
               <div className="flex items-center justify-center gap-3 py-3 text-white">
@@ -288,7 +301,7 @@ function BiddingRoom({
             compact={low}
             noPlates={bar}
             reactions={muted ? undefined : reactions}
-            photoRef={photoRef}
+            photoRef={deal ? undefined : photoRef}
             photoGone={flying || landed}
             wallSquad={beside ? null : wideSquad}
           />
@@ -327,6 +340,19 @@ function BiddingRoom({
         </div>
 
         {beside && wideSquad && <SquadBeside height={beside.height}>{wideSquad}</SquadBeside>}
+
+        {/* The last deal hangs over the darkened wall; the managers stay in the light under it. */}
+        {lot && deal && insets.height > 0 && (
+          <div
+            key={lot.lotId}
+            inert={sheetOpen}
+            // (Only the cards take taps: the managers and the squad behind it still open.)
+            className="pointer-events-none absolute left-0 top-0 z-[5] flex flex-col bg-gradient-to-b from-black/95 via-black/80 to-transparent"
+            style={{ right: beside?.inset ?? insets.side, bottom: insets.controls + insets.strip + insets.bar, paddingTop: dealTop, paddingBottom: dealRoomBelow(insets.height - insets.controls - insets.strip - insets.bar - dealTop) }}
+          >
+            <LastDealStage state={state} lot={lot} deal={deal} choice={dealChoice} photoRef={photoRef} photoGone={flying || landed} className="min-h-0 w-full flex-1 pt-1" />
+          </div>
+        )}
 
         {/* A manager dropped, came back or left: said once, under the header, where it covers nobody. */}
         <RoomNotices notices={notices} className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-30 @xl:top-[calc(env(safe-area-inset-top)+4.25rem)]" />
@@ -465,7 +491,13 @@ function BiddingRoom({
 
         <div className="grid flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section className="flex min-h-[380px] flex-col rounded-3xl bg-black/30 p-4 backdrop-blur-sm sm:p-6">
-            {lot ? (
+            {lot && deal ? (
+              <>
+                <div className="mb-3"><LotClock wide lot={lot} totalMs={clockTotalMs(state.rules, lot)} serverOffsetMs={serverOffsetMs} /></div>
+                <LastDealStage key={lot.lotId} state={state} lot={lot} deal={deal} choice={dealChoice} photoRef={photoRef} photoGone={flying || landed} className="h-[26rem]" />
+                <div className="mt-3"><LastDealDock state={state} lot={lot} deal={deal} selfSeat={selfSeat} choice={dealChoice} errorMessage={errorMessage} /></div>
+              </>
+            ) : lot ? (
               <LotPanel
                 state={state}
                 lot={lot}

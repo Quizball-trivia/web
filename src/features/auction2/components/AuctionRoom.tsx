@@ -187,7 +187,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   const still = useReducedMotion();
 
   const indexOf = (seatId: string | null | undefined) => seats.findIndex((seat) => seat.seatId === seatId);
-  const leader = draft ? indexOf(draft.turnSeatId) : lot && lot.resolution === null ? indexOf(lot.highestBidderSeatId) : -1;
+  const leader = draft ? indexOf(draft.turnSeatId) : lot && lot.resolution === null ? indexOf(lot.deal?.seatId ?? lot.highestBidderSeatId) : -1;
   const winner = lot && lot.resolution !== null && lot.resolution !== 'unsold' ? indexOf(lot.winnerSeatId) : -1;
   const lastBid = lot && lot.bids.length > 0 ? lot.bids[lot.bids.length - 1] : null;
   const bidCount = lot?.bids.length ?? 0;
@@ -463,7 +463,8 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
   }, []);
   useEffect(() => { stage.current.onFrame = onFrame; }, [onFrame]);
 
-  const footballer = lot?.footballer ?? null;
+  // (The last deal hangs its own two cards over the room.)
+  const footballer = lot?.deal ? null : lot?.footballer ?? null;
   const verdict = lot ? saleVerdict(state, lot) : null;
   // Over a celebration, not on it.
   const stampTop = celebration ? ({ '--stamp-top': `${insetTop + 6}px` } as CSSProperties) : {};
@@ -718,7 +719,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
       )}
 
       <AnimatePresence>
-        {lot && lot.resolution !== null && (
+        {lot && lot.resolution !== null && !lot.deal && (
           <motion.div
             key={`${lot.lotId}-stamp`}
             initial={{ opacity: 0, scale: 2.6, rotate: -18 }}
