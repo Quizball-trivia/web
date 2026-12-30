@@ -200,7 +200,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
               <input className="in" maxLength={26} placeholder="Slogan or web address" value={shownBrand.line} onChange={(event) => setBrand({ ...shownBrand, line: event.target.value }, !signedIn)} />
             </label>
             <div className="colour"><span className="f">Board colour</span><Swatches value={shownBrand.bg} onPick={(bg) => setBrand(withColor(shownBrand, bg), !signedIn)} /></div>
-            <ImagePicker creative={shownBrand} onChange={setBrand} addLabel="Upload a logo" changeLabel="Change logo" dark />
+            <ImagePicker creative={shownBrand} onChange={(next) => setBrand(next, !signedIn)} addLabel="Upload a logo" changeLabel="Change logo" dark />
           </div>
           {traffic ? (
             <dl className="figures">
