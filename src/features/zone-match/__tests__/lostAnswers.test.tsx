@@ -105,13 +105,16 @@ describe("a tap on an answer that used to be lost", () => {
   });
 });
 
+/** From the opening of the answers until the server takes none any more. */
+const CLOSED = MCQ_MS + LATE_ANSWER_MS;
+
 describe("how a missed answer is reported", () => {
-  const trace = (patch: object) => ({ ...newTrace(1, 0, 7_800, -2_000), ...patch });
+  const trace = (patch: object) => ({ ...newTrace(1, 0, CLOSED, -2_000), ...patch });
   it.each([
     ["no_press", {}],
     ["pressed_early", { presses: 1, pressMs: -300, lastPressMs: -300 }],
-    ["pressed_late", { presses: 1, pressMs: 7_900, lastPressMs: 7_900 }],
-    ["pressed_late", { presses: 2, pressMs: -300, lastPressMs: 7_900 }],
+    ["pressed_late", { presses: 1, pressMs: CLOSED + 100, lastPressMs: CLOSED + 100 }],
+    ["pressed_late", { presses: 2, pressMs: -300, lastPressMs: CLOSED + 100 }],
     ["press_without_click", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, pressedOpen: true }],
     ["click_ignored", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, pressedOpen: true, clicks: 1, clickMs: 2_050 }],
     ["no_reply", { presses: 1, pressMs: 2_000, lastPressMs: 2_000, clicks: 1, clickMs: 2_050, sentMs: 2_051 }],
@@ -172,9 +175,9 @@ describe("how a missed answer is reported", () => {
   });
 
   it.each([
-    ["during the reading time and after the close", [-300, 7_900], "pressed_late"],
+    ["during the reading time and after the close", [-300, CLOSED + 100], "pressed_late"],
     ["during the reading time and while open", [-300, 2_000], "press_without_click"],
-    ["while open and after the close", [2_000, 7_900], "press_without_click"],
+    ["while open and after the close", [2_000, CLOSED + 100], "press_without_click"],
   ])("presses %s", (_, times, reason) => {
     const now = { ms: 0 };
     const option = document.createElement("button");
