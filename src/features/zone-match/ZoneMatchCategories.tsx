@@ -95,14 +95,21 @@ function CategoryMark({ category, size }: { category: Category | null; size: num
 }
 
 /** "CATEGORY · World Cup", as the question's header (the pill) and over the card step: testers could not find it. */
-export function CategoryBanner({ category, name, label, compact = false }: { category: Category | null; name: string; label?: string; compact?: boolean }) {
+export function CategoryBanner({ category, name, label, compact = false, wrap = false }: {
+  category: Category | null;
+  name: string;
+  label?: string;
+  compact?: boolean;
+  /** Little width (the question's clock stands beside it): a long name takes two lines, and the narrowest phones drop the mark. */
+  wrap?: boolean;
+}) {
   const { c } = useZoneCopy();
   return (
     <span className="flex min-w-0 items-center justify-center gap-2.5" data-zm-category-banner>
-      <CategoryMark category={category} size={compact ? 34 : 44} />
+      <span className={cn('shrink-0', wrap && 'max-[359px]:hidden')}><CategoryMark category={category} size={compact ? 34 : 44} /></span>
       <span className="min-w-0 text-left leading-none">
         <span className="block truncate text-xs text-white/70" style={poppins}>{label ?? c.banner.category}</span>
-        <span className="mt-0.5 block truncate text-base text-white sm:text-lg" style={poppins}>{name}</span>
+        <span className={cn('mt-0.5 text-base text-white sm:text-lg', wrap ? 'line-clamp-2 leading-tight' : 'block truncate')} style={poppins}>{name}</span>
       </span>
     </span>
   );

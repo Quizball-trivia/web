@@ -46,6 +46,28 @@ describe.each(["play", "shootout"] as const)("a question's reading time (%s)", (
   });
 });
 
+it("a normal round shows the clock beside the category, red for the last three seconds until you answer", async () => {
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
+  const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
+  const state = { ...IDLE, stage: "play", duelNo: 1, battleStep: "mcq", advanceAt: MCQ_READ_MS + MCQ_MS, mcq, possession: { attacker: "player", zone: "centre" } } as unknown as MatchState;
+  const client = new QueryClient();
+  const at = (now: number, patch: object = {}) => <QueryClientProvider client={client}><ZoneMatchStage state={{ ...state, ...patch } as MatchState} now={now} player={seat("You")} opponent={seat("Them")} muted onToggleMute={noop} onQuit={noop} onAnswer={noop} onGuess={noop} onChooseCard={noop} onLiveCard={noop} onReaction={noop} onHomeCategory={noop} onPickCategory={noop} /></QueryClientProvider>;
+  const { container, rerender } = render(at(0));
+  const clock = () => {
+    const el = container.querySelector<HTMLElement>("[data-question-timer]")!;
+    return [el.textContent, el.dataset.questionTimer];
+  };
+  expect(clock()).toEqual(["07", "running"]);
+  await act(async () => rerender(at(MCQ_READ_MS + MCQ_MS - 3_500)));
+  expect(clock()).toEqual(["04", "running"]);
+  await act(async () => rerender(at(MCQ_READ_MS + MCQ_MS - 2_500)));
+  expect(clock()).toEqual(["03", "urgent"]);
+  await act(async () => rerender(at(MCQ_READ_MS + MCQ_MS - 2_500, { mcq: { ...mcq, answers: { ...mcq.answers, player: 1 } } })));
+  expect(clock()).toEqual(["03", "running"]);
+  await act(async () => rerender(at(MCQ_READ_MS + MCQ_MS, { battleStep: "mcqReveal", advanceAt: MCQ_READ_MS + MCQ_MS + 3_000 })));
+  expect(clock()).toEqual(["00", "running"]);
+});
+
 it("a penalty's card clock is over once the answers are revealed: it never counts up again", async () => {
   window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
   const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
