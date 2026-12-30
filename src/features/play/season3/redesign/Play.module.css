@@ -237,37 +237,35 @@
   background: var(--paper);
 }
 .rk[data-play-card="auction"] {
-  --paper: #6b2fb3;
-  --poster: url("/assets/play-redesign/matchday/flat/auction.webp");
+  --paper: var(--color-auction);
+  --poster: url("/assets/play-redesign/matchday/cut/auction.webp");
+  --ratio: 598 / 425;
   color: #fff4da;
 }
 .rk[data-play-card="match"] {
-  --paper: #4BC81E;
-  --poster: url("/assets/play-redesign/matchday/flat/kick-off.webp");
+  --paper: var(--color-kickoff);
+  --poster: url("/assets/play-redesign/matchday/cut/kick-off.webp");
+  --ratio: 753 / 504;
 }
 .rk[data-play-card="mini-football-grid"] {
-  --paper: #FF6660;
-  --poster: url("/assets/play-redesign/matchday/flat/tic-tac-toe.webp");
+  --paper: var(--color-tictactoe);
+  --poster: url("/assets/play-redesign/matchday/cut/tic-tac-toe.webp");
+  --ratio: 405 / 387;
   color: #fff4da;
 }
-/* Keep the printed artwork separate from live ranks, translated copy and video. */
+/* The artwork is cut out (no background of its own), so it sits on any card colour without an edge or a fade. */
 .rk::before {
   content: "";
   position: absolute;
   pointer-events: none;
   z-index: -1;
   inset: auto 0 0;
-  width: 100%;
-  aspect-ratio: 1;
-  background: var(--poster) center bottom / cover no-repeat;
-  mask-image: linear-gradient(transparent, black 17%);
+  aspect-ratio: var(--ratio);
+  background: var(--poster) center / 100% 100% no-repeat;
 }
-.rk[data-play-card="mini-football-grid"]::before {
-  background-color: #dd3f40;
-  background-position: center calc(50% - min(1.5cqw, 17px));
-}
-.rk[data-play-card="auction"]::before {
-  background-size: 112%;
+/* The gavel runs off the card's edge: it has to be the edge it was drawn for. */
+.rk:dir(rtl)::before {
+  transform: scaleX(-1);
 }
 .rk > span {
   position: absolute;
@@ -366,15 +364,16 @@
   .rankSlot:not(:first-child) svg { width: 12px; height: 12px; }
 }
 @container play (max-width: 345px) {
-  .rankSlot:first-child em { font-size: 0.75rem; gap: 4px; padding-inline: 7px; }
+  .rankSlot:first-child em { font-size: 10px; gap: 4px; padding-inline: 7px; }
   .rankSlot:not(:first-child) em { padding-inline: 5px; gap: 2px; }
   .rankSlot:not(:first-child) em svg { width: 10px; height: 10px; }
   .rankSlot:not(:first-child) .points,
   .rankSlot:not(:first-child) em .players { padding-inline-start: 3px; }
 }
 .fr {
-  --paper: #0643FB;
-  --poster: url("/assets/play-redesign/matchday/flat/friendly.webp");
+  --paper: var(--color-friends);
+  --poster: url("/assets/play-redesign/matchday/cut/friendly.webp");
+  --ratio: 582 / 474;
   color: #fff4da;
   grid-column: 1/-1;
   height: auto;
@@ -519,7 +518,8 @@
   }
   .fr {
     min-height: 118px;
-    padding: 12px 14px;
+    padding: 12px 5%;
+    align-items: center;
   }
   .rankSlot:first-child .format { font-size: clamp(10px, 3.2cqw, 12px); max-width: 62%; }
   .rankSlot:first-child .rk b {
@@ -528,67 +528,21 @@
   .rankSlot:first-child .rk[data-play-card="mini-football-grid"] b {
     font-size: min(34px, 7.3cqw);
   }
-  .rankSlot:first-child .rk::before {
-    left: auto;
-    width: min(52%, 168px);
-    bottom: -7px;
-    mask-image: linear-gradient(90deg, transparent, black 19%);
-  }
-  .rankSlot:not(:first-child) .rk::before {
-    height: 145px;
-    max-width: 158px;
-    left: auto;
-    background-size: cover;
-    background-position: center 65%;
-    mask-image: linear-gradient(transparent 3%, black 28%), linear-gradient(90deg, transparent, black 9%);
-    mask-composite: intersect;
-  }
-  .rankSlot:not(:first-child) .rk[data-play-card="match"]::before {
-    max-width: 155px;
-    bottom: 0;
-  }
-  .rankSlot:not(:first-child) .rk[data-play-card="mini-football-grid"]::before {
-    background-position: center calc(50% - 12px);
-    mask-image: linear-gradient(transparent, black 14%), linear-gradient(90deg, transparent, black 10%);
-  }
-  .frMain > span {
-    width: 66%;
-  }
-  .fr:dir(rtl)::before {
-    transform: scaleX(-1);
-  }
-  /* Mirrored by position and mask only: the posters carry lettering that must not read backwards. */
-  .rankSlot:first-child .rk:dir(rtl)::before {
-    left: 0;
-    right: auto;
-    mask-image: linear-gradient(270deg, transparent, black 19%);
-  }
-  .rankSlot:not(:first-child) .rk:dir(rtl)::before {
-    left: 0;
-    right: auto;
-    mask-image: linear-gradient(transparent 3%, black 28%), linear-gradient(270deg, transparent, black 9%);
-  }
-  .rankSlot:not(:first-child) .rk[data-play-card="mini-football-grid"]:dir(rtl)::before {
-    mask-image: linear-gradient(transparent, black 14%), linear-gradient(270deg, transparent, black 10%);
-  }
-  .fr::before {
+  /* Every picture stands whole in the card's end corner. */
+  .body .rk::before {
     inset-inline: auto 0;
-    width: min(36%, 127px);
-    bottom: -13px;
-    background-position: center calc(50% - 13px);
-    mask-image: linear-gradient(90deg, transparent, black 25%), linear-gradient(transparent, black 25%);
-    mask-composite: intersect;
   }
-}
-@container play (min-width:440px) and (max-width:859px) {
-  .rankSlot:not(:first-child) .rk::before {
-    width: 165px;
-    height: auto;
-    mask-image: linear-gradient(90deg, transparent, black 19%), linear-gradient(transparent 10%, black 34%);
-    mask-composite: intersect;
+  .rankSlot:first-child .rk::before { width: min(45%, 164px); }
+  .rankSlot:not(:first-child) .rk::before { height: 54%; }
+  .rankSlot .rk[data-play-card="mini-football-grid"]::before {
+    height: 49%;
+    inset-inline-end: 12px;
+    bottom: 11px;
   }
-  .rankSlot:not(:first-child) .rk:dir(rtl)::before {
-    mask-image: linear-gradient(270deg, transparent, black 19%), linear-gradient(transparent 10%, black 34%);
+  .rankSlot .rk[data-play-card="auction"]::before { bottom: 6px; }
+  .fr::before { width: min(35%, 126px); }
+  .frMain > span {
+    width: 63%;
   }
 }
 /* library */
@@ -689,7 +643,10 @@
     bottom: 78px;
   }
 
-  .body .rk[data-play-card="match"]::before { background-size: 111%; }
+  .body .rk[data-play-card="mini-football-grid"]::before {
+    inset-inline: 16%;
+    bottom: 11%;
+  }
   .body .fr {
     padding: 16px;
     grid-template-rows: auto 1fr;
@@ -704,13 +661,10 @@
   .body .fr::before {
     /* Starts under the copy so translated lines never cover the fans. */
     grid-area: 2 / 1 / 3 / 2;
-    inset: 0 -16px -16px;
-    width: auto;
+    inset: 12px -16px -16px;
     aspect-ratio: auto;
-    background-color: #0743fd;
-    background-size: 78% auto;
-    background-position: center 49%;
-    mask-image: linear-gradient(transparent, black 12%);
+    background-size: 86% auto;
+    background-position: center bottom;
   }
   .lead {
     min-height: 236px;
@@ -1015,31 +969,50 @@
 @container play (min-width: 480px) and (max-width: 859px) {
   .rankSlot:first-child .rk { height: 142px; }
 }
-@container play (max-width: 859px) {
-  .rankSlot:first-child .rk:has(.strip) { height: 164px; }
-  .rankSlot:not(:first-child) .rk:has(.strip) { height: 196px; }
-  .rankSlot:first-child .rk:has(.strip) > span:not(.rankClip) { bottom: 47px; }
-  .rankSlot:first-child .strip { padding-inline: 5%; }
-  .rankSlot:first-child .rk[data-play-card]:has(.strip)::before { bottom: 40px; width: 126px; }
-  .rankSlot:not(:first-child) .rk[data-play-card]:has(.strip)::before {
-    bottom: 52px;
-    width: 92px;
-    height: 86px;
-    mask: linear-gradient(90deg, transparent, black 22%);
-  }
-  .rankSlot:not(:first-child) .rk[data-play-card]:has(.strip):dir(rtl)::before { mask: linear-gradient(270deg, transparent, black 22%); }
+@container play (min-width: 560px) and (max-width: 859px) {
+  .rankSlot:first-child .rk, .rankSlot:not(:first-child) .rk { height: 176px; }
+  .rankSlot:first-child .rk::before { width: 236px; }
+  .rankSlot:not(:first-child) .rk::before { height: 72%; }
+  .rankSlot .rk[data-play-card="mini-football-grid"]::before { height: 64%; }
+  .fr { min-height: 148px; }
+  .fr::before { width: 164px; }
 }
-@container play (max-width: 439px) {
-  /* Half-width cards: one under the other in every language, so the pair stays level. */
-  .rankSlot:not(:first-child) .strip { flex-direction: column; flex-wrap: nowrap; padding-inline: 11px; font-size: clamp(9.5px, 3.5cqw, 11.5px); white-space: nowrap; }
-  .rankSlot:not(:first-child) .strip > .bars { flex: none; }
+/* Phones: placement is a pill under the name, where the rank will be, so cards in a row keep one height. */
+@container play (max-width: 859px) {
+  .rankSlot > .rk {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+    padding: 11px 8px 8px 11px;
+  }
+  .rankSlot:first-child > .rk { justify-content: center; padding-inline: 5%; }
+  .rankSlot > .rk > span:not(.rankClip) { position: static; width: 100%; }
+  .strip {
+    position: static;
+    justify-content: start;
+    align-items: center;
+    gap: 3px 7px;
+    max-width: 100%;
+    padding: 5px 10px;
+    border-radius: 16px;
+    font-size: clamp(10px, 2.85cqw, 12px);
+  }
+  .strip > .bars { flex: 1 0 auto; min-width: 40px; gap: 3px; margin: 0; }
+  .bars i { height: 5px; }
+  /* "1/3" says it already; how many are left stays on the wide cards and for screen readers. */
+  .strip > span:not(.bars) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rk:has(.strip) .plainFormat { display: none; }
+  .rankSlot:first-child .strip { max-width: 56%; font-size: clamp(10px, 3.2cqw, 12px); }
 }
 @container play (min-width: 860px) {
   .strip { padding: 14px 17px; font-size: clamp(11.5px, 1.18cqw, 14px); }
   .strip > .bars { margin-bottom: 9px; }
   .bars i { height: 8px; }
   .plainFormat { font-size: clamp(12px, 1.18cqw, 14px); }
-  .body .rk[data-play-card]:has(.strip)::before { bottom: 26px; }
+  .body .rk[data-play-card]:has(.strip)::before { bottom: 60px; inset-inline-start: 14%; }
+  .body .rk[data-play-card="auction"]:has(.strip)::before { bottom: 68px; inset-inline-start: 24%; }
+  .body .rk[data-play-card="mini-football-grid"]:has(.strip)::before { inset-inline: 20%; bottom: 76px; }
 }
 
 /* Phones: three small tiles a row (picture and name), so the whole list is two screens, not five. A tile says only

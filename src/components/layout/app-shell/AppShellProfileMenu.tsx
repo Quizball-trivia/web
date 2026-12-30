@@ -53,7 +53,7 @@ export function AppShellProfileMenu({
   // Until the standings are read the pill waits; "Unranked" only for a read that found no rank.
   const waiting = SEASON_3_ENABLED && !known;
   const hasNew = useHasNewUnlocks();
-  // Computers have the dotted Profile link in the sidebar; phones reach the profile only through this avatar.
+  // Computers have the dotted Profile link in the sidebar; on phones this avatar is there on screens without the tab bar too.
   const phoneDot = hasNew && !isDesktop;
 
   const trigger = isDesktop ? (
