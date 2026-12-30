@@ -3443,6 +3443,7 @@
     "draftTurn": "Tour {turn}",
     "draftBlock": "Bloquer {pack}",
     "draftPick": "Touche le pack à bloquer",
+    "draftRefused": "Le blocage n’a pas compté. Choisis à nouveau un pack.",
     "draftBlockedBy": "Bloqué par {name}",
     "dealYours": "À toi de choisir",
     "dealTheirs": "{name} choisit",

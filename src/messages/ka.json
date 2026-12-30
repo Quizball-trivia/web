@@ -3443,6 +3443,7 @@
     "draftTurn": "რიგი: {turn}",
     "draftBlock": "დაბლოკე {pack}",
     "draftPick": "აირჩიე დასაბლოკი პაკი",
+    "draftRefused": "ბლოკი არ ჩაითვალა. აირჩიე პაკი თავიდან.",
     "draftBlockedBy": "დაბლოკა: {name}",
     "dealYours": "შენი არჩევანია",
     "dealTheirs": "ირჩევს {name}",

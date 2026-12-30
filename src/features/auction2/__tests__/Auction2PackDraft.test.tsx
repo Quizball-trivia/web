@@ -68,7 +68,9 @@ describe('Auction2PackDraft', () => {
     const { rerender } = render(view(draft, { onBan }));
     fireEvent.click(pack('p3'));
     fireEvent.click(pack('p3'));
+    expect(screen.queryByRole('alert')).toBeNull();
     rerender(view(draft, { onBan, refusedAt: Date.now() + 50 }));
+    expect(screen.getByRole('alert').textContent).toBe('auction2.draftRefused');
     fireEvent.click(pack('p4'));
     fireEvent.click(pack('p4'));
     expect(onBan.mock.calls).toEqual([['p3'], ['p4']]);
@@ -98,6 +100,19 @@ describe('Auction2PackDraft', () => {
     expect(onBan).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(900); });
     expect(onBan.mock.calls).toEqual([['p5']]);
+  });
+
+  it('does not send a refused last-moment pick again and again', () => {
+    const onBan = vi.fn();
+    const draft = draftAt(1);
+    const { rerender } = render(view(draft, { onBan }));
+    fireEvent.click(pack('p5'));
+    act(() => { vi.advanceTimersByTime(9_500); });
+    expect(onBan).toHaveBeenCalledTimes(1);
+    rerender(view(draft, { onBan, refusedAt: Date.now() }));
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(onBan).toHaveBeenCalledTimes(1);
+    expect(pack('p4').disabled).toBe(false);
   });
 
   it('holds up the pack left over, then moves on', () => {
