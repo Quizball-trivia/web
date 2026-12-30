@@ -6,6 +6,8 @@
 import type { StadiumTheme, ThemeDetail } from "@/features/stadium/theme";
 import type { StageTier } from "@/features/stage/stageQuality";
 import type { StadiumId } from "./art/scenes";
+import { STAR_PACKS } from "@/features/star-packs/packs.generated";
+import type { StarPack } from "@/features/star-packs/types";
 import type { HomeStadiumId } from "./catalog";
 
 /** The stage's quality tier → how much of the ground it draws (low: colours only; LiteStands takes `seats`). */
@@ -210,5 +212,14 @@ export const ROAD_THEME: StadiumTheme = {
   accent: "#E3B23C",
 };
 
+/** A Star Pack's night: the stadium it is played in, with its seats in the pack's colours. */
+function starTheme(pack: StarPack, base: StadiumTheme): StadiumTheme {
+  const [a, b] = pack.colors;
+  return { ...base, id: `star_${pack.id}`, seats: { ...base.seats, steps: [a, b], band: "#E3B23C" }, accent: "#E3B23C" };
+}
+
 /** Every home stadium a player can equip, as its 3D theme. */
-export const HOME_THEMES: Record<HomeStadiumId, StadiumTheme> = { ...THEMES, road: ROAD_THEME };
+export const HOME_THEMES: Record<HomeStadiumId, StadiumTheme> = {
+  ...THEMES, road: ROAD_THEME,
+  ...Object.fromEntries(STAR_PACKS.map((pack) => [`star_${pack.id}`, starTheme(pack, THEMES[pack.ground as StadiumId])])),
+};

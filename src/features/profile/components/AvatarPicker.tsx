@@ -66,6 +66,9 @@ import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
 import { ToxicPreview, ToxicTabContent } from "@/features/matchday-loadout/ToxicTab";
 import { TOXIC, TOXIC_ITEMS } from "@/features/store/toxic/catalog";
+import { shirtName, starName } from "@/features/star-packs/catalog";
+import { StarPackHint } from "@/features/star-packs/StarStrip";
+import { STAR_PARTS, starPackOfPart } from "@/features/star-packs/parts";
 import { sellsToxic } from "@/features/store/toxic/onSale";
 
 // Its offers are only needed by a player short of coins.
@@ -90,6 +93,8 @@ export interface AvatarPickerCard {
 }
 
 const SELECTED = "var(--color-white)";
+/** Where a Star Pack is offered: the slots its look fills. */
+const STAR_TABS: ReadonlySet<SlotTab> = new Set<SlotTab>(["hair", "facialHair", "jersey", "boots"]);
 
 interface AvatarPickerProps {
   open: boolean;
@@ -117,7 +122,7 @@ export function AvatarPicker({
   const isMobile = useIsMobile();
   const ballId = useOwnedBall(open && !localPreview);
   const queryClient = useQueryClient();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { data: inventoryData } = useStoreInventory(!localPreview);
   // Until the inventory answers, nothing is claimed locked (a winner would see "Locked" on their own frame).
   const ownershipKnown = Boolean(localPreview) || inventoryData !== undefined;
@@ -504,13 +509,22 @@ export function AvatarPicker({
     </div>
   );
 
-  /** What a slot's grid lists: earned (never sold) parts only once owned, and
+  const withPacks = (slot: AvatarSlot, parts: readonly AvatarPart[]) => [...parts, ...STAR_PARTS.filter((part) => part.slot === slot)];
+  const partLabel = (part: AvatarPart) => {
+    const star = part.packOnly ? starPackOfPart(part.id) : null;
+    if (!star) return translatePartName(part.name, t);
+    const shirt = star.shirts.findIndex(({ id }) => id === part.id);
+    return shirt < 0 ? starName(star, locale) : `${starName(star, locale)} · ${shirtName(star, shirt, locale)}`;
+  };
+
+  /** What a slot's grid lists: earned (never sold) and Star Pack parts only once owned, and
    *  those first, so a Weekend League jersey is not buried under sixty kits. */
   const visibleParts = (parts: AvatarPart[]) => {
-    const listed = parts.filter((part) => (localPreview || !part.localOnly) && (!part.rewardOnly || ownedPartIds.has(part.id))
+    const listed = parts.filter((part) => (localPreview || !part.localOnly) && (!(part.rewardOnly || part.packOnly) || ownedPartIds.has(part.id))
       // Paid kit is listed once its catalogue product is on sale (seeded inactive).
       && (!part.kit || part.free || localPreview || ownedPartIds.has(part.id) || (productsData?.items ?? []).some((item) => item.slug === part.productSlug)));
-    return [...listed.filter((part) => part.rewardOnly), ...listed.filter((part) => !part.rewardOnly)];
+    const first = (part: AvatarPart) => Boolean(part.rewardOnly || part.packOnly);
+    return [...listed.filter(first), ...listed.filter((part) => !first(part))];
   };
 
   /** Generic owned-parts grid for jersey/hair/glasses/facialHair. */
@@ -561,6 +575,7 @@ export function AvatarPicker({
                 type="button"
                 disabled={isSaving}
                 onClick={() => handleSelectPart(slot, part)}
+                aria-pressed={selected}
                 className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
                 style={{
                   border: `2px solid ${selected ? SELECTED : earned ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.1)"}`,
@@ -577,7 +592,7 @@ export function AvatarPicker({
                   ) : (
                     <Image
                       src={part.asset}
-                      alt={translatePartName(part.name, t)}
+                      alt={partLabel(part)}
                       width={96}
                       height={96}
                       unoptimized
@@ -592,7 +607,7 @@ export function AvatarPicker({
                 </div>
                 <div className="flex items-center gap-1">
                   <span className={`max-w-[96px] text-center text-xs font-black leading-tight ${earned ? "text-brand-gold" : "text-white/70 line-clamp-2"}`}>
-                    {translatePartName(part.name, t)}
+                    {partLabel(part)}
                   </span>
                   {!owned && partPriceCoins(part) && (
                     <span className="text-xs font-black text-brand-yellow">
@@ -656,6 +671,7 @@ export function AvatarPicker({
         )}
       </div>
 
+      {STAR_TABS.has(tab) && !localPreview && <StarPackHint enabled={open} />}
       {TabBar}
       {tab === 'hair' && <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm text-white/70">{t("store.hairColour")}</legend>
@@ -669,7 +685,7 @@ export function AvatarPicker({
       <div className="pt-1 pb-20">
         {(EXTRA_SLOTS as readonly string[]).includes(tab) && renderSlotGrid(tab as AvatarSlot, getPartsBySlot(tab as AvatarSlot))}
         {tab === "skin" && SkinTab}
-        {tab === "jersey" && renderSlotGrid("jersey", JERSEY_PARTS)}
+        {tab === "jersey" && renderSlotGrid("jersey", withPacks("jersey", JERSEY_PARTS))}
         {showKit && isKitSlot(tab) && renderSlotGrid(tab, getPartsBySlot(tab))}
         {tab === "frame" && (identityFrames
           ? <IdentityFramesTab ballId={ballId} customization={draft} previewing={framePreview} onPreview={setFramePreview}
@@ -682,9 +698,9 @@ export function AvatarPicker({
         {isMatchdayTab(tab) && <MatchdayTabContent kind={tab} customization={draft} onPicked={() => { setMomentTap(null); setMatchdayReplay((n) => n + 1); }}
           onMoment={(moment, art) => setMomentTap((tap) => ({ moment, art, n: (tap?.n ?? 0) + 1 }))} />}
         {tab === "animation" && <AnimationTab locker={locker} failed={lockerFailed} customization={draft} />}
-        {tab === "hair" && renderSlotGrid("hair", HAIR_PARTS)}
+        {tab === "hair" && renderSlotGrid("hair", withPacks("hair", HAIR_PARTS))}
         {tab === "glasses" && renderSlotGrid("glasses", GLASSES_PARTS)}
-        {tab === "facialHair" && renderSlotGrid("facialHair", FACIAL_HAIR_PARTS)}
+        {tab === "facialHair" && renderSlotGrid("facialHair", withPacks("facialHair", FACIAL_HAIR_PARTS))}
       </div>
 
       {/* In-picker buy confirmation for locked items — brand-styled like the

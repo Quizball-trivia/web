@@ -5,6 +5,8 @@
  * card in every completion frame with its woven tag, and the demo's invented picks (the three GOAT games, the pins).
  */
 
+import { starPackOfItem } from '@/features/star-packs/catalog';
+import { isStarItem } from '@/features/star-packs/types';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { FlairFrame } from '@/features/flair/FlairFrame';
@@ -129,7 +131,7 @@ export function MomentCard({ kind, you, family = 'season', tag, tier = DEMO_TIER
 }) {
   const withScene = scene && kind !== 'tier';
   const frame = frameLayer ?? frameOf(kind, { tag, badges, tier, filled, stamped, sewn, backdrop: !withScene });
-  const stadium: StadiumId = you.stadium === 'road' ? 'floodlit' : you.stadium;
+  const stadium: StadiumId = you.stadium === 'road' ? 'floodlit' : isStarItem(you.stadium) ? (starPackOfItem(you.stadium)?.ground ?? 'floodlit') as StadiumId : you.stadium;
   return (
     <div className={className ?? 'relative w-full'} style={style} data-moment-card={kind}>
       <CompletionCard frame={frame} scene={withScene ? <Scene kind={kind as Exclude<CardKind, 'tier'>} stadium={stadium} /> : undefined} look={you.look} tierLabel={labelOf(tier)} rpLabel={rp} figure={figure} className="w-full" />

@@ -6,6 +6,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { SEASON_3_ENABLED } from '@/lib/config';
+import { STAR_PACKS } from '@/features/star-packs/packs.generated';
+import type { StarItemId } from '@/features/star-packs/types';
 import { useAuthStore } from '@/stores/auth.store';
 
 export type BallStyle =
@@ -57,7 +59,8 @@ export type BallStyle =
   | 'snoworange'
   | 'road-ball'
   | 'road-ball-live'
-  | 'season3-road';
+  | 'season3-road'
+  | StarItemId;
 
 /** Labels name the tournament a design recalls, never a maker or a ball's trade name. */
 export const BALL_STYLES: { id: BallStyle; label: string; famous?: boolean }[] = [
@@ -113,6 +116,8 @@ export const BALL_STYLES: { id: BallStyle; label: string; famous?: boolean }[] =
   { id: 'road-ball', label: 'Floodlight (Season Road)' },
   { id: 'road-ball-live', label: 'Comet (Season Road)' },
   { id: 'season3-road', label: 'Laurel (Season Road)' },
+  // Sold only inside a Star Pack.
+  ...STAR_PACKS.map((pack) => ({ id: `star_${pack.id}` as const, label: pack.name })),
 ];
 
 /* ── the chosen design ───────────────────────────────────────────────── */

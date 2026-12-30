@@ -2,6 +2,7 @@
  * seats, roof, screens and the pieces you know it by. Names stay neutral (a city and a feature), as in the store. */
 
 import type { TimeOfDay } from '../timeOfDay';
+import { STAR_PACKS } from '@/features/star-packs/packs.generated';
 import { ball, bars, dots, over, word, type Art } from './art';
 import type { Pitchside } from './pitchside';
 import { PITCHSIDES } from './pitchsides';
@@ -287,5 +288,15 @@ const LOOKS: Record<string, Omit<Ground, 'side'>> = {
     sides: all(ROAD), corners: round(ROAD), roofs: all(ROAD_ROOF), cornerRoof: ROAD_ROOF, extras: ['goldRing', 'cornerScreens', 'lampTowers'], accent: '#E3B23C', grass: { ...GRASS, cut: 'rings' }, moment: 'glow',
   },
 };
-export const GROUNDS: Record<string, Ground> = Object.fromEntries(Object.entries(LOOKS).map(([id, look]) => [id, { ...look, side: PITCHSIDES[id] }]));
+const pitchside = (id: string) => PITCHSIDES[id];
+/** A Star Pack's night: the ground it is played in, its seats, crowd, boards and flags in the pack's colours. */
+const STAR_LOOKS = STAR_PACKS.map(({ id, ground, colors: [a, b] }): Ground => {
+  const base = LOOKS[ground]!;
+  return {
+    ...base, id: `star_${id}`, time: 'night', seats: [a, b], seatsTier: undefined, seatsAt: undefined, art: undefined, shirtsAt: undefined, blocks: undefined, rowsOfColor: undefined, tierShirts: undefined, shirts: [a, b, a, '#ffffff', b, a, '#E3B23C'], band: '#E3B23C', accent: '#E3B23C',
+    ...(base.ribbon ? { ribbon: { ...base.ribbon, back: '#0c1a40', text: '#ffd877' } } : {}),
+    side: { ...pitchside(ground), flag: '#E3B23C', boards: [[a, b], ['#0c1a40', '#ffd877']] },
+  };
+});
+export const GROUNDS: Record<string, Ground> = Object.fromEntries([...STAR_LOOKS.map((look) => [look.id, look] as const), ...Object.entries(LOOKS).map(([id, look]) => [id, { ...look, side: PITCHSIDES[id] }] as const)]);
 export const groundOf = (id: string | null | undefined): Ground | null => (id ? GROUNDS[id] ?? null : null);

@@ -8,6 +8,7 @@
  */
 
 import { FAN_TEAM_KITS } from '@/lib/avatars/fanJerseys';
+import { STAR_BOOTS, STAR_TEAM_KITS } from '@/features/star-packs/parts';
 import type { AvatarCustomization } from '@/types/game';
 
 /** The art frame: AvatarPreview's 495.25 × 543.03 canvas on top, legs below (art units). */
@@ -153,8 +154,8 @@ const KITS: Record<string, [string, string, string]> = {
   jersey_neon_training: [BLACK, BLACK, '#C9F31D'],
   jersey_street_football: ['#24262B', '#24262B', '#FF5A1F'],
   jersey_gold_champion: [BLACK, BLACK, '#D4AF37'],
-  // The Fan Kit's shirts and the redrawn ones: the avatar's own shorts and socks.
-  ...Object.fromEntries(Object.entries(FAN_TEAM_KITS).map(([id, { shorts, socks }]) => [id, [shorts.main, socks.main, socks.trim]] as const)),
+  // The Fan Kit's shirts, the redrawn ones and the Star Packs': the avatar's own shorts and socks.
+  ...Object.fromEntries(Object.entries({ ...FAN_TEAM_KITS, ...STAR_TEAM_KITS }).map(([id, { shorts, socks }]) => [id, [shorts.main, socks.main, socks.trim]] as const)),
 };
 
 /** Boot, slashes, sole. */
@@ -189,7 +190,9 @@ export function mixHex(a: string, b: string, k: number): string {
 export function fullBodyColors(customization: AvatarCustomization | null | undefined, seed = 0): FullBodyColors {
   const [skin, skinShade] = SKIN[customization?.skin ?? ''] ?? SKIN.skin_male_white;
   const [shorts, socks, sockBand] = KITS[customization?.jersey ?? ''] ?? [WHITE, WHITE, '#C9D1DA'];
-  const [boots, bootTrim, sole] = BOOTS[Math.abs(seed) % BOOTS.length];
+  // A Star Pack's boots are worn in every scene; other players' are picked by `seed` where the scene passes no `kit`.
+  const star = customization?.boots ? STAR_BOOTS[customization.boots] : undefined;
+  const [boots, bootTrim, sole] = star ? [star.main, star.trim, star.detail ?? star.trim] : BOOTS[Math.abs(seed) % BOOTS.length];
   return {
     skin,
     skinShade,

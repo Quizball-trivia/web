@@ -27,7 +27,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { STADIUMS, type HomeStadiumId } from "../catalog";
+import { STADIUMS, STAR_STADIUMS, type HomeStadiumId } from "../catalog";
 import { isStadiumId, stadiumName, useStadiumCatalogue } from "../stadiumNames";
 
 export { stadiumName, useStadiumCatalogue, type StadiumProduct } from "../stadiumNames";
@@ -74,7 +74,7 @@ export function StadiumsStoreSection() {
   const mine = local ?? stadiumLoadout(loadout);
   const owned = new Set([...mine.owned, ...(bought.by === userId ? bought.ids : [])]);
   // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
-  const stadiums = STADIUMS.filter((s) => owned.has(s.id) || catalogue[s.id]);
+  const stadiums = [...STAR_STADIUMS, ...STADIUMS].filter((s) => owned.has(s.id) || catalogue[s.id]);
   const { isLoading } = useStoreProducts();
   if ((!local && loadout?.enabled === false) || stadiums.length === 0) {
     return (

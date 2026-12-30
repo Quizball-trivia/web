@@ -4,10 +4,13 @@
  */
 
 import type { ItemRarity } from "@/features/store/rarity";
+import { STAR_NAMES } from "@/features/star-packs/names.generated";
+import { STAR_PACKS } from "@/features/star-packs/packs.generated";
+import type { StarItemId } from "@/features/star-packs/types";
 import type { StadiumId } from "./art/scenes";
 
-/** A drawn stadium, or the Season Road's own (drawn in features/season-road). */
-export type HomeStadiumId = StadiumId | "road";
+/** A drawn stadium, the Season Road's own (drawn in features/season-road), or a Star Pack's night (a photo of its 3D ground). */
+export type HomeStadiumId = StadiumId | "road" | StarItemId;
 
 export interface StadiumDef {
   id: HomeStadiumId;
@@ -54,4 +57,9 @@ export const STADIUMS: StadiumDef[] = [
   { id: "road", name: "Season 3 Stadium", city: "Season Pass", country: "", story: "Our own navy-and-gold bowl, for those who reach level 45 of the Season Pass, or take Premium.", rarity: "legendary", price: null, earn: "Season Pass level 45, or Premium", names: { de: "Saison-3-Stadion", el: "Στάδιο Σεζόν 3", es: "Estadio Temporada 3", id: "Stadion musim 3", ar: "ملعب الموسم 3", it: "Stadio della stagione 3", fr: "Stade Saison 3", ka: "მე-3 სეზონის სტადიონი", pt: "Estádio Temporada 3", ru: "Стадион 3-го сезона", tr: "3. Sezon Stadı" } },
 ];
 
-export const STADIUM_BY_ID = Object.fromEntries(STADIUMS.map((s) => [s.id, s])) as Record<HomeStadiumId, StadiumDef>;
+/** The Star Packs' nights: sold only inside their pack, so they are listed only for who has them. */
+export const STAR_STADIUMS: StadiumDef[] = STAR_PACKS.map((pack) => ({
+  id: `star_${pack.id}`, name: pack.name, names: STAR_NAMES[pack.id]?.pack, city: "", country: "", story: "", rarity: "legendary", price: null,
+}));
+
+export const STADIUM_BY_ID = Object.fromEntries([...STADIUMS, ...STAR_STADIUMS].map((s) => [s.id, s])) as Record<HomeStadiumId, StadiumDef>;

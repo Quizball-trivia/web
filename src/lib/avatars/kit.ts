@@ -1,6 +1,7 @@
 import type { AvatarPart } from "./parts";
 import { avatarAssetUrl } from "./assetUrl";
 import { SEASON_3_ENABLED } from "@/lib/config";
+import { STAR_BOOTS } from "@/features/star-packs/parts";
 import { teamKit } from "./teamKits";
 
 /**
@@ -148,6 +149,8 @@ export function isKitSlot(slot: string): slot is KitSlot {
 export const isTeamKit = (id: string) => id === "shorts_team" || id === "socks_team";
 
 export function kitColors(slot: KitSlot, id: string | null | undefined, jerseyId?: string | null): KitColors {
+  const star = slot === "boots" && id ? STAR_BOOTS[id] : undefined;
+  if (star) return star;
   const part = KIT_PARTS.find((p) => p.slot === slot && p.id === id) ?? DEFAULT_KIT[slot];
   if (slot === "boots" || !isTeamKit(part.id)) return part.kit;
   return teamKit(jerseyId)[slot];
