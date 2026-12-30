@@ -151,3 +151,16 @@ it("two packs put on one after another: the last one is worn whole", async () =>
   expect(mocks.updateMe.mock.calls.map(([body]) => body.avatar_customization.jersey)).toEqual(["jersey_star_samba_magic_1", "jersey_star_little_genius_1"]);
   expect(mocks.put.mock.calls.map(([, , { body }]) => body)).toEqual([{ celebration: "star_little_genius", ball: "star_little_genius" }, { stadium: "star_little_genius" }]);
 });
+
+it("back with the browser's own button: the sheet is gone and can be opened again", async () => {
+  mocks.checkout.mockResolvedValue({ url: "https://stripe.test/pay" });
+  const { container } = renderStore();
+  fireEvent.click(container.querySelector("[data-star-card=samba_magic]")!);
+  await waitFor(() => expect(dialog()).not.toBeNull());
+  await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
+  expect(inDialog("data-star-buy")).toBeDisabled();
+  await act(async () => { window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true })); });
+  expect(dialog()).toBeNull();
+  fireEvent.click(container.querySelector("[data-star-card=samba_magic]")!);
+  await waitFor(() => expect(inDialog("data-star-buy")).toBeEnabled());
+});
