@@ -1,3 +1,4 @@
+import { cloneElement } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MatchState } from "../zoneMatch.machine";
@@ -7,6 +8,8 @@ import { LATE_ANSWER_MS } from "../zoneMatch.machine";
 import { __resetRealtimeConnectionHealthForTests, markRealtimeConnected, markRealtimeDisconnected, markRealtimePingMissed, markRealtimePingSent, recordRealtimeRtt } from "@/lib/realtime/connection-health";
 
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => ({ phase: "connected" }) }));
+const trackEvent = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/posthog", async (original) => ({ ...(await original<object>()), trackEvent }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
 vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
@@ -165,5 +168,27 @@ describe("an answer in Kick Off, before the server has replied", () => {
     for (let i = 0; i < 60; i += 1) act(() => { vi.advanceTimersByTime(50); });
     expect(tries.some((at) => at > 300)).toBe(true);
     expect(Math.max(...tries)).toBeLessThanOrEqual(300 + LATE_ANSWER_MS);
+  });
+
+  it.each([
+    ["counts the answer a returning connection sent again", [{ type: "answer", key: 7, index: RIGHT }], 1],
+    ["counts it also when the reveal comes at the same moment", [{ type: "answer", key: 7, index: RIGHT }], 1, true],
+    ["counts nothing when it sent nothing again (the server had already taken the answer)", [], 0],
+    ["counts nothing for another command, or another question's answer", [{ type: "ban", categoryId: "c" }, { type: "answer", key: 6, index: RIGHT }], 0],
+  ])("%s", (_, resentOnConnect, retries, atOnce = false) => {
+    trackEvent.mockClear();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const open = board(NOW + 6_000);
+    const at = (resent: object[], step = "mcq") => {
+      const { view } = open.props as { view: ZoneMatchServerView };
+      return cloneElement(open, { room: { ...room, resentOnConnect: resent }, view: { ...view, match: { ...view.match, battleStep: step } } } as never);
+    };
+    const { rerender } = render(at([]));
+    tap(RIGHT);
+    if (!atOnce) rerender(at(resentOnConnect));
+    rerender(at(resentOnConnect, "mcqReveal"));
+    const traces = trackEvent.mock.calls.filter(([name]) => name === "kickoff_answer_trace");
+    expect(traces.map(([, props]) => props.retries)).toEqual([retries]);
+    vi.restoreAllMocks();
   });
 });

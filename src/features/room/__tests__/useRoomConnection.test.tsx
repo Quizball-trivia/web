@@ -94,6 +94,23 @@ describe("useRoomConnection", () => {
     expect(result.current.isSlotBusy("0")).toBe(true);
   });
 
+  it("says which commands a returning connection sent again: an unanswered one, not one the server already took", () => {
+    const { result } = renderHook(() => useRoomConnection("m1", GAMES, rulesFor));
+    act(() => socket.fire("room:state", snapshot(1, "word_game", { attempt: 0 })));
+    const command: Word = { type: "word", attempt: 0, text: "one" };
+    act(() => result.current.send(command));
+    expect(result.current.resentOnConnect).toEqual([]);
+    act(() => { socket.fire("disconnect", undefined); socket.fire("connect", undefined); });
+    expect(sent("room:command")).toHaveLength(2);
+    const first = result.current.resentOnConnect;
+    expect(first).toEqual([command]);
+    // Taken, its state still missing: the next connect sends nothing, and says nothing new.
+    act(() => socket.fire("room:command_result", { matchId: "m1", commandId: sent("room:command")[0].commandId, ok: true }));
+    act(() => { socket.fire("disconnect", undefined); socket.fire("connect", undefined); });
+    expect(sent("room:command")).toHaveLength(2);
+    expect(result.current.resentOnConnect).toBe(first);
+  });
+
   it("a game may let its own command go out again sooner", () => {
     const quick = (game: string) => { const rules = rulesFor(game); return rules && ({ ...rules, giveUpMs: () => 1_200 } as unknown as RoomClientRules<never>); };
     const { result } = renderHook(() => useRoomConnection("m1", GAMES, quick));

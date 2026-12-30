@@ -9,10 +9,12 @@ import { LATE_ANSWER_MS, type MatchState } from './zoneMatch.machine';
 const GAP_CHECK_MS = 100;
 
 /** Watches the open question's answers (presses, clicks, sends) and reports how a missed one was missed. */
-export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
+export function useAnswerTrace({ matchId, match, nowMs, error, refused, resentOnConnect }: {
   matchId: string; match: MatchState; nowMs: () => number; error: string | null;
   /** The command `error` is about, when the server refused one by name (null: a fault of the room itself). */
   refused: { type: string; key?: number } | null;
+  /** The unanswered commands a returning connection sent again by itself: a retry too. */
+  resentOnConnect?: readonly { type: string; key?: number }[];
 }) {
   const open = useRef<AnswerTrace | null>(null);
   const mcq = match.mcq;
@@ -24,13 +26,18 @@ export function useAnswerTrace({ matchId, match, nowMs, error, refused }: {
   const shownKey = mcq?.key ?? null;
   const { stage, duelNo } = match;
 
-  // Before the report below: a refusal can arrive together with the reveal that ends the question.
+  // Both before the report below: a refusal or a reconnect can come together with the reveal that ends the question.
   useEffect(() => {
     const trace = open.current;
     if (!error || !trace || trace.sentMs === null) return;
     // A refusal without its command is about one already settled, not this answer.
     if (refused ? refused.type === 'answer' && refused.key === trace.key : !isRefusal(error)) trace.error = error;
   }, [error, refused]);
+
+  useEffect(() => {
+    const trace = open.current;
+    if (trace && resentOnConnect?.some((command) => command.type === 'answer' && command.key === trace.key)) trace.retries += 1;
+  }, [resentOnConnect]);
 
   useEffect(() => {
     const trace = open.current;
