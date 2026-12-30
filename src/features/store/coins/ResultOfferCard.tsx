@@ -61,9 +61,11 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const theirs = starPackOfLook(rivalLook);
   const week = stars ? starOfTheWeek(stars) : null;
   // What the player just met comes first: a toxic celebration, or the look their rival wore.
-  const rivalStar = why ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   const offers = new Map(data?.offers.map((offer) => [offer.slug, offer]));
   const chests = products && data ? chestsFrom(products.items, offers) : null;
+  // (The Toxic Cards only while this player can still buy them.)
+  const toxicFirst = why !== null && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
+  const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
   const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((turn) => (turn === "star" ? week !== null : onOffer(chests, offers, turn) !== null), why, last) : null;
   useEffect(() => { if (shown) storage.set(STORAGE_KEYS.RESULT_OFFER, shown); }, [shown]);
