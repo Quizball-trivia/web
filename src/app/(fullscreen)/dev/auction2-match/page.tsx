@@ -450,7 +450,11 @@ function Stages() {
       {screen === 'formation' && (
         <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle={packTitle} packSlug={packSlug} settled={settled} drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
       )}
-      {screen === 'bidding' && dealLot && <DealDemo state={state} emotes={emoteProps} />}
+      {screen === 'bidding' && dealLot && (phone ? (
+        <div className="mx-auto w-[390px] overflow-hidden border-x border-white/30" style={{ ['--auction-h' as string]: '780px' }}>
+          <DealDemo state={state} emotes={emoteProps} />
+        </div>
+      ) : <DealDemo state={state} emotes={emoteProps} />)}
       {screen === 'bidding' && !dealLot && <PreviewAudio state={bidding} />}
       {screen === 'bidding' && !dealLot && (
         phone ? (
