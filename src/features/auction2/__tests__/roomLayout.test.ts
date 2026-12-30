@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, squadBeside, squadStripFits, type RoomShape } from '../roomLayout';
+import { ROOM_GALLERY_HEIGHT, ROOM_SPOTS, plateGap, roomSeating, squadBeside, squadStripFits, tallRows, type RoomShape } from '../roomLayout';
 
 const SHAPES: RoomShape[] = ['wide', 'short', 'tall'];
 
@@ -144,4 +144,16 @@ describe('squadStripFits', () => {
     expect(squadStripFits(720 - 297, 5)).toBe(false);
     expect(squadStripFits(844 - 297, 10)).toBe(true);
   });
+});
+
+describe('tallRows', () => {
+  it.each([5, 6, 7, 8, 9, 10])('puts the managers of a table of %i in the rows they stand in', (count) => {
+    const { spots } = roomSeating(count, 'tall');
+    const [top, bottom] = tallRows(count);
+    expect(top.every((at) => (spots[at][2] ?? 0) > 0)).toBe(true);
+    expect(bottom.every((at) => (spots[at][2] ?? 0) === 0)).toBe(true);
+    expect([...bottom, ...top]).toEqual(spots.map((_, at) => at));
+  });
+
+  it('keeps up to four in one row', () => { expect(tallRows(4)).toEqual([[0, 1, 2, 3]]); });
 });

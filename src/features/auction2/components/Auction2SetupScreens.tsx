@@ -95,7 +95,8 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
   const [picked, setPicked] = useState<Auction2FormationName>(initial);
   const [ready, setReady] = useState(initialReady);
   return (
-    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
+    // (Clipped, not hidden: a hidden overflow would keep the foot of the screen from sticking.)
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col overflow-clip">
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-3 py-10 sm:px-6">
         {packTitle && packSlug && <Auction2PackDraw slug={packSlug} title={packTitle} drawnFrom={drawnFrom} drawKey={`${drawKey}|${packSlug}`} />}
         <div className="text-center">
@@ -150,14 +151,17 @@ export function Auction2FormationScreen({ endsAtMs, serverOffsetMs, onPick, pack
             );
           })}
         </div>
-        <div className="mx-auto w-full max-w-xs">
-          {ready ? (
-            <ReadyWaiting onUnready={() => { setReady(false); onPick(picked, false); }} />
-          ) : (
-            <AuctionPrimaryButton onClick={() => { setReady(true); onPick(picked, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
-          )}
+        {/* On a phone the button and the clock stay at the foot of the screen, however long the page above them is. */}
+        <div className="sticky bottom-0 z-20 -mx-3 flex flex-col gap-3 bg-surface-page-alt/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:static sm:mx-0 sm:gap-5 sm:bg-transparent sm:p-0">
+          <div className="mx-auto w-full max-w-xs">
+            {ready ? (
+              <ReadyWaiting onUnready={() => { setReady(false); onPick(picked, false); }} />
+            ) : (
+              <AuctionPrimaryButton onClick={() => { setReady(true); onPick(picked, true); }}>{t('auction2.ready')}</AuctionPrimaryButton>
+            )}
+          </div>
+          <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={15_000} />
         </div>
-        <Clock endsAtMs={endsAtMs} serverOffsetMs={serverOffsetMs} totalMs={15_000} />
       </div>
     </AuctionScreen>
   );
