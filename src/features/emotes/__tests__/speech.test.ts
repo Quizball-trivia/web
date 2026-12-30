@@ -45,3 +45,16 @@ it('the button stands by its player and never on the score or in a corner', () =
   // Kick Off has the score beside that figure, and the playstyles or the penalties under it: below that header.
   expect(buttonPlace({ ...figure(65), clearFrom: 96 }, figure(290), button, phone)).toEqual({ left: 54, top: 111, tail: 'up' });
 });
+
+it('the button never stands on the title of a round that is over', () => {
+  // The title ends at 154, over his head: beside his plate, or under it.
+  const under = (left: number, top: number): Speaker => ({ ...plate(left, top), clearFrom: 154 });
+  for (const me of [under(80, 194), under(80, 160), under(4, 160), under(230, 120), under(80, 230)]) {
+    const at = buttonPlace(me, plate(230, 260), button, phone);
+    expect(at.top).toBeGreaterThanOrEqual(154);
+    expect(at.left).toBeGreaterThanOrEqual(4);
+    expect(at.left + button.width).toBeLessThanOrEqual(386);
+  }
+  // Room between the title and him: right over him, as always.
+  expect(buttonPlace(under(80, 230), plate(230, 230), button, phone)).toEqual({ left: 119, top: 174, tail: 'down' });
+});
