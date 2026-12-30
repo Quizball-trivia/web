@@ -25,7 +25,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       SHA: ${{ github.event.pull_request.head.sha }}
-      ADDRESS: https://web-web-previews-pr-${{ github.event.pull_request.number }}.up.railway.app
+      ADDRESS: https://web-web-pr-${{ github.event.pull_request.number }}.up.railway.app
     steps:
       - name: Wait for the copy and record its address
         run: |
