@@ -44,6 +44,8 @@ export interface UseAuction2MatchResult {
   /** Before the first lot: the shape to buy for. */
   /** `ready` locks the choice in; the first lot opens once every manager has. */
   /** Ranked: block a pack in his turn. */
+  /** The last deal: takes one of his two cards. */
+  takeDeal: (pick: 'named' | 'mystery') => void;
   banPack: (slug: string) => void;
   setFormation: (formation: Auction2FormationName, ready?: boolean) => void;
   /** Before the league: `ready` locks the choice in. */
@@ -258,6 +260,11 @@ export function useAuction2Match(params: {
     socket.emit('auction2:out', { matchId: current.matchId, lotId: current.currentLot.lotId });
   }, [socket]);
 
+  const takeDeal = useCallback((pick: 'named' | 'mystery') => {
+    const current = stateRef.current;
+    if (!current?.currentLot) return;
+    socket.emit('auction2:deal', { matchId: current.matchId, lotId: current.currentLot.lotId, pick });
+  }, [socket]);
   const banPack = useCallback((slug: string) => {
     const current = stateRef.current;
     if (!current) return;
@@ -332,8 +339,8 @@ export function useAuction2Match(params: {
   );
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
-  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, banPack, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, banPack, setFormation, setTactic, setTransfer, setLineup, forfeit, react, setSpeed, reactions, reset, own, lost };
+  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, takeDeal, banPack, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, takeDeal, banPack, setFormation, setTactic, setTransfer, setLineup, forfeit, react, setSpeed, reactions, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

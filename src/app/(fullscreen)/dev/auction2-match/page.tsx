@@ -9,6 +9,7 @@
  * `?phone=1` opens the bidding room in a phone-sized frame.
  * `?emotes=1` owns every Dark Arts emote: what is sent shows in the room, and two rivals answer it.
  * `?screen=draft` blocks the packs (`&blocked=2`: opens with that many blocked; `&hold=1`: nobody else plays; `&turn=1`: his place in the order).
+ * `?screen=bidding&lot=deal` is the last deal (`&who=2`: that manager chooses, not the viewer; `&line=GK`).
  * Guarded by NODE_ENV.
  */
 
@@ -133,6 +134,59 @@ function DraftDemo({ state, onDone }: { state: Auction2State; onDone: (pack: (ty
   );
 }
 
+const DEAL_CLOCK_MS = 12_000;
+/** The last deal, played by the page: the viewer chooses (or `?who=2` does after a few seconds), both cards open, and it starts again. */
+function DealDemo({ state, emotes }: { state: Auction2State; emotes: Record<string, unknown> }) {
+  const [setup] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const picks = params.get('picks');
+    return { at: Math.max(0, (Number(params.get('who')) || 1) - 1), line: (params.get('line') ?? 'DEF') as 'GK' | 'DEF' | 'MID' | 'FWD', picks: (picks === 'named' || picks === 'mystery' ? picks : null) as 'named' | 'mystery' | null };
+  });
+  const [round, setRound] = useState(0);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const [pick, setPick] = useState<'named' | 'mystery' | null>(null);
+  useEffect(() => {
+    const id = pick
+      ? window.setTimeout(() => { setPick(null); setRound((value) => value + 1); setStartedAt(Date.now()); }, 5_000)
+      : window.setTimeout(() => setPick(setup.picks ?? 'mystery'), setup.at > 0 || setup.picks ? 3_000 : DEAL_CLOCK_MS);
+    return () => window.clearTimeout(id);
+  }, [pick, round, setup]);
+  const M = 1_000_000;
+  const spot = { GK: ['GK', 'GK'], DEF: ['LB', 'CB'], MID: ['CDM', 'CAM'], FWD: ['LW', 'ST'] }[setup.line] as [Auction2Position, Auction2Position];
+  const named = { id: `deal-a-${round}`, name: 'Alessandro Montefiori', positionGroup: setup.line, position: spot[0], altPositions: [], imageUrl: null, currentClub: 'Example City FC', nationality: 'Italy', league: null, version: 'prime' as const };
+  const mystery = { id: `deal-b-${round}`, name: 'Teo Marlin', positionGroup: setup.line, position: spot[1], altPositions: [], imageUrl: null, currentClub: null, nationality: 'Brazil', league: null, version: 'prime' as const, rating: 81 };
+  const taken = pick === 'mystery' ? mystery : { ...named, rating: 87 };
+  const price = pick === 'mystery' ? 3 * M : 34 * M;
+  const chooser = state.seats[setup.at % state.seats.length].seatId;
+  const seats = state.seats.map((seat, index): Auction2Seat => {
+    const need = state.required[setup.line];
+    const line = seat.squad[setup.line].slice(0, seat.seatId === chooser ? need - 1 : need);
+    return {
+      ...seat, budget: (112 - index * 14) * M - (pick && seat.seatId === chooser ? price : 0), maxBid: 90 * M, emptySlots: 7 - (pick && seat.seatId === chooser ? 1 : 0),
+      squad: { GK: seat.squad.GK.slice(0, 1), DEF: seat.squad.DEF, MID: [], FWD: [], [setup.line]: pick && seat.seatId === chooser ? [...line, taken] : line },
+    };
+  });
+  const deal: Auction2State = {
+    ...state, phase: pick ? 'lot_result' : 'bidding', tournament: null, tournamentStartedAt: null, seats, lotsPlayed: 17, lotsRemaining: 28,
+    rules: { ...state.rules, minBid: 3 * M, bidStep: M, bidClockMs: 10_000, duelClockMs: 4_000 },
+    currentLot: {
+      lotId: `dev-deal-${round}`, lotIndex: 17, positionGroup: setup.line, footballer: taken, eligibleSeatIds: [chooser], outSeatIds: [], bids: [], highestBidderSeatId: null, highestBid: 0, minBid: 3 * M,
+      clockEndsAt: pick ? null : new Date(startedAt + DEAL_CLOCK_MS).toISOString(), clockMs: DEAL_CLOCK_MS,
+      resolution: pick ? 'assigned' : null, winnerSeatId: pick ? chooser : null, winningBid: pick ? price : 0, penalties: [],
+      deal: {
+        seatId: chooser, pick, named: { footballer: pick ? { ...named, rating: 87 } : named, price: 34 * M },
+        mystery: { footballer: pick ? mystery : null, price: 3 * M, clues: [{ kind: 'region', value: 'south_america' }, setup.line === 'GK' ? { kind: 'career', value: 'retired' } : { kind: 'born', value: 1980 }] },
+      },
+    },
+  };
+  return (
+    <>
+      <PreviewAudio state={deal} />
+      <Auction2BiddingScreen state={deal} selfSeat={deal.seats[0]} serverOffsetMs={0} errorMessage={null} onBid={() => {}} onOut={() => {}} onDeal={setPick} {...emotes} />
+    </>
+  );
+}
+
 const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
@@ -149,6 +203,7 @@ function Stages() {
   const [[packSlug, packTitle], setPack] = useState<readonly [string, string]>(['la-liga', 'La Liga']);
   useEffect(() => { setSettled(new URLSearchParams(window.location.search).get('settled') === '1'); }, []);
   const [managerLot, setManagerLot] = useState(false);
+  const [dealLot, setDealLot] = useState(false);
   const [screen, setScreen] = useState<'search' | 'showdown' | 'draft' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   // `?screen=bidding` opens straight on that screen.
@@ -160,6 +215,7 @@ function Stages() {
     else if (wanted === 'search' || wanted === 'bidding' || wanted === 'tactics' || wanted === 'league') setScreen(wanted);
     // `?lot=manager` puts a manager up instead of a player.
     setManagerLot(new URLSearchParams(window.location.search).get('lot') === 'manager');
+    setDealLot(new URLSearchParams(window.location.search).get('lot') === 'deal');
   }, []);
   // The table on show: the ranked four of the canned sample, or a friendly table of another size built from it.
   const [seatCount, setSeatCount] = useState(4);
@@ -394,8 +450,9 @@ function Stages() {
       {screen === 'formation' && (
         <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle={packTitle} packSlug={packSlug} settled={settled} drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
       )}
-      {screen === 'bidding' && <PreviewAudio state={bidding} />}
-      {screen === 'bidding' && (
+      {screen === 'bidding' && dealLot && <DealDemo state={state} emotes={emoteProps} />}
+      {screen === 'bidding' && !dealLot && <PreviewAudio state={bidding} />}
+      {screen === 'bidding' && !dealLot && (
         phone ? (
           // A phone-sized frame, to look at the narrow layout on a desktop.
           <div className="mx-auto w-[390px] overflow-hidden border-x border-white/30" style={{ ['--auction-h' as string]: '780px' }}>
