@@ -6,6 +6,7 @@ import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { SocialNavigation } from "../SocialNavigation";
 
 vi.mock("@/features/live-event/useEventToday", () => ({ useEventToday: () => true }));
+vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => false, openOwnCollection: () => {} }));
 
 describe("Social navigation", () => {
   it("keeps friends and rooms under Friends while leaving game links under Play", () => {
@@ -32,6 +33,6 @@ describe("Social navigation", () => {
     const active = screen.getByRole("link", { current: "page" });
     expect(active).toHaveAccessibleName(/friends.*3/i);
     expect(active).toHaveAttribute("href", "/social");
-    expect(screen.getAllByRole("link")).toHaveLength(5);
+    expect(screen.getAllByRole("link")).toHaveLength(6);
   });
 });
