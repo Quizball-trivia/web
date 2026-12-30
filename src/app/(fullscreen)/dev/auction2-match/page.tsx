@@ -8,6 +8,7 @@
  * squad resting each matchday), `?self=3` sits the viewer in that seat, and
  * `?phone=1` opens the bidding room in a phone-sized frame.
  * `?emotes=1` owns every Dark Arts emote: what is sent shows in the room, and two rivals answer it.
+ * `?screen=draft` blocks the packs (`&blocked=2`: opens with that many blocked; `&hold=1`: nobody else plays; `&turn=1`: his place in the order).
  * Guarded by NODE_ENV.
  */
 
@@ -18,6 +19,7 @@ import { Auction2SearchDemo, Auction2SearchShowdownDemo } from '@/features/aucti
 import { DEFAULT_FX, SEARCH_FX_KEYS, type SearchFx } from '@/features/auction2/components/searchFx';
 import { DEFAULT_WALL, WALL_STYLES, type WallStyle } from '@/features/auction2/components/roomWalls';
 import { Auction2BiddingScreen } from '@/features/auction2/components/Auction2BiddingScreen';
+import { Auction2PackDraft } from '@/features/auction2/components/Auction2PackDraft';
 import { Auction2FormationScreen, Auction2TacticsScreen } from '@/features/auction2/components/Auction2SetupScreens';
 import { Auction2TournamentScreen } from '@/features/auction2/components/Auction2TournamentScreen';
 import sample from '@/features/auction2/dev/sampleTournament.json';
@@ -95,6 +97,42 @@ const devOffer = (index: number): Auction2TransferOffer => ({
   ],
 });
 
+const DRAFT_PACKS: [string, string][] = [['premier-league', 'Premier League'], ['la-liga', 'La Liga'], ['legends', 'The Classics'], ['world-cup', 'World Cup'], ['serie-a', 'Serie A']];
+const DRAFT_TURN_MS = 10_000;
+
+/** The pack draft, played by the page: the three others block one after a few seconds, the viewer when he does (or time runs out). */
+function DraftDemo({ state, onDone }: { state: Auction2State; onDone: () => void }) {
+  const [setup] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const turn = Math.min(state.seats.length, Math.max(1, Number(params.get('turn')) || 2)) - 1;
+    const others = [2, 1, 3].map((at) => state.seats[at]?.seatId).filter(Boolean);
+    const order = [...others.slice(0, turn), state.seats[0].seatId, ...others.slice(turn)];
+    const blocked = Math.min(order.length, Math.max(0, Number(params.get('blocked')) || 0));
+    return { order, hold: params.get('hold') === '1', bans: Array.from({ length: blocked }, (_, at) => ({ seatId: order[at], slug: DRAFT_PACKS[(at * 2 + 1) % 5][0] })) };
+  });
+  const [bans, setBans] = useState(setup.bans);
+  const [turnAt, setTurnAt] = useState(() => Date.now() + 1_200);
+  const turnSeatId = setup.order[bans.length] ?? null;
+  const ban = (slug: string) => { setBans((now) => [...now, { seatId: setup.order[now.length], slug }]); setTurnAt(Date.now() + 900); };
+  useEffect(() => {
+    if (!turnSeatId || setup.hold) return;
+    const open = DRAFT_PACKS.filter(([slug]) => !bans.some((entry) => entry.slug === slug));
+    const id = window.setTimeout(() => ban(open[(bans.length * 2) % open.length][0]), (turnSeatId === state.seats[0].seatId ? DRAFT_TURN_MS : 2_600) + turnAt - Date.now());
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer a turn
+  }, [bans.length]);
+  return (
+    <Auction2PackDraft
+      state={{ ...state, phase: 'created', tournament: null }}
+      draft={{ packs: DRAFT_PACKS.map(([slug, en]) => ({ slug, title: { en } })), order: setup.order, bans, turnSeatId, turnStartsAt: new Date(turnAt).toISOString(), turnEndsAt: new Date(turnAt + DRAFT_TURN_MS).toISOString() }}
+      selfSeatId={state.seats[0].seatId}
+      serverOffsetMs={0}
+      onBan={ban}
+      onDone={setup.hold ? () => {} : onDone}
+    />
+  );
+}
+
 const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
 
 export default function DevAuction2MatchPage() {
@@ -106,8 +144,11 @@ export default function DevAuction2MatchPage() {
 
 function Stages() {
   const [penalties, setPenalties] = useState(false);
+  // The formation screen as it opens after the pack draft (`?settled=1`).
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { setSettled(new URLSearchParams(window.location.search).get('settled') === '1'); }, []);
   const [managerLot, setManagerLot] = useState(false);
-  const [screen, setScreen] = useState<'search' | 'showdown' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
+  const [screen, setScreen] = useState<'search' | 'showdown' | 'draft' | 'formation' | 'bidding' | 'tactics' | 'league'>('formation');
   const [openedAt, setOpenedAt] = useState(() => Date.now());
   // `?screen=bidding` opens straight on that screen.
   useEffect(() => {
@@ -332,7 +373,7 @@ function Stages() {
     const stop = stops.find(([label]) => label === wanted.get('stop'));
     setBar(wanted.get('bar') !== '0');
     if (stop) jump(stop[1]);
-    else if (['search', 'showdown', 'formation', 'bidding', 'tactics'].includes(wanted.get('screen') ?? '')) setScreen(wanted.get('screen') as typeof screen);
+    else if (['search', 'showdown', 'draft', 'formation', 'bidding', 'tactics'].includes(wanted.get('screen') ?? '')) setScreen(wanted.get('screen') as typeof screen);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
@@ -348,8 +389,9 @@ function Stages() {
           <Auction2SearchShowdownDemo key={openedAt} wall={wall} onDone={holdShowdown ? undefined : () => { setOpenedAt(Date.now()); setScreen('formation'); }} />
         </div>
       ) : <Auction2SearchShowdownDemo key={openedAt} wall={wall} onDone={holdShowdown ? undefined : () => { setOpenedAt(Date.now()); setScreen('formation'); }} />)}
+      {screen === 'draft' && <DraftDemo key={openedAt} state={state} onDone={() => { setSettled(true); setOpenedAt(Date.now()); setScreen('formation'); }} />}
       {screen === 'formation' && (
-        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="La Liga" packSlug="la-liga" drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
+        <Auction2FormationScreen key={openedAt} endsAtMs={openedAt + 15_000} serverOffsetMs={0} packTitle="La Liga" packSlug="la-liga" settled={settled} drawnFrom={["all-stars", "premier-league", "la-liga", "serie-a", "bundesliga", "ligue-1", "legends", "todays-stars", "the-2010s", "the-2000s"]} drawKey={`dev-${openedAt}`} onPick={() => {}} />
       )}
       {screen === 'bidding' && <PreviewAudio state={bidding} />}
       {screen === 'bidding' && (
@@ -408,7 +450,7 @@ function Stages() {
       )}
       {/* On the bidding screen the bar moves out of the way of the controls. */}
       {bar && <div className={`fixed z-50 flex flex-wrap gap-1 bg-black/80 p-2 font-poppins text-[11px] text-white ${screen === 'bidding' ? 'left-2 top-16 w-48 rounded-xl opacity-70 hover:opacity-100' : 'inset-x-0 bottom-0 justify-center'}`}>
-        {(['search', 'showdown', 'formation', 'bidding', 'tactics'] as const).map((name) => (
+        {(['search', 'showdown', 'draft', 'formation', 'bidding', 'tactics'] as const).map((name) => (
           <button key={name} type="button" onClick={() => { setOpenedAt(Date.now()); setScreen(name); }} className={`rounded-md px-2 py-1 capitalize ${screen === name ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>{name}</button>
         ))}
         <button type="button" onClick={() => { setPitchLimbs(!limbs); setLimbs(!limbs); }} className={`rounded-md px-2 py-1 ${limbs ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25'}`}>Limbs</button>
