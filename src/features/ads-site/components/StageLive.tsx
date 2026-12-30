@@ -4,7 +4,7 @@
  * The live stage preview: the game's own 3D stadium (the same component the matches render), with the creative on its
  * LED boards or spelled by the crowd. Loaded on demand (three.js is heavy), never during the page's first paint.
  */
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Stadium3D } from "@/features/stadium/Stadium3D";
@@ -14,10 +14,6 @@ import { TIME_LIGHT } from "@/features/stadium/timeOfDay";
 import { detailForTier } from "@/features/stadiums/themes";
 import { useInitialTier } from "@/features/stage/stageQuality";
 import type { CreativeDraft } from "../api/adsTypes";
-import { OptionalPart } from "./OptionalPart";
-import { STILL_AT, playAt } from "./stagePlay";
-
-const StagePlayers = lazy(() => import("./StagePlayers"));
 
 export type LiveView = "touchline" | "match" | "goal" | "corner" | "above" | "phone" | "tifo";
 
@@ -31,8 +27,8 @@ type Shot = {
 };
 
 const SHOTS: Record<LiveView, Shot> = {
-  // Low and close, following the ball: the boards run behind the play.
-  touchline: { target: [1.6, 2.15, -13], az: 0.3, el: 0.035, dist: 15.5, fov: 34, sway: 0.04, slide: 0 },
+  // Low and close, drifting along the far boards.
+  touchline: { target: [1.6, 2.15, -13], az: 0.3, el: 0.035, dist: 15.5, fov: 34, sway: 0.04, slide: 5 },
   match: { target: [0, 2, -9], az: 0, el: 0.18, dist: 37, fov: 38, sway: 0.1, slide: 0 },
   goal: { target: [24, 1.6, -3], az: -Math.PI / 2 + 0.8, el: 0.1, dist: 19, fov: 38, sway: 0.1, slide: 0 },
   corner: { target: [14, 1.4, -12], az: -0.75, el: 0.1, dist: 26, fov: 36, sway: 0.1, slide: 0 },
@@ -92,7 +88,7 @@ function Rig({ view, still }: { view: LiveView; still: boolean }) {
     const fit = view === "phone" ? 1 : Math.max(1, 1.25 / cam.aspect);
     const az = shot.az + Math.sin(t * 0.13) * shot.sway + s.dragAz;
     const el = Math.max(0.03, shot.el + s.dragEl);
-    const slide = view === "touchline" ? playAt(still ? STILL_AT : t).x * 0.85 : Math.sin(t * 0.09) * shot.slide;
+    const slide = Math.sin(t * 0.09) * shot.slide;
     s.az += (az - s.az) * k;
     s.el += (el - s.el) * k;
     s.dist += (shot.dist * (view === "touchline" ? 1 : fit) - s.dist) * k;
@@ -167,8 +163,6 @@ export default function StageLive({ creative, view, still = false, onReady, onFa
         <directionalLight position={[-25, 30, -20]} intensity={light.fill} />
         <StadiumPitch />
         <Stadium3D scene={scene} text={tifo ? name : ""} replay={tifo ? name.length : 0} clock={clockNow} exterior time="night" detail={detail} sponsorPreview={preview} />
-        {/* The footballers are a second download: the stadium does not wait for them and stands without them if they do not arrive; weaker phones do without. */}
-        {detail === "full" && !tifo ? <OptionalPart><Suspense fallback={null}><StagePlayers still={still} /></Suspense></OptionalPart> : null}
         <Rig view={view} still={still} />
       </Canvas>
     </div>

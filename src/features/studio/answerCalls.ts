@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 export type Answer = (path: string, params: URLSearchParams, body: Record<string, unknown>) => unknown;
 
 /** The browser's storage, for this page only: a sample run must not end up among someone's real ones, or be opened as one. */
-function ownStorage(): () => void {
+export function ownStorage(): () => void {
   const real = Object.getOwnPropertyDescriptor(window, "localStorage");
   const kept = new Map<string, string>();
   const storage: Storage = {

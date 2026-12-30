@@ -41,7 +41,8 @@ const SECURITY_HEADERS = [
 // Partner hosts are embedded by the partner (CSP frame-ancestors, set in middleware from the same host list).
 // Every other host keeps DENY, so the two headers can never disagree about who may frame a page.
 // The game previews (/demos, /dev/games, /dev/studio) are left to the CSP alone: on staging the middleware lets HQ frame them,
-// everywhere else it answers 404 with frame-ancestors 'none'. X-Frame-Options has no way to name an allowed site.
+// everywhere else it answers 404 with frame-ancestors 'none'. So are the games on the Ads home page (/live-game), which
+// only that site itself may frame. X-Frame-Options has no way to name an allowed site.
 const QUIZBALL_HOST_RULE = {
   source: "/:path*",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
@@ -49,7 +50,7 @@ const QUIZBALL_HOST_RULE = {
 };
 const QUIZBALL_NO_FRAMING_RULE = {
   // Local development also leaves the Quiz Match storyboard (/dev/quiz-match) to the CSP, so it can frame its own pages.
-  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)).*)",
+  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|(?:ads-site/)?live-game/|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|(?:ads-site/)?live-game/).*)",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
   // Local development: our own dev pages (/dev/devices) may frame the app.
   headers: [{ key: "X-Frame-Options", value: process.env.NODE_ENV === "development" ? "SAMEORIGIN" : "DENY" }],

@@ -9,6 +9,7 @@ import { useHref, useToast } from "../context";
 import { useBilling, useCatalogue } from "../hooks";
 import { can, ledgerText } from "../lib/copy";
 import { dayYearLabel, money, signedUsd, usd } from "../lib/format";
+import { arrivingCents, owedCents } from "../lib/wallet";
 import { useAdsSession } from "../session";
 import { useTopUp } from "../components/TopUp";
 import { ErrorNote, Kpi, Loading, Pill } from "../components/ui";
@@ -116,7 +117,7 @@ export function BillingScreen() {
   const role = account.role;
   const wallet = billing.data?.wallet ?? account.wallet;
   const verified = account.advertiser.status === "active";
-  const arriving = account.advertiser.status === "pending" ? account.pendingPilotCreditCents : 0;
+  const arriving = arrivingCents(account);
   const credits = catalogue.data?.credits;
   const validDays = credits?.validDays;
   const matchCap = wallet.matchCapCents || credits?.matchCapCents || 0;
@@ -136,7 +137,7 @@ export function BillingScreen() {
 
       <div className="card">
         <div className="kpis">
-          <Kpi label="Cash balance" value={money(wallet.cashCents)} hint="Refundable on request" />
+          <Kpi label="Cash balance" value={money(wallet.cashCents)} hint={owedCents(wallet) ? "Owed for a returned card payment. Your next top-up covers it first." : "Refundable on request"} />
           <Kpi
             label="Ad credit" value={money(wallet.creditCents)}
             hint={wallet.creditCents ? `${wallet.creditExpiresOn ? `Expires ${dayYearLabel(wallet.creditExpiresOn)}. ` : ""}Used before cash.`

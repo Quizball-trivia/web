@@ -6,12 +6,14 @@ import { A, useAdsMemory, type InviteMemo } from "../context";
 import { useCatalogue } from "../hooks";
 import { fromCpm, impressionsFor } from "../lib/budget";
 import { compactMillions, dayRangeYear, dayYearLabel, money, num, percent, sig, usd } from "../lib/format";
+import { BOARD_NAME_MAX } from "../lib/wallet";
 import { useAdsSession } from "../session";
-import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
+import { ImagePicker } from "../components/BrandFields";
+import { ColourField } from "../components/ColourField";
 import { BudgetCalculator } from "../components/BudgetCalculator";
 import { OfferGrid, allOffers } from "../components/Placements";
 import { PublicShell } from "../components/Shell";
-import { StageBox } from "../components/Stage";
+import { GameShow } from "../components/GameShow";
 import { AreaChart, Faq, Kpi, Meter, NumbersUnavailable, Pill, Share } from "../components/ui";
 
 type Props = {
@@ -173,7 +175,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
             </div>
             <div>
               <p className="lead">
-                QuizBall is a football trivia game played in a live 3D stadium. Book the stadium boards by country and date, and pay only for viewable impressions
+                QuizBall is football trivia played in live 3D stadiums. Book the boards round the pitch by country and date, and pay only for viewable impressions
                 {boardsFrom !== null ? <>, from {usd(boardsFrom)} per 1,000</> : null}.
               </p>
               <div className="row">
@@ -190,16 +192,17 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
               {inviteProblem === "unavailable" ? <p className="fine alert" role="status">We could not load your invitation. Reload this page before you open an account, so its credit is attached to the account.</p> : null}
             </div>
           </div>
-          <StageBox hero placements={["boards"]} creative={shownBrand} />
+          <GameShow creative={shownBrand} />
           <div className="dock">
             <label className="f">Brand name
-              <input className="in" maxLength={18} placeholder="Your brand" value={shownBrand.text} onChange={(event) => setBrand({ ...shownBrand, text: event.target.value })} />
+              <input className="in" maxLength={BOARD_NAME_MAX} placeholder="Your brand" value={shownBrand.text} onChange={(event) => setBrand({ ...shownBrand, text: event.target.value }, !signedIn)} />
             </label>
             <label className="f">Second panel (optional)
-              <input className="in" maxLength={26} placeholder="Slogan or web address" value={shownBrand.line} onChange={(event) => setBrand({ ...shownBrand, line: event.target.value })} />
+              <input className="in" maxLength={26} placeholder="Slogan or web address" value={shownBrand.line} onChange={(event) => setBrand({ ...shownBrand, line: event.target.value }, !signedIn)} />
             </label>
-            <div className="colour"><span className="f">Board colour</span><Swatches value={shownBrand.bg} onPick={(bg) => setBrand(withColor(shownBrand, bg))} /></div>
-            <ImagePicker creative={shownBrand} onChange={setBrand} addLabel="Upload a logo" changeLabel="Change logo" dark />
+            <ColourField creative={shownBrand} onChange={(next) => setBrand(next, !signedIn)} dark />
+            <ImagePicker creative={shownBrand} onChange={(next) => setBrand(next, !signedIn)} addLabel="Upload a logo" changeLabel="Change logo" dark />
+            <p className="fine">These are the real games, with sample questions. In a match the boards take turns between sponsors and QuizBall.</p>
           </div>
           {traffic ? (
             <dl className="figures">

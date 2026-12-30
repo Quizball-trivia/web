@@ -6,6 +6,7 @@ import {
 } from "../lib/budget";
 import { ledgerText } from "../lib/copy";
 import { STEP, defaultBudgetCents, migrateDraft } from "../lib/draft";
+import { boardName, owedCents, payFrom } from "../lib/wallet";
 
 const boards: CataloguePlacement = {
   id: "boards", name: "Stadium boards", kind: "board", mode: "self",
@@ -175,5 +176,31 @@ describe("the billing activity", () => {
     expect(ledgerText({ kind: "something_new", note: "" })).toEqual({ label: "Adjustment", note: "" });
     // A row written under the earlier weekly prices still reads, without the word the site no longer uses.
     expect(ledgerText({ kind: "shortfall_credit", note: "" }).label).not.toMatch(/shortfall/i);
+  });
+});
+
+describe("paying from the balance", () => {
+  it("uses credit first, and a debt is made up before anything can be bought, credit or not", () => {
+    expect(payFrom({ cashCents: 14000, creditCents: 5000 }, 10000)).toEqual({ credit: 5000, cash: 5000, short: 0 });
+    expect(payFrom({ cashCents: 1000, creditCents: 5000 }, 10000)).toEqual({ credit: 5000, cash: 5000, short: 4000 });
+    // $105.47 owed and $200 of credit: the credit covers the price, and the debt is still missing.
+    expect(payFrom({ cashCents: -10547, creditCents: 20000 }, 7000)).toEqual({ credit: 7000, cash: 0, short: 10547 });
+    expect(payFrom({ cashCents: -10547, creditCents: 0 }, 5000)).toEqual({ credit: 0, cash: 5000, short: 15547 });
+    expect(payFrom({ cashCents: -10547, creditCents: 0 }, 0).short).toBe(0);
+    expect([owedCents({ cashCents: -10547 }), owedCents({ cashCents: 10 })]).toEqual([10547, 0]);
+  });
+});
+
+describe("a company name on a board", () => {
+  it.each([
+    ["Lumo", "Lumo"],
+    ["  Lumo   Coffee ", "Lumo Coffee"],
+    ["Exactly eighteen c", "Exactly eighteen c"],
+    ["Caucasus Sports Equipment", "Caucasus Sports"],
+    ["Exactly eighteen c and more", "Exactly eighteen c"],
+    ["Smith, Jones & Partners", "Smith, Jones"],
+    ["Internationalmarketing", "Internationalmarke"],
+  ])("cuts %j between words: %j", (name, shown) => {
+    expect(boardName(name)).toBe(shown);
   });
 });

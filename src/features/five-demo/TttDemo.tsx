@@ -23,7 +23,7 @@ import { useTttGame, type TttDemo as Autopilot } from '@/features/ttt-3d/useTttG
 
 const TIMING = { introMs: 2_600, claimLockMs: KICK_LAND_MS + 400, missLockMs: KICK_LAND_MS + 500, nextBoardMs: 1_600 };
 
-export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageTierChoice; reduced: boolean }) {
+export function TttDemo({ auto, tier, reduced, rivalName = TTT_RIVAL.name }: { auto: Autopilot; tier: StageTierChoice; reduced: boolean; rivalName?: string }) {
   const { locale } = useLocale();
   const copy = FOOTBALL_GRID_COPY[locale] ?? FOOTBALL_GRID_COPY.en;
   const mine = useMyLoadout(TTT_LOOKS[0].look);
@@ -98,11 +98,11 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
   const event: GridEvent | null = rivalNote && ['skip', 'timeout', 'unknown', 'wrong', 'used'].includes(rivalNote.code) ? {
     key: `${state.round}:${rivalNote.at}`,
     tone: rivalNote.code === 'skip' || rivalNote.code === 'timeout' ? 'info' : 'bad',
-    text: rivalNote.code === 'skip' ? fillFeedback(fb.rivalSkipped, { name: TTT_RIVAL.name })
-      : rivalNote.code === 'timeout' ? fillFeedback(fb.rivalTimedOut, { name: TTT_RIVAL.name })
-        : missName ? fillFeedback(fb.rivalTried, { name: TTT_RIVAL.name, player: missName }) : fillFeedback(fb.rivalMissed, { name: TTT_RIVAL.name }),
+    text: rivalNote.code === 'skip' ? fillFeedback(fb.rivalSkipped, { name: rivalName })
+      : rivalNote.code === 'timeout' ? fillFeedback(fb.rivalTimedOut, { name: rivalName })
+        : missName ? fillFeedback(fb.rivalTried, { name: rivalName, player: missName }) : fillFeedback(fb.rivalMissed, { name: rivalName }),
   } : null;
-  const starts = { text: state.opener === 'you' ? fb.youStart : fillFeedback(fb.rivalStarts, { name: TTT_RIVAL.name }), mine: state.opener === 'you' };
+  const starts = { text: state.opener === 'you' ? fb.youStart : fillFeedback(fb.rivalStarts, { name: rivalName }), mine: state.opener === 'you' };
   const won = state.winner === 'you';
   const count = (by: 'you' | 'rival') => state.cells.filter((c) => c?.by === by).length;
   return (
@@ -115,14 +115,14 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
       theme={mine.theme}
       seats={[
         { name: copy.you, look: mine.look, items: { celebration: mine.celebration, ball: mine.ball, tifo: mine.tifo, moments } },
-        { name: TTT_RIVAL.name, look: TTT_RIVAL.look, items: { celebration: labRival?.celebration ?? 'samba', ball: (labRival?.ball ?? 'classicred') as BallStyle, tifo: labRival?.tifo ?? 'torch-wave', moments } },
+        { name: rivalName, look: TTT_RIVAL.look, items: { celebration: labRival?.celebration ?? 'samba', ball: (labRival?.ball ?? 'classicred') as BallStyle, tifo: labRival?.tifo ?? 'torch-wave', moments } },
       ]}
       selectedCell={selected}
       miss={miss}
       tense={live && left > 0 && left <= 5_000}
       header={
         <div className="mx-auto w-full max-w-[28rem] px-2">
-          <GridHud state={grid} series={gridSeries(state)} selfUserId={SELF_ID} selfName={copy.you} selfCustomization={mine.look} opponent={RIVAL_INFO} remaining={left} isMyTurn={grid.currentPlayerUserId === SELF_ID} copy={copy}
+          <GridHud state={grid} series={gridSeries(state)} selfUserId={SELF_ID} selfName={copy.you} selfCustomization={mine.look} opponent={{ ...RIVAL_INFO, username: rivalName }} remaining={left} isMyTurn={grid.currentPlayerUserId === SELF_ID} copy={copy}
             pendingCommand={false} myOfferPending={state.draw.pending === 'you'} onSkip={() => act({ type: 'skip' })} onOfferDraw={() => act({ type: 'requestDraw' })}
             skipConfirmKey={auto ? null : 'ttt-demo'} />
         </div>
@@ -141,7 +141,7 @@ export function TttDemo({ auto, tier, reduced }: { auto: Autopilot; tier: StageT
       overlay={result && over && (
         <div className="fixed inset-x-0 bottom-0 z-[60] mx-auto w-full max-w-[28rem] px-4 pb-6 pt-12 text-center" style={{ background: 'linear-gradient(to top, rgba(5,11,18,0.97) 72%, rgba(5,11,18,0))' }}>
           <GridResultHero copy={copy} title={completionTitle(grid.completionReason, won, state.status === 'drawn', copy, gridSeries(state), SELF_ID)} tone={state.status === 'drawn' ? 'draw' : won ? 'win' : 'loss'}
-            selfName={copy.you} selfCustomization={mine.look} opponentName={TTT_RIVAL.name} opponentCustomization={TTT_RIVAL.look} note={null} myScore={count('you')} theirScore={count('rival')} />
+            selfName={copy.you} selfCustomization={mine.look} opponentName={rivalName} opponentCustomization={TTT_RIVAL.look} note={null} myScore={count('you')} theirScore={count('rival')} />
           <button type="button" onClick={() => act({ type: 'next' })} className="mt-4 h-12 w-full rounded-2xl bg-brand-green text-sm font-black uppercase text-white">{copy.rematch}</button>
         </div>
       )}
