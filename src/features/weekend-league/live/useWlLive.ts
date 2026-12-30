@@ -30,7 +30,9 @@ import type {
   WlEventPayload,
   WlFinalResultEventPayload,
   WlGameResultEventPayload,
+  WlPhaseEventPayload,
   WlRevealEventPayload,
+  WlSkyLatePayload,
   WlSubscribeSnapshot,
 } from '@/lib/realtime/socket.types';
 import { useAuthStore } from '@/stores/auth.store';
@@ -64,6 +66,8 @@ export interface WlLiveState {
   snapshotMoneyBudget: { attemptId: string; budget: number } | null;
   /** The attempt whose typed answer lost its reply to a disconnect and is being asked about again. */
   recovering: string | null;
+  /** Your Sky Shot answers that were settled in the background, oldest first. */
+  late: WlSkyLatePayload[];
 }
 
 /** How long a typed Sky Shot answer may wait for its reply: the server's live check (6 s) and the network. */
@@ -91,6 +95,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
   const [lastAck, setLastAck] = useState<WlAnswerAck | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [recovering, setRecoveringState] = useState<string | null>(null);
+  const [late, setLate] = useState<WlSkyLatePayload[]>([]);
   const recoveringRef = useRef<string | null>(null);
   const setRecovering = useCallback((attemptId: string | null) => {
     recoveringRef.current = attemptId;
@@ -158,6 +163,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
     setScore(0);
     setGameIndex(0);
     setLastAck(null);
+    setLate([]);
     setDenied(null);
 
     const accept = (event: WlEventPayload): boolean => {
@@ -332,7 +338,36 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
     };
 
     const onPhase = (event: WlEventPayload) => {
-      accept(event); // keep cursor + clock fresh; screens flow from the other events
+      if (!accept(event)) return; // keeps cursor + clock fresh; screens flow from the other events
+      const { board: rows, game_index } = event as WlPhaseEventPayload;
+      if (!rows || game_index !== lastGameIndexRef.current) return;
+      setBoard(rows);
+      // Absolute, without the question that is still open: its points are only known here.
+      const mine = selfUserId != null ? rows.find((r) => r.user_id === selfUserId) : undefined;
+      const cur = screenRef.current;
+      if (mine) setScore(mine.points + (cur.kind === 'question' ? scoredRef.current.get(cur.attempt.attempt_id) ?? 0 : 0));
+    };
+
+    /** An answer checked in the background. For the question on screen it is an accepted answer like any other; the
+        points of an earlier question come with the next board. */
+    const onSkyLate = (event: WlSkyLatePayload) => {
+      if (event.tournamentId !== tournamentId) return;
+      setLate((all) => [...all, event]);
+      const cur = screenRef.current;
+      const shown = cur.kind === 'question' ? cur.attempt.attempt_id : cur.kind === 'reveal' ? cur.reveal.attempt_id : null;
+      if (event.result !== 'right' || shown !== event.attempt_id || currentAttemptRef.current?.attempt_id !== shown) return;
+      const ack: WlAnswerAck = { accepted: true, correct: true, points: event.points, elapsedMs: event.elapsedMs, answer_id: event.answer_id, sky: event.sky };
+      const before = scoredRef.current.get(shown) ?? 0;
+      // A better answer stands already.
+      if (answeredRef.current?.accepted && answeredRef.current.points >= event.points) return;
+      // A snapshot asked for before this must not take it back.
+      eventSinceSubscribeRef.current = true;
+      scoredRef.current.set(shown, event.points);
+      if (cur.kind === 'question') setScore((s) => s + event.points - before);
+      answeredRef.current = ack;
+      inFlightRef.current = null;
+      forgetLost();
+      if (cur.kind === 'question' || cur.kind === 'reveal') apply({ ...cur, answer: ack });
     };
 
     const onCancellation = (event: WlEventPayload) => {
@@ -352,6 +387,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
     socket.on('wl:phase', onPhase);
     socket.on('wl:clue_reveal', onPhase);
     socket.on('wl:cancellation', onCancellation);
+    socket.on('wl:sky_late', onSkyLate);
 
     const hydrate = (snapshot: WlSubscribeSnapshot) => {
       clockOffsetRef.current = Math.max(
@@ -434,13 +470,11 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
           seq: lastSeqRef.current,
           serverNowAtEmit: snapshot.server_now,
         };
-        // A snapshot read before the answer was stored never takes back an answer already accepted here.
+        // A snapshot read before the answer (or a better one) was stored never takes back what was accepted here.
         const known = currentAttemptRef.current?.attempt_id === attempt.attempt_id ? answeredRef.current : null;
-        const kept = !snapshot.your_answer && known?.accepted ? known : null;
-        if (kept) setScore(snapshot.score + kept.points);
-        const priorAck: WlAnswerAck | null = snapshot.your_answer
-          ? { accepted: true, ...snapshot.your_answer }
-          : kept;
+        const kept = known?.accepted && (!snapshot.your_answer || known.points > snapshot.your_answer.points) ? known : null;
+        if (kept) setScore(snapshot.score + kept.points - (snapshot.your_answer?.points ?? 0));
+        const priorAck: WlAnswerAck | null = kept ?? (snapshot.your_answer ? { accepted: true, ...snapshot.your_answer } : null);
         // An answer still waiting for its ack on this socket keeps waiting: it resolves or times out by itself (a
         // disconnect has already dropped it). Reopening the box here let a second answer take the first one's reply.
         const waiting = inFlightRef.current === attempt.attempt_id && !priorAck;
@@ -581,6 +615,7 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       socket.off('wl:phase', onPhase);
       socket.off('wl:clue_reveal', onPhase);
       socket.off('wl:cancellation', onCancellation);
+      socket.off('wl:sky_late', onSkyLate);
     };
     // serverNow is a stable callback (reads a ref).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -648,7 +683,9 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
             // speak for the answer typed after it.
             if (requestRef.current !== request && !ack?.accepted) return;
             // Settled already, by the snapshot or by the other lookup of this reveal.
-            if (sky && (inFlightRef.current !== attemptId || answeredRef.current?.accepted) && (!ack?.accepted || answeredRef.current?.accepted)) return;
+            // (Only a better answer than the one a background check brought meanwhile still changes it.)
+            const better = ack?.accepted === true && answeredRef.current?.accepted === true && ack.points > answeredRef.current.points;
+            if (sky && !better && (inFlightRef.current !== attemptId || answeredRef.current?.accepted) && (!ack?.accepted || answeredRef.current?.accepted)) return;
             const cur = screenRef.current;
             const revealed = isRevealed();
             // A server error says nothing about a typed answer, which may be stored already: the same as no reply.
@@ -699,16 +736,18 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
             if (ack.accepted || ack.reason === 'duplicate') {
               answeredRef.current = ack;
               lostRef.current = null;
-              if (ack.accepted && !scoredRef.current.has(attemptId)) {
+              if (ack.accepted && (better || !scoredRef.current.has(attemptId))) {
+                const before = scoredRef.current.get(attemptId) ?? 0;
                 scoredRef.current.set(attemptId, ack.points);
-                setScore((s) => s + ack.points);
+                // At the reveal the board has said what the score is.
+                if (!better || !revealed) setScore((s) => s + ack.points - before);
               }
               if (onThisQuestion) {
                 const next = { ...cur, answer: ack };
                 screenRef.current = next;
                 setScreen(next);
               }
-            } else if (ack.reason === 'wrong' || ack.reason === 'unsure' || ack.reason === 'locked') {
+            } else if (ack.reason === 'wrong' || ack.reason === 'unsure' || ack.reason === 'later' || ack.reason === 'locked') {
               // Sky Shot: a wrong (or unconfirmed) typed answer — the view shows it (lastAck) and the player types again.
               answeredRef.current = null;
             } else {
@@ -762,7 +801,8 @@ export function useWlLive(tournamentId: string, role: 'player' | 'spectator'): W
       retryNonce,
       snapshotMoneyBudget,
       recovering,
+      late,
     }),
-    [connected, subscribed, denied, screen, board, score, gameIndex, serverNow, submitAnswer, lastAck, retryNonce, snapshotMoneyBudget, recovering],
+    [connected, subscribed, denied, screen, board, score, gameIndex, serverNow, submitAnswer, lastAck, retryNonce, snapshotMoneyBudget, recovering, late],
   );
 }
