@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LastDealDock, LastDealStage, useLastDeal } from '../components/Auction2LastDeal';
-import { dealCardWidth, dealRoomBelow } from '../lastDeal';
+import { dealCardSize, dealRoomBelow } from '../lastDeal';
 import type { Auction2DealPick, Auction2Footballer, Auction2Lot, Auction2Seat, Auction2State } from '../types';
 
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (key: string, values?: Record<string, unknown>) => `${key}${values ? ` ${Object.values(values).join(' ')}` : ''}` }) }));
@@ -77,10 +77,13 @@ describe('the last deal', () => {
 
   it('fits two cards side by side in any space', () => {
     for (const [width, height] of [[320, 260], [390, 330], [430, 280], [1280, 420]]) {
-      const card = dealCardWidth(width, height);
-      expect(card * 2.09).toBeLessThanOrEqual(width);
-      expect(card * 1.42).toBeLessThanOrEqual(height);
+      const card = dealCardSize(width, height);
+      expect(card.width * 2.09).toBeLessThanOrEqual(width);
+      expect(card.height * 1.08).toBeLessThanOrEqual(height);
     }
+    // On the lowest phones the card gets less tall, not too narrow to read.
+    expect(dealCardSize(320, 160).width).toBeGreaterThanOrEqual(125);
+    expect(dealCardSize(0, 0)).toEqual({ width: 0, height: 0 });
     expect(dealRoomBelow(300)).toBe(0);
   });
 });
