@@ -3443,6 +3443,7 @@
     "draftTurn": "Vez {turn}",
     "draftBlock": "Bloquear {pack}",
     "draftPick": "Toca no pack a bloquear",
+    "draftRefused": "O bloqueio não contou. Escolhe um pack outra vez.",
     "draftBlockedBy": "Bloqueado por {name}",
     "packLabel": "O pack deste jogo",
     "packLegendPrime": "Lendas retiradas no seu auge",

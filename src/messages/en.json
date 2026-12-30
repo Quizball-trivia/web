@@ -3443,6 +3443,7 @@
     "draftTurn": "Turn {turn}",
     "draftBlock": "Block {pack}",
     "draftPick": "Tap a pack to block",
+    "draftRefused": "That block didn't count. Pick a pack again.",
     "draftBlockedBy": "Blocked by {name}",
     "packLabel": "This match's pack",
     "packLegendPrime": "Retired legends at their peak",

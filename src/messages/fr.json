@@ -3443,6 +3443,7 @@
     "draftTurn": "Tour {turn}",
     "draftBlock": "Bloquer {pack}",
     "draftPick": "Touche le pack à bloquer",
+    "draftRefused": "Le blocage n’a pas compté. Choisis à nouveau un pack.",
     "draftBlockedBy": "Bloqué par {name}",
     "packLabel": "Le pack de ce match",
     "packLegendPrime": "Légendes retraitées à leur sommet",

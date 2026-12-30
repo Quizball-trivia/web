@@ -56,7 +56,7 @@ export function Auction2ManagerBar({ state, lot, selfSeatId, viewSeatId, onView,
               >
                 <span className={`flex w-full items-center justify-center gap-1 ${mine ? 'text-brand-yellow' : 'text-white'}`} style={heavy}>
                   {leading
-                    ? <Crown className="size-3.5 shrink-0 text-brand-yellow" aria-hidden="true" />
+                    ? <><Crown className="size-3.5 shrink-0 text-brand-yellow" aria-hidden="true" />{bidding && <span className="sr-only">{t('auction2.leading')}</span>}</>
                     // The number on his paddle, in its colour: which of the figures above this is.
                     : <span className={`grid size-4 shrink-0 place-items-center rounded-full text-xs leading-none ${index === 9 ? 'text-white' : 'text-black'}`} style={{ backgroundColor: TEAM_COLORS[index % TEAM_COLORS.length] }} aria-hidden="true">{index + 1}</span>}
                   {seat.botTakeover && <Bot className="size-3 shrink-0 text-brand-yellow" aria-label={t('auction2.botPlays')} />}

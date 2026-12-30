@@ -3443,6 +3443,7 @@
     "draftTurn": "Zug {turn}",
     "draftBlock": "{pack} sperren",
     "draftPick": "Tippe auf ein Pack, um es zu sperren",
+    "draftRefused": "Die Sperre hat nicht gezählt. Wähle noch einmal ein Pack.",
     "draftBlockedBy": "Gesperrt von {name}",
     "packLabel": "Das Pack dieses Spiels",
     "packLegendPrime": "Ehemalige Legenden in ihrer Bestform",

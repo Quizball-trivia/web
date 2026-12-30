@@ -73,7 +73,8 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
   const [picked, setPicked] = useState<{ turn: number; slug: string } | null>(null);
   const [sent, setSent] = useState<{ turn: number; at: number } | null>(null);
   const choice = mine && picked?.turn === bans.length && !bans.some((ban) => ban.slug === picked.slug) ? picked.slug : null;
-  const waiting = mine && sent?.turn === bans.length && now - serverOffsetMs - sent.at < UNANSWERED_MS && !(refusedAt !== null && refusedAt >= sent.at);
+  const refused = mine && sent?.turn === bans.length && refusedAt !== null && refusedAt >= sent.at;
+  const waiting = mine && sent?.turn === bans.length && now - serverOffsetMs - sent.at < UNANSWERED_MS && !refused;
   const canPick = mine && !waiting && now >= startMs - 200;
   const ban = (slug: string) => {
     if (!canPick) return;
@@ -81,8 +82,12 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
     onBan(slug);
   };
   const lastMoment = canPick && choice !== null && leftMs <= LAST_MOMENT_MS;
+  // Once a turn: a block refused in this moment is not sent over and over, and he can still take another pack.
+  const lastMomentOf = useRef<number | null>(null);
   useEffect(() => {
-    if (lastMoment && choice) ban(choice);
+    if (!lastMoment || !choice || lastMomentOf.current === bans.length) return;
+    lastMomentOf.current = bans.length;
+    ban(choice);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the moment comes
   }, [lastMoment]);
 
@@ -232,6 +237,9 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
       )}
 
       <div ref={foot} className="absolute inset-x-0 bottom-0 z-40 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-1 @2xl:px-4 @2xl:pb-4">
+        {refused && (
+          <p className="absolute inset-x-0 bottom-full mx-auto w-max max-w-[92%] rounded-xl border-2 border-brand-red bg-surface-page-alt/95 px-3 py-1.5 text-center text-sm leading-snug text-white" style={poppins} role="alert">{t('auction2.draftRefused')}</p>
+        )}
         {/* The managers in the order they stand: what each has blocked, who is choosing, and whose turn comes when. */}
         <ol className="mx-auto flex w-full max-w-3xl gap-1 @2xl:gap-2">
           {state.seats.map((seat, index) => {
