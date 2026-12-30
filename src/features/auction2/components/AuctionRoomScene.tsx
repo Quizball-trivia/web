@@ -33,6 +33,8 @@ export interface RoomStage {
   insetStrip?: number;
   /** Height of the name plates under the managers' feet, kept clear of the controls. */
   labelReserve?: number;
+  /** A phone held upright: its managers stand shoulder to shoulder under the lot, however tall the controls grow. */
+  upright?: boolean;
   leader: number;
   out: boolean[];
   /** The seat that just bid, and when. */
@@ -88,7 +90,7 @@ function Rig({ stage, count }: { stage: RefObject<RoomStage>; count: number }) {
     const availW = Math.max(120, size.width - s.insetRight - 16);
     const availH = Math.max(120, size.height - top - bottom);
     const strip = s.insetStrip ?? 0;
-    const tall = (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom + strip) < WIDE_ROOM;
+    const tall = s.upright || (size.width - s.insetRight) / Math.max(1, size.height - s.insetBottom + strip) < WIDE_ROOM;
     // The squad hangs on the wall only when it would be big enough to read.
     const short = !tall && availH + strip < 400;
     const shape: RoomShape = tall ? 'tall' : short ? 'short' : 'wide';

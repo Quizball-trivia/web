@@ -19,7 +19,7 @@ import { ARM, FULL_GROUND, FULL_H, FULL_W, armJoints, idlePose, mixArms, type Ar
 import { Howl } from 'howler';
 import { useEffectsOn } from '@/lib/sounds/useGameSounds';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
-import { squadCount } from '../logic';
+import { lineFilled, squadCount } from '../logic';
 import { REACTION_SHOWN_MS, saleVerdict } from '../pace';
 import { useShownReactions } from '../useShownReactions';
 import { covers, placeSaid, type Said, type SaidBox } from '../bubbleStack';
@@ -122,8 +122,10 @@ interface AuctionRoomProps {
   insetTop?: number;
   /** The part of insetBottom that is the squad strip. */
   insetStrip?: number;
-  /** A low screen: the name plates keep their phone size however wide it is. */
+  /** A low screen: the name plates keep their phone size however wide it is, one thing under the other. */
   compact?: boolean;
+  /** The managers' names and numbers stand somewhere else (an upright phone's bar): none hang in the room. */
+  noPlates?: boolean;
   /** The lot's picture in its frame: where the signed player's flight to the squad starts. */
   photoRef?: RefObject<HTMLDivElement | null>;
   photoGone?: boolean;
@@ -136,7 +138,7 @@ interface AuctionRoomProps {
 }
 
 /** The auction house: the managers in the room (four at a ranked table, two to ten at a friendly one), bidding with their paddles; the hammer falls on a sale. */
-export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, insetStrip = 0, compact = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
+export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSeatId, onView, fill = false, insetRight = 0, insetBottom = 0, insetTop = 0, insetStrip = 0, compact = false, noPlates = false, photoRef, photoGone = false, wallSquad, onWallSquadShown, reactions }: AuctionRoomProps) {
   const wallShown = useRef<boolean | null>(null);
   const tellWall = useRef(onWallSquadShown);
   useEffect(() => { tellWall.current = onWallSquadShown; }, [onWallSquadShown]);
@@ -208,8 +210,9 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
     stage.current.insetBottom = insetBottom;
     stage.current.insetTop = insetTop;
     stage.current.insetStrip = insetStrip;
+    stage.current.upright = noPlates;
     // The name plates hang under the managers' feet: the room is framed to keep them above the controls.
-    stage.current.labelReserve = Math.max(0, ...labels.current.map((label) => label?.offsetHeight ?? 0)) + 14;
+    stage.current.labelReserve = Math.max(0, ...labels.current.map((label) => label?.offsetHeight ?? 0)) + (noPlates ? 6 : 14);
   });
 
   // The murmur of the room, looping quietly under everything while the auction is on screen.
@@ -473,7 +476,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
           <motion.div key={lot?.lotId} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex size-full items-center gap-5 px-6">
             <div className="relative shrink-0">
               <div ref={photoRef} className={`rounded-full transition-opacity duration-200 ${photoGone ? 'opacity-20' : ''}`}>
-                <FootballerPhoto footballer={footballer} size={198} className="border-4 border-auction-frame" />
+                <FootballerPhoto footballer={footballer} size={noPlates ? 160 : 198} className="border-4 border-auction-frame" />
               </div>
               <span className={`absolute -bottom-1 -right-2 origin-bottom-right scale-125 ${lot?.manager ? 'hidden' : ''}`}>
                 {typeof footballer.rating === 'number'
@@ -482,7 +485,7 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               </span>
             </div>
             <div className="min-w-0 flex-1 text-left">
-              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-auction-frame" style={poppins}>
+              <p className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 ${noPlates ? 'text-2xl' : 'text-sm'} text-auction-frame`} style={poppins}>
                 <span className="flex flex-wrap">
                   {lot?.manager ? t('auction2.coach') : footballer.position ?? lot?.positionGroup}
                   {(footballer.altPositions ?? []).filter((position) => position !== footballer.position).map((position) => (
@@ -493,30 +496,31 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
               </p>
               <p className="mt-1 text-balance leading-tight text-white" style={{
                 ...poppins,
-                fontSize: Math.max(17, Math.min(30, 345 / Math.max(...footballer.name.split(/\s+/).map(word => word.length), 1))),
+                fontSize: Math.max(17, Math.min(noPlates ? 34 : 30, (noPlates ? 400 : 345) / Math.max(...footballer.name.split(/\s+/).map(word => word.length), 1))),
               }}>{footballer.name}</p>
               {lot?.manager && (
-                <p className="mt-1 text-base leading-snug text-white/70" style={poppins}>
+                <p className={`mt-1 leading-snug text-white/70 ${noPlates ? 'text-2xl' : 'text-base'}`} style={poppins}>
                   <span className="text-brand-yellow">{styleName(lot.manager.style)}</span>
-                  <span className="block text-sm text-white/70">{styleEffect(lot.manager.style)}</span>
+                  <span className={`block text-white/70 ${noPlates ? 'text-xl' : 'text-sm'}`}>{styleEffect(lot.manager.style)}</span>
                 </p>
               )}
               {!lot?.manager && (footballer.currentClub || footballer.nationality) && (
                 // Who he is, where a manager looks first: his club and his country.
-                <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 text-base leading-tight" style={poppins}>
-                  {footballer.currentClub && (<><dt className="text-xs text-auction-frame/80">{t('auction2.lotClub')}</dt><dd className="truncate text-white">{footballer.currentClub}</dd></>)}
-                  {footballer.nationality && (<><dt className="text-xs text-auction-frame/80">{t('auction2.lotCountry')}</dt><dd className="truncate text-white">{footballer.nationality}</dd></>)}
+                <dl className={`mt-1.5 grid ${noPlates ? 'grid-cols-1' : 'grid-cols-[auto_minmax(0,1fr)]'} gap-x-2.5 gap-y-0.5 leading-tight ${noPlates ? 'text-xl' : 'text-base'}`} style={poppins}>
+                  {footballer.currentClub && (<><dt className={noPlates ? 'sr-only' : 'text-xs text-auction-frame/80'}>{t('auction2.lotClub')}</dt><dd className="truncate text-white">{footballer.currentClub}</dd></>)}
+                  {footballer.nationality && (<><dt className={noPlates ? 'sr-only' : 'text-xs text-auction-frame/80'}>{t('auction2.lotCountry')}</dt><dd className="truncate text-white">{footballer.nationality}</dd></>)}
                 </dl>
               )}
               {!lot?.manager && footballer.position && (
                 // One line on the card itself: his role, and which of his ratings the card carries.
-                <p className="mt-1 text-sm leading-snug text-white/70" style={poppins}>
+                <p className={`mt-1 leading-snug text-white/70 ${noPlates ? 'text-lg' : 'text-sm'}`} style={poppins}>
                   {footballer.version === 'prime' || footballer.version === 'today'
                     ? t(footballer.version === 'prime' ? 'auction2.whoPrime' : 'auction2.whoToday', { role: t(`auction2.pos${footballer.position}` as MessageKey) })
                     : t(`auction2.pos${footballer.position}` as MessageKey)}
                 </p>
               )}
-              {lot && lot.highestBid > 0 && <p className="mt-2 text-4xl tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
+              {/* (On an upright phone the board is small: the price is in the controls and over the bidder's head, and the rest is written larger.) */}
+              {!noPlates && lot && lot.highestBid > 0 && <p className="mt-2 text-4xl tabular-nums text-brand-yellow" style={poppins}>{formatMoney(lot.resolution ? lot.winningBid || lot.highestBid : lot.highestBid)}</p>}
             </div>
           </motion.div>
         )}
@@ -545,9 +549,10 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
         </div>
       ))}
 
-      {seats.map((seat, index) => {
+      {!noPlates && seats.map((seat, index) => {
         const mine = seat.seatId === selfSeatId;
         const leading = leader === index || winner === index;
+        const line = lot ? lineFilled(seat, lot.positionGroup, state.required) : null;
         return (
           <div key={seat.seatId} ref={(el) => { labels.current[index] = el; }} className="group absolute left-0 top-0 z-30 origin-top in-data-cut:invisible in-data-unplaced:invisible">
             <button
@@ -570,13 +575,13 @@ export function AuctionRoom({ state, lot, selfSeatId, selfCustomization, viewSea
                 </span>
               ) : (
                 // The two numbers a manager reads off a rival at a glance: what he can still spend, and how full his eleven is.
-                <span className={`mt-0.5 flex items-center gap-1 tabular-nums leading-none ${compact ? '' : '@2xl:gap-2'}`} style={poppins}>
+                <span className={`mt-0.5 flex items-center tabular-nums leading-none ${compact ? 'flex-col gap-0.5' : 'gap-1 @2xl:gap-2'}`} style={poppins}>
                   <span className={`text-xs ${lot?.resolution === 'unsold' && lot.penalties.some((penalty) => penalty.seatId === seat.seatId) ? 'text-brand-red-light' : 'text-brand-yellow'} @sm:text-xs ${compact ? '' : '@2xl:text-lg @4xl:text-xl'}`}>{formatMoney(seat.budget)}</span>
                   <span className={`whitespace-nowrap rounded-md bg-line/50 px-0.5 py-0.5 text-xs text-white/70 group-data-[tight=1]:hidden ${compact ? '' : '@2xl:rounded-lg @2xl:px-1.5 @2xl:text-sm'}`}>
                     {/* While a line is being bought: how many of that line he has, out of how many his formation needs. */}
                     {lot
-                      ? <>{!compact && <span className="hidden text-white/70 @2xl:inline">{lot.positionGroup} </span>}{lot.positionGroup === 'MGR' ? `${seat.manager ? 1 : 0}/1` : `${seat.squad[lot.positionGroup].length}/${(seat.required ?? state.required)[lot.positionGroup]}`}</>
-                      : <>{squadCount(seat)}/11</>}
+                      ? `${lot.positionGroup} ${line?.have}/${line?.need}`
+                      : `${squadCount(seat)}/11`}
                   </span>
                 </span>
               )}

@@ -13,6 +13,14 @@ import type {
 
 /** Pure helpers for the Auction 2.0 screens: no React, no clock of their own. */
 
+export type LineFilled = { have: number; need: number };
+
+/** How much of a line a seat has bought, and how many its formation needs. A manager lot: his bench, one place. */
+export function lineFilled(seat: Auction2Seat, line: Auction2Lot['positionGroup'], required: Auction2State['required']): LineFilled {
+  if (line === 'MGR') return { have: seat.manager ? 1 : 0, need: 1 };
+  return { have: seat.squad[line].length, need: (seat.required ?? required)[line] };
+}
+
 export type MyLotStatus =
   /** Free to bid. */
   | 'can_bid'
