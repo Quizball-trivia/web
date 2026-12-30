@@ -47,14 +47,23 @@ it('the button stands by its player and never on the score or in a corner', () =
 });
 
 it('the button never stands on the title of a round that is over', () => {
-  // The title ends at 154, over his head: beside his plate, or under it.
-  const under = (left: number, top: number): Speaker => ({ ...plate(left, top), clearFrom: 154 });
-  for (const me of [under(80, 194), under(80, 160), under(4, 160), under(230, 120), under(80, 230)]) {
+  const title = { left: 60, right: 330, top: 88, bottom: 154 };
+  const by = (left: number, top: number): Speaker => ({ ...plate(left, top), titles: [title] });
+  for (const me of [by(80, 194), by(80, 160), by(4, 160), by(230, 120), by(80, 230), by(80, 100)]) {
     const at = buttonPlace(me, plate(230, 260), button, phone);
-    expect(at.top).toBeGreaterThanOrEqual(154);
+    expect(at.top >= 154 || at.left + button.width <= 60 || at.left >= 330).toBe(true);
     expect(at.left).toBeGreaterThanOrEqual(4);
     expect(at.left + button.width).toBeLessThanOrEqual(386);
   }
   // Room between the title and him: right over him, as always.
-  expect(buttonPlace(under(80, 230), plate(230, 230), button, phone)).toEqual({ left: 119, top: 174, tail: 'down' });
+  expect(buttonPlace(by(80, 230), plate(230, 230), button, phone)).toEqual({ left: 119, top: 174, tail: 'down' });
+});
+
+it('a title that the button does not touch moves nothing (the penalties, the result under his plate)', () => {
+  const result = { left: 60, right: 330, top: 186, bottom: 250 };
+  for (const top of [148, 152, 156, 160]) {
+    const me = plate(130, top), at = buttonPlace(me, null, button, phone);
+    expect(at.tail).toBe('down');
+    expect(buttonPlace({ ...me, titles: [result] }, null, button, phone)).toEqual(at);
+  }
 });
