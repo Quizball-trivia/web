@@ -6,6 +6,7 @@ import { A, useAdsMemory, type InviteMemo } from "../context";
 import { useCatalogue } from "../hooks";
 import { fromCpm, impressionsFor } from "../lib/budget";
 import { compactMillions, dayRangeYear, dayYearLabel, money, num, percent, sig, usd } from "../lib/format";
+import { BOARD_NAME_MAX } from "../lib/wallet";
 import { useAdsSession } from "../session";
 import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
 import { BudgetCalculator } from "../components/BudgetCalculator";
@@ -193,7 +194,7 @@ export function HomeScreen({ catalogue: initial, invite = null, inviteProblem = 
           <StageBox hero placements={["boards"]} creative={shownBrand} />
           <div className="dock">
             <label className="f">Brand name
-              <input className="in" maxLength={18} placeholder="Your brand" value={shownBrand.text} onChange={(event) => setBrand({ ...shownBrand, text: event.target.value })} />
+              <input className="in" maxLength={BOARD_NAME_MAX} placeholder="Your brand" value={shownBrand.text} onChange={(event) => setBrand({ ...shownBrand, text: event.target.value })} />
             </label>
             <label className="f">Second panel (optional)
               <input className="in" maxLength={26} placeholder="Slogan or web address" value={shownBrand.line} onChange={(event) => setBrand({ ...shownBrand, line: event.target.value })} />

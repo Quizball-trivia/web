@@ -11,6 +11,7 @@ import { INDUSTRIES, ROLE_LABEL, can } from "../lib/copy";
 import { countries } from "../lib/countries";
 import { money, usd } from "../lib/format";
 import { normaliseLink } from "../lib/inputs";
+import { owedCents } from "../lib/wallet";
 import { useAdsSession } from "../session";
 import { TopUpProvider, useTopUp } from "./TopUp";
 import { ErrorNote, Loading } from "./ui";
@@ -181,7 +182,8 @@ function SideNav() {
               {can.billing(role) ? <button type="button" className="btn sm" onClick={() => openTopUp()}>Add funds</button> : null}
             </div>
             <div className="small">
-              {wallet.creditCents ? `Includes ${usd(wallet.creditCents)} of ad credit`
+              {owedCents(wallet) ? `${usd(owedCents(wallet))} owed for a returned payment${wallet.creditCents ? ` · ${usd(wallet.creditCents)} ad credit` : ""}`
+                : wallet.creditCents ? `Includes ${usd(wallet.creditCents)} of ad credit`
                 : session.account?.pendingPilotCreditCents ? `${usd(session.account.pendingPilotCreditCents)} pilot credit once your business is verified`
                 : "No ad credit"}
             </div>

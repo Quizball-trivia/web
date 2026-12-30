@@ -12,6 +12,7 @@ import { marketForCountry } from "../lib/countries";
 import { budgetEstimate } from "../lib/budget";
 import { STEP, defaultBudgetCents, newDraft } from "../lib/draft";
 import { addDays, dayRangeYear, money, num, sig, usd } from "../lib/format";
+import { arrivingCents, boardName, owedCents } from "../lib/wallet";
 import { useAdsSession } from "../session";
 import { CampaignTable } from "../components/CampaignTable";
 import { StageBox } from "../components/Stage";
@@ -92,7 +93,7 @@ export function OverviewScreen() {
   const homeMarket = data?.markets.find((market) => market.code === homeCode) ?? null;
   // Before the business check the credit has not arrived; the API says how much is coming.
   const waiting = account.advertiser.status === "pending";
-  const arriving = waiting ? account.pendingPilotCreditCents : 0;
+  const arriving = arrivingCents(account);
   const pilotCredit = verified ? account.wallet.creditCents : arriving;
   // A first campaign sized to the credit, or to the starting budget when there is none.
   const pilotBudget = Math.max(pilotCredit, defaultBudgetCents(data));
@@ -167,12 +168,12 @@ export function OverviewScreen() {
 
       {!campaigns.isPending && first ? (
         <div className="grid g2">
-          <div className="card"><h3>Your brand in the stadium</h3><StageBox compact placements={["boards"]} creative={{ ...brand, text: brand.text || account.advertiser.name.slice(0, 18) }} /></div>
+          <div className="card"><h3>Your brand in the stadium</h3><StageBox compact placements={["boards"]} creative={{ ...brand, text: brand.text || boardName(account.advertiser.name) }} /></div>
           <div className="card stack">
             <h3>Suggested first campaign</h3>
             <p className="muted">
               The stadium boards{homeMarket ? ` in ${homeMarket.name}` : ""} for two weeks, with a budget of {usd(pilotBudget)}.
-              {pilotCredit >= pilotBudget ? (verified ? " Your ad credit covers it." : ` Your ${usd(pilotCredit)} pilot credit will cover it.`) : ""}
+              {pilotCredit >= pilotBudget && !owedCents(account.wallet) ? (verified ? " Your ad credit covers it." : ` Your ${usd(pilotCredit)} pilot credit will cover it.`) : ""}
             </p>
             {pilot ? (
               <dl className="facts2">
