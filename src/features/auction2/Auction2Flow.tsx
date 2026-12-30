@@ -245,6 +245,7 @@ export function Auction2Flow({
         errorMessage={errorVisible ? errorText : null}
         onBid={match.bid}
         onOut={match.out}
+        onDeal={match.takeDeal}
         sealedHeld={match.own?.sealed ?? null}
         emotes={match.own?.emotes}
         onReact={match.react}
