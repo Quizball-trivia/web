@@ -9,9 +9,15 @@ const CARD_MAX = 250;
 const TALL = 1.42;
 const GROWS = 1.08;
 
-/** The width of each of two cards side by side in the space there is. */
-export function dealCardWidth(width: number, height: number): number {
-  return Math.max(0, Math.floor(Math.min(CARD_MAX, (width - 36) / 2.12, height / (TALL * GROWS))));
+/** Narrower than this, names and clues no longer fit: the card gets less tall instead. */
+const READABLE = 128;
+
+/** The size of each of two cards side by side in the space there is. */
+export function dealCardSize(width: number, height: number): { width: number; height: number } {
+  const widest = Math.min(CARD_MAX, (width - 36) / 2.12);
+  const highest = height / GROWS;
+  const card = Math.max(0, Math.floor(Math.min(widest, Math.max(highest / TALL, READABLE))));
+  return { width: card, height: Math.max(0, Math.floor(Math.min(card * TALL, highest))) };
 }
 
 /** What the managers in the room keep under the cards; none on a screen too low for both. */
