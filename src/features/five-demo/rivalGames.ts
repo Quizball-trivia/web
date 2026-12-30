@@ -207,32 +207,37 @@ export const minuteGame: RivalGame<MinutoRankedView, MinutoRankedCommand> = {
 };
 
 /* ── Closest Wins ── */
-const NUMBERS: Array<AproximadoQuestion & { rival: number }> = [
-  { id: 'n1', kind: 'goals', prompt: 'How many goals did Lionel Messi score in 2012?', unit: 'goals', precision: 0, exactWithin: 0, value: 91, rival: 84 },
-  { id: 'n2', kind: 'fee', prompt: 'What did PSG pay Barcelona for Neymar?', unit: '€M', precision: 0, exactWithin: 1, value: 222, rival: 198 },
-  { id: 'n3', kind: 'apps', prompt: 'How many matches did Paolo Maldini play for AC Milan?', unit: 'matches', precision: 0, exactWithin: 0, value: 902, rival: 850 },
+/** `rival` and `auto`: what the rival says, and what your side says when it plays itself. */
+export type DemoNumber = AproximadoQuestion & { rival: number; auto: number };
+const NUMBERS: DemoNumber[] = [
+  { id: 'n1', kind: 'goals', prompt: 'How many goals did Lionel Messi score in 2012?', unit: 'goals', precision: 0, exactWithin: 0, value: 91, rival: 84, auto: 91 },
+  { id: 'n2', kind: 'fee', prompt: 'What did PSG pay Barcelona for Neymar?', unit: '€M', precision: 0, exactWithin: 1, value: 222, rival: 198, auto: 120 },
+  { id: 'n3', kind: 'apps', prompt: 'How many matches did Paolo Maldini play for AC Milan?', unit: 'matches', precision: 0, exactWithin: 0, value: 902, rival: 850, auto: 880 },
 ];
 const looks = demoLooks();
 const NUM_MS = 20_000;
 export type ClosestDemoView = AproximadoRoomView & { deadline: string | null };
-const numberRound = (round: number, scores: number[], results: AproximadoRoomView['results']): ClosestDemoView => ({
-  phase: 'guess', round, totalRounds: NUMBERS.length, scoring: 'closest', question: NUMBERS[round], seats: scores.map((score, seat) => ({ seat, name: seat === 0 ? 'You' : 'Rival', avatar: looks[seat], status: 'in', answered: false, idle: false, score })),
+const numberRound = (numbers: readonly DemoNumber[], round: number, scores: number[], results: AproximadoRoomView['results']): ClosestDemoView => ({
+  phase: 'guess', round, totalRounds: numbers.length, scoring: 'closest', question: numbers[round], seats: scores.map((score, seat) => ({ seat, name: seat === 0 ? 'You' : 'Rival', avatar: looks[seat], status: 'in', answered: false, idle: false, score })),
   mySeat: 0, myGuess: null, reveal: null, results, standings: null, deadline: inMs(NUM_MS),
 });
-export const closestGame: RivalGame<ClosestDemoView, { type: 'guess'; value: number }> = {
-  start: () => numberRound(0, [0, 0], []),
+type ClosestCommand = { type: 'guess'; value: number };
+const guessNumber = (v: ClosestDemoView, c: ClosestCommand): ClosestDemoView => (v.phase === 'guess' && v.myGuess === null ? { ...v, myGuess: c.value, seats: v.seats.map((s) => (s.seat === 0 ? { ...s, answered: true } : s)) } : v);
+export const closestGameOf = (numbers: readonly DemoNumber[]): RivalGame<ClosestDemoView, ClosestCommand> => ({
+  start: () => numberRound(numbers, 0, [0, 0], []),
   over: (v) => v.phase === 'over',
   tick: (v, age, auto) => {
-    if (v.phase === 'reveal') return !past(v.deadline) ? v : v.round + 1 < v.totalRounds ? numberRound(v.round + 1, v.seats.map((s) => s.score), v.results) : { ...v, phase: 'over', standings: standings(2, v.results), deadline: null };
+    if (v.phase === 'reveal') return !past(v.deadline) ? v : v.round + 1 < v.totalRounds ? numberRound(numbers, v.round + 1, v.seats.map((s) => s.score), v.results) : { ...v, phase: 'over', standings: standings(2, v.results), deadline: null };
     if (v.phase !== 'guess') return v;
-    const q = NUMBERS[v.round];
-    if (auto && v.myGuess === null && age > 4_000) return closestGame.send(v, { type: 'guess', value: v.round === 1 ? 120 : v.round === 0 ? 91 : 880 });
+    const q = numbers[v.round];
+    if (auto && v.myGuess === null && age > 4_000) return guessNumber(v, { type: 'guess', value: q.auto });
     if (!(v.myGuess !== null ? age > 1_500 : past(v.deadline))) return v;
     const reveal = scoreRound([v.myGuess, q.rival], q.value, q.exactWithin, 'closest', q.precision);
     return { ...v, phase: 'reveal', reveal, results: [...v.results, reveal], seats: v.seats.map((s) => ({ ...s, answered: true, score: s.score + reveal.entries[s.seat].points })), deadline: inMs(8_000) };
   },
-  send: (v, c) => (v.phase === 'guess' && v.myGuess === null ? { ...v, myGuess: c.value, seats: v.seats.map((s) => (s.seat === 0 ? { ...s, answered: true } : s)) } : v),
-};
+  send: guessNumber,
+});
+export const closestGame = closestGameOf(NUMBERS);
 
 /* ── Countdown ── */
 const LISTS: Array<{ prompt: string; names: string[] }> = [

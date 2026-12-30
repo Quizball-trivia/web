@@ -142,7 +142,7 @@ export function BoardPanels({ creative, label }: { creative: CreativeDraft | nul
 }
 
 /** The creative as a flat run of board panels: the stand-in while (or if) the 3D stadium cannot show. */
-function BoardStrip({ creative }: { creative: CreativeDraft | null }) {
+export function BoardStrip({ creative }: { creative: CreativeDraft | null }) {
   const textures = useBoardTextures(creative);
   return (
     <div className="boardstrip">
@@ -186,7 +186,7 @@ function viewsFor(placements: string[]): View[] {
 }
 
 const noSubscribe = () => () => {};
-const webglWorks = (() => {
+export const webglWorks = (() => {
   let known: boolean | null = null;
   return () => {
     if (known === null) {
@@ -201,8 +201,11 @@ const webglWorks = (() => {
   };
 })();
 
+/** Nothing of the visitor's own yet: the stills, which say "YOUR BRAND", are right as they are. */
+export const isUnbranded = (creative: CreativeDraft) => !creative.text && !creative.imageUrl && !creative.line && creative.bg.toUpperCase() === DEFAULT_BRAND.bg;
+
 /** The 3D stadium once this box is near the screen and the page has settled; the flat boards until then. */
-function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; view: LiveView; label: string }) {
+export function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; view: LiveView; label: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [armed, setArmed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -226,7 +229,7 @@ function LiveStage({ creative, view, label }: { creative: CreativeDraft | null; 
     observer.observe(node);
     return () => { observer.disconnect(); if (timer) clearTimeout(timer); };
   }, []);
-  const unbranded = !!creative && !creative.text && !creative.imageUrl && !creative.line && creative.bg.toUpperCase() === DEFAULT_BRAND.bg;
+  const unbranded = !!creative && isUnbranded(creative);
   const shown: CreativeDraft = creative && (creative.text || creative.imageUrl) ? creative : creative ? { ...creative, text: "YOUR BRAND" } : HOUSE;
   return (
     <div className={`stage live${ready ? " on" : ""}`} ref={ref} role="img" aria-label={label}>
@@ -254,14 +257,12 @@ type StageBoxProps = {
   card?: Partial<CardSpec>;
   brand?: string;
   caption?: string | false;
-  /** The home page's large frame: the stadium fills a wide box and the views sit on the picture. */
-  hero?: boolean;
   /** A narrow column: the views become one menu instead of a row of buttons. */
   compact?: boolean;
 };
 
 /** The creative in every place it was booked for, one view at a time. */
-export function StageBox({ placements, creative, card = {}, brand, caption, hero, compact }: StageBoxProps) {
+export function StageBox({ placements, creative, card = {}, brand, caption, compact }: StageBoxProps) {
   const views = viewsFor(placements);
   const [picked, setPicked] = useState<string | null>(null);
   const view = views.find((item) => item.id === picked) ?? views[0];
@@ -272,7 +273,7 @@ export function StageBox({ placements, creative, card = {}, brand, caption, hero
     ? <div className={view.phone ? "phone tall" : "wide"}><LiveStage creative={creative} view={view.live} label={`${view.label}: the stadium with the creative on its boards`} /></div>
     : <GameMock placementId={view.screen ?? view.id} creative={creative ?? DEFAULT_BRAND} card={card} brand={brand} />;
   return (
-    <div className={`stagebox${hero ? " hero-stage" : ""}`}>
+    <div className="stagebox">
       {views.length < 2 ? null : compact || groups.length > 1 ? (
         <select className="in" aria-label="Preview" value={view.id} onChange={(event) => setPicked(event.target.value)}>
           {groups.map((group) => (
@@ -282,8 +283,8 @@ export function StageBox({ placements, creative, card = {}, brand, caption, hero
           ))}
         </select>
       ) : <Segmented label="Where it shows" value={view.id} options={views} onPick={setPicked} />}
-      {hero ? <div className="viewport">{picture}</div> : picture}
-      {caption === false || hero ? null : <div className="cap">{caption || (view.live ? "The game’s own stadium, live. Drag to look around." : "The game’s own screen, with your card as players see it.")}</div>}
+      {picture}
+      {caption === false ? null : <div className="cap">{caption || (view.live ? "The game’s own stadium, live. Drag to look around." : "The game’s own screen, with your card as players see it.")}</div>}
     </div>
   );
 }

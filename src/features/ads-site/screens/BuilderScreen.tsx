@@ -18,7 +18,8 @@ import { normaliseLink, parseDollars } from "../lib/inputs";
 import { addDays, dayLabel, dayRangeYear, dayYearLabel, daysInclusive, isDay, money, num, percent, plural, rangeText, aboutUsd, usd } from "../lib/format";
 import { BOARD_NAME_MAX, arrivingCents, owedCents, payFrom } from "../lib/wallet";
 import { useAdsSession } from "../session";
-import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
+import { ImagePicker } from "../components/BrandFields";
+import { ColourField } from "../components/ColourField";
 import { PlacementArt } from "../components/PlacementArt";
 import { StageBox } from "../components/Stage";
 import { useTopUp } from "../components/TopUp";
@@ -601,7 +602,7 @@ export function BuilderScreen() {
             <label className="f">Second panel, alternating (optional)
               <input className="in" maxLength={26} value={creative.line} onChange={(event) => patchCreative({ ...creative, line: event.target.value })} />
             </label>
-            <div><span className="flabel">Board colour</span><div style={{ marginTop: 6 }}><Swatches light value={creative.bg} onPick={(bg) => patchCreative(withColor(creative, bg))} /></div></div>
+            <ColourField creative={creative} onChange={patchCreative} />
             <ImagePicker creative={creative} onChange={patchCreative} addLabel="Upload a finished board or logo" changeLabel="Change the image" />
             <p className="small muted">Recommended size 1392 × 240 px, PNG, JPG or WebP, up to 2 MB. Use large lettering: on a phone the board is about 40 pixels tall. No club crests, player photos or league marks unless you hold the licence.</p>
           </div>
