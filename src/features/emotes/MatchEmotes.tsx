@@ -63,7 +63,13 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
       const plate = document.querySelector<HTMLElement>(`[data-pitch-plate="${side}"]`);
       if (plate && Number(getComputedStyle(plate).opacity) >= 0.5) {
         const box = plate.getBoundingClientRect();
-        if (box.width >= 20 && box.top >= 40 && box.left >= -40 && box.right <= window.innerWidth + 40 && box.bottom < window.innerHeight) return { box, from: 'plate' };
+        if (box.width >= 20 && box.top >= 40 && box.left >= -40 && box.right <= window.innerWidth + 40 && box.bottom < window.innerHeight) {
+          // The round's result title stands over the pitch, often right over him.
+          const at = (box.left + box.right) / 2, reach = WORDS_WIDTH / 2;
+          const titles = Array.from(document.querySelectorAll('[data-under-score]'), (line) => line.getBoundingClientRect())
+            .filter((line) => line.width > 0 && line.top < box.bottom && line.left < at + reach && line.right > at - reach);
+          return { box, from: 'plate', clearFrom: Math.max(0, ...titles.map((line) => line.bottom)) };
+        }
       }
       const stand = document.querySelector<HTMLElement>(`[data-stage-seat="${side === 'player' ? 0 : 1}"]`);
       if (stand) {
