@@ -3990,8 +3990,8 @@
       "friendsLine": "Raum öffnen, Code teilen"
     },
     "weekly": "{n} diese Woche",
-    "dailyBadgeNew": "Täglich · Neu heute",
-    "dailyBadgeDone": "Täglich · Erledigt",
+    "dailyBadgeNew": "Täglich",
+    "dailyBadgeDone": "Erledigt",
     "boardGames": "Brettspiele",
     "boardGamesHint": "Spielt abwechselnd auf dem Brett, mit Freunden oder online."
   },

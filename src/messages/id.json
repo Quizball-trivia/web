@@ -3992,8 +3992,8 @@
       "friendsLine": "Buka room, bagikan kodenya"
     },
     "weekly": "{n} minggu ini",
-    "dailyBadgeNew": "Harian · Baru hari ini",
-    "dailyBadgeDone": "Harian · Selesai",
+    "dailyBadgeNew": "Harian",
+    "dailyBadgeDone": "Selesai",
     "boardGames": "Game papan",
     "boardGamesHint": "Main bergiliran di papan dengan teman atau lawan online."
   },
