@@ -156,7 +156,10 @@ export function fullTimeLine(t: Translate, fixture: Auction2Fixture, home: Aucti
   const best = mine && goals[mine].length > 0 && goals[mine].length >= goals[mine === 'home' ? 'away' : 'home'].length ? mine : goals.home.length >= goals.away.length ? 'home' : 'away';
   if (goals[best].length > 0) {
     const seat = best === 'home' ? home : away;
-    const values = { tactic: tacticLabel(t, goals[best][0].tactic!, seat?.manager), count: goals[best].length, name: seat?.displayName ?? '' };
+    // (He may have scored from one tactic before the break and from another after it: the one that made more is named, with its own goals.)
+    const of = (tactic?: Auction2Tactic) => goals[best].filter((event) => event.tactic === tactic).length;
+    const tactic = goals[best].reduce((top, event) => (of(event.tactic) > of(top) ? event.tactic : top), goals[best][0].tactic)!;
+    const values = { tactic: tacticLabel(t, tactic, seat?.manager), count: of(tactic), name: seat?.displayName ?? '' };
     return t(best === mine ? 'auction2.ftTacticMine' : mine ? 'auction2.ftTacticAgainst' : 'auction2.ftTacticOther', values);
   }
   const { edge, title } = edgeLines(t, [

@@ -280,6 +280,8 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
     kicks, totalMs: shootoutMs, getElapsedMs: () => Date.now() + serverOffsetMs - shootoutStartedAt,
   }), [kicks, serverOffsetMs, shootoutMs, shootoutStartedAt]);
   const pens = shootout ? shootoutClock(kicks.length, now - shootout.startedAt, shootout.durationMs) : null;
+  // Little of the stage is left once the last kick is in: the board waits for a third of that, however fast the shootout is played.
+  const boardDelay = shootout ? Math.min(1.2, (shootout.durationMs * 0.02) / 1000) : 0;
   const pensElapsed = shootout ? now - shootout.startedAt : 0;
   const pensScore = (seatId: string) => kicks.slice(0, pens?.decided ?? 0).filter((kick) => kick.seatId === seatId && kick.scored).length;
   const lastKick = pens && pens.decided > 0 && pens.index >= 0 && pens.decided === pens.index + 1 ? { kick: kicks[pens.index], outcome: kickOutcome(script, kicks, pens.index) } : null;
@@ -587,10 +589,10 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: pens ? 1.2 : 0 }}
+            transition={{ delay: boardDelay }}
             className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/60 p-2"
           >
-            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20, delay: pens ? 1.2 : 0 }}
+            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20, delay: boardDelay }}
               className={`flex max-w-full flex-col items-center gap-1 rounded-2xl border-4 bg-[#0B0F12] px-4 py-2 text-center sm:gap-2 sm:px-8 sm:py-4 ${result.tone === 'won' ? 'border-brand-green' : result.tone === 'lost' ? 'border-[#FF6660]' : 'border-white'}`} style={poppins} role="status">
               <p className={`flex max-w-full flex-wrap items-baseline justify-center gap-x-2.5 text-2xl leading-tight sm:text-4xl ${result.tone === 'won' ? 'text-brand-green' : result.tone === 'lost' ? 'text-[#FF6660]' : 'text-white'}`}>
                 <span className="min-w-0 break-words">{result.title}</span>

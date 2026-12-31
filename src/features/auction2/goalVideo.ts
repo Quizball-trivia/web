@@ -169,8 +169,8 @@ export async function recordGoalVideo({ script, highlight, colors, text, type, o
     const startedAt = performance.now();
     await new Promise<void>((resolve, reject) => {
       // A page in the background is not drawn: half a video is no video.
-      const hidden = () => { if (document.hidden) reject(new Error('hidden')); };
-      const stop = () => reject(new Error('stopped'));
+      const hidden = () => { if (document.hidden) finish(() => reject(new Error('hidden'))); };
+      const stop = () => finish(() => reject(new Error('stopped')));
       const finish = (end: () => void) => { document.removeEventListener('visibilitychange', hidden); signal.removeEventListener('abort', stop); end(); };
       document.addEventListener('visibilitychange', hidden);
       signal.addEventListener('abort', stop);

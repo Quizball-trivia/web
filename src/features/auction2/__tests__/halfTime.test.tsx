@@ -124,6 +124,11 @@ describe('the line at full time', () => {
     expect(line(fixture, away.seatId)).toContain('auction2.ftTacticAgainst');
     expect(line(fixture, 'somebody')).toContain('auction2.ftTacticOther');
   });
+  it('counts only the goals of the tactic it names', () => {
+    const other = { ...worked(home.seatId), tactic: 'balanced' as const };
+    expect(line(played({ events: [worked(home.seatId), other], homeGoals: 2 }))).toContain('"tactic":"auction2.tacticCounter","count":1');
+    expect(line(played({ events: [worked(home.seatId), other, other], homeGoals: 3 }))).toContain('"tactic":"auction2.tacticBalanced","count":2');
+  });
   it('and otherwise who chose better, or nothing from a server that does not say', () => {
     expect(line(played({}))).toContain('auction2.ftEdgeMine');
     expect(line(played({}), away.seatId)).toContain('auction2.ftEdgeOther');
