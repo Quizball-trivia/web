@@ -99,4 +99,62 @@ describe('match simulation', () => {
       for (const dot of frame.dots) expect(Number.isFinite(dot.x + dot.y)).toBe(true);
     }
   });
+
+  it('lights up the side that scored each kick of a shootout, never the other', () => {
+    const final = tournaments[1].final;
+    const script = scriptOf(final, 60_000);
+    const spots = script.teams.map(formationSpots);
+    const kicks = final.shootout!;
+    const seen = new Set<string>();
+    for (let ms = 0; ms <= 40_000; ms += 50) {
+      const clock = shootoutClock(kicks.length, ms, 40_000);
+      const frame = shootoutFrameAt(script, spots, kicks, ms, 40_000);
+      const kick = clock.index >= 0 ? kicks[clock.index] : null;
+      const side = kick?.seatId === final.homeSeatId ? 0 : 1;
+      if (kick?.scored && clock.decided > clock.index) {
+        expect(frame.goalSide).toBe(side);
+        // Both sides shoot at the right-hand goal.
+        expect(frame.ball.x).toBeGreaterThan(100);
+        seen.add(`${side}`);
+      } else expect(frame.goalSide).toBeNull();
+    }
+    expect([...seen].sort()).toEqual(['0', '1']);
+  });
+
+  it('has an own goal put in by the player who gets the blame, and celebrated by the other side', () => {
+    const base = fixtures[0];
+    for (const [side, scoring, blamed] of [[0, base.homeSeatId, base.awaySeatId], [1, base.awaySeatId, base.homeSeatId]] as const) {
+      for (const how of ['open_play', 'corner', 'long_shot'] as const) {
+        for (const position of ['DEF', 'MID', 'GK'] as const) {
+          for (const reviewed of [false, true]) {
+            for (let minute = 3; minute < 90; minute += 9) {
+              const culprit = teamOf(base, blamed).players.find((player) => player.position === position)!;
+              const fixture: Auction2Fixture = {
+                ...base, homeGoals: side === 0 ? 1 : 0, awayGoals: side === 1 ? 1 : 0,
+                events: [{ minute, seatId: scoring, type: 'goal', how, ownGoal: true, playerId: culprit.id, playerName: culprit.name, ...(reviewed ? { var: true } : {}) }],
+              };
+              const script = scriptOf(fixture);
+              const spots = script.teams.map(formationSpots);
+              const [entry] = script.highlights;
+              const at = (ms: number) => frameAt(script, spots, entry.startMs + ms);
+              // Nobody is picked out while the move is on.
+              expect(at(entry.buildMs * 0.5).focus).toBeNull();
+              // The last touch is his, in front of his own goal.
+              const touch = at(entry.buildMs);
+              const man = touch.dots[touch.focus!];
+              expect([man.side, script.teams[man.side].players[man.index].id]).toEqual([1 - side, culprit.id]);
+              expect(Math.hypot(man.x - touch.ball.x, man.y - touch.ball.y)).toBeLessThan(1.5);
+              expect(side === 0 ? man.x : 100 - man.x).toBeGreaterThan(88);
+              // Then it is in, and the joy belongs to the side that gets the goal.
+              const net = at(entry.buildMs + entry.shotMs + entry.afterMs * 0.7);
+              expect(net.goalSide).toBe(side);
+              expect(side === 0 ? net.ball.x : 100 - net.ball.x).toBeGreaterThan(100);
+              const left = net.dots[net.focus!];
+              expect(Math.hypot(left.x - man.x, left.y - man.y)).toBeLessThan(0.5);
+            }
+          }
+        }
+      }
+    }
+  });
 });

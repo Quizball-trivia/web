@@ -174,9 +174,9 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
       drawPitch(ctx);
 
       if (frame.goalSide !== null) {
-        // The net lights up behind the keeper who was beaten.
+        // The net lights up behind the keeper who was beaten. In a shootout both sides shoot at the right-hand goal.
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.fillRect(frame.goalSide === 0 ? W : -2.2, H / 2 - 3.66, 2.2, 7.32);
+        ctx.fillRect(pens || frame.goalSide === 0 ? W : -2.2, H / 2 - 3.66, 2.2, 7.32);
       }
 
       const at = performance.now();
@@ -209,7 +209,8 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
           const strike = focused ? frame.strike ?? null : null;
           const sinceKick = (at - body.kickAt) / 260;
           const kick = strike?.kind === 'foot' ? strike.k : sinceKick >= 0 && sinceKick < 1 ? sinceKick : null;
-          const goalX = dot.side === 0 ? W : 0;
+          // The goal the ball is struck at is the near one: his own, for an own goal.
+          const goalX = x > W / 2 ? W : 0;
           // The keeper spreads himself when the ball is coming at his goal fast.
           const ownGoalX = dot.side === 0 ? 0 : W;
           const incoming = dot.keeper && ballSpeed > 14 && Math.abs(bx - ownGoalX) < 26 ? 1 : 0;
