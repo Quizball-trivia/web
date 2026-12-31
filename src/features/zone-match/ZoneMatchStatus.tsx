@@ -14,6 +14,7 @@ import type { AvatarCustomization } from '@/types/game';
 import type { ZoneSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { isLongWord } from './zoneMatch.words';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
@@ -78,10 +79,17 @@ const LOOK: Record<SideStatus, string> = {
   none: 'bg-line/40 text-white/70',
 };
 
+function Sign({ of: Icon, word }: { of: typeof Check; word: string }) {
+  return <span className="grid min-w-0 flex-1 place-items-center" data-zm-status-sign><Icon className="size-5" strokeWidth={4} aria-hidden /><span className="sr-only">{word}</span></span>;
+}
+
 /** Where one player is with the open question: the same size whatever it says, so nothing moves. */
 export function StatusChip({ seat, side, status: now, time = null }: { seat: StatusSeat; side: ZoneSide; status: SideStatus; time?: string | null }) {
   const { c } = useZoneCopy();
   const words: Record<SideStatus, string> = { thinking: c.stage.thinking, typing: c.stage.typing, in: c.live.answered, right: c.live.right, wrong: c.live.wrong, none: c.sky.noAnswer };
+  // A long word gives up its dots, and beside a time the whole word gives way to its sign (Georgian on a phone).
+  const long = isLongWord(words[now], time ? 8 : 10);
+  const sign = long && time ? (now === 'right' ? Check : now === 'wrong' ? X : null) : null;
   const done = now !== 'thinking' && now !== 'typing' && now !== 'none';
   return (
     <motion.div
@@ -96,7 +104,7 @@ export function StatusChip({ seat, side, status: now, time = null }: { seat: Sta
       aria-label={`${side === 'player' ? c.common.you : seat.name}: ${words[now]}${time ? ` ${time}` : ''}`}
     >
       <Face seat={seat} side={side} className="size-8" />
-      <span className="min-w-0 flex-1 truncate text-center">{words[now]}</span>
+      {sign ? <Sign of={sign} word={words[now]} /> : <span className={cn('min-w-0 flex-1 truncate text-center', long && 'text-xs sm:text-sm')}>{long ? words[now].replace(/(…|\.{3})$/, '') : words[now]}</span>}
       {time && <span className="shrink-0 tabular-nums">{time}</span>}
     </motion.div>
   );
