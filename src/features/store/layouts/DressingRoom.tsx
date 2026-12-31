@@ -20,15 +20,16 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
 };
 
 /**
- * The Store's tabs, in this order: the star outfits (whole looks, for coins), then what the player wears, the
- * celebrations and what he plays with, and Cup Draw or the Shmanini packs while they are on. The Toxic Cards (and the
- * emotes `under` them) come last, and only to who has them (`unlisted`): everyone else sees them in the pack on top of
- * the page, the only way to buy them. Coins and bundles are not in the tabs (owner 12-21): what is sold for real money
- * is always on top. `icon`: the section whose icon stands for the group; `under`: a section shown below the group's own.
+ * The Store's tabs, in this order: shirts and kit (the Store opens on them), the star outfits (whole looks, for coins),
+ * the rest of what the player wears, the celebrations and what he plays with, and Cup Draw or the Shmanini packs while
+ * they are on. The Toxic Cards (and the emotes `under` them) come last, and only to who has them (`unlisted`): everyone
+ * else sees them in the pack on top of the page, the only way to buy them. Coins and bundles are not in the tabs (owner
+ * 12-21): what is sold for real money is always on top. `icon`: the section whose icon stands for the group; `under`: a
+ * section shown below the group's own.
  */
 const GROUPS: ReadonlyArray<{ id: string; title: MessageKey; icon: string; ids: readonly string[]; under?: string }> = [
-  { id: "stars", title: "starPacks.title", icon: "star-outfits", ids: ["star-outfits"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", icon: "jerseys", ids: ["jerseys", "shorts", "socks", "boots"] },
+  { id: "stars", title: "starPacks.title", icon: "star-outfits", ids: ["star-outfits"] },
   { id: "look", title: "store.dressingRoom.look", icon: "hair", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint", "frames"] },
   { id: "celebrations", title: "cosmetics.celebrationsTitle", icon: "celebrations", ids: ["celebrations", "tifos", "card-animations"] },
   { id: "matchDay", title: "store.dressingRoom.matchDay", icon: "balls", ids: ["balls", "stadiums"] },

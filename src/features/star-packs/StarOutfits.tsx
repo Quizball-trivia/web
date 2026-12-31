@@ -47,7 +47,7 @@ function Saving({ deal, open }: { deal: StarDeal; open: (deal: StarDeal) => void
 }
 
 /**
- * The Store's first tab: whole looks of the stars, for coins. The one being saved for on top, then the player's club's,
+ * The Store's second tab: whole looks of the stars, for coins. The one being saved for on top, then the player's club's,
  * their country's and the best known.
  */
 export function StarOutfits() {
