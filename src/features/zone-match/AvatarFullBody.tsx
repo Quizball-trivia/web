@@ -10,7 +10,7 @@
  * upper body leans / shifts with one CSS transform — animation never touches layout.
  */
 
-import { Fragment, memo, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useId, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { resolveAvatarCustomization } from '@/lib/avatars';
 import { getAvatarPart, getSkinPart } from '@/lib/avatars/parts';
@@ -250,14 +250,20 @@ export function applyFullBodyPose(els: FullBodyEls, pose: FullBodyPose) {
 function Boot({ x, c, tone }: { x: number; c: FullBodyColors; tone: (hex: string) => string }) {
   const a = ANKLE_Y;
   const g = a + 37;
+  const fade = `boot${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <>
+      {c.bootFade && (
+        <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1={x - 39} y1={0} x2={x + 79} y2={0}>
+          <stop offset="0" stopColor={tone(c.boots)} /><stop offset="1" stopColor={tone(c.bootFade)} />
+        </linearGradient>
+      )}
       {/* Side view, toe forward: the leg drops into a padded collar over the heel, the instep slopes to a rounded toe. */}
       <path
         d={`M${x - 34} ${a - 14} Q${x - 2} ${a - 23} ${x + 30} ${a - 18} Q${x + 40} ${a - 4} ${x + 54} ${a + 2} Q${x + 76} ${a + 8} ${x + 78} ${a + 20} Q${x + 79} ${a + 27} ${x + 70} ${a + 27} H${x - 30} Q${x - 39} ${a + 27} ${x - 39} ${a + 16} L${x - 37} ${a - 4} Q${x - 37} ${a - 12} ${x - 34} ${a - 14} Z`}
-        fill={tone(c.boots)}
+        fill={c.bootFade ? `url(#${fade})` : tone(c.boots)}
       />
-      <path d={`M${x - 34} ${a - 14} Q${x - 2} ${a - 23} ${x + 30} ${a - 18} L${x + 32} ${a - 11} Q${x - 2} ${a - 16} ${x - 36} ${a - 6} Z`} fill={tone(c.bootShade)} />
+      <path d={`M${x - 34} ${a - 14} Q${x - 2} ${a - 23} ${x + 30} ${a - 18} L${x + 32} ${a - 11} Q${x - 2} ${a - 16} ${x - 36} ${a - 6} Z`} fill={tone(c.bootCollar ?? c.bootShade)} />
       {c.bootHeel && <path d={`M${x - 36} ${a - 6} Q${x - 27} ${a - 9} ${x - 18} ${a - 11} Q${x - 13} ${a + 8} ${x - 14} ${a + 27} H${x - 30} Q${x - 39} ${a + 27} ${x - 39} ${a + 16} Z`} fill={tone(c.bootHeel)} />}
       {c.bootToe && <path d={`M${x + 53} ${a + 2} Q${x + 76} ${a + 8} ${x + 78} ${a + 20} Q${x + 79} ${a + 27} ${x + 70} ${a + 27} H${x + 50} Q${x + 47} ${a + 14} ${x + 53} ${a + 2} Z`} fill={tone(c.bootToe)} />}
       {c.tongue && <path d={`M${x + 12} ${a - 20} Q${x + 24} ${a - 22} ${x + 31} ${a - 17} Q${x + 38} ${a - 5} ${x + 50} ${a} Q${x + 42} ${a + 9} ${x + 32} ${a + 5} Q${x + 18} ${a - 4} ${x + 12} ${a - 20} Z`} fill={tone(c.tongue)} />}
@@ -993,6 +999,11 @@ export function AvatarFullBody({
     return {
       ...base,
       ...MUD_BOOTS,
+      bootFade: undefined,
+      bootCollar: undefined,
+      bootHeel: base.bootHeel && MUD,
+      bootToe: base.bootToe && MUD,
+      tongue: base.tongue && MUD,
       socks: mixHex(base.socks, MUD, 0.45),
       sockShade: mixHex(base.sockShade, MUD, 0.55),
       sockBand: mixHex(base.sockBand, MUD, 0.35),

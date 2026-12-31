@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false, stars: undefined as string[] | undefined, club: null as string | null, starsClaimed: [] as string[] }));
+const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false, stars: undefined as string[] | undefined, club: null as string | null, starsClaimed: [] as string[], noBundles: false }));
 vi.mock("@/features/star-packs/offers", async (orig) => {
   const real = await orig<typeof import("@/features/star-packs/offers")>();
   return { ...real, useStarDeals: () => ({ isPending: false, data: mocks.stars && real.dealsOf({ tier: "standard", club: mocks.club, country: null, offers: mocks.stars.map((id) => ({ slug: `s3_star_${id}`, claimed: mocks.starsClaimed.includes(id), claimRefunded: false, priceCents: 499, coinPrice: 25_000 })) } as never) }) };
@@ -19,7 +19,7 @@ vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: {
 vi.mock("../CoinsSection", () => ({ readStandard: () => false }));
 vi.mock("../realMoney", async (orig) => ({
   ...(await orig<typeof import("../realMoney")>()),
-  useRealMoneyOffers: () => ({ data: { tier: "standard", offers: [
+  useRealMoneyOffers: () => mocks.noBundles ? { data: undefined, isError: true } : ({ data: { tier: "standard", offers: [
     { slug: "s3_fan_kit", claimed: mocks.fanClaimed, quote: { priceCents: 299 } }, { slug: "s3_toxic_cards", claimed: mocks.toxicClaimed, quote: { priceCents: 599 } },
   ] } }),
 }));
@@ -31,7 +31,7 @@ const { mayOffer, noteLooked, noteOffered } = await import("@/features/star-pack
 const { noteToxicInterest } = await import("@/features/store/toxic/interest");
 
 const card = () => document.querySelector("[data-result-offer]");
-beforeEach(() => { window.sessionStorage.clear(); window.localStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false, stars: undefined, club: null, starsClaimed: [] }); });
+beforeEach(() => { window.sessionStorage.clear(); window.localStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false, stars: undefined, club: null, starsClaimed: [], noBundles: false }); });
 afterEach(cleanup);
 
 it("offers the Toxic Cards and the Fan Kit by turns after ordinary matches, each opening its buy window", () => {
@@ -190,13 +190,31 @@ it("takes turns where storage is blocked too", () => {
 });
 
 it("a star below the fold was not turned down: the day counts once it has been on screen", () => {
-  let show: () => void = () => undefined;
-  vi.stubGlobal("IntersectionObserver", class { constructor(tell: (entries: { isIntersecting: boolean }[]) => void) { show = () => tell([{ isIntersecting: true }]); } observe() {} disconnect() {} });
+  let show: (share: number) => void = () => undefined;
+  vi.stubGlobal("IntersectionObserver", class { constructor(tell: (entries: { isIntersecting: boolean; intersectionRatio: number }[]) => void) { show = (share) => tell([{ isIntersecting: share > 0, intersectionRatio: share }]); } observe() {} disconnect() {} });
   Object.assign(mocks, { stars: ["curly_king"], club: "liverpool", fanClaimed: true, toxicClaimed: true });
   render(<Offer />);
   expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
   expect(mayOffer("u1", false)).toBe(true);
-  show();
+  show(0.1);
+  expect(mayOffer("u1", false)).toBe(true);
+  show(0.5);
   expect(mayOffer("u1", false)).toBe(false);
   vi.unstubAllGlobals();
+});
+
+it("a star, for coins, is offered also where nothing is sold for money", () => {
+  Object.assign(mocks, { stars: ["curly_king"], club: "liverpool", noBundles: true });
+  render(<Offer />);
+  expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
+  expect(card()).toBeNull();
+});
+
+it("goes on taking turns when the storage is full: what it still holds is old", () => {
+  const next = () => { render(<Offer />); const slug = card()?.getAttribute("data-result-offer"); cleanup(); return slug; };
+  expect(next()).toBe("s3_toxic_cards");
+  const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
+  expect([next(), next(), next()]).toEqual(["s3_fan_kit", "s3_toxic_cards", "s3_fan_kit"]);
+  full.mockRestore();
+  next();
 });

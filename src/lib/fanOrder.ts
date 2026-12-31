@@ -22,15 +22,18 @@ export function whoseIs(fan: Fan, owner: { club?: string | null; country?: strin
 
 /**
  * What a fan cares about first, the rest as it was: their club's, their country's, then the other clubs' of their
- * country. For a fan of a club abroad, one from home and one of the club's in turn, so both are on the first row.
+ * country. For a fan of a club abroad, one from home and one of the club's in turn, so both are on the first row: their
+ * country's first, but never another club's before their own.
  */
 export function fanOrder<T>(items: readonly T[], fan: Fan, whose: (item: T) => Whose): T[] {
-  const of = (one: Whose) => items.filter((item) => whose(item) === one);
+  const of = (group: Whose) => items.filter((item) => whose(item) === group);
   const club = of("club");
-  const home = [...of("country"), ...of("homeClub")];
+  const country = of("country");
+  const home = [...country, ...of("homeClub")];
+  const [one, other] = country.length > 0 ? [home, club] : [club, home];
   const own = fan.club && homeClub(fan, fan.club)
     ? [...club, ...home]
-    : Array.from({ length: Math.max(club.length, home.length) }, (_, i) => [...home.slice(i, i + 1), ...club.slice(i, i + 1)]).flat();
+    : Array.from({ length: Math.max(club.length, home.length) }, (_, i) => [...one.slice(i, i + 1), ...other.slice(i, i + 1)]).flat();
   return [...own, ...of(null)];
 }
 

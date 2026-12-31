@@ -48,9 +48,9 @@ export function nextTurn(has: (turn: Turn) => boolean, why: Why, last: string | 
   return TURNS.map((_, i) => TURNS[(from + i) % TURNS.length]!).find(has) ?? null;
 }
 
-/** What was shown last: kept for this visit where storage is blocked. */
+/** What was shown last: kept for this visit where storage is blocked or full. */
 let lastThisVisit: string | null = null;
-const readLast = (): string | null => storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null) ?? lastThisVisit;
+const readLast = (): string | null => lastThisVisit ?? storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null);
 function keepLast(turn: Turn): void {
   storage.set(STORAGE_KEYS.RESULT_OFFER, turn);
   lastThisVisit = storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null) === turn ? null : turn;
@@ -64,7 +64,8 @@ function Seen({ onSeen, className, children }: { onSeen: () => void; className?:
     if (!box.current) return;
     if (!window.IntersectionObserver) return tell();
     const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
+      // (The first notice comes whatever the share.)
+      if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
       observer.disconnect();
       tell();
     }, { threshold: 0.5 });
@@ -77,7 +78,7 @@ function Seen({ onSeen, className, children }: { onSeen: () => void; className?:
 /** Picks what to show and holds why, for as long as the screen is up. */
 export default function Offer({ rivalToxic = false, rivalLook, className }: { rivalToxic?: boolean; rivalLook?: { jersey?: string | null; hair?: string | null } | null; className?: string }) {
   const { data: products } = useStoreProducts();
-  const { data } = useRealMoneyOffers(true, readStandard());
+  const { data, isError: noBundles } = useRealMoneyOffers(true, readStandard());
   useCurrentCatalogue(data?.offers, products?.items);
   const live = freshInterest(useToxicInterest())?.why ?? null;
   // Held for as long as this screen is up; the next match starts without it.
@@ -104,7 +105,8 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const toxicFirst = why !== null && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
   const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
-  const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
+  // Where nothing is sold for money the stars, for coins, still are.
+  const shown = rivalStar ? "star" : (chests || noBundles) && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : chests !== null && onOffer(chests, offers, next) !== null), why, last) : null;
   // The rival's look is out of turn: the next match goes on where it was.
   const turn = rivalStar ? null : shown;
   useEffect(() => { if (turn) keepLast(turn); }, [turn]);

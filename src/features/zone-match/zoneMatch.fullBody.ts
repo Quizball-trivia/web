@@ -81,8 +81,10 @@ export interface FullBodyColors {
   sole: string;
   /** Null for boots without any. */
   laces: string | null;
-  /** The boots of a Star Pack: no side marks; a heel, a toe and a fold-over tongue of their own colour where they have one. */
+  /** The boots of a Star Pack: no side marks; a fade towards the toe, a collar, a heel, a toe and a fold-over tongue of their own colour where they have one. */
   plainBoots?: boolean;
+  bootFade?: string;
+  bootCollar?: string;
   bootHeel?: string;
   bootToe?: string;
   tongue?: string;
@@ -212,7 +214,7 @@ export function fullBodyColors(customization: AvatarCustomization | null | undef
     bootTrim,
     sole,
     laces: star ? (star.laces === 'none' ? null : star.laces ?? shade(boots, 0.35)) : isDark(boots) ? '#D9DDE3' : shade(boots, 0.35),
-    ...(star ? { plainBoots: true, bootHeel: star.heel, bootToe: star.design === 'toe' ? star.trim : undefined, tongue: star.tongue } : {}),
+    ...(star ? { plainBoots: true, bootFade: star.fadeTo, bootCollar: star.collar, bootHeel: star.heel, bootToe: star.design === 'toe' ? star.trim : undefined, tongue: star.tongue } : {}),
   };
 }
 

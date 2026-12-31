@@ -95,6 +95,12 @@ describe("who sees which first", () => {
     expect(starPicksFor("real-madrid-cf", "TR").slice(0, 2).every(({ pack }) => pack.shirts.some((shirt) => shirt.country === "TR"))).toBe(true);
     expect(order(null, "TR").slice(0, 7)).toEqual(["country", "country", "homeClub", "homeClub", "homeClub", "homeClub", "popular"]);
   });
+  it("another club of their country never comes before a star of their own club", () => {
+    const [one, two] = starPicksFor("real-madrid-cf", "FR");
+    expect(one!.pack.shirts.some((shirt) => shirt.club === "real-madrid-cf")).toBe(true);
+    expect(one!.why).toBe("club");
+    expect(two!.why).toBe("homeClub");
+  });
   it("the day turns at the player's own midnight", () => {
     const fan = dealsOf(answer([], "fc-barcelona", "GE"));
     const midnight = new Date(2026, 11, 31).getTime();
@@ -106,6 +112,8 @@ describe("who sees which first", () => {
     const boots = (id: string) => fullBodyColors(starLook(STAR_PACKS.find((pack) => pack.id === id)!, 0));
     expect(boots("wonder_kid")).toMatchObject({ plainBoots: true, laces: null });
     expect(boots("england_mohawk").tongue).toBe("#e3262b");
+    expect(boots("golden_striker").bootFade).toMatch(/^#/);
+    expect(boots("number_seven")).toMatchObject({ bootFade: expect.stringMatching(/^#/), bootCollar: expect.stringMatching(/^#/) });
     expect(fullBodyColors(null).plainBoots).toBeUndefined();
   });
   it("an account without a country is of where it visits from", () => {
@@ -139,7 +147,7 @@ describe("who sees which first", () => {
     expect(show([], null, null, null)).toBeUndefined();
     // A Georgian fan of Barcelona: a star of their country, then one of their club, and so on by the day.
     const fan = dealsOf(answer([], "fc-barcelona", "GE"));
-    const days = Array.from({ length: 12 }, (_, day) => starToShow(fan, null, null, day * 24 * 60 * 60 * 1000)!);
+    const days = Array.from({ length: 12 }, (_, day) => starToShow(fan, null, null, new Date(1970, 0, day + 1).getTime())!);
     expect(days.every((deal, day) => deal.why === (day % 2 === 0 ? "country" : "club"))).toBe(true);
     expect(new Set(days.map((deal) => deal.pack.id)).size).toBe(fan.filter((deal) => deal.why !== "popular").length);
     expect(show(STAR_PACKS.map((pack) => pack.id), "samba_magic")).toBeUndefined();
