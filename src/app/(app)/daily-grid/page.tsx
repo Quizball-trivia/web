@@ -10,8 +10,8 @@ function GridDailyRoute() {
   const searchParams = useSearchParams();
   const { locale } = useLocale();
   // Read once: a reload reopens the same day.
-  const [day] = useState(() => searchParams.get("dia"));
-  return <GridDailyGame locale={locale} initialDay={day} onExit={() => router.push("/play")} />;
+  const [link] = useState(() => ({ day: searchParams.get("dia"), country: searchParams.get("c") }));
+  return <GridDailyGame locale={locale} initialDay={link.day} initialCountry={link.country} onExit={() => router.push("/play")} />;
 }
 
 /** Daily grid: one Tic Tac Toe board a day, played alone. */

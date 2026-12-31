@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GridWallStageProps } from "@/features/football-grid/stage/GridWallStage";
 import { DEMO_ANSWERS, DEMO_DAY, demoGridDaily } from "@/features/five-demo/gridDaily.demo";
+import type { GridDailyBoard } from "../gridDaily.api";
 import { useAuthStore } from "@/stores/auth.store";
 
 vi.mock("@/lib/config", async (original) => ({ ...(await original<typeof import("@/lib/config")>()), SEASON_3_ENABLED: true }));
@@ -45,5 +46,36 @@ describe("the daily grid on the goal wall", () => {
     expect(document.querySelector("[data-daily-result]")).toBeNull();
     await tick(4_000);
     expect(document.querySelector("[data-daily-result]")).not.toBeNull();
+  });
+
+  const finished = async (table: Partial<GridDailyBoard>, initialCountry?: string) => {
+    const api = demoGridDaily();
+    const start = vi.fn(async (...args: Parameters<typeof api.start>) => ({ ...(await api.start(...args)), country: "tr" }));
+    const leaderboard = vi.fn(async () => ({ day: DEMO_DAY, players: 0, top: [], me: null, country: "tr", small: true, ...table }) as GridDailyBoard);
+    const withCountry = { ...api, start, leaderboard, kickOff: async (...a: Parameters<typeof api.kickOff>) => ({ ...(await api.kickOff(...a)), country: "tr" }), finish: async (...a: Parameters<typeof api.finish>) => ({ ...(await api.finish(...a)), country: "tr" }) };
+    render(<QueryClientProvider client={new QueryClient()}><GridDailyGame locale="en" initialDay={DEMO_DAY} initialCountry={initialCountry} api={withCountry} onExit={() => {}} /></QueryClientProvider>);
+    await tick(50);
+    fireEvent.click(document.querySelector('[data-daily-action="kickoff"]')!);
+    await tick(50);
+    fireEvent.click(document.querySelector('[data-daily-action="finish"]')!);
+    await tick(50);
+    fireEvent.click(document.querySelector('[data-daily-action="finish-yes"]')!);
+    await tick(5_000);
+    return { start, leaderboard };
+  };
+  const row = (n: number) => ({ userId: `u${n}`, username: `Zorq ${n}`, rank: n, score: 9 - n, speed: 100, avatarUrl: null, avatarCustomization: null });
+
+  it("a country's table with few people is one line with its name, and the link of the run asks for the same board", async () => {
+    const { start, leaderboard } = await finished({ players: 4, top: [row(1), row(2)] as never, me: row(2) as never }, "tr");
+    expect(start).toHaveBeenCalledWith(DEMO_DAY, "en", "tr");
+    expect(leaderboard).toHaveBeenCalledWith(DEMO_DAY, "en", "tr");
+    expect(document.querySelector("[data-daily-small]")?.textContent).toBe("Türkiye: you and 3 more");
+    expect(screen.queryByText("Zorq 1")).toBeNull();
+  });
+
+  it("with enough people it is a table as ever, with the country's name on it", async () => {
+    await finished({ players: 12, small: false, top: [row(1), row(2)] as never });
+    expect(document.querySelector("[data-daily-small]")).toBeNull();
+    expect(document.querySelector("[data-daily-leaderboard]")?.textContent).toMatch(/Türkiye · 12 players.*Zorq 1/);
   });
 });
