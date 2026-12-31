@@ -32,3 +32,7 @@ it("a club's name on an account is the club whose shirts we have, also the Turki
   expect(["Beşiktaş", "Galatasaray", "Fenerbahçe", "Trabzonspor", "Real Madrid CF", "Real Madrid", "FC Barcelona"].map(fanClubId)).toEqual(["besiktas", "galatasaray", "fenerbahce", "trabzonspor", "real-madrid-cf", "real-madrid-cf", "fc-barcelona"]);
   expect(fanClubId(null)).toBeNull();
 });
+
+it("other names of a club are its public one too", () => {
+  expect(["Internazionale", "Benfica", "Marseille"].map(fanClubId)).toEqual(["inter-milan", "sl-benfica", "olympique-de-marseille"]);
+});

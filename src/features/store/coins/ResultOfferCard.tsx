@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
@@ -48,6 +48,32 @@ export function nextTurn(has: (turn: Turn) => boolean, why: Why, last: string | 
   return TURNS.map((_, i) => TURNS[(from + i) % TURNS.length]!).find(has) ?? null;
 }
 
+/** What was shown last: kept for this visit where storage is blocked. */
+let lastThisVisit: string | null = null;
+const readLast = (): string | null => storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null) ?? lastThisVisit;
+function keepLast(turn: Turn): void {
+  storage.set(STORAGE_KEYS.RESULT_OFFER, turn);
+  lastThisVisit = storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null) === turn ? null : turn;
+}
+
+/** Tells once that at least half of it has been on screen: an offer below the fold was not turned down. */
+function Seen({ onSeen, className, children }: { onSeen: () => void; className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const tell = useEffectEvent(onSeen);
+  useEffect(() => {
+    if (!box.current) return;
+    if (!window.IntersectionObserver) return tell();
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      tell();
+    }, { threshold: 0.5 });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={box} className={className}>{children}</div>;
+}
+
 /** Picks what to show and holds why, for as long as the screen is up. */
 export default function Offer({ rivalToxic = false, rivalLook, className }: { rivalToxic?: boolean; rivalLook?: { jersey?: string | null; hair?: string | null } | null; className?: string }) {
   const { data: products } = useStoreProducts();
@@ -58,7 +84,7 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const [held, setHeld] = useState<Why>(live);
   if (live && live !== held && held !== "locked") setHeld(live);
   useEffect(() => () => clearToxicInterest(), []);
-  const [last] = useState(() => storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null));
+  const [last] = useState(readLast);
   const why = held ?? (rivalToxic ? "rival" : null);
   const { data: stars, isPending: starsPending } = useStarDeals();
   const theirs = starPackOfLook(rivalLook);
@@ -81,11 +107,12 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
   // The rival's look is out of turn: the next match goes on where it was.
   const turn = rivalStar ? null : shown;
-  useEffect(() => { if (turn) storage.set(STORAGE_KEYS.RESULT_OFFER, turn); }, [turn]);
-  const offered = turn === "star";
-  useEffect(() => { if (offered && userId) noteOffered(userId); }, [offered, userId]);
+  useEffect(() => { if (turn) keepLast(turn); }, [turn]);
   const star = rivalStar ?? own;
-  if (shown === "star") return star && <StarResultOffer deal={star} rival={star === rivalStar} className={className} />;
+  if (shown === "star" && star) {
+    if (star === rivalStar) return <StarResultOffer deal={star} rival className={className} />;
+    return <Seen key={userId} className={className} onSeen={() => { if (userId) noteOffered(userId); }}><StarResultOffer deal={star} rival={false} /></Seen>;
+  }
   const pick = shown && chests ? onOffer(chests, offers, shown) : null;
   return pick ? <OfferCard {...pick} why={why} className={className} /> : null;
 }

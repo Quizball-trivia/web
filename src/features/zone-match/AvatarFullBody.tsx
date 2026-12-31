@@ -258,11 +258,14 @@ function Boot({ x, c, tone }: { x: number; c: FullBodyColors; tone: (hex: string
         fill={tone(c.boots)}
       />
       <path d={`M${x - 34} ${a - 14} Q${x - 2} ${a - 23} ${x + 30} ${a - 18} L${x + 32} ${a - 11} Q${x - 2} ${a - 16} ${x - 36} ${a - 6} Z`} fill={tone(c.bootShade)} />
-      {[0, 17].map((dx) => (
+      {c.bootHeel && <path d={`M${x - 36} ${a - 6} Q${x - 27} ${a - 9} ${x - 18} ${a - 11} Q${x - 13} ${a + 8} ${x - 14} ${a + 27} H${x - 30} Q${x - 39} ${a + 27} ${x - 39} ${a + 16} Z`} fill={tone(c.bootHeel)} />}
+      {c.bootToe && <path d={`M${x + 53} ${a + 2} Q${x + 76} ${a + 8} ${x + 78} ${a + 20} Q${x + 79} ${a + 27} ${x + 70} ${a + 27} H${x + 50} Q${x + 47} ${a + 14} ${x + 53} ${a + 2} Z`} fill={tone(c.bootToe)} />}
+      {c.tongue && <path d={`M${x + 12} ${a - 20} Q${x + 24} ${a - 22} ${x + 31} ${a - 17} Q${x + 38} ${a - 5} ${x + 50} ${a} Q${x + 42} ${a + 9} ${x + 32} ${a + 5} Q${x + 18} ${a - 4} ${x + 12} ${a - 20} Z`} fill={tone(c.tongue)} />}
+      {!c.plainBoots && [0, 17].map((dx) => (
         <path key={dx} d={`M${x - 12 + dx} ${a + 21} L${x + 2 + dx} ${a + 3} H${x + 11 + dx} L${x - 3 + dx} ${a + 21} Z`} fill={tone(c.bootTrim)} />
       ))}
-      {[[31, -7], [40, -2], [49, 2]].map(([dx, dy]) => (
-        <path key={dx} d={`M${x + dx - 3} ${a + dy + 4} L${x + dx + 3} ${a + dy - 4}`} stroke={tone(c.laces)} strokeWidth={4.5} strokeLinecap="round" />
+      {c.laces && [[31, -7], [40, -2], [49, 2]].map(([dx, dy]) => (
+        <path key={dx} d={`M${x + dx - 3} ${a + dy + 4} L${x + dx + 3} ${a + dy - 4}`} stroke={tone(c.laces!)} strokeWidth={4.5} strokeLinecap="round" />
       ))}
       <rect x={x - 39} y={a + 23} width={118} height={9} rx={4.5} fill={tone(c.sole)} />
       {[-30, -10, 28, 46, 64].map((dx) => (

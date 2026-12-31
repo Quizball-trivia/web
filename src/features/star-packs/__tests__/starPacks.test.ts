@@ -95,6 +95,19 @@ describe("who sees which first", () => {
     expect(starPicksFor("real-madrid-cf", "TR").slice(0, 2).every(({ pack }) => pack.shirts.some((shirt) => shirt.country === "TR"))).toBe(true);
     expect(order(null, "TR").slice(0, 7)).toEqual(["country", "country", "homeClub", "homeClub", "homeClub", "homeClub", "popular"]);
   });
+  it("the day turns at the player's own midnight", () => {
+    const fan = dealsOf(answer([], "fc-barcelona", "GE"));
+    const midnight = new Date(2026, 11, 31).getTime();
+    const at = (ms: number) => starToShow(fan, null, null, midnight + ms)!.pack.id;
+    expect(at(-60_000)).not.toBe(at(60_000));
+    expect(at(60_000)).toBe(at(23 * 3_600_000));
+  });
+  it("in a match too the boots are the star's: no side marks, their own tongue, no laces where they have none", () => {
+    const boots = (id: string) => fullBodyColors(starLook(STAR_PACKS.find((pack) => pack.id === id)!, 0));
+    expect(boots("wonder_kid")).toMatchObject({ plainBoots: true, laces: null });
+    expect(boots("england_mohawk").tongue).toBe("#e3262b");
+    expect(fullBodyColors(null).plainBoots).toBeUndefined();
+  });
   it("an account without a country is of where it visits from", () => {
     expect(dealsOf(answer(), "BR")[0]).toMatchObject({ why: "country" });
     expect(dealsOf(answer([], null, "TR"), "BR")[0]!.pack.shirts.some((shirt) => shirt.country === "TR")).toBe(true);

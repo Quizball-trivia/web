@@ -1,5 +1,5 @@
 import { useHomeCountry } from "@/features/onboarding/useHomeCountry";
-import { clubs, getClub } from "@/lib/clubs";
+import { CLUB_TWINS, getClub } from "@/lib/clubs";
 import { useAuthStore } from "@/stores/auth.store";
 
 /** Whose something is to one fan: their club's, their country's team's, another club's of their country, or nobody's. */
@@ -34,10 +34,10 @@ export function fanOrder<T>(items: readonly T[], fan: Fan, whose: (item: T) => W
   return [...own, ...of(null)];
 }
 
-/** The canonical id of the club an account names. Five Turkish clubs are in the registry twice, and by name the hidden copy ("wl-besiktas") is found. */
+/** The canonical id of the club an account names: by name, some clubs are found as their hidden copy ("wl-besiktas"). */
 export function fanClubId(stored: string | null | undefined): string | null {
   const club = getClub(stored);
-  return ((club?.hidden && clubs.find((c) => !c.hidden && c.value === club.value)) || club)?.id ?? null;
+  return club ? CLUB_TWINS[club.id] ?? club.id : null;
 }
 
 /** Their club, and their country: from the profile, else from where they visit from. */

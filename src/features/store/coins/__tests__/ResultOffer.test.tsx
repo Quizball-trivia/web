@@ -179,3 +179,24 @@ it("the outfit the player saves for is shown with how far their coins go; anothe
   expect(star()).not.toHaveTextContent("10,000 /");
   expect(star()).toHaveTextContent("25,000");
 });
+
+it("takes turns where storage is blocked too", () => {
+  const blocked = () => { throw new Error("blocked"); };
+  const spies = [vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked), vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked)];
+  const seen = Array.from({ length: 4 }, () => { render(<Offer />); const slug = card()?.getAttribute("data-result-offer"); cleanup(); return slug; });
+  spies.forEach((spy) => spy.mockRestore());
+  expect(seen).toEqual(["s3_toxic_cards", "s3_fan_kit", "s3_toxic_cards", "s3_fan_kit"]);
+  render(<Offer />);
+});
+
+it("a star below the fold was not turned down: the day counts once it has been on screen", () => {
+  let show: () => void = () => undefined;
+  vi.stubGlobal("IntersectionObserver", class { constructor(tell: (entries: { isIntersecting: boolean }[]) => void) { show = () => tell([{ isIntersecting: true }]); } observe() {} disconnect() {} });
+  Object.assign(mocks, { stars: ["curly_king"], club: "liverpool", fanClaimed: true, toxicClaimed: true });
+  render(<Offer />);
+  expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
+  expect(mayOffer("u1", false)).toBe(true);
+  show();
+  expect(mayOffer("u1", false)).toBe(false);
+  vi.unstubAllGlobals();
+});

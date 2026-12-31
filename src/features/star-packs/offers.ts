@@ -23,14 +23,16 @@ export const STAR_PACKS_KEY = ["store", "real-money", "star-packs"] as const;
 
 /**
  * The star outfits (Star Packs) on sale for coins, in the buyer's order (starPicksFor). Members on the web only.
+ * `guess`: an account without a country is taken for one of where it visits from. Only the Store does: elsewhere a star is
+ * offered to who said where they are from.
  * `standard`: at the standard prices, as the Store shows them after a card from a standard-price country was refused.
  */
-export function useStarDeals(enabled = true, standard = readStandard()) {
+export function useStarDeals(enabled = true, standard = readStandard(), guess = false) {
   const userId = useAuthStore((s) => (s.status === "authenticated" ? s.user?.id ?? null : null));
   const club = useAuthStore((s) => s.user?.favorite_club ?? null);
   const country = useAuthStore((s) => s.user?.country ?? null);
-  // For an account without a country.
-  const visiting = useHomeCountry();
+  const from = useHomeCountry();
+  const visiting = guess ? from : null;
   return useQuery({
     queryKey: [...STAR_PACKS_KEY, userId, club, country, standard ? "standard" : "local"],
     // Named for its account: another one signing it (a second tab) is refused, never shown as this one's.
@@ -66,7 +68,8 @@ export function starToShow(deals: readonly StarDeal[], goal: string | null, look
   const of = (id: string | null) => free.find((deal) => deal.pack.id === id);
   // Every other day one of their country, each going round its own.
   const own = [free.filter((deal) => deal.why === "country"), free.filter((deal) => deal.why === "club")].filter((some) => some.length > 0);
-  const day = Math.floor(now / DAY_MS);
+  // The player's own days, as the pace of the offers counts them.
+  const day = Math.floor((now - new Date(now).getTimezoneOffset() * 60_000) / DAY_MS);
   const some = own[day % Math.max(1, own.length)] ?? [];
   return of(goal) ?? of(looked) ?? some[Math.floor(day / own.length) % some.length] ?? null;
 }
