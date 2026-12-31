@@ -47,7 +47,7 @@ import type {
 } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, SeatFigure } from './Auction2Bits';
-import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
+import { Auction2MatchView, colorOfSeat, tacticsOf, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2MarketReport } from './Auction2MarketReport';
 import { ReportFlag } from '@/features/report';
@@ -168,7 +168,7 @@ export function Auction2TournamentScreen({
     const home = seatOf(state, fixture.homeSeatId);
     const away = seatOf(state, fixture.awaySeatId);
     return [fixture.fixtureId, buildMatchScript(
-      fixture,
+      { ...fixture, tactics: tacticsOf(fixture, home, away) },
       [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
       (fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs) * speed
     )] as const;

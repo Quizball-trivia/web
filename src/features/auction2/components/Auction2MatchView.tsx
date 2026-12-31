@@ -49,6 +49,11 @@ export function teamOf(fixture: Auction2Fixture, seat: Auction2Seat | null, seat
   };
 }
 
+/** What both managers played. An older server does not say it with the match: then it is what each seat plays now. */
+export function tacticsOf(fixture: Auction2Fixture, home: Auction2Seat | null, away: Auction2Seat | null): Auction2Fixture['tactics'] {
+  return fixture.tactics ?? (home?.tactic && away?.tactic ? { home: home.tactic, away: away.tactic } : undefined);
+}
+
 export function colorOfSeat(state: Auction2State, seatId: string): string {
   const index = state.seats.findIndex((seat) => seat.seatId === seatId);
   return TEAM_COLORS[(index < 0 ? 0 : index) % TEAM_COLORS.length];
@@ -139,14 +144,15 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const { playSfx } = useGameSounds();
   const home = state.seats.find((seat) => seat.seatId === fixture.homeSeatId) ?? null;
   const away = state.seats.find((seat) => seat.seatId === fixture.awaySeatId) ?? null;
+  const played = tacticsOf(fixture, home, away);
   const script = useMemo(() => buildMatchScript(
-    fixture,
+    { ...fixture, tactics: played },
     [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
     stageMs
     // The squads are fixed once the tournament starts; the fixture identifies the match. The team talk can
     // replay the rest of the league under the same fixture ids, so a revised tournament is a new script.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [fixture.fixtureId, stageMs, state.tournamentRevised, state.tournamentRevisions]);
+  ), [fixture.fixtureId, stageMs, state.tournamentRevised, state.tournamentRevisions, played?.home, played?.away]);
   const colors = useMemo<[string, string]>(
     () => [colorOfSeat(state, fixture.homeSeatId), colorOfSeat(state, fixture.awaySeatId)],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -184,11 +190,9 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const sending = clock.highlight?.event.type === 'red' && !shootout && elapsed >= redShownAt(clock.highlight) ? clock.highlight : null;
   const sentOff = (seatId: string) => shown.filter((entry) => entry.event.type === 'red' && entry.event.seatId === seatId).length;
   const menLeft = (seatId: string) => script.teams[seatId === fixture.homeSeatId ? 0 : 1].players.length - sentOff(seatId);
-  // What both managers chose. An older server does not say it with the match: then it is what each seat plays now.
-  const homeTactic = fixture.tactics?.home ?? home?.tactic ?? null, awayTactic = fixture.tactics?.away ?? away?.tactic ?? null;
-  const tactics: MatchTactics | null = homeTactic && awayTactic ? [
-    { seat: home, tactic: homeTactic, color: colors[0], self: fixture.homeSeatId === selfSeatId },
-    { seat: away, tactic: awayTactic, color: colors[1], self: fixture.awaySeatId === selfSeatId },
+  const tactics: MatchTactics | null = played ? [
+    { seat: home, tactic: played.home, color: colors[0], self: fixture.homeSeatId === selfSeatId },
+    { seat: away, tactic: played.away, color: colors[1], self: fixture.awaySeatId === selfSeatId },
   ] : null;
   const liningUp = clock.kickoff !== undefined && elapsed >= 0;
   const sendingKey = sending ? `${sending.event.minute}-${sending.event.seatId}` : null;

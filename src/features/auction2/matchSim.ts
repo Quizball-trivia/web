@@ -189,7 +189,11 @@ function cuesFor(events: Auction2MatchEvent[], teams: [SimTeam, SimTeam], sideOf
       list.push([at, fouled], [at + 1, fouled]);
     }
     // Two of them at the same moment: the first one is shown.
-    if (list.every(([slot]) => slot >= 0 && !cues.has(slot))) for (const [slot, cue] of list) cues.set(slot, cue);
+    if (!list.every(([slot]) => slot >= 0 && !cues.has(slot))) continue;
+    // Someone sent off between the event and this pass has no more part in it: then it is a pass like any other.
+    const out = (slot: number, who: { side: 0 | 1; index: number }) => events.some((red) => red.type === 'red' && sideOf(red) === who.side
+      && teams[who.side].players[who.index]?.id === red.playerId && (red.minute / 90) * fillerMs <= slot * PASS_MS);
+    for (const [slot, cue] of list) if (!out(slot, cue)) cues.set(slot, cue.with && out(slot, cue.with) ? { ...cue, with: undefined } : cue);
   }
   return cues;
 }

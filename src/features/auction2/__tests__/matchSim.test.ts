@@ -283,4 +283,30 @@ describe('match simulation', () => {
       for (const cue of script.cues.values()) for (const who of [cue, cue.with]) expect(who?.side === 0 && who.index === index).toBe(false);
     }
   });
+
+  it('takes a man out of a corner, an offside or a foul when he is sent off right after it', () => {
+    const index = (side: 0 | 1, id: string) => scriptOf(fixtures[0]).teams[side].players.findIndex((player) => player.id === id);
+    let removed = 0;
+    for (const type of ['corner', 'offside', 'yellow'] as const) {
+      for (let minute = 10; minute < 80; minute += 3) {
+        const stop: Auction2MatchEvent = { minute, seatId: awaySeatId, type, ...manOf(awaySeatId, 'MID') };
+        const before = scriptOf(matchWith([stop]), 120_000);
+        // Whoever has the last touch of it, and for a foul the man who made it, sees red a minute later.
+        for (const cue of before.cues.values()) {
+          for (const who of [cue, cue.with]) {
+            if (!who) continue;
+            const player = before.teams[who.side].players[who.index];
+            const script = scriptOf(matchWith([stop, { minute: minute + 1, seatId: before.teams[who.side].seatId, type: 'red', playerId: player.id, playerName: player.name }]), 120_000);
+            expect(index(who.side, player.id)).toBe(who.index);
+            for (const [slot, left] of script.cues) {
+              if (slot * 950 < script.reds[0].openMs) continue;
+              for (const one of [left, left.with]) expect(one?.side === who.side && one.index === who.index).toBe(false);
+            }
+            removed += before.cues.size - script.cues.size;
+          }
+        }
+      }
+    }
+    expect(removed).toBeGreaterThan(0);
+  });
 });
