@@ -75,8 +75,8 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
     fireEvent.click(screen.getByText('3×'));
     expect(container.querySelector('[data-league-speed="3"]')).toBeTruthy();
     expect(container.textContent).toContain('auction2.matchday {"n":1}');
-    // Forty seconds of football in a third of the time.
-    pass(13_500);
+    // Forty-four seconds of football in a third of the time.
+    pass(14_800);
     expect(container.textContent).toContain('auction2.leagueTable');
   });
 });
