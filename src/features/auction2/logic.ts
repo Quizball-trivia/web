@@ -1,5 +1,6 @@
 import { playedRating } from './positions';
 import type {
+  Auction2Tactic,
   Auction2Fixture,
   Auction2Footballer,
   Auction2Lot,
@@ -233,7 +234,8 @@ export function finalOnTheLine(tournament: Auction2Tournament, fixture: Auction2
   return upper.position <= 2 && lower.position > 2 && upper.points - lower.points <= 3;
 }
 
-const SPECTACULAR_STYLES = ['bicycle', 'solo', 'chip', 'screamer'];
+/** The goals worth a headline, and the ones in the running for goal of the tournament. */
+export const SPECTACULAR_STYLES: readonly string[] = ['bicycle', 'solo', 'chip', 'screamer', 'volley', 'curler', 'panenka', 'top_corner'];
 
 /**
  * The goal of the tournament. Points: a goalkeeper's goal 10, a spectacular one
@@ -471,4 +473,12 @@ export function marketReport(state: Pick<Auction2State, 'seats'>): MarketReport 
     spender,
     saver,
   };
+}
+
+/** What each tactic has the edge over. A manager's own style is outside this: it neither beats nor loses to anything. */
+const TACTIC_BEATS: Partial<Record<Auction2Tactic, Auction2Tactic>> = { aggressive: 'balanced', balanced: 'counter', counter: 'aggressive' };
+
+/** Whose tactic beats the other's: the home side's (0), the away side's (1), or neither. */
+export function tacticEdge(home: Auction2Tactic, away: Auction2Tactic): 0 | 1 | null {
+  return TACTIC_BEATS[home] === away ? 0 : TACTIC_BEATS[away] === home ? 1 : null;
 }

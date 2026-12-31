@@ -153,7 +153,7 @@ export interface Auction2Goal {
   assistName?: string | null;
 }
 
-export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'header' | 'keeper_error' | 'scramble';
+export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'volley' | 'curler' | 'panenka' | 'top_corner' | 'header' | 'keeper_error' | 'scramble';
 
 export interface Auction2MatchEvent {
   minute: number;
@@ -173,6 +173,9 @@ export interface Auction2MatchEvent {
   var?: boolean;
   /** A goalkeeper who came up late and scored. */
   keeperUp?: boolean;
+  /** What kind of open-play chance the engine made it, and the attacking side's flank it came down (none: the middle). */
+  kind?: 'through_ball' | 'box' | 'cutback' | 'cross';
+  channel?: 'left' | 'right';
   how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
   playerId: string | null;
   playerName: string;
@@ -259,6 +262,8 @@ export interface Auction2Fixture {
   goals: Auction2Goal[];
   penalties: { home: number; away: number } | null;
   winnerSeatId: string | null;
+  /** What each side played in this match. */
+  tactics?: { home: Auction2Tactic; away: Auction2Tactic };
   events?: Auction2MatchEvent[];
   stats?: { home: Auction2MatchStats; away: Auction2MatchStats };
   odds?: Auction2Odds;

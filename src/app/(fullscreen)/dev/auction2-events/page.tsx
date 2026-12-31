@@ -4,17 +4,22 @@
  * Dev harness: one Auction 2.0 match with nothing in it, and a button for every
  * thing that can happen in a match. Press one and it plays at once, exactly as
  * the real match view shows it: on the pitch, on the scoreboard, in the ticker.
+ * The moves the pitch chooses between by itself (a cross, a cutback, a counter…)
+ * each have a button too. `?art=stamp,clown` gives both managers those goal
+ * celebrations (`?art=all`: every one of them).
  * Guarded by NODE_ENV.
  */
 
 import { useMemo, useState } from 'react';
+import { useDevMoments } from '@/features/zone-match/dark-arts/devMoments';
 import { Auction2MatchView, teamOf } from '@/features/auction2/components/Auction2MatchView';
 import sample from '@/features/auction2/dev/sampleTournament.json';
-import { buildMatchScript } from '@/features/auction2/matchSim';
-import type { Auction2Fixture, Auction2MatchEvent, Auction2PlayerMatch, Auction2Seat, Auction2State, Auction2Tournament, PositionGroup } from '@/features/auction2/types';
+import { buildMatchScript, kickOutcome, moveNameOf } from '@/features/auction2/matchSim';
+import type { Auction2Fixture, Auction2MatchEvent, Auction2PlayerMatch, Auction2Seat, Auction2State, Auction2Tactic, Auction2Tournament, PositionGroup } from '@/features/auction2/types';
 import { useServerNow } from '@/features/auction2/useAuction2Match';
 
-const STAGE_MS = 48_000;
+/** A ranked matchday, as the server times it. */
+const STAGE_MS = 44_000;
 const SHOOTOUT_MS = 40_000;
 /** How long before the moment itself the match is picked up. */
 const LEAD_MS = 900;
@@ -51,7 +56,51 @@ const moment = (type: Auction2MatchEvent['type'], position: PositionGroup = 'FWD
   { minute: 2, seatId, type, ...by(us[position][0]), ...extra },
 ];
 
-const GROUPS: { title: string; items: { label: string; build: Build }[] }[] = [
+interface Item {
+  label: string;
+  build: Build;
+  /** Which of the pitch's own moves it is played as (matchSim: moveNameOf). */
+  move?: string;
+  /** What the two managers play: mine, then the opponent's. */
+  tactics?: [Auction2Tactic, Auction2Tactic];
+  /** Picked up at this share of the playing time instead of just before the first event. */
+  from?: number;
+  /** With the real match's man of the match on the full-time board. */
+  board?: boolean;
+}
+
+const GROUPS: { title: string; items: Item[] }[] = [
+  {
+    title: 'Moves in open play',
+    items: [
+      { label: 'Cross', build: goal(), move: 'cross' },
+      { label: 'Switch of play', build: goal(), move: 'switch' },
+      { label: 'Overlap', build: goal(), move: 'overlap' },
+      { label: 'Cutback', build: goal(), move: 'cutback' },
+      { label: 'Through ball', build: goal(), move: 'through' },
+      { label: 'Long ball over the top', build: goal(), move: 'long_ball' },
+      { label: 'Round the keeper', build: goal(), move: 'round_keeper' },
+      { label: 'One-two', build: goal(), move: 'one_two' },
+      { label: 'Team move', build: goal(), move: 'combination' },
+      { label: 'Run in from the wing', build: goal(), move: 'solo' },
+      { label: 'Counter-attack', build: goal(), move: 'counter' },
+      { label: 'Ball won high up', build: goal(), move: 'press' },
+      { label: 'Rebound', build: goal(), move: 'rebound' },
+    ],
+  },
+  {
+    title: 'Moves from distance and corners',
+    items: [
+      { label: 'Laid off to the edge', build: goal({ how: 'long_shot' }), move: 'layoff' },
+      { label: 'Cuts inside', build: goal({ how: 'long_shot' }), move: 'cut_inside' },
+      { label: 'Carries it forward', build: goal({ how: 'long_shot' }), move: 'carry' },
+      { label: 'Half-volley', build: goal({ how: 'long_shot' }), move: 'half_volley' },
+      { label: 'Corner, near post', build: goal({ how: 'corner', style: 'header' }), move: 'near_post' },
+      { label: 'Corner, far post', build: goal({ how: 'corner', style: 'header' }), move: 'far_post' },
+      { label: 'Corner, volley from the edge', build: goal({ how: 'corner' }), move: 'edge_volley' },
+      { label: 'Short corner', build: goal({ how: 'corner', style: 'header' }), move: 'short' },
+    ],
+  },
   {
     title: 'Goals',
     items: [
@@ -65,11 +114,24 @@ const GROUPS: { title: string; items: { label: string; build: Build }[] }[] = [
       { label: 'Deflected', build: goal({ deflected: true }) },
       { label: 'Long shot', build: goal({ how: 'long_shot' }) },
       { label: 'Screamer', build: goal({ how: 'long_shot', style: 'screamer' }) },
+      { label: 'Volley', build: goal({ style: 'volley' }) },
+      { label: 'Curler', build: goal({ style: 'curler' }) },
+      { label: 'Penalty, panenka', build: goal({ how: 'penalty', style: 'panenka', otherId: null, otherName: undefined }) },
+      { label: 'Free kick, top corner', build: goal({ how: 'free_kick', style: 'top_corner', otherId: null, otherName: undefined }) },
       { label: 'Penalty', build: goal({ how: 'penalty', otherId: null, otherName: undefined }) },
       { label: 'Free kick', build: goal({ how: 'free_kick', otherId: null, otherName: undefined }) },
       { label: 'From a corner', build: goal({ how: 'corner', style: 'header' }) },
       { label: 'Own goal', build: ({ seatId, them }) => [{ minute: 2, seatId, type: 'goal', how: 'open_play', ownGoal: true, ...by(them.DEF[0]) }] },
       { label: 'Goalkeeper scores', build: ({ seatId, us }) => [{ minute: 90, extra: 4, seatId, type: 'goal', how: 'corner', keeperUp: true, ...by(us.GK[0]) }] },
+    ],
+  },
+  {
+    title: 'Tactics at kick-off (mine – opponent)',
+    items: [
+      { label: 'Aggressive – Counter', build: () => [], from: 0, tactics: ['aggressive', 'counter'] },
+      { label: 'Counter – Aggressive', build: () => [], from: 0, tactics: ['counter', 'aggressive'] },
+      { label: 'Balanced – Balanced', build: () => [], from: 0, tactics: ['balanced', 'balanced'] },
+      { label: 'Manager – Counter', build: () => [], from: 0, tactics: ['manager', 'counter'] },
     ],
   },
   {
@@ -116,6 +178,15 @@ const GROUPS: { title: string; items: { label: string; build: Build }[] }[] = [
     items: [
       { label: 'Hat-trick', build: (ctx) => [...goal({}, 2)(ctx), ...goal({ style: 'header' }, 4)(ctx), ...goal({ how: 'long_shot' }, 6)(ctx)] },
       { label: 'Winner at the death', build: goal({ extra: 3 }, 90) },
+      { label: 'Late equaliser', build: ({ seatId, us, them }) => [{ minute: 20, seatId: them.GK[0].seatId, type: 'goal', how: 'open_play', ...by(them.FWD[0]) }, ...goal({ extra: 2 }, 90)({ seatId, us, them })], from: 0.79 },
+    ],
+  },
+  {
+    title: 'The clock',
+    items: [
+      { label: 'Kick-off and open play', build: () => [], from: 0 },
+      { label: 'Half-time', build: () => [], from: 0.45 },
+      { label: 'Full time', build: () => [], from: 0.95, board: true },
     ],
   },
 ];
@@ -127,6 +198,7 @@ export default function DevAuction2EventsPage() {
   const [mine, setMine] = useState(true);
   const [run, setRun] = useState<Run | null>(null);
   const [last, setLast] = useState<string | null>(null);
+  const arts = useDevMoments();
 
   const state = useMemo<Auction2State>(() => ({
     matchId: 'dev-events', version: 1, phase: 'tournament', formation: '4-3-3',
@@ -136,12 +208,12 @@ export default function DevAuction2EventsPage() {
     seats: sample.seats.map((seat): Auction2Seat => ({
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: 0, maxBid: 0, emptySlots: 0, forfeited: false,
-      squad: seat.squad as unknown as Auction2Seat['squad'], paid: {},
+      squad: seat.squad as unknown as Auction2Seat['squad'], paid: {}, moments: arts,
     })),
     currentLot: null, lotsPlayed: 0, lotsRemaining: 0, firstLotAt: null,
     tournament: normal, tournamentStartedAt: null, tournamentTimeline: { introMs: 0, matchdayMs: STAGE_MS, tableMs: 0, finalMs: STAGE_MS, shootoutMs: SHOOTOUT_MS, awardsMs: 0 },
     rankings: null, createdAt: '', updatedAt: '',
-  }), []);
+  }), [arts]);
 
   if (process.env.NODE_ENV !== 'development') {
     return <div className="flex min-h-dvh items-center justify-center bg-surface-page font-poppins text-white">Dev only</div>;
@@ -149,7 +221,7 @@ export default function DevAuction2EventsPage() {
 
   const seatOf = (seatId: string) => state.seats.find((seat) => seat.seatId === seatId) ?? null;
 
-  const play = (label: string, build: Build) => {
+  const play = ({ label, build, move, from, board, tactics }: Item) => {
     const seatId = mine ? BASE.homeSeatId : BASE.awaySeatId;
     const rival = mine ? BASE.awaySeatId : BASE.homeSeatId;
     const events = build({ seatId, us: castOf(seatId), them: castOf(rival) });
@@ -157,6 +229,8 @@ export default function DevAuction2EventsPage() {
     const id = stamp();
     const fixture: Auction2Fixture = {
       ...BASE,
+      // A tactic makes a side favour its own move: one that has to be found is looked for without.
+      tactics: move ? undefined : { home: tactics?.[0] ?? 'balanced', away: tactics?.[1] ?? 'aggressive' },
       fixtureId: `dev-events-${id}`,
       events,
       goals: goals.map((event) => ({ minute: event.minute, seatId: event.seatId, footballerId: event.playerId, scorerName: event.playerName, how: event.how, assistId: event.otherId ?? null, assistName: event.otherName ?? null })),
@@ -164,15 +238,21 @@ export default function DevAuction2EventsPage() {
       awayGoals: goals.filter((event) => event.seatId === BASE.awaySeatId).length,
       // The base match's numbers belong to its own ninety minutes, not to this one moment: the sheet is left out.
       stats: undefined, odds: undefined,
-      penalties: null, shootout: undefined, winnerSeatId: null, inForm: [], manOfTheMatchId: null,
+      penalties: null, shootout: undefined, winnerSeatId: null, inForm: [], manOfTheMatchId: board ? BASE.manOfTheMatchId : null,
     };
     // Pick the match up just before its first moment, wherever in the ninety minutes that is.
-    const script = buildMatchScript(
+    const scriptOf = () => buildMatchScript(
       fixture,
       [teamOf(fixture, seatOf(fixture.homeSeatId), fixture.homeSeatId, state.required), teamOf(fixture, seatOf(fixture.awaySeatId), fixture.awaySeatId, state.required)],
       STAGE_MS,
     );
-    const firstAt = Math.min(...script.highlights.map((entry) => entry.startMs), ...script.timeline.map((entry) => entry.atMs));
+    let script = scriptOf();
+    // The pitch draws the move from the fixture's id: try ids until it is the one asked for.
+    for (let n = 0; move && n < 500 && script.highlights[0] && moveNameOf(script, script.highlights[0]) !== move; n += 1) {
+      fixture.fixtureId = `dev-events-${id}-${n}`;
+      script = scriptOf();
+    }
+    const firstAt = from !== undefined ? from * script.playMs + (from > 0 ? LEAD_MS : 0) : Math.min(...script.highlights.map((entry) => entry.startMs), ...script.timeline.map((entry) => entry.atMs));
     setRun({ id, fixture, startedAt: id - Math.max(0, firstAt - LEAD_MS), shootoutAt: null });
     setLast(label);
   };
@@ -180,7 +260,15 @@ export default function DevAuction2EventsPage() {
   const playShootout = () => {
     const id = stamp();
     // The final that went to penalties, joined at the whistle.
-    setRun({ id, fixture: { ...withPenalties.final, fixtureId: `dev-events-${id}` }, startedAt: id - STAGE_MS, shootoutAt: id });
+    const fixture = { ...withPenalties.final, fixtureId: `dev-events-${id}` };
+    // One of the first kicks is saved and another put wide, so both are seen early.
+    const kicks = fixture.shootout ?? [];
+    const early = () => {
+      const script = buildMatchScript(fixture, [teamOf(fixture, seatOf(fixture.homeSeatId), fixture.homeSeatId, state.required), teamOf(fixture, seatOf(fixture.awaySeatId), fixture.awaySeatId, state.required)], STAGE_MS);
+      return kicks.slice(0, 4).map((_, index) => kickOutcome(script, kicks, index));
+    };
+    for (let n = 0; n < 200 && !(early().includes('save') && early().includes('miss')); n += 1) fixture.fixtureId = `dev-events-${id}-${n}`;
+    setRun({ id, fixture, startedAt: id - STAGE_MS, shootoutAt: id });
     setLast('Penalty shootout');
   };
 
@@ -226,7 +314,7 @@ export default function DevAuction2EventsPage() {
             <p className="mb-1.5 text-[11px] uppercase tracking-widest text-white/50">{group.title}</p>
             <div className="grid grid-cols-2 gap-1.5">
               {group.items.map((item) => (
-                <button key={item.label} type="button" onClick={() => play(item.label, item.build)} className={`${button} ${last === item.label ? 'ring-2 ring-brand-yellow' : ''}`}>{item.label}</button>
+                <button key={item.label} type="button" onClick={() => play(item)} className={`${button} ${last === item.label ? 'ring-2 ring-brand-yellow' : ''}`}>{item.label}</button>
               ))}
             </div>
           </section>

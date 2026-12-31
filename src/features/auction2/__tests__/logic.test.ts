@@ -6,6 +6,7 @@ import {
   quickBids,
   scoreAtMinute,
   tableAfter,
+  tacticEdge,
   tournamentStageAt,
 } from '../logic';
 import type { Auction2Fixture, Auction2Lot, Auction2Seat, Auction2Tournament } from '../types';
@@ -167,5 +168,18 @@ describe('marketReport', () => {
     expect(report.steal).toBeNull();
     expect(report.flop).toBeNull();
     expect(report.priciest?.footballer.id).toBe('y');
+  });
+});
+
+describe('tacticEdge', () => {
+  it('goes round in a circle, and leaves a manager\'s own style out of it', () => {
+    expect(tacticEdge('aggressive', 'counter')).toBe(1);
+    expect(tacticEdge('counter', 'aggressive')).toBe(0);
+    expect(tacticEdge('aggressive', 'balanced')).toBe(0);
+    expect(tacticEdge('balanced', 'counter')).toBe(0);
+    expect(tacticEdge('counter', 'balanced')).toBe(1);
+    expect(tacticEdge('balanced', 'balanced')).toBeNull();
+    expect(tacticEdge('manager', 'counter')).toBeNull();
+    expect(tacticEdge('aggressive', 'manager')).toBeNull();
   });
 });

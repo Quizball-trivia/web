@@ -36,13 +36,13 @@ describe('the clocks', () => {
     expect(paceServer({ rules: { minBid: 3 * M, bidStep: M, bidClockMs: 10_000, raiseClockMs: 6_000 } })).toBe(false);
   });
   it('runs the league to today\'s timetable: a ten-second talk, and the closing screen as soon as the final is over', () => {
-    expect(TIMELINE).toMatchObject({ changeMs: 10_000, awardsMs: 0, introMs: 26_000, matchdayMs: 40_000, tableMs: 7_000, finalMs: 60_000 });
-    const league = 26_000 + 6 * 47_000 + 6 * 10_000;
-    expect(tournamentStageAt(26_000 + 47_000 + 9_999, TIMELINE, 6)).toMatchObject({ kind: 'change', matchday: 1 });
-    expect(tournamentStageAt(26_000 + 47_000 + 10_000, TIMELINE, 6)).toMatchObject({ kind: 'matchday', matchday: 2 });
-    expect(tournamentStageAt(league + 59_999, TIMELINE, 6)).toMatchObject({ kind: 'final' });
+    expect(TIMELINE).toMatchObject({ changeMs: 10_000, awardsMs: 0, introMs: 26_000, matchdayMs: 44_000, tableMs: 7_000, finalMs: 64_000 });
+    const league = 26_000 + 6 * 51_000 + 6 * 10_000;
+    expect(tournamentStageAt(26_000 + 51_000 + 9_999, TIMELINE, 6)).toMatchObject({ kind: 'change', matchday: 1 });
+    expect(tournamentStageAt(26_000 + 51_000 + 10_000, TIMELINE, 6)).toMatchObject({ kind: 'matchday', matchday: 2 });
+    expect(tournamentStageAt(league + 63_999, TIMELINE, 6)).toMatchObject({ kind: 'final' });
     // No awards hold: the buttons are there at once.
-    expect(tournamentStageAt(league + 60_000, TIMELINE, 6)).toEqual({ kind: 'done' });
+    expect(tournamentStageAt(league + 64_000, TIMELINE, 6)).toEqual({ kind: 'done' });
   });
 });
 
