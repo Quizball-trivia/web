@@ -3990,8 +3990,8 @@
       "friendsLine": "Άνοιξε δωμάτιο, μοίρασε τον κωδικό"
     },
     "weekly": "{n} αυτή την εβδομάδα",
-    "dailyBadgeNew": "Ημερήσιο · Νέο σήμερα",
-    "dailyBadgeDone": "Ημερήσιο · Έγινε",
+    "dailyBadgeNew": "Ημερήσιο",
+    "dailyBadgeDone": "Έγινε",
     "boardGames": "Επιτραπέζια",
     "boardGamesHint": "Παίξτε με τη σειρά στο ταμπλό, με φίλους ή online αντίπαλο."
   },

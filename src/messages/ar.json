@@ -3990,8 +3990,8 @@
       "friendsLine": "افتح غرفة وشارك الرمز"
     },
     "weekly": "{n} هذا الأسبوع",
-    "dailyBadgeNew": "يومي · جديد اليوم",
-    "dailyBadgeDone": "يومي · تم",
+    "dailyBadgeNew": "يومي",
+    "dailyBadgeDone": "تم",
     "boardGames": "ألعاب اللوح",
     "boardGamesHint": "العب بالأدوار على اللوح مع أصدقائك أو خصم أونلاين."
   },
