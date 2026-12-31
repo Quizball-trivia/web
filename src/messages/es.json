@@ -649,6 +649,7 @@
     "priceChanged": "El precio ha cambiado. Revísalo e inténtalo de nuevo.",
     "coinDebt": "Debes {coins} monedas por un reembolso",
     "dressingRoom": {
+      "wearing": "Llevas puesto",
       "toxic": "Cartas Tóxicas",
       "kitBag": "Ropa",
       "look": "Estilo",

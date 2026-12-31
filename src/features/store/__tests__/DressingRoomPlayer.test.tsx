@@ -4,7 +4,14 @@ import { DressingRoom } from "../layouts/DressingRoom";
 
 const { clear, search } = vi.hoisted(() => ({ clear: vi.fn(), search: { applied: "" } }));
 vi.mock("../search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: search.applied, clear }) }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string) => key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
+vi.mock("@/features/flair/api", () => ({ useIdentityLoadout: () => ({ loadout: null }) }));
+vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {}, locale: "en" }) }));
+vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnBestRankState: () => ({ best: { tier: "Reserve", rp: 1840, slug: "match", rank: 3 }, known: true }) }));
+vi.mock("@/features/profile/season3/ClubMark", () => ({ ClubMark: ({ club }: { club: string }) => <i>{club}</i> }));
+vi.mock("@/features/season-road/RoadLevelLine", () => ({ RoadLevelLine: () => null }));
+vi.mock("@/features/zone-match/api/zoneItems", () => ({ useZoneLocker: () => ({ locker: null }) }));
+vi.mock("@/stores/auth.store", () => { const state = { status: "authenticated", user: { id: "u1", nickname: "Nino", country: "GE", favorite_club: "Dila" } }; return { useAuthStore: Object.assign((pick: (s: typeof state) => unknown) => pick(state), { getState: () => state }) }; });
 vi.mock("@/features/stadiums/ProfileStadiumBackdrop", () => ({ useHomeStadium: () => null }));
 
 afterEach(cleanup);
@@ -87,5 +94,20 @@ it("a picked section goes to the items, never to the top of the page", () => {
   expect(scrollTo).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
   scrollTo.mockRestore();
+  window.history.replaceState(null, "", "/store");
+});
+
+it("the player's own profile stands beside the items: who they are, their rank and what they have on", () => {
+  const present = new Set(["jerseys", "boots"]);
+  const { container } = render(<DressingRoom customization={{ jersey: "jersey_star_samba_magic_1" }} header={null} counts={{}} present={present} sections={{ jerseys: "jerseys", boots: "boots" }} />);
+  const panel = container.querySelector<HTMLElement>("[data-store-profile]")!;
+  for (const text of ["playProfile.label", "Nino", "Georgia", "Dila", "1,840 leaderboard.colRP"]) expect(panel).toHaveTextContent(text);
+  expect(panel.querySelector("[data-store-profile-link]")).toHaveAttribute("href", "/profile");
+  // No hair picked, no celebration known: neither has a tile.
+  expect([...panel.querySelectorAll("[data-worn]")].map((el) => el.getAttribute("data-worn"))).toEqual(["jerseys", "shorts", "socks", "boots", "balls", "stadiums"]);
+  fireEvent.click(panel.querySelector('[data-worn="boots"]')!);
+  expect(window.location.hash).toBe("#boots");
+  // Nothing of it in the Store now: shown, not a way there.
+  expect(panel.querySelector('[data-worn="socks"]')).toBeDisabled();
   window.history.replaceState(null, "", "/store");
 });
