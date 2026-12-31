@@ -205,9 +205,20 @@ it("a star below the fold was not turned down: the day counts once it has been o
 
 it("a star, for coins, is offered also where nothing is sold for money", () => {
   Object.assign(mocks, { stars: ["curly_king"], club: "liverpool", noBundles: true });
-  render(<Offer />);
+  const { rerender } = render(<Offer />);
   expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
   expect(card()).toBeNull();
+  // The bundles answer after all: the same screen keeps its card.
+  mocks.noBundles = false;
+  rerender(<Offer className="mt-4" />);
+  expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
+  expect(card()).toBeNull();
+});
+
+it("the rival's star is offered after a toxic goal too where no Toxic Cards are sold", () => {
+  Object.assign(mocks, { stars: ["curly_king"], noBundles: true });
+  render(<Offer rivalToxic rivalLook={{ hair: "hair_star_curly_king" }} />);
+  expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
 });
 
 it("goes on taking turns when the storage is full: what it still holds is old", () => {

@@ -90,6 +90,9 @@ export interface FullBodyColors {
   tongue?: string;
 }
 
+/** For boots painted over (gold, a spacesuit's): nothing of the Star Pack's own under the paint. */
+export const PAINTED_BOOTS = { plainBoots: undefined, bootFade: undefined, bootCollar: undefined, bootHeel: undefined, bootToe: undefined, tongue: undefined } satisfies Partial<FullBodyColors>;
+
 /** Sampled from the four skin assets (public/assets/store/avatars). */
 const SKIN: Record<string, [string, string]> = {
   skin_male_white: ['#FCB37C', '#E89A63'],

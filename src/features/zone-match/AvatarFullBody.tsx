@@ -999,6 +999,7 @@ export function AvatarFullBody({
     return {
       ...base,
       ...MUD_BOOTS,
+      laces: base.laces && MUD_BOOTS.laces!,
       bootFade: undefined,
       bootCollar: undefined,
       bootHeel: base.bootHeel && MUD,

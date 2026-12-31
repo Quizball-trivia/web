@@ -77,8 +77,8 @@ function Seen({ onSeen, className, children }: { onSeen: () => void; className?:
 
 /** Picks what to show and holds why, for as long as the screen is up. */
 export default function Offer({ rivalToxic = false, rivalLook, className }: { rivalToxic?: boolean; rivalLook?: { jersey?: string | null; hair?: string | null } | null; className?: string }) {
-  const { data: products } = useStoreProducts();
-  const { data, isError: noBundles } = useRealMoneyOffers(true, readStandard());
+  const { data: products, isError: noProducts } = useStoreProducts();
+  const { data, isError: noOffers } = useRealMoneyOffers(true, readStandard());
   useCurrentCatalogue(data?.offers, products?.items);
   const live = freshInterest(useToxicInterest())?.why ?? null;
   // Held for as long as this screen is up; the next match starts without it.
@@ -102,11 +102,15 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const offers = new Map(data?.offers.map((offer) => [offer.slug, offer]));
   const chests = products && data ? chestsFrom(products.items, offers) : null;
   // (The Toxic Cards only while this player can still buy them.)
-  const toxicFirst = why !== null && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
+  const noBundles = !chests && (noProducts || noOffers);
+  const toxicFirst = why !== null && !noBundles && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
   const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
-  // Where nothing is sold for money the stars, for coins, still are.
-  const shown = rivalStar ? "star" : (chests || noBundles) && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : chests !== null && onOffer(chests, offers, next) !== null), why, last) : null;
+  // Where nothing is sold for money the stars, for coins, still are; one shown for that stays when the bundles answer after all.
+  const [starFor, setStarFor] = useState<string | null>(null);
+  if (noBundles && !starsPending && own && !rivalStar && starFor !== userId) setStarFor(userId);
+  const alone = starFor !== null && starFor === userId && own !== null;
+  const shown = rivalStar || alone ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
   // The rival's look is out of turn: the next match goes on where it was.
   const turn = rivalStar ? null : shown;
   useEffect(() => { if (turn) keepLast(turn); }, [turn]);

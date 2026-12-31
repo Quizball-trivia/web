@@ -39,6 +39,7 @@ import {
   strikePose,
   type ArmPose,
   type FullBodyPose,
+  PAINTED_BOOTS,
 } from './zoneMatch.fullBody';
 import { CARD_REACTION_S } from './zoneMatch.reveal';
 import { SUPER, feintMove, highPressMove, nutmegMove, pokerFaceMove, screamerMove, superSubMove, timeWastingMove } from './zoneMatch.cardMoves';
@@ -62,7 +63,7 @@ export interface ReactionBall {
 }
 
 /** The golden boot (Golden Boot, on his left foot): gold upper, a darker gold sole, pale gold slashes and laces. */
-export const GOLD_BOOTS = { boots: '#F5B800', bootShade: '#C98B00', bootTrim: '#FFF1A8', sole: '#A87400', laces: '#FFF6D5', bootFade: undefined, bootCollar: undefined, bootHeel: undefined, bootToe: undefined, tongue: undefined };
+export const GOLD_BOOTS = { boots: '#F5B800', bootShade: '#C98B00', bootTrim: '#FFF1A8', sole: '#A87400', laces: '#FFF6D5', ...PAINTED_BOOTS };
 
 export interface ReactionFrame {
   body: FullBodyPose;
