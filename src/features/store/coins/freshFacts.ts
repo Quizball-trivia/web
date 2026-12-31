@@ -4,7 +4,7 @@ import { QueryClientContext, type Query, type QueryClient } from "@tanstack/reac
 /** What an offer for real money rests on: the balance, what the player owns, the prices, this bundle's price for them, and the offers themselves (an owned item in one pays coins instead). */
 const isFact = ({ queryKey }: Query, slug: string | undefined) => {
   const [scope, name] = queryKey;
-  if (scope === "store") return name === "wallet" || name === "inventory" || name === "products" || (name === "real-money" && queryKey[2] === "offers");
+  if (scope === "store") return name === "wallet" || name === "inventory" || name === "products" || (name === "real-money" && (queryKey[2] === "offers" || (queryKey[2] === "star-packs" && slug?.startsWith("s3_star_"))));
   // Shirts, faces and hair are in the inventory; the other lists say nothing about them.
   if ((scope !== "zone-match" && scope !== "profile-items") || slug?.startsWith("avatar_")) return false;
   return name === "quote" ? queryKey.includes(slug) : scope === "profile-items" || name === "locker";

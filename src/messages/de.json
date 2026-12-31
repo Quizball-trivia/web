@@ -5133,9 +5133,7 @@
     "theirLanguage": "Erscheint in der Sprache des Gegners"
   },
   "starPacks": {
-    "title": "Star-Pakete",
-    "seeAll": "Alle",
-    "week": "Star der Woche",
+    "title": "Star-Outfits",
     "contents": "Frisur, Trikot, Jubel, Schuhe, Ball und Stadion",
     "yourClub": "Dein Verein",
     "yourCountry": "Dein Land",
@@ -5143,7 +5141,7 @@
     "winLike": "Siege wie ein Star",
     "rivalLook": "Look der Gegenseite: {star}",
     "getToo": "Gefällt dir? Hol’s dir auch!",
-    "wholeLook": "Der ganze Look in einem Paket",
+    "wholeLook": "Der ganze Look auf einmal",
     "see": "Ansehen",
     "hair": "Frisur",
     "hairBeard": "Frisur, Bart",
@@ -5153,12 +5151,13 @@
     "ball": "Ball",
     "celebration": "Jubel",
     "stadium": "Stadion",
-    "getPack": "Ganzes Paket holen",
+    "getPack": "Ganzen Look holen",
     "yours": "Gehört dir!",
     "wearing": "Du trägst den Look jetzt. Im nächsten Spiel sieht ihn auch die Gegenseite.",
     "playNow": "Losspielen",
-    "less": "Weniger zeigen",
     "putOn": "Alles anziehen",
-    "notPutOn": "Es konnte nicht alles angezogen werden. Du kannst es unter „Anpassen“ tun."
+    "notPutOn": "Es konnte nicht alles angezogen werden. Du kannst es unter „Anpassen“ tun.",
+    "save": "Als Ziel setzen",
+    "goal": "Dein Ziel"
   }
 }

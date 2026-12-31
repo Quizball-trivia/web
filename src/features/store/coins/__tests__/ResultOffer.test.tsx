@@ -4,13 +4,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false, stars: undefined as string[] | undefined }));
 vi.mock("@/features/star-packs/offers", async (orig) => {
   const real = await orig<typeof import("@/features/star-packs/offers")>();
-  return { ...real, useStarDeals: () => ({ isPending: false, data: mocks.stars && real.dealsOf({ tier: "standard", club: null, country: null, offers: mocks.stars.map((id) => ({ slug: `s3_star_${id}`, claimed: false, claimRefunded: false, priceCents: 499 })) } as never) }) };
+  return { ...real, useStarDeals: () => ({ isPending: false, data: mocks.stars && real.dealsOf({ tier: "standard", club: null, country: null, offers: mocks.stars.map((id) => ({ slug: `s3_star_${id}`, claimed: false, claimRefunded: false, priceCents: 499, coinPrice: 25_000 })) } as never) }) };
 });
+vi.mock("@/stores/auth.store", () => { const state = { status: "authenticated", user: { id: "u1" } }; return { useAuthStore: Object.assign((pick: (s: typeof state) => unknown) => pick(state), { getState: () => state }) }; });
 vi.mock("../LinePreview", () => ({ useBuyer: () => ({ skin: "skin_male_white" }) }));
 const product = (slug: string, metadata: object, type = "chest") => ({ id: slug, slug, type, name: { en: slug }, description: {}, priceCents: 599, currency: "usd", metadata, displayAmount: 0 });
 vi.mock('../useCurrentCatalogue', () => ({ useCurrentCatalogue: () => {} }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreInventory: () => ({}), useStoreProducts: () => ({ data: { items: [
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: { coins: 10_000 } }), useStoreInventory: () => ({}), useStoreProducts: () => ({ data: { items: [
   product("s3_toxic_cards", { season: 3, chestId: "toxic_cards", coins: 0, contents: [{ slug: "zm_cel_clown", quantity: 1 }] }),
   { ...product("zm_cel_clown", { game: "zone_match", slot: "celebration", itemId: "clown", rarity: "legendary" }, "cosmetic"), currency: "coins" },
   product("s3_fan_kit", { season: 3, chestId: "fan_kit", coins: 10000, contents: [{ slug: "zm_cel_clown", quantity: 1 }] }),
@@ -126,4 +127,19 @@ it("a toxic goal from a rival in a star's look: the Toxic Cards, or the look whe
   mocks.toxicClaimed = true;
   render(<Offer rivalToxic rivalLook={{ jersey: "jersey_star_curly_king_1" }} />);
   expect(star()).toHaveAttribute("data-star-strip", "curly_king");
+});
+
+it("the outfit the player saves for is shown with how far their coins go", () => {
+  mocks.stars = ["samba_magic", "curly_king"];
+  window.localStorage.setItem("qb.starGoal.u1", "curly_king");
+  render(<Offer />);
+  expect(star()).toHaveAttribute("data-star-strip", "curly_king");
+  expect(star()).toHaveTextContent("10,000 / 25,000");
+  cleanup();
+  window.localStorage.clear();
+  window.localStorage.removeItem("quizball_result_offer");
+  render(<Offer />);
+  expect(star()).toHaveAttribute("data-star-strip", "samba_magic");
+  expect(star()).not.toHaveTextContent("10,000 /");
+  expect(star()).toHaveTextContent("25,000");
 });

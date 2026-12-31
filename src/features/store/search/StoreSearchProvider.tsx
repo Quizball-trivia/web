@@ -26,6 +26,7 @@ import {
   cardAnimationEntries,
   frameEntries,
   stadiumEntries,
+  starOutfitEntries,
   quizMatchEntries,
   sectionTerms,
   toxicEntries,
@@ -149,6 +150,7 @@ export function StoreSearchProvider({ enabled, parts, kitIds, rarities, children
     return engine.buildStoreSearchIndex(
       [
         ...quizMatchEntries(tr, locale),
+        ...starOutfitEntries(tr, locale),
         ...toxicEntries(tr, locale),
         ...frameEntries(tr, locale, flair),
         ...stadiumEntries(tr),
