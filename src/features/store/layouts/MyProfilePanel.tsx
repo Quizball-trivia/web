@@ -20,7 +20,7 @@ import { useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
 import { StadiumPhoto } from "@/features/stadiums/StadiumPhoto";
 import { ItemThumb } from "@/features/profile/season3/collection/ItemThumb";
 import { LineIcon } from "@/features/store/coins/ChestContents";
-import { lineEntry, useBuyer } from "@/features/store/coins/LinePreview";
+import { lineEntry } from "@/features/store/coins/LinePreview";
 import { isToxicLine } from "@/features/store/coins/realMoney";
 import { useZoneLocker } from "@/features/zone-match/api/zoneItems";
 import { useMatchBallImage } from "@/features/zone-match/zoneMatch.ballSkin";
@@ -43,10 +43,11 @@ const Picture = ({ src }: { src: string }) => (
   <img src={src} alt="" draggable={false} className="max-h-full max-w-full object-contain" />
 );
 
+const celebrationLine = (id: string) => ({ kind: "cosmetic", slot: "celebration", slug: `worn_${id}`, itemId: id, rarity: "common" }) as const;
+
 /** The celebration on the player's own figure, small enough for its jumps; a Toxic Cards one is its still from the game. */
-function Celebration({ id }: { id: string }) {
-  const owner = useBuyer();
-  const line = { kind: "cosmetic", slot: "celebration", slug: `worn_${id}`, itemId: id, rarity: "common" } as const;
+function Celebration({ id, owner }: { id: string; owner: AvatarCustomization }) {
+  const line = celebrationLine(id);
   if (isToxicLine(line)) return <LineIcon line={line} size={56} />;
   return <span className="absolute inset-0 scale-[0.68]"><ItemThumb entry={lineEntry(line)} owner={owner} still /></span>;
 }
@@ -67,7 +68,7 @@ function useWorn(look: AvatarCustomization): { id: string; art: ReactNode; full?
       art: <FigureItemIcon garment={slot} colors={kitColors(slot, look[slot], look.jersey)} art={(KIT_PARTS.find((part) => part.id === look[slot]) ?? DEFAULT_KIT[slot]).art} className="size-full" />,
     })),
     { id: "balls", art: <Picture src={ball} /> },
-    ...(celebration ? [{ id: "celebrations", full: true, art: <Celebration id={celebration} /> }] : []),
+    ...(celebration ? [{ id: isToxicLine(celebrationLine(celebration)) ? "toxic-celebrations" : "celebrations", full: true, art: <Celebration id={celebration} owner={look} /> }] : []),
     { id: "stadiums", full: true, art: <StadiumPhoto id={stadium} /> },
   ];
 }

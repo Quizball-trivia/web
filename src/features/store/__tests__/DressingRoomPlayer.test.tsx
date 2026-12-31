@@ -2,15 +2,16 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DressingRoom } from "../layouts/DressingRoom";
 
-const { clear, search } = vi.hoisted(() => ({ clear: vi.fn(), search: { applied: "" } }));
+const { clear, search, worn } = vi.hoisted(() => ({ worn: { celebration: null as string | null }, clear: vi.fn(), search: { applied: "" } }));
 vi.mock("../search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: search.applied, clear }) }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/features/flair/api", () => ({ useIdentityLoadout: () => ({ loadout: null }) }));
 vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {}, locale: "en" }) }));
 vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnBestRankState: () => ({ best: { tier: "Reserve", rp: 1840, slug: "match", rank: 3 }, known: true }) }));
 vi.mock("@/features/profile/season3/ClubMark", () => ({ ClubMark: ({ club }: { club: string }) => <i>{club}</i> }));
+vi.mock("@/features/profile/season3/collection/ItemThumb", () => ({ ItemThumb: ({ owner }: { owner: { jersey?: string } }) => <i data-thumb={owner.jersey} /> }));
 vi.mock("@/features/season-road/RoadLevelLine", () => ({ RoadLevelLine: () => null }));
-vi.mock("@/features/zone-match/api/zoneItems", () => ({ useZoneLocker: () => ({ locker: null }) }));
+vi.mock("@/features/zone-match/api/zoneItems", () => ({ useZoneLocker: () => ({ locker: worn.celebration && { enabled: true, equipped: { celebration: worn.celebration } } }) }));
 vi.mock("@/stores/auth.store", () => { const state = { status: "authenticated", user: { id: "u1", nickname: "Nino", country: "GE", favorite_club: "Dila" } }; return { useAuthStore: Object.assign((pick: (s: typeof state) => unknown) => pick(state), { getState: () => state }) }; });
 vi.mock("@/features/stadiums/ProfileStadiumBackdrop", () => ({ useHomeStadium: () => null }));
 
@@ -109,5 +110,21 @@ it("the player's own profile stands beside the items: who they are, their rank a
   expect(window.location.hash).toBe("#boots");
   // Nothing of it in the Store now: shown, not a way there.
   expect(panel.querySelector('[data-worn="socks"]')).toBeDisabled();
+  window.history.replaceState(null, "", "/store");
+});
+
+it("the celebration is the player's own, and leads to where it is sold: the toxic ones have a section of their own", () => {
+  const present = new Set(["celebrations", "toxic-celebrations"]);
+  const room = () => <DressingRoom customization={{ jersey: "jersey_star_samba_magic_1" }} header={null} counts={{}} present={present} sections={{ celebrations: "celebrations", "toxic-celebrations": "toxic" }} />;
+  worn.celebration = "backflip";
+  const { container, unmount } = render(room());
+  expect(container.querySelector('[data-worn="celebrations"] [data-thumb]')).toHaveAttribute("data-thumb", "jersey_star_samba_magic_1");
+  unmount();
+  worn.celebration = "clown";
+  const toxic = render(room()).container;
+  expect(toxic.querySelector('[data-worn="celebrations"]')).toBeNull();
+  fireEvent.click(toxic.querySelector('[data-worn="toxic-celebrations"]')!);
+  expect(window.location.hash).toBe("#toxic-celebrations");
+  worn.celebration = null;
   window.history.replaceState(null, "", "/store");
 });
