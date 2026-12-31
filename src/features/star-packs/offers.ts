@@ -43,11 +43,11 @@ export function useStarDeals(enabled = true, standard = readStandard()) {
 
 export function dealsOf(answer: Answer): StarDeal[] {
   const bySlug = new Map(answer.offers.map((offer) => [offer.slug, offer]));
-  // A refunded one is neither the player's nor for sale again; one without a coin price (an older server) can't be bought here.
-  const packs = answer.offers.flatMap((offer) => (offer.claimRefunded || !offer.coinPrice ? [] : starPackOfSlug(offer.slug) ?? []));
+  // A refunded one is neither the player's nor for sale again; one without a coin price (an older server) can't be bought here, only put on by who has it.
+  const packs = answer.offers.flatMap((offer) => (offer.claimRefunded || !(offer.coinPrice || offer.claimed) ? [] : starPackOfSlug(offer.slug) ?? []));
   return starPicksFor(answer.club, answer.country, packs).map((pick) => {
     const offer = bySlug.get(starSlug(pick.pack))!;
-    return { ...pick, offer, price: offer.coinPrice! };
+    return { ...pick, offer, price: offer.coinPrice ?? 0 };
   });
 }
 

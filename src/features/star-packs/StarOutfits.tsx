@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useBuyer } from "@/features/store/coins/LinePreview";
 import { useRealMoneyShop } from "@/features/store/coins/CoinsSection";
-import { SearchItem } from "@/features/store/search/StoreSearchProvider";
+import { SearchItem, useStoreSearchQuery } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useAuthStore } from "@/stores/auth.store";
 import { starName, type StarWhy } from "./catalog";
@@ -40,6 +40,12 @@ function Card({ deal, open }: { deal: StarDeal; open: (deal: StarDeal) => void }
   );
 }
 
+/** The one being saved for; a search has its own results. Apart, so that a query doesn't draw the whole grid again. */
+function Saving({ deal, open }: { deal: StarDeal; open: (deal: StarDeal) => void }) {
+  const searching = Boolean(useStoreSearchQuery()?.applied);
+  return searching ? null : <StarStrip deal={deal} saving onOpen={() => open(deal)} className="mb-4" />;
+}
+
 /**
  * The Store's first tab: whole looks of the stars, for coins. The one being saved for on top, then the player's club's,
  * their country's and the best known.
@@ -58,7 +64,7 @@ export function StarOutfits() {
     <section id="star-outfits" data-star-outfits aria-busy={loading || undefined} className="font-poppins text-white">
       <h3 className="text-xl font-extrabold leading-tight">{t("starPacks.title")}</h3>
       <p className="mb-4 mt-1 text-sm text-white/70">{t("starPacks.contents")}</p>
-      {saving && <StarStrip deal={saving} saving onOpen={() => openStar(saving)} className="mb-4" />}
+      {saving && <Saving deal={saving} open={openStar} />}
       <div className={GRID}>
         {loading
           ? Array.from({ length: 6 }, (_, i) => <div key={i} className="aspect-[4/6] animate-pulse rounded-xl bg-store-card" />)

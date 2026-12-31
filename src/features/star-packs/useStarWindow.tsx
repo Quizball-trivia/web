@@ -75,12 +75,13 @@ export function useStarWindow(deals: readonly StarDeal[] | undefined, refetch: (
             : status === 401 ? "store.sessionExpired"
               : status === 404 ? "store.rm.unavailable" : "store.purchaseFailed"));
     }
-    // Whatever the answer: the balance, the price and what is owned are read again before the next try.
+    setBuying(false);
+    // Whatever the answer: the balance, the price and what is owned are read again. Not waited for: without a connection
+    // it would be until there is one, and the window must close.
     void client.invalidateQueries({ queryKey: queryKeys.store.inventory() });
     void client.invalidateQueries({ queryKey: ["profile-items"] });
     syncItems();
-    await refetch();
-    setBuying(false);
+    void refetch();
   };
 
   const close = () => {

@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // checkout opened before they cost coins, and putting the look on.
 const mocks = vi.hoisted(() => ({
   params: "", price: 25_000, coins: 30_000 as number | undefined, claimed: [] as string[], purchase: null as unknown,
-  buy: vi.fn(), refetch: vi.fn(), replace: vi.fn(), error: vi.fn(), user: { id: "u1", avatar_customization: { skin: "skin_male_dark", hair: "hair_boy_basic", glasses: "glasses_round" } }, put: vi.fn(), updateMe: vi.fn(),
+  stuck: false, buy: vi.fn(), refetch: vi.fn(), replace: vi.fn(), error: vi.fn(), user: { id: "u1", avatar_customization: { skin: "skin_male_dark", hair: "hair_boy_basic", glasses: "glasses_round" } }, put: vi.fn(), updateMe: vi.fn(),
 }));
 
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${Object.values(values).join(" ")}` : key) }) }));
@@ -29,7 +29,7 @@ vi.mock("@/features/star-packs/offers", async (orig) => {
     tier: "standard", club: "liverpool", country: "GE",
     offers: STAR_PACKS.map((pack) => ({ slug: starSlug(pack), quoteHash: "h1", standardPriceCents: 499, claimed: mocks.claimed.includes(pack.id), claimRefunded: false, priceCents: 499, coinPrice: mocks.price })),
   } as never);
-  return { ...real, useStarDeals: () => ({ data: deals(), isError: false, isLoading: false, refetch: async () => { mocks.refetch(); return { data: deals() }; } }) };
+  return { ...real, useStarDeals: () => ({ data: deals(), isError: false, isLoading: false, refetch: async () => { mocks.refetch(); if (mocks.stuck) await new Promise(() => {}); return { data: deals() }; } }) };
 });
 vi.mock("../coins/realMoney", async (orig) => ({
   ...(await orig<typeof import("../coins/realMoney")>()),
@@ -49,7 +49,7 @@ const inDialog = (attribute: string) => dialog()!.querySelector<HTMLElement>(`[$
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  Object.assign(mocks, { params: "", price: 25_000, coins: 30_000, claimed: [], purchase: null });
+  Object.assign(mocks, { params: "", stuck: false, price: 25_000, coins: 30_000, claimed: [], purchase: null });
   mocks.user = { ...mocks.user, id: "u1" };
   mocks.put.mockResolvedValue({});
   mocks.updateMe.mockImplementation(async (body: object) => body);
@@ -115,6 +115,17 @@ it("too dear: how far the coins go, and saving for it puts it on top until it is
   await waitFor(() => expect(dialog()).toHaveAttribute("data-star-state", "yours"));
   expect(again.container.querySelector("[data-star-saving]")).toBeNull();
   expect(window.localStorage.getItem("qb.starGoal.u1")).toBeNull();
+});
+
+it("the connection lost while buying: the window can still be closed", async () => {
+  mocks.buy.mockRejectedValueOnce(new ApiError("offline", 0, null));
+  const { container } = renderStore();
+  await openCard(container);
+  mocks.stuck = true;
+  await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
+  expect(mocks.error).toHaveBeenCalledWith("store.purchaseFailed");
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  await waitFor(() => expect(dialog()).toBeNull());
 });
 
 it("bought on another device meanwhile: it is theirs, nothing is paid twice", async () => {

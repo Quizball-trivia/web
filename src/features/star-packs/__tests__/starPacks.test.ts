@@ -100,6 +100,9 @@ describe("who sees which first", () => {
     known.offers[0]!.coinPrice = null;
     expect(dealsOf(known)).toHaveLength(STAR_PACKS.length - 1);
     expect(dealsOf(known)[0]!.price).toBe(25_000);
+    // Theirs stays: putting it on has no price.
+    known.offers[0]!.claimed = true;
+    expect(dealsOf(known)).toHaveLength(STAR_PACKS.length);
   });
   it("outside the Store: the goal, else the first of theirs, never one they have", () => {
     const show = (claimed: string[], goal: string | null) => starToShow(dealsOf(answer(claimed, "liverpool")), goal)?.pack.id;
