@@ -1,0 +1,81 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { consumePostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { useAuthStore } from "@/stores/auth.store";
+
+const call = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/repositories/dailyGameApi", async (real) => ({ ...(await real<object>()), createDailyGameCall: () => call }));
+vi.mock("../WordDailyLeaderboardRows", () => ({ WordDailyLeaderboardRows: () => <p>rows</p> }));
+const { SharedPlayerDaily } = await import("@/features/shared-player/SharedPlayerDaily");
+
+const TODAY = "2027-01-08", BEFORE = "2027-01-07";
+const state = (day: string, more: object = {}) => ({
+  day, open: false, deadline: null, serverNow: new Date().toISOString(), done: true, score: 4, ranked: true, rank: 1,
+  pair: 9, totalPairs: 10, raceMs: 30_000, clubs: null, lockedUntil: null, attempt: 0, last: null, settled: null, results: [], ...more,
+});
+/** What the server was asked, by path. */
+const asked = (path: string) => call.mock.calls.filter(([p]) => String(p).startsWith(path));
+/** The server: `country` is whose day a run started now is of. */
+function server(country: string | undefined, over: Record<string, unknown> = {}) {
+  call.mockImplementation(async (path: string, _method: string, body: { day?: string } | undefined) => {
+    if (path.startsWith("/boards")) return { days: { [BEFORE]: 1, [TODAY]: 1 } };
+    if (path.startsWith("/current")) return { run: null };
+    if (path.startsWith("/start")) return { run: { id: "zorq", version: 3 }, state: state(body!.day!), ...(country && { country }), ...over };
+    if (path.startsWith("/leaderboard")) return { day: TODAY, players: 0, top: [], me: null };
+    throw new Error(`Not asked for here: ${path}`);
+  });
+}
+
+describe("Played for Both: a run knows whose day it is", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${TODAY}T15:00:00Z`));
+    window.history.replaceState(null, "", "/ortak-futbolcu");
+    useAuthStore.setState({ status: "authenticated", user: { id: "u1" } as never });
+  });
+  afterEach(() => { vi.useRealTimers(); call.mockReset(); });
+
+  it("the result asks for the table of the run's own country and day, and the link it shares names both", async () => {
+    server("tr");
+    const share = vi.fn(async () => undefined);
+    Object.assign(navigator, { share });
+    render(<SharedPlayerDaily locale="en" />);
+    await waitFor(() => expect(asked("/leaderboard").at(-1)?.[0]).toBe(`/leaderboard?day=${TODAY}&country=tr&locale=en`));
+    fireEvent.click(await screen.findByRole("button", { name: /share/i }));
+    expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`/ortak-futbolcu\\?dia=${TODAY}&c=tr$`)) });
+  });
+
+  it("while the server names no country, every request and the link are as before", async () => {
+    server(undefined);
+    const share = vi.fn(async () => undefined);
+    Object.assign(navigator, { share });
+    render(<SharedPlayerDaily locale="en" />);
+    await waitFor(() => expect(asked("/leaderboard").length).toBeGreaterThan(0));
+    for (const [path] of asked("/leaderboard")) expect(path).not.toContain("country");
+    expect(asked("/start")[0]![2]).toEqual({ day: TODAY, locale: "en", contentVersion: 1 });
+    fireEvent.click(await screen.findByRole("button", { name: /share/i }));
+    expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`\\?dia=${TODAY}$`)) });
+  });
+
+  it("a friend's link starts that day of that country; any other day is the player's own", async () => {
+    server("tr");
+    const { unmount } = render(<SharedPlayerDaily locale="en" initialDay={BEFORE} initialCountry="tr" />);
+    await waitFor(() => expect(asked("/start")).toHaveLength(1));
+    expect(asked("/start")[0]![2]).toMatchObject({ day: BEFORE, country: "tr" });
+    unmount(); call.mockClear();
+    // A day that cannot be opened: the newest one, and not that country's.
+    render(<SharedPlayerDaily locale="en" initialDay="2027-02-01" initialCountry="tr" />);
+    await waitFor(() => expect(asked("/start")).toHaveLength(1));
+    expect(asked("/start")[0]![2]).toEqual({ day: TODAY, locale: "en", contentVersion: 1 });
+  });
+
+  it("who has to sign in for the day a friend sent comes back to it", async () => {
+    server("tr");
+    useAuthStore.setState({ status: "anonymous", user: null } as never);
+    render(<SharedPlayerDaily locale="en" initialDay={TODAY} initialCountry="tr" />);
+    const link = (await screen.findAllByRole("link")).find((a) => a.getAttribute("href")?.includes("login") || a.getAttribute("href")?.includes("sign"))!;
+    link.addEventListener("click", (e) => e.preventDefault());
+    fireEvent.click(link);
+    expect(consumePostAuthRedirect()).toBe(`/ortak-futbolcu?dia=${TODAY}&c=tr`);
+  });
+});

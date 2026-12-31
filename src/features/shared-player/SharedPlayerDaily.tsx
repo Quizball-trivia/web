@@ -2,7 +2,7 @@
 import "@/styles/application-utilities.css";
 
 import { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.games";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, X } from "lucide-react";
 import { ClubTile } from "@/features/wordgames/ClubTile";
@@ -14,6 +14,7 @@ import { nameChainCopy, sharedPlayerCopy, sharedPlayerDailyCopy, wordDailyCopy, 
 import { createWordDailyApi, type WordRunStateBase } from "@/features/wordgames/daily/wordDaily.api";
 import { isLiveDay, puzzleNumber, SHARED_PLAYER_CALENDAR } from "@/features/wordgames/daily/wordDaily.logic";
 import { useServerNow, useWordDaily } from "@/features/wordgames/daily/useWordDaily";
+import { dayLink } from "@/features/wordgames/daily/dayAddress";
 import { DailyEnd, WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/daily/WordDailyShell";
 import { AnswerBox, Chips, GreenButton, RefusedReports, TimeBar, TopBar, poppins, useRefused } from "@/features/wordgames/ui";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
@@ -33,16 +34,19 @@ export interface SharedPlayerDailyState extends WordRunStateBase {
 type Result = "ok" | "wrong" | "locked" | "late";
 
 export const sharedPlayerDailyApi = createWordDailyApi<SharedPlayerDailyState, Result, { day: string; pairs: PairResult[] }>("/api/v1/shared-player");
-const loadBoard = (day: string, locale: string) => sharedPlayerDailyApi.leaderboard(day, locale);
 /** The names a finished pair teaches: the other footballers shown after it, else (older servers, closed days) its examples. */
 const pairNames = (r: PairResult): string[] => (r.others && r.others.length > 0 ? r.others : r.examples ?? []);
 
 export { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.games";
 
-export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }: {
-  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; onDay?: (day: string, newest: boolean) => void;
+export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
+  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean) => void;
 }) {
-  const game = sharedPlayerDailyGame(locale);
+  const game = useMemo(() => {
+    const played = sharedPlayerDailyGame(locale);
+    // Who has to sign in for the day a friend sent comes back to that very day.
+    return initialDay && initialCountry ? { ...played, route: `${played.route}?${dayLink(initialDay, initialCountry)}` } : played;
+  }, [locale, initialDay, initialCountry]);
   const c = wordSharedCopy(locale);
   const d = wordDailyCopy(locale);
   const g = sharedPlayerCopy(locale);
@@ -51,13 +55,16 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
   const [flash, setFlash] = useState<{ id: number; text: string } | null>(null);
   const refused = useRefused();
   const daily = useWordDaily<SharedPlayerDailyState, Result>({
-    api: sharedPlayerDailyApi, calendar: SHARED_PLAYER_CALENDAR, locale, initialDay, onDay, onEvent,
+    api: sharedPlayerDailyApi, calendar: SHARED_PLAYER_CALENDAR, locale, initialDay, initialCountry, onDay, onEvent,
     onResult: (result, next, typed) => {
       setFlash(result === "late" ? { id: Date.now(), text: gd.late } : null);
       if (result === "wrong") refused.add(next.pair, typed);
     },
   });
   const { state, day } = daily;
+  // The table of the run's own day, whatever the server would give somebody who starts now.
+  const country = daily.run?.country;
+  const loadBoard = useCallback((asked: string, lang_: string) => sharedPlayerDailyApi.leaderboard(country && day ? day : asked, lang_, country), [country, day]);
   const runScope = `${daily.owner}:${day}`;
   const resetRefused = refused.reset;
   useEffect(() => { resetRefused(); }, [runScope, resetRefused]);
@@ -155,7 +162,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, onDay }
   }
 
   const end = state?.done && day ? (
-    <DailyEnd report="shared-player" parts={state.results.length} game={game} locale={locale} day={day} shareText={gd.shareText(puzzleNumber(SHARED_PLAYER_CALENDAR, day), state.score, state.totalPairs)} guestOnPastBoard={daily.guestOnPastBoard}
+    <DailyEnd report="shared-player" parts={state.results.length} game={game} locale={locale} day={day} country={country} shareText={gd.shareText(puzzleNumber(SHARED_PLAYER_CALENDAR, day), state.score, state.totalPairs)} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(SHARED_PLAYER_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">

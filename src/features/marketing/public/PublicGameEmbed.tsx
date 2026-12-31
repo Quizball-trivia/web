@@ -50,6 +50,7 @@ function setPlayUrl(open: boolean): void {
   else {
     url.searchParams.delete("jugar");
     url.searchParams.delete("dia");
+    url.searchParams.delete("c");
   }
   window.history.replaceState(window.history.state, "", url);
 }
@@ -78,6 +79,7 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
   const [playing, setPlaying] = useState(false);
   /** A shared result link (/r/…) lands here with ?dia= so the full game opens that puzzle. */
   const [sharedDay, setSharedDay] = useState<string | null>(null);
+  const [sharedCountry, setSharedCountry] = useState<string | null>(null);
   const sessionRef = useRef<string>("");
   const startedAtRef = useRef(0);
   const completedRef = useRef(false);
@@ -106,7 +108,9 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
     startedAtRef.current = Date.now();
     completedRef.current = false;
     if (!engineEmitsEvents) trackGameStart({ modeId, access, sessionId: sessionRef.current, sessionKind });
-    setSharedDay(new URLSearchParams(window.location.search).get("dia"));
+    const link = new URLSearchParams(window.location.search);
+    setSharedDay(link.get("dia"));
+    setSharedCountry(link.get("c"));
     setPlaying(true);
     if (sessionKind === "full_game") setPlayUrl(true);
   };
@@ -165,7 +169,7 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
           ) : demoSlug === "ultimo" ? (
             <UltimoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "shared-player" ? (
-            <SharedPlayerDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <SharedPlayerDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "tenable" ? (
             <TenableDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "name-chain" ? (

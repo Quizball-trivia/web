@@ -11,6 +11,7 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { useAuthStore } from "@/stores/auth.store";
 import { wordDailyCopy } from "../copy";
 import { Brand, Frame, GreenButton, poppins } from "../ui";
+import { dayLink } from "./dayAddress";
 import { puzzleNumber } from "./wordDaily.logic";
 import { DailySignIn, YELLOW_PILL } from "./WordDailySignIn";
 import { PlayRankedLink } from "@/features/online-kit/PlayRankedLink";
@@ -125,8 +126,10 @@ export function DailyArchive({ game, locale, days, today, current, onBack, onOpe
 /** The dailies answered in the player's own words, where a right answer can be refused. */
 const TYPED_DAILIES: ReadonlySet<ReportGame> = new Set<ReportGame>(["darts501", "tenable", "shared-player", "name-chain"]);
 
-export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, report, parts = 0, children, leaderboard, onArchive, onExit, friends }: {
+export function DailyEnd({ game, locale, day, country, shareText, guestOnPastBoard, ranked, rank, lost = false, report, parts = 0, children, leaderboard, onArchive, onExit, friends }: {
   game: WordDailyGame; locale: string; day: string; shareText: string; guestOnPastBoard: boolean; ranked: boolean; rank?: number;
+  /** Whose day was played, where countries have days of their own: the link names it too. */
+  country?: string;
   /** The run was lost: its place on the board is left to the table, not cheered. */
   lost?: boolean;
   /** The game's name in reports, and how many parts its day has when each is asked by itself. */
@@ -136,7 +139,7 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
   const c = wordDailyCopy(locale);
   const [copied, setCopied] = useState(false);
   // The link names the day that was played: whoever opens it gets that puzzle, not whichever day is newest for them.
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}?dia=${day}`;
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}?${dayLink(day, country)}`;
   const text = `${shareText}\n${url}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 2_000); } catch { /* the clipboard is not available: nothing to say */ }
