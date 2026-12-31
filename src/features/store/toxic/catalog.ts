@@ -11,9 +11,9 @@ export const isToxicGoal = (id: string): boolean => (DARK_ART_GOALS as readonly 
 export type ToxicItem = { slug: string } & ({ kind: 'goal' | 'moment'; id: ToxicArt; moment: Moment | null } | { kind: 'emotes'; id: EmoteSetId });
 
 const goals: ToxicItem[] = DARK_ART_GOALS.map((id) => ({ kind: 'goal', id, slug: `zm_cel_${id}`, moment: null }));
-/** Each once, by the moment it was made for: the auction plays the other games'. */
+/** Each once, by the moment it was made for. */
 const moments: ToxicItem[] = (Object.entries(MOMENTS) as [Moment, readonly ToxicArt[]][]).flatMap(([moment, ids]) =>
-  ids.filter((id) => !isToxicGoal(id) && moment !== 'auctionWon').map((id): ToxicItem => ({ kind: 'moment', id, slug: `toxic_moment_${id}`, moment })));
+  ids.filter((id) => !isToxicGoal(id)).map((id): ToxicItem => ({ kind: 'moment', id, slug: `toxic_moment_${id}`, moment })));
 const emotes: ToxicItem[] = (Object.keys(EMOTE_SETS) as EmoteSetId[]).map((id) => ({ kind: 'emotes', id, slug: `toxic_emotes_${id}` }));
 
 /** Every animation together, whatever it plays after (owner 12-26); each card says when. */

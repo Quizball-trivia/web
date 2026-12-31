@@ -8,8 +8,8 @@ export const DARK_ART_GOALS = ['binday', 'funeral', 'selfie', 'tissue', 'eyetest
 export const MOMENTS = {
   kickoffSave: ['nottoday', 'autograph'],
   kickoffWon: ['doormat'],
-  // (The auction has none of its own, owner 12-26: it plays the others', owner 12-28.)
-  auctionWon: ['stamp', 'undernose'],
+  // (None while the bidding is on, owner 12-31: the auction plays them on match days only. The server still names it.)
+  auctionWon: [],
   auctionGoal: DARK_ART_GOALS,
   auctionTitle: DARK_ART_GOALS,
   gridSquare: ['stamp', 'undernose'],
@@ -38,12 +38,6 @@ export function pickMoment(moments: SeatMoments | null | undefined, moment: Mome
   const ids = (moments?.[moment] ?? []).filter((id) => known.includes(id));
   return ids.length ? ids[hash(key) % ids.length] : null;
 }
-
-/**
- * Whether a table stops for the scene of a sale. Always when it is this player's (`mine`: he won it, or was the last one
- * outbid); of the others' about one in three, or every hammer of a long auction would be a cut scene.
- */
-export const saleSceneShown = (lotId: string, mine: boolean) => mine || hash(`sale:${lotId}`) % 3 === 0;
 
 /** Something to play there (one this build still has: a dropped one holds nothing up). */
 export const hasMoment = (seats: readonly (SeatMoments | null | undefined)[], ...which: Moment[]) => seats.some((m) => which.some((moment) => pickMoment(m, moment, '') !== null));
