@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { FACIAL_HAIR_PARTS, GLASSES_PARTS } from "@/lib/avatars/parts";
 import { DressingRoom } from "../layouts/DressingRoom";
 
 const { clear, search, worn } = vi.hoisted(() => ({ worn: { celebration: null as string | null }, clear: vi.fn(), search: { applied: "" } }));
@@ -126,5 +127,14 @@ it("the celebration is the player's own, and leads to where it is sold: the toxi
   fireEvent.click(toxic.querySelector('[data-worn="toxic-celebrations"]')!);
   expect(window.location.hash).toBe("#toxic-celebrations");
   worn.celebration = null;
+  window.history.replaceState(null, "", "/store");
+});
+
+it("glasses and a beard the player wears are in the list too, each leading to its section", () => {
+  const present = new Set(["glasses", "facialHair"]);
+  const { container } = render(<DressingRoom customization={{ glasses: GLASSES_PARTS[0]!.id, facialHair: FACIAL_HAIR_PARTS[0]!.id }} header={null} counts={{}} present={present} sections={{ glasses: "glasses", facialHair: "facialHair" }} />);
+  expect([...container.querySelectorAll("[data-worn]")].map((el) => el.getAttribute("data-worn")).slice(0, 2)).toEqual(["facialHair", "glasses"]);
+  fireEvent.click(container.querySelector('[data-worn="glasses"]')!);
+  expect(window.location.hash).toBe("#glasses");
   window.history.replaceState(null, "", "/store");
 });

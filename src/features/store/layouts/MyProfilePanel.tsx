@@ -52,20 +52,26 @@ function Celebration({ id, owner }: { id: string; owner: AvatarCustomization }) 
   return <span className="absolute inset-0 scale-[0.68]"><ItemThumb entry={lineEntry(line)} owner={owner} still /></span>;
 }
 
+/** Worn on the head and arms, each in a Store section of its own name: most players wear only some of them. */
+const EXTRAS = ["facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] as const;
+
 /** What the player has on, one picture per slot; a slot with nothing in it is left out. */
 function useWorn(look: AvatarCustomization): { id: string; art: ReactNode; full?: boolean }[] {
   const ball = useMatchBallImage();
   const stadium = useHomeStadium(true, null) ?? "local";
   const { locker } = useZoneLocker();
   const celebration = locker?.enabled ? locker.equipped.celebration : null;
-  const hair = partOnSkin(getAvatarPart(look.hair), look.skin);
-  const jersey = getAvatarPart(look.jersey);
+  const part = (id: string, worn: string | undefined) => {
+    const asset = partOnSkin(getAvatarPart(worn), look.skin)?.asset;
+    return asset ? [{ id, art: <Picture src={asset} /> }] : [];
+  };
   return [
-    ...(hair?.asset ? [{ id: "hair", art: <Picture src={hair.asset} /> }] : []),
-    ...(jersey?.asset ? [{ id: "jerseys", art: <Picture src={jersey.asset} /> }] : []),
+    ...part("hair", look.hair),
+    ...EXTRAS.flatMap((slot) => part(slot, look[slot])),
+    ...part("jerseys", look.jersey),
     ...KIT_SLOTS.map((slot) => ({
       id: slot,
-      art: <FigureItemIcon garment={slot} colors={kitColors(slot, look[slot], look.jersey)} art={(KIT_PARTS.find((part) => part.id === look[slot]) ?? DEFAULT_KIT[slot]).art} className="size-full" />,
+      art: <FigureItemIcon garment={slot} colors={kitColors(slot, look[slot], look.jersey)} art={(KIT_PARTS.find((p) => p.id === look[slot]) ?? DEFAULT_KIT[slot]).art} className="size-full" />,
     })),
     { id: "balls", art: <Picture src={ball} /> },
     ...(celebration ? [{ id: isToxicLine(celebrationLine(celebration)) ? "toxic-celebrations" : "celebrations", full: true, art: <Celebration id={celebration} owner={look} /> }] : []),
@@ -106,7 +112,7 @@ export function MyProfilePanel({ customization, present, titleOf, onSelect }: Pr
         <RoadLevelLine />
         <div>
           <h2 className="mb-2 text-xs font-semibold text-white/70">{t("store.dressingRoom.wearing")}</h2>
-          <ul className="grid grid-cols-4 gap-1.5">
+          <ul className={`grid gap-1.5 ${worn.length > 8 ? "grid-cols-5" : "grid-cols-4"}`}>
             {worn.map(({ id, art, full }) => (
               <li key={id}>
                 {/* A light tile, so dark hair and boots read on it. */}
