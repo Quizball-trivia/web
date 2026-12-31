@@ -11,9 +11,11 @@ import { MOMENT_TIMING, hasMoment, pickMoment } from '@/features/zone-match/dark
 import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatre';
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
-import { buildMatchScript, clockAt, kickOutcome, scoreAt, shootoutClock, shootoutRows, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, type SimTeam } from '../matchSim';
+import { buildMatchScript, clockAt, kickOutcome, redShownAt, scoreAt, shootoutClock, shootoutRows, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, walksOff, type SimTeam } from '../matchSim';
+import { SPECTACULAR_STYLES } from '../logic';
 import { lineBySlot } from '../positions';
-import type { Auction2Fixture, Auction2MatchEvent, Auction2MatchStats, Auction2Odds, Auction2Seat, Auction2State, PositionGroup } from '../types';
+import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2MatchStats, Auction2Odds, Auction2Seat, Auction2State, PositionGroup } from '../types';
+import { KickoffTactics, TacticsStrip, type MatchTactics } from './Auction2MatchTactics';
 import { MatchPitch, TEAM_COLORS } from './MatchPitch';
 
 type Translate = ReturnType<typeof useLocale>['t'];
@@ -47,6 +49,11 @@ export function teamOf(fixture: Auction2Fixture, seat: Auction2Seat | null, seat
   };
 }
 
+/** What both managers played. An older server does not say it with the match: then it is what each seat plays now. */
+export function tacticsOf(fixture: Auction2Fixture, home: Auction2Seat | null, away: Auction2Seat | null): Auction2Fixture['tactics'] {
+  return fixture.tactics ?? (home?.tactic && away?.tactic ? { home: home.tactic, away: away.tactic } : undefined);
+}
+
 export function colorOfSeat(state: Auction2State, seatId: string): string {
   const index = state.seats.findIndex((seat) => seat.seatId === seatId);
   return TEAM_COLORS[(index < 0 ? 0 : index) % TEAM_COLORS.length];
@@ -58,12 +65,15 @@ export const minuteText = (event: { minute: number; extra?: number }) => (event.
 const STYLE_KEY = {
   bicycle: 'auction2.styleBicycle', solo: 'auction2.styleSolo', chip: 'auction2.styleChip', screamer: 'auction2.styleScreamer',
   header: 'auction2.styleHeader', keeper_error: 'auction2.styleKeeperError', scramble: 'auction2.styleScramble',
-} as const;
-const SPECTACULAR = ['bicycle', 'solo', 'chip', 'screamer'];
+  volley: 'auction2.styleVolley', curler: 'auction2.styleCurler', panenka: 'auction2.stylePanenka', top_corner: 'auction2.styleTopCorner',
+} as const satisfies Record<Auction2GoalStyle, string>;
+/** A newer server can name a kind of goal this page has never heard of: then it is simply a goal. */
+const styleKey = (event: Auction2MatchEvent) => (event.style && event.style in STYLE_KEY ? STYLE_KEY[event.style] : null);
 
 /** What kind of goal it was, when it was anything out of the ordinary. */
 export function goalTag(t: Translate, event: Auction2MatchEvent): string | null {
-  if (event.style) return t(STYLE_KEY[event.style]);
+  const key = styleKey(event);
+  if (key) return t(key);
   return event.deflected ? t('auction2.styleDeflected') : null;
 }
 
@@ -134,14 +144,15 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const { playSfx } = useGameSounds();
   const home = state.seats.find((seat) => seat.seatId === fixture.homeSeatId) ?? null;
   const away = state.seats.find((seat) => seat.seatId === fixture.awaySeatId) ?? null;
+  const played = tacticsOf(fixture, home, away);
   const script = useMemo(() => buildMatchScript(
-    fixture,
+    { ...fixture, tactics: played },
     [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
     stageMs
     // The squads are fixed once the tournament starts; the fixture identifies the match. The team talk can
     // replay the rest of the league under the same fixture ids, so a revised tournament is a new script.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [fixture.fixtureId, stageMs, state.tournamentRevised, state.tournamentRevisions]);
+  ), [fixture.fixtureId, stageMs, state.tournamentRevised, state.tournamentRevisions, played?.home, played?.away]);
   const colors = useMemo<[string, string]>(
     () => [colorOfSeat(state, fixture.homeSeatId), colorOfSeat(state, fixture.awaySeatId)],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,7 +185,18 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
     : !freshGoal.ownGoal && freshGoal.playerId && shown.filter((entry) => entry.event.type === 'goal' && !entry.event.ownGoal && entry.event.playerId === freshGoal.playerId).length === 3 ? t('auction2.hatTrick')
       : freshGoal.minute >= 88 && lead === 1 ? t('auction2.lateWinner')
         : freshGoal.minute >= 88 && lead === 0 ? t('auction2.lateEqualiser')
-          : freshGoal.style && SPECTACULAR.includes(freshGoal.style) ? `${t(STYLE_KEY[freshGoal.style])}!` : null;
+          : styleKey(freshGoal) && SPECTACULAR_STYLES.includes(freshGoal.style!) ? `${t(styleKey(freshGoal)!)}!` : null;
+  // A sending-off changes the match: it takes the whole screen from the moment the card is up.
+  const sending = clock.highlight?.event.type === 'red' && !shootout && elapsed >= redShownAt(clock.highlight) ? clock.highlight : null;
+  const sentOff = (seatId: string) => shown.filter((entry) => entry.event.type === 'red' && entry.event.seatId === seatId).length;
+  const menLeft = (seatId: string) => script.teams[seatId === fixture.homeSeatId ? 0 : 1].players.length - sentOff(seatId);
+  const tactics: MatchTactics | null = played ? [
+    { seat: home, tactic: played.home, color: colors[0], self: fixture.homeSeatId === selfSeatId },
+    { seat: away, tactic: played.away, color: colors[1], self: fixture.awaySeatId === selfSeatId },
+  ] : null;
+  const liningUp = clock.kickoff !== undefined && elapsed >= 0;
+  const sendingKey = sending ? `${sending.event.minute}-${sending.event.seatId}` : null;
+  useEffect(() => { if (sendingKey) playSfx('whistle'); }, [sendingKey, playSfx]);
   const freshKey = fresh ? `${fresh.event.minute}-${fresh.event.extra ?? 0}-${fresh.event.type}-${fresh.event.seatId}` : null;
   const freshType = fresh?.event.type ?? null;
   const freshOwn = fresh?.event.ownGoal === true;
@@ -182,7 +204,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
     if (!freshKey) return;
     if (freshType === 'goal') playSfx(freshOwn ? 'codenamesOwnGoal' : 'draftGoal');
     else if (freshType === 'woodwork') playSfx('auctionCrowd');
-    else if (freshType === 'red' || freshType === 'disallowed') playSfx('whistle');
+    else if (freshType === 'disallowed') playSfx('whistle');
   }, [freshKey, freshType, freshOwn, playSfx]);
   // A goal the scorer's manager has a celebration for: its stage is set while the move is built up, and it plays over the
   // pitch once the ball is in. Never for an own goal or one the video referee looks at, nor when the replay runs too fast.
@@ -232,6 +254,11 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
       <span className={`truncate text-sm sideways:text-xs tall:sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
         {seat?.displayName ?? ''}
       </span>
+      {sentOff(seatId) > 0 && (
+        <span className="flex shrink-0 gap-0.5" role="img" aria-label={t('auction2.menLeft', { name: seat?.displayName ?? '', count: menLeft(seatId) })}>
+          {Array.from({ length: sentOff(seatId) }, (_, index) => <span key={index} className="block h-4 w-3 rounded-[2px] bg-[#E5322D] ring-1 ring-black/60" />)}
+        </span>
+      )}
     </span>
   );
 
@@ -255,6 +282,8 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
           )}
         </p>
         {note && <div className="mt-1 text-center text-xs text-brand-yellow" style={poppins}>{note}</div>}
+        {/* (Its place is kept while the big one is up, so the pitch does not move.) */}
+        {tactics && !pens && <div className={liningUp ? 'invisible' : ''}><TacticsStrip sides={tactics} /></div>}
         {inForm.length > 0 && !pens && (
           <p className="mt-0.5 truncate text-center text-xs text-white/70" style={poppins}>🔥 {t('auction2.inForm')}: {inForm.join(', ')}</p>
         )}
@@ -312,6 +341,51 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
                 {lastKick.outcome === 'save' && t(lastKeeper ? 'auction2.evSave' : 'auction2.evSaveNoKeeper', { player: lastKick.kick.playerName, other: lastKeeper })}
                 {lastKick.outcome === 'miss' && t('auction2.evMiss', { player: lastKick.kick.playerName })}
               </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {liningUp && tactics && !shootout && <KickoffTactics key="kickoff-tactics" sides={tactics} />}
+        </AnimatePresence>
+        <AnimatePresence>
+          {sending && (
+            <motion.div
+              key={`red-edge-${sendingKey}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 0.45, 1, 0.45] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.3 }}
+              className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_0_0_6px_#E5322D,inset_0_0_70px_rgba(229,50,45,0.75)]"
+              aria-hidden="true"
+            />
+          )}
+          {sending && (
+            <motion.div
+              key={`red-${sendingKey}`}
+              initial={{ opacity: 0, y: walksOff(script, sending) < 0 ? 30 : -30, scale: 1.25 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+              // (Clear of the touchline he walks off over.)
+              className={`pointer-events-none absolute inset-x-0 flex justify-center px-3 ${walksOff(script, sending) < 0 ? 'bottom-3 sm:bottom-5' : 'top-3 sm:top-5'}`}
+            >
+              <div className="flex max-w-full items-center gap-3 rounded-2xl border-4 border-[#E5322D] bg-[#0B0F12] py-2 pl-3 pr-4 shadow-2xl sm:gap-4 sm:py-3 sm:pl-4 sm:pr-6" style={poppins} role="status">
+                <motion.span
+                  initial={{ rotate: -50, y: 24 }}
+                  animate={{ rotate: -8, y: 0 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+                  className="relative block h-12 w-9 shrink-0 sm:h-20 sm:w-14"
+                  aria-hidden="true"
+                >
+                  {sending.event.second && <span className="absolute -left-1.5 top-1 block size-full -rotate-12 rounded-md border-2 border-black bg-[#FFD84D]" />}
+                  <span className="absolute inset-0 rounded-md border-2 border-black bg-[#E5322D]" />
+                </motion.span>
+                <span className="min-w-0">
+                  <span className="block text-xl leading-none text-[#FF6660] sm:text-4xl">{t('auction2.redTitle')}</span>
+                  <span className="mt-1 block truncate text-sm leading-tight text-white sm:text-xl">{sending.event.playerName}{sending.event.second ? ` · ${t('auction2.redSecond')}` : ''}</span>
+                  <span className="mt-0.5 block truncate text-xs leading-tight text-white/80 sm:text-sm">{t('auction2.menLeft', { name: (sending.side === 0 ? home : away)?.displayName ?? '', count: menLeft(sending.event.seatId) })}</span>
+                </span>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -405,7 +479,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
         {/* One line at a time: the old one leaves before the new one comes in, so two never sit on top of each other
             (two moments of the same minute used to cross here), and none while a shootout kick has the place. */}
         <AnimatePresence mode="wait">
-          {fresh && !lastKick && (
+          {fresh && !lastKick && !sending && (
             <motion.div
               key={freshKey}
               initial={{ opacity: 0, y: 14, scale: 0.94 }}

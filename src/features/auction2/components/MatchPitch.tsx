@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { formationSpots, frameAt, shootoutFrameAt, type MatchScript, type SimKick } from '../matchSim';
+import { formationSpots, frameAt, shootoutFrameAt, type Act, type MatchScript, type SimKick } from '../matchSim';
 
 /**
  * Kit colours by seat order: readable against grass and against each other. The first four are the ranked table's;
@@ -42,7 +42,10 @@ function drawFigure(ctx: CanvasRenderingContext2D, x: number, y: number, body: B
   air: number;
   bicycle: number;
   speed: number;
+  /** On the floor, lunging in, on his knees, or arms out like a plane. */
+  act?: Act;
 }) {
+  if (look.act === 'down') { drawFallen(ctx, x, y, body.heading, look); return; }
   const fx = Math.cos(body.heading), fy = Math.sin(body.heading);
   const px = -fy, py = fx;
   const swing = Math.sin(body.stride) * Math.min(1, look.speed / 9);
@@ -62,7 +65,9 @@ function drawFigure(ctx: CanvasRenderingContext2D, x: number, y: number, body: B
   for (const s of [-1, 1]) {
     let reach = 0.55 + s * swing * 1.15;
     let dirX = fx, dirY = fy;
-    if (look.bicycle > 0) { reach = -1.9 * look.bicycle * (s === 1 ? 1 : 0.7); }
+    if (look.act === 'slide') reach = -1.25; // On his knees, his feet behind him.
+    else if (look.act === 'tackle') reach = s === 1 ? 2.5 : -0.7;
+    else if (look.bicycle > 0) { reach = -1.9 * look.bicycle * (s === 1 ? 1 : 0.7); }
     else if (look.kick !== null && s === 1) {
       const through = Math.sin(look.kick * Math.PI);
       reach = -0.6 + through * 2.6;
@@ -74,8 +79,9 @@ function drawFigure(ctx: CanvasRenderingContext2D, x: number, y: number, body: B
   // Arms: pump as he runs, go up for a goal, go wide for a save.
   for (const s of [-1, 1]) {
     const shoulderX = x + px * s * 1.05 * size, shoulderY = cy + py * s * 1.05 * size;
-    const along = -s * swing * 0.85 + look.joy * (1.1 + 0.25 * Math.sin(body.stride * 1.7 + s)) + look.air * 0.5;
-    const out = 0.45 + look.dive * 1.5 + look.joy * 0.5 + look.air * 0.5;
+    const wide = look.act === 'plane' || look.act === 'slide' ? 1.15 : look.act === 'tackle' ? 0.6 : 0;
+    const along = (wide > 0 ? -0.35 : -s * swing * 0.85) + (wide > 0 ? 0 : look.joy) * (1.1 + 0.25 * Math.sin(body.stride * 1.7 + s)) + look.air * 0.5;
+    const out = 0.45 + wide + look.dive * 1.5 + (wide > 0 ? 0 : look.joy) * 0.5 + look.air * 0.5;
     limb(shoulderX, shoulderY, shoulderX + fx * along * size + px * s * out * size, shoulderY + fy * along * size + py * s * out * size, 0.42, look.kit, look.keeper ? look.outline : SKIN, 0.33);
   }
   // Shoulders, wider across than deep, then the head.
@@ -92,6 +98,40 @@ function drawFigure(ctx: CanvasRenderingContext2D, x: number, y: number, body: B
   ctx.fillStyle = '#3B2A1E'; ctx.fill();
   ctx.restore();
 }
+
+/** A man on the ground, holding his leg. */
+function drawFallen(ctx: CanvasRenderingContext2D, x: number, y: number, heading: number, look: { kit: string; outline: string }) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(heading);
+  ctx.beginPath(); ctx.ellipse(-0.3, 0.35, 2.6, 1.1, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fill();
+  const limb = (points: [number, number][], width: number, color: string, end: string) => {
+    ctx.beginPath(); points.forEach(([px, py], index) => (index ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.stroke();
+    const [ex, ey] = points[points.length - 1];
+    ctx.beginPath(); ctx.arc(ex, ey, 0.38, 0, Math.PI * 2); ctx.fillStyle = end; ctx.fill();
+  };
+  limb([[-0.9, 0.35], [-2.9, 0.75]], 0.56, '#FFFFFF', '#15181C');
+  limb([[-0.9, -0.35], [-1.7, -1.35], [-2.5, -0.5]], 0.56, '#FFFFFF', '#15181C');
+  limb([[0.4, -0.8], [-0.5, -1.35], [-1.5, -1.15]], 0.42, look.kit, SKIN);
+  limb([[0.4, 0.8], [0.9, 1.7]], 0.42, look.kit, SKIN);
+  ctx.beginPath(); ctx.ellipse(0, 0, 1.35, 0.95, 0, 0, Math.PI * 2);
+  ctx.fillStyle = look.kit; ctx.fill(); ctx.lineWidth = 0.24; ctx.strokeStyle = look.outline; ctx.stroke();
+  ctx.beginPath(); ctx.arc(1.65, 0, 0.64, 0, Math.PI * 2); ctx.fillStyle = SKIN; ctx.fill();
+  ctx.lineWidth = 0.1; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(1.65, 0, 0.64, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = '#3B2A1E'; ctx.fill();
+  ctx.restore();
+}
+
+/** A card held up, or hanging over whoever was booked. */
+function drawCard(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, size: number) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(-0.12);
+  ctx.beginPath(); ctx.roundRect(-size * 0.36, -size * 0.5, size * 0.72, size, size * 0.1);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.lineWidth = size * 0.07; ctx.strokeStyle = '#0B0F12'; ctx.stroke();
+  ctx.restore();
+}
+const CARD = { red: '#E5322D', yellow: '#FFD84D' } as const;
 
 function drawPitch(ctx: CanvasRenderingContext2D) {
   for (let stripe = 0; stripe < 10; stripe++) {
@@ -136,6 +176,7 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
     if (!canvas || !ctx) return;
     let raf = 0;
     let zoom = 0;
+    let close = 0;
     const trail: { x: number; y: number }[] = [];
     const bodies = new Map<string, Body>();
     let lastAt = performance.now();
@@ -160,15 +201,19 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
 
       const margin = 3;
       const base = Math.min(canvas.width / (W + margin * 2), canvas.height / (H + margin * 2));
-      const scale = base * (1 + zoom * 0.55);
+      close += ((still ? 0 : (frame.close ?? 0) * frame.drama) - close) * 0.08;
+      const scale = base * (1 + zoom * 0.55 + close * 0.5);
+      // What the picture is about: the ball, or the man who has just scored or been sent off.
+      const lookX = frame.camera ? (frame.camera.x / 100) * W : bx;
+      const lookY = frame.camera ? (frame.camera.y / 100) * H : by;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = '#143D1E';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       // Keep the whole pitch centred when wide, and the ball in view when close.
       const viewW = canvas.width / scale;
       const viewH = canvas.height / scale;
-      const cx = (W / 2) * (1 - zoom) + Math.max(viewW / 2 - margin, Math.min(W + margin - viewW / 2, bx)) * zoom;
-      const cy = (H / 2) * (1 - zoom) + Math.max(viewH / 2 - margin, Math.min(H + margin - viewH / 2, by)) * zoom;
+      const cx = (W / 2) * (1 - zoom) + Math.max(viewW / 2 - margin, Math.min(W + margin - viewW / 2, lookX)) * zoom;
+      const cy = (H / 2) * (1 - zoom) + Math.max(viewH / 2 - margin, Math.min(H + margin - viewH / 2, lookY)) * zoom;
       ctx.setTransform(scale, 0, 0, scale, canvas.width / 2 - cx * scale, canvas.height / 2 - cy * scale);
 
       drawPitch(ctx);
@@ -206,9 +251,11 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
           const near = Math.hypot(bx - x, by - y) < 2.6;
           if (near && ballSpeed > 16 && at - body.kickAt > 450 && frame.ball.height < 2) { body.kickAt = at; body.kickAngle = ballAngle; }
           const focused = index === frame.focus;
+          const act = frame.acts?.[key];
           const strike = focused ? frame.strike ?? null : null;
           const sinceKick = (at - body.kickAt) / 260;
-          const kick = strike?.kind === 'foot' ? strike.k : sinceKick >= 0 && sinceKick < 1 ? sinceKick : null;
+          const struck = strike?.kind === 'foot' || strike?.kind === 'volley';
+          const kick = struck ? strike.k : sinceKick >= 0 && sinceKick < 1 ? sinceKick : null;
           // The goal the ball is struck at is the near one: his own, for an own goal.
           const goalX = x > W / 2 ? W : 0;
           // The keeper spreads himself when the ball is coming at his goal fast.
@@ -220,13 +267,15 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
             focus: focused,
             keeper: dot.keeper,
             kick,
-            kickAngle: strike?.kind === 'foot' ? Math.atan2(H / 2 - y, goalX - x) : body.kickAngle,
-            joy: frame.goalSide === dot.side && !dot.keeper ? 1 : 0,
+            kickAngle: struck ? Math.atan2(H / 2 - y, goalX - x) : body.kickAngle,
+            joy: (frame.joySide ?? frame.goalSide) === dot.side && !dot.keeper ? 1 : 0,
             dive: incoming,
-            air: strike && strike.kind !== 'foot' ? Math.sin(strike.k * Math.PI) : 0,
+            air: strike && strike.kind !== 'foot' ? Math.sin(strike.k * Math.PI) * (strike.kind === 'volley' ? 0.45 : 1) : 0,
             bicycle: strike?.kind === 'bicycle' ? Math.sin(strike.k * Math.PI) : 0,
             speed,
+            act,
           });
+          if (act === 'yellow') drawCard(ctx, x, y - 3.6, CARD.yellow, 2.6);
           return;
         }
         ctx.beginPath(); ctx.ellipse(x + 0.25, y + 0.55, radius * 0.95, radius * 0.6, 0, 0, Math.PI * 2);
@@ -238,6 +287,20 @@ export function MatchPitch({ script, colors, getElapsedMs, shootout = null, clas
         ctx.strokeStyle = dot.keeper ? colors[dot.side] : index === frame.focus ? '#FFFFFF' : 'rgba(255,255,255,0.85)';
         ctx.stroke();
       });
+
+      if (frame.referee) {
+        const x = (frame.referee.x / 100) * W, y = (frame.referee.y / 100) * H;
+        const body = bodies.get('referee') ?? { x, y, heading: 0, stride: 0, kickAt: -1, kickAngle: 0 };
+        bodies.set('referee', body);
+        const speed = Math.min(40, Math.hypot(x - body.x, y - body.y) / dt);
+        const turn = Math.atan2(by - y, bx - x);
+        body.x = x; body.y = y; body.heading += Math.atan2(Math.sin(turn - body.heading), Math.cos(turn - body.heading)) * Math.min(1, dt * 9); body.stride += dt * (3 + speed * 1.5);
+        drawFigure(ctx, x, y, body, { kit: '#0B0F12', outline: '#C8FF3D', focus: false, keeper: false, kick: null, kickAngle: 0, joy: 0, dive: 0, air: 0, bicycle: 0, speed });
+        if (frame.referee.card) {
+          ctx.beginPath(); ctx.moveTo(x + 0.7, y - 0.6); ctx.lineTo(x + 1.3, y - 2.6); ctx.lineWidth = 0.45; ctx.lineCap = 'round'; ctx.strokeStyle = '#0B0F12'; ctx.stroke();
+          drawCard(ctx, x + 1.5, y - 4.1, CARD[frame.referee.card], 3);
+        }
+      }
 
       if (frame.focus !== null && zoom > 0.25) {
         const dot = frame.dots[frame.focus];

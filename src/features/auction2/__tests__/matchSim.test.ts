@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sample from '../dev/sampleTournament.json';
-import { buildMatchScript, clockAt, formationSpots, frameAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
-import type { Auction2Fixture, Auction2Tournament, PositionGroup } from '../types';
+import { buildMatchScript, clockAt, formationSpots, frameAt, KICKOFF_MS, moveNameOf, redShownAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
+import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2Tactic, Auction2Tournament, PositionGroup } from '../types';
 
 const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
 const teamOf = (fixture: Auction2Fixture, seatId: string): SimTeam => ({
@@ -146,7 +146,7 @@ describe('match simulation', () => {
               expect(Math.hypot(man.x - touch.ball.x, man.y - touch.ball.y)).toBeLessThan(1.5);
               expect(side === 0 ? man.x : 100 - man.x).toBeGreaterThan(88);
               // Then it is in, and the joy belongs to the side that gets the goal.
-              const net = at(entry.buildMs + entry.shotMs + entry.afterMs * 0.7);
+              const net = at(entry.buildMs + entry.shotMs + entry.afterMs * 0.64);
               expect(net.goalSide).toBe(side);
               expect(side === 0 ? net.ball.x : 100 - net.ball.x).toBeGreaterThan(100);
               const left = net.dots[net.focus!];
@@ -156,5 +156,157 @@ describe('match simulation', () => {
         }
       }
     }
+  });
+
+  /** An empty match with these events in it. */
+  const matchWith = (events: Auction2MatchEvent[], extra: Partial<Auction2Fixture> = {}): Auction2Fixture => {
+    const goals = (seatId: string) => events.filter((event) => event.type === 'goal' && event.seatId === seatId).length;
+    return { ...fixtures[0], events, homeGoals: goals(fixtures[0].homeSeatId), awayGoals: goals(fixtures[0].awaySeatId), tactics: undefined, ...extra };
+  };
+  const manOf = (seatId: string, position: PositionGroup, at = 0) => {
+    const player = teamOf(fixtures[0], seatId).players.filter((entry) => entry.position === position)[at];
+    return { playerId: player.id, playerName: player.name };
+  };
+  const { homeSeatId, awaySeatId } = fixtures[0];
+
+  it('lines both teams up before the clock starts, each in its own half', () => {
+    const script = scriptOf(fixtures[0]);
+    const spots = script.teams.map(formationSpots);
+    expect(clockAt(script, 0)).toMatchObject({ kickoff: 0, minute: 0 });
+    expect(clockAt(script, KICKOFF_MS).kickoff).toBeUndefined();
+    const frame = frameAt(script, spots, KICKOFF_MS * 0.7);
+    for (const dot of frame.dots) expect(dot.side === 0 ? dot.x : 100 - dot.x).toBeLessThan(53);
+    expect(Math.hypot(frame.ball.x - 50, frame.ball.y - 50)).toBeLessThan(2);
+    // No event is shown before the match is on.
+    for (const fixture of fixtures) expect(Math.min(...scriptOf(fixture).timeline.map((entry) => entry.atMs))).toBeGreaterThanOrEqual(KICKOFF_MS);
+  });
+
+  it('plays a sending-off out: the card is held up to him, he walks, and he does not come back', () => {
+    for (const [side, seatId] of [[0, homeSeatId], [1, awaySeatId]] as const) {
+      for (const second of [false, true]) {
+        for (const minute of [1, 30, 67, 89]) {
+          const man = manOf(seatId, 'DEF');
+          const script = scriptOf(matchWith([{ minute, seatId, type: 'red', ...(second ? { second } : {}), ...man }]));
+          const spots = script.teams.map(formationSpots);
+          const [entry] = script.highlights;
+          const index = script.teams[side].players.findIndex((player) => player.id === man.playerId);
+          const before = frameAt(script, spots, redShownAt(entry) - 60);
+          const shown = frameAt(script, spots, redShownAt(entry) + 30);
+          expect(before.referee?.card ?? null).toBe(second ? 'yellow' : null);
+          expect(shown.referee?.card).toBe('red');
+          const booked = shown.dots.find((dot) => dot.side === side && dot.index === index)!;
+          expect(Math.hypot(booked.x - shown.referee!.x, booked.y - shown.referee!.y)).toBeLessThan(9);
+          const end = entry.startMs + entry.buildMs + entry.shotMs + entry.afterMs;
+          const leaving = frameAt(script, spots, end - 20).dots.find((dot) => dot.side === side && dot.index === index)!;
+          expect(leaving.y < 1 || leaving.y > 99).toBe(true);
+          for (let ms = end; ms < script.playMs; ms += 500) expect(frameAt(script, spots, ms).dots).toHaveLength(21);
+        }
+      }
+    }
+  });
+
+  it('never drops a goal or a sending-off, however full the match', () => {
+    const events = Array.from({ length: 40 }, (_, index): Auction2MatchEvent => ({
+      minute: 2 + index * 2, seatId: homeSeatId, how: 'open_play', type: index % 8 === 0 ? 'goal' : index === 13 ? 'red' : 'save', ...manOf(homeSeatId, index === 13 ? 'DEF' : 'FWD'),
+    }));
+    const kinds = scriptOf(matchWith(events), 44_000).highlights.map((entry) => entry.event.type);
+    expect(kinds.filter((type) => type === 'goal')).toHaveLength(5);
+    expect(kinds).toContain('red');
+  });
+
+  it('builds a chance the way the server says it came about, and the way the side set out to play', () => {
+    const chances = (seatId: string, extra: Partial<Auction2MatchEvent>) => Array.from({ length: 6 }, (_, index): Auction2MatchEvent => ({ minute: 5 + index * 12, seatId, type: 'save', how: 'open_play', ...manOf(seatId, 'FWD'), ...extra }));
+    const moves = (events: Auction2MatchEvent[], tactics?: [Auction2Tactic, Auction2Tactic]) => {
+      const script = scriptOf(matchWith(events, tactics ? { tactics: { home: tactics[0], away: tactics[1] } } : {}), 120_000);
+      return script.highlights.map((entry) => moveNameOf(script, entry));
+    };
+    expect(new Set(moves(chances(homeSeatId, { kind: 'cutback' })))).toEqual(new Set(['cutback', 'overlap']));
+    expect(new Set(moves(chances(homeSeatId, { kind: 'cross' })))).toEqual(new Set(['cross', 'switch']));
+    // Without a word from the server every chance of the match is a different move.
+    expect(new Set(moves(chances(homeSeatId, {}))).size).toBe(6);
+    const share = (list: string[], name: string) => list.filter((move) => move === name).length;
+    expect(share(moves(chances(awaySeatId, {}), ['aggressive', 'counter']), 'counter')).toBe(3);
+    expect(share(moves(chances(homeSeatId, {}), ['aggressive', 'counter']), 'press')).toBe(3);
+  });
+
+  it('moves everybody without a jump, whatever the move', () => {
+    const styles: (Auction2GoalStyle | undefined)[] = [undefined, 'header', 'scramble', 'bicycle', 'solo', 'chip', 'volley', 'curler', 'keeper_error'];
+    const events: Partial<Auction2MatchEvent>[] = [
+      ...styles.map((style) => ({ type: 'goal' as const, how: 'open_play' as const, ...(style ? { style } : {}) })),
+      ...(['goal', 'save', 'miss', 'block', 'woodwork'] as const).flatMap((type) => (['open_play', 'long_shot', 'corner', 'free_kick', 'penalty'] as const).map((how) => ({ type, how }))),
+      { type: 'goal', how: 'long_shot', style: 'screamer' }, { type: 'goal', how: 'free_kick', style: 'top_corner' }, { type: 'goal', how: 'penalty', style: 'panenka' }, { type: 'goal', how: 'corner', style: 'header' }, { type: 'red' },
+    ];
+    const seen = new Set<string>();
+    const jumps: string[] = [];
+    for (const event of events) {
+      for (let n = 0; n < 14; n++) {
+        const seatId = n % 2 ? awaySeatId : homeSeatId;
+        const script = scriptOf(matchWith([{ minute: 30 + n, seatId, ...manOf(seatId, event.type === 'red' ? 'DEF' : 'FWD'), ...event } as Auction2MatchEvent], { fixtureId: `m-${events.indexOf(event)}-${n}` }));
+        const spots = script.teams.map(formationSpots);
+        const [entry] = script.highlights;
+        const name = moveNameOf(script, entry);
+        seen.add(name);
+        const end = entry.startMs + entry.buildMs + entry.shotMs + entry.afterMs;
+        const frames = Array.from({ length: Math.ceil((end - entry.startMs + 200) / 20) }, (_, step) => frameAt(script, spots, entry.startMs - 100 + step * 20));
+        const step = (at: number, side: number, index: number) => {
+          const [from, to] = [frames[at - 1], frames[at]].map((frame) => frame?.dots.find((dot) => dot.side === side && dot.index === index));
+          return from && to ? Math.hypot(to.x - from.x, (to.y - from.y) * 0.66) : 0;
+        };
+        frames.forEach((frame, at) => {
+          for (const { side, index } of frame.dots) {
+            const now = step(at, side, index);
+            // One frame far longer than the ones around it: he was put somewhere else instead of running there.
+            if (now > 1 && now > 2.5 * Math.max(step(at - 1, side, index), step(at + 1, side, index))) jumps.push(`${name}/${event.type}/${event.style ?? ''} ${side}-${index} ${now.toFixed(1)} at ${(at * 0.02 - 0.1).toFixed(2)} of ${((entry.buildMs) / 1000).toFixed(2)}`);
+          }
+        });
+      }
+    }
+    expect([...new Set(jumps)].slice(0, 40)).toEqual([]);
+    expect([...seen].sort()).toEqual(expect.arrayContaining(['cross', 'switch', 'through', 'long_ball', 'counter', 'round_keeper', 'one_two', 'combination', 'solo', 'rebound', 'press', 'cutback', 'overlap', 'layoff', 'cut_inside', 'carry', 'half_volley', 'short', 'volley', 'curler', 'red']));
+  }, 30_000);
+
+  it('plays a goal of a kind it does not know as an ordinary one', () => {
+    for (const style of ['panenka', 'top_corner', 'invented'] as Auction2GoalStyle[]) {
+      const script = scriptOf(matchWith([{ minute: 30, seatId: homeSeatId, type: 'goal', style, ...manOf(homeSeatId, 'FWD') }]));
+      const [entry] = script.highlights;
+      expect(frameAt(script, script.teams.map(formationSpots), entry.startMs + 1000).dots).toHaveLength(22);
+    }
+  });
+
+  it('never gives the ball to a man who has been sent off', () => {
+    for (const at of [0, 1, 2, 3]) {
+      const man = manOf(homeSeatId, 'DEF', at);
+      const stops = (['corner', 'offside', 'yellow'] as const).flatMap((type, n) => Array.from({ length: 4 }, (_, k): Auction2MatchEvent => ({ minute: 14 + n * 24 + k * 6, seatId: awaySeatId, type, ...manOf(awaySeatId, 'MID') })));
+      const script = scriptOf(matchWith([{ minute: 5, seatId: homeSeatId, type: 'red', ...man }, ...stops]), 120_000);
+      const index = script.teams[0].players.findIndex((player) => player.id === man.playerId);
+      expect(script.cues.size).toBeGreaterThan(10);
+      for (const cue of script.cues.values()) for (const who of [cue, cue.with]) expect(who?.side === 0 && who.index === index).toBe(false);
+    }
+  });
+
+  it('takes a man out of a corner, an offside or a foul when he is sent off right after it', () => {
+    const index = (side: 0 | 1, id: string) => scriptOf(fixtures[0]).teams[side].players.findIndex((player) => player.id === id);
+    let removed = 0;
+    for (const type of ['corner', 'offside', 'yellow'] as const) {
+      for (let minute = 10; minute < 80; minute += 3) {
+        const stop: Auction2MatchEvent = { minute, seatId: awaySeatId, type, ...manOf(awaySeatId, 'MID') };
+        const before = scriptOf(matchWith([stop]), 120_000);
+        // Whoever has the last touch of it, and for a foul the man who made it, sees red a minute later.
+        for (const cue of before.cues.values()) {
+          for (const who of [cue, cue.with]) {
+            if (!who) continue;
+            const player = before.teams[who.side].players[who.index];
+            const script = scriptOf(matchWith([stop, { minute: minute + 1, seatId: before.teams[who.side].seatId, type: 'red', playerId: player.id, playerName: player.name }]), 120_000);
+            expect(index(who.side, player.id)).toBe(who.index);
+            for (const [slot, left] of script.cues) {
+              if (slot * 950 < script.reds[0].openMs) continue;
+              for (const one of [left, left.with]) expect(one?.side === who.side && one.index === who.index).toBe(false);
+            }
+            removed += before.cues.size - script.cues.size;
+          }
+        }
+      }
+    }
+    expect(removed).toBeGreaterThan(0);
   });
 });
