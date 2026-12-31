@@ -104,13 +104,13 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   // (The Toxic Cards only while this player can still buy them.)
   const noBundles = !chests && (noProducts || noOffers);
   const toxicFirst = why !== null && !noBundles && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
-  const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
+  // A star shown because nothing is sold for money stays when the bundles answer after all: whose it was, for which account.
+  const [alone, setAlone] = useState<{ owner: string | null; rival: boolean } | null>(null);
+  const kept = alone?.owner === userId ? alone : null;
+  const rivalStar = toxicFirst && !kept?.rival ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
-  // Where nothing is sold for money the stars, for coins, still are; one shown for that stays when the bundles answer after all.
-  const [starFor, setStarFor] = useState<string | null>(null);
-  if (noBundles && !starsPending && own && !rivalStar && starFor !== userId) setStarFor(userId);
-  const alone = starFor !== null && starFor === userId && own !== null;
-  const shown = rivalStar || alone ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
+  if (noBundles && !starsPending && (rivalStar || own) && !kept) setAlone({ owner: userId, rival: Boolean(rivalStar) });
+  const shown = rivalStar || (kept && own) ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
   // The rival's look is out of turn: the next match goes on where it was.
   const turn = rivalStar ? null : shown;
   useEffect(() => { if (turn) keepLast(turn); }, [turn]);

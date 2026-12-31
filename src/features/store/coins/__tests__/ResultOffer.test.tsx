@@ -217,8 +217,12 @@ it("a star, for coins, is offered also where nothing is sold for money", () => {
 
 it("the rival's star is offered after a toxic goal too where no Toxic Cards are sold", () => {
   Object.assign(mocks, { stars: ["curly_king"], noBundles: true });
-  render(<Offer rivalToxic rivalLook={{ hair: "hair_star_curly_king" }} />);
+  const { rerender } = render(<Offer rivalToxic rivalLook={{ hair: "hair_star_curly_king" }} />);
   expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
+  mocks.noBundles = false;
+  rerender(<Offer rivalToxic rivalLook={{ hair: "hair_star_curly_king" }} className="mt-4" />);
+  expect(document.querySelector("[data-star-strip=curly_king]")).not.toBeNull();
+  expect(card()).toBeNull();
 });
 
 it("goes on taking turns when the storage is full: what it still holds is old", () => {
