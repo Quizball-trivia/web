@@ -8,8 +8,8 @@ describe('words on small tiles', () => {
     expect(shown('ნიდერლანდები')).toBe('ნიდერ-ლან-დები');
     expect(shown('მანჩესტერ სიტი')).toBe('მან-ჩეს-ტერ სიტი');
   });
-  it('never starts a line with a Russian sign', () => {
-    expect(shown('Премьер-лига')).not.toMatch(/-[ьъ]/);
+  it('never starts a line with a Russian sign or й', () => {
+    for (const name of ['Премьер-лига', 'межрайонный']) expect(shown(name)).not.toMatch(/-[ьъй]/);
   });
   it('leaves short words and Latin names as they are', () => {
     for (const name of ['სერია A', 'Goalkeepers', 'World Cup']) expect(withBreaks(name)).toBe(name);
