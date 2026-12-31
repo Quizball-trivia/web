@@ -2,23 +2,23 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-// The Star Packs through the shop: the shelf, the window, the checkout with the quote that was shown, the way back from
-// Stripe, and putting the look on.
+// The star outfits through the shop: the grid, the window, buying with coins, saving for one, the way back from a Stripe
+// checkout opened before they cost coins, and putting the look on.
 const mocks = vi.hoisted(() => ({
-  params: "", cents: 499, hash: "h1", claimed: [] as string[], purchase: null as unknown,
-  checkout: vi.fn(), refetch: vi.fn(), replace: vi.fn(), error: vi.fn(), user: { id: "u1", avatar_customization: { skin: "skin_male_dark", hair: "hair_boy_basic", glasses: "glasses_round" } }, put: vi.fn(), updateMe: vi.fn(), assign: vi.fn(),
+  params: "", price: 25_000, coins: 30_000 as number | undefined, claimed: [] as string[], purchase: null as unknown,
+  stuck: false, buy: vi.fn(), refetch: vi.fn(), replace: vi.fn(), error: vi.fn(), user: { id: "u1", avatar_customization: { skin: "skin_male_dark", hair: "hair_boy_basic", glasses: "glasses_round" } }, put: vi.fn(), updateMe: vi.fn(),
 }));
 
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${Object.values(values).join(" ")}` : key) }) }));
 vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ updateStats: vi.fn() }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }), usePathname: () => "/store", useSearchParams: () => new URLSearchParams(mocks.params) }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: mocks.error, message: vi.fn() }) }));
-vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({}), useStoreInventory: () => ({}), useStoreProducts: () => ({ data: { items: [] }, isLoading: false, refetch: vi.fn() }) }));
+vi.mock("@/lib/queries/store.queries", () => ({ useStoreWallet: () => ({ data: mocks.coins === undefined ? undefined : { coins: mocks.coins, coinDebt: 0 }, isFetchedAfterMount: true }), useStoreInventory: () => ({}), useStoreProducts: () => ({ data: { items: [] }, isLoading: false, refetch: vi.fn() }) }));
 vi.mock("@/stores/auth.store", () => {
   const state = { status: "authenticated", get user() { return mocks.user; }, setAuthenticated: vi.fn() };
   return { useAuthStore: Object.assign((selector?: (s: typeof state) => unknown) => (selector ? selector(state) : state), { getState: () => state }) };
 });
-vi.mock("@/features/store/search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: "" }) }));
+vi.mock("@/lib/repositories/store.repo", () => ({ purchaseStoreWithCoins: mocks.buy }));
 vi.mock("@/lib/api/client", async (orig) => ({ ...(await orig<typeof import("@/lib/api/client")>()), apiFetch: mocks.put }));
 vi.mock("@/lib/auth/expectedUser", async (orig) => ({ ...(await orig<typeof import("@/lib/auth/expectedUser")>()), expectedUserHeaders: (id: string) => ({ for: id }) }));
 vi.mock("@/lib/api/endpoints", () => ({ updateMe: mocks.updateMe }));
@@ -27,59 +27,113 @@ vi.mock("@/features/star-packs/offers", async (orig) => {
   const { STAR_PACKS, starSlug } = await import("@/features/star-packs/catalog");
   const deals = () => real.dealsOf({
     tier: "standard", club: "liverpool", country: "GE",
-    offers: STAR_PACKS.map((pack) => ({ slug: starSlug(pack), quoteHash: mocks.hash, standardPriceCents: 499, claimed: mocks.claimed.includes(pack.id), claimRefunded: false, priceCents: mocks.cents })),
+    offers: STAR_PACKS.map((pack) => ({ slug: starSlug(pack), quoteHash: "h1", standardPriceCents: 499, claimed: mocks.claimed.includes(pack.id), claimRefunded: false, priceCents: 499, coinPrice: mocks.price })),
   } as never);
-  return { ...real, useStarDeals: () => ({ data: deals(), isError: false, isPending: false, refetch: async () => { mocks.refetch(); return { data: deals() }; } }) };
+  return { ...real, useStarDeals: () => ({ data: deals(), isError: false, isLoading: false, refetch: async () => { mocks.refetch(); if (mocks.stuck) await new Promise(() => {}); return { data: deals() }; } }) };
 });
 vi.mock("../coins/realMoney", async (orig) => ({
   ...(await orig<typeof import("../coins/realMoney")>()),
   useRealMoneyOffers: () => ({ data: { tier: "standard", offers: [] }, isSuccess: true, isError: false, refetch: vi.fn() }),
-  startRealMoneyCheckout: mocks.checkout,
+  startRealMoneyCheckout: () => { throw new Error("never for a star outfit"); },
   fetchRealMoneyPurchase: async () => mocks.purchase,
 }));
 
 const { RealMoneyShop } = await import("../coins/CoinsSection");
-const { StoreOffers } = await import("../coins/StoreBundles");
+const { StarOutfits } = await import("@/features/star-packs/StarOutfits");
 const { ApiError } = await import("@/lib/api/api");
 
-const renderStore = () => render(<QueryClientProvider client={new QueryClient()}><RealMoneyShop><StoreOffers /></RealMoneyShop></QueryClientProvider>);
+const renderStore = () => render(<QueryClientProvider client={new QueryClient()}><RealMoneyShop><StarOutfits /></RealMoneyShop></QueryClientProvider>);
 const dialog = () => document.querySelector("[data-star-window]");
 const inDialog = (attribute: string) => dialog()!.querySelector<HTMLElement>(`[${attribute}]`)!;
 
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  Object.assign(mocks, { params: "", cents: 499, hash: "h1", claimed: [], purchase: null });
+  Object.assign(mocks, { params: "", stuck: false, price: 25_000, coins: 30_000, claimed: [], purchase: null });
   mocks.user = { ...mocks.user, id: "u1" };
   mocks.put.mockResolvedValue({});
   mocks.updateMe.mockImplementation(async (body: object) => body);
-  vi.stubGlobal("location", { ...window.location, assign: mocks.assign });
+  mocks.buy.mockImplementation(async ({ productSlug }: { productSlug: string }) => { mocks.claimed = [productSlug.replace("s3_star_", "")]; return { receipt: { coinsSpent: mocks.price } }; });
+  window.localStorage.clear();
 });
 
-it("sells the pack that was opened, at the price and quote shown", async () => {
-  mocks.checkout.mockResolvedValue({ url: "https://stripe.test/pay" });
+const openCard = async (container: HTMLElement, id = "samba_magic") => {
+  fireEvent.click(container.querySelector(`[data-star-card=${id}]`)!);
+  await waitFor(() => expect(dialog()).toHaveAttribute("data-star-window", id));
+};
+
+it("sells the outfit that was opened for coins, and it can be put on in the same window", async () => {
   const { container } = renderStore();
-  // The buyer's club first.
-  expect(container.querySelector("[data-star-week]")).toHaveAttribute("data-star-week", "curly_king");
-  fireEvent.click(container.querySelector("[data-star-card=samba_magic]")!);
-  await waitFor(() => expect(dialog()).toHaveAttribute("data-star-window", "samba_magic"));
-  expect(dialog()).toHaveTextContent("$4.99");
+  // The buyer's club first, every one at its price in coins, never in dollars.
+  expect(container.querySelector("[data-star-card]")).toHaveAttribute("data-star-card", "curly_king");
+  expect(container).toHaveTextContent("25,000");
+  expect(container).not.toHaveTextContent("$");
+  await openCard(container);
+  expect(inDialog("data-star-buy")).toHaveTextContent("25,000");
   await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
-  expect(mocks.checkout).toHaveBeenCalledTimes(1);
-  expect(mocks.checkout).toHaveBeenCalledWith(expect.objectContaining({ productSlug: "s3_star_samba_magic", quoteHash: "h1", standard: false, expectedUser: "u1" }));
-  expect(mocks.assign).toHaveBeenCalledWith("https://stripe.test/pay");
+  expect(mocks.buy).toHaveBeenCalledTimes(1);
+  expect(mocks.buy).toHaveBeenCalledWith({ productSlug: "s3_star_samba_magic", requestId: expect.any(String), maxPrice: 25_000 }, "u1");
+  await waitFor(() => expect(dialog()).toHaveAttribute("data-star-state", "yours"));
+  expect(inDialog("data-star-wear")).toBeEnabled();
 });
 
-it("a price that changed is shown again before anything is paid", async () => {
-  mocks.checkout.mockImplementationOnce(async () => { Object.assign(mocks, { cents: 299, hash: "h2" }); throw new ApiError("changed", 409, { code: "price_changed" }); }).mockResolvedValue({ url: "https://stripe.test/pay" });
+it("a price that changed is shown again before anything is paid; a lost answer is asked again as the same purchase", async () => {
+  mocks.buy.mockImplementationOnce(async () => { mocks.price = 20_000; throw new ApiError("changed", 409, { code: "price_changed" }); }).mockRejectedValueOnce(new ApiError("offline", 0, null));
   const { container } = renderStore();
-  fireEvent.click(container.querySelector("[data-star-card=samba_magic]")!);
+  await openCard(container);
+  const tap = () => act(async () => { fireEvent.click(inDialog("data-star-buy")); });
+  await tap();
+  expect(mocks.error).toHaveBeenLastCalledWith("store.priceChanged");
+  await waitFor(() => expect(inDialog("data-star-buy")).toHaveTextContent("20,000"));
+  await tap();
+  expect(mocks.error).toHaveBeenLastCalledWith("store.purchaseFailed");
+  await tap();
+  const [first, second, third] = mocks.buy.mock.calls.map(([body]) => body as { requestId: string; maxPrice: number });
+  expect(second).toMatchObject({ maxPrice: 20_000 });
+  expect(second!.requestId).not.toBe(first!.requestId);
+  expect(third).toEqual(second);
+  await waitFor(() => expect(dialog()).toHaveAttribute("data-star-state", "yours"));
+});
+
+it("too dear: how far the coins go, and saving for it puts it on top until it is bought", async () => {
+  mocks.coins = 18_000;
+  const { container } = renderStore();
+  await openCard(container);
+  expect(dialog()!.querySelector("[data-star-buy]")).toBeNull();
+  expect(inDialog("data-star-progress")).toHaveTextContent("18,000 / 25,000");
+  expect(container.querySelector("[data-star-saving]")).toBeNull();
+  fireEvent.click(inDialog("data-star-save"));
+  expect(inDialog("data-star-save")).toHaveAttribute("aria-pressed", "true");
+  expect(container.querySelector("[data-star-saving]")).toHaveAttribute("data-star-strip", "samba_magic");
+  cleanup();
+  // Next time, with the coins for it.
+  mocks.coins = 25_000;
+  const again = renderStore();
+  fireEvent.click(again.container.querySelector("[data-star-saving]")!);
   await waitFor(() => expect(dialog()).not.toBeNull());
   await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
-  await waitFor(() => expect(dialog()).toHaveTextContent("$2.99"));
-  expect(mocks.assign).not.toHaveBeenCalled();
+  await waitFor(() => expect(dialog()).toHaveAttribute("data-star-state", "yours"));
+  expect(again.container.querySelector("[data-star-saving]")).toBeNull();
+  expect(window.localStorage.getItem("qb.starGoal.u1")).toBeNull();
+});
+
+it("the connection lost while buying: the window can still be closed", async () => {
+  mocks.buy.mockRejectedValueOnce(new ApiError("offline", 0, null));
+  const { container } = renderStore();
+  await openCard(container);
+  mocks.stuck = true;
   await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
-  expect(mocks.checkout).toHaveBeenLastCalledWith(expect.objectContaining({ quoteHash: "h2" }));
+  expect(mocks.error).toHaveBeenCalledWith("store.purchaseFailed");
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  await waitFor(() => expect(dialog()).toBeNull());
+});
+
+it("bought on another device meanwhile: it is theirs, nothing is paid twice", async () => {
+  mocks.buy.mockImplementationOnce(async () => { mocks.claimed = ["samba_magic"]; throw new ApiError("owned", 409, { code: "already_owned" }); });
+  const { container } = renderStore();
+  await openCard(container);
+  await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
+  await waitFor(() => expect(dialog()).toHaveAttribute("data-star-state", "yours"));
 });
 
 it("a link opens the pack's window; one already bought opens as the player's own", async () => {
@@ -150,17 +204,4 @@ it("two packs put on one after another: the last one is worn whole", async () =>
   expect(await Promise.all(results)).toEqual([false, true]);
   expect(mocks.updateMe.mock.calls.map(([body]) => body.avatar_customization.jersey)).toEqual(["jersey_star_samba_magic_1", "jersey_star_little_genius_1"]);
   expect(mocks.put.mock.calls.map(([, , { body }]) => body)).toEqual([{ celebration: "star_little_genius", ball: "star_little_genius" }, { stadium: "star_little_genius" }]);
-});
-
-it("back with the browser's own button: the sheet is gone and can be opened again", async () => {
-  mocks.checkout.mockResolvedValue({ url: "https://stripe.test/pay" });
-  const { container } = renderStore();
-  fireEvent.click(container.querySelector("[data-star-card=samba_magic]")!);
-  await waitFor(() => expect(dialog()).not.toBeNull());
-  await act(async () => { fireEvent.click(inDialog("data-star-buy")); });
-  expect(inDialog("data-star-buy")).toBeDisabled();
-  await act(async () => { window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true })); });
-  expect(dialog()).toBeNull();
-  fireEvent.click(container.querySelector("[data-star-card=samba_magic]")!);
-  await waitFor(() => expect(inDialog("data-star-buy")).toBeEnabled());
 });

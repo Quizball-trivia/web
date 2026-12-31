@@ -8,42 +8,55 @@ import { useBuyer } from "@/features/store/coins/LinePreview";
 import { markStoreSource } from "@/lib/analytics/storeSource";
 import { cn } from "@/lib/utils";
 import { shirtName, starName, starSlug } from "./catalog";
-import { starOfTheWeek, useStarDeals, type StarDeal } from "./offers";
+import { useStarGoal } from "./goal";
+import { starToShow, useStarDeals, type StarDeal } from "./offers";
 import { StarBackdrop, StarStanding } from "./StarFigure";
-import { Usd } from "./StarShelf";
+import { StarPrice, StarProgress, useStarCoins } from "./StarPrice";
 
-/** One slim row outside the Store: a star in their colours, why it is shown, and the way to its window. */
-export function StarStrip({ deal, title, line, onOpen, className }: { deal: StarDeal; title: string; line: string; onOpen?: () => void; className?: string }) {
-  const { t } = useLocale();
+/**
+ * One slim row: a star in their colours, why it is shown and what it costs. `saving`: the player's goal, with how far
+ * their coins go. Opens the outfit's window: in the Store with `onOpen`, from elsewhere (`href`) by the way there.
+ */
+export function StarStrip({ deal, title, line, saving = false, href, onOpen, className }: { deal: StarDeal; title?: string; line?: string; saving?: boolean; href?: string; onOpen?: () => void; className?: string }) {
+  const { t, locale } = useLocale();
   const { skin } = useBuyer();
-  const { pack, shirt, offer } = deal;
-  return (
-    <Link href={`/store?offer=${starSlug(pack)}`} onClick={onOpen} data-star-strip={pack.id}
-      className={cn("flex min-h-[88px] w-full items-stretch overflow-hidden rounded-xl bg-store-card text-start font-poppins text-white transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", className)}>
+  const coins = useStarCoins();
+  const { pack, shirt, price } = deal;
+  const name = starName(pack, locale);
+  const box = cn("flex min-h-[88px] w-full items-stretch overflow-hidden rounded-xl bg-store-card text-start font-poppins text-white transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", className);
+  const body = (
+    <>
       <span className="relative block w-[96px] shrink-0 overflow-hidden"><StarBackdrop pack={pack} /><StarStanding pack={pack} shirt={shirt} skin={skin} className="absolute left-1/2 top-2.5 w-[76px] -translate-x-1/2" /></span>
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2">
-        <span className="text-[15px] font-extrabold leading-tight [overflow-wrap:anywhere]">{title}</span>
-        <span className="text-xs font-medium leading-snug text-white/80">{line}</span>
-        <span className="mt-0.5 text-sm font-bold text-brand-yellow"><Usd cents={offer.priceCents} /></span>
+        <span className="text-sm font-extrabold leading-tight [overflow-wrap:anywhere]">{saving ? name : title}</span>
+        <span className="text-xs font-medium leading-snug text-white/70">{saving ? t("starPacks.goal") : line}</span>
+        {saving && coins !== null ? <StarProgress coins={coins} price={price} label={name} className="mt-1" /> : <StarPrice price={price} size={16} className="mt-0.5 text-sm font-bold" />}
       </span>
       <span className="me-3 flex min-h-10 shrink-0 items-center gap-0.5 self-center rounded-lg bg-brand-yellow pe-1.5 ps-3 text-sm font-bold text-black">{t("starPacks.see")}<ChevronRight aria-hidden className="size-4 rtl:rotate-180" /></span>
-    </Link>
+    </>
   );
+  return href
+    ? <Link href={href} onClick={onOpen} data-star-strip={pack.id} data-star-saving={saving || undefined} className={box}>{body}</Link>
+    : <button type="button" onClick={onOpen} data-star-strip={pack.id} data-star-saving={saving || undefined} className={box}>{body}</button>;
 }
 
-/** In the avatar editor, over the hair, beards, shirts and boots: this week's star, the whole look in one pack. */
+const hrefOf = (deal: StarDeal) => `/store?offer=${starSlug(deal.pack)}`;
+
+/** In the avatar editor, over the hair, beards, shirts and boots: the star outfit the player saves for, else the first of theirs. */
 export function StarPackHint({ enabled = true }: { enabled?: boolean }) {
   const { t, locale } = useLocale();
   const { data } = useStarDeals(enabled);
-  const deal = data ? starOfTheWeek(data) : null;
-  return deal ? <StarStrip deal={deal} title={starName(deal.pack, locale)} line={t("starPacks.wholeLook")} onOpen={() => markStoreSource("customise")} className="bg-surface-card" /> : null;
+  const goal = useStarGoal();
+  const deal = data ? starToShow(data, goal) : null;
+  return deal ? <StarStrip deal={deal} saving={deal.pack.id === goal} title={starName(deal.pack, locale)} line={t("starPacks.wholeLook")} href={hrefOf(deal)} onOpen={() => markStoreSource("customise")} className="bg-surface-card" /> : null;
 }
 
-/** After a match: the star the rival wore, else this week's. */
+/** After a match: the star the rival wore, else the one the player saves for, else the first of theirs. */
 export function StarResultOffer({ deal, rival, className }: { deal: StarDeal; rival: boolean; className?: string }) {
   const { t, locale } = useLocale();
+  const goal = useStarGoal();
   const name = starName(deal.pack, locale);
-  return rival
-    ? <StarStrip deal={deal} title={t("starPacks.rivalLook", { star: name })} line={t("starPacks.getToo")} className={className} />
-    : <StarStrip deal={deal} title={t("starPacks.winLike")} line={`${name} · ${shirtName(deal.pack, deal.shirt, locale)}`} className={className} />;
+  const href = hrefOf(deal);
+  if (rival) return <StarStrip deal={deal} title={t("starPacks.rivalLook", { star: name })} line={t("starPacks.getToo")} href={href} className={className} />;
+  return <StarStrip deal={deal} saving={deal.pack.id === goal} title={t("starPacks.winLike")} line={`${name} · ${shirtName(deal.pack, deal.shirt, locale)}`} href={href} className={className} />;
 }

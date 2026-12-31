@@ -650,7 +650,7 @@
     "coinDebt": "{coins} coins owed from a refund",
     "dressingRoom": {
       "toxic": "Toxic Cards",
-      "kitBag": "Kit bag",
+      "kitBag": "Shirts & kit",
       "look": "Look",
       "playerCard": "Player card",
       "matchDay": "Match day",
@@ -5133,9 +5133,7 @@
     "theirLanguage": "Shown in their language"
   },
   "starPacks": {
-    "title": "Star packs",
-    "seeAll": "See all",
-    "week": "Star of the week",
+    "title": "Star outfits",
     "contents": "Hair, shirt, celebration, boots, ball and stadium",
     "yourClub": "Your club",
     "yourCountry": "Your country",
@@ -5143,7 +5141,7 @@
     "winLike": "Win like a star",
     "rivalLook": "Your rival's look: {star}",
     "getToo": "Like it? Get it too",
-    "wholeLook": "The whole look in one pack",
+    "wholeLook": "The whole look at once",
     "see": "See",
     "hair": "Hair",
     "hairBeard": "Hair, beard",
@@ -5153,12 +5151,13 @@
     "ball": "Ball",
     "celebration": "Celebration",
     "stadium": "Stadium",
-    "getPack": "Get the whole pack",
+    "getPack": "Get the whole outfit",
     "yours": "It's yours",
     "wearing": "You are wearing it now. Your rival will see it in the next match.",
     "playNow": "Play now",
-    "less": "Show less",
     "putOn": "Put it all on",
-    "notPutOn": "Could not put everything on. You can do it in Customise."
+    "notPutOn": "Could not put everything on. You can do it in Customise.",
+    "save": "Set as goal",
+    "goal": "Your goal"
   }
 }

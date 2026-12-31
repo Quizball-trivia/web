@@ -39,7 +39,8 @@ import { firstReturn } from "@/lib/analytics/storeSource";
 import { markStandard, readStandard } from "./standardPrices";
 import { useCurrentCatalogue } from "./useCurrentCatalogue";
 import { starPackOfSlug, type StarPack } from "@/features/star-packs/catalog";
-import { STAR_PACKS_KEY, useStarDeals, type StarDeal, type StarOffer } from "@/features/star-packs/offers";
+import { STAR_PACKS_KEY, useStarDeals, type StarDeal } from "@/features/star-packs/offers";
+import { StarPackWindow, useStarWindow } from "@/features/star-packs/useStarWindow";
 import { trackCheckout, trackCheckoutReturned } from "@/lib/analytics/game-events";
 import {
   REAL_MONEY_OFFERS_KEY,
@@ -71,7 +72,6 @@ const DRAW_AFTER_MS = 8_000;
 const GIVE_UP_AFTER_MS = 5 * 60_000;
 
 export type Pending =
-  | { kind: "star"; pack: StarPack; shirt: number; offer: StarOffer }
   | { kind: "pack"; pack: CoinPackView; offer: RealMoneyOffer }
   | { kind: "chest"; chest: ChestView; offer: RealMoneyOffer };
 
@@ -112,9 +112,7 @@ function PickRow({ chest, selected, owned, disabled, onPick }: { chest: ChestVie
   );
 }
 
-const centsOf = (pending: Pending) => (pending.kind === "star" ? pending.offer.priceCents : pending.offer.quote.priceCents);
-/** What the open sheet would pay for: this quote, or null while its pick is missing. */
-const quoteOf = (pending: Pending, choice: string | null) => (pending.kind === "star" ? pending.offer : quoteFor(pending.offer, choice));
+const centsOf = (pending: Pending) => pending.offer.quote.priceCents;
 
 /** The pick an opened offer starts with: a Fan Kit's is the server's (the versions the buyer doesn't own first), another bundle's is the buyer's to make. */
 const firstPick = (offer: RealMoneyOffer) => (offer.fanKit && offer.choices ? offer.quote.choice : null);
@@ -130,7 +128,7 @@ function reelFirst(chest: ChestView): ItemLine[] {
 
 /** Before Stripe: the pick (a Fan Kit's shirts), exactly what the quote gives, the price. The waiver line is on Stripe's page. */
 export function ConfirmSheet({ pending, onClose, onConfirm, busy, locked = busy, choice, setChoice }: {
-  pending: Exclude<Pending, { kind: "star" }> | null;
+  pending: Pending | null;
   onClose: () => void;
   onConfirm: (choice: string | null) => void;
   busy: boolean;
@@ -332,7 +330,6 @@ export function usePurchaseReturn() {
   };
 }
 
-const StarPackWindow = dynamic(() => import("@/features/star-packs/StarPackWindow").then((m) => m.StarPackWindow), { ssr: false });
 const PassStrip = dynamic(() => import("@/features/season-road/SeasonRoadBanners").then((m) => m.PassStrip), { ssr: false });
 
 const NO_STARS: readonly StarDeal[] = [];
@@ -411,7 +408,7 @@ function useShop() {
       return;
     }
     if (!next) return;
-    setChoice(next.kind === "star" ? null : firstPick(next.offer));
+    setChoice(firstPick(next.offer));
     setRefreshing(false);
     setPendingOwner(useAuthStore.getState().user?.id ?? null);
     setPending(next);
@@ -455,14 +452,8 @@ function useShop() {
     };
   }, [settled, wanted]);
 
-  // The same link to a Star Pack (`/store?offer=s3_star_…`): its window, also when it is the player's already.
-  const [openedId, setOpenedId] = useState<{ id: string; owner: string | null } | null>(null);
-  // Read from what the server says now: refunded meanwhile, it closes.
-  const openedStar = openedId?.owner === userId ? stars?.find((s) => s.pack.id === openedId?.id && s.offer.claimed) : undefined;
-  const openStar = (deal: StarDeal) => {
-    if (deal.offer.claimed) setOpenedId({ id: deal.pack.id, owner: userId });
-    else open({ kind: "star", pack: deal.pack, shirt: deal.shirt, offer: deal.offer });
-  };
+  // The star outfits are for coins: a window of their own. The same link (`/store?offer=s3_star_…`) opens it, also when the outfit is the player's already.
+  const { openStar, window: starWindow } = useStarWindow(stars, starsQuery.refetch);
   const wantedStar = starPackOfSlug(wanted);
   const starsKnown = wantedStar !== null && (stars !== undefined || starsQuery.isError);
   const openWantedStar = useEffectEvent(() => {
@@ -479,7 +470,7 @@ function useShop() {
 
   const confirm = async (choice: string | null) => {
     if (!pending || starting || refreshing || openNow.current !== pending) return;
-    const picked = quoteOf(pending, choice);
+    const picked = quoteFor(pending.offer, choice);
     if (!picked) return;
     const forAccount = pendingOwner;
     if (!forAccount || useAuthStore.getState().user?.id !== forAccount) {
@@ -498,7 +489,7 @@ function useShop() {
         if (useAuthStore.getState().user?.id === forAccount) {
           toast.success(pending.kind === "chest"
             ? t("store.rm.chestAdded", { name: t(TIER_NAME_KEY[pending.chest.tier]) })
-            : t("store.rm.added", { count: ("quote" in picked ? picked.quote.coins : 0).toLocaleString(locale) }));
+            : t("store.rm.added", { count: picked.quote.coins.toLocaleString(locale) }));
         }
         return;
       }
@@ -509,7 +500,7 @@ function useShop() {
         setPending(null);
         return;
       }
-      trackCheckout("started", pending.offer.slug, "priceCents" in picked ? picked.priceCents : picked.quote.priceCents);
+      trackCheckout("started", pending.offer.slug, picked.quote.priceCents);
       window.location.assign(url);
     } catch (error) {
       setStarting(false);
@@ -521,12 +512,6 @@ function useShop() {
       if (code === "price_changed") {
         toast.error(t("store.rm.changed"));
         setRefreshing(true);
-        if (pending.kind === "star") {
-          const again = (await starsQuery.refetch()).data?.find((s) => s.pack.id === pending.pack.id);
-          if (openNow.current !== pending) return;
-          setRefreshing(false);
-          return setPending(again && !again.offer.claimed ? { ...pending, offer: again.offer } : null);
-        }
         const fresh = (await offersQuery.refetch()).data;
         if (openNow.current !== pending) return;
         setRefreshing(false);
@@ -547,7 +532,6 @@ function useShop() {
       } else if (code === "already_claimed") {
         toast.error(t("store.rm.claimedError"));
         void offersQuery.refetch();
-        void starsQuery.refetch();
       } else if (code === "CAPABILITY_REQUIRED" || (error instanceof ApiError && error.status === 401)) toast.error(t("store.rm.signInToBuy"));
       else if (code === "item_unavailable" || (error instanceof ApiError && error.status === 404)) toast.error(t("store.rm.unavailable"));
       else toast.error(t("store.rm.startFailed"));
@@ -632,12 +616,8 @@ function useShop() {
 
   const overlays = (
     <>
-      {pending?.kind === "star" && (
-        <StarPackWindow key={pending.pack.id} pack={pending.pack} shirt={pending.shirt} onClose={closeSheet}
-          buy={{ cents: pending.offer.priceCents, busy: starting || refreshing, locked: starting, confirm: () => void confirm(null) }} />
-      )}
-      {openedStar && <StarPackWindow key={`mine-${openedStar.pack.id}`} pack={openedStar.pack} shirt={openedStar.shirt} onClose={() => setOpenedId(null)} />}
-      <ConfirmSheet pending={pending?.kind === "star" ? null : pending} onClose={closeSheet} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
+      {starWindow}
+      <ConfirmSheet pending={pending} onClose={closeSheet} onConfirm={(picked) => void confirm(picked)} busy={starting || refreshing} locked={starting}
         choice={choice} setChoice={setChoice} />
 
       {back.sessionId && !result && !purchase?.voided && typeof document !== "undefined" && createPortal(
@@ -660,7 +640,7 @@ function useShop() {
 
   /** A signed-in buyer this account or device has no offer for: shown, not sold. */
   const unavailable = (slug: string) => signedIn && (!offerBySlug.has(slug) || (nativeStore && !device.price(slug)));
-  return { signedIn, packs, chests, stars: stars ?? NO_STARS, openStar, offers, offerBySlug, buyLabel, unavailable, open, isLoading, products, productsQuery, offersQuery, device, wallet, overlays };
+  return { signedIn, packs, chests, stars: stars ?? NO_STARS, starsLoading: starsQuery.isLoading, openStar, offers, offerBySlug, buyLabel, unavailable, open, isLoading, products, productsQuery, offersQuery, device, wallet, overlays };
 }
 
 export type RealMoneyShopState = Omit<ReturnType<typeof useShop>, "overlays">;

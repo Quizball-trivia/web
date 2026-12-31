@@ -20,7 +20,7 @@ import { coinsOf, topUpFor } from "./topUp";
 const BUNDLE_NAME: Record<string, MessageKey> = { s3_starter_kit: "store.rm.starterKit", s3_season_set: "store.rm.seasonSet", s3_fan_kit: "store.rm.fanKit" };
 
 /** Under an item the player can't afford yet: how far off they are, and the real-money offer that covers it. */
-export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOnly = false }: {
+export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOnly = false, priced = false }: {
   /** Price minus balance. */
   short: number;
   coins: number;
@@ -30,6 +30,8 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
   onLeave?: () => void;
   /** The screen already says how far off they are. */
   offerOnly?: boolean;
+  /** The price is read from the server where this stands (a star outfit: it is not in the products list). */
+  priced?: boolean;
 }) {
   const { t, locale } = useLocale();
   // First: the queries below then join its requests instead of sending their own.
@@ -45,7 +47,7 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
   // The price the player was shown must still be the store's; a bundle's is its own quote.
   const { data: products } = useStoreProducts();
   const product = products?.items.find((item) => item.slug === itemSlug);
-  const priceHolds = product !== undefined && (product.type === "cosmetic_bundle" || product.priceCents === gap + coins);
+  const priceHolds = priced || product !== undefined && (product.type === "cosmetic_bundle" || product.priceCents === gap + coins);
   // The screen around may still be a step behind the new balance.
   const balanceHolds = wallet?.coins === undefined || wallet.coins === coins;
   const offer = nativeStore || !fresh || !priceHolds || !balanceHolds || isRefetchError || maybeOwned(itemSlug) || !(known || trusted) ? null : topUpFor(short, data?.offers ?? []);
@@ -74,7 +76,7 @@ export function CoinTopUp({ short: gap, coins, itemSlug, place, onLeave, offerOn
             if (place !== "store") markStoreSource(place === "play" ? "dress_up" : place === "result" ? "shirt_goal" : place);
             onLeave?.();
           }}
-          className={`${offerOnly ? "" : "mt-4"}flex min-h-[64px] w-full items-center gap-3 rounded-xl bg-brand-yellow px-4 py-2.5 text-start text-black transition-transform active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>
+          className={`${offerOnly ? "" : "mt-4 "}flex min-h-[64px] w-full items-center gap-3 rounded-xl bg-brand-yellow px-4 py-2.5 text-start text-black transition-transform active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>
           <CoinIcon size={36} />
           <span className="min-w-0 flex-1">
             <span className="block text-base font-bold leading-tight">{t("store.rm.coins", { count: n(coinsOf(offer)) })}</span>
