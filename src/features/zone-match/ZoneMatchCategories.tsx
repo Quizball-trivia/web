@@ -22,6 +22,7 @@ import { FormPills, type FormResult } from './ZoneMatchFutCard';
 import { FutMini } from './ZoneMatchSeatBadge';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { withBreaks } from './zoneMatch.words';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 // Raw colours live in style objects (the brand-colour audit forbids hex Tailwind classes).
@@ -51,6 +52,7 @@ export function CategoryTile({
   className?: string;
 }) {
   const { c } = useZoneCopy();
+  const shortUsed = c.common.used.length <= 6;
   return (
     <motion.div
       layoutId={layoutId}
@@ -70,13 +72,14 @@ export function CategoryTile({
         )}
       </div>
       <div className="-mx-1 mt-1 line-clamp-2 min-h-[2.2em] w-[calc(100%+8px)] text-center text-xs leading-tight [overflow-wrap:anywhere]" style={poppins}>
-        {category.name}
+        {withBreaks(category.name)}
       </div>
       {used && (
         <span className="absolute inset-x-0 top-[38%] flex justify-center">
           <span className="-rotate-12 rounded-md bg-surface-page/90 px-2 py-0.5 text-xs font-black text-white ring-1 ring-line">
-            <Check className="mr-0.5 inline size-3" strokeWidth={4} />
-            {c.common.used}
+            <Check className={cn('inline size-3', shortUsed && 'mr-0.5')} strokeWidth={4} />
+            {/* (A long word was cut off by the tile: the tick says it.) */}
+            <span className={cn(!shortUsed && 'sr-only')}>{c.common.used}</span>
           </span>
         </span>
       )}
