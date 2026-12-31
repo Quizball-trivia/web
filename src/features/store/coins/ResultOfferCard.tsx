@@ -8,12 +8,14 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreProducts } from "@/lib/queries/store.queries";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth.store";
 import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { clearToxicInterest, freshInterest, useToxicInterest, type ToxicInterest } from "@/features/store/toxic/interest";
 import { TOXIC } from "@/features/store/toxic/catalog";
 import { ToxicReel } from "@/features/store/toxic/ToxicReel";
 import { useStarGoal } from "@/features/star-packs/goal";
 import { starToShow, useStarDeals } from "@/features/star-packs/offers";
+import { lookedAt, mayOffer, noteOffered } from "@/features/star-packs/pace";
 import { starPackOfLook } from "@/features/star-packs/parts";
 import { StarResultOffer } from "@/features/star-packs/StarStrip";
 import { H, TIER_COLOR, TIER_NAME_KEY } from "./ChestContents";
@@ -27,7 +29,7 @@ import { chestsFrom, formatUsd, useRealMoneyOffers, type ChestView, type RealMon
 type Why = ToxicInterest["why"] | null;
 
 type Turn = "star" | "toxic_cards" | "fan_kit";
-const TURNS: readonly Turn[] = ["star", "toxic_cards", "fan_kit"];
+const TURNS: readonly Turn[] = ["toxic_cards", "fan_kit", "star"];
 
 /** The bundles still for sale to this player. */
 const onOffer = (chests: readonly ChestView[], offers: ReadonlyMap<string, RealMoneyOffer>, tier: Turn): { chest: ChestView; offer: RealMoneyOffer } | null => {
@@ -61,7 +63,14 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const { data: stars, isPending: starsPending } = useStarDeals();
   const theirs = starPackOfLook(rivalLook);
   const goal = useStarGoal();
-  const own = stars ? starToShow(stars, goal) : null;
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  // Decided once per screen and account, when the stars have answered: what is noted below, or a later answer, doesn't change the card.
+  const [daily, setDaily] = useState<{ owner: string | null; id: string | null } | null>(null);
+  if (!starsPending && daily?.owner !== userId) {
+    const deal = starToShow(stars ?? [], goal, lookedAt(userId));
+    setDaily({ owner: userId, id: deal && mayOffer(userId, deal.pack.id === goal) ? deal.pack.id : null });
+  }
+  const own = (daily?.owner === userId && stars?.find((deal) => deal.pack.id === daily.id && !deal.offer.claimed)) || null;
   // What the player just met comes first: a toxic celebration, or the look their rival wore.
   const offers = new Map(data?.offers.map((offer) => [offer.slug, offer]));
   const chests = products && data ? chestsFrom(products.items, offers) : null;
@@ -69,8 +78,12 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const toxicFirst = why !== null && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
   const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
-  const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((turn) => (turn === "star" ? own !== null : onOffer(chests, offers, turn) !== null), why, last) : null;
-  useEffect(() => { if (shown) storage.set(STORAGE_KEYS.RESULT_OFFER, shown); }, [shown]);
+  const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
+  // The rival's look is out of turn: the next match goes on where it was.
+  const turn = rivalStar ? null : shown;
+  useEffect(() => { if (turn) storage.set(STORAGE_KEYS.RESULT_OFFER, turn); }, [turn]);
+  const offered = turn === "star";
+  useEffect(() => { if (offered && userId) noteOffered(userId); }, [offered, userId]);
   const star = rivalStar ?? own;
   if (shown === "star") return star && <StarResultOffer deal={star} rival={star === rivalStar} className={className} />;
   const pick = shown && chests ? onOffer(chests, offers, shown) : null;

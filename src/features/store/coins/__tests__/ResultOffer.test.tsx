@@ -1,10 +1,10 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false, stars: undefined as string[] | undefined }));
+const mocks = vi.hoisted(() => ({ fanClaimed: false, toxicClaimed: false, stars: undefined as string[] | undefined, club: null as string | null, starsClaimed: [] as string[] }));
 vi.mock("@/features/star-packs/offers", async (orig) => {
   const real = await orig<typeof import("@/features/star-packs/offers")>();
-  return { ...real, useStarDeals: () => ({ isPending: false, data: mocks.stars && real.dealsOf({ tier: "standard", club: null, country: null, offers: mocks.stars.map((id) => ({ slug: `s3_star_${id}`, claimed: false, claimRefunded: false, priceCents: 499, coinPrice: 25_000 })) } as never) }) };
+  return { ...real, useStarDeals: () => ({ isPending: false, data: mocks.stars && real.dealsOf({ tier: "standard", club: mocks.club, country: null, offers: mocks.stars.map((id) => ({ slug: `s3_star_${id}`, claimed: mocks.starsClaimed.includes(id), claimRefunded: false, priceCents: 499, coinPrice: 25_000 })) } as never) }) };
 });
 vi.mock("@/stores/auth.store", () => { const state = { status: "authenticated", user: { id: "u1" } }; return { useAuthStore: Object.assign((pick: (s: typeof state) => unknown) => pick(state), { getState: () => state }) }; });
 vi.mock("../LinePreview", () => ({ useBuyer: () => ({ skin: "skin_male_white" }) }));
@@ -27,10 +27,11 @@ vi.mock("../OfferCards", () => ({ PlayerArt: () => null, useLaunchNote: () => nu
 vi.mock("@/features/store/toxic/ToxicReel", () => ({ ToxicReel: () => null }));
 
 const { default: Offer, nextTurn } = await import("../ResultOfferCard");
+const { mayOffer, noteLooked, noteOffered } = await import("@/features/star-packs/pace");
 const { noteToxicInterest } = await import("@/features/store/toxic/interest");
 
 const card = () => document.querySelector("[data-result-offer]");
-beforeEach(() => { window.sessionStorage.clear(); window.localStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false, stars: undefined }); });
+beforeEach(() => { window.sessionStorage.clear(); window.localStorage.clear(); Object.assign(mocks, { fanClaimed: false, toxicClaimed: false, stars: undefined, club: null, starsClaimed: [] }); });
 afterEach(cleanup);
 
 it("offers the Toxic Cards and the Fan Kit by turns after ordinary matches, each opening its buy window", () => {
@@ -78,32 +79,68 @@ it("never offers what is bought, and nothing when both are", () => {
 
 const star = () => document.querySelector("[data-star-strip]");
 
-it("a star takes its turn: star, Toxic Cards, Fan Kit, and again", () => {
-  mocks.stars = ["samba_magic"];
-  const seen = Array.from({ length: 4 }, () => {
-    render(<Offer />);
-    const shown = star() ?? card();
-    const href = shown?.getAttribute("href");
-    cleanup();
-    return href;
-  });
-  expect(seen).toEqual(["/store?offer=s3_star_samba_magic", "/store?offer=s3_toxic_cards", "/store?offer=s3_fan_kit", "/store?offer=s3_star_samba_magic"]);
+/** The offers of this many matches in a row, on one day. */
+const matches = (count: number) => Array.from({ length: count }, () => {
+  const { unmount } = render(<Offer />);
+  const href = (star() ?? card())?.getAttribute("href")?.replace("/store?offer=s3_", "") ?? null;
+  unmount();
+  return href;
 });
 
-it("the look the rival wore comes first, whoever's turn it is; both bundles bought, a star is always left", () => {
+it("a star of the player's club takes its turn after the Toxic Cards and the Fan Kit, once a day", () => {
+  Object.assign(mocks, { stars: ["curly_king"], club: "liverpool" });
+  expect(matches(6)).toEqual(["toxic_cards", "fan_kit", "star_curly_king", "toxic_cards", "fan_kit", "toxic_cards"]);
+  Object.assign(mocks, { fanClaimed: true, toxicClaimed: true });
+  expect(matches(1)).toEqual([null]);
+});
+
+it("no star for who has no reason to want one; the one they looked at, once they did", () => {
+  mocks.stars = ["samba_magic", "curly_king"];
+  expect(matches(4)).toEqual(["toxic_cards", "fan_kit", "toxic_cards", "fan_kit"]);
+  noteLooked("u1", "curly_king");
+  expect(matches(3)).toEqual(["star_curly_king", "toxic_cards", "fan_kit"]);
+});
+
+it("five days without a look inside: two weeks of rest, but not for the one they save for", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const start = new Date(2027, 0, 1, 12).getTime();
+  for (let day = 0; day < 5; day++) {
+    expect(mayOffer("u1", false, start + day * DAY)).toBe(true);
+    noteOffered("u1", start + day * DAY);
+    noteOffered("u1", start + day * DAY + 1000);
+    expect(mayOffer("u1", true, start + day * DAY + 2000)).toBe(false);
+  }
+  expect(mayOffer("u1", false, start + 6 * DAY)).toBe(false);
+  expect(mayOffer("u1", true, start + 6 * DAY)).toBe(true);
+  expect(mayOffer("u1", false, start + 19 * DAY)).toBe(true);
+  noteLooked("u1", "curly_king");
+  expect(mayOffer("u1", false, start + 6 * DAY)).toBe(true);
+  expect(mayOffer(null, true)).toBe(false);
+});
+
+it("the look the rival wore comes first, whoever's turn it is", () => {
   mocks.stars = ["samba_magic", "curly_king"];
   for (let match = 0; match < 2; match++) {
     render(<Offer rivalLook={{ jersey: "jersey_star_curly_king_2" }} />);
     expect(star()).toHaveAttribute("data-star-strip", "curly_king");
     expect(star()).toHaveTextContent("starPacks.rivalLook");
     cleanup();
+    // Out of turn: the Toxic Cards and the Fan Kit still follow each other.
+    expect(matches(1)).toEqual([match === 0 ? "toxic_cards" : "fan_kit"]);
   }
-  Object.assign(mocks, { fanClaimed: true, toxicClaimed: true });
-  for (let match = 0; match < 2; match++) {
-    render(<Offer />);
-    expect(star()).not.toBeNull();
-    cleanup();
-  }
+});
+
+it("a saved outfit that is already theirs doesn't cut the rest short; without storage it is still once a day", () => {
+  Object.assign(mocks, { stars: ["samba_magic", "curly_king"], club: "fc-barcelona", fanClaimed: true, toxicClaimed: true, starsClaimed: ["curly_king"] });
+  window.localStorage.setItem("qb.starGoal.u1", "curly_king");
+  window.localStorage.setItem("qb.starPace.u1", JSON.stringify({ restUntil: Date.now() + 1e9 }));
+  expect(matches(1)).toEqual([null]);
+  window.localStorage.clear();
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("blocked"); }, removeItem: () => {}, clear: () => {} });
+  expect(matches(3)).toEqual(["star_samba_magic", null, null]);
+  vi.unstubAllGlobals();
+  // Written again: what was only remembered for the visit is gone.
+  noteLooked("u1", "samba_magic");
 });
 
 it("skips what is bought and never gets stuck on one", () => {
@@ -111,9 +148,9 @@ it("skips what is bought and never gets stuck on one", () => {
     let last: string | null = null;
     return Array.from({ length: 5 }, () => (last = nextTurn((turn) => left.includes(turn), null, last)));
   };
-  expect(run(["star", "toxic_cards", "fan_kit"])).toEqual(["star", "toxic_cards", "fan_kit", "star", "toxic_cards"]);
-  expect(run(["star", "toxic_cards"])).toEqual(["star", "toxic_cards", "star", "toxic_cards", "star"]);
-  expect(run(["star", "fan_kit"])).toEqual(["star", "fan_kit", "star", "fan_kit", "star"]);
+  expect(run(["star", "toxic_cards", "fan_kit"])).toEqual(["toxic_cards", "fan_kit", "star", "toxic_cards", "fan_kit"]);
+  expect(run(["star", "toxic_cards"])).toEqual(["toxic_cards", "star", "toxic_cards", "star", "toxic_cards"]);
+  expect(run(["star", "fan_kit"])).toEqual(["fan_kit", "star", "fan_kit", "star", "fan_kit"]);
   expect(run(["star"])).toEqual(["star", "star", "star", "star", "star"]);
   expect(run([])).toEqual([null, null, null, null, null]);
   expect(nextTurn(() => true, "locked", "toxic_cards")).toBe("toxic_cards");
@@ -129,15 +166,14 @@ it("a toxic goal from a rival in a star's look: the Toxic Cards, or the look whe
   expect(star()).toHaveAttribute("data-star-strip", "curly_king");
 });
 
-it("the outfit the player saves for is shown with how far their coins go", () => {
-  mocks.stars = ["samba_magic", "curly_king"];
+it("the outfit the player saves for is shown with how far their coins go; another only with its price", () => {
+  Object.assign(mocks, { stars: ["samba_magic", "curly_king"], club: "fc-barcelona", fanClaimed: true, toxicClaimed: true });
   window.localStorage.setItem("qb.starGoal.u1", "curly_king");
   render(<Offer />);
   expect(star()).toHaveAttribute("data-star-strip", "curly_king");
   expect(star()).toHaveTextContent("10,000 / 25,000");
   cleanup();
   window.localStorage.clear();
-  window.localStorage.removeItem("quizball_result_offer");
   render(<Offer />);
   expect(star()).toHaveAttribute("data-star-strip", "samba_magic");
   expect(star()).not.toHaveTextContent("10,000 /");

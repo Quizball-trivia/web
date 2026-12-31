@@ -1,3 +1,4 @@
+import { fanOrder, isHome, whoseIs, type Whose } from "@/lib/fanOrder";
 import type { Locale } from "@/lib/i18n/locale-config";
 import { STAR_NAMES } from "./names.generated";
 import { STAR_PACKS } from "./packs.generated";
@@ -20,25 +21,19 @@ export const shirtName = (pack: StarPack, shirt: number, locale: string): string
   return `${names?.[locale as Locale] ?? names?.en ?? ""} ${pack.shirts[shirt]?.number ?? ""}`.trim();
 };
 
-/** The UK is one country to us: any of its four teams is home. */
-const homeTeams = (country: string | null) => (country === "GB" ? ["GB-ENG", "GB-SCT", "GB-WLS", "GB-NIR"] : country ? [country] : []);
-
-export type StarWhy = "club" | "country" | "popular";
+/** `homeClub`: in the shirt of another club of their country. */
+export type StarWhy = NonNullable<Whose> | "popular";
 export interface StarPick { pack: StarPack; /** The shirt it is shown in. */ shirt: number; why: StarWhy }
 
-/**
- * The packs for one fan: their club's, their country's, then the best known (the catalogue's order), each in the shirt
- * they care about. A pack of both their club and country is shown once, in the club's.
- */
+/** Every pack in a fan's order (fanOrder), the best known last, each in the shirt they care about. */
 export function starPicksFor(club: string | null, country: string | null, packs: readonly StarPack[] = STAR_PACKS): StarPick[] {
-  const home = homeTeams(country);
-  const rank = { club: 0, country: 1, popular: 2 } as const;
-  return packs
-    .map((pack): StarPick => {
-      const ofClub = club ? pack.shirts.findIndex((shirt) => shirt.club === club) : -1;
-      if (ofClub >= 0) return { pack, shirt: ofClub, why: "club" };
-      const ofHome = pack.shirts.findIndex((shirt) => shirt.country !== undefined && home.includes(shirt.country));
-      return ofHome >= 0 ? { pack, shirt: ofHome, why: "country" } : { pack, shirt: 0, why: "popular" };
-    })
-    .sort((a, b) => rank[a.why] - rank[b.why]);
+  const fan = { club, country };
+  const both = (pack: StarPack) => club !== null && pack.shirts.some((shirt) => shirt.club === club) && pack.shirts.some((shirt) => isHome(country, shirt.country));
+  // Of their club's, one of a star of their own country leads.
+  const picks = [...packs.filter(both), ...packs.filter((pack) => !both(pack))].map((pack): StarPick => {
+    const whose = pack.shirts.map((shirt) => whoseIs(fan, shirt));
+    const why = (["club", "country", "homeClub"] as const).find((one) => whose.includes(one));
+    return why ? { pack, shirt: whose.indexOf(why), why } : { pack, shirt: 0, why: "popular" };
+  });
+  return fanOrder(picks, fan, ({ why }) => (why === "popular" ? null : why));
 }

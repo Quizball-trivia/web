@@ -64,8 +64,8 @@ const openCard = async (container: HTMLElement, id = "samba_magic") => {
 
 it("sells the outfit that was opened for coins, and it can be put on in the same window", async () => {
   const { container } = renderStore();
-  // The buyer's club first, every one at its price in coins, never in dollars.
-  expect(container.querySelector("[data-star-card]")).toHaveAttribute("data-star-card", "curly_king");
+  // One of the buyer's country, then one of their club; every one at its price in coins, never in dollars.
+  expect([...container.querySelectorAll("[data-star-card]")].slice(0, 2).map((card) => card.getAttribute("data-star-card"))).toEqual(["georgian_dribbler", "curly_king"]);
   expect(container).toHaveTextContent("25,000");
   expect(container).not.toHaveTextContent("$");
   await openCard(container);
