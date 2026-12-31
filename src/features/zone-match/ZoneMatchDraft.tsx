@@ -26,6 +26,7 @@ import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import { SkipButton, type SkipState } from './ZoneMatchStatus';
 import { useSoundOn } from './useZoneSounds';
+import { withBreaks } from './zoneMatch.words';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 const FLY = { type: 'spring', stiffness: 240, damping: 26 } as const;
@@ -134,7 +135,7 @@ function Slot({ category, side }: { category: Category | undefined; side: DuelSi
         )}
       </span>
       <span className={cn('line-clamp-2 min-h-[2.4em] w-full text-center text-xs leading-[1.2] tall:xl:text-sm', category ? 'text-white' : 'text-transparent')} style={poppins} title={category?.name}>
-        {category?.name ?? '·'}
+        {category ? withBreaks(category.name) : '·'}
       </span>
     </div>
   );
@@ -225,7 +226,8 @@ function Stat({ label, pct, side, best }: { label: string; pct: number | null; s
   const shown = pct === null ? '—' : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(pct / 100);
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
-      <span className="text-xs text-white/50 tall:md:text-xs tall:xl:text-xs" style={poppins}>{label}</span>
+      {/* (Long words do not fit a phone's card twice: there the colours say whose it is.) */}
+      <span className={cn('text-xs text-white/50', c.draft.you.length + c.draft.rival.length > 8 && 'sr-only tall:md:not-sr-only')} style={poppins}>{label}</span>
       <span className={cn('text-xs tabular-nums tall:md:text-sm tall:xl:text-base', pct === null ? 'text-white/50' : SIDE_TEXT[side])} style={poppins}>{shown}</span>
       {/* (A big card says it in words, on its picture.) */}
       {best && <Star className={cn('size-3 self-center tall:md:hidden', SIDE_TEXT[side])} fill="currentColor" role="img" aria-label={side === 'player' ? c.draft.yourBest : c.draft.theirBest} />}
@@ -247,6 +249,7 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
   const banned = state.kind === 'banned';
   const gone = banned || state.kind === 'myBan';
   const live = banning && !gone;
+  const percents = { player: draftPercent(draft, 'player', category.id), opponent: draftPercent(draft, 'opponent', category.id) };
   return (
     <motion.button type="button" onClick={onTap} disabled={!live} data-zm-draft-card={category.id} data-state={state.kind}
       initial={{ opacity: 0, y: 12 }} animate={{ opacity: banned ? 0.5 : 1, y: 0 }} transition={{ delay: Math.min(index * 0.025, 0.35) }}
@@ -278,15 +281,16 @@ function PoolCard({ category, draft, state, best, banning, index, onTap }: {
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 tall:md:gap-1 tall:md:px-3 tall:md:pb-3 tall:md:pt-2">
-        <span className={cn('line-clamp-2 text-white tall:md:min-h-[2.4em] tall:md:text-sm tall:xl:text-base', nameSize(category.name), 'leading-tight tall:md:leading-tight tall:xl:leading-tight')} style={poppins}>{category.name}</span>
+        <span className={cn('line-clamp-2 text-white tall:md:min-h-[2.4em] tall:md:text-sm tall:xl:text-base', nameSize(category.name), 'leading-tight tall:md:leading-tight tall:xl:leading-tight')} style={poppins}>{withBreaks(category.name)}</span>
         {gone && (
           <span className="text-xs text-brand-red-soft tall:md:text-xs" style={poppins} data-zm-draft-ban-by={banned ? state.by.join('+') : 'player'}>
             {banned ? (state.by.length === 2 ? c.draft.banned : state.by[0] === 'player' ? c.draft.yourBan : c.draft.theirBan) : c.draft.yourBan}
           </span>
         )}
-        <span className="flex flex-wrap gap-x-2 gap-y-0 tall:md:gap-x-3">
-          <Stat label={c.draft.you} pct={draftPercent(draft, 'player', category.id)} side="player" best={best.includes('player') && !gone} />
-          <Stat label={c.draft.rival} pct={draftPercent(draft, 'opponent', category.id)} side="opponent" best={best.includes('opponent') && !gone} />
+        {/* (Nothing known of either yet: no line for it on a phone, where every category should be in sight.) */}
+        <span className={cn('flex-wrap gap-x-2 gap-y-0 tall:md:flex tall:md:gap-x-3', percents.player === null && percents.opponent === null ? 'hidden' : 'flex')}>
+          <Stat label={c.draft.you} pct={percents.player} side="player" best={best.includes('player') && !gone} />
+          <Stat label={c.draft.rival} pct={percents.opponent} side="opponent" best={best.includes('opponent') && !gone} />
         </span>
       </span>
     </motion.button>

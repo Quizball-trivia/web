@@ -296,7 +296,8 @@ export function SkyShot({
           const diff = result.diffs[side];
           // The pills sit beside the ball, on the outside, kept on screen (PILL_ROOM for the widest number).
           const nameRoom = Math.max(PILL_ROOM, side === 'player' ? x - 26 : window.innerWidth - x - 26) - PILL_EDGES - 8;
-          const pillStyle = side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
+          // Without a guess there is no ball to stand beside: over the player, where any language's "no answer" fits.
+          const pillStyle = f.guess === null ? { left: x, transform: 'translate(-50%, -50%)' } : side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
           return (
             <div key={side} data-zm-sky-ball={side} data-zm-sky-value={f.landed ? f.guess : undefined}>
               {/* Launch puff at the boot. */}
@@ -393,7 +394,7 @@ export function SkyShot({
               {/* Who, and the number running up as it flies (nothing before the kick: no spoilers). */}
               {(launched || f.guess === null) && (
                 <div
-                  className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums"
+                  className={cn('absolute whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums', f.guess !== null && '-translate-y-1/2')}
                   style={{
                     ...poppins,
                     ...pillStyle,
@@ -405,7 +406,7 @@ export function SkyShot({
                   }}
                 >
                   <div className="mx-auto truncate text-xs leading-tight opacity-80" style={{ maxWidth: nameRoom }} dir="auto" data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
-                  <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.counted)}</div>
+                  <div className={cn('leading-tight sm:text-lg', f.guess === null ? 'text-sm' : 'text-base')}>{f.guess === null ? c.sky.noAnswer : fmt(f.counted)}</div>
                 </div>
               )}
               {won && (
@@ -414,7 +415,8 @@ export function SkyShot({
                   style={{
                     ...poppins,
                     left: x,
-                    top: y - 58,
+                    // (Clear of the plate, which stands over the player when there is no ball.)
+                    top: f.guess === null ? lanes.launch - 86 : y - 58,
                     background: WIN_GREEN,
                     transform: `translateX(-50%) rotate(-8deg) scale(${Math.min(1, 0.4 + (t - allLanded - WINNER_AFTER) * 4)})`,
                   }}
