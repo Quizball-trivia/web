@@ -170,7 +170,7 @@ export interface Frame {
   focus: number | null;
   /** 0 → 1: how much of the picture is the highlight (for the zoom). */
   drama: number;
-  /** Set while the ball is in the net after a goal. */
+  /** The side that scored, while the ball is in the net after a goal: its players throw their arms up. */
   goalSide: 0 | 1 | null;
   /** The focused player striking the ball: with his foot, his head, or upside down in the air. `k` runs 0 → 1 through the strike. */
   strike?: { kind: 'foot' | 'head' | 'bicycle'; k: number } | null;
@@ -200,6 +200,8 @@ const toX = (side: 0 | 1, u: number) => (side === 0 ? u : 100 - u);
 
 interface OpenBall { x: number; y: number; holderSide: 0 | 1; holder: number }
 
+/** The swing at the ball starts this long before it is struck. */
+const STRIKE_LEAD_MS = 260;
 const PASS_MS = 950;
 const SPELL_PASSES = 5;
 
@@ -256,10 +258,10 @@ function openFrame(script: MatchScript, spots: { u: number; y: number }[][], ope
   return { dots, ball: { x: ball.x, y: ball.y, height: 0 }, focus: null, drama: 0, goalSide: null };
 }
 
-function indexOfPlayer(team: SimTeam, id: string | null | undefined, fallback: PositionGroup, salt: number, seed: number): number {
+function indexOfPlayer(team: SimTeam, id: string | null | undefined, fallback: PositionGroup, salt: number, seed: number, gone: number[] = []): number {
   const found = id ? team.players.findIndex((player) => player.id === id) : -1;
   if (found >= 0) return found;
-  const pool = team.players.map((player, index) => ({ player, index })).filter((entry) => entry.player.position === fallback);
+  const pool = team.players.map((player, index) => ({ player, index })).filter((entry) => entry.player.position === fallback && !gone.includes(entry.index));
   return pool.length ? pool[Math.floor(noise(seed, salt, 31) * pool.length)].index : Math.max(0, team.players.length - 1);
 }
 
@@ -449,6 +451,41 @@ function moveFor(entry: Highlight, seed: number, w: number, r: (n: number) => nu
   };
 }
 
+/**
+ * An own goal: the side on the attack puts the ball in (`helper`), and the player who gets the blame (`shooter`, still in
+ * the attacking side's coordinates) turns it past his own keeper. A goalkeeper lets it squirm through his hands on the line.
+ */
+function ownGoalMove(event: Auction2MatchEvent, keeper: boolean, w: number, r: (n: number) => number): Move {
+  const su = keeper ? 96.6 : 92 + r(3) * 2;
+  const sy = 50 + w * (keeper ? 1 + r(2) * 2 : 2 + r(2) * 4);
+  const line: Key[] = [[0, 97.4, 50], [0.6, 97.4, 50 + w], [1, su + 0.8, sy]];
+  if (event.how === 'corner') {
+    const cy = w > 0 ? 99 : 1;
+    return {
+      ball: [[0, 99.5, cy], [0.5, 99.5, cy], [1, su, sy, 9]],
+      shooter: keeper ? line : [[0, 87, sy - w * 5], [0.55, 88.5, sy - w * 3], [1, su - 0.8, sy]],
+      helper: [[0, 98.6, cy - w * 1.2]], shotU: su, shotY: sy, lift: 1,
+    };
+  }
+  if (event.how === 'long_shot') {
+    // Struck from distance; it hits him on the way through.
+    const from = 50 + w * (6 + r(5) * 8);
+    const run: Key[] = [[0, 56, from + w * 8], [0.5, 66, from + w * 3], [0.82, 72, from]];
+    return {
+      ball: [...run.map(([k, u, y]): Key => [k, u + 1.2, y]), [1, su, sy]],
+      shooter: keeper ? line : [[0, 84, sy - w * 7], [0.7, 88, sy - w * 4], [1, su - 0.8, sy]],
+      helper: run, shotU: su, shotY: sy, lift: 1,
+    };
+  }
+  // A low ball across the six-yard box; he runs back towards his own goal and gets there first.
+  return {
+    ball: [[0, 60, 50 - w * 8], [0.45, 86, 50 + w * 30], [0.6, 88, 50 + w * 28], [1, su, sy]],
+    shooter: keeper ? line : [[0, 72, sy - w * 7], [0.6, 85, sy - w * 4], [1, su - 0.8, sy]],
+    helper: [[0, 72, 50 + w * 30], [0.45, 85, 50 + w * 30], [0.6, 87, 50 + w * 28], [1, 88, 50 + w * 27]],
+    shotU: su, shotY: sy, lift: 0.6,
+  };
+}
+
 function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][], entry: Highlight, into: number): Frame {
   const { event, side } = entry;
   const other = (1 - side) as 0 | 1;
@@ -456,18 +493,26 @@ function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][]
   const defend = script.teams[other];
   const salt = event.minute * 7 + side;
   const r = (n: number) => noise(script.seed, salt, 40 + n);
-  const shooter = indexOfPlayer(attack, event.playerId, 'FWD', salt, script.seed);
+  // An own goal is put in by a player of the other side: nobody in the attack shoots.
+  const culprit = event.type === 'goal' && event.ownGoal ? indexOfPlayer(defend, event.playerId, 'DEF', salt, script.seed) : -1;
+  const own = culprit >= 0;
+  const ownKeeper = own && defend.players[culprit].position === 'GK';
+  const shooter = own ? -1 : indexOfPlayer(attack, event.playerId, 'FWD', salt, script.seed);
   const helperId = inNet(event) ? event.otherId : null;
-  let helper = indexOfPlayer(attack, helperId, 'MID', salt + 1, script.seed);
+  // Someone already sent off cannot be the one who puts it in.
+  const gone = script.reds.filter((red) => red.side === side && red.atMs <= entry.startMs).map((red) => red.index);
+  let helper = indexOfPlayer(attack, helperId, 'MID', salt + 1, script.seed, gone);
   if (helper === shooter) helper = (shooter + attack.players.length - 1) % attack.players.length;
   const wing = r(1) < 0.5 ? 1 : -1;
-  const move = moveFor(entry, script.seed, wing, r);
+  const move = own ? ownGoalMove(event, ownKeeper, wing, r) : moveFor(entry, script.seed, wing, r);
   const { shotU, shotY } = move;
 
   const build = clamp(into / entry.buildMs, 0, 1);
   const shot = clamp((into - entry.buildMs) / entry.shotMs, 0, 1);
   const after = clamp((into - entry.buildMs - entry.shotMs) / entry.afterMs, 0, 1);
   const phase = into < entry.buildMs ? 0 : into < entry.buildMs + entry.shotMs ? 1 : 2;
+  // Who leads the celebration: the scorer, or whoever put the ball in for an own goal.
+  const hero = own ? helper : shooter;
   // The scorer runs off somewhere different each time: a corner flag, the touchline, or back towards his own half.
   const party = [{ u: 95, y: wing > 0 ? 8 : 92 }, { u: 95, y: wing > 0 ? 92 : 8 }, { u: 74, y: wing > 0 ? 4 : 96 }, { u: 66, y: 50 }][Math.floor(r(6) * 4)];
   const firstDefender = defend.players.findIndex((player) => player.position === 'DEF');
@@ -489,19 +534,24 @@ function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][]
     if (index === shooter) ({ u, y } = along(move.shooter, build));
     else if (index === helper) ({ u, y } = along(move.helper, build));
     if (inNet(event) && phase === 2) {
-      const mine = index === shooter ? 1 : 0.75;
+      const mine = index === hero ? 1 : 0.75;
       // Ruled out: the celebration starts, then everybody trudges back.
       const joy = event.type === 'goal'
         ? smooth(underReview(event) ? after / 0.3 : after)
         : smooth(after / 0.25) * (1 - smooth((after - VAR_VERDICT) / 0.3));
-      u = lerp(u, party.u - (index === shooter ? 0 : 3 + (index % 3) * 2), joy * mine);
-      y = lerp(y, party.y + (index === shooter ? 0 : (index % 2 ? 4 : -4)), joy * mine);
+      u = lerp(u, party.u - (index === hero ? 0 : 3 + (index % 3) * 2), joy * mine);
+      y = lerp(y, party.y + (index === hero ? 0 : (index % 2 ? 4 : -4)), joy * mine);
     }
     place(side, index, u, y, keeperUp);
   });
   const keeperBase = move.keeperY ? move.keeperY(build) : 50;
   defend.players.forEach((player, index) => {
     const spot = spots[other][index];
+    if (index === culprit) {
+      // He is left standing where he turned it in.
+      const on = along(move.shooter, build);
+      return place(other, index, 100 - on.u, on.y, ownKeeper);
+    }
     if (player.position === 'GK') {
       let y = keeperBase;
       // The keeper goes with the shot; he gets there for a save.
@@ -546,16 +596,20 @@ function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][]
     ball = { ...end, height: 0 };
   }
 
-  const dotIndex = dots.findIndex((dot) => dot.side === side && dot.index === shooter);
+  const striking = into > entry.buildMs - STRIKE_LEAD_MS;
+  // The name of the man an own goal goes down to comes up as he touches it: before that he is just another defender.
+  const dotIndex = own
+    ? (striking ? dots.findIndex((dot) => dot.side === other && dot.index === culprit) : -1)
+    : dots.findIndex((dot) => dot.side === side && dot.index === shooter);
   const edge = Math.min(smooth(into / 450), smooth((entry.buildMs + entry.shotMs + entry.afterMs - into) / 450));
   return {
     dots, ball, focus: dotIndex >= 0 ? dotIndex : null, drama: edge,
     // A goal under review looks the same as one about to be ruled out until the verdict: no lit net, no celebration.
     goalSide: event.type === 'goal' && phase === 2 && (!underReview(event) || after >= VAR_VERDICT) ? side : null,
-    strike: into > entry.buildMs - 260 && into < entry.buildMs + entry.shotMs * 0.7
+    strike: striking && !ownKeeper && into < entry.buildMs + entry.shotMs * 0.7
       ? {
-        kind: event.style === 'bicycle' ? 'bicycle' : event.style === 'header' ? 'head' : 'foot',
-        k: clamp((into - (entry.buildMs - 260)) / (260 + entry.shotMs * 0.7), 0, 1),
+        kind: event.style === 'bicycle' ? 'bicycle' : event.style === 'header' || (own && event.how === 'corner') ? 'head' : 'foot',
+        k: clamp((into - (entry.buildMs - STRIKE_LEAD_MS)) / (STRIKE_LEAD_MS + entry.shotMs * 0.7), 0, 1),
       }
       : null,
   };
@@ -727,7 +781,7 @@ export function shootoutFrameAt(script: MatchScript, spots: { u: number; y: numb
       const out = { x: 93.5, y: targetY + sign * 13 };
       ball = { x: lerp(end.x, out.x, after), y: lerp(end.y, out.y, after), height: Math.sin(after * Math.PI) * 3 };
     }
-    if (outcome === 'goal' && flight >= 1) goalSide = 0;
+    if (outcome === 'goal' && flight >= 1) goalSide = taker?.side ?? null;
   }
   return { dots, ball, focus, drama: smooth((clock.intro - 0.35) / 0.65), goalSide };
 }
