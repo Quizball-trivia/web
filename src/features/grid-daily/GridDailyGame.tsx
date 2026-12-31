@@ -40,7 +40,7 @@ const rowTime = (speed: number): string => { const seconds = elapsedFromSpeed(sp
 type Feedback = FootballGridCommandResultPayload["outcome"] | undefined;
 /** The last name a square refused, which the player may report as right ("Think this is right?"). */
 type Refusal = { cellIndex: number; text: string; status: "idle" | "sending" | "sent" | "failed" };
-type Load = { kind: "loading" } | { kind: "unavailable" } | { kind: "signin" } | { kind: "ready"; day: string; run: GridDailyRun; /** The server has begun a day it holds no board for. */ todayMissing: boolean };
+type Load = { kind: "loading" } | { kind: "unavailable" } | { kind: "signin" } | { /** A shared link's day cannot be played any more, or not yet. */ kind: "gone" } | { kind: "ready"; day: string; run: GridDailyRun; /** The server has begun a day it holds no board for. */ todayMissing: boolean };
 
 function boardState(run: GridDailyRun, locale: Locale): FootballGridState | null {
   if (!run.board) return null;
@@ -94,7 +94,7 @@ function smallTable(copy: (typeof GRID_DAILY_COPY)[Locale], country: string, { p
 }
 
 /** The day's page, on the board it was played on. */
-const linkTo = (day: string, country?: string | null) => `/daily-grid?dia=${day}${country ? `&c=${country}` : ""}`;
+const linkTo = (day: string, country: string) => `/daily-grid?dia=${day}&c=${country}`;
 
 export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api = gridDailyApi, tier }: { locale: Locale; initialDay?: string | null; /** Whose board a shared link opens. */ initialCountry?: string | null; onExit: () => void; /** The dev page's board in place of the server. */ api?: typeof gridDailyApi; tier?: StageTierChoice }) {
   const tierLabelOf = useTierLabel();
@@ -139,6 +139,11 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
   /** Changes with every (re)load: an answer to an earlier load, or for another day, is dropped. */
   const generation = useRef(0);
 
+  /** What a shared link names, until the player asks for today's own instead. */
+  const [ownDay, setOwnDay] = useState(false);
+  const named = ownDay ? null : initialDay;
+  const exact = useMemo(() => (!ownDay && initialDay && initialCountry ? { day: initialDay, country: initialCountry } : null), [ownDay, initialDay, initialCountry]);
+
   const open = useCallback(async () => {
     const mine = ++generation.current;
     setLoad({ kind: "loading" });
@@ -153,15 +158,28 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
     setSettling(false);
     setRepeatTried(false);
     refusedKeys.current = new Map();
+    if (exact) {
+      // Exactly the day and the board of the link: no list of days is asked, which can be some minutes old, and no other day is opened.
+      try {
+        const run = await api.start(exact.day, locale, exact.country);
+        if (mine !== generation.current) return;
+        clockOffset.current = run.serverNow - Date.now();
+        setLoad({ kind: "ready", day: exact.day, run, todayMissing: false });
+      } catch (error) {
+        if (mine !== generation.current) return;
+        const refused = error instanceof DailyGameApiError && error.message === "sign_in_for_today";
+        setLoad({ kind: refused ? "signin" : error instanceof DailyGameApiError && error.status === 404 ? "gone" : "unavailable" });
+      }
+      return;
+    }
     try {
       const { days } = await api.boards(locale);
       const candidates = candidateDays(days, member, releaseDay());
-      const wanted = initialDay && days[initialDay] ? [initialDay, ...candidates.filter((day) => day !== initialDay)] : candidates;
+      const wanted = named && days[named] ? [named, ...candidates.filter((day) => day !== named)] : candidates;
       let refused = false;
       for (const day of wanted) {
         try {
-          // A link names one day's board; on any other day the player has their own.
-          const run = await api.start(day, locale, (day === initialDay && initialCountry) || undefined);
+          const run = await api.start(day, locale);
           if (mine !== generation.current) return;
           clockOffset.current = run.serverNow - Date.now();
           // By the server's clock: a device running ahead must not announce a missing day.
@@ -179,7 +197,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });
     }
-  }, [api, initialCountry, initialDay, locale, member]);
+  }, [api, exact, named, locale, member]);
 
   useEffect(() => {
     if (authStatus === "loading") return;
@@ -378,7 +396,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
       score: run.state.score,
       time: formatClock(elapsed),
       grid: shareGrid(run.state.cells),
-      url: `${window.location.origin}${linkTo(day, country)}`,
+      url: `${window.location.origin}${country ? linkTo(day, country) : "/daily-grid"}`,
     });
     try {
       if (navigator.share) await navigator.share({ text });
@@ -391,7 +409,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
   const guestNote = member ? null : (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
       <p className="min-w-0 flex-1 text-sm font-semibold text-white">{copy.guestNote}</p>
-      <button type="button" onClick={() => { rememberPostAuthRedirect(initialDay ? linkTo(initialDay, initialCountry) : "/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
+      <button type="button" onClick={() => { rememberPostAuthRedirect(exact ? linkTo(exact.day, exact.country) : "/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
     </div>
   );
   const kickOffPanel = (
@@ -449,7 +467,13 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
         ) : load.kind === "signin" ? (
           <>
             <p className="max-w-xs text-sm font-semibold text-white/70">{copy.signInToday}</p>
-            <button type="button" onClick={() => { rememberPostAuthRedirect(initialDay ? linkTo(initialDay, initialCountry) : "/daily-grid"); openAuthPrompt(); }} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-black">{copy.signIn}</button>
+            <button type="button" onClick={() => { rememberPostAuthRedirect(exact ? linkTo(exact.day, exact.country) : "/daily-grid"); openAuthPrompt(); }} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-black">{copy.signIn}</button>
+            <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
+          </>
+        ) : load.kind === "gone" ? (
+          <>
+            <p className="max-w-xs text-sm font-semibold text-white/70">{copy.linkGone}</p>
+            <button type="button" onClick={() => setOwnDay(true)} data-daily-action="own-day" className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.playToday}</button>
             <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
           </>
         ) : (

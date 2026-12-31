@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GridWallStageProps } from "@/features/football-grid/stage/GridWallStage";
 import { DEMO_ANSWERS, DEMO_DAY, demoGridDaily } from "@/features/five-demo/gridDaily.demo";
+import { DailyGameApiError } from "@/lib/repositories/dailyGameApi";
+import { consumePostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import type { GridDailyBoard } from "../gridDaily.api";
 import { useAuthStore } from "@/stores/auth.store";
 
@@ -77,5 +79,40 @@ describe("the daily grid on the goal wall", () => {
     await finished({ players: 12, small: false, top: [row(1), row(2)] as never });
     expect(document.querySelector("[data-daily-small]")).toBeNull();
     expect(document.querySelector("[data-daily-leaderboard]")?.textContent).toMatch(/Türkiye · 12 players.*Zorq 1/);
+  });
+
+  const opened = async (props: { initialDay?: string; initialCountry?: string }, start: (day: string, locale: string, country?: string) => Promise<unknown>, member = false) => {
+    if (member) useAuthStore.setState({ status: "authenticated", user: { id: "u1" } as never });
+    const demo = demoGridDaily();
+    const calls = vi.fn(async (...args: [string, string, string?]) => { await start(...args); return demo.start(...args); });
+    const boards = vi.fn(async () => ({ days: { "2026-12-30": 1, "2026-12-31": 2 }, rankedFrom: "2026-10-10" }));
+    render(<QueryClientProvider client={new QueryClient()}><GridDailyGame locale="en" {...props} api={{ ...demo, boards, start: calls }} onExit={() => {}} /></QueryClientProvider>);
+    await tick(50);
+    return { calls, boards };
+  };
+  const refuse = (message: string, status: number) => async () => { throw new DailyGameApiError(message, status); };
+
+  it("a shared link tries its own day and board and nothing else: a guest signs in for the open day and comes back to the link", async () => {
+    const { calls, boards } = await opened({ initialDay: "2027-01-01", initialCountry: "tr" }, refuse("sign_in_for_today", 403));
+    expect(calls.mock.calls).toEqual([["2027-01-01", "en", "tr"]]);
+    expect(boards).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-daily-action='kickoff']")).toBeNull();
+    fireEvent.click(screen.getByText("Sign in"));
+    expect(consumePostAuthRedirect()).toBe("/daily-grid?dia=2027-01-01&c=tr");
+  });
+
+  it("a link whose day cannot be opened says so, and today's own game is one press away", async () => {
+    const { calls } = await opened({ initialDay: "2027-01-01", initialCountry: "tr" }, async (day) => { if (day === "2027-01-01") await refuse("Day not available", 404)(); }, true);
+    expect(screen.getByText("This grid is not available.")).toBeTruthy();
+    expect(calls).toHaveBeenCalledTimes(1);
+    fireEvent.click(document.querySelector("[data-daily-action='own-day']")!);
+    await tick(50);
+    expect(calls.mock.calls.slice(1)).toEqual([["2026-12-31", "en"]]);
+    expect(document.querySelector("[data-daily-action='kickoff']")).not.toBeNull();
+  });
+
+  it("without a shared board everything is as before: the newest day, an older one for a guest, also with only a day in the address", async () => {
+    const { calls } = await opened({ initialDay: "2026-12-31" }, async (day) => { if (day === "2026-12-31") await refuse("sign_in_for_today", 403)(); });
+    expect(calls.mock.calls).toEqual([["2026-12-31", "en"], ["2026-12-30", "en"]]);
   });
 });
