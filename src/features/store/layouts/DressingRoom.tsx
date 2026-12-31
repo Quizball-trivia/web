@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from "react";
 
-import { DressingRoomPlayer } from "./DressingRoomPlayer";
+import { MyProfilePanel } from "./MyProfilePanel";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
@@ -77,8 +77,8 @@ function toTop() {
 
 /**
  * The Season 3 Store: search on top, the bundles and coin packs (owner 12-21), then every category as a tab,
- * the open one's sections as chips under it, and the section picked. On a laptop the player stands beside
- * them and is tapped to get to what he wears. While searching, the tabs step aside and every section with a match shows.
+ * the open one's sections as chips under it, and the section picked. On a laptop the player's own
+ * profile (`MyProfilePanel`) stands beside them; what they wear is tapped to get to its section. While searching, the tabs step aside and every section with a match shows.
  */
 export function DressingRoom({ sections, present, unlisted, counts, header, customization }: Props) {
   const { t } = useLocale();
@@ -141,9 +141,9 @@ export function DressingRoom({ sections, present, unlisted, counts, header, cust
       {header}
       {sections.seasonRoad}
       {sections.bundles}
-      <div className="min-h-[calc(100dvh-150px)] scroll-mt-16 md:grid md:scroll-mt-[76px] md:grid-cols-[240px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
+      <div className="min-h-[calc(100dvh-150px)] scroll-mt-16 md:grid md:scroll-mt-[76px] md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
         <aside className="hidden md:sticky md:top-[76px] md:block md:self-start">
-          <DressingRoomPlayer customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
+          <MyProfilePanel customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
         </aside>
         <div className="min-w-0">
           {!searching && (
@@ -162,14 +162,14 @@ export function DressingRoom({ sections, present, unlisted, counts, header, cust
                 })}
               </div>
               {group && group.ids.length > 1 && (
-                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-5 overflow-x-auto border-b border-line")} data-store-chips={group.id}>
+                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-4 overflow-x-auto border-b border-line md:gap-8")} data-store-chips={group.id}>
                   {group.ids.map((id) => {
                     const active = id === shown;
                     return (
                       <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={active ? "true" : undefined}
-                        className={cn("flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
-                          active ? "border-white text-white" : "border-transparent text-white/70 hover:text-white")}>
-                        {titleOf(id)}{counts[id] ? <span className="text-xs text-white/50">{counts[id]}</span> : null}
+                        className={cn("flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-4 pt-1 font-poppins text-base font-bold transition-colors md:h-14 md:text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                          active ? "border-white text-white" : "border-transparent text-white hover:border-line")}>
+                        {titleOf(id)}{counts[id] ? <span className="text-sm font-semibold tabular-nums text-white/70 md:text-base">{counts[id]}</span> : null}
                       </button>
                     );
                   })}

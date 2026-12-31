@@ -649,6 +649,7 @@
     "priceChanged": "The price changed. Check it and try again.",
     "coinDebt": "{coins} coins owed from a refund",
     "dressingRoom": {
+      "wearing": "You're wearing",
       "toxic": "Toxic Cards",
       "kitBag": "Shirts & kit",
       "look": "Look",

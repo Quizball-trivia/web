@@ -17,8 +17,6 @@ import { Check, Lock, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { CountryFlag } from "@/components/CountryFlag";
-import { useClubNames } from "@/hooks/useClubNames";
-import { useClub } from "@/hooks/useClub";
 import { BoardTrophyCard, parseBoardTrophySlug } from "@/components/shared/BoardTrophy";
 import { WlChampionAchievementCard, isWlAwardSlug, wlAwardWeekLabel } from "@/components/shared/WlChampionAchievementCard";
 import { WorldCupAchievementCard } from "@/components/shared/WorldCupAchievementCard";
@@ -46,6 +44,7 @@ import { RankFrameCard } from "../components/RankFrameCard";
 import { ProfileStadiumBackdrop, useHomeStadium } from "@/features/stadiums/ProfileStadiumBackdrop";
 import { ProfileStadiumPicker } from "@/features/stadiums/ProfileStadiumPicker";
 import type { ProfileRecentMatch } from "../ProfileWeb";
+import { ClubMark } from "./ClubMark";
 import { PreferencesCard } from "./PreferencesCard";
 import { profileRanks, type ProfileBoards } from "./rankRows";
 import { AchievementsBlock } from "./Achievements";
@@ -67,7 +66,6 @@ import { useNicknameQuota } from "./useNicknameQuota";
 import { PrivacyCard } from "./collection/PrivacyCard";
 import { ProfileAlbumStrip, ProfileTabs } from "./collection/ProfileTabs";
 import { MyKarmaCard, PlayerKarma } from "@/features/karma/KarmaCard";
-import { CrestDisc } from '@/components/shared/CrestDisc';
 
 const Hidden = dynamic(() => import("./collection/CollectionTab").then((m) => m.Hidden));
 
@@ -104,19 +102,6 @@ export interface ProfileSeason3Props {
   isUpdating?: boolean;
   /** Honours season by season (SeasonHonours): shown in place of the flat Season Achievements list when given. */
   seasonHonours?: ReactNode;
-}
-
-/** The favourite club as its crest (the name for screen readers and as a tooltip); the name alone when it has no crest. */
-function ClubMark({ club }: { club: string }) {
-  const c = useClub(club);
-  const name = useClubNames(club)(club);
-  const [failed, setFailed] = useState<string>();
-  if (!c?.logo || failed === c.logo) return <span className="max-w-full [overflow-wrap:anywhere]">{name}</span>;
-  return (
-    <span className="inline-flex items-center gap-1.5" title={name}>
-      <CrestDisc src={c.logo} onError={() => setFailed(c.logo)} alt={name} className="size-[28px]" loading="lazy" />
-    </span>
-  );
 }
 
 /** Season 3 profile, layout "A · Ranks list": best-rank card + name, ranks per game, season / streak / stats / achievements, recent matches. */
