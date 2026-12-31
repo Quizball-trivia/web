@@ -1,3 +1,4 @@
+import { FIRST_HALF } from './logic';
 import type { Auction2Fixture, Auction2MatchEvent, Auction2Tactic, PositionGroup } from './types';
 
 /**
@@ -21,9 +22,27 @@ export interface Highlight {
   /** How many highlights of the same kind came before it in this match: no two alike in a row. */
   variant: number;
   startMs: number;
+  /** Everything before the ball is struck, `leadMs` included. */
   buildMs: number;
   shotMs: number;
   afterMs: number;
+  /** A penalty: the foul, the whistle and the referee pointing to the spot come first, for this much of `buildMs`. */
+  leadMs: number;
+}
+
+/** A stretch of the match played without a break: all of it, or one half when the managers get to change their tactics in between. */
+export interface MatchHalf {
+  startMs: number;
+  /** The teams line up for this long before the clock runs. */
+  introMs: number;
+  /** The whistle. */
+  endMs: number;
+  /** Minutes on the clock when it starts and when it ends. */
+  from: number;
+  to: number;
+  /** Open-play time in it, and before it. */
+  fillerMs: number;
+  openBefore: number;
 }
 
 export interface MatchScript {
@@ -38,11 +57,19 @@ export interface MatchScript {
   timeline: { atMs: number; event: Auction2MatchEvent }[];
   teams: [SimTeam, SimTeam];
   seed: number;
-  homePossession: number;
+  /** The home side's share of the ball, by half. */
+  homePossession: [first: number, second: number];
   /** Players sent off, and the real time they leave the pitch (and the open-play time, for who can still get the ball). */
   reds: { side: 0 | 1; index: number; atMs: number; openMs: number }[];
   /** What each side played, when the server says so: how high it stands and the way it likes to attack. */
   tactics: [Auction2Tactic, Auction2Tactic] | null;
+  /** The same for the second half, when a break let the managers change it. */
+  secondTactics?: [Auction2Tactic, Auction2Tactic] | null;
+  halves: MatchHalf[];
+  /** Open-play time at half-time. */
+  halfOpenMs: number;
+  /** The second half has still to be decided: the replay waits at the break. */
+  firstHalfOnly: boolean;
   /** Corners, offsides and bookings happen where the ball is: who has it, by pass of open play. */
   cues: Map<number, Cue>;
   /** Bookings in open play: the card over his head, from this moment of open-play time. */
@@ -65,16 +92,27 @@ const HIGHLIGHT_MS: Record<string, [build: number, shot: number, after: number]>
   // The run, the foul, then the card and the long walk.
   red: [1500, 420, 3700],
 };
+/** A penalty is given before it is taken: the foul in the box, the whistle, the wait. */
+const PENALTY_LEAD_MS = 2800;
+const isPenalty = (event: Auction2MatchEvent) => event.how === 'penalty' && event.type !== 'red';
 /** The most important first. Goals and sendings-off are always played out. */
 const PRIORITY = ['goal', 'red', 'disallowed', 'save', 'woodwork', 'miss', 'block'];
 /** A goal the video referee looks at takes as long as one he rules out. */
-const timing = (event: Auction2MatchEvent) => HIGHLIGHT_MS[event.type === 'goal' && event.var ? 'disallowed' : event.type];
+const timing = (event: Auction2MatchEvent): [lead: number, build: number, shot: number, after: number] => [isPenalty(event) ? PENALTY_LEAD_MS : 0, ...HIGHLIGHT_MS[event.type === 'goal' && event.var ? 'disallowed' : event.type]];
 /** The ball ends up in the net, whether or not it counts. */
 const inNet = (event: Auction2MatchEvent) => event.type === 'goal' || event.type === 'disallowed';
-/** Under review: the verdict comes this far into the time after the ball went in. */
+/** Under review: this far into the time after the ball went in the referee signals for the screen, and gives his verdict. */
+export const VAR_GOAL_CALL = 0.2;
 export const VAR_VERDICT = 0.62;
-/** The teams line up and the tactics are read before the clock starts. */
+/** The teams line up and the tactics are read before the clock starts: longer in a league's first match, when it is new. */
 export const KICKOFF_MS = 3600;
+export const KICKOFF_AGAIN_MS = 2000;
+export const kickoffMsOf = (fixture: Pick<Auction2Fixture, 'stage' | 'matchday'>): number => (fixture.stage === 'league' && fixture.matchday <= 1 ? KICKOFF_MS : KICKOFF_AGAIN_MS);
+/** With a half-time break: the players leave the pitch for this long, and what both chose is read for this long before the second half. */
+const WALK_OFF_MS = 1200;
+export const SECOND_HALF_MS = 2600;
+/** The full-time board of a match with a break. */
+const BOARD_MS = 5600;
 export const underReview = (event: Auction2MatchEvent) => event.type === 'disallowed' || (event.type === 'goal' && event.var === true);
 
 function hash(text: string): number {
@@ -101,64 +139,99 @@ export const walksOff = (script: Pick<MatchScript, 'seed'>, entry: Pick<Highligh
 /** Real time the red card itself is held up. */
 export const redShownAt = (entry: Highlight) => entry.startMs + entry.buildMs + entry.shotMs + entry.afterMs * (CARD_UP + (entry.event.second ? SECOND_CARD : 0));
 
-export function buildMatchScript(fixture: Auction2Fixture, teams: [SimTeam, SimTeam], stageMs: number): MatchScript {
-  const playMs = Math.round(stageMs * 0.88);
-  const introMs = KICKOFF_MS;
-  const span = playMs - introMs;
+export function buildMatchScript(fixture: Auction2Fixture, teams: [SimTeam, SimTeam], stageMs: number, options: {
+  /** The match stops at half-time (`stageMs` does not count the break): its first half is played out the same whatever comes after it. */
+  halfTime?: boolean;
+} = {}): MatchScript {
+  const kickoffMs = kickoffMsOf(fixture);
+  const middle = stageMs * FIRST_HALF;
+  const short = (ms: number) => Math.min(ms, middle * 0.3);
+  const halves: MatchHalf[] = options.halfTime
+    ? [
+      { startMs: 0, introMs: short(kickoffMs), endMs: Math.round(middle - short(WALK_OFF_MS)), from: 0, to: 45, fillerMs: 0, openBefore: 0 },
+      { startMs: middle, introMs: short(SECOND_HALF_MS), endMs: Math.round(stageMs - short(BOARD_MS)), from: 45, to: 90, fillerMs: 0, openBefore: 0 },
+    ]
+    : [{ startMs: 0, introMs: kickoffMs, endMs: Math.round(stageMs * 0.88), from: 0, to: 90, fillerMs: 0, openBefore: 0 }];
   const events = fixture.events ?? fixture.goals.map((goal): Auction2MatchEvent => ({
     minute: goal.minute, seatId: goal.seatId, type: 'goal', playerId: goal.footballerId, playerName: goal.scorerName,
   }));
-  // Keep as many highlights as fit in about two thirds of the time, the most important first.
-  let chosen = events.filter((event) => event.type in HIGHLIGHT_MS);
-  const cost = (list: Auction2MatchEvent[]) => list.reduce((sum, event) => sum + timing(event).reduce((a, b) => a + b, 0), 0);
-  const budget = span * 0.66;
-  for (let drop = PRIORITY.length - 1; drop > 1 && cost(chosen) > budget; drop--) {
-    while (cost(chosen) > budget) {
-      const last = chosen.map((event) => event.type as string).lastIndexOf(PRIORITY[drop]);
-      if (last < 0) break;
-      chosen = chosen.filter((_, index) => index !== last);
-    }
-  }
-  const fillerMs = Math.max(span * 0.3, span - cost(chosen));
-  const scale = (span - fillerMs) / Math.max(1, cost(chosen));
+  const halfOf = (event: Auction2MatchEvent) => (halves.length > 1 && event.minute > 45 ? 1 : 0);
   const highlights: Highlight[] = [];
-  let used = 0;
-  for (const event of chosen) {
-    const [build, shot, after] = timing(event).map((ms) => ms * Math.min(1, scale));
-    const startMs = introMs + (event.minute / 90) * fillerMs + used;
-    const kind = (of: Auction2MatchEvent) => `${of.how ?? 'open_play'}|${of.kind ?? ''}`;
-    const variant = highlights.filter((entry) => entry.event.type !== 'red' && kind(entry.event) === kind(event)).length;
-    highlights.push({ event, side: event.seatId === fixture.homeSeatId ? 0 : 1, variant, startMs, buildMs: build, shotMs: shot, afterMs: after });
-    used += build + shot + after;
-  }
+  /** Highlight time played before each highlight's own half began does not count in it. */
+  const inHalf: Highlight[][] = [];
+  const cost = (list: Auction2MatchEvent[]) => list.reduce((sum, event) => sum + timing(event).reduce((a, b) => a + b, 0), 0);
+  halves.forEach((half, at) => {
+    const span = half.endMs - half.startMs - half.introMs;
+    // Keep as many highlights as fit in about two thirds of the time, the most important first.
+    let chosen = events.filter((event) => event.type in HIGHLIGHT_MS && halfOf(event) === at);
+    const budget = span * 0.66;
+    for (let drop = PRIORITY.length - 1; drop > 1 && cost(chosen) > budget; drop--) {
+      while (cost(chosen) > budget) {
+        const last = chosen.map((event) => event.type as string).lastIndexOf(PRIORITY[drop]);
+        if (last < 0) break;
+        chosen = chosen.filter((_, index) => index !== last);
+      }
+    }
+    half.fillerMs = Math.max(span * 0.3, span - cost(chosen));
+    half.openBefore = at === 0 ? 0 : halves[at - 1].openBefore + halves[at - 1].fillerMs;
+    const scale = (span - half.fillerMs) / Math.max(1, cost(chosen));
+    let used = 0;
+    inHalf.push([]);
+    for (const event of chosen) {
+      const [lead, build, shot, after] = timing(event).map((ms) => ms * Math.min(1, scale));
+      const startMs = half.startMs + half.introMs + ((event.minute - half.from) / (half.to - half.from)) * half.fillerMs + used;
+      const kind = (of: Auction2MatchEvent) => `${of.how ?? 'open_play'}|${of.kind ?? ''}`;
+      const variant = highlights.filter((entry) => entry.event.type !== 'red' && kind(entry.event) === kind(event)).length;
+      const entry: Highlight = { event, side: event.seatId === fixture.homeSeatId ? 0 : 1, variant, startMs, buildMs: lead + build, shotMs: shot, afterMs: after, leadMs: lead };
+      highlights.push(entry);
+      inHalf[at].push(entry);
+      used += lead + build + shot + after;
+    }
+  });
+  /** Open-play time at a minute of the match. */
+  const openAt = (minute: number): number => {
+    const half = halves.find((entry) => minute <= entry.to) ?? halves[halves.length - 1];
+    return half.openBefore + ((minute - half.from) / (half.to - half.from)) * half.fillerMs;
+  };
   // A reviewed goal reaches the scoreboard and the ticker with the verdict, not with the shot; a sending-off with the card, not the foul.
   const shown = new Map(highlights.map((entry) => [entry.event, entry.event.type === 'red' ? redShownAt(entry) : entry.startMs + entry.buildMs + entry.shotMs + (underReview(entry.event) ? entry.afterMs * VAR_VERDICT : 0)]));
-  const timeline = events.map((event, index) => ({
-    event,
-    // Placed by its full match position (minute, then added time), so it never jumps ahead of a highlight that came before it.
-    atMs: shown.get(event) ?? introMs + (event.minute / 90) * fillerMs + highlights.filter((entry) => entry.event.minute < event.minute || (entry.event.minute === event.minute && ((entry.event.extra ?? 0) < (event.extra ?? 0) || ((entry.event.extra ?? 0) === (event.extra ?? 0) && events.indexOf(entry.event) < index)))).reduce((sum, entry) => sum + entry.buildMs + entry.shotMs + entry.afterMs, 0),
-  })).sort((a, b) => a.atMs - b.atMs);
+  const timeline = events.map((event, index) => {
+    const at = halfOf(event), half = halves[at];
+    return {
+      event,
+      // Placed by its full match position (minute, then added time), so it never jumps ahead of a highlight that came before it.
+      atMs: shown.get(event) ?? half.startMs + half.introMs + openAt(event.minute) - half.openBefore + inHalf[at].filter((entry) => entry.event.minute < event.minute || (entry.event.minute === event.minute && ((entry.event.extra ?? 0) < (event.extra ?? 0) || ((entry.event.extra ?? 0) === (event.extra ?? 0) && events.indexOf(entry.event) < index)))).reduce((sum, entry) => sum + entry.buildMs + entry.shotMs + entry.afterMs, 0),
+    };
+  }).sort((a, b) => a.atMs - b.atMs);
   const sideOf = (event: Auction2MatchEvent): 0 | 1 => (event.seatId === fixture.homeSeatId ? 0 : 1);
   const placeOf = (event: Auction2MatchEvent) => teams[sideOf(event)].players.findIndex((player) => player.id === event.playerId);
   // He walks off the pitch while the moment is played out, and is gone when it is over.
   const reds = highlights.filter((entry) => entry.event.type === 'red').map((entry) => ({
     side: entry.side, index: placeOf(entry.event), atMs: entry.startMs + entry.buildMs + entry.shotMs + entry.afterMs,
-    openMs: (entry.event.minute / 90) * fillerMs,
+    openMs: openAt(entry.event.minute),
   })).filter((red) => red.index >= 0);
   const seed = hash(fixture.fixtureId + fixture.homeSeatId + fixture.awaySeatId);
   const bookings = events.filter((event) => event.type === 'yellow')
-    .map((event) => ({ side: sideOf(event), index: placeOf(event), openMs: (event.minute / 90) * fillerMs })).filter((card) => card.index >= 0);
+    .map((event) => ({ side: sideOf(event), index: placeOf(event), openMs: openAt(event.minute) })).filter((card) => card.index >= 0);
+  const pair = (of: Auction2Fixture['tactics']): [Auction2Tactic, Auction2Tactic] | null => (of ? [of.home, of.away] : null);
+  const possession = fixture.stats?.home.possession ?? 50;
   return {
-    reds, bookings, cues: cuesFor(events, teams, sideOf, fillerMs, seed),
-    tactics: fixture.tactics ? [fixture.tactics.home, fixture.tactics.away] : null,
-    fixtureId: fixture.fixtureId, introMs, playMs, fillerMs, highlights, timeline, teams,
+    reds, bookings, cues: cuesFor(events, teams, sideOf, openAt, seed, halves.length > 1 ? openAt(45) : 0),
+    tactics: pair(fixture.tactics), secondTactics: pair(fixture.secondHalfTactics),
+    halves, halfOpenMs: openAt(45), firstHalfOnly: options.halfTime === true && fixture.firstHalfOnly === true,
+    fixtureId: fixture.fixtureId, introMs: halves[0].introMs, playMs: halves[halves.length - 1].endMs,
+    fillerMs: halves.reduce((sum, half) => sum + half.fillerMs, 0), highlights, timeline, teams,
     seed,
-    homePossession: fixture.stats?.home.possession ?? 50,
+    // (At the break the first half's own numbers: the ball goes the same way before and after the rest is known.)
+    homePossession: [fixture.atBreak?.stats.home.possession ?? possession, possession],
   };
 }
 
+/** What both sides play at a minute of the match. */
+export const tacticsAt = (script: Pick<MatchScript, 'tactics' | 'secondTactics'>, minute: number): [Auction2Tactic, Auction2Tactic] | null => (minute > 45 && script.secondTactics ? script.secondTactics : script.tactics);
+
 /** Where the ball has to be for a corner, an offside or a booking, so the pitch and the line under it tell the same story. */
-function cuesFor(events: Auction2MatchEvent[], teams: [SimTeam, SimTeam], sideOf: (event: Auction2MatchEvent) => 0 | 1, fillerMs: number, seed: number): Map<number, Cue> {
+function cuesFor(events: Auction2MatchEvent[], teams: [SimTeam, SimTeam], sideOf: (event: Auction2MatchEvent) => 0 | 1, openAt: (minute: number) => number, seed: number, breakAt: number): Map<number, Cue> {
   const cues = new Map<number, Cue>();
   for (const event of events) {
     if (event.type !== 'corner' && event.type !== 'offside' && event.type !== 'yellow') continue;
@@ -166,7 +239,7 @@ function cuesFor(events: Auction2MatchEvent[], teams: [SimTeam, SimTeam], sideOf
     const other = (1 - side) as 0 | 1;
     const index = teams[side].players.findIndex((player) => player.id === event.playerId);
     if (index < 0) continue;
-    const at = Math.round(((event.minute / 90) * fillerMs) / PASS_MS);
+    const at = Math.round(openAt(event.minute) / PASS_MS);
     const r = (n: number) => noise(seed, event.minute * 11 + side, 60 + n);
     const wide = r(0) < 0.5 ? -1 : 1;
     // Nobody who has been sent off by then: he is not on the pitch to get the ball.
@@ -192,8 +265,9 @@ function cuesFor(events: Auction2MatchEvent[], teams: [SimTeam, SimTeam], sideOf
     if (!list.every(([slot]) => slot >= 0 && !cues.has(slot))) continue;
     // Someone sent off between the event and this pass has no more part in it: then it is a pass like any other.
     const out = (slot: number, who: { side: 0 | 1; index: number }) => events.some((red) => red.type === 'red' && sideOf(red) === who.side
-      && teams[who.side].players[who.index]?.id === red.playerId && (red.minute / 90) * fillerMs <= slot * PASS_MS);
-    for (const [slot, cue] of list) if (!out(slot, cue)) cues.set(slot, cue.with && out(slot, cue.with) ? { ...cue, with: undefined } : cue);
+      && teams[who.side].players[who.index]?.id === red.playerId && openAt(red.minute) <= slot * PASS_MS);
+    // (One after the break leaves the passes before it alone.)
+    for (const [slot, cue] of list) if (!(event.minute > 45 && slot * PASS_MS < breakAt) && !out(slot, cue)) cues.set(slot, cue.with && out(slot, cue.with) ? { ...cue, with: undefined } : cue);
   }
   return cues;
 }
@@ -210,23 +284,39 @@ export interface ClockAt {
   /** Milliseconds into the highlight. */
   into: number;
   fullTime: boolean;
+  /** The whistle for the break has gone; `into` counts from it. */
+  halfTime?: boolean;
+  /** The half being kicked off or played: 0 or 1 (always 0 without a break). */
+  half: number;
 }
 
 export function clockAt(script: MatchScript, elapsedMs: number): ClockAt {
   const ms = Math.max(0, elapsedMs);
-  if (ms >= script.playMs) return { minute: 90, openMs: script.fillerMs, highlight: null, into: 0, fullTime: true };
-  if (ms < script.introMs) return { minute: 0, kickoff: ms / script.introMs, openMs: 0, highlight: null, into: 0, fullTime: false };
-  let before = script.introMs;
+  const none = { highlight: null, into: 0, fullTime: false };
+  const second = script.halves[1];
+  const at = second && ms >= second.startMs && !script.firstHalfOnly ? 1 : 0;
+  const half = script.halves[at];
+  const openEnd = half.openBefore + half.fillerMs;
+  if (ms >= half.endMs) {
+    return second && at === 0
+      ? { ...none, minute: half.to, openMs: openEnd, half: at, halfTime: true, into: ms - half.endMs }
+      : { ...none, minute: 90, openMs: openEnd, half: at, fullTime: true };
+  }
+  const sinceStart = ms - half.startMs;
+  if (sinceStart < half.introMs) return { ...none, minute: half.from, kickoff: sinceStart / half.introMs, openMs: half.openBefore, half: at };
+  // Open play in this half so far: the time since its kick-off without the highlights.
+  let before = half.startMs + half.introMs;
   for (const entry of script.highlights) {
     const length = entry.buildMs + entry.shotMs + entry.afterMs;
+    if (entry.startMs < half.startMs) continue;
     if (ms < entry.startMs) break;
     if (ms < entry.startMs + length) {
-      return { minute: entry.event.minute, extra: entry.event.extra, openMs: entry.startMs - before, highlight: entry, into: ms - entry.startMs, fullTime: false };
+      return { minute: entry.event.minute, extra: entry.event.extra, openMs: half.openBefore + entry.startMs - before, highlight: entry, into: ms - entry.startMs, fullTime: false, half: at };
     }
     before += length;
   }
   const openMs = ms - before;
-  return { minute: Math.min(90, (openMs / script.fillerMs) * 90), openMs, highlight: null, into: 0, fullTime: false };
+  return { ...none, minute: Math.min(half.to, half.from + (openMs / half.fillerMs) * (half.to - half.from)), openMs: half.openBefore + openMs, half: at };
 }
 
 export function scoreAt(script: MatchScript, fixture: Auction2Fixture, elapsedMs: number): { home: number; away: number } {
@@ -235,7 +325,7 @@ export function scoreAt(script: MatchScript, fixture: Auction2Fixture, elapsedMs
     if (entry.event.type !== 'goal' || entry.atMs > elapsedMs) continue;
     if (entry.event.seatId === fixture.homeSeatId) home++; else away++;
   }
-  if (elapsedMs >= script.playMs) return { home: fixture.homeGoals, away: fixture.awayGoals };
+  if (elapsedMs >= script.playMs && !script.firstHalfOnly) return { home: fixture.homeGoals, away: fixture.awayGoals };
   return { home, away };
 }
 
@@ -263,7 +353,15 @@ export interface Frame {
   acts?: Record<string, Act>;
   /** The side with its arms up when no ball is in the net: the winners of a shootout. */
   joySide?: 0 | 1;
-  referee?: { x: number; y: number; card: 'yellow' | 'red' | null };
+  referee?: {
+    x: number; y: number; card: 'yellow' | 'red' | null;
+    /** What he is pointing at: the penalty spot, the centre circle. */
+    point?: { x: number; y: number };
+    /** Drawing a screen in the air: he is going to look at it again. */
+    signal?: boolean;
+  };
+  /** The video referee's screen beside the pitch, and whether the replay is on it. */
+  monitor?: { x: number; y: number };
 }
 
 const LINE_U: Record<PositionGroup, number> = { GK: 4.5, DEF: 21, MID: 43, FWD: 66 };
@@ -301,7 +399,7 @@ function holderAt(script: MatchScript, spots: { u: number; y: number }[][], n: n
   if (cue) return cue;
   const spell = Math.floor(n / SPELL_PASSES);
   const step = n % SPELL_PASSES;
-  const side: 0 | 1 = noise(script.seed, spell, 1) * 100 < script.homePossession ? 0 : 1;
+  const side: 0 | 1 = noise(script.seed, spell, 1) * 100 < script.homePossession[n * PASS_MS < script.halfOpenMs ? 0 : 1] ? 0 : 1;
   const team = script.teams[side];
   // Each pass of a spell goes to a line further up: defence, midfield, attack.
   const want: PositionGroup = step < 2 ? 'DEF' : step < 4 ? 'MID' : 'FWD';
@@ -315,24 +413,28 @@ function holderAt(script: MatchScript, spots: { u: number; y: number }[][], n: n
 /** A pass takes this share of the time between two of them; then the man who got it has it at his feet. */
 const PASS_TRAVEL = 0.6;
 
-function openBall(script: MatchScript, spots: { u: number; y: number }[][], openMs: number): { x: number; y: number } {
-  const slot = Math.floor(openMs / PASS_MS);
+/** The last pass anybody looks ahead to: with a break, nobody runs for one that is only played after it (it may not be decided yet). */
+const lastPassOf = (script: MatchScript, half: number) => (script.halves.length > 1 && half === 0 ? Math.max(0, Math.ceil(script.halfOpenMs / PASS_MS) - 1) : Infinity);
+
+function openBall(script: MatchScript, spots: { u: number; y: number }[][], openMs: number, last: number): { x: number; y: number } {
+  const slot = Math.min(last, Math.floor(openMs / PASS_MS));
   const from = holderAt(script, spots, slot);
-  const to = holderAt(script, spots, slot + 1);
+  const to = holderAt(script, spots, Math.min(last, slot + 1));
   const travel = smooth((openMs % PASS_MS) / PASS_MS / PASS_TRAVEL);
   return { x: lerp(toX(from.side, from.u), toX(to.side, to.u), travel), y: lerp(from.y, to.y, travel) };
 }
 
-function openFrame(script: MatchScript, spots: { u: number; y: number }[][], openMs: number): Frame {
-  const ball = openBall(script, spots, openMs);
-  const lag = openBall(script, spots, Math.max(0, openMs - 700));
+function openFrame(script: MatchScript, spots: { u: number; y: number }[][], openMs: number, half: number): Frame {
+  const last = lastPassOf(script, half);
+  const ball = openBall(script, spots, openMs, last);
+  const lag = openBall(script, spots, Math.max(0, openMs - 700), last);
   const fx = (ball.x + lag.x) / 2, fy = (ball.y + lag.y) / 2;
   const dots: Dot[] = [];
   // Everybody the ball goes to runs to where he gets it, is there when it arrives, and drops back once he has passed it on.
   const now = openMs / PASS_MS;
   const visits = [-1, 0, 1, 2, 3].flatMap((ahead) => {
     const n = Math.floor(now) + ahead;
-    if (n < 0) return [];
+    if (n < 0 || n > last) return [];
     const arrives = n + PASS_TRAVEL - 1;
     const near = now < arrives ? smooth(1 - (arrives - now) / 1.6) : now <= n ? 1 : smooth(1 - (now - n) / 1.2);
     const at = holderAt(script, spots, n);
@@ -343,7 +445,8 @@ function openFrame(script: MatchScript, spots: { u: number; y: number }[][], ope
     const side = sideIndex as 0 | 1;
     const focusU = side === 0 ? fx : 100 - fx;
     // An aggressive side stands higher up the pitch, one that waits for the counter sits deeper.
-    const height = script.tactics?.[side] === 'aggressive' ? 5 : script.tactics?.[side] === 'counter' ? -5 : 0;
+    const tactic = (openMs > script.halfOpenMs ? script.secondTactics ?? script.tactics : script.tactics)?.[side];
+    const height = tactic === 'aggressive' ? 5 : tactic === 'counter' ? -5 : 0;
     team.players.forEach((player, index) => {
       const spot = spots[side][index];
       const keeper = player.position === 'GK';
@@ -365,23 +468,31 @@ function openFrame(script: MatchScript, spots: { u: number; y: number }[][], ope
 }
 
 /** The teams in their own halves, the ball on the spot; as the clock starts they fall into the game. */
-function kickoffFrame(script: MatchScript, spots: { u: number; y: number }[][], k: number): Frame {
-  const open = openFrame(script, spots, 0);
+function kickoffFrame(script: MatchScript, spots: { u: number; y: number }[][], k: number, half: number): Frame {
+  const open = openFrame(script, spots, script.halves[half].openBefore, half);
+  // The home side kicks off, the other one after the break.
+  const starts = half === 0 ? 0 : 1;
   const walk = smooth(k / 0.45);
   const go = smooth((k - 0.82) / 0.18);
-  // The home side kicks off: two of its men at the ball.
-  const kickers = script.teams[0].players.map((player, index) => ({ player, index })).filter((entry) => entry.player.position !== 'GK').slice(-2).map((entry) => entry.index);
+  // Two of its men at the ball.
+  const kickers = script.teams[starts].players.map((player, index) => ({ player, index })).filter((entry) => entry.player.position !== 'GK').slice(-2).map((entry) => entry.index);
   const dots = open.dots.map((dot): Dot => {
     const spot = spots[dot.side][dot.index];
-    const taking = dot.side === 0 ? kickers.indexOf(dot.index) : -1;
+    const taking = dot.side === starts ? kickers.indexOf(dot.index) : -1;
     const at = dot.keeper ? { x: toX(dot.side, 4), y: 50 }
-      : taking === 0 ? { x: 49, y: 48.6 } : taking === 1 ? { x: 48.4, y: 53 }
+      : taking === 0 ? { x: toX(starts, 49), y: 48.6 } : taking === 1 ? { x: toX(starts, 48.4), y: 53 }
         : { x: toX(dot.side, Math.min(45, 6 + spot.u * 0.6)), y: spot.y };
     // They come on from the middle of their own half and spread out.
     const x = lerp(toX(dot.side, 30 + (dot.index % 3) * 2), at.x, walk), y = lerp(38 + dot.index * 2.4, at.y, walk);
     return { ...dot, x: lerp(x, dot.x, go), y: lerp(y, dot.y, go) };
   });
   return { ...open, acts: {}, dots, ball: { x: lerp(50, open.ball.x, go), y: lerp(50, open.ball.y, go), height: 0 } };
+}
+
+/** The whistle for the break: everybody makes for the tunnel, halfway along the near touchline. */
+function walkOffFrame(open: Frame, into: number): Frame {
+  const walk = Math.min(0.75, into / 4200);
+  return { ...open, acts: {}, dots: open.dots.map((dot) => ({ ...dot, x: lerp(dot.x, 50 + (dot.side === 0 ? -3 : 3), walk), y: lerp(dot.y, 96, walk) })) };
 }
 
 function indexOfPlayer(team: SimTeam, id: string | null | undefined, fallback: PositionGroup, salt: number, seed: number, gone: number[] = []): number {
@@ -461,7 +572,7 @@ const HEADED_CORNERS = ['near_post', 'far_post', 'short'] as const;
 const STYLED_MOVES: readonly string[] = ['bicycle', 'solo', 'chip', 'screamer', 'volley', 'curler', 'keeper_error'];
 
 /** Which of the ways to get there this chance is played as: the name of its move. */
-export function moveNameOf(script: Pick<MatchScript, 'seed' | 'tactics'>, entry: Pick<Highlight, 'event' | 'side' | 'variant'>): string {
+export function moveNameOf(script: Pick<MatchScript, 'seed' | 'tactics' | 'secondTactics'>, entry: Pick<Highlight, 'event' | 'side' | 'variant'>): string {
   const { event, side, variant } = entry;
   const how = event.how ?? 'open_play';
   // Walk the list from a seeded start, so a match runs through every move before one comes round again.
@@ -479,9 +590,10 @@ export function moveNameOf(script: Pick<MatchScript, 'seed' | 'tactics'>, entry:
   if (event.style === 'scramble') return 'rebound';
   // (Nobody goes round the keeper and has it saved.)
   const list = event.style === 'header' ? MOVES_OF.cross : ((event.kind && MOVES_OF[event.kind]) || OPEN_MOVES).filter((move) => move !== 'round_keeper' || event.type === 'goal');
-  // Every other time a side attacks the way it set out to, when the chance allows it.
-  const own = script.tactics ? MOVE_OF_TACTIC[script.tactics[side]] : undefined;
-  if (own && list.includes(own) && variant % 2 === 0) return own;
+  // Every other time a side attacks the way it set out to, when the chance allows it; and always when its tactic made the chance.
+  const played = event.tactic ?? tacticsAt(script, event.minute)?.[side];
+  const own = played ? MOVE_OF_TACTIC[played] : undefined;
+  if (own && list.includes(own) && (event.tactic || variant % 2 === 0)) return own;
   const rest = own && list.length > 1 ? list.filter((move) => move !== own) : list;
   return pick(rest, rest.length % 5 === 0 ? 3 : 5);
 }
@@ -939,17 +1051,92 @@ function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][]
   const runs = counts ? smooth((underReview(event) ? (after - VAR_VERDICT) / (1 - VAR_VERDICT) : after) / 0.3 - 0.25) : 0;
   const man = dotIndex >= 0 ? dots[dotIndex] : null;
   const edge = Math.min(smooth(into / 450), smooth((entry.buildMs + entry.shotMs + entry.afterMs - into) / (inNet(event) || event.type === 'red' ? 750 : 450)));
+  const review = underReview(event) && phase === 2 ? reviewScene(side, after, event.type === 'goal', ball) : null;
+  const looksAt = review?.camera ?? ball;
   return {
-    dots, ball, focus: dotIndex >= 0 ? dotIndex : null, drama: edge,
+    dots, ball, focus: dotIndex >= 0 ? dotIndex : null, drama: edge, ...(review ?? {}),
     // A goal under review looks the same as one about to be ruled out until the verdict: no lit net, no celebration.
     goalSide: counts ? side : null,
-    acts, ...(man && runs > 0 ? { camera: { x: lerp(ball.x, man.x, runs), y: lerp(ball.y, man.y, runs) }, close: runs * 0.6 } : {}),
+    acts, ...(man && runs > 0 ? { camera: { x: lerp(looksAt.x, man.x, runs), y: lerp(looksAt.y, man.y, runs) }, close: Math.max(review?.close ?? 0, runs * 0.6) } : {}),
     strike: striking && !ownKeeper && into < entry.buildMs + entry.shotMs * 0.7
       ? {
         kind: event.style === 'bicycle' ? 'bicycle' : headed ? 'head' : event.style === 'volley' || name === 'edge_volley' || name === 'half_volley' ? 'volley' : 'foot',
         k: clamp((into - (entry.buildMs - STRIKE_LEAD_MS)) / (STRIKE_LEAD_MS + entry.shotMs * 0.7), 0, 1),
       }
       : null,
+  };
+}
+
+/** Shares of a penalty's lead: he is brought down, the whistle goes. */
+const FOULED = 0.36, WHISTLE = 0.5;
+/** Real time the referee gives the penalty: the whistle, and the word goes up. */
+export const penaltyGivenAt = (entry: Highlight) => entry.startMs + entry.leadMs * WHISTLE;
+
+/** The penalty is given: somebody is brought down in the box, the referee comes over and points to the spot, the others clear it. */
+function penaltyCallFrame(script: MatchScript, open: Frame, taking: Frame, entry: Highlight, k: number): Frame {
+  const { event, side } = entry;
+  const other = (1 - side) as 0 | 1;
+  const salt = event.minute * 7 + side;
+  const r = (n: number) => noise(script.seed, salt, 40 + n);
+  const out = (team: 0 | 1) => script.reds.filter((red) => red.side === team && red.atMs <= entry.startMs).map((red) => red.index);
+  const taker = script.teams[side].players.findIndex((player) => player.id === event.playerId);
+  const victim = indexOfPlayer(script.teams[side], null, r(20) < 0.65 ? 'FWD' : 'MID', salt + 3, script.seed, [...out(side), taker]);
+  const culprit = indexOfPlayer(script.teams[other], null, 'DEF', salt + 4, script.seed, out(other));
+  const w = r(21) < 0.5 ? -1 : 1;
+  const at = (u: number, y: number) => ({ x: toX(side, u), y });
+  const spot = { u: 88 + r(22) * 3, y: 50 + w * (9 + r(23) * 6) };
+  const run = smooth(k / FOULED);
+  const fall = smooth((k - FOULED) / 0.1);
+  const clear = smooth((k - 0.62) / 0.38);
+  const acts: Record<string, Act> = {};
+  const takingAt = new Map(taking.dots.map((dot) => [`${dot.side}-${dot.index}`, dot]));
+  const dots = open.dots.map((dot): Dot => {
+    const key = `${dot.side}-${dot.index}`;
+    const end = takingAt.get(key) ?? dot;
+    const from = (point: { x: number; y: number }): Dot => ({ ...dot, x: lerp(point.x, end.x, clear), y: lerp(point.y, end.y, clear) });
+    if (dot.side === side && dot.index === victim) {
+      if (k > FOULED + 0.02 && k < 0.8) acts[key] = 'down';
+      return from(at(lerp(spot.u - 17, spot.u, run) + fall * 1.8, lerp(spot.y + w * 12, spot.y, run)));
+    }
+    if (dot.side === other && dot.index === culprit) {
+      if (k > FOULED - 0.08 && k < FOULED + 0.16) acts[key] = 'tackle';
+      return from(at(lerp(spot.u - 4, spot.u - 1.2, run) + fall * 0.8, lerp(spot.y - w * 13, spot.y - w * 1.6, run)));
+    }
+    // Everybody else has come up with the attack, and then stands outside the box.
+    const near = smooth(0.3 + k * 0.7);
+    return { ...dot, x: lerp(dot.x, end.x, near), y: lerp(dot.y, end.y, near) };
+  });
+  const loose = at(spot.u + 1.2 + fall * 3, spot.y - w * fall * 4);
+  const ball = k < FOULED ? at(lerp(spot.u - 15.8, spot.u + 1.2, run), lerp(spot.y + w * 12, spot.y, run)) : { x: lerp(loose.x, taking.ball.x, clear), y: lerp(loose.y, taking.ball.y, clear) };
+  const comes = smooth((k - FOULED) / 0.2);
+  const leaves = smooth((k - 0.86) / 0.14);
+  return {
+    dots, acts, ball: { ...ball, height: 0 }, focus: null, goalSide: null, drama: smooth((k * entry.leadMs) / 450),
+    referee: { ...at(lerp(lerp(70, 84, comes), 79, leaves), lerp(lerp(50 - w * 6, 50 - w * 2, comes), 50 - w * 14, leaves)), card: null, ...(k > WHISTLE && k < 0.9 ? { point: { x: toX(side, 89.5), y: 50 } } : {}) },
+    camera: { x: lerp(at(spot.u - 3, 0).x, taking.ball.x, clear), y: lerp(lerp(spot.y, 50, 0.4), 50, clear) }, close: 0.4 * (1 - clear),
+  };
+}
+
+/** The video review as shares of the time after the ball went in: off to the screen, there, and back with the decision. */
+const AT_SCREEN = VAR_GOAL_CALL + 0.13, LEAVES_SCREEN = VAR_VERDICT - 0.05;
+
+/** The referee goes over to the screen beside the pitch, looks, and comes back to give it or not. */
+function reviewScene(side: 0 | 1, after: number, stands: boolean, ball: { x: number; y: number }): Pick<Frame, 'referee' | 'monitor' | 'camera' | 'close'> {
+  const screen = { x: toX(side, 80), y: -1.6 };
+  const from = { x: toX(side, 82), y: 36 }, back = { x: toX(side, 80), y: 17 };
+  const goes = smooth((after - VAR_GOAL_CALL) / (AT_SCREEN - VAR_GOAL_CALL));
+  const returns = smooth((after - LEAVES_SCREEN) / 0.12);
+  const look = smooth((after - VAR_GOAL_CALL) / 0.1) * (1 - smooth((after - VAR_VERDICT) / 0.12));
+  const place = { x: lerp(lerp(from.x, screen.x, goes), back.x, returns), y: lerp(lerp(from.y, 4.6, goes), back.y, returns) };
+  return {
+    monitor: screen,
+    referee: {
+      ...place, card: null,
+      ...(after > VAR_GOAL_CALL - 0.08 && after < VAR_GOAL_CALL + 0.04 ? { signal: true } : {}),
+      // Given: he points to the centre. Not given: back towards the goal it was scored in.
+      ...(after >= VAR_VERDICT ? { point: stands ? { x: 50, y: 50 } : { x: toX(side, 94), y: 50 } } : {}),
+    },
+    camera: { x: lerp(ball.x, lerp(place.x, screen.x, 0.5), look), y: lerp(ball.y, 9, look) }, close: look * 1.1,
   };
 }
 
@@ -1028,13 +1215,24 @@ export function frameAt(script: MatchScript, spots: { u: number; y: number }[][]
   return withoutSentOff(frameWithEveryone(script, spots, elapsedMs), script, elapsedMs);
 }
 
+/** A penalty from the foul to the finish: first how it was given, then the kick. */
+function penaltyFrame(script: MatchScript, spots: { u: number; y: number }[][], open: Frame, entry: Highlight, into: number): Frame {
+  const kick: Highlight = { ...entry, startMs: entry.startMs + entry.leadMs, buildMs: entry.buildMs - entry.leadMs, leadMs: 0 };
+  if (into < entry.leadMs) return penaltyCallFrame(script, open, highlightFrame(script, spots, kick, 0), entry, into / entry.leadMs);
+  // (The picture is already on it: it does not open out again before the kick.)
+  const sinceCall = into - entry.leadMs;
+  const taken = highlightFrame(script, spots, kick, sinceCall);
+  return sinceCall < 500 ? { ...taken, drama: 1 } : taken;
+}
+
 function frameWithEveryone(script: MatchScript, spots: { u: number; y: number }[][], elapsedMs: number): Frame {
   const clock = clockAt(script, elapsedMs);
-  if (clock.kickoff !== undefined) return kickoffFrame(script, spots, clock.kickoff);
-  const open = openFrame(script, spots, clock.openMs);
+  if (clock.kickoff !== undefined) return kickoffFrame(script, spots, clock.kickoff, clock.half);
+  const open = openFrame(script, spots, clock.openMs, clock.half);
+  if (clock.halfTime) return walkOffFrame(open, clock.into);
   if (!clock.highlight) return open;
   const red = clock.highlight.event.type === 'red';
-  const staged = red ? redFrame(script, open, clock.highlight, clock.into) : highlightFrame(script, spots, clock.highlight, clock.into);
+  const staged = red ? redFrame(script, open, clock.highlight, clock.into) : clock.highlight.leadMs > 0 ? penaltyFrame(script, spots, open, clock.highlight, clock.into) : highlightFrame(script, spots, clock.highlight, clock.into);
   // Blend in and out of the set piece so nobody teleports.
   const k = staged.drama;
   const leaves = red ? script.teams[clock.highlight.side].players.findIndex((player) => player.id === clock.highlight!.event.playerId) : -1;

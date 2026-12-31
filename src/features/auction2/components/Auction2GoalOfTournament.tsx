@@ -1,9 +1,11 @@
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Download, Share2, Video } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { goalOfTournament, seatOf } from '../logic';
+import { goalVideoType, recordGoalVideo } from '../goalVideo';
 import { buildMatchScript } from '../matchSim';
 import type { Auction2State, Auction2Tournament } from '../types';
 import { colorOfSeat, goalTag, minuteText, teamOf } from './Auction2MatchView';
@@ -59,10 +61,88 @@ export function Auction2GoalOfTournament({ state, tournament }: { state: Auction
         </p>
         <p className="truncate text-xs tabular-nums text-white/70">
           {home?.displayName} {fixture.homeGoals}–{fixture.awayGoals} {away?.displayName}
-          {fixture.stage === 'final' ? ` · ${t('auction2.final')}` : ` · ${t('auction2.matchday', { n: fixture.matchday })}`}
+          {fixture.stage === 'final' ? ` · ${t('auction2.final')}` : fixture.stage === 'semi' ? ` · ${t('auction2.semiFinals')}` : ` · ${t('auction2.matchday', { n: fixture.matchday })}`}
         </p>
+        <GoalVideo make={(type, onProgress, signal) => recordGoalVideo({
+          script, highlight, colors, type, onProgress, signal,
+          text: {
+            title: t('auction2.goalOfTournament'), player: goal.playerName, kind: tag,
+            manager: `${seatOf(state, goal.seatId)?.displayName ?? ''} · ${minuteText(goal)}`,
+            home: home?.displayName ?? '', away: away?.displayName ?? '', score: `${fixture.homeGoals}–${fixture.awayGoals}`,
+            invite: t('auction2.videoInvite'),
+          },
+        })} shareText={t('auction2.videoText', { player: goal.playerName })} />
       </div>
       <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} />
     </section>
+  );
+}
+
+/** Turns the goal into a video, then hands it to the phone's share sheet or saves it. Not offered where the browser cannot record one. */
+function GoalVideo({ make, shareText }: { make: (type: string, onProgress: (share: number) => void, signal: AbortSignal) => Promise<File>; shareText: string }) {
+  const { t } = useLocale();
+  const [type, setType] = useState<string | null>(null);
+  const [share, setShare] = useState<number | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [failed, setFailed] = useState(false);
+  const running = useRef<AbortController | null>(null);
+  // (Known in the browser only: the server's page has no button.)
+   
+  useEffect(() => { setType(goalVideoType()); }, []);
+  useEffect(() => () => running.current?.abort(), []);
+  if (!type) return null;
+
+  const start = async () => {
+    const control = new AbortController();
+    running.current = control;
+    setFailed(false);
+    setShare(0);
+    try {
+      const made = await make(type, (value) => { if (!control.signal.aborted) setShare(value); }, control.signal);
+      if (!control.signal.aborted) setFile(made);
+    } catch {
+      if (!control.signal.aborted) setFailed(true);
+    } finally {
+      if (!control.signal.aborted) setShare(null);
+    }
+  };
+  const save = () => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    // Some browsers start the download after this turn: the address has to outlive the click.
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  const send = async () => {
+    if (!file) return;
+    try {
+      await navigator.share({ files: [file], text: shareText });
+    } catch (error) {
+      // Closing the share sheet is a choice; anything else, and he still gets his video.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) save();
+    }
+  };
+  const canSend = file !== null && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+  const button = 'flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm';
+  return (
+    <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start" data-goal-video={file ? 'ready' : share !== null ? 'making' : 'idle'}>
+      {!file && share === null && (
+        <button type="button" onClick={() => void start()} className={`${button} bg-brand-yellow text-black`}><Video className="size-5 shrink-0" aria-hidden="true" />{t('auction2.videoMake')}</button>
+      )}
+      {share !== null && (
+        <span className={`${button} relative overflow-hidden bg-line/50 text-white`} role="status">
+          <span className="absolute inset-y-0 left-0 bg-brand-green/50" style={{ width: `${Math.round(share * 100)}%` }} aria-hidden="true" />
+          <span className="relative">{t('auction2.videoMaking')}</span>
+        </span>
+      )}
+      {canSend && <button type="button" onClick={() => void send()} className={`${button} bg-brand-green text-black`}><Share2 className="size-5 shrink-0" aria-hidden="true" />{t('auction2.videoSend')}</button>}
+      {file && <button type="button" onClick={save} className={`${button} ${canSend ? 'bg-line/50 text-white' : 'bg-brand-green text-black'}`}><Download className="size-5 shrink-0" aria-hidden="true" />{t('auction2.videoSave')}</button>}
+      {failed && <p className="w-full text-xs text-white/70" role="alert">{t('auction2.videoFailed')}</p>}
+    </div>
   );
 }
