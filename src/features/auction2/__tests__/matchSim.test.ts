@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sample from '../dev/sampleTournament.json';
-import { buildMatchScript, clockAt, formationSpots, frameAt, KICKOFF_MS, moveNameOf, redShownAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
+import { buildMatchScript, clockAt, formationSpots, frameAt, KICKOFF_MS, kickoffMsOf, moveNameOf, redShownAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
 import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2Tactic, Auction2Tournament, PositionGroup } from '../types';
 
 const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
@@ -178,7 +178,9 @@ describe('match simulation', () => {
     for (const dot of frame.dots) expect(dot.side === 0 ? dot.x : 100 - dot.x).toBeLessThan(53);
     expect(Math.hypot(frame.ball.x - 50, frame.ball.y - 50)).toBeLessThan(2);
     // No event is shown before the match is on.
-    for (const fixture of fixtures) expect(Math.min(...scriptOf(fixture).timeline.map((entry) => entry.atMs))).toBeGreaterThanOrEqual(KICKOFF_MS);
+    for (const fixture of fixtures) expect(Math.min(...scriptOf(fixture).timeline.map((entry) => entry.atMs))).toBeGreaterThanOrEqual(kickoffMsOf(fixture));
+    // Seen once, the card is shorter from the second matchday on.
+    expect(kickoffMsOf({ stage: 'league', matchday: 2 })).toBeLessThan(KICKOFF_MS);
   });
 
   it('plays a sending-off out: the card is held up to him, he walks, and he does not come back', () => {

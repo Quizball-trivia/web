@@ -25,9 +25,9 @@ export const AWAY_FOLD_MS = 1_500;
 /** One reaction per manager in this long, and how long one stays at his seat. */
 export const REACTION_EVERY_MS = 2_000;
 export const REACTION_SHOWN_MS = 2_200;
-/** The league's timetable since 2026-12-31 (every match 4 s longer, for the kick-off with both tactics). */
+/** The league's timetable since 2026-12-31 (every match longer, for the kick-off with both tactics; from the second match on the card is short). `halfTimeMs` comes from the server, with its new match engine only. */
 export const TIMELINE = {
-  introMs: 26_000, marketMs: 12_000, matchdayMs: 44_000, tableMs: 7_000, changeAfterMatchday: 1, changeEvery: true, changeMs: 10_000,
+  introMs: 26_000, marketMs: 12_000, matchdayMs: 42_000, tableMs: 7_000, changeAfterMatchday: 1, changeEvery: true, changeMs: 10_000,
   transferMs: 30_000, semiMs: 44_000, finalMs: 64_000, shootoutMs: 40_000, awardsMs: 0,
 } as const;
 
