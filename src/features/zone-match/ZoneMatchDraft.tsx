@@ -425,8 +425,8 @@ export function ZoneMatchDraft({ draft, deadline, now, categories, seats, onBan,
         {/* The steps, the instruction of the moment, then both players' bans either side of the clock: sticky on a phone,
             so what to do stays in sight while the pool scrolls under it. */}
         <header className="sticky top-0 z-20 -mx-4 flex flex-col gap-1.5 bg-surface-page-alt/90 px-4 pb-2 pt-2 backdrop-blur sideways:mx-0 sideways:bg-transparent sideways:px-0 sideways:backdrop-blur-none tall:md:static tall:md:mx-0 tall:md:gap-2.5 tall:md:bg-transparent tall:md:p-0 tall:md:backdrop-blur-none" data-zm-draft-header>
-          {/* (On a phone the speaker and the emotes lie in the corner beside it.) */}
-          <div className="flex min-h-10 flex-wrap content-center items-center gap-x-3 gap-y-0.5 pl-[86px] tall:md:min-h-0 tall:md:gap-y-1 tall:md:pl-0">
+          {/* (The speaker and the emotes lie in the top left corner: beside it on a phone, clear of it on a wide screen.) */}
+          <div className="flex min-h-10 flex-wrap content-center items-center gap-x-3 gap-y-0.5 pl-[86px] tall:md:min-h-0 tall:md:justify-center tall:md:gap-y-1 tall:md:pl-0">
             <h1 className="text-xs text-brand-yellow tall:md:text-sm" style={poppins}>{c.draft.title}</h1>
             <Steps at={dealing ? 1 : 0} />
           </div>

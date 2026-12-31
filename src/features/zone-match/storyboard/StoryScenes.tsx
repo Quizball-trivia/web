@@ -6,6 +6,7 @@
  * whose server clock the scene controls, and each seat sees exactly what the server's seat view (seatView) lets it see.
  */
 
+import { NO_SIGNALS } from '@/features/room/roomSignals';
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -181,11 +182,19 @@ function StoryResults({ view }: { view: ZoneMatchServerView }) {
   const ctx = useContext(RoomCtx);
   const mine = ctx?.as === 'opponent' ? 'opponent' : 'player';
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
+  // The sample match has a score, not the goals behind it: the last of them, and a category that went well.
+  const { score } = view.match;
+  const scorer = (view.match.shootout ? score.player >= score.opponent : verdict?.winner !== 'opponent') ? ('player' as const) : ('opponent' as const);
+  const [strong, other] = [view.categories[0], view.categories[1] ?? view.categories[0]];
+  // (In a win over the pitch the goal that decided it is the one past the loser's last.)
+  const loser = scorer === 'player' ? 'opponent' : 'player';
+  const then = view.match.shootout ? score : { ...score, [scorer]: score[loser] + 1 };
+  const goals = score[scorer] > 0 ? [{ duelNo: 1, scorer, score: then, state: { ...view.match, roundCategory: other ?? null } }] : [];
   const [you, them] = [roomSeat(mine), roomSeat(mine === 'player' ? 'opponent' : 'player')];
   return (
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
       <WinSceneGate winner={verdict ? verdict.winner : fullTimeWinner(view.match)} player={you} opponent={them}>
-        <FullTime state={view.match} player={you} opponent={them} onPlayAgain={noop} playAgainLabel="findNew" onExit={noop} verdict={verdict} />
+        <FullTime state={view.match} player={you} opponent={them} goals={goals} best={strong ? { category: strong, answered: 4, correct: 3 } : null} onPlayAgain={noop} playAgainLabel="findNew" onExit={noop} verdict={verdict} />
       </WinSceneGate>
     </ZoneLoadoutsContext.Provider>
   );
@@ -264,6 +273,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       question: null,
       categories: full.categoryPool,
       end: as === 'opponent' ? flipEnd(end ?? null) : end ?? null,
+      canSkip: true,
       idleForfeitAt: idleForfeitIn === undefined ? null : scene.base + idleForfeitIn * 1000,
       chosenCategories: chosenCategories ?? Boolean(full.draft),
       ...(items ? {
@@ -296,7 +306,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
   const room = useMemo(
     () => ({
       snapshot, error, fatal: null, clearError: noop, connected: true, inFlight: [], retained: [], send: noop, resendRetained: noop,
-      leave: noop, report: noop, nowMs, principal: { kind: 'member', userId: `story-${mySeat}` }, guestStatus: 'ok', resync: noop, isSlotPending: () => false, isSlotBusy: () => false,
+      leave: noop, report: noop, nowMs, principal: { kind: 'member', userId: `story-${mySeat}` }, guestStatus: 'ok', resync: noop, isSlotPending: () => false, isSlotBusy: () => false, rival: NO_SIGNALS, signal: noop,
     }) as unknown as RoomConnection<ZoneMatchCommand>,
     [snapshot, error, mySeat, nowMs],
   );
