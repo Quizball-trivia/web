@@ -234,7 +234,8 @@ export function finalOnTheLine(tournament: Auction2Tournament, fixture: Auction2
   return upper.position <= 2 && lower.position > 2 && upper.points - lower.points <= 3;
 }
 
-const SPECTACULAR_STYLES = ['bicycle', 'solo', 'chip', 'screamer'];
+/** The goals worth a headline, and the ones in the running for goal of the tournament. */
+export const SPECTACULAR_STYLES: readonly string[] = ['bicycle', 'solo', 'chip', 'screamer', 'volley', 'curler', 'panenka', 'top_corner'];
 
 /**
  * The goal of the tournament. Points: a goalkeeper's goal 10, a spectacular one

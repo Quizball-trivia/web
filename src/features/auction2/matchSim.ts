@@ -169,7 +169,10 @@ function cuesFor(events: Auction2MatchEvent[], teams: [SimTeam, SimTeam], sideOf
     const at = Math.round(((event.minute / 90) * fillerMs) / PASS_MS);
     const r = (n: number) => noise(seed, event.minute * 11 + side, 60 + n);
     const wide = r(0) < 0.5 ? -1 : 1;
-    const from = (team: 0 | 1, line: PositionGroup, salt: number) => indexOfPlayer(teams[team], null, line, event.minute + salt, seed);
+    // Nobody who has been sent off by then: he is not on the pitch to get the ball.
+    const gone = (team: 0 | 1) => events.filter((red) => red.type === 'red' && sideOf(red) === team && red.minute <= event.minute)
+      .map((red) => teams[team].players.findIndex((player) => player.id === red.playerId));
+    const from = (team: 0 | 1, line: PositionGroup, salt: number) => indexOfPlayer(teams[team], null, line, event.minute + salt, seed, gone(team));
     const list: [number, Cue][] = [];
     if (event.type === 'corner') {
       const flag: Cue = { side, index, u: 99, y: 50 + wide * 48 };
@@ -450,6 +453,9 @@ const LONG_MOVES = ['layoff', 'cut_inside', 'carry', 'half_volley'] as const;
 const CORNER_MOVES = ['near_post', 'far_post', 'edge_volley', 'short'] as const;
 const HEADED_CORNERS = ['near_post', 'far_post', 'short'] as const;
 
+/** Goals with a move of their own. Any other style, one a newer server made up included, is built like an ordinary chance. */
+const STYLED_MOVES: readonly string[] = ['bicycle', 'solo', 'chip', 'screamer', 'volley', 'curler', 'keeper_error'];
+
 /** Which of the ways to get there this chance is played as: the name of its move. */
 export function moveNameOf(script: Pick<MatchScript, 'seed' | 'tactics'>, entry: Pick<Highlight, 'event' | 'side' | 'variant'>): string {
   const { event, side, variant } = entry;
@@ -463,12 +469,12 @@ export function moveNameOf(script: Pick<MatchScript, 'seed' | 'tactics'>, entry:
   if (event.keeperUp) return pick(CORNER_MOVES.slice(0, 2), 1);
   // A header is met in the six-yard box, never at the edge.
   if (how === 'corner' && event.style !== 'bicycle') return pick(event.style === 'header' ? HEADED_CORNERS : CORNER_MOVES, 1);
-  if (event.style && event.style !== 'header' && event.style !== 'scramble') return event.style;
+  if (event.style && STYLED_MOVES.includes(event.style)) return event.style;
   if (how === 'long_shot') return pick(LONG_MOVES, 1);
   // A header needs a cross; a scramble is a first shot parried and bundled in.
   if (event.style === 'scramble') return 'rebound';
   // (Nobody goes round the keeper and has it saved.)
-  const list = event.style === 'header' ? MOVES_OF.cross : (event.kind ? MOVES_OF[event.kind] : OPEN_MOVES).filter((move) => move !== 'round_keeper' || event.type === 'goal');
+  const list = event.style === 'header' ? MOVES_OF.cross : ((event.kind && MOVES_OF[event.kind]) || OPEN_MOVES).filter((move) => move !== 'round_keeper' || event.type === 'goal');
   // Every other time a side attacks the way it set out to, when the chance allows it.
   const own = script.tactics ? MOVE_OF_TACTIC[script.tactics[side]] : undefined;
   if (own && list.includes(own) && variant % 2 === 0) return own;

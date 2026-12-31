@@ -264,4 +264,23 @@ describe('match simulation', () => {
     expect([...new Set(jumps)].slice(0, 40)).toEqual([]);
     expect([...seen].sort()).toEqual(expect.arrayContaining(['cross', 'switch', 'through', 'long_ball', 'counter', 'round_keeper', 'one_two', 'combination', 'solo', 'rebound', 'press', 'cutback', 'overlap', 'layoff', 'cut_inside', 'carry', 'half_volley', 'short', 'volley', 'curler', 'red']));
   }, 30_000);
+
+  it('plays a goal of a kind it does not know as an ordinary one', () => {
+    for (const style of ['panenka', 'top_corner', 'invented'] as Auction2GoalStyle[]) {
+      const script = scriptOf(matchWith([{ minute: 30, seatId: homeSeatId, type: 'goal', style, ...manOf(homeSeatId, 'FWD') }]));
+      const [entry] = script.highlights;
+      expect(frameAt(script, script.teams.map(formationSpots), entry.startMs + 1000).dots).toHaveLength(22);
+    }
+  });
+
+  it('never gives the ball to a man who has been sent off', () => {
+    for (const at of [0, 1, 2, 3]) {
+      const man = manOf(homeSeatId, 'DEF', at);
+      const stops = (['corner', 'offside', 'yellow'] as const).flatMap((type, n) => Array.from({ length: 4 }, (_, k): Auction2MatchEvent => ({ minute: 14 + n * 24 + k * 6, seatId: awaySeatId, type, ...manOf(awaySeatId, 'MID') })));
+      const script = scriptOf(matchWith([{ minute: 5, seatId: homeSeatId, type: 'red', ...man }, ...stops]), 120_000);
+      const index = script.teams[0].players.findIndex((player) => player.id === man.playerId);
+      expect(script.cues.size).toBeGreaterThan(10);
+      for (const cue of script.cues.values()) for (const who of [cue, cue.with]) expect(who?.side === 0 && who.index === index).toBe(false);
+    }
+  });
 });

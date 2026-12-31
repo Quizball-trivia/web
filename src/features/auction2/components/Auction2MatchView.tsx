@@ -12,6 +12,7 @@ import { MomentTheatre } from '@/features/zone-match/dark-arts/host/MomentTheatr
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { buildMatchScript, clockAt, kickOutcome, redShownAt, scoreAt, shootoutClock, shootoutRows, SHOOTOUT_INTRO_MS, statAt, underReview, VAR_VERDICT, walksOff, type SimTeam } from '../matchSim';
+import { SPECTACULAR_STYLES } from '../logic';
 import { lineBySlot } from '../positions';
 import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2MatchStats, Auction2Odds, Auction2Seat, Auction2State, PositionGroup } from '../types';
 import { KickoffTactics, TacticsStrip, type MatchTactics } from './Auction2MatchTactics';
@@ -61,7 +62,6 @@ const STYLE_KEY = {
   header: 'auction2.styleHeader', keeper_error: 'auction2.styleKeeperError', scramble: 'auction2.styleScramble',
   volley: 'auction2.styleVolley', curler: 'auction2.styleCurler', panenka: 'auction2.stylePanenka', top_corner: 'auction2.styleTopCorner',
 } as const satisfies Record<Auction2GoalStyle, string>;
-const SPECTACULAR = ['bicycle', 'solo', 'chip', 'screamer', 'volley', 'curler', 'panenka', 'top_corner'];
 /** A newer server can name a kind of goal this page has never heard of: then it is simply a goal. */
 const styleKey = (event: Auction2MatchEvent) => (event.style && event.style in STYLE_KEY ? STYLE_KEY[event.style] : null);
 
@@ -179,7 +179,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
     : !freshGoal.ownGoal && freshGoal.playerId && shown.filter((entry) => entry.event.type === 'goal' && !entry.event.ownGoal && entry.event.playerId === freshGoal.playerId).length === 3 ? t('auction2.hatTrick')
       : freshGoal.minute >= 88 && lead === 1 ? t('auction2.lateWinner')
         : freshGoal.minute >= 88 && lead === 0 ? t('auction2.lateEqualiser')
-          : styleKey(freshGoal) && SPECTACULAR.includes(freshGoal.style!) ? `${t(styleKey(freshGoal)!)}!` : null;
+          : styleKey(freshGoal) && SPECTACULAR_STYLES.includes(freshGoal.style!) ? `${t(styleKey(freshGoal)!)}!` : null;
   // A sending-off changes the match: it takes the whole screen from the moment the card is up.
   const sending = clock.highlight?.event.type === 'red' && !shootout && elapsed >= redShownAt(clock.highlight) ? clock.highlight : null;
   const sentOff = (seatId: string) => shown.filter((entry) => entry.event.type === 'red' && entry.event.seatId === seatId).length;
