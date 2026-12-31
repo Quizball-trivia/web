@@ -3990,8 +3990,8 @@
       "friendsLine": "Open a room, share the code"
     },
     "weekly": "{n} this week",
-    "dailyBadgeNew": "Daily · New today",
-    "dailyBadgeDone": "Daily · Done",
+    "dailyBadgeNew": "Daily",
+    "dailyBadgeDone": "Done",
     "boardGames": "Board games",
     "boardGamesHint": "Take turns on the board with friends or an online opponent."
   },
