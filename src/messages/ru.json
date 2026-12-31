@@ -3452,7 +3452,7 @@
     "ftTacticAgainst": "Тактика соперника сработала против тебя ({name}): {tactic}, ⚽ × {count}",
     "ftTacticOther": "Тактика сработала ({name}): {tactic}, ⚽ × {count}",
     "ftEdgeMine": "Твоя тактика была лучше",
-    "ftEdgeOther": "Лучшую тактику выбрал соперник: {name}",
+    "ftEdgeOther": "Лучшую тактику выбрал: {name}",
     "videoMake": "Сохранить гол как видео",
     "videoMaking": "Готовим видео…",
     "videoSend": "Поделиться видео",

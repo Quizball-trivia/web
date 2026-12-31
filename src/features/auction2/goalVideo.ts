@@ -66,15 +66,34 @@ function badge(ctx: CanvasRenderingContext2D, image: HTMLImageElement | null, x:
   ctx.restore();
 }
 
-/** The crowd, put on the recording only: nothing is heard while it is made. Null when the browser cannot. */
-async function crowdTrack(shotAtMs: number): Promise<{ track: MediaStreamTrack; start: () => void; stop: () => void } | null> {
+/** A picture, a font or a sound that does not come in this long is done without: the video matters more. */
+const ASSET_MS = 4000;
+const within = <T>(work: Promise<T>): Promise<T | null> => new Promise((resolve) => {
+  const timer = window.setTimeout(() => resolve(null), ASSET_MS);
+  work.then(resolve, () => resolve(null)).finally(() => window.clearTimeout(timer));
+});
+
+/** The crowd, put on the recording only: nothing is heard while it is made. Null when the browser cannot, or it takes too long. */
+async function crowdTrack(shotAtMs: number, signal: AbortSignal): Promise<{ track: MediaStreamTrack; start: () => void; stop: () => void } | null> {
   let context: AudioContext | null = null;
+  // Given up on when the page is left, or after the wait: then everything it opened is closed at once.
+  const control = new AbortController();
+  const giveUp = () => control.abort();
+  const timer = window.setTimeout(giveUp, ASSET_MS);
+  signal.addEventListener('abort', giveUp);
   try {
-    context = new AudioContext();
-    const audio = context;
+    const audio = context = new AudioContext();
     const out = audio.createMediaStreamDestination();
-    const [build, roar] = await Promise.all([SOUND_FILES.crowdBuild, SOUND_FILES.openingCrowdRoar].map(async (url) => audio.decodeAudioData(await (await fetch(url)).arrayBuffer())));
-    await audio.resume();
+    const load = async () => {
+      const buffers = await Promise.all([SOUND_FILES.crowdBuild, SOUND_FILES.openingCrowdRoar].map(async (url) => audio.decodeAudioData(await (await fetch(url, { signal: control.signal })).arrayBuffer())));
+      await audio.resume();
+      return buffers;
+    };
+    const [build, roar] = await Promise.race([load(), new Promise<never>((_, reject) => {
+      if (signal.aborted) giveUp();
+      if (control.signal.aborted) reject(new Error('stopped'));
+      control.signal.addEventListener('abort', () => reject(new Error('stopped')));
+    })]);
     const at = (buffer: AudioBuffer, delayS: number, volume: number, forS?: number) => {
       const source = audio.createBufferSource();
       const gain = audio.createGain();
@@ -91,6 +110,9 @@ async function crowdTrack(shotAtMs: number): Promise<{ track: MediaStreamTrack; 
   } catch {
     void context?.close().catch(() => undefined);
     return null;
+  } finally {
+    window.clearTimeout(timer);
+    signal.removeEventListener('abort', giveUp);
   }
 }
 
@@ -107,9 +129,9 @@ export async function recordGoalVideo({ script, highlight, colors, text, type, o
   const ctx = canvas.getContext('2d'), pitchCtx = pitch.getContext('2d');
   if (!ctx || !pitchCtx) throw new Error('no canvas');
   const [logo, sound] = await Promise.all([
-    loadImage('/assets/brand/quizball-icon-512.png'),
-    crowdTrack(highlight.buildMs + highlight.shotMs),
-    document.fonts?.load(`800 60px Poppins`).catch(() => undefined),
+    within(loadImage('/assets/brand/quizball-icon-512.png')),
+    crowdTrack(highlight.buildMs + highlight.shotMs, signal),
+    document.fonts ? within(document.fonts.load('800 60px Poppins')) : null,
   ]);
   if (signal.aborted) { sound?.stop(); throw new Error('stopped'); }
   const page = token('surface-page'), yellow = token('brand-yellow'), green = token('brand-green'), red = token('brand-red-soft');
@@ -157,11 +179,10 @@ export async function recordGoalVideo({ script, highlight, colors, text, type, o
   if (sound) stream.addTrack(sound.track);
   const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5_000_000 });
   const parts: Blob[] = [];
-  const done = new Promise<void>((resolve, reject) => {
-    recorder.ondataavailable = (event) => { if (event.data.size > 0) parts.push(event.data); };
-    recorder.onstop = () => resolve();
-    recorder.onerror = () => reject(new Error('recorder'));
-  });
+  let broken = false;
+  recorder.ondataavailable = (event) => { if (event.data.size > 0) parts.push(event.data); };
+  // (A recorder that fails stops as well, so this always comes.)
+  const done = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
   let raf = 0;
   try {
     recorder.start();
@@ -171,9 +192,10 @@ export async function recordGoalVideo({ script, highlight, colors, text, type, o
       // A page in the background is not drawn: half a video is no video.
       const hidden = () => { if (document.hidden) finish(() => reject(new Error('hidden'))); };
       const stop = () => finish(() => reject(new Error('stopped')));
-      const finish = (end: () => void) => { document.removeEventListener('visibilitychange', hidden); signal.removeEventListener('abort', stop); end(); };
+      const finish = (end: () => void) => { document.removeEventListener('visibilitychange', hidden); recorder.onerror = () => { broken = true; }; signal.removeEventListener('abort', stop); end(); };
       document.addEventListener('visibilitychange', hidden);
       signal.addEventListener('abort', stop);
+      recorder.onerror = () => { broken = true; finish(() => reject(new Error('recorder'))); };
       const tick = () => {
         const ms = performance.now() - startedAt;
         try { draw(ms); } catch (error) { finish(() => reject(error)); return; }
@@ -181,10 +203,14 @@ export async function recordGoalVideo({ script, highlight, colors, text, type, o
         if (ms >= lengthMs + END_MS) finish(resolve);
         else raf = window.requestAnimationFrame(tick);
       };
-      raf = window.requestAnimationFrame(tick);
+      // (He may have left the tab, or the page, while the pictures and sounds were fetched.)
+      if (signal.aborted) stop();
+      else if (document.hidden) hidden();
+      else raf = window.requestAnimationFrame(tick);
     });
-    recorder.stop();
+    if (recorder.state !== 'inactive') recorder.stop();
     await done;
+    if (broken) throw new Error('recorder');
   } finally {
     window.cancelAnimationFrame(raf);
     if (recorder.state !== 'inactive') recorder.stop();

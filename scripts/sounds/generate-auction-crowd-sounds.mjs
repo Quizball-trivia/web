@@ -7,8 +7,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const OUT = new URL('../../public/sounds/auction/crowd/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../../public/sounds/auction/crowd/', import.meta.url));
 /**
  * seconds, prompt, prompt influence, and how the take was cut. Every take is different: the ones in the repo were the
  * best of four (the swell has to rise all through, the penalty has to be a crowd and not one voice).
