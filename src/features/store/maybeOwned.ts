@@ -9,7 +9,7 @@ const refused = (error: unknown) => error instanceof ApiError && [400, 404, 409]
 const isOwned = (error: unknown) => error instanceof ApiError && (error.data as { code?: unknown } | null)?.code === "already_owned";
 
 /** Looks and match items are bought a single time; tickets and the like again and again. */
-const once = (slug: string) => /^(avatar|zm|card_anim|profile)_/.test(slug);
+const once = (slug: string) => /^(avatar|zm|card_anim|profile|s3_star)_/.test(slug);
 
 /** Follows a coin purchase to its answer. */
 export async function noted<T>(slug: string, request: Promise<T>): Promise<T> {

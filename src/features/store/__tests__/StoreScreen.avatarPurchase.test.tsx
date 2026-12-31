@@ -97,10 +97,12 @@ it("lists no Cup Draw, no Shmanini packs and no Season Pass while their switches
 
 it("shows the groups as tabs with the first one open", () => {
   const { container } = renderStore("");
-  const first = container.querySelector('[data-store-group="celebrations"]')!;
+  const first = container.querySelector('[data-store-group="kitBag"]')!;
   expect(container.querySelector('[data-dressing-nav="premium"]')).toBeNull();
   expect(first).toHaveAttribute("aria-pressed", "true");
-  expect(container.querySelector('[data-dressing-section="celebrations"]')).toBeVisible();
+  expect(container.querySelector('[data-dressing-section="jerseys"]')).toBeVisible();
+  // No star outfits for this player: their tab is not there.
+  expect(container.querySelector('[data-store-group="stars"]')).toBeNull();
   // Nothing of the Toxic Cards while none are on sale.
   expect(container.querySelector('[data-store-group="toxic"]')).toBeNull();
 });

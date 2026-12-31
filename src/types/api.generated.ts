@@ -4184,6 +4184,7 @@ export interface paths {
                                 priceCents: number;
                                 quoteHash: string;
                                 standardPriceCents: number;
+                                coinPrice: number | null;
                                 claimed: boolean;
                                 claimRefunded: boolean;
                             }[];

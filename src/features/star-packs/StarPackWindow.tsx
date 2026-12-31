@@ -2,23 +2,25 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Target } from "lucide-react";
 
 import { AvatarLayers } from "@/components/AvatarLayers";
 import { FigureItemIcon } from "@/components/AvatarFigure";
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLocale } from "@/contexts/LocaleContext";
+import { CoinTopUp } from "@/features/store/coins/CoinTopUp";
 import { useBuyer } from "@/features/store/coins/LinePreview";
+import { maybeOwned } from "@/features/store/maybeOwned";
 import { StadiumPhoto } from "@/features/stadiums/StadiumPhoto";
 import { ballImage } from "@/features/zone-match/zoneMatch.ballSkin";
 import { getAvatarPart, getSkinPart } from "@/lib/avatars/parts";
 import { cn } from "@/lib/utils";
 import type { AvatarCustomization } from "@/types/game";
-import { shirtName, starItemId, starName, type StarPack } from "./catalog";
+import { shirtName, starItemId, starName, starSlug, type StarPack } from "./catalog";
 import { starLook } from "./look";
 import { StarCelebration, StarScene } from "./StarFigure";
-import { Usd } from "./StarShelf";
+import { StarPrice, StarProgress } from "./StarPrice";
 import { useWearStarPack } from "./useWearStarPack";
 
 const BUTTON = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow px-4 text-base font-bold text-black transition-opacity disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
@@ -55,11 +57,41 @@ const Picture = ({ src, className }: { src: string; className: string }) => (
   <img src={src} alt="" draggable={false} className={className} />
 );
 
+export interface StarBuy {
+  price: number;
+  /** Null: unknown yet, the store has the last word. */
+  coins: number | null;
+  busy: boolean;
+  confirm: () => void;
+  /** The player's goal: what they save their coins for. */
+  saving: boolean;
+  save: (on: boolean) => void;
+  /** On the way to a coin pack. */
+  toCoins: () => void;
+}
+
+/** Not enough coins yet: how far they go, saving for it, and the coins that are missing. */
+function Short({ pack, buy, coins }: { pack: StarPack; buy: StarBuy; coins: number }) {
+  const { t, locale } = useLocale();
+  return (
+    <div data-star-short>
+      <div className="mb-3 flex items-center gap-3">
+        <StarProgress coins={coins} price={buy.price} label={starName(pack, locale)} className="min-w-0 flex-1" />
+        <button type="button" aria-pressed={buy.saving} onClick={() => buy.save(!buy.saving)} data-star-save
+          className={cn("flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", buy.saving ? "bg-white text-black" : "bg-raised text-white")}>
+          {buy.saving ? <Check aria-hidden className="size-4" strokeWidth={3} /> : <Target aria-hidden className="size-4" />}{t(buy.saving ? "starPacks.goal" : "starPacks.save")}
+        </button>
+      </div>
+      <CoinTopUp short={buy.price - coins} coins={coins} itemSlug={starSlug(pack)} place="store" priced offerOnly onLeave={buy.toCoins} />
+    </div>
+  );
+}
+
 /**
- * One Star Pack, the same from every place: the star celebrating in either shirt and everything inside. `buy`: at this
- * price; `yours`: already the player's (just paid, or opened again), to put on in one tap.
+ * One star outfit, the same from every place: the star celebrating in either shirt and everything inside. `buy`: for
+ * this many coins; else it is already the player's (just bought, or opened again), to put on in one tap.
  */
-export function StarPackWindow({ pack, shirt: first, buy, onClose }: { pack: StarPack; shirt: number; buy?: { cents: number; busy: boolean; /** On the way to Stripe: it can't be closed. */ locked: boolean; confirm: () => void } | null; onClose: () => void }) {
+export function StarPackWindow({ pack, shirt: first, buy, onClose }: { pack: StarPack; shirt: number; buy?: StarBuy | null; onClose: () => void }) {
   const { t, locale } = useLocale();
   const { skin } = useBuyer();
   const [shirt, setShirt] = useState(first);
@@ -71,12 +103,14 @@ export function StarPackWindow({ pack, shirt: first, buy, onClose }: { pack: Sta
   const head = [t(has("facialHair") ? "starPacks.hairBeard" : "starPacks.hair"), ...(has("earwear") ? [t("starPacks.earring")] : [])].join(", ");
   // The shirt it is opened in stays first.
   const shirts = [first, ...pack.shirts.map((_, i) => i).filter((i) => i !== first)];
-  const close = () => { if (!buy?.locked) onClose(); };
+  const close = () => { if (!buy?.busy) onClose(); };
   // Back to the card it was opened from.
   const [from] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
-  const action = buy ? (
+  // While it is being bought, or may have been unheard, the balance may already be the one after it: the store says.
+  const short = buy && !buy.busy && buy.coins !== null && buy.coins < buy.price && !maybeOwned(starSlug(pack)) ? buy.coins : null;
+  const action = buy && short !== null ? <Short pack={pack} buy={buy} coins={short} /> : buy ? (
     <button type="button" disabled={busy} onClick={buy.confirm} className={BUTTON} data-star-buy>
-      {buy.busy && <Loader2 aria-hidden className="size-4 animate-spin" />}<span>{t("starPacks.getPack")} · <Usd cents={buy.cents} /></span>
+      {buy.busy && <Loader2 aria-hidden className="size-4 animate-spin" />}<span>{t("starPacks.getPack")}</span><StarPrice price={buy.price} size={22} />
     </button>
   ) : worn ? (
     <Link href="/play" onClick={onClose} className={BUTTON} data-star-play>{t("starPacks.playNow")}</Link>
@@ -88,16 +122,17 @@ export function StarPackWindow({ pack, shirt: first, buy, onClose }: { pack: Sta
   return (
     <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
       <DialogContent aria-describedby={undefined} onCloseAutoFocus={(event) => { event.preventDefault(); if (from?.isConnected) from.focus(); }} data-star-window={pack.id} data-star-state={buy ? "buy" : worn ? "worn" : "yours"}
-        className="flex max-h-[calc(100dvh-1.5rem)] flex-col gap-0 overflow-hidden rounded-xl border-0 bg-store-card p-0 font-poppins text-white sm:max-w-[420px] md:max-w-[820px] [&>button:last-child]:hidden">
+        className="flex max-h-[calc(100dvh-1.5rem)] flex-col gap-0 overflow-hidden rounded-xl border-0 bg-store-card p-0 font-poppins text-white sm:max-w-[420px] md:grid md:max-w-[820px] md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] [&>button:last-child]:hidden">
         <ModalCloseButton label={t("common.close")} onClose={close} className="right-3 top-3 z-10 size-11 rtl:left-3 rtl:right-auto" />
-        <div className="min-h-0 flex-1 overflow-y-auto md:grid md:grid-cols-2">
-          <div className="relative h-[min(310px,38dvh)] md:h-full md:min-h-[500px]"><StarScene pack={pack} shirt={shirt} skin={skin} live wide /></div>
-          <div className="flex flex-col p-4 md:p-6 md:pt-16">
+        {/* On a phone the star scrolls with what is inside; wider, they stand side by side. */}
+        <div className="min-h-0 flex-1 overflow-y-auto md:contents">
+          <div className="relative h-[min(310px,38dvh)] md:row-span-2 md:h-full md:min-h-[min(500px,calc(100dvh-1.5rem))]"><StarScene pack={pack} shirt={shirt} skin={skin} live wide /></div>
+          <div className="flex flex-col p-4 md:min-h-0 md:overflow-y-auto md:p-6 md:pt-16">
             <DialogTitle className="flex items-center gap-2 text-2xl font-extrabold leading-tight">
               {!buy && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-green"><Check aria-hidden className="size-4 text-black" strokeWidth={4} /></span>}
               {starName(pack, locale)}
             </DialogTitle>
-            {!buy && <p className="mt-1.5 text-sm leading-snug text-white/80" role="status">{t(worn ? "starPacks.wearing" : "starPacks.yours")}</p>}
+            {!buy && <p className="mt-1.5 text-sm leading-snug text-white/70" role="status">{t(worn ? "starPacks.wearing" : "starPacks.yours")}</p>}
             {pack.shirts.length > 1 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {shirts.map((i) => (
@@ -119,11 +154,9 @@ export function StarPackWindow({ pack, shirt: first, buy, onClose }: { pack: Sta
               <Tile label={t("starPacks.ball")} padded><Picture src={ballImage(starItemId(pack))} className="h-full" /></Tile>
               <Tile label={t("starPacks.stadium")}><StadiumPhoto id={starItemId(pack)} /></Tile>
             </ul>
-            <div className="hidden flex-1 md:block" />
-            <div className="mt-6 hidden md:block">{action}</div>
           </div>
         </div>
-        <div className="border-t border-white/10 p-4 md:hidden">{action}</div>
+        <div className="border-t border-line p-4 md:col-start-2 md:border-0 md:p-6 md:pt-0">{action}</div>
       </DialogContent>
     </Dialog>
   );

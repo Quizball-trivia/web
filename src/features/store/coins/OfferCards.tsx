@@ -323,8 +323,7 @@ function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, 
   );
 }
 
-/** Everything sold for real money: the bundles side by side, then the coin packs; one bundle alone shares its row with them where there is room. */
-export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: {
+export interface OfferRowsProps {
   chests: readonly ChestView[];
   packs: readonly CoinPackView[];
   offerBySlug: ReadonlyMap<string, RealMoneyOffer>;
@@ -332,7 +331,10 @@ export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest
   disabled: (slug: string) => boolean;
   onChest: (chest: ChestView, offer: RealMoneyOffer | undefined) => void;
   onPack: (pack: CoinPackView, offer: RealMoneyOffer | undefined) => void;
-}) {
+}
+
+/** Everything sold for real money: the bundles side by side, then the coin packs; one bundle alone shares its row with them where there is room. */
+export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: OfferRowsProps) {
   const row = useRef<HTMLDivElement>(null);
   const turn = useTease(row, chests.length, packs.length);
   const beside = chests.length === 1 && packs.length > 0;
