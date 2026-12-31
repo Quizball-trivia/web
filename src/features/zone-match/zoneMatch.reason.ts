@@ -1,18 +1,19 @@
 /**
- * Why the ball moved: the cause → effect line shown with every duel result — in the 3D view (✓ / ✗ over each player,
- * an arrow along the pitch with this label) and on the 2D result card, so the two always agree. Everything is read off
- * the settled duel (outcome, outcomeFrom, outcomeNote, the answers, the result cards); no rule is re-derived here.
+ * What a duel's result means: one short line under its title (who has the ball now and which way it went), with ✓ / ✗
+ * over each player and an arrow along the pitch. Everything is read off the settled duel (outcome, outcomeFrom,
+ * outcomeNote, the answers, the result cards); no rule is re-derived here. A result a playstyle changed (matches from
+ * before they were removed) says how, cause then effect.
  */
 
 import type { CardId, OutcomeNote } from './zoneMatch.cards';
 import { GLOVES_SAVE_NOTE, type MatchState } from './zoneMatch.machine';
-import { counted, fill, zoneMatchCopy } from './zoneMatch.copy';
+import { counted, fill, zoneMatchCopy, type ZoneMatchCopy } from './zoneMatch.copy';
 import { MATCH_ROUNDS, mirrorZone, otherZoneSide, pitchColumn, type AttackZone, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 
 export type Mark = 'right' | 'wrong' | null;
 
 export interface OutcomeReason {
-  /** e.g. "You got it, they missed — clean steal: +1 zone". */
+  /** e.g. "They move closer to your goal"; empty for a goal (the screen says who scored). */
   line: string;
   /** Who answered right / wrong (null: no question was played, e.g. a Goalkeeper Gloves save). */
   marks: Record<ZoneSide, Mark>;
@@ -59,6 +60,24 @@ export interface ReasonInput {
   last?: boolean;
   /** The cards that moved this result (the result card's chips). */
   results: { card: CardId; side: ZoneSide }[];
+}
+
+/** Who has the ball now and which way it went, in one short line. */
+function plainLine(outcome: BattleOutcome, c: ZoneMatchCopy, { gainer, forward }: { gainer: ZoneSide; forward: boolean }): string {
+  const p = c.reason.plain;
+  const mine = gainer === 'player';
+  switch (outcome.kind) {
+    case 'goal':
+      // The title and who scored say it.
+      return '';
+    case 'advance':
+      return mine ? p.closerYou : p.closerThem;
+    case 'turnover':
+      // (That it changed hands is the title.)
+      return forward ? (mine ? p.closerYou : p.closerThem) : mine ? p.takeYou : p.takeThem;
+    default:
+      return mine ? p.nextYou : p.nextThem;
+  }
 }
 
 export function describeOutcome(from: Possession, outcome: BattleOutcome, input: ReasonInput, locale = 'en'): OutcomeReason {
@@ -149,6 +168,7 @@ export function describeOutcome(from: Possession, outcome: BattleOutcome, input:
   }
   // Both missed: the result card's title says that already, so the line only adds what it means.
   const lead = outcome.kind === 'bothWrong' ? `${effect.charAt(0).toLocaleUpperCase(locale)}${effect.slice(1)}` : fill(r.line, { cause, effect });
-  const line = extras.length ? fill(r.withExtras, { line: lead, extras: extras.join(', ') }) : lead;
+  const byCard = input.results.length > 0 || (input.note !== null && input.note !== 'out-of-numerics') || outcome.kind === 'held';
+  const line = byCard ? (extras.length ? fill(r.withExtras, { line: lead, extras: extras.join(', ') }) : lead) : plainLine(outcome, c, { gainer, forward: toColumn !== fromColumn });
   return { line, marks, fromColumn, toColumn, side: gainer, kind, zones };
 }

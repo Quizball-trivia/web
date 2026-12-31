@@ -84,6 +84,9 @@ export interface TackleSpec {
   /** Start spots in the tackle's frame (runner attacking +x from `origin`). */
   canon: { runner: { x: number; z: number }; defender: { x: number; z: number } };
 }
+/** A moment of a result with a sound of its own: the boot on the ball, the net, the keeper's gloves, wide, a tackle. */
+export type ZoneCue = 'kick' | 'goal' | 'save' | 'miss' | 'tackle';
+
 export interface Script {
   kind: string;
   /** After this every actor and the ball settle; Infinity = hold until the next step (a goal). */
@@ -97,6 +100,8 @@ export interface Script {
   fx?(t: number): ScriptFx;
   /** A goal's beats, in seconds from the script's start: the boot meets the ball, the ball meets the net. */
   beats?: GoalBeats;
+  /** What is heard, and when (seconds from the script's start). */
+  cues?: readonly (readonly [number, ZoneCue])[];
   /** A keeper's save: when his hands have it, in seconds from the script's start. */
   savedAt?: number;
   /** Played this many times faster than it is timed, until `paceUntil` (script seconds), then as timed; see `played`. */

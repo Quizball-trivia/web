@@ -287,7 +287,7 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
         {state.mcq && (
           <McqPanel state={state} mcq={state.mcq} now={now} revealed={state.battleStep === 'mcqReveal'} timeLeft={state.battleStep === 'mcq' ? Math.max(0, Math.ceil((state.mcq.deadline - now) / 1000)) : null} onAnswer={noop} />
         )}
-        {state.numeric && <NumericPanel numeric={state.numeric} dark={numericLightsOut(state, now)} opponentName={OPPONENT.name} onGuess={noop} />}
+        {state.numeric && <NumericPanel numeric={state.numeric} now={now} dark={numericLightsOut(state, now)} seats={{ player: PLAYER, opponent: OPPONENT }} onGuess={noop} />}
       </div>
     </div>
   );

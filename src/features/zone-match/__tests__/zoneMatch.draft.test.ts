@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CATEGORY_COUNT, CATEGORY_REVEAL_MS, DRAFT_BAN_MS, DRAFT_BAN_REVEAL_MS, DRAFT_BANS, DRAFT_DEAL_MS, DRAFT_LEAD_MS, IDLE, SHOWDOWN_MS, draftAvailable, draftBans, draftDealOrder,
+  CATEGORY_COUNT, DRAFT_BAN_MS, DRAFT_BAN_REVEAL_MS, DRAFT_BANS, DRAFT_DEAL_MS, DRAFT_LEAD_MS, IDLE, LINEUP_MS, SHOWDOWN_MS, draftAvailable, draftBans, draftDealOrder,
   reducer, type Category, type DraftState, type MatchState,
 } from '../zoneMatch.machine';
 import { HIDDEN_BAN, seatView } from '../zoneMatch.view';
@@ -69,10 +69,11 @@ describe('zone match draft: two bans each, then the deal', () => {
     expect([...dealt].sort()).toEqual(ids.slice(4).sort());
 
     const done = advance(dealing);
-    expect(done.stage).toBe('categories');
+    // Both hands have just been shown: straight to the coin toss.
+    expect(done.stage).toBe('lineup');
     expect(done.categories.player.map((c) => c.id)).toEqual(hands.player);
     expect(done.categories.opponent.map((c) => c.id)).toEqual(hands.opponent);
-    expect(done.advanceAt).toBe(dealing.advanceAt! + CATEGORY_REVEAL_MS);
+    expect(done.advanceAt).toBe(dealing.advanceAt! + LINEUP_MS);
   });
 
   it('shuffles: the hands differ from deal to deal', () => {

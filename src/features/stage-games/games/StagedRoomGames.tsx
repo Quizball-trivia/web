@@ -26,6 +26,7 @@ import { sharedPlayerScreens } from '@/features/shared-player/SharedPlayerRoom';
 import type { SharedPlayerCommand, SharedPlayerResult, SharedPlayerView } from '@/features/shared-player/sharedPlayer.view';
 import type { StageCue } from '@/features/stage/stageCue';
 import type { ClubView } from '@/features/wordgames/ClubTile';
+import { NO_SIGNALS } from '@/features/room/roomSignals';
 import type { RoomConnection } from '@/features/wordgames/RoomGameShell';
 import { Frame } from '@/features/wordgames/ui';
 import type { Locale } from '@/lib/i18n/locale';
@@ -50,8 +51,8 @@ const inMs = (at: number, ms: number) => new Date(at + ms).toISOString();
 
 /** The room link the boards ask for, without a socket: answers are accepted and go nowhere. */
 export function stubRoom<C>(): RoomConnection<C> {
-  const link: Pick<RoomConnection<C>, 'send' | 'nowMs' | 'inFlight' | 'retained' | 'connected' | 'resendRetained' | 'leave' | 'report'> = {
-    send: () => true, nowMs: () => Date.now(), inFlight: 0, retained: null, connected: true, resendRetained: () => undefined, leave: () => undefined, report: () => true,
+  const link: Pick<RoomConnection<C>, 'send' | 'nowMs' | 'inFlight' | 'retained' | 'connected' | 'resendRetained' | 'leave' | 'report' | 'rival' | 'signal'> = {
+    send: () => true, nowMs: () => Date.now(), inFlight: 0, retained: null, connected: true, resendRetained: () => undefined, leave: () => undefined, report: () => true, rival: NO_SIGNALS, signal: () => undefined,
   };
   return link as RoomConnection<C>;
 }

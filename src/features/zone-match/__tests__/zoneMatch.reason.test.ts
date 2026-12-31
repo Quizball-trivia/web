@@ -14,29 +14,35 @@ const answered = (player: boolean, opponent: boolean, patch: Partial<ReasonInput
 });
 
 describe('outcome reasons', () => {
-  it('spells out a clean steal and its zone', () => {
+  it('says a clean steal in one plain line: which way the ball went', () => {
     const from = at('opponent', 'centre');
     const r = describeOutcome(from, resolveBattle(from, 'player', { cleanSteal: true }), answered(true, false));
-    expect(r.line).toBe('You got it, they missed — clean steal: +1 zone');
+    expect(r.line).toBe('You move closer to their goal');
     expect(r.marks).toEqual({ player: 'right', opponent: 'wrong' });
     expect(r).toMatchObject({ kind: 'forward', fromColumn: 1, toColumn: 2, side: 'player', zones: 1 });
   });
 
-  it('calls a steal near goal straight in', () => {
+  it('adds nothing to a goal: the title and the scorer say it', () => {
     const from = at('opponent', 'own');
     const r = describeOutcome(from, resolveBattle(from, 'player', { cleanSteal: true }), answered(true, false));
-    expect(r.line).toBe('You got it, they missed — clean steal near goal: straight in!');
+    expect(r.line).toBe('');
     expect(r).toMatchObject({ kind: 'goal', toColumn: 3 });
   });
 
   it('keeps the spot for a tiebreak win, both wrong and a Gloves save', () => {
     const from = at('opponent', 'centre');
-    expect(describeOutcome(from, resolveBattle(from, 'player'), answered(true, true, { tiebreak: true })).line).toBe('Both right · your number was closer — ball changes hands, same spot');
-    expect(describeOutcome(from, resolveBattle(from, null), answered(false, false)).line).toBe('Ball changes hands, same spot');
+    expect(describeOutcome(from, resolveBattle(from, 'player'), answered(true, true, { tiebreak: true })).line).toBe('You take the ball');
+    expect(describeOutcome(from, resolveBattle(from, null), answered(false, false)).line).toBe('Your ball next');
     const shot = at('opponent', 'opponent');
     const saved = describeOutcome(shot, resolveBattle(shot, 'player'), { note: GLOVES_SAVE_NOTE, answers: null, tiebreak: false, results: [] });
     expect(saved.line).toBe('Goalkeeper Gloves — saved — ball changes hands, same spot');
     expect(saved.marks).toEqual({ player: null, opponent: null });
+  });
+
+  it('says an advance from this seat, theirs as theirs', () => {
+    const line = (from: Possession) => describeOutcome(from, resolveBattle(from, from.attacker), answered(from.attacker === 'player', from.attacker === 'opponent')).line;
+    expect(line(at('player', 'own'))).toBe('You move closer to their goal');
+    expect(line(at('opponent', 'own'))).toBe('They move closer to your goal');
   });
 
   it('sends the ball to nobody after the last attack', () => {
