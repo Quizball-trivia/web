@@ -256,7 +256,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const toxic = useToxicItems();
   const toxicCounts = Object.fromEntries(TOXIC_SHELF_IDS.map((id) => [id, searchEnabled ? shownItems(TOXIC_SHELF[id], toxic).length : 0]));
   const ownsToxic = TOXIC_SHELF_IDS.some((id) => TOXIC_SHELF[id].some((item) => toxic.stateOf(item) !== "sale"));
-  // Members only. While it is not known yet the tab is there, so the Store doesn't open on another one first.
+  // Members only. While it is not known yet the tab is there, so the row doesn't shift and a link to it opens on it.
   const authLoading = useAuthStore((state) => state.status === "loading");
   const { data: starDeals, isLoading: starsLoading } = useStarDeals(searchEnabled);
   const starsShown = starsLoading || (authLoading && process.env.NEXT_PUBLIC_NATIVE_APP !== "1") || Boolean(starDeals?.length);

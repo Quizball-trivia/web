@@ -40,20 +40,20 @@ it("opens the matching group and catalogue from each player shortcut, including 
   window.history.replaceState(null, "", "/store");
 });
 
-it("opens on the star outfits, and shows the toxic tab last, only to who has it or was sent there", () => {
+it("opens on the shirts with the star outfits next, and shows the toxic tab last, only to who has it or was sent there", () => {
   const present = new Set(["star-outfits", "toxic-celebrations", "toxic-emotes", "celebrations", "tifos", "card-animations", "jerseys", "boots"]);
   const room = (unlisted?: ReadonlySet<string>) => <DressingRoom customization={{}} header={null} counts={{}} present={present} unlisted={unlisted} sections={Object.fromEntries([...present].map((id) => [id, id]))} />;
   const { container, rerender } = render(room(new Set(["toxic"])));
   const tabs = () => [...container.querySelectorAll("[data-store-group]")].map((el) => el.getAttribute("data-store-group"));
   const chips = () => [...container.querySelectorAll("[data-dressing-nav]")].map((el) => el.getAttribute("data-dressing-nav"));
   const section = () => container.querySelector("[data-dressing-section]");
-  expect(tabs()).toEqual(["stars", "kitBag", "celebrations"]);
-  // One section only: no chips to choose from.
-  expect(chips()).toEqual([]);
-  expect(section()).toHaveTextContent("star-outfits");
-  fireEvent.click(container.querySelector('[data-store-group="kitBag"]')!);
+  expect(tabs()).toEqual(["kitBag", "stars", "celebrations"]);
   expect(section()).toHaveTextContent("jerseys");
   expect(chips()).toEqual(["jerseys", "boots"]);
+  fireEvent.click(container.querySelector('[data-store-group="stars"]')!);
+  expect(section()).toHaveTextContent("star-outfits");
+  // One section only: no chips to choose from.
+  expect(chips()).toEqual([]);
   // Every animation that is not toxic is together.
   fireEvent.click(container.querySelector('[data-store-group="celebrations"]')!);
   expect(chips()).toEqual(["celebrations", "tifos", "card-animations"]);
@@ -63,11 +63,11 @@ it("opens on the star outfits, and shows the toxic tab last, only to who has it 
     expect(tabs()).toHaveLength(3);
     act(() => { window.location.hash = `#${old}`; window.dispatchEvent(new HashChangeEvent("hashchange")); });
     expect(section()).toHaveTextContent("toxic-celebrationstoxic-emotes");
-    expect(tabs()).toEqual(["stars", "kitBag", "celebrations", "toxic"]);
+    expect(tabs()).toEqual(["kitBag", "stars", "celebrations", "toxic"]);
   }
   window.history.replaceState(null, "", "/store");
   rerender(room());
-  expect(tabs()).toEqual(["stars", "kitBag", "celebrations", "toxic"]);
+  expect(tabs()).toEqual(["kitBag", "stars", "celebrations", "toxic"]);
 });
 
 it("a search looks through every section, the toxic ones with their emotes too", () => {
