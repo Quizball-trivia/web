@@ -110,7 +110,7 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const rivalStar = toxicFirst && !kept?.rival ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
   if (noBundles && !starsPending && (rivalStar || own) && !kept) setAlone({ owner: userId, rival: Boolean(rivalStar) });
-  const shown = rivalStar || (kept && own) ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
+  const shown = rivalStar || (kept?.rival === false && own) ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
   // The rival's look is out of turn: the next match goes on where it was.
   const turn = rivalStar ? null : shown;
   useEffect(() => { if (turn) keepLast(turn); }, [turn]);
