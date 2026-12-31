@@ -69,7 +69,7 @@ export function CategoryTile({
           <span className="text-[min(9vw,40px)] leading-none">{category.icon ?? '❓'}</span>
         )}
       </div>
-      <div className="mt-1 line-clamp-2 min-h-[2.2em] w-full text-center text-xs leading-tight min-[400px]:text-xs sm:text-xs" style={poppins}>
+      <div className="-mx-1 mt-1 line-clamp-2 min-h-[2.2em] w-[calc(100%+8px)] text-center text-xs leading-tight [overflow-wrap:anywhere]" style={poppins}>
         {category.name}
       </div>
       {used && (
@@ -85,7 +85,7 @@ export function CategoryTile({
 }
 
 /** A category's art or icon at a small fixed size, for the banner above each question and card step. */
-function CategoryMark({ category, size }: { category: Category | null; size: number }) {
+export function CategoryMark({ category, size }: { category: Category | null; size: number }) {
   return (
     <span className={cn('grid shrink-0 place-items-center leading-none', !category?.imageUrl && 'overflow-hidden rounded-lg bg-black/25')} style={{ width: size, height: size, fontSize: size * 0.62 }}>
       {/* The whole logo, as big as the box (owner 2026-12-21: it read too small, cropped). */}

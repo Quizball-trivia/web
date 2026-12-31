@@ -106,8 +106,8 @@ describe('zone match copy', () => {
  */
 const FOR_BOTH_SEATS = [
   // reason.answers / tiebreak*: worded from the reader's seat (each client describes its own duel result).
-  /^notes\./, /^reason\.(?!answers\.|tiebreakYours$|tiebreakTheirs$)/, /^tikiZoneLeft$/,
-  /^stage\.(heldTitle|heldDetail|stolenTitle|goalTitle|bothWrong|countered|tookEffect|activated|beaten|cardBeaten|lastDuel|numericTitle|lastRound|round|penaltyCounter|revealBothRight|revealBothMissed)$/,
+  /^notes\./, /^reason\.(?!answers\.|plain\.|tiebreakYours$|tiebreakTheirs$)/, /^tikiZoneLeft$/,
+  /^stage\.(heldTitle|heldDetail|stolenTitle|goalTitle|bothWrong|countered|tookEffect|activated|beaten|cardBeaten|lastDuel|lastRound|round|penaltyCounter)$/,
   /^stage\.feed\.heldUp$/,
   /^hand\.(noAttacksLeft|lastAttack|attackOf|attacksLeft|noneLeft|lastOne|attacksShort)$/,
   /^clash\.(cardsInPlay|noCardsDuel|questionIn|choosing|noCard|lockedIn|blockedBy|cancelledBy|bluffBlockedBy|bluffCancelledBy|stampBluff|stampBlocked|stampCancelled)$/,

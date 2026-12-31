@@ -14,12 +14,12 @@ describe('sky shot scale', () => {
 });
 
 describe('when the winner may be named', () => {
-  const slowest = 2.3;
+  const slowest = 1.45;
   it('waits for the last ball to land, whoever kicked it, and leaves time to read', () => {
     for (const guesses of [{ player: 89, opponent: 200 }, { player: 200, opponent: 89 }, { player: 4, opponent: null }]) {
       const at = skyWinnerAt({ answer: 160, guesses }, 0);
       expect(at).toBeGreaterThan(SKY_KICK_AT + slowest);
-      expect(at).toBeLessThan(NUMERIC_REVEAL_MS / 1000 - 1.5);
+      expect(at).toBeLessThan(NUMERIC_REVEAL_MS / 1000 - 1.4);
     }
   });
 

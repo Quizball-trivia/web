@@ -27,6 +27,7 @@ const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${
 const held = new Set<string>();
 const lost = { now: false };
 const room = {
+  rival: { touch: null, typing: null, answered: null, guessed: null }, signal: vi.fn(),
   leave: vi.fn(), nowMs: () => Date.now(), resendRetained: vi.fn(), isSlotBusy: () => !lost.now, isSlotPending: (slot: string) => held.has(slot),
   send: vi.fn((c: { type: string; key: number; index: number }) => { held.add(`answer:${c.key}:${c.index}`); }),
 };

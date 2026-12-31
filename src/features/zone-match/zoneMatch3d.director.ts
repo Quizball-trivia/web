@@ -21,6 +21,7 @@ import type { KeeperSaveStyle } from '@/features/mini-games/lib/keeperSaves';
 import { GLOVES_SAVE_NOTE } from './zoneMatch.machine';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide } from './zoneMatch.rules';
 import { NO_CARDS, hasResult, type ScriptCards } from './zoneMatch3d.fx';
+import { calmMood, moodPose, type MoodState, type PlayerMood } from './zoneMatch3d.moods';
 import {
   STAND,
   divePose,
@@ -100,6 +101,7 @@ import {
   type Celebrations,
   type GhostFx,
   type GoalBeats,
+  type ZoneCue,
   type KeeperFrame,
   type MoveFrame,
   type Script,
@@ -142,6 +144,10 @@ export interface DirectorInput {
    * with the goal's beats as its script starts (the replay's clock slows around them).
    */
   replay?: { arm(beats: GoalBeats): void };
+  /** While a question is open: how each player takes it (zoneMatch3d.moods); a side without one just stands ready. */
+  moods?: Partial<Record<ZoneSide, PlayerMood>>;
+  /** Called as each heard moment of a result comes up (not in a replay). */
+  onCue?(cue: ZoneCue): void;
 }
 
 const GRAVITY = 15;
@@ -492,6 +498,7 @@ function shotScript(from: Possession, result: 'goal' | 'save' | 'block', seed: n
     lit: (t) => (result === 'goal' || result === 'block' || t < arrival ? A : D),
     ...(result === 'goal' ? { beats: { contact: contactT, arrival, celebrate: celebrateAt } } : {}),
     ...(result === 'save' ? { savedAt: arrival } : {}),
+    cues: [[contactT, 'kick'], [arrival, result === 'goal' ? 'goal' : 'save']],
     replayCam(t, aspect) {
       // Until the net has taken the ball; then the match's own camera goes to the scorer (who runs this way).
       if (result !== 'goal' || t > arrival + REPLAY_NET_WATCH) return null;
@@ -558,6 +565,7 @@ function tackleScript(from: Possession, opts: TackleOpts = { counter: false }): 
   return {
     kind: 'tackle',
     end: 2.2,
+    cues: [[contact, 'tackle']],
     tackle: {
       start,
       end,
@@ -794,6 +802,7 @@ function stealScoreScript(from: Possession, seed: number, own?: Celebrations): S
     ...base,
     kind: 'steal-score',
     beats: { contact: contactT, arrival, celebrate: celebrateAt },
+    cues: [[tackleContact, 'tackle'], [contactT, 'kick'], [arrival, 'goal']],
     replayCam(t, aspect) {
       // From the strike until the net has taken the ball: behind the scorer, down the line of the shot (on a tall
       // screen straight behind and higher), instead of the match's close view of the goal.
@@ -886,6 +895,7 @@ function standingTackleScript(from: Possession, style: 'poke' | 'recovery' | 'in
   return {
     kind: `tackle-${style}`,
     end: 2.3,
+    cues: [[style === 'intercept' ? touch + 0.45 : contact, 'tackle']],
     actor(side, t) {
       if (side === A) {
         // Running at him (past him, on a recovery), carried on off balance, then hands up.
@@ -937,18 +947,22 @@ function standingTackleScript(from: Possession, style: 'poke' | 'recovery' | 'in
 }
 
 /** The longest a result's move may take on screen, seconds: to the end of it, or on a goal until the scorer celebrates. */
-export const MOVE_S = 2.4;
+export const MOVE_S = 1.9;
+/** A shot that did not go in, played out: the save or the miss is the moment. */
+export const SHOT_S = 2.4;
 export const GOAL_S = 2;
 /** Every move is played at least this much faster than it is timed. */
 const BASE_PACE = 1.25;
 /** Faster than this looks rushed: a long build-up takes a little longer instead. */
 const TOP_PACE = 1.4;
+/** Winning ground in midfield is not a moment to linger on: a long run may go by quicker. */
+const TOP_RUN_PACE = 1.6;
 
 /** The outcome's script at match speed. Only the move is quickened: a celebration plays at its own speed. */
 export function buildScript(from: Possession, outcome: BattleOutcome, seed: number, cards?: ScriptCards, own?: Celebrations, penalty?: boolean, saves?: DirectorInput['saves']): Script {
   const plain = outcomeScript(from, outcome, seed, cards, own, penalty);
   const script = penalty && plain.savedAt !== undefined ? withSave(plain, otherZoneSide(from.attacker), saves) : withScene(plain, from, outcome, own, penalty);
-  if (!script.beats) return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
+  if (!script.beats) return { ...script, pace: from.zone === 'opponent' ? Math.min(TOP_PACE, Math.max(BASE_PACE, script.end / SHOT_S)) : Math.min(TOP_RUN_PACE, Math.max(BASE_PACE, script.end / MOVE_S)) };
   const { celebrate } = script.beats;
   return { ...script, pace: Math.min(TOP_PACE, Math.max(BASE_PACE, celebrate / GOAL_S)), paceUntil: celebrate };
 }
@@ -1066,6 +1080,7 @@ interface Actor {
   shown: FullBodyPose | null;
   easeFrom: FullBodyPose | null;
   easeAt: number;
+  mood: MoodState;
 }
 
 const POSE_EASE_S = 0.18;
@@ -1124,6 +1139,8 @@ export class DuelDirector {
   private script: Script | null = null;
   private scriptKey = '';
   private scriptStart = 0;
+  /** How many of the running script's cues have been called. */
+  private cuesCalled = 0;
   /** The running script's cut (Script.cutAt) has been made. */
   private cutMade = false;
   /** What a Dark Art has left on a player: a clown's nose, a KICK ME sign. It stays on until he scores. */
@@ -1183,6 +1200,7 @@ export class DuelDirector {
       shown: null,
       easeFrom: null,
       easeAt: 0,
+      mood: calmMood(),
     });
     this.actors = { player: make('player', 0), opponent: make('opponent', 1.7) };
   }
@@ -1241,6 +1259,7 @@ export class DuelDirector {
       this.script = input.mode === 'outcome' && input.from && input.outcome ? buildScript(input.from, input.outcome, input.seed, input.cards, input.celebrations, input.penalty, input.saves) : null;
       this.scriptStart = now;
       this.cutMade = false;
+      this.cuesCalled = 0;
       this.stick(input);
       if (input.replay && this.script?.beats) input.replay.arm(this.script.beats);
       if ((wasGoal && !this.script) || input.cut) this.needsCut = true;
@@ -1255,6 +1274,14 @@ export class DuelDirector {
     // (The full-time replay has its own slow-motion clock, on the script's own seconds.)
     const t = script && !input.replay ? scriptTime(script, since) : since;
     const active = script && t < script.end ? script : null;
+    if (!input.replay) {
+      const cues = script?.cues ?? [];
+      while (this.cuesCalled < cues.length && t >= cues[this.cuesCalled][0]) {
+        const [, cue] = cues[this.cuesCalled];
+        this.cuesCalled += 1;
+        input.onCue?.(cue);
+      }
+    }
     const blendIn = active && since < BLEND_IN ? smooth(since / BLEND_IN) : null;
     // Between results on desktop: the players step apart either side of the card (the ball waits between them).
     const splitting = split > 0 && !active && input.mode !== 'outcome';
@@ -1305,6 +1332,7 @@ export class DuelDirector {
         this.applyMove(a, frame, dt, now, blendIn);
       } else {
         this.settle(a, spots, input.possession.attacker, dt, now, splitFit !== null);
+        this.applyMood(a, input.moods?.[side] ?? null, spots.keeper && side !== input.possession.attacker, now);
       }
       a.speed = Math.hypot(a.x - prevX, a.z - prevZ) / dt;
       this.easeLegs(a, now);
@@ -1682,6 +1710,16 @@ export class DuelDirector {
       a.yaw = angleDamp(a.yaw, idle.yaw ?? a.yaw, 6, dt);
       this.pose(a, idle.clip as string, now + a.phase, now);
     }
+  }
+
+  /** An open question on his face, so to speak: over the stance `settle` gave him, once he has got to his spot. */
+  private applyMood(a: Actor, mood: PlayerMood | null, keeper: boolean, now: number) {
+    const standing = a.speed < 0.8 && !a.recover;
+    const m = moodPose(a.mood, standing ? mood : null, now, this.calm);
+    // (A keeper's gloves stay where they are: he is set for the shot.)
+    if (m.arms && !keeper) a.pose.body.arms = m.arms;
+    a.pose.y += m.hop;
+    if (m.sway) lean(a.pose, this.camRight.x, this.camRight.z, m.sway);
   }
 
   /** Number tiebreak: frozen mid-challenge, shoulder to shoulder (a shot: the shooter over the ball, keeper set). */
