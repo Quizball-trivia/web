@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Star, Zap } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpToLine, BrickWall, Compass, Crosshair, Flame, Footprints, Hand, HeartPulse, Rocket, Shield, Sparkles, Star, Swords, Target, Wand2, Zap, type LucideIcon } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { AvatarPreview } from '@/components/AvatarPreview';
 import { TierFrameAvatar } from '@/components/TierFrameAvatar';
+import type { MessageKey } from '@/lib/i18n/messages';
 import type { AvatarCustomization } from '@/types/game';
 import { randomBotAvatar } from '@/features/auction/data/botAvatars';
 import { POS_COLORS, poppins } from '@/features/auction/constants/auction.constants';
@@ -158,6 +159,39 @@ export function VersionMark({ version }: { version: Auction2Footballer['version'
   return (
     <span className={`inline-flex size-4 items-center justify-center rounded-full ring-1 ring-black/40 ${look.mark}`} title={t(look.key)} aria-label={t(look.key)} role="img">
       <Icon className="size-2.5" fill="currentColor" aria-hidden="true" />
+    </span>
+  );
+}
+
+/** What kind of player he is, by the name the server gives it. One this page has never heard of is not shown. */
+const PLAYER_TYPES: Record<string, { key: MessageKey; icon: LucideIcon }> = {
+  shot_stopper: { key: 'auction2.typeShotStopper', icon: Hand },
+  sweeper_keeper: { key: 'auction2.typeSweeperKeeper', icon: Footprints },
+  stopper: { key: 'auction2.typeStopper', icon: BrickWall },
+  cover: { key: 'auction2.typeCover', icon: Shield },
+  ball_player: { key: 'auction2.typeBallPlayer', icon: Compass },
+  wing_back: { key: 'auction2.typeWingBack', icon: ArrowUpToLine },
+  destroyer: { key: 'auction2.typeDestroyer', icon: Swords },
+  playmaker: { key: 'auction2.typePlaymaker', icon: Wand2 },
+  engine: { key: 'auction2.typeEngine', icon: HeartPulse },
+  goal_midfielder: { key: 'auction2.typeGoalMidfielder', icon: Flame },
+  long_range: { key: 'auction2.typeLongRange', icon: Rocket },
+  speedster: { key: 'auction2.typeSpeedster', icon: Zap },
+  creator: { key: 'auction2.typeCreator', icon: Sparkles },
+  inside_forward: { key: 'auction2.typeInsideForward', icon: ArrowLeftRight },
+  poacher: { key: 'auction2.typePoacher', icon: Target },
+  target_man: { key: 'auction2.typeTargetMan', icon: Crosshair },
+};
+
+export function PlayerTypeTag({ type, size = 'sm' }: { type?: string; size?: 'sm' | 'md' }) {
+  const { t } = useLocale();
+  const known = type && Object.prototype.hasOwnProperty.call(PLAYER_TYPES, type) ? PLAYER_TYPES[type] : null;
+  if (!known) return null;
+  const Icon = known.icon;
+  return (
+    <span className={`inline-flex shrink-0 items-center rounded-full bg-white font-bold text-black ${size === 'md' ? 'gap-1.5 px-3 py-1 text-sm' : 'gap-1 px-2 py-0.5 text-xs'}`} style={poppins} data-player-type={type}>
+      <Icon className={size === 'md' ? 'size-4' : 'size-3'} aria-hidden="true" />
+      {t(known.key)}
     </span>
   );
 }

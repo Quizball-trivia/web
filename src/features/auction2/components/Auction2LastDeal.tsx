@@ -13,7 +13,7 @@ import { DEAL_OPENS_MS, dealCardSize } from '../lastDeal';
 import { seatOf } from '../logic';
 import type { Auction2DealClue, Auction2DealPick, Auction2Footballer, Auction2LastDeal, Auction2Lot, Auction2Seat, Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
-import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionMark, VersionTag } from './Auction2Bits';
+import { CardPositions, FootballerPhoto, PlayerTypeTag, RatingChip, SeatAvatar, VersionMark, VersionTag } from './Auction2Bits';
 
 const heavy = { ...poppins, fontWeight: 700 } as const;
 /** A card he has picked but not confirmed is taken when this little of the clock is left, rather than the mystery player for him. */
@@ -231,7 +231,7 @@ function DealCard({ width, height, kind, footballer, price, clues, open, lit, di
       </span>
       <span className="mt-1 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-1 px-1.5 text-center">
         <span className="line-clamp-2 shrink-0 leading-tight text-white" style={title}>{who.name}</span>
-        <span className="flex shrink-0 flex-wrap items-center justify-center gap-1"><CardPositions footballer={who} />{small ? <VersionMark version={who.version} /> : <VersionTag version={who.version} size="sm" />}</span>
+        <span className="flex shrink-0 flex-wrap items-center justify-center gap-1"><CardPositions footballer={who} />{!small && <PlayerTypeTag type={who.playerType} />}{small ? <VersionMark version={who.version} /> : <VersionTag version={who.version} size="sm" />}</span>
         {!short && <span className="line-clamp-1 shrink-0 leading-tight text-white/70" style={{ ...poppins, ...text }}>{[who.nationality, who.currentClub].filter(Boolean).join(' · ')}</span>}
       </span>
       {priceTag}

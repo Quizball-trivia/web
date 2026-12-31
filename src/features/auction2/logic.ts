@@ -74,6 +74,8 @@ export type TournamentStage =
   | { kind: 'semis'; progress: number; elapsedMs: number }
   /** A semi-final level after 90 minutes: its shootout, played out before the final (both at once). */
   | { kind: 'semiShootout'; progress: number; elapsedMs: number }
+  /** Half-time in the knockout being played: its managers may change their tactic. */
+  | { kind: 'break'; round: 'semi' | 'final'; remainingMs: number }
   | { kind: 'final'; progress: number; elapsedMs: number }
   | { kind: 'shootout'; progress: number; elapsedMs: number }
   | { kind: 'awards'; progress: number }
@@ -93,10 +95,19 @@ export function changeMsAfter(timeline: Auction2Timeline, matchday: number, matc
   return timeline.transferAfterMatchday === matchday ? timeline.transferMs ?? timeline.changeMs ?? 0 : timeline.changeMs ?? 0;
 }
 
+/** The break of a knockout comes when half of its playing time is over. */
+export const FIRST_HALF = 0.5;
+
+/** How much of a knockout has been played this long after its kick-off: the clock stands still during its half-time break. */
+export function playedMs(sinceStartMs: number, playMs: number, halfTimeMs = 0): number {
+  const half = playMs * FIRST_HALF;
+  return halfTimeMs <= 0 || sinceStartMs <= half ? sinceStartMs : Math.max(half, sinceStartMs - halfTimeMs);
+}
+
 /**
  * Where the replay is, from the server's start time and timetable:
  * intro, then each matchday followed by the table, the semi-finals (when the tournament has them), the final, a
- * shootout when the final ended level, and the awards.
+ * shootout when the final ended level, and the awards. A knockout can have a break in the middle.
  */
 export function tournamentStageAt(
   elapsedMs: number,
@@ -119,13 +130,26 @@ export function tournamentStageAt(
     at -= changeMs;
   }
   const semiMs = semis ? timeline.semiMs ?? timeline.matchdayMs : 0;
-  if (at < semiMs) return { kind: 'semis', progress: at / semiMs, elapsedMs: at };
-  at -= semiMs;
+  const breakMs = timeline.halfTimeMs ?? 0;
+  /** A knockout with its break, or null once it is over. */
+  const knockout = (kind: 'semis' | 'final', playMs: number): TournamentStage | null => {
+    const half = playMs * FIRST_HALF;
+    if (breakMs > 0 && at >= half && at < half + breakMs) return { kind: 'break', round: kind === 'semis' ? 'semi' : 'final', remainingMs: half + breakMs - at };
+    if (at >= playMs + breakMs) return null;
+    const elapsed = playedMs(at, playMs, breakMs);
+    return { kind, progress: elapsed / playMs, elapsedMs: elapsed };
+  };
+  if (semiMs > 0) {
+    const semi = knockout('semis', semiMs);
+    if (semi) return semi;
+    at -= semiMs + breakMs;
+  }
   const semiShootoutMs = semis && semisOnPenalties ? timeline.shootoutMs ?? 0 : 0;
   if (at < semiShootoutMs) return { kind: 'semiShootout', progress: at / semiShootoutMs, elapsedMs: at };
   at -= semiShootoutMs;
-  if (at < timeline.finalMs) return { kind: 'final', progress: at / timeline.finalMs, elapsedMs: at };
-  at -= timeline.finalMs;
+  const final = knockout('final', timeline.finalMs);
+  if (final) return final;
+  at -= timeline.finalMs + breakMs;
   const shootoutMs = finalOnPenalties ? timeline.shootoutMs ?? 0 : 0;
   if (at < shootoutMs) return { kind: 'shootout', progress: at / shootoutMs, elapsedMs: at };
   at -= shootoutMs;
