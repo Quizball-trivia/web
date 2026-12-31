@@ -22,6 +22,7 @@ import { FormPills, type FormResult } from './ZoneMatchFutCard';
 import { FutMini } from './ZoneMatchSeatBadge';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { withBreaks } from './zoneMatch.words';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 // Raw colours live in style objects (the brand-colour audit forbids hex Tailwind classes).
@@ -51,6 +52,7 @@ export function CategoryTile({
   className?: string;
 }) {
   const { c } = useZoneCopy();
+  const shortUsed = c.common.used.length <= 6;
   return (
     <motion.div
       layoutId={layoutId}
@@ -69,14 +71,15 @@ export function CategoryTile({
           <span className="text-[min(9vw,40px)] leading-none">{category.icon ?? '❓'}</span>
         )}
       </div>
-      <div className="mt-1 line-clamp-2 min-h-[2.2em] w-full text-center text-xs leading-tight min-[400px]:text-xs sm:text-xs" style={poppins}>
-        {category.name}
+      <div className="-mx-1 mt-1 line-clamp-2 min-h-[2.2em] w-[calc(100%+8px)] text-center text-xs leading-tight [overflow-wrap:anywhere]" style={poppins}>
+        {withBreaks(category.name)}
       </div>
       {used && (
         <span className="absolute inset-x-0 top-[38%] flex justify-center">
           <span className="-rotate-12 rounded-md bg-surface-page/90 px-2 py-0.5 text-xs font-black text-white ring-1 ring-line">
-            <Check className="mr-0.5 inline size-3" strokeWidth={4} />
-            {c.common.used}
+            <Check className={cn('inline size-3', shortUsed && 'mr-0.5')} strokeWidth={4} />
+            {/* (A long word was cut off by the tile: the tick says it.) */}
+            <span className={cn(!shortUsed && 'sr-only')}>{c.common.used}</span>
           </span>
         </span>
       )}
@@ -85,7 +88,7 @@ export function CategoryTile({
 }
 
 /** A category's art or icon at a small fixed size, for the banner above each question and card step. */
-function CategoryMark({ category, size }: { category: Category | null; size: number }) {
+export function CategoryMark({ category, size }: { category: Category | null; size: number }) {
   return (
     <span className={cn('grid shrink-0 place-items-center leading-none', !category?.imageUrl && 'overflow-hidden rounded-lg bg-black/25')} style={{ width: size, height: size, fontSize: size * 0.62 }}>
       {/* The whole logo, as big as the box (owner 2026-12-21: it read too small, cropped). */}

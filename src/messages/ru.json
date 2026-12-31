@@ -3990,8 +3990,8 @@
       "friendsLine": "Создай комнату, поделись кодом"
     },
     "weekly": "{n} за неделю",
-    "dailyBadgeNew": "Ежедневно · Новое",
-    "dailyBadgeDone": "Ежедневно · Готово",
+    "dailyBadgeNew": "Ежедневно",
+    "dailyBadgeDone": "Готово",
     "boardGames": "Настольные игры",
     "boardGamesHint": "Ходите по очереди на поле — с друзьями или онлайн-соперником."
   },

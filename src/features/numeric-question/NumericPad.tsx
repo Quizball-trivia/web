@@ -39,6 +39,8 @@ export interface NumericPadProps {
   compact?: boolean;
   /** Little height (a phone held sideways): the keys in two rows of six. */
   low?: boolean;
+  /** A key went into the guess. */
+  onType?: () => void;
   onSubmit: (value: number) => void;
 }
 
@@ -47,7 +49,7 @@ export interface NumericPadProps {
  * keyboard work too (Enter locks in), so desktop players can type. Typing never shows a range, so the pad gives
  * nothing away about the answer's scale.
  */
-export function NumericPad({ precision, unit, locked, disabled = false, compact = false, low = false, onSubmit }: NumericPadProps) {
+export function NumericPad({ precision, unit, locked, disabled = false, compact = false, low = false, onType, onSubmit }: NumericPadProps) {
   const { t, locale } = useLocale();
   const [text, setText] = useState('');
   const inactive = locked || disabled;
@@ -58,9 +60,10 @@ export function NumericPad({ precision, unit, locked, disabled = false, compact 
   const press = useCallback(
     (key: NumericPadKey) => {
       if (inactive) return;
+      onType?.();
       setText((current) => applyNumericPadKey(current, key, { precision, maxIntegerDigits: DEFAULT_MAX_INTEGER_DIGITS }));
     },
-    [inactive, precision],
+    [inactive, onType, precision],
   );
 
   const submit = useCallback(() => {

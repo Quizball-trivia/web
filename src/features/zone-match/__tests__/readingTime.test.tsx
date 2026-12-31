@@ -17,7 +17,7 @@ describe.each(["play", "shootout"] as const)("a question's reading time (%s)", (
     window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
   });
 
-  it("the question alone first, its clock standing at seven; then the answers, and the clock runs", async () => {
+  it("the question alone first, with a bar for its reading time and no clock; then the answers, and the clock runs", async () => {
     const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
     const state = { ...IDLE, stage, duelNo: 1, battleStep: "mcq", advanceAt: MCQ_READ_MS + MCQ_MS, mcq, possession: { attacker: "player", zone: "centre" }, shootout: stage === "shootout" ? { opener: "player", kicks: [], step: "mcq", winner: null, goal: "right" } : null } as unknown as MatchState;
     const onAnswer = vi.fn();
@@ -27,13 +27,13 @@ describe.each(["play", "shootout"] as const)("a question's reading time (%s)", (
       : <ZoneMatchStage state={state} now={now} player={seat("You")} opponent={seat("Them")} muted onToggleMute={noop} onQuit={noop} onAnswer={onAnswer} onGuess={noop} onChooseCard={noop} onLiveCard={noop} onReaction={noop} onHomeCategory={noop} onPickCategory={noop} />}</QueryClientProvider>;
     const { container, rerender } = render(at(-20));
     const options = () => [...container.querySelectorAll<HTMLButtonElement>("[data-mcq-option-index]")];
-    const clocks = () => screen.getAllByText(/^0?[1-9]$/).map((el) => Number(el.textContent));
+    const clocks = () => screen.queryAllByText(/^0?[1-9]$/).map((el) => Number(el.textContent));
 
     for (const now of [-20, 1_000, MCQ_READ_MS - 1]) {
       await act(async () => rerender(at(now)));
       expect(options().map((o) => o.disabled)).toEqual([true, true, true, true]);
-      expect(clocks()).toContain(7);
-      expect(clocks().some((s) => s > 7)).toBe(false);
+      expect(clocks()).toEqual([]);
+      expect(container.querySelectorAll('[data-question-timer="reading"]')).toHaveLength(1);
       fireEvent.click(options()[1]);
     }
     expect(onAnswer).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ it("a normal round shows the clock beside the category, red for the last three s
     const el = container.querySelector<HTMLElement>("[data-question-timer]")!;
     return [el.textContent, el.dataset.questionTimer];
   };
-  expect(clock()).toEqual(["07", "running"]);
+  expect(clock()[1]).toBe("reading");
   await act(async () => rerender(at(MCQ_READ_MS + MCQ_MS - 3_500)));
   expect(clock()).toEqual(["04", "running"]);
   await act(async () => rerender(at(MCQ_READ_MS + MCQ_MS - 2_500)));

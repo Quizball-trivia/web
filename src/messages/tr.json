@@ -3990,8 +3990,8 @@
       "friendsLine": "Oda aç, kodu paylaş"
     },
     "weekly": "Bu hafta {n}",
-    "dailyBadgeNew": "Günlük · Bugün yeni",
-    "dailyBadgeDone": "Günlük · Tamam",
+    "dailyBadgeNew": "Günlük",
+    "dailyBadgeDone": "Tamam",
     "boardGames": "Masa oyunları",
     "boardGamesHint": "Tahtada sırayla oynayın, arkadaşlarınla ya da online rakiple."
   },

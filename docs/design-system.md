@@ -7,7 +7,7 @@ One set of colours, sizes and parts for every screen of the web app. The values 
 
 | Meaning | Class | Value |
 |---|---|---|
-| Page | `bg-ground` | #03101F |
+| Page | `bg-ground`, with the brand's dark shapes on it (`AppShellPageChrome`) | #03101F |
 | Panel on the page | `bg-surface` | #051A32 |
 | Part on a panel, second button, text field | `bg-raised` | #0D2A4A |
 | Thin line, pressed part | `border-line`, `bg-line` | #1D3D62 |
