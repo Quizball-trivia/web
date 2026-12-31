@@ -18,6 +18,8 @@ let howl: Howl | null = null;
 /** 0–1, or null while no match wants a crowd. */
 let level: number | null = null;
 let voice: number | null = null;
+/** The pass before it, still fading out under the start of this one. */
+let fading: number | null = null;
 let timer = 0;
 
 const volume = () => (level ?? 0) * LOUDEST;
@@ -25,12 +27,17 @@ const volume = () => (level ?? 0) * LOUDEST;
 function silence(fadeMs: number) {
   window.clearTimeout(timer);
   timer = 0;
-  const id = voice;
+  const ids = [voice, fading];
   voice = null;
-  if (id === null || !howl) return;
+  fading = null;
+  if (!howl) return;
   const sound = howl;
-  sound.fade(sound.volume(id) as number, 0, fadeMs, id);
-  window.setTimeout(() => sound.stop(id), fadeMs + 50);
+  for (const id of ids) {
+    if (id === null || !sound.playing(id)) continue;
+    if (fadeMs === 0) { sound.stop(id); continue; }
+    sound.fade(sound.volume(id) as number, 0, fadeMs, id);
+    window.setTimeout(() => sound.stop(id), fadeMs + 50);
+  }
 }
 
 function pass() {
@@ -45,6 +52,7 @@ function pass() {
   const before = voice;
   const id = howl.play();
   voice = id;
+  fading = before;
   howl.volume(0, id);
   howl.fade(0, volume(), OVERLAP_MS, id);
   if (before !== null) howl.fade(howl.volume(before) as number, 0, OVERLAP_MS, before);

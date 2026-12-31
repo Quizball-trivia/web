@@ -46,6 +46,7 @@ export function useZoneRematch(matchId: string | null): { state: RematchState; a
       if (payload.matchId !== matchId || latest.current === 'matched') return;
       const next = nextRematchState(latest.current, payload);
       move(next);
+      // (Also just after leaving for a new opponent: both had asked and the rated match exists, so not going would lose it.)
       if (next === 'matched' && payload.nextMatchId) {
         markZoneQueuedMatch(payload.nextMatchId);
         router.replace(`/sala/${payload.nextMatchId}`);

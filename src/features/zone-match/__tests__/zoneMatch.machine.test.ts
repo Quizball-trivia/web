@@ -577,6 +577,8 @@ describe('no waiting', () => {
     expect(n.battleStep).toBe('numeric');
     expect(n.numeric!.startedAt).toBe(asked + NUMERIC_READ_MS);
     expect(n.advanceAt).toBe(asked + NUMERIC_READ_MS + NUMERIC_MS);
+    // Nobody can answer while it is still being read.
+    expect(reducer(n, { type: 'GUESS', side: 'opponent', value: 1, now: asked + NUMERIC_READ_MS - 1 })).toBe(n);
     n = reducer(n, { type: 'GUESS', side: 'opponent', value: 1, now: asked + 2_000 });
     expect(n.battleStep).toBe('numeric');
     n = reducer(n, { type: 'GUESS', side: 'player', value: 2, now: asked + 3_000 });

@@ -189,7 +189,9 @@ function StoryResults({ view }: { view: ZoneMatchServerView }) {
   // (In a win over the pitch the goal that decided it is the one past the loser's last.)
   const loser = scorer === 'player' ? 'opponent' : 'player';
   const then = view.match.shootout ? score : { ...score, [scorer]: score[loser] + 1 };
-  const goals = score[scorer] > 0 ? [{ duelNo: 1, scorer, score: then, state: { ...view.match, roundCategory: other ?? null } }] : [];
+  const goal = { duelNo: 1, scorer, score: then, state: { ...view.match, roundCategory: other ?? null } };
+  // (The log ends on the final score, as a real one does.)
+  const goals = score[scorer] === 0 ? [] : then[scorer] === score[scorer] ? [goal] : [goal, { ...goal, duelNo: 2, score }];
   const [you, them] = [roomSeat(mine), roomSeat(mine === 'player' ? 'opponent' : 'player')];
   return (
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>

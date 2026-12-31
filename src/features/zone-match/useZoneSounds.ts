@@ -76,9 +76,10 @@ export function useZoneSounds(state: MatchState, { now, opponentAnswered, oppone
   }, now);
   useSoundOn(left, 'kickoffTick');
 
-  const outcomeRef = useRef(state.outcome);
-  useEffect(() => { outcomeRef.current = state.outcome; }, [state.outcome]);
-  const onCue = useCallback((cue: ZoneCue) => playSfx(cueSound(cue, outcomeRef.current)), []);
+  // (Refs: every update from the server is a new object, and must not restart a sound that is waiting its turn.)
+  const outcomeRef = useRef({ outcome: state.outcome, from: state.outcomeFrom });
+  useEffect(() => { outcomeRef.current = { outcome: state.outcome, from: state.outcomeFrom }; }, [state.outcome, state.outcomeFrom]);
+  const onCue = useCallback((cue: ZoneCue) => playSfx(cueSound(cue, outcomeRef.current.outcome)), []);
 
   // On the 2D pitch: the same, by the clock.
   const outcomeKey = state.battleStep === 'outcome' && state.outcome ? `${state.stage}-${state.duelNo}` : null;
@@ -86,15 +87,15 @@ export function useZoneSounds(state: MatchState, { now, opponentAnswered, oppone
   useEffect(() => {
     if (outcomeKey === seen.current) return;
     seen.current = outcomeKey;
-    const outcome = outcomeRef.current;
+    const { outcome, from } = outcomeRef.current;
     if (!flat || !outcomeKey || !outcome) return;
-    const shot = outcome.kind === 'goal' || state.outcomeFrom?.zone === 'opponent';
+    const shot = outcome.kind === 'goal' || from?.zone === 'opponent';
     const end: ZoneCue | null = outcome.kind === 'goal' ? 'goal' : shot ? 'save' : outcome.kind === 'turnover' ? 'tackle' : null;
     const timers = [
       ...(shot ? [window.setTimeout(() => onCue('kick'), FLAT_KICK_MS)] : []),
       ...(end ? [window.setTimeout(() => onCue(end), end === 'tackle' ? FLAT_KICK_MS : FLAT_END_MS)] : []),
     ];
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [outcomeKey, flat, state.outcomeFrom, onCue]);
+  }, [outcomeKey, flat, onCue]);
   return { onCue };
 }
