@@ -64,6 +64,9 @@ const PARTNER_HOST_RULE = {
 };
 
 const nextConfig: NextConfig = {
+  // `next dev` would write its own text into AGENTS.md; in the Game Studio's read-only copy that ended the server.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // Next inlines a NEXT_PUBLIC_ variable only when it is set. This one is inlined unset too, so the bundler can drop
   // the hidden game's page texts (src/lib/seo/season3-game-pages.ts).
   env: { NEXT_PUBLIC_S3_FOOTBALL_CHESS: process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS ?? "" },
