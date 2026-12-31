@@ -64,6 +64,9 @@ const PARTNER_HOST_RULE = {
 };
 
 const nextConfig: NextConfig = {
+  // `next dev` would write its own text into AGENTS.md (agentRules, agentUpgrade); in the Game Studio's read-only copy
+  // that ended the server.
+  agentRules: false,
   // Next inlines a NEXT_PUBLIC_ variable only when it is set. This one is inlined unset too, so the bundler can drop
   // the hidden game's page texts (src/lib/seo/season3-game-pages.ts).
   env: { NEXT_PUBLIC_S3_FOOTBALL_CHESS: process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS ?? "" },
@@ -73,9 +76,10 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // A custom webpack hook (the staging experiments below) turns Next's separate build worker off by default, so the
   // client, server and edge compiles share one heap: the Season 3 app no longer fits in it (staging OOM 2026-12-11).
-  ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env)
-    ? { experimental: { webpackBuildWorker: true } }
-    : {}),
+  experimental: {
+    agentUpgrade: false,
+    ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env) ? { webpackBuildWorker: true } : {}),
+  },
   // Staging-preview-only, explicit build-time opt-in. Roll back by unsetting the flag
   // and rebuilding staging, or by reverting this isolated change. Main is inert.
   ...(startupRequestLimitEnabled(process.env) ? {
