@@ -6,7 +6,7 @@ import { buildScript } from '../zoneMatch3d.director';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { isDarkArt, playScript, type ScenePlay } from '../dark-arts/host/play';
 import { createSceneHost } from '../dark-arts/host/sceneHost';
-import { MOMENTS, MOMENT_IDS, MOMENT_TIMING, pickMoment, saleSceneShown, type Moment } from '../dark-arts/moments';
+import { MOMENTS, MOMENT_IDS, MOMENT_TIMING, pickMoment, type Moment } from '../dark-arts/moments';
 import { shootoutMirrored } from '../emotePlace';
 import { ART_IDS, darkArtName, momentCopy } from '../dark-arts/names';
 
@@ -65,24 +65,16 @@ describe('the Dark Arts by moment', () => {
     expect(pickMoment(null, 'gridWon', 'any')).toBeNull();
   });
 
-  it('stops the auction for a sale of one\'s own always, and for about a third of the others\'', () => {
-    const lots = Array.from({ length: 300 }, (_, n) => `lot-${n}`);
-    expect(lots.every((lot) => saleSceneShown(lot, true))).toBe(true);
-    const others = lots.filter((lot) => saleSceneShown(lot, false)).length;
-    expect(others).toBeGreaterThan(70);
-    expect(others).toBeLessThan(130);
-  });
-
-  it('has the auction play the others\': none of its own', () => {
-    expect(pickMoment({ auctionWon: ['stamp'] }, 'auctionWon', 'lot')).toBe('stamp');
-    expect(pickMoment({ auctionWon: ['moneyrain'] }, 'auctionWon', 'lot')).toBeNull();
+  it('has the auction play none while the bidding is on, only on match days', () => {
+    expect(pickMoment({ auctionWon: ['stamp', 'undernose'] }, 'auctionWon', 'lot')).toBeNull();
+    expect(pickMoment({ auctionGoal: ['clown'] }, 'auctionGoal', 'goal')).toBe('clown');
     expect(MOMENTS.auctionTitle).toEqual(MOMENTS.gridWon);
   });
 
   it('offers in the editor only what this build can play', () => {
     expect(playableSlots([
       { moment: 'gridSquare', owned: ['stamp', 'from-the-future'], pick: 'from-the-future' },
-      { moment: 'auctionWon', owned: ['moneyrain'], pick: null },
+      { moment: 'auctionWon', owned: ['stamp'], pick: 'stamp' },
       { moment: 'gridMiss', owned: [], pick: null },
       { moment: 'half-time', owned: ['stamp'], pick: null },
     ])).toEqual([{ moment: 'gridSquare', owned: ['stamp'], pick: null }]);
