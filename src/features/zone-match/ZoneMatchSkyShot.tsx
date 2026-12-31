@@ -29,6 +29,8 @@ const INK = '#0E1E27';
 const WIN_GREEN = '#4BC81E';
 /** Room kept at the screen edge for a value pill. */
 const PILL_ROOM = 104;
+/** The widest "no answer" plate; a longer one takes two lines. */
+const NO_ANSWER_ROOM = 148;
 /** The pill's own padding and border, both sides together. */
 const PILL_EDGES = 24;
 /** A winner's line longer than this is set smaller on a phone, so it wraps as little as possible. */
@@ -296,8 +298,11 @@ export function SkyShot({
           const diff = result.diffs[side];
           // The pills sit beside the ball, on the outside, kept on screen (PILL_ROOM for the widest number).
           const nameRoom = Math.max(PILL_ROOM, side === 'player' ? x - 26 : window.innerWidth - x - 26) - PILL_EDGES - 8;
-          // Without a guess there is no ball to stand beside: over the player, where any language's "no answer" fits.
-          const pillStyle = f.guess === null ? { left: x, transform: 'translate(-50%, -50%)' } : side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
+          // Without a guess there is no ball to stand beside: over the player, each on their own half of the screen.
+          const half = window.innerWidth / 2;
+          const plate = Math.min(half - 9, NO_ANSWER_ROOM);
+          const plateX = side === 'player' ? Math.min(x, half - 3 - plate / 2) : Math.max(x, half + 3 + plate / 2);
+          const pillStyle = f.guess === null ? { left: plateX, width: 'max-content', maxWidth: plate, transform: 'translate(-50%, -50%)' } : side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
           return (
             <div key={side} data-zm-sky-ball={side} data-zm-sky-value={f.landed ? f.guess : undefined}>
               {/* Launch puff at the boot. */}
@@ -394,7 +399,7 @@ export function SkyShot({
               {/* Who, and the number running up as it flies (nothing before the kick: no spoilers). */}
               {(launched || f.guess === null) && (
                 <div
-                  className={cn('absolute whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums', f.guess !== null && '-translate-y-1/2')}
+                  className={cn('absolute rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums', f.guess !== null && '-translate-y-1/2 whitespace-nowrap')}
                   style={{
                     ...poppins,
                     ...pillStyle,
@@ -414,7 +419,7 @@ export function SkyShot({
                   className="absolute whitespace-nowrap rounded-lg px-2.5 py-1 text-sm text-white"
                   style={{
                     ...poppins,
-                    left: x,
+                    left: f.guess === null ? plateX : x,
                     // (Clear of the plate, which stands over the player when there is no ball.)
                     top: f.guess === null ? lanes.launch - 86 : y - 58,
                     background: WIN_GREEN,
