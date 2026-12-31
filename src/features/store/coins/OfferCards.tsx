@@ -172,7 +172,7 @@ export function useLaunchNote(offer: RealMoneyOffer | undefined): string | null 
  * match), its name, the price. Two of them stand side by side, on a phone too; a wide one lies down.
  */
 function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, onBuy }: BundleCardProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const text = useLineText();
   const look = usePackLook(chest.tier);
   const { floor } = look ?? GROUND[chest.tier];
@@ -202,7 +202,7 @@ function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, 
           {subtitle && <span className="text-xs font-semibold leading-[1.25] text-white [overflow-wrap:anywhere] @[400px]:text-sm">{subtitle}</span>}
           {chest.coins > 0 && (
             <span className="flex w-fit items-center gap-1 text-sm tabular-nums @[400px]:text-xl" style={H}>
-              <CoinIcon size={18} />{chest.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
+              <CoinIcon size={18} />{chest.coins.toLocaleString(locale)}<span className="sr-only"> {t("common.altCoins")}</span>
             </span>
           )}
           {toxic && (
@@ -290,7 +290,7 @@ export function extraCoins(pack: { coins: number; cents: number }, smallest: { c
 
 /** A coin pack: the bigger it is, the brighter the card and the more coins around it. `narrow`: beside the bundle, upright at every width. */
 function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, tease = false, index = 0, onBuy }: { pack: CoinPackView; size: number; narrow?: boolean; extra?: number; price: string; disabled: boolean; tease?: boolean; index?: number; onBuy: () => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { floor, band } = COIN_GROUND[Math.min(size, COIN_GROUND.length - 1)]!;
   return (
     <button type="button" onClick={onBuy} disabled={disabled} data-store-pack={pack.slug} data-tease={(tease && !disabled) || undefined}
@@ -315,7 +315,7 @@ function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, 
       </span>
       <span className={cn("relative mt-auto flex w-full min-w-0 flex-col items-center gap-2", !narrow && "lg:my-auto lg:flex-1 lg:gap-2.5")}>
         <span className="flex items-center gap-1 whitespace-nowrap text-[clamp(13px,4.2vw,17px)] tabular-nums sm:text-[clamp(15px,1.9vw,22px)]" style={{ ...H, fontWeight: 700 }}>
-          <CoinIcon size={16} />{pack.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
+          <CoinIcon size={16} />{pack.coins.toLocaleString(locale)}<span className="sr-only"> {t("common.altCoins")}</span>
         </span>
         <Price label={price} disabled={disabled} />
       </span>
@@ -323,8 +323,7 @@ function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, 
   );
 }
 
-/** Everything sold for real money: the bundles side by side, then the coin packs; one bundle alone shares its row with them where there is room. */
-export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: {
+export interface OfferRowsProps {
   chests: readonly ChestView[];
   packs: readonly CoinPackView[];
   offerBySlug: ReadonlyMap<string, RealMoneyOffer>;
@@ -332,7 +331,10 @@ export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest
   disabled: (slug: string) => boolean;
   onChest: (chest: ChestView, offer: RealMoneyOffer | undefined) => void;
   onPack: (pack: CoinPackView, offer: RealMoneyOffer | undefined) => void;
-}) {
+}
+
+/** Everything sold for real money: the bundles side by side, then the coin packs; one bundle alone shares its row with them where there is room. */
+export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: OfferRowsProps) {
   const row = useRef<HTMLDivElement>(null);
   const turn = useTease(row, chests.length, packs.length);
   const beside = chests.length === 1 && packs.length > 0;

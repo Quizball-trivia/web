@@ -649,8 +649,9 @@
     "priceChanged": "Il prezzo è cambiato. Controllalo e riprova.",
     "coinDebt": "{coins} monete da restituire per un rimborso",
     "dressingRoom": {
+      "wearing": "Indossi ora",
       "toxic": "Carte Tossiche",
-      "kitBag": "Borsone",
+      "kitBag": "Maglie e divise",
       "look": "Look",
       "playerCard": "Carta giocatore",
       "matchDay": "Partita",
@@ -5133,9 +5134,7 @@
     "theirLanguage": "Appare nella sua lingua"
   },
   "starPacks": {
-    "title": "Pacchetti star",
-    "seeAll": "Vedi tutti",
-    "week": "Star della settimana",
+    "title": "Look delle star",
     "contents": "Capelli, maglia, esultanza, scarpini, pallone e stadio",
     "yourClub": "Il tuo club",
     "yourCountry": "Il tuo paese",
@@ -5143,7 +5142,7 @@
     "winLike": "Vinci come una star",
     "rivalLook": "Look avversario: {star}",
     "getToo": "Ti piace? Prendilo anche tu",
-    "wholeLook": "Il look completo in un pacchetto",
+    "wholeLook": "Il look completo in una volta",
     "see": "Vedi",
     "hair": "Capelli",
     "hairBeard": "Capelli e barba",
@@ -5153,12 +5152,13 @@
     "ball": "Pallone",
     "celebration": "Esultanza",
     "stadium": "Stadio",
-    "getPack": "Prendi tutto il pack",
+    "getPack": "Prendi il look completo",
     "yours": "È tuo!",
     "wearing": "Ora indossi il nuovo look. Chi ti sfida lo vedrà nella prossima partita.",
     "playNow": "Gioca ora",
-    "less": "Mostra meno",
     "putOn": "Indossa tutto",
-    "notPutOn": "Non è stato possibile indossare tutto. Puoi farlo in Personalizza."
+    "notPutOn": "Non è stato possibile indossare tutto. Puoi farlo in Personalizza.",
+    "save": "Imposta obiettivo",
+    "goal": "Il tuo obiettivo"
   }
 }

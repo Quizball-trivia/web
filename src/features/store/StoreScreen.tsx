@@ -57,6 +57,8 @@ import { StoreSearchHeader } from "./search/StoreSearchParts";
 import { SeasonRoadEntry } from "./season-road/SeasonRoadEntry";
 import { RealMoneyShop } from "./coins/CoinsSection";
 import { StoreOffers } from "./coins/StoreBundles";
+import { StarOutfits } from "@/features/star-packs/StarOutfits";
+import { useStarDeals } from "@/features/star-packs/offers";
 import { DressingRoom } from "./layouts/DressingRoom";
 import { JerseyShelf } from "./JerseyShelf";
 import { TOXIC_SHELF, TOXIC_SHELF_IDS, type ToxicShelfId } from "./toxic/catalog";
@@ -67,7 +69,7 @@ import { asItemRarity, type ItemRarity } from "./rarity";
 const STRIPE_PURCHASES_ENABLED = false;
 
 type StoreBlockId =
-  | "new" | "seasonRoad" | "bundles" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
+  | "new" | "seasonRoad" | "bundles" | "star-outfits" | "crates" | "stickers" | "coins" | "stripeCoins" | "frames" | "celebrations" | "tifos" | "balls"
   | ToxicShelfId | "stadiums" | "card-animations" | "jerseys" | "kit" | "hair" | "headwear" | "accessories" | "glasses" | "facialHair";
 
 /**
@@ -79,10 +81,13 @@ type StoreBlockId =
  */
 const UNFINISHED: Partial<Record<StoreBlockId, boolean>> = { crates: CUP_DRAW_ENABLED, stickers: STICKERS_ENABLED };
 const STORE_ORDER: readonly StoreBlockId[] = ([
-  "new", "seasonRoad", "bundles", ...TOXIC_SHELF_IDS, "crates", "stickers",
+  "new", "seasonRoad", "bundles", "star-outfits", ...TOXIC_SHELF_IDS, "crates", "stickers",
   "jerseys", "hair", "frames", "celebrations", "balls", "tifos", "stadiums", "card-animations",
   "glasses", "facialHair", "accessories", "headwear", "kit",
 ] as const).filter((id) => UNFINISHED[id] !== false);
+
+/** Everything in it comes with the Toxic Cards alone, and the pack's own card shows it: a tab only for who has it. */
+const TOXIC_TAB: ReadonlySet<string> = new Set(["toxic"]);
 
 /** The store without Season 3 (and the local preview): unchanged. */
 const LEGACY_ORDER: readonly StoreBlockId[] = [
@@ -250,6 +255,11 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   // The Toxic Cards show once they are on sale (or the player has one).
   const toxic = useToxicItems();
   const toxicCounts = Object.fromEntries(TOXIC_SHELF_IDS.map((id) => [id, searchEnabled ? shownItems(TOXIC_SHELF[id], toxic).length : 0]));
+  const ownsToxic = TOXIC_SHELF_IDS.some((id) => TOXIC_SHELF[id].some((item) => toxic.stateOf(item) !== "sale"));
+  // Members only. While it is not known yet the tab is there, so the row doesn't shift and a link to it opens on it.
+  const authLoading = useAuthStore((state) => state.status === "loading");
+  const { data: starDeals, isLoading: starsLoading } = useStarDeals(searchEnabled);
+  const starsShown = starsLoading || (authLoading && process.env.NEXT_PUBLIC_NATIVE_APP !== "1") || Boolean(starDeals?.length);
   const kitIds = kitForSale.map((part) => part.id).join();
   // The tier the jersey and kit cards show (partRarity), for the search ("legendary jersey", "epic boots").
   const partRarities = useMemo(() => {
@@ -545,6 +555,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
     new: null,
     seasonRoad: searchEnabled && <SeasonRoadEntry />,
     bundles: searchEnabled && <StoreOffers />,
+    "star-outfits": searchEnabled && <SearchSlot section="star-outfits"><StarOutfits /></SearchSlot>,
     crates: searchEnabled && CUP_DRAW_ENABLED && <StoreCrates />,
     stickers: searchEnabled && STICKERS_ENABLED && <StoreStickers />,
     coins: null,
@@ -691,9 +702,10 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
             <DressingRoom
               present={new Set([
                 ...STORE_ORDER.filter((id) => id !== "new" && id !== "kit" && id !== "accessories"
-                  && toxicCounts[id] !== 0 && !(id in partLists && partLists[id as keyof typeof partLists].length === 0)),
+                  && toxicCounts[id] !== 0 && (id !== "star-outfits" || starsShown) && !(id in partLists && partLists[id as keyof typeof partLists].length === 0)),
                 ...Object.keys(splitParts).filter((id) => splitParts[id]!.length > 0),
               ])}
+              unlisted={ownsToxic ? undefined : TOXIC_TAB}
               sections={{ ...sections, ...Object.fromEntries(Object.keys(splitParts).map((id) => [id, splitSection(id)])) }}
               counts={{
                 ...Object.fromEntries(Object.entries(partLists).map(([k, v]) => [k, v.length])),

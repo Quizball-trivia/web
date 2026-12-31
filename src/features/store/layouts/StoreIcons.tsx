@@ -175,8 +175,14 @@ export const EmoteIcon = (p: P) => (
   </Svg>
 );
 
+export const StarIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3 L14.7 8.7 L21 9.5 L16.4 13.8 L17.6 20 L12 17 L6.4 20 L7.6 13.8 L3 9.5 L9.3 8.7 Z" fill="currentColor" />
+  </Svg>
+);
+
 export const STORE_ICON: Record<string, (p: P) => React.JSX.Element> = {
-  crates: CupDrawIcon, stickers: StickerPackIcon, jerseys: JerseyIcon, shorts: ShortsIcon, socks: SocksIcon, boots: BootsIcon, hair: HairIcon,
+  "star-outfits": StarIcon, crates: CupDrawIcon, stickers: StickerPackIcon, jerseys: JerseyIcon, shorts: ShortsIcon, socks: SocksIcon, boots: BootsIcon, hair: HairIcon,
   facialHair: FacialHairIcon, glasses: GlassesIcon, headwear: CapIcon, earwear: EarringIcon, accessories: EarringIcon,
   armwear: ArmbandIcon, wristwear: WristbandIcon, facePaint: FacePaintIcon, frames: FrameIcon,
   "card-animations": CardMoveIcon, balls: BallIcon, celebrations: CelebrationIcon, tifos: TifoIcon, stadiums: StadiumIcon,

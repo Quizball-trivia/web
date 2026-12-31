@@ -649,8 +649,9 @@
     "priceChanged": "Fiyat değişti. Kontrol edip tekrar dene.",
     "coinDebt": "İade nedeniyle {coins} jeton borcun var",
     "dressingRoom": {
+      "wearing": "Şu an üzerinde",
       "toxic": "Toksik Kartlar",
-      "kitBag": "Forma çantası",
+      "kitBag": "Formalar",
       "look": "Görünüm",
       "playerCard": "Oyuncu kartı",
       "matchDay": "Maç günü",
@@ -5133,9 +5134,7 @@
     "theirLanguage": "Rakibin dilinde görünür"
   },
   "starPacks": {
-    "title": "Yıldız paketleri",
-    "seeAll": "Tümü",
-    "week": "Haftanın yıldızı",
+    "title": "Yıldızların tarzı",
     "contents": "Saç, forma, gol sevinci, krampon, top ve stadyum",
     "yourClub": "Kulübün",
     "yourCountry": "Ülken",
@@ -5143,7 +5142,7 @@
     "winLike": "Yıldız gibi kazan",
     "rivalLook": "Rakibinin tarzı: {star}",
     "getToo": "Beğendin mi? Sen de al",
-    "wholeLook": "Tarzın tamamı tek pakette",
+    "wholeLook": "Tarzın tamamı bir arada",
     "see": "Gör",
     "hair": "Saç",
     "hairBeard": "Saç ve sakal",
@@ -5153,12 +5152,13 @@
     "ball": "Top",
     "celebration": "Gol sevinci",
     "stadium": "Stadyum",
-    "getPack": "Tüm paketi al",
+    "getPack": "Tüm tarzı al",
     "yours": "Artık senin!",
     "wearing": "Yeni tarzın artık üzerinde. Rakibin bunu bir sonraki maçta görecek.",
     "playNow": "Hemen oyna",
-    "less": "Daha az",
     "putOn": "Hepsini giy",
-    "notPutOn": "Hepsi giyilemedi. Bunu Özelleştir bölümünde yapabilirsin."
+    "notPutOn": "Hepsi giyilemedi. Bunu Özelleştir bölümünde yapabilirsin.",
+    "save": "Hedef yap",
+    "goal": "Hedefin"
   }
 }

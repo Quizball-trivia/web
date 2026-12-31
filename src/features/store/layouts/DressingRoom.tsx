@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from "react";
 
-import { DressingRoomPlayer } from "./DressingRoomPlayer";
+import { MyProfilePanel } from "./MyProfilePanel";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
@@ -20,19 +20,22 @@ const SPLIT_TITLE: Record<string, MessageKey> = {
 };
 
 /**
- * The Store's tabs, in this order: the Toxic Cards (their celebrations, and the emotes `under` them), every other
- * animation together, the emotes on their own (owner 12-26), then what the player wears and plays with, and Cup Draw or the Shmanini packs while they are on. Coins and bundles are not in them (owner 12-21): what is sold for real money is
- * always on top of the page. `icon`: the section whose icon stands for the group; `under`: another tab's section shown below this one's.
+ * The Store's tabs, in this order: shirts and kit (the Store opens on them), the star outfits (whole looks, for coins),
+ * the rest of what the player wears, the celebrations and what he plays with, and Cup Draw or the Shmanini packs while
+ * they are on. The Toxic Cards (and the emotes `under` them) come last, and only to who has them (`unlisted`): everyone
+ * else sees them in the pack on top of the page, the only way to buy them. Coins and bundles are not in the tabs (owner
+ * 12-21): what is sold for real money is always on top. `icon`: the section whose icon stands for the group; `under`: a
+ * section shown below the group's own.
  */
 const GROUPS: ReadonlyArray<{ id: string; title: MessageKey; icon: string; ids: readonly string[]; under?: string }> = [
-  { id: "toxic", title: "store.dressingRoom.toxic", icon: "toxic", ids: ["toxic-celebrations"], under: "toxic-emotes" },
-  { id: "celebrations", title: "cosmetics.celebrationsTitle", icon: "celebrations", ids: ["celebrations", "tifos", "card-animations"] },
-  { id: "emotes", title: "emotes.title", icon: "toxic-emotes", ids: ["toxic-emotes"] },
   { id: "kitBag", title: "store.dressingRoom.kitBag", icon: "jerseys", ids: ["jerseys", "shorts", "socks", "boots"] },
+  { id: "stars", title: "starPacks.title", icon: "star-outfits", ids: ["star-outfits"] },
   { id: "look", title: "store.dressingRoom.look", icon: "hair", ids: ["hair", "facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint", "frames"] },
+  { id: "celebrations", title: "cosmetics.celebrationsTitle", icon: "celebrations", ids: ["celebrations", "tifos", "card-animations"] },
   { id: "matchDay", title: "store.dressingRoom.matchDay", icon: "balls", ids: ["balls", "stadiums"] },
   { id: "crates", title: "crates.title", icon: "crates", ids: ["crates"] },
   { id: "stickers", title: "stickers.storeTitle", icon: "stickers", ids: ["stickers"] },
+  { id: "toxic", title: "store.dressingRoom.toxic", icon: "toxic", ids: ["toxic-celebrations"], under: "toxic-emotes" },
 ];
 
 const outsideSearch = new Set(["crates", "stickers"]);
@@ -44,6 +47,8 @@ interface Props {
   sections: Record<string, ReactNode>;
   /** The ids that have something to show. */
   present: ReadonlySet<string>;
+  /** Tabs (group ids) left out of the row unless a link or the search opened them. */
+  unlisted?: ReadonlySet<string>;
   /** Cards per section, where the page knows it up front. */
   counts: Partial<Record<string, number>>;
   /** Search field (no chip row) and the coin-debt line. */
@@ -72,11 +77,11 @@ function toTop() {
 }
 
 /**
- * The Season 3 Store: search on top, the bundles and coin packs (owner 12-21), then every category as a tab that is
- * always there, the open one's sections as chips under it, and the section picked. On a laptop the player stands beside
- * them and is tapped to get to what he wears. While searching, the tabs step aside and every section with a match shows.
+ * The Season 3 Store: search on top, the bundles and coin packs (owner 12-21), then every category as a tab,
+ * the open one's sections as chips under it, and the section picked. On a laptop the player's own
+ * profile (`MyProfilePanel`) stands beside them; what they wear is tapped to get to its section. While searching, the tabs step aside and every section with a match shows.
  */
-export function DressingRoom({ sections, present, counts, header, customization }: Props) {
+export function DressingRoom({ sections, present, unlisted, counts, header, customization }: Props) {
   const { t } = useLocale();
   const search = useStoreSearchQuery();
   const searching = Boolean(search && search.applied !== "");
@@ -137,15 +142,15 @@ export function DressingRoom({ sections, present, counts, header, customization 
       {header}
       {sections.seasonRoad}
       {sections.bundles}
-      <div className="min-h-[calc(100dvh-150px)] scroll-mt-16 md:grid md:scroll-mt-[76px] md:grid-cols-[240px_1fr] md:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
+      <div className="min-h-[calc(100dvh-150px)] scroll-mt-16 md:grid md:scroll-mt-[76px] md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8" data-dressing-room data-searching={searching ? "" : undefined}>
         <aside className="hidden md:sticky md:top-[76px] md:block md:self-start">
-          <DressingRoomPlayer customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
+          <MyProfilePanel customization={customization} present={present} titleOf={titleOf} onSelect={selectFromPlayer} />
         </aside>
         <div className="min-w-0">
           {!searching && (
             <nav aria-label={t("store.dressingRoom.sections")} data-store-menu className="sticky top-12 z-20 -mx-4 bg-surface-page px-4 pt-2 md:top-[60px] md:mx-0 md:px-0">
               <div ref={keepInView} className={cn(css.strip, "flex gap-1.5 overflow-x-auto")} data-store-tabs>
-                {groups.map((g) => {
+                {groups.filter((g) => g === group || !unlisted?.has(g.id)).map((g) => {
                   const Icon = STORE_ICON[g.icon];
                   const active = g === group;
                   return (
@@ -158,14 +163,14 @@ export function DressingRoom({ sections, present, counts, header, customization 
                 })}
               </div>
               {group && group.ids.length > 1 && (
-                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-5 overflow-x-auto border-b border-line")} data-store-chips={group.id}>
+                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-4 overflow-x-auto border-b border-line md:gap-8")} data-store-chips={group.id}>
                   {group.ids.map((id) => {
                     const active = id === shown;
                     return (
                       <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={active ? "true" : undefined}
-                        className={cn("flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
-                          active ? "border-white text-white" : "border-transparent text-white/70 hover:text-white")}>
-                        {titleOf(id)}{counts[id] ? <span className="text-xs text-white/50">{counts[id]}</span> : null}
+                        className={cn("flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-4 pt-1 font-poppins text-base font-bold transition-colors md:h-14 md:text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                          active ? "border-white text-white" : "border-transparent text-white hover:border-line")}>
+                        {titleOf(id)}{counts[id] ? <span className="text-sm font-semibold tabular-nums text-white/70 md:text-base">{counts[id]}</span> : null}
                       </button>
                     );
                   })}
@@ -174,7 +179,7 @@ export function DressingRoom({ sections, present, counts, header, customization 
             </nav>
           )}
           <div className={cn("min-w-0", !searching && "mt-4", css.compact, css.row3, !searching && group && group.ids.length > 1 && css.named, searching && "space-y-12")} data-dressing-section={searching ? "search" : shown}>
-            {searching ? all.filter((id) => !outsideSearch.has(id)).map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && <>{sections[shown]}{group?.under && present.has(group.under) && <div className="mt-10">{sections[group.under]}</div>}</>}
+            {searching ? groups.flatMap((g) => (g.under && present.has(g.under) ? [...g.ids, g.under] : g.ids)).filter((id) => !outsideSearch.has(id)).map((id) => <Fragment key={id}>{sections[id]}</Fragment>) : shown && <>{sections[shown]}{group?.under && present.has(group.under) && <div className="mt-10">{sections[group.under]}</div>}</>}
           </div>
         </div>
       </div>

@@ -649,6 +649,7 @@
     "priceChanged": "Harga berubah. Periksa lalu coba lagi.",
     "coinDebt": "Utang {coins} koin dari pengembalian dana",
     "dressingRoom": {
+      "wearing": "Sedang kamu pakai",
       "toxic": "Kartu Toxic",
       "kitBag": "Jersey",
       "look": "Gaya",
@@ -5135,9 +5136,7 @@
     "theirLanguage": "Tampil dalam bahasa lawan"
   },
   "starPacks": {
-    "title": "Paket bintang",
-    "seeAll": "Semua",
-    "week": "Bintang pekan ini",
+    "title": "Gaya bintang",
     "contents": "Gaya rambut, jersei, selebrasi, sepatu, bola, dan stadion",
     "yourClub": "Klubmu",
     "yourCountry": "Negaramu",
@@ -5145,7 +5144,7 @@
     "winLike": "Menang bak bintang",
     "rivalLook": "Gaya lawanmu: {star}",
     "getToo": "Suka? Dapatkan juga!",
-    "wholeLook": "Gaya lengkap dalam satu paket",
+    "wholeLook": "Gaya lengkap sekaligus",
     "see": "Lihat",
     "hair": "Gaya rambut",
     "hairBeard": "Rambut dan janggut",
@@ -5155,12 +5154,13 @@
     "ball": "Bola",
     "celebration": "Selebrasi",
     "stadium": "Stadion",
-    "getPack": "Ambil paket lengkap",
+    "getPack": "Ambil gaya lengkap",
     "yours": "Jadi milikmu!",
     "wearing": "Gayanya sudah kamu pakai. Lawanmu akan melihatnya di laga berikutnya.",
     "playNow": "Main sekarang",
-    "less": "Tampilkan sedikit",
     "putOn": "Pakai semuanya",
-    "notPutOn": "Tidak semuanya bisa dipakai. Kamu bisa memakainya di Ubah gaya."
+    "notPutOn": "Tidak semuanya bisa dipakai. Kamu bisa memakainya di Ubah gaya.",
+    "save": "Jadikan target",
+    "goal": "Targetmu"
   }
 }

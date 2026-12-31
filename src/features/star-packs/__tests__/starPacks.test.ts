@@ -13,13 +13,13 @@ import { kitColors } from "@/lib/avatars/kit";
 import { FACIAL_HAIR_PARTS, getAvatarPart, HAIR_PARTS, JERSEY_PARTS, partOnSkin } from "@/lib/avatars/parts";
 import { shirtName, STAR_PACKS, starItemId, starName, starPackOfSlug, starPicksFor, starSlug } from "../catalog";
 import { starLook, wearStarLook } from "../look";
-import { dealsOf, starOfTheWeek } from "../offers";
+import { dealsOf, starToShow } from "../offers";
 import { STAR_PARTS, starPackOfLook } from "../parts";
 
 const LOCALES = ["en", "ka", "es", "tr", "ru", "pt", "de", "fr", "el", "it", "id", "ar"];
 const file = (url: string) => existsSync(`public${url.split("?")[0]}`);
 const answer = (claimed: string[] = [], club: string | null = null, country: string | null = null) =>
-  ({ tier: "standard", club, country, offers: STAR_PACKS.map((pack) => ({ slug: starSlug(pack), claimed: claimed.includes(pack.id), claimRefunded: false, priceCents: 499 })) }) as unknown as Parameters<typeof dealsOf>[0];
+  ({ tier: "standard", club, country, offers: STAR_PACKS.map((pack) => ({ slug: starSlug(pack), claimed: claimed.includes(pack.id), claimRefunded: false, priceCents: 499, coinPrice: 25_000 })) }) as unknown as Parameters<typeof dealsOf>[0];
 
 describe("the packs", () => {
   it.each(STAR_PACKS.map((pack) => [pack.id, pack] as const))("%s: every item of it can be drawn, in a match too", (_, pack) => {
@@ -93,16 +93,25 @@ describe("who sees which first", () => {
     expect(first(null, "GB").pack.shirts[first(null, "GB").shirt]!.country).toBe("GB-ENG");
     expect(first(null, null)).toMatchObject({ why: "popular", shirt: 0 });
   });
-  it("a pack this build does not know is left out; a bought one is never the star of the week", () => {
+  it("a pack this build does not know, or one without a coin price, is left out", () => {
     const known = answer();
     known.offers.push({ ...known.offers[0]!, slug: "s3_star_from_the_future" });
     expect(dealsOf(known)).toHaveLength(STAR_PACKS.length);
-    const week = starOfTheWeek(dealsOf(answer([], "fc-barcelona")))!;
-    expect(week.why).toBe("club");
-    expect(starOfTheWeek(dealsOf(answer([week.pack.id], "fc-barcelona")))!.pack.id).not.toBe(week.pack.id);
-    expect(starOfTheWeek(dealsOf(answer(STAR_PACKS.map((pack) => pack.id))))).toBeNull();
-    const weeks = new Set(Array.from({ length: 6 }, (_, i) => starOfTheWeek(dealsOf(answer([], "fc-barcelona")), i * 7 * 86_400_000)!.pack.id));
-    expect(weeks.size).toBeGreaterThan(1);
+    known.offers[0]!.coinPrice = null;
+    expect(dealsOf(known)).toHaveLength(STAR_PACKS.length - 1);
+    expect(dealsOf(known)[0]!.price).toBe(25_000);
+    // Theirs stays: putting it on has no price.
+    known.offers[0]!.claimed = true;
+    expect(dealsOf(known)).toHaveLength(STAR_PACKS.length);
+  });
+  it("outside the Store: the goal, else the first of theirs, never one they have", () => {
+    const show = (claimed: string[], goal: string | null) => starToShow(dealsOf(answer(claimed, "liverpool")), goal)?.pack.id;
+    const own = show([], null)!;
+    expect(dealsOf(answer([], "liverpool"))[0]).toMatchObject({ why: "club", pack: { id: own } });
+    expect(show([], "samba_magic")).toBe("samba_magic");
+    expect(show(["samba_magic"], "samba_magic")).toBe(own);
+    expect(show([own], null)).not.toBe(own);
+    expect(show(STAR_PACKS.map((pack) => pack.id), "samba_magic")).toBeUndefined();
   });
 });
 

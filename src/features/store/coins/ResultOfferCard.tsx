@@ -12,7 +12,8 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { clearToxicInterest, freshInterest, useToxicInterest, type ToxicInterest } from "@/features/store/toxic/interest";
 import { TOXIC } from "@/features/store/toxic/catalog";
 import { ToxicReel } from "@/features/store/toxic/ToxicReel";
-import { starOfTheWeek, useStarDeals } from "@/features/star-packs/offers";
+import { useStarGoal } from "@/features/star-packs/goal";
+import { starToShow, useStarDeals } from "@/features/star-packs/offers";
 import { starPackOfLook } from "@/features/star-packs/parts";
 import { StarResultOffer } from "@/features/star-packs/StarStrip";
 import { H, TIER_COLOR, TIER_NAME_KEY } from "./ChestContents";
@@ -59,15 +60,18 @@ export default function Offer({ rivalToxic = false, rivalLook, className }: { ri
   const why = held ?? (rivalToxic ? "rival" : null);
   const { data: stars, isPending: starsPending } = useStarDeals();
   const theirs = starPackOfLook(rivalLook);
-  const week = stars ? starOfTheWeek(stars) : null;
+  const goal = useStarGoal();
+  const own = stars ? starToShow(stars, goal) : null;
   // What the player just met comes first: a toxic celebration, or the look their rival wore.
-  const rivalStar = why ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   const offers = new Map(data?.offers.map((offer) => [offer.slug, offer]));
   const chests = products && data ? chestsFrom(products.items, offers) : null;
+  // (The Toxic Cards only while this player can still buy them.)
+  const toxicFirst = why !== null && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
+  const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
-  const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((turn) => (turn === "star" ? week !== null : onOffer(chests, offers, turn) !== null), why, last) : null;
+  const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((turn) => (turn === "star" ? own !== null : onOffer(chests, offers, turn) !== null), why, last) : null;
   useEffect(() => { if (shown) storage.set(STORAGE_KEYS.RESULT_OFFER, shown); }, [shown]);
-  const star = rivalStar ?? week;
+  const star = rivalStar ?? own;
   if (shown === "star") return star && <StarResultOffer deal={star} rival={star === rivalStar} className={className} />;
   const pick = shown && chests ? onOffer(chests, offers, shown) : null;
   return pick ? <OfferCard {...pick} why={why} className={className} /> : null;

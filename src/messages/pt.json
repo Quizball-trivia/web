@@ -649,8 +649,9 @@
     "priceChanged": "O preço mudou. Confira e tente de novo.",
     "coinDebt": "{coins} moedas devidas por um reembolso",
     "dressingRoom": {
+      "wearing": "Estás a usar",
       "toxic": "Cartas Tóxicas",
-      "kitBag": "Bolsa do uniforme",
+      "kitBag": "Camisas e uniforme",
       "look": "Visual",
       "playerCard": "Carta do jogador",
       "matchDay": "Dia de jogo",
@@ -5133,9 +5134,7 @@
     "theirLanguage": "Aparece no idioma do rival"
   },
   "starPacks": {
-    "title": "Pacotes de craques",
-    "seeAll": "Ver tudo",
-    "week": "Craque da semana",
+    "title": "Visuais de craques",
     "contents": "Cabelo, camisa, comemoração, chuteiras, bola e estádio",
     "yourClub": "Seu clube",
     "yourCountry": "Seu país",
@@ -5143,7 +5142,7 @@
     "winLike": "Vença como craque",
     "rivalLook": "Visual rival: {star}",
     "getToo": "Curtiu? Garanta o seu",
-    "wholeLook": "O visual completo em um pacote",
+    "wholeLook": "O visual completo de uma vez",
     "see": "Ver",
     "hair": "Cabelo",
     "hairBeard": "Cabelo e barba",
@@ -5153,12 +5152,13 @@
     "ball": "Bola",
     "celebration": "Comemoração",
     "stadium": "Estádio",
-    "getPack": "Pegar o pacote",
+    "getPack": "Pegar o visual completo",
     "yours": "É seu!",
     "wearing": "Você já está usando o novo visual. Quem jogar contra você vai ver na próxima partida.",
     "playNow": "Jogar já",
-    "less": "Ver menos",
     "putOn": "Vestir tudo",
-    "notPutOn": "Não deu para vestir tudo. Você pode fazer isso em Personalizar."
+    "notPutOn": "Não deu para vestir tudo. Você pode fazer isso em Personalizar.",
+    "save": "Definir como meta",
+    "goal": "Sua meta"
   }
 }
