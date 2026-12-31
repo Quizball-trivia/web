@@ -1427,6 +1427,13 @@ function NumericVerdict({ boxRef, result, precision, unit, opponentName, skip }:
       </div>
     );
   };
+  const shownAt = skyWinnerAt(result, precision);
+  // Until the card shows, its button must not take a tap or a key either.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(true), shownAt * 1000);
+    return () => window.clearTimeout(id);
+  }, [shownAt]);
   const reason = result.reason === 'faster' ? v.faster : result.reason === 'onlyAnswer' ? v.onlyAnswer : result.reason === 'coinFlip' ? v.coinFlip : null;
   return (
     <motion.div
@@ -1434,7 +1441,8 @@ function NumericVerdict({ boxRef, result, precision, unit, opponentName, skip }:
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[36] flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: skyWinnerAt(result, precision), duration: 0.3 }}
+      transition={{ delay: shownAt, duration: 0.3 }}
+      inert={!shown}
       data-zm-numeric-verdict
     >
       <div className="flex w-full max-w-sm flex-col gap-1.5 rounded-2xl bg-surface-page/90 p-3 text-white ring-1 ring-line backdrop-blur-sm">

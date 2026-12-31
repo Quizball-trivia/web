@@ -25,13 +25,13 @@ describe("the server's clock on this page", () => {
     expect(clock.at(0)).toBe(AHEAD + MAX_ONE_WAY_MS);
   });
 
-  it('starts over after a sleep, in either direction', () => {
+  it('starts over after a sleep, and not for a snapshot a busy page read late', () => {
     const clock = createServerClock();
     clock.note(AHEAD, 0, 0);
     clock.note(AHEAD + 60_000, 1_000, 0);
     expect(clock.at(1_000)).toBe(AHEAD + 60_000);
-    clock.note(AHEAD + 5_000, 5_000, 0);
-    expect(clock.at(5_000)).toBe(AHEAD + 5_000);
+    clock.note(AHEAD + 61_000, 5_000, 0);
+    expect(clock.at(5_000)).toBe(AHEAD + 64_000);
   });
 
   it('forgets what it heard half a minute ago', () => {

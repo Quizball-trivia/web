@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ on: true, check: () => {}, playing: new Set<number>(), next: 1 }));
+const h = vi.hoisted(() => ({ on: true, check: () => {}, playing: new Set<number>(), next: 1, resume: () => {} }));
 vi.mock('../gameSounds', () => ({ canPlayEffect: () => h.on, subscribeMuted: (listener: () => void) => { h.check = listener; } }));
 vi.mock('howler', () => ({
   Howl: class {
     constructor(options: { onload: () => void }) { queueMicrotask(options.onload); }
+    on(_event: string, listener: () => void) { h.resume = listener; }
     state() { return 'loaded'; }
     play() { h.playing.add(h.next); return h.next++; }
     stop(id: number) { h.playing.delete(id); }
@@ -28,8 +29,11 @@ describe('the stadium crowd', () => {
     h.on = false;
     h.check();
     expect(h.playing.size).toBe(0);
-    h.on = true;
+    // Switched on while the browser still holds the sound back: it starts when that lets go.
     h.check();
+    expect(h.playing.size).toBe(0);
+    h.on = true;
+    h.resume();
     expect(h.playing.size).toBe(1);
     setStadiumCrowd(null);
     await vi.advanceTimersByTimeAsync(500);

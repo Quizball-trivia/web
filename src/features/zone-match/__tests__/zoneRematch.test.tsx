@@ -84,15 +84,20 @@ describe("rematch at full time", () => {
     expect(screen.getByText("rustaveli99 has left")).toBeTruthy();
   });
 
-  it("tells the rival when this player moves on, by a new search or by closing the screen", () => {
-    const { unmount } = open();
+  it("tells the rival when this player moves on, by a new search", () => {
+    open();
     hear("open");
     fireEvent.click(screen.getByRole("button", { name: "New opponent" }));
     expect(sent()).toEqual(["look", "leave"]);
     expect(onPlayAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the rival when this player closes the screen", () => {
+    const { unmount } = open();
+    hear("open");
     unmount();
     act(() => { vi.advanceTimersByTime(500); });
-    expect(sent().at(-1)).toBe("leave");
+    expect(sent()).toEqual(["look", "leave"]);
   });
 
   it("keeps waiting when their ask crosses this one", () => {

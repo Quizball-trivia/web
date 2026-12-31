@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { playSfx } = vi.hoisted(() => ({ playSfx: vi.fn() }));
 vi.mock('@/lib/sounds/gameSounds', () => ({ playSfx, preloadSfx: vi.fn() }));
 vi.mock('@/lib/sounds/stadiumCrowd', () => ({ setStadiumCrowd: vi.fn() }));
-vi.mock('../zoneMatch3d.webgl', () => ({ useWebGL: () => false }));
+const view = vi.hoisted(() => ({ webgl: false }));
+vi.mock('../zoneMatch3d.webgl', () => ({ useWebGL: () => view.webgl }));
 
 import { IDLE, type MatchState } from '../zoneMatch.machine';
 import { crowdLevel, cueSound, useZoneSounds } from '../useZoneSounds';
@@ -23,6 +24,30 @@ describe('the sounds of a match', () => {
     const { rerender } = renderHook(({ state }) => useZoneSounds(state, { opponentAnswered: false, opponentGuessed: false }), { initialProps: { state: playing } });
     rerender({ state: goal('player') });
     act(() => { vi.advanceTimersByTime(300); });
+    rerender({ state: goal('player') });
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(playSfx.mock.calls.map(([name]) => name)).toEqual(['kick', 'kickoffGoal']);
+  });
+
+  it('still sounds when the 3D view gives up during the result; a shot nobody had right goes wide', () => {
+    view.webgl = true;
+    const missed: MatchState = { ...goal('player'), outcome: { kind: 'bothWrong' } as MatchState['outcome'] };
+    const { rerender } = renderHook(({ state }) => useZoneSounds(state, { opponentAnswered: false, opponentGuessed: false }), { initialProps: { state: playing } });
+    rerender({ state: missed });
+    act(() => { vi.advanceTimersByTime(300); });
+    expect(playSfx).not.toHaveBeenCalled();
+    view.webgl = false;
+    rerender({ state: missed });
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(playSfx.mock.calls.map(([name]) => name)).toEqual(['kick', 'kickoffMiss']);
+  });
+
+  it('does not repeat what the 3D view had already sounded when it gave up', () => {
+    view.webgl = true;
+    const { rerender, result } = renderHook(({ state }) => useZoneSounds(state, { opponentAnswered: false, opponentGuessed: false }), { initialProps: { state: playing } });
+    rerender({ state: goal('player') });
+    act(() => { result.current.onCue('kick'); });
+    view.webgl = false;
     rerender({ state: goal('player') });
     act(() => { vi.advanceTimersByTime(2_000); });
     expect(playSfx.mock.calls.map(([name]) => name)).toEqual(['kick', 'kickoffGoal']);

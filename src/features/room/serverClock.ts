@@ -9,7 +9,8 @@
 const KEEP_MS = 30_000;
 /** Never corrected by more than this: a round trip measured on a stalled page is not the way back. */
 export const MAX_ONE_WAY_MS = 400;
-/** A snapshot this far from what is known starts over (the page slept, or the server's clock was set). */
+/** A snapshot this far ahead of what is known starts over: this page's clock stood still while the device slept. (One far
+    behind was only read late, on a page that was busy: the better ones stand.) */
 const START_OVER_MS = 1_500;
 
 export interface ServerClock {
@@ -26,7 +27,7 @@ export function createServerClock(): ServerClock {
     note(serverMs, perfMs, roundTripMs) {
       const aheadMs = serverMs - perfMs + Math.min(MAX_ONE_WAY_MS, Math.max(0, (roundTripMs ?? 0) / 2));
       const kept = samples.filter((s) => perfMs - s.perfMs <= KEEP_MS);
-      samples = kept.length > 0 && Math.abs(Math.max(...kept.map((s) => s.aheadMs)) - aheadMs) > START_OVER_MS ? [] : kept;
+      samples = kept.length > 0 && aheadMs - Math.max(...kept.map((s) => s.aheadMs)) > START_OVER_MS ? [] : kept;
       samples.push({ aheadMs, perfMs });
     },
     at: (perfMs) => (samples.length === 0 ? null : best() + perfMs),

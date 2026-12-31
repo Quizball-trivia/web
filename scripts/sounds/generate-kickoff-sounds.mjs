@@ -7,8 +7,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const OUT = new URL('../../public/sounds/kickoff/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../../public/sounds/kickoff/', import.meta.url));
 /** seconds asked for, seconds kept, peak level (0–1), prompt; `loop`: made to repeat without a seam. */
 const SOUNDS = {
   'rival-in': [0.6, 0.45, 0.8, 'Single short bright wooden pop with a tiny upward pitch, game interface notification, clean, no reverb'],

@@ -77,23 +77,34 @@ export function useZoneSounds(state: MatchState, { now, opponentAnswered, oppone
   useSoundOn(left, 'kickoffTick');
 
   // (Refs: every update from the server is a new object, and must not restart a sound that is waiting its turn.)
-  const outcomeRef = useRef({ outcome: state.outcome, from: state.outcomeFrom });
-  useEffect(() => { outcomeRef.current = { outcome: state.outcome, from: state.outcomeFrom }; }, [state.outcome, state.outcomeFrom]);
-  const onCue = useCallback((cue: ZoneCue) => playSfx(cueSound(cue, outcomeRef.current.outcome)), []);
+  const outcomeKey = state.battleStep === 'outcome' && state.outcome ? `${state.stage}-${state.duelNo}` : null;
+  const outcomeRef = useRef({ key: outcomeKey, outcome: state.outcome, from: state.outcomeFrom });
+  useEffect(() => { outcomeRef.current = { key: outcomeKey, outcome: state.outcome, from: state.outcomeFrom }; }, [outcomeKey, state.outcome, state.outcomeFrom]);
+  /** What this result has already sounded. */
+  const played = useRef<{ key: string | null; cues: Set<ZoneCue> }>({ key: null, cues: new Set() });
+  const onCue = useCallback((cue: ZoneCue) => {
+    const { key, outcome } = outcomeRef.current;
+    if (played.current.key !== key) played.current = { key, cues: new Set() };
+    played.current.cues.add(cue);
+    playSfx(cueSound(cue, outcome));
+  }, []);
 
   // On the 2D pitch: the same, by the clock.
-  const outcomeKey = state.battleStep === 'outcome' && state.outcome ? `${state.stage}-${state.duelNo}` : null;
   const seen = useRef(outcomeKey);
   useEffect(() => {
     if (outcomeKey === seen.current) return;
+    // (While the 3D scene plays it, it is not done here yet: the scene may give up halfway.)
+    if (!flat && outcomeKey) return;
     seen.current = outcomeKey;
     const { outcome, from } = outcomeRef.current;
-    if (!flat || !outcomeKey || !outcome) return;
+    if (!outcomeKey || !outcome) return;
     const shot = outcome.kind === 'goal' || from?.zone === 'opponent';
-    const end: ZoneCue | null = outcome.kind === 'goal' ? 'goal' : shot ? 'save' : outcome.kind === 'turnover' ? 'tackle' : null;
+    const end: ZoneCue | null = outcome.kind === 'goal' ? 'goal' : shot ? (outcome.kind === 'bothWrong' ? 'miss' : 'save') : outcome.kind === 'turnover' ? 'tackle' : null;
+    // (Only what the 3D scene had not sounded yet when it gave up.)
+    const missing = (cue: ZoneCue) => played.current.key !== outcomeKey || !played.current.cues.has(cue);
     const timers = [
-      ...(shot ? [window.setTimeout(() => onCue('kick'), FLAT_KICK_MS)] : []),
-      ...(end ? [window.setTimeout(() => onCue(end), end === 'tackle' ? FLAT_KICK_MS : FLAT_END_MS)] : []),
+      ...(shot && missing('kick') ? [window.setTimeout(() => onCue('kick'), FLAT_KICK_MS)] : []),
+      ...(end && missing(end) ? [window.setTimeout(() => onCue(end), end === 'tackle' ? FLAT_KICK_MS : FLAT_END_MS)] : []),
     ];
     return () => timers.forEach((id) => window.clearTimeout(id));
   }, [outcomeKey, flat, onCue]);

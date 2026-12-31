@@ -563,8 +563,9 @@ export function CoinToss({
     const auto = window.setTimeout(() => { if (!tooLate()) setFlipped(true); }, windowMs);
     return () => window.clearTimeout(auto);
   }, [flipped, windowMs, tooLate]);
-  useSoundOn(flipped ? 1 : null, 'kickoffCoinFlip');
-  useSoundOn(landed ? 1 : null, 'kickoffCoinLand');
+  // (Too late to flip: the coin just lies there, without a sound.)
+  useSoundOn(flipped && !late ? 1 : null, 'kickoffCoinFlip');
+  useSoundOn(landed && !late ? 1 : null, 'kickoffCoinLand');
 
   const youStart = kickoff === 'player';
   const face: CoinFace = youStart ? yourFace : other(yourFace);

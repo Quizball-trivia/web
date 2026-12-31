@@ -59,16 +59,17 @@ function pass() {
   timer = window.setTimeout(pass, howl.duration() * 1000 - OVERLAP_MS);
 }
 
+function check() {
+  if (level === null || !howl) return;
+  if (!canPlayEffect()) silence(0);
+  else if (voice === null) { window.clearTimeout(timer); pass(); }
+}
+
 let listening = false;
 /** Muted or in the background: silent at once; back: the stadium fills again. */
 function listen() {
   if (listening) return;
   listening = true;
-  const check = () => {
-    if (level === null || !howl) return;
-    if (!canPlayEffect()) silence(0);
-    else if (voice === null) { window.clearTimeout(timer); pass(); }
-  };
   subscribeMuted(check);
   document.addEventListener('visibilitychange', check);
 }
@@ -81,7 +82,11 @@ export function setStadiumCrowd(next: number | null) {
   try {
     if (next === null) { silence(400); return; }
     listen();
-    if (!howl) howl = new Howl({ src: [FILE], preload: true, onload: () => { if (!timer && voice === null) pass(); }, onloaderror: () => { howl = null; } });
+    if (!howl) {
+      howl = new Howl({ src: [FILE], preload: true, onload: () => { if (!timer && voice === null) pass(); }, onloaderror: () => { howl = null; } });
+      // The browser let sound through again (as for the soundtrack).
+      howl.on('resume' as 'play', check);
+    }
     else if (was === null) pass();
     else if (voice !== null) howl.fade(howl.volume(voice) as number, volume(), EASE_MS, voice);
   } catch {
