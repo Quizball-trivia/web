@@ -1,10 +1,19 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { ALL_AVATAR_PARTS } from "@/lib/avatars/parts";
 import { DressingRoom } from "../layouts/DressingRoom";
 
-const { clear, search } = vi.hoisted(() => ({ clear: vi.fn(), search: { applied: "" } }));
+const { clear, search, worn } = vi.hoisted(() => ({ worn: { celebration: null as string | null, frame: null as string | null }, clear: vi.fn(), search: { applied: "" } }));
 vi.mock("../search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: search.applied, clear }) }));
-vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ t: (key: string) => key }) }));
+vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
+vi.mock("@/features/flair/api", () => ({ useIdentityLoadout: () => ({ loadout: worn.frame && { title: { equipped: null }, frame: { equipped: { item: worn.frame } } } }) }));
+vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {}, locale: "en" }) }));
+vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnBestRankState: () => ({ best: { tier: "Reserve", rp: 1840, slug: "match", rank: 3 }, known: true }) }));
+vi.mock("@/features/profile/season3/ClubMark", () => ({ ClubMark: ({ club }: { club: string }) => <i>{club}</i> }));
+vi.mock("@/features/profile/season3/collection/ItemThumb", () => ({ ItemThumb: ({ owner }: { owner: { jersey?: string } }) => <i data-thumb={owner.jersey} /> }));
+vi.mock("@/features/season-road/RoadLevelLine", () => ({ RoadLevelLine: () => null }));
+vi.mock("@/features/zone-match/api/zoneItems", () => ({ useZoneLocker: () => ({ locker: worn.celebration && { enabled: true, equipped: { celebration: worn.celebration } } }) }));
+vi.mock("@/stores/auth.store", () => { const state = { status: "authenticated", user: { id: "u1", nickname: "Nino", country: "GE", favorite_club: "Dila" } }; return { useAuthStore: Object.assign((pick: (s: typeof state) => unknown) => pick(state), { getState: () => state }) }; });
 vi.mock("@/features/stadiums/ProfileStadiumBackdrop", () => ({ useHomeStadium: () => null }));
 
 afterEach(cleanup);
@@ -87,5 +96,52 @@ it("a picked section goes to the items, never to the top of the page", () => {
   expect(scrollTo).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
   scrollTo.mockRestore();
+  window.history.replaceState(null, "", "/store");
+});
+
+it("the player's own profile stands beside the items: who they are, their rank and what they have on", () => {
+  const present = new Set(["jerseys", "boots"]);
+  const { container } = render(<DressingRoom customization={{ jersey: "jersey_star_samba_magic_1" }} header={null} counts={{}} present={present} sections={{ jerseys: "jerseys", boots: "boots" }} />);
+  const panel = container.querySelector<HTMLElement>("[data-store-profile]")!;
+  for (const text of ["playProfile.label", "Nino", "Georgia", "Dila", "1,840 leaderboard.colRP"]) expect(panel).toHaveTextContent(text);
+  expect(panel.querySelector("[data-store-profile-link]")).toHaveAttribute("href", "/profile");
+  // No hair picked, no celebration known: neither has a tile.
+  expect([...panel.querySelectorAll("[data-worn]")].map((el) => el.getAttribute("data-worn"))).toEqual(["jerseys", "shorts", "socks", "boots", "balls", "stadiums"]);
+  fireEvent.click(panel.querySelector('[data-worn="boots"]')!);
+  expect(window.location.hash).toBe("#boots");
+  // Nothing of it in the Store now: shown, not a way there.
+  expect(panel.querySelector('[data-worn="socks"]')).toBeDisabled();
+  window.history.replaceState(null, "", "/store");
+});
+
+it("the celebration is the player's own, and leads to where it is sold: the toxic ones have a section of their own", () => {
+  const present = new Set(["celebrations", "toxic-celebrations"]);
+  const room = () => <DressingRoom customization={{ jersey: "jersey_star_samba_magic_1" }} header={null} counts={{}} present={present} sections={{ celebrations: "celebrations", "toxic-celebrations": "toxic" }} />;
+  worn.celebration = "backflip";
+  const { container, unmount } = render(room());
+  expect(container.querySelector('[data-worn="celebrations"] [data-thumb]')).toHaveAttribute("data-thumb", "jersey_star_samba_magic_1");
+  unmount();
+  worn.celebration = "clown";
+  const toxic = render(room()).container;
+  expect(toxic.querySelector('[data-worn="celebrations"]')).toBeNull();
+  fireEvent.click(toxic.querySelector('[data-worn="toxic-celebrations"]')!);
+  expect(window.location.hash).toBe("#toxic-celebrations");
+  worn.celebration = null;
+  window.history.replaceState(null, "", "/store");
+});
+
+it("whatever else the player wears is in the list too, each leading to its section", () => {
+  const first = (slot: string) => ALL_AVATAR_PARTS.find((part) => part.slot === slot && part.asset)?.id;
+  const slots = ["facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"].filter((slot) => first(slot));
+  expect(slots.length).toBeGreaterThan(3);
+  worn.frame = "frame_floodlight";
+  const ids = [...slots, "frames"];
+  const { container } = render(<DressingRoom customization={Object.fromEntries(slots.map((slot) => [slot, first(slot)]))} header={null} counts={{}} present={new Set(ids)} sections={Object.fromEntries(ids.map((id) => [id, id]))} />);
+  expect([...container.querySelectorAll("[data-worn]")].map((el) => el.getAttribute("data-worn"))).toEqual([...slots, "shorts", "socks", "boots", "frames", "balls", "stadiums"]);
+  for (const id of ids) {
+    fireEvent.click(container.querySelector(`[data-worn="${id}"]`)!);
+    expect(window.location.hash).toBe(`#${id}`);
+  }
+  worn.frame = null;
   window.history.replaceState(null, "", "/store");
 });

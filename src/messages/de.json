@@ -649,6 +649,7 @@
     "priceChanged": "Der Preis hat sich geändert. Prüfe ihn und versuch es noch einmal.",
     "coinDebt": "{coins} Münzen aus einer Rückerstattung offen",
     "dressingRoom": {
+      "wearing": "Du trägst gerade",
       "toxic": "Toxische Karten",
       "kitBag": "Trikots",
       "look": "Look",

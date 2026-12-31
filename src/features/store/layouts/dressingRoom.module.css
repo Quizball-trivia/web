@@ -12,8 +12,8 @@
   isolation: isolate;
   flex: none;
   width: 100%;
-  height: clamp(220px, 46dvh, 420px);
-  border-radius: 16px;
+  /* The panel around it (name, rank, what is worn) has to fit the window with it. */
+  height: clamp(190px, calc(100dvh - 480px), 380px);
   background: #12264a;
 }
 

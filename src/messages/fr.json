@@ -649,6 +649,7 @@
     "priceChanged": "Le prix a changé. Vérifie-le et réessaie.",
     "coinDebt": "{coins} pièces dues suite à un remboursement",
     "dressingRoom": {
+      "wearing": "Tu portes",
       "toxic": "Cartes Toxiques",
       "kitBag": "Maillots et tenue",
       "look": "Look",

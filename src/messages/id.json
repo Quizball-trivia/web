@@ -649,6 +649,7 @@
     "priceChanged": "Harga berubah. Periksa lalu coba lagi.",
     "coinDebt": "Utang {coins} koin dari pengembalian dana",
     "dressingRoom": {
+      "wearing": "Sedang kamu pakai",
       "toxic": "Kartu Toxic",
       "kitBag": "Jersey",
       "look": "Gaya",

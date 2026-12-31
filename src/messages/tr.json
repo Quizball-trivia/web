@@ -649,6 +649,7 @@
     "priceChanged": "Fiyat değişti. Kontrol edip tekrar dene.",
     "coinDebt": "İade nedeniyle {coins} jeton borcun var",
     "dressingRoom": {
+      "wearing": "Şu an üzerinde",
       "toxic": "Toksik Kartlar",
       "kitBag": "Formalar",
       "look": "Görünüm",
