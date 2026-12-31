@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { FACIAL_HAIR_PARTS, GLASSES_PARTS } from "@/lib/avatars/parts";
+import { ALL_AVATAR_PARTS } from "@/lib/avatars/parts";
 import { DressingRoom } from "../layouts/DressingRoom";
 
-const { clear, search, worn } = vi.hoisted(() => ({ worn: { celebration: null as string | null }, clear: vi.fn(), search: { applied: "" } }));
+const { clear, search, worn } = vi.hoisted(() => ({ worn: { celebration: null as string | null, frame: null as string | null }, clear: vi.fn(), search: { applied: "" } }));
 vi.mock("../search/StoreSearchProvider", () => ({ useStoreSearchQuery: () => ({ applied: search.applied, clear }) }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
-vi.mock("@/features/flair/api", () => ({ useIdentityLoadout: () => ({ loadout: null }) }));
+vi.mock("@/features/flair/api", () => ({ useIdentityLoadout: () => ({ loadout: worn.frame && { title: { equipped: null }, frame: { equipped: { item: worn.frame } } } }) }));
 vi.mock("@/features/flair/copy", () => ({ useFlairCopy: () => ({ copy: {}, locale: "en" }) }));
 vi.mock("@/features/profile/season3/useOwnBestRank", () => ({ useOwnBestRankState: () => ({ best: { tier: "Reserve", rp: 1840, slug: "match", rank: 3 }, known: true }) }));
 vi.mock("@/features/profile/season3/ClubMark", () => ({ ClubMark: ({ club }: { club: string }) => <i>{club}</i> }));
@@ -130,11 +130,18 @@ it("the celebration is the player's own, and leads to where it is sold: the toxi
   window.history.replaceState(null, "", "/store");
 });
 
-it("glasses and a beard the player wears are in the list too, each leading to its section", () => {
-  const present = new Set(["glasses", "facialHair"]);
-  const { container } = render(<DressingRoom customization={{ glasses: GLASSES_PARTS[0]!.id, facialHair: FACIAL_HAIR_PARTS[0]!.id }} header={null} counts={{}} present={present} sections={{ glasses: "glasses", facialHair: "facialHair" }} />);
-  expect([...container.querySelectorAll("[data-worn]")].map((el) => el.getAttribute("data-worn")).slice(0, 2)).toEqual(["facialHair", "glasses"]);
-  fireEvent.click(container.querySelector('[data-worn="glasses"]')!);
-  expect(window.location.hash).toBe("#glasses");
+it("whatever else the player wears is in the list too, each leading to its section", () => {
+  const first = (slot: string) => ALL_AVATAR_PARTS.find((part) => part.slot === slot && part.asset)?.id;
+  const slots = ["facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"].filter((slot) => first(slot));
+  expect(slots.length).toBeGreaterThan(3);
+  worn.frame = "frame_floodlight";
+  const ids = [...slots, "frames"];
+  const { container } = render(<DressingRoom customization={Object.fromEntries(slots.map((slot) => [slot, first(slot)]))} header={null} counts={{}} present={new Set(ids)} sections={Object.fromEntries(ids.map((id) => [id, id]))} />);
+  expect([...container.querySelectorAll("[data-worn]")].map((el) => el.getAttribute("data-worn"))).toEqual([...slots, "shorts", "socks", "boots", "frames", "balls", "stadiums"]);
+  for (const id of ids) {
+    fireEvent.click(container.querySelector(`[data-worn="${id}"]`)!);
+    expect(window.location.hash).toBe(`#${id}`);
+  }
+  worn.frame = null;
   window.history.replaceState(null, "", "/store");
 });

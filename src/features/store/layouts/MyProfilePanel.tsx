@@ -56,7 +56,7 @@ function Celebration({ id, owner }: { id: string; owner: AvatarCustomization }) 
 const EXTRAS = ["facialHair", "glasses", "headwear", "earwear", "armwear", "wristwear", "facePaint"] as const;
 
 /** What the player has on, one picture per slot; a slot with nothing in it is left out. */
-function useWorn(look: AvatarCustomization): { id: string; art: ReactNode; full?: boolean }[] {
+function useWorn(look: AvatarCustomization, frame: string | null): { id: string; art: ReactNode; full?: boolean }[] {
   const ball = useMatchBallImage();
   const stadium = useHomeStadium(true, null) ?? "local";
   const { locker } = useZoneLocker();
@@ -73,6 +73,7 @@ function useWorn(look: AvatarCustomization): { id: string; art: ReactNode; full?
       id: slot,
       art: <FigureItemIcon garment={slot} colors={kitColors(slot, look[slot], look.jersey)} art={(KIT_PARTS.find((p) => p.id === look[slot]) ?? DEFAULT_KIT[slot]).art} className="size-full" />,
     })),
+    ...(frame ? [{ id: "frames", full: true, art: <ItemThumb entry={lineEntry({ kind: "frame", slug: `worn_${frame}`, itemId: frame, rarity: "common" })} owner={look} still /> }] : []),
     { id: "balls", art: <Picture src={ball} /> },
     ...(celebration ? [{ id: isToxicLine(celebrationLine(celebration)) ? "toxic-celebrations" : "celebrations", full: true, art: <Celebration id={celebration} owner={look} /> }] : []),
     { id: "stadiums", full: true, art: <StadiumPhoto id={stadium} /> },
@@ -92,7 +93,7 @@ export function MyProfilePanel({ customization, present, titleOf, onSelect }: Pr
   const { best, known } = useOwnBestRankState();
   const { loadout } = useIdentityLoadout();
   const title = loadout?.title.equipped;
-  const worn = useWorn(customization);
+  const worn = useWorn(customization, loadout?.frame.equipped?.item ?? null);
   return (
     <section aria-label={t("playProfile.label")} className="overflow-hidden rounded-xl bg-raised font-poppins text-white" data-store-profile>
       <Link href="/profile" className="block px-4 pb-3 pt-3.5 transition-colors hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white" data-store-profile-link>
