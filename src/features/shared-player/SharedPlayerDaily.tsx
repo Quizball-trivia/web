@@ -2,7 +2,7 @@
 import "@/styles/application-utilities.css";
 
 import { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.games";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, X } from "lucide-react";
 import { ClubTile } from "@/features/wordgames/ClubTile";
@@ -14,7 +14,7 @@ import { nameChainCopy, sharedPlayerCopy, sharedPlayerDailyCopy, wordDailyCopy, 
 import { createWordDailyApi, type WordRunStateBase } from "@/features/wordgames/daily/wordDaily.api";
 import { isLiveDay, puzzleNumber, SHARED_PLAYER_CALENDAR } from "@/features/wordgames/daily/wordDaily.logic";
 import { useServerNow, useWordDaily } from "@/features/wordgames/daily/useWordDaily";
-import { dayLink } from "@/features/wordgames/daily/dayAddress";
+import { useLinkedGame, useRunTable } from "@/features/wordgames/daily/useCountryDay";
 import { DailyEnd, WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/daily/WordDailyShell";
 import { AnswerBox, Chips, GreenButton, RefusedReports, TimeBar, TopBar, poppins, useRefused } from "@/features/wordgames/ui";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
@@ -42,11 +42,7 @@ export { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.game
 export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
   locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean) => void;
 }) {
-  const game = useMemo(() => {
-    const played = sharedPlayerDailyGame(locale);
-    // Who has to sign in for the day a friend sent comes back to that very day.
-    return initialDay && initialCountry ? { ...played, route: `${played.route}?${dayLink(initialDay, initialCountry)}` } : played;
-  }, [locale, initialDay, initialCountry]);
+  const game = useLinkedGame(useMemo(() => sharedPlayerDailyGame(locale), [locale]), initialDay, initialCountry);
   const c = wordSharedCopy(locale);
   const d = wordDailyCopy(locale);
   const g = sharedPlayerCopy(locale);
@@ -62,9 +58,8 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initial
     },
   });
   const { state, day } = daily;
-  // The table of the run's own day, whatever the server would give somebody who starts now.
   const country = daily.run?.country;
-  const loadBoard = useCallback((asked: string, lang_: string) => sharedPlayerDailyApi.leaderboard(country && day ? day : asked, lang_, country), [country, day]);
+  const loadBoard = useRunTable(sharedPlayerDailyApi.leaderboard, country, day);
   const runScope = `${daily.owner}:${day}`;
   const resetRefused = refused.reset;
   useEffect(() => { resetRefused(); }, [runScope, resetRefused]);

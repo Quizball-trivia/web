@@ -95,8 +95,10 @@ export function TenablePlayView({ locale, number, state, pending, notice, lookup
   );
 }
 
-export function TenableEndView({ locale, number, state, guestOnPastBoard, leaderboard, friends, practice, onArchive, onExit, onReport }: {
+export function TenableEndView({ locale, number, state, country, guestOnPastBoard, leaderboard, friends, practice, onArchive, onExit, onReport }: {
   locale: string; number: number; state: TenableSoloState; guestOnPastBoard: boolean; leaderboard: ReactNode; friends?: ReactNode;
+  /** Whose day was played, where countries have days of their own. */
+  country?: string;
   /** A way into a low-stakes practice tower, under the revealed list. */
   practice?: ReactNode;
   onArchive: () => void; onExit?: () => void;
@@ -111,7 +113,7 @@ export function TenableEndView({ locale, number, state, guestOnPastBoard, leader
   // The list was corrected after this run finished: the server sends none of either version's content.
   const corrected = state.slots.length === 0;
   return (
-    <DailyEnd report="tenable" game={tenableDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
+    <DailyEnd report="tenable" game={tenableDailyGame(locale)} locale={locale} day={state.day} country={country} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={state.endReason !== "complete"} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
         <p className="text-xs font-black text-white/70">{c.title} #{number}</p>

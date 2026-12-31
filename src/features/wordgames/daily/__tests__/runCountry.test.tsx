@@ -8,6 +8,9 @@ vi.mock("@/lib/repositories/dailyGameApi", async (real) => ({ ...(await real<obj
 vi.mock("../WordDailyLeaderboardRows", () => ({ WordDailyLeaderboardRows: () => <p>rows</p> }));
 const { SharedPlayerDaily } = await import("@/features/shared-player/SharedPlayerDaily");
 
+const { TenableDaily } = await import("@/features/tenable/TenableDaily");
+const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+
 const TODAY = "2027-01-08", BEFORE = "2027-01-07";
 const state = (day: string, more: object = {}) => ({
   day, open: false, deadline: null, serverNow: new Date().toISOString(), done: true, score: 4, ranked: true, rank: 1,
@@ -67,6 +70,20 @@ describe("Played for Both: a run knows whose day it is", () => {
     render(<SharedPlayerDaily locale="en" initialDay="2027-02-01" initialCountry="tr" />);
     await waitFor(() => expect(asked("/start")).toHaveLength(1));
     expect(asked("/start")[0]![2]).toEqual({ day: TODAY, locale: "en", contentVersion: 1 });
+  });
+
+  it("Top 10: the list a friend sent, the table of the run's own country, and a link that names it", async () => {
+    server("tr", { state: { ...state(BEFORE), ranked: false, rank: undefined, list: { title: { en: "Invented ten" }, note: null, asOf: null, kind: "player", release: "zorq" }, slots: [], lives: 0, maxLives: 3, misses: [], end: "lives", disclosed: true } });
+    const base = call.getMockImplementation()!;
+    call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : base(path, ...rest)));
+    const share = vi.fn(async () => undefined);
+    Object.assign(navigator, { share });
+    render(<QueryClientProvider client={new QueryClient()}><TenableDaily locale="en" initialDay={BEFORE} initialCountry="tr" /></QueryClientProvider>);
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: BEFORE, country: "tr" }));
+    fireEvent.click(await screen.findByRole("button", { name: /result/i }));
+    await waitFor(() => expect(asked("/leaderboard").at(-1)?.[0]).toBe(`/leaderboard?day=${BEFORE}&country=tr&locale=en`));
+    fireEvent.click(await screen.findByRole("button", { name: /share/i }));
+    expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`\\?dia=${BEFORE}&c=tr$`)) });
   });
 
   it("who has to sign in for the day a friend sent comes back to it", async () => {

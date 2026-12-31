@@ -171,7 +171,7 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
           ) : demoSlug === "shared-player" ? (
             <SharedPlayerDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "tenable" ? (
-            <TenableDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <TenableDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "name-chain" ? (
             <NameChainDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-horserace" ? (
