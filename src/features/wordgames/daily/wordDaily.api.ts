@@ -1,5 +1,6 @@
 import { createPracticeSession } from "@/lib/guest/guestSession";
 import type { LeaderboardEntry } from "@/lib/domain/leaderboard";
+import type { CountryTable } from "./countryTable";
 import { createDailyGameCall, DailyGameApiError, isNetworkFailure, type Identity } from "@/lib/repositories/dailyGameApi";
 
 export { DailyGameApiError, isNetworkFailure };
@@ -18,7 +19,7 @@ export interface WordBoardRow {
   /** Football Darts 501's board: darts used, and whether (and where) the run checked out. */
   darts?: number; checkedOut?: boolean; remaining?: number;
 }
-export interface WordBoard { day: string; players: number; top: WordBoardRow[]; me: WordBoardRow | null }
+export interface WordBoard extends CountryTable { day: string; players: number; top: WordBoardRow[]; me: WordBoardRow | null }
 
 /** Turns are ten seconds at most: a move whose answer is lost is re-synced long before a 15 s timeout would. */
 const MOVE_TIMEOUT_MS = 5_000;

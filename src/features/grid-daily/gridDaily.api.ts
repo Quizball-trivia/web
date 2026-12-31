@@ -1,6 +1,7 @@
 import { createDailyGameCall } from "@/lib/repositories/dailyGameApi";
 import type { FootballGridBoardView, FootballGridOption } from "@/lib/realtime/socket.types";
 import type { AvatarCustomization } from "@/types/game";
+import type { CountryTable } from "@/features/wordgames/daily/countryTable";
 
 export interface GridDailyState {
   day: string;
@@ -44,14 +45,11 @@ export interface GridDailyBoardRow {
   speed: number;
 }
 
-export interface GridDailyBoard {
+export interface GridDailyBoard extends CountryTable {
   day: string;
   players: number;
   top: GridDailyBoardRow[];
   me: GridDailyBoardRow | null;
-  /** Whose board it is the table of: a country, or "world". Absent from an older server, like `small`: a country's table with few people. */
-  country?: string;
-  small?: boolean;
 }
 
 const call = createDailyGameCall("/api/v1/grid-daily");

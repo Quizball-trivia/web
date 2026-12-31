@@ -20,7 +20,7 @@ import type { FootballGridCommandResultPayload, FootballGridState } from "@/lib/
 import { useAuthStore } from "@/stores/auth.store";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { cn } from "@/lib/utils";
-import { countryLabel } from "@/features/leaderboard/boards";
+import { smallTableLine, tableCountry } from "@/features/wordgames/daily/countryTable";
 import { gridDailyApi, type GridDailyBoard, type GridDailyRun } from "./gridDaily.api";
 import { fillDaily, GRID_DAILY_COPY } from "./gridDaily.copy";
 import { boardHeading, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
@@ -85,12 +85,6 @@ function useElapsed(startedAt: number | null, finishedAt: number | null, clockOf
   }, [finishedAt, startedAt]);
   if (startedAt === null) return 0;
   return Math.max(0, (finishedAt ?? now + clockOffsetMs) - startedAt);
-}
-
-/** A country's table with few people, in one line. */
-function smallTable(copy: (typeof GRID_DAILY_COPY)[Locale], country: string, { players, me }: GridDailyBoard): string {
-  if (!me) return players === 0 ? copy.empty : `${country} · ${fillDaily(copy.players, { n: players })}`;
-  return fillDaily(players > 1 ? copy.smallTable : copy.smallTableFirst, { country, n: players - 1 });
 }
 
 /** The day's page, on the board it was played on. */
@@ -241,8 +235,8 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
   const boardEntry = loadedBoard && loadedBoard.day === day ? loadedBoard : null;
   const board = boardEntry?.data ?? null;
   // A country's own table: its name stands on it, and with few people it is one line instead of an almost empty list.
-  const ofCountry = board?.country && board.country !== "world" ? countryLabel(board.country === "uk" ? "GB" : board.country, locale) : "";
-  const small = Boolean(board?.small && ofCountry);
+  const ofCountry = board ? tableCountry(board, locale) : "";
+  const small = board && smallTableLine(board, locale, { count: (n) => fillDaily(copy.players, { n }), empty: copy.empty });
   const boardFailed = boardEntry !== null && boardEntry.data === null;
   const elapsed = useElapsed(run?.state.startedAt ?? null, run?.state.finishedAt ?? null, clockOffset.current);
   const state = useMemo(() => {
@@ -599,7 +593,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
       ) : !board ? (
         <div className="h-40 animate-pulse rounded-2xl bg-line/30" />
       ) : small ? (
-        <p data-daily-small className="rounded-2xl bg-line/30 px-4 py-4 text-center text-sm font-bold">{smallTable(copy, ofCountry, board)}</p>
+        <p data-daily-small className="rounded-2xl bg-line/30 px-4 py-4 text-center text-sm font-bold">{small}</p>
       ) : board.top.length === 0 ? (
         <p className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">{copy.empty}</p>
       ) : (
