@@ -79,8 +79,8 @@ const LOOK: Record<SideStatus, string> = {
   none: 'bg-line/40 text-white/70',
 };
 
-function Sign({ of: Icon }: { of: typeof Check }) {
-  return <span className="grid min-w-0 flex-1 place-items-center" data-zm-status-sign><Icon className="size-5" strokeWidth={4} aria-hidden /></span>;
+function Sign({ of: Icon, word }: { of: typeof Check; word: string }) {
+  return <span className="grid min-w-0 flex-1 place-items-center" data-zm-status-sign><Icon className="size-5" strokeWidth={4} aria-hidden /><span className="sr-only">{word}</span></span>;
 }
 
 /** Where one player is with the open question: the same size whatever it says, so nothing moves. */
@@ -104,7 +104,7 @@ export function StatusChip({ seat, side, status: now, time = null }: { seat: Sta
       aria-label={`${side === 'player' ? c.common.you : seat.name}: ${words[now]}${time ? ` ${time}` : ''}`}
     >
       <Face seat={seat} side={side} className="size-8" />
-      {sign ? <Sign of={sign} /> : <span className={cn('min-w-0 flex-1 truncate text-center', long && 'text-xs sm:text-sm')}>{long ? words[now].replace(/(…|\.{3})$/, '') : words[now]}</span>}
+      {sign ? <Sign of={sign} word={words[now]} /> : <span className={cn('min-w-0 flex-1 truncate text-center', long && 'text-xs sm:text-sm')}>{long ? words[now].replace(/(…|\.{3})$/, '') : words[now]}</span>}
       {time && <span className="shrink-0 tabular-nums">{time}</span>}
     </motion.div>
   );
