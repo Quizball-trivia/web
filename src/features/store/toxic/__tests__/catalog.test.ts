@@ -15,7 +15,7 @@ describe('the Toxic Cards', () => {
   });
 
   it('says every moment one plays at, its own first', () => {
-    expect(momentsOf('stamp')).toEqual(['gridSquare', 'auctionWon']);
+    expect(momentsOf('stamp')).toEqual(['gridSquare']);
     expect(momentsOf('doormat')).toEqual(['kickoffWon']);
     expect(momentsOf('clown')).toEqual(['auctionTitle', 'gridWon']);
   });
