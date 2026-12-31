@@ -10,12 +10,12 @@ import { readNews, writeNews } from "@/features/store/news/newsState";
 import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "@/lib/utils";
 import { CoinsSection, useRealMoneyShop } from "./CoinsSection";
-import { OfferStrip } from "./OfferStrip";
+import { OfferRows } from "./OfferCards";
 
 /**
  * Everything sold for real money, always on top of the Store (owner 12-21, where the Season Pass ticket was; never a
  * row of the section list): the Fan Kit and the Toxic Cards, then the coin
- * packs, in one small area (`OfferStrip`). Toxic Cards already bought lead to their section, to set them. Each opens the shop's own sheet (the pick, every line, the total). `/store#coins` (the header's coin
+ * packs, as big cards (`OfferRows`; owner 12-31: not a small strip). Toxic Cards already bought lead to their section, to set them. Each opens the shop's own sheet (the pick, every line, the total). `/store#coins` (the header's coin
  * pill) lands here. The star outfits are not here: they cost coins (`StarOutfits`). Steps aside while searching.
  */
 export function StoreOffers({ className }: { className?: string }) {
@@ -33,7 +33,7 @@ export function StoreOffers({ className }: { className?: string }) {
   }
   return (
     <section id="coins" aria-label={t("store.rm.title")} className={cn("scroll-mt-44 md:scroll-mt-28", className)} data-store-offers data-rm-tier={shop.offers?.tier ?? ""}>
-      <OfferStrip chests={shop.chests} packs={shop.packs} offerBySlug={shop.offerBySlug} price={shop.buyLabel} disabled={shop.unavailable}
+      <OfferRows chests={shop.chests} packs={shop.packs} offerBySlug={shop.offerBySlug} price={shop.buyLabel} disabled={shop.unavailable}
         onChest={(chest, offer) => (offer?.claimed && chest.tier === "toxic_cards" ? openStoreSection("toxic") : shop.open(offer && !offer.claimed ? { kind: "chest", chest, offer } : null))}
         onPack={(pack, offer) => shop.open(offer ? { kind: "pack", pack, offer } : null)} />
     </section>

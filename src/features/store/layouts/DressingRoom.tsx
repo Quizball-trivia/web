@@ -162,14 +162,14 @@ export function DressingRoom({ sections, present, unlisted, counts, header, cust
                 })}
               </div>
               {group && group.ids.length > 1 && (
-                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-5 overflow-x-auto border-b border-line")} data-store-chips={group.id}>
+                <div key={group.id} ref={keepInView} className={cn(css.strip, "flex gap-4 overflow-x-auto border-b border-line md:gap-8")} data-store-chips={group.id}>
                   {group.ids.map((id) => {
                     const active = id === shown;
                     return (
                       <button key={id} type="button" onClick={() => choose(id)} data-dressing-nav={id} aria-current={active ? "true" : undefined}
-                        className={cn("flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
-                          active ? "border-white text-white" : "border-transparent text-white/70 hover:text-white")}>
-                        {titleOf(id)}{counts[id] ? <span className="text-xs text-white/50">{counts[id]}</span> : null}
+                        className={cn("flex h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-4 pt-1 font-poppins text-base font-bold transition-colors md:h-14 md:text-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
+                          active ? "border-white text-white" : "border-transparent text-white hover:border-line")}>
+                        {titleOf(id)}{counts[id] ? <span className="text-sm font-semibold tabular-nums text-white/70 md:text-base">{counts[id]}</span> : null}
                       </button>
                     );
                   })}
