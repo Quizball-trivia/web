@@ -67,6 +67,18 @@ export const SOUND_FILES = {
   crowdBuild: "/sounds/auction/crowd/build.mp3",
   crowdGroan: "/sounds/auction/crowd/groan.mp3",
   crowdPenalty: "/sounds/auction/crowd/penalty.mp3",
+  // Kickoff's match: ElevenLabs, by scripts/sounds/generate-kickoff-sounds.mjs.
+  kickoffRivalIn: "/sounds/kickoff/rival-in.m4a",
+  kickoffTick: "/sounds/kickoff/tick.m4a",
+  kickoffBan: "/sounds/kickoff/ban.m4a",
+  kickoffLock: "/sounds/kickoff/lock.m4a",
+  kickoffCoinFlip: "/sounds/kickoff/coin-flip.m4a",
+  kickoffCoinLand: "/sounds/kickoff/coin-land.m4a",
+  kickoffGoal: "/sounds/kickoff/goal.m4a",
+  kickoffConceded: "/sounds/kickoff/conceded.m4a",
+  kickoffSave: "/sounds/kickoff/save.m4a",
+  kickoffMiss: "/sounds/kickoff/miss.m4a",
+  kickoffTackle: "/sounds/kickoff/tackle.m4a",
 } as const;
 
 /** The one soundtrack of every match, in every game (owner, 2026-12-22), and the music of the search for a rival. */
@@ -132,6 +144,17 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   crowdBuild: 0.2,
   crowdGroan: 0.3,
   crowdPenalty: 0.3,
+  kickoffRivalIn: 0.5,
+  kickoffTick: 0.4,
+  kickoffBan: 0.55,
+  kickoffLock: 0.5,
+  kickoffCoinFlip: 0.4,
+  kickoffCoinLand: 0.55,
+  kickoffGoal: 0.5,
+  kickoffConceded: 0.4,
+  kickoffSave: 0.5,
+  kickoffMiss: 0.4,
+  kickoffTackle: 0.45,
 };
 
 function getSound(name: SoundName): Howl {
@@ -286,8 +309,8 @@ export function preloadSfx(...names: SoundName[]) {
 /** Preload all sounds (call on game start) */
 export function preloadAll() {
   if (!areEffectsOn()) return;
-  // Football Draft, the pack and bundle openings and the Auction's crowd preload their own clips, so other screens do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening|crowd)/.test(name)).forEach(getSound);
+  // Football Draft, Kickoff, the pack and bundle openings and the Auction's crowd preload their own clips, so other screens do not download them.
+  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening|crowd|kickoff)/.test(name)).forEach(getSound);
 }
 
 // ─── Background music (looping) ──────────────────────────────────

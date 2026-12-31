@@ -489,7 +489,12 @@ interface PlatePlacement {
   on: boolean;
   /** Smaller while it is a label on something. */
   scale: number;
+  /** Moved aside to keep clear of the other plate (eased, so two players crossing don't make them jump). */
+  aside: number;
 }
+
+/** The gap kept between two plates side by side. */
+const PLATE_GAP = 8;
 
 function placePlate(plate: HTMLDivElement, p: PlatePlacement) {
   plate.style.opacity = p.on ? '1' : '0';
@@ -504,8 +509,10 @@ function placeAnchor(anchor: HTMLDivElement, x: number, y: number) {
 function Markers({ director, plates, anchors, insets, swapColors = false }: { director: DuelDirector; plates: ZoneMatch3DSceneProps['plates']; anchors?: ZoneMatch3DSceneProps['anchors']; insets: ZoneMatch3DSceneProps['insets']; swapColors?: boolean }) {
   const rings = useRef<Partial<Record<ZoneSide, THREE.Mesh | null>>>({});
   const point = useMemo(() => new THREE.Vector3(), []);
-  const placedRef = useRef<Record<ZoneSide, PlatePlacement>>({ player: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1 }, opponent: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1 } });
-  useFrame(({ camera, size }) => {
+  const placedRef = useRef<Record<ZoneSide, PlatePlacement>>({ player: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1, aside: 0 }, opponent: { x: 0, y: 0, w: 0, h: 0, on: false, scale: 1, aside: 0 } });
+  /** Which plate stands on the left while the two are kept apart. */
+  const leftRef = useRef<ZoneSide>('player');
+  useFrame(({ camera, size }, delta) => {
     const placed = placedRef.current;
     for (const side of SIDES) {
       // The ring sits under the cut-out's base.
@@ -538,14 +545,26 @@ function Markers({ director, plates, anchors, insets, swapColors = false }: { di
       head.project(camera);
       p.on = head.z < 1 && Math.abs(head.x) < 1.1 && head.y > -1;
       // Keep the plate inside the open band, also when the head is above it (tight shots): never under the HUD.
-      // Room on the left for the ✓ / ✗ badge that sits beside the plate at a result.
       const edge = insets.current;
-      p.x = THREE.MathUtils.clamp(((head.x + 1) / 2) * size.width, edge.left + p.w / 2 + 44, Math.max(edge.left + p.w / 2 + 44, size.width - edge.right - p.w / 2 - 4));
+      p.x = THREE.MathUtils.clamp(((head.x + 1) / 2) * size.width, edge.left + p.w / 2 + 10, Math.max(edge.left + p.w / 2 + 10, size.width - edge.right - p.w / 2 - 6));
       p.y = Math.max(insets.current.top + p.h + 6, ((1 - head.y) / 2) * size.height);
     }
-    // Two plates over each other (players side by side on screen): lift the farther one clear.
     const a = placed.player;
     const b = placed.opponent;
+    // Two plates over each other (players close together on screen): moved apart sideways, as far as the screen allows.
+    const clear = (a.w + b.w) / 2 + PLATE_GAP;
+    if (Math.abs(a.x - b.x) > 14) leftRef.current = a.x < b.x ? 'player' : 'opponent';
+    const [left, right] = leftRef.current === 'player' ? [a, b] : [b, a];
+    const short = a.on && b.on && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 12 ? Math.max(0, clear - (right.x - left.x)) : 0;
+    const roomLeft = Math.max(0, left.x - (insets.current.left + left.w / 2 + 10));
+    const roomRight = Math.max(0, size.width - insets.current.right - right.w / 2 - 6 - right.x);
+    const toLeft = Math.min(roomLeft, Math.max(short / 2, short - roomRight));
+    const toRight = Math.min(roomRight, short - toLeft);
+    left.aside = THREE.MathUtils.damp(left.aside, -toLeft, 14, Math.min(delta, 0.1));
+    right.aside = THREE.MathUtils.damp(right.aside, toRight, 14, Math.min(delta, 0.1));
+    a.x += a.aside;
+    b.x += b.aside;
+    // Still over each other (no room, or on their way): the farther one goes above.
     if (a.on && b.on && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2) {
       const [top, bottom] = a.y <= b.y ? [a, b] : [b, a];
       top.y = Math.min(top.y, bottom.y - (a.h + b.h) / 2 - 2);

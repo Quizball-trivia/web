@@ -175,7 +175,7 @@ export class MatchBuilder {
     return this.wait(DRAFT_BAN_MS).advance();
   }
 
-  /** From the start of the deal: the deck is dealt out and the categories reveal follows. */
+  /** From the start of the deal: the deck is dealt out and the coin toss follows. */
   drafted(): this {
     return this.wait(DRAFT_DEAL_MS).advance();
   }
@@ -216,9 +216,9 @@ export class MatchBuilder {
     return this.run((now) => ({ type: 'GUESS', side, value, now }));
   }
 
-  /** One whole duel without frames: both answer, the reveal, the result. */
+  /** One whole duel without frames: both answer (the reveal comes at once), the result. */
   duel(you: boolean, them: boolean): this {
-    return this.wait(2500).answer('player', you).wait(800).answer('opponent', them).wait(600).advance().wait(MCQ_REVEAL_MS).advance();
+    return this.wait(2500).answer('player', you).wait(800).answer('opponent', them).wait(MCQ_REVEAL_MS).advance();
   }
 
   shootout(opener: DuelSide): this {

@@ -38,6 +38,8 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { ResultsHero } from '@/features/game/results/ResultsHero';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FullTimeCards } from './ZoneMatchFullTimeHero';
+import { FullTimeActions, FullTimeHighlights, keyMomentOf, type BestCategory } from './ZoneMatchFullTimeExtras';
+import type { GoalMoment } from './zoneMatch.replay';
 import { GoalReplayGate, useGoalLog, winningGoal } from './ZoneMatchGoalReplay';
 import { WinSceneGate } from './ZoneMatchWinScene';
 import { useDevMoments } from './dark-arts/devMoments';
@@ -51,7 +53,9 @@ import {
   DRAFT_BANS,
   IDLE,
   draftBans,
+  hasSkipped,
   reducer,
+  skippable,
   type Category,
   type Content,
   type DraftStat,
@@ -114,6 +118,15 @@ function scriptedAnswer(mcq: Mcq, skill: Skill): number {
   return pickOne(options.map((_, i) => i).filter((i) => i !== correctIndex)) ?? correctIndex;
 }
 
+interface Tally { key: number | null; rows: BestCategory[] }
+function tallied({ rows }: Tally, mcq: Mcq, category: Category): Tally {
+  const row = rows.find((r) => r.category.id === category.id) ?? { category, answered: 0, correct: 0 };
+  const right = mcq.answers.player === mcq.question.correctIndex ? 1 : 0;
+  return { key: mcq.key, rows: [...rows.filter((r) => r !== row), { category, answered: row.answered + (mcq.answers.player === null ? 0 : 1), correct: row.correct + right }] };
+}
+/** As the server picks it: most right, then fewest answered. */
+const bestOf = ({ rows }: Tally): BestCategory | null => rows.filter((r) => r.correct > 0).sort((a, b) => b.correct - a.correct || a.answered - b.answered)[0] ?? null;
+
 /** As many categories as a live draft lays out. */
 const DRAFT_POOL = 14;
 
@@ -151,6 +164,9 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   const muted = useMuted();
   const [state, dispatch] = useReducer(reducer, IDLE);
   const goals = useGoalLog(state);
+  // Your answers by category, as each question is revealed.
+  const [tally, setTally] = useState<Tally>({ key: null, rows: [] });
+  if (state.battleStep === 'mcqReveal' && state.mcq && state.roundCategory && tally.key !== state.mcq.key) setTally(tallied(tally, state.mcq, state.roundCategory));
   // One seed per match, as a live room has (its match id): the stage and the full-time replay of a goal then pick
   // the same shot and celebration for it.
   const [matchSeed, setMatchSeed] = useState(1);
@@ -224,6 +240,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
 
   const findMatch = useCallback(() => {
     setMatchSeed(1 + Math.floor(Math.random() * 1_000_000));
+    setTally({ key: null, rows: [] });
     dispatch({ type: 'RESET' });
     setSearch({ startedAt: Date.now(), found: false });
     setScreen('search');
@@ -333,16 +350,12 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   }, [stageKey]);
   useEffect(() => () => stopBgm(0), []);
 
-  // Your answer's right / wrong sound plays as it locks (McqPanel).
-
-  const outcomeKey = state.battleStep === 'outcome' && state.outcome ? state.duelNo : null;
-  useEffect(() => {
-    if (outcomeKey === null) return;
-    playSfx(stateRef.current.outcome?.kind === 'goal' ? 'kick' : 'pass');
-  }, [outcomeKey]);
+  // Your answer's right / wrong sound plays as it locks (McqPanel); the ball, the rival and the crowd are the stage's.
 
   // ── Scripted opponent (decisions read the latest state when their timer fires) ──
 
+  const [rivalTyping, setRivalTyping] = useState<number | null>(null);
+  const [rivalTouch, setRivalTouch] = useState<string | null>(null);
   const openNumericKey = state.numeric && !state.numeric.result && state.numeric.guesses.opponent.value === null ? state.numeric.key : null;
   useEffect(() => {
     if (openNumericKey === null) return;
@@ -351,8 +364,11 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     if (!question) return;
     const { value, delayMs } = scriptedGuess(question, skill);
     if (value === null) return;
-    const id = window.setTimeout(() => dispatch({ type: 'GUESS', side: 'opponent', value, now: Date.now() }), delayMs);
-    return () => window.clearTimeout(id);
+    // From when the question can be answered, seen typing on the way.
+    const from = Math.max(0, (s.numeric?.startedAt ?? 0) - Date.now());
+    const typing = window.setTimeout(() => setRivalTyping(openNumericKey), from + delayMs * 0.4);
+    const id = window.setTimeout(() => dispatch({ type: 'GUESS', side: 'opponent', value, now: Date.now() }), from + delayMs);
+    return () => { window.clearTimeout(typing); window.clearTimeout(id); };
   }, [openNumericKey, skill]);
 
   const openMcqKey = state.battleStep === 'mcq' && state.mcq && state.mcq.answers.opponent === null
@@ -376,12 +392,15 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   const opponentCategoryKey = state.stage === 'play' && state.battleStep === 'category' && state.possession.attacker === 'opponent' ? state.round : null;
   useEffect(() => {
     if (opponentCategoryKey === null) return;
+    const pickAt = 1200 + Math.random() * 1200;
+    const choice = pickOne(unusedCategories(stateRef.current, 'opponent'));
+    // A finger over one or two of them first.
+    const looks = [pickOne(unusedCategories(stateRef.current, 'opponent')), choice].map((c, i) => window.setTimeout(() => setRivalTouch(c?.id ?? null), pickAt * (0.3 + i * 0.35)));
     const id = window.setTimeout(() => {
-      const s = stateRef.current;
-      const choice = pickOne(unusedCategories(s, 'opponent'));
+      setRivalTouch(null);
       if (choice) dispatch({ type: 'PICK_CATEGORY', side: 'opponent', categoryId: choice.id, content: contentRef.current, now: Date.now() });
-    }, 1000 + Math.random() * 1000);
-    return () => window.clearTimeout(id);
+    }, pickAt);
+    return () => { looks.forEach((t) => window.clearTimeout(t)); window.clearTimeout(id); setRivalTouch(null); };
   }, [opponentCategoryKey]);
 
   // Their bans: two categories, a few seconds apart.
@@ -395,6 +414,19 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     }, 2500 + Math.random() * 2500);
     return () => window.clearTimeout(id);
   }, [opponentBans]);
+
+  // Seen enough: you may ask to move on; they do too, now and then by themselves and mostly once you have.
+  const skipSeq = skippable(state) && !hasSkipped(state, 'opponent') ? state.seq : null;
+  const youSkipped = hasSkipped(state, 'player');
+  useEffect(() => {
+    if (skipSeq === null || (!youSkipped && Math.random() < 0.7)) return;
+    const id = window.setTimeout(() => dispatch({ type: 'SKIP', side: 'opponent', seq: skipSeq, content: contentRef.current, now: Date.now() }), youSkipped ? 250 + Math.random() * 600 : 900 + Math.random() * 900);
+    return () => window.clearTimeout(id);
+  }, [skipSeq, youSkipped]);
+  const onSkip = useCallback(() => {
+    const s = stateRef.current;
+    if (skippable(s)) dispatch({ type: 'SKIP', side: 'player', seq: s.seq, content: contentRef.current, now: Date.now() });
+  }, []);
 
   const startPenalties = useCallback(() => {
     stopBgm(300);
@@ -471,6 +503,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
           categories={state.categoryPool}
           seats={{ player: playerSeat, opponent: opponentSeat }}
           onBan={(categoryId) => dispatch({ type: 'DRAFT_BAN', side: 'player', categoryId, now: Date.now() })}
+          skip={skippable(state) ? { you: youSkipped, them: hasSkipped(state, 'opponent'), onSkip } : null}
         />
       </ScreenFrame>
     );
@@ -496,6 +529,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
       <ZoneMatchShootout
         state={state}
         now={now}
+        onSkip={onSkip}
         player={playerSeat}
         opponent={opponentSeat}
         onQuit={toStart}
@@ -507,6 +541,9 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
       <ZoneMatchStage
         state={state}
         now={now}
+        opponentTyping={rivalTyping !== null && rivalTyping === state.numeric?.key}
+        opponentTouch={rivalTouch}
+        onSkip={onSkip}
         player={playerSeat}
         opponent={opponentSeat}
         muted={muted}
@@ -527,7 +564,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     body = (
       <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
         <WinSceneGate winner={fullTimeWinner(state)} player={playerSeat} opponent={opponentSeat}>
-          <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
+          <FullTime state={state} player={playerSeat} opponent={opponentSeat} goals={goals} best={bestOf(tally)} onPlayAgain={findMatch} />
         </WinSceneGate>
       </GoalReplayGate>
     );
@@ -594,6 +631,9 @@ export function FullTime({
   playAgainLabel = 'findNew',
   onExit,
   verdict,
+  goals,
+  best = null,
+  rematchOf = null,
 }: {
   state: MatchState;
   player: ZoneMatchSeat;
@@ -611,6 +651,12 @@ export function FullTime({
   onExit?: () => void;
   /** The server's result, when it decided the match (a side that leaves loses whatever the score). */
   verdict?: { winner: DuelSide | null; reason: 'score' | 'left' | 'idle' };
+  /** The goals seen here, for the key moment. */
+  goals?: GoalMoment[];
+  /** This player's best category in the match. */
+  best?: BestCategory | null;
+  /** A queue match whose rival may be asked for another one. */
+  rematchOf?: string | null;
 }) {
   const { c } = useZoneCopy();
   const { t } = useLocale();
@@ -683,6 +729,7 @@ export function FullTime({
         )}
         {shirt}
         {rankResult}
+        <FullTimeHighlights moment={left || idle ? null : keyMomentOf(goals ?? [], state, playerWon ? 'player' : isDraw ? null : 'opponent')} best={best} opponentName={opponent.name} />
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
           <div className="text-sm font-semibold text-white/70">
             {c.fullTime.answersRight} <span className="text-white">{c.common.you} {correct('player')}</span>
@@ -705,12 +752,9 @@ export function FullTime({
             opponentQuestionResults={results('opponent')}
             t={t}
           />
-          <button
-            onClick={onPlayAgain}
-            className="flex h-[64px] w-full items-center justify-center rounded-xl bg-brand-yellow font-poppins text-xl font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep sm:text-3xl md:h-[80px] md:text-3xl"
-          >
-            {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
-          </button>
+        </div>
+        <FullTimeActions rematchOf={rematchOf} opponentName={opponent.name} label={playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew} onPlayAgain={onPlayAgain} />
+        <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">
           {/* Under the button: the next match always comes before a purchase. */}
           {offer}
           {onExit && (

@@ -2,7 +2,7 @@
 
 /**
  * The kick-off coin toss, on the centre circle of a floodlit pitch: your captain on the left, theirs on the right, the
- * gold coin between them. Tap Flip (or wait for the ring) and the coin goes up, spins, lands with a bounce and a puff of
+ * gold coin between them. After a beat the coin goes up, spins, lands with a bounce and a puff of
  * dust, then stands up to show its face; the winner's side lights up and "<name> kicks off".
  *
  * Each seat owns one side of the coin — the home seat (seat 0) heads (the ball), the away seat tails (the cup). A
@@ -20,6 +20,7 @@ import { fill } from './zoneMatch.copy';
 import { FULL_H, FULL_W } from './zoneMatch.fullBody';
 import { useZoneCopy } from './useZoneCopy';
 import { COIN_CALL_MS, LINEUP_MS } from './zoneMatch.machine';
+import { useSoundOn } from './useZoneSounds';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { HomeStadiumId } from '@/features/stadiums/catalog';
 import { stadiumName } from '@/features/stadiums/stadiumNames';
@@ -358,7 +359,7 @@ function Stands({ L, still }: { L: Layout; still: boolean }) {
 }
 
 /** The pitch in perspective: mowing stripes, the halfway line and centre circle, the pool of light on the spot. */
-function Pitch({ L, ringMs, ringOn }: { L: Layout; ringMs: number; ringOn: boolean }) {
+function Pitch({ L }: { L: Layout }) {
   const { w, h, horizon, groundY: gy, rx, ry } = L;
   const cx = w / 2;
   const vy = horizon - h * 0.9;
@@ -371,7 +372,6 @@ function Pitch({ L, ringMs, ringOn }: { L: Layout; ringMs: number; ringOn: boole
     stripes.push(`${at(a)},${horizon} ${at(b)},${horizon} ${b},${h} ${a},${h}`);
   }
   const lightX = [w * 0.06, w * 0.94];
-  const ring = `M${cx} ${gy + ry}A${rx} ${ry} 0 1 1 ${cx} ${gy - ry}A${rx} ${ry} 0 1 1 ${cx} ${gy + ry}`;
   return (
     <svg className="pointer-events-none absolute inset-0" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden>
       <defs>
@@ -398,19 +398,6 @@ function Pitch({ L, ringMs, ringOn }: { L: Layout; ringMs: number; ringOn: boole
       <line x1={0} y1={gy} x2={w} y2={gy} stroke="rgba(255,255,255,0.55)" strokeWidth={2.5} />
       <ellipse cx={cx} cy={gy} rx={rx} ry={ry} fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth={2.5} />
       <ellipse cx={cx} cy={gy} rx={5} ry={2} fill="rgba(255,255,255,0.8)" />
-      {ringOn && (
-        <motion.path
-          d={ring}
-          fill="none"
-          stroke="hsl(var(--brand-yellow))"
-          strokeWidth={4}
-          strokeLinecap="round"
-          style={{ filter: 'drop-shadow(0 0 6px rgba(255,229,0,0.6))' }}
-          initial={{ pathLength: 1 }}
-          animate={{ pathLength: 0 }}
-          transition={{ duration: ringMs / 1000, ease: 'linear' }}
-        />
-      )}
       {lightX.map((x) => (
         <polygon key={x} points={`${x - 6},${h * 0.03} ${x + 6},${h * 0.03} ${cx + (x < cx ? rx * 0.35 : rx * 1.1)},${gy} ${cx - (x < cx ? rx * 1.1 : rx * 0.35)},${gy}`} fill="url(#zm-beam)" />
       ))}
@@ -555,12 +542,9 @@ export function CoinToss({
   const [left] = useState(() => msLeft ?? (timeLeft === null ? null : timeLeft * 1000));
   const [late, setLate] = useState(() => left !== null && left < FLIP_MS + RESULT_MS);
   const [windowMs] = useState(() => (left === null ? COIN_CALL_MS : Math.max(0, Math.min(COIN_CALL_MS, left - FLIP_MS - RESULT_MS))));
-  const [mountedAt] = useState(() => Date.now());
-  const [now, setNow] = useState(mountedAt);
   const [flipped, setFlipped] = useState(late);
   const [landed, setLanded] = useState(late);
   const [settled, setSettled] = useState(late);
-  const flip = useCallback(() => setFlipped(true), []);
   // The latest time left by the server's clock: a tab that slept through the call window wakes too late to flip.
   const msLeftRef = useRef(msLeft ?? null);
   useLayoutEffect(() => { msLeftRef.current = msLeft ?? null; });
@@ -576,13 +560,11 @@ export function CoinToss({
 
   useEffect(() => {
     if (flipped) return;
-    const auto = window.setTimeout(() => { if (!tooLate()) flip(); }, windowMs);
-    const tick = window.setInterval(() => { setNow(Date.now()); tooLate(); }, 200);
-    return () => {
-      window.clearTimeout(auto);
-      window.clearInterval(tick);
-    };
-  }, [flipped, flip, windowMs, tooLate]);
+    const auto = window.setTimeout(() => { if (!tooLate()) setFlipped(true); }, windowMs);
+    return () => window.clearTimeout(auto);
+  }, [flipped, windowMs, tooLate]);
+  useSoundOn(flipped ? 1 : null, 'kickoffCoinFlip');
+  useSoundOn(landed ? 1 : null, 'kickoffCoinLand');
 
   const youStart = kickoff === 'player';
   const face: CoinFace = youStart ? yourFace : other(yourFace);
@@ -667,7 +649,6 @@ export function CoinToss({
 
   const outcome = (side: DuelSide): Outcome => (!settled ? null : (side === 'player') === youStart ? 'won' : 'lost');
   const flying = flipped && !landed;
-  const callLeft = Math.max(0, (windowMs - (now - mountedAt)) / 1000);
   const theirName = seats.opponent.name;
 
   return (
@@ -688,7 +669,7 @@ export function CoinToss({
           ) : (
             <>
               <Stands L={L} still={reduce} />
-              <Pitch L={L} ringMs={windowMs} ringOn={!flipped && !reduce} />
+              <Pitch L={L} />
             </>
           )}
           <Captain seat={seats.player} side="player" face={yourFace} L={L} outcome={outcome('player')} />
@@ -758,20 +739,9 @@ export function CoinToss({
             {kit && <p className="mt-2 max-w-full text-base font-bold sm:text-lg">{stadiumName(kit.ground.id as HomeStadiumId, locale)}</p>}
           </div>
 
-          {/* Controls: flip, then the count to kick-off. */}
+          {/* The count to kick-off. */}
           <div className="absolute inset-x-0 bottom-0 flex h-[84px] items-center justify-center pb-4">
-            {!flipped ? (
-              <button
-                type="button"
-                onClick={() => { if (!tooLate()) flip(); }}
-                data-zm-coin-flip
-                className="flex items-center gap-2.5 rounded-full bg-brand-yellow py-2 pl-2 pr-6 text-base text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#070B16]"
-                style={poppins}
-              >
-                <RingCount seconds={callLeft} total={Math.max(1, windowMs / 1000)} size={34} />
-                {c.coin.flip}
-              </button>
-            ) : settled && timeLeft !== null && timeLeft <= 3 ? (
+            {settled && timeLeft !== null && timeLeft <= 3 ? (
               <motion.div key={timeLeft} initial={reduce ? false : { scale: 1.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-brand-yellow">
                 <RingCount seconds={Math.max(1, timeLeft)} total={3} size={56} className="[&>span]:text-2xl" />
               </motion.div>

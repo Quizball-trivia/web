@@ -26,7 +26,7 @@ import { handOffStadium, type StadiumHandoff } from './search/stadiumHandoff';
 import type { FutSeat } from './ZoneMatchFutCard';
 import { useZoneCopy } from './useZoneCopy';
 import { aproximadoCopy } from '@/features/aproximado/aproximado.copy';
-import { ZONE_QUEUED_MATCH_KEY } from './queuedMatch';
+import { markZoneQueuedMatch, ZONE_QUEUED_MATCH_KEY } from './queuedMatch';
 export { ZONE_QUEUED_MATCH_KEY };
 
 
@@ -113,10 +113,8 @@ export function ZoneMatchQueueScreen() {
       matchedRef.current = true;
       const a0 = attemptRef.current;
       setFound({ matchId, startedAt: handoffRef.current?.startedAt ?? a0?.startedAt ?? Date.now() });
-      try {
-        // Full time reads it: "Play again" after a queued match means a new search, not the synthetic lobby.
-        sessionStorage.setItem(ZONE_QUEUED_MATCH_KEY, matchId);
-      } catch { /* storage may be unavailable: full time then offers the room's rematch */ }
+      // Full time reads it: "Play again" after a queued match means a new search, not the synthetic lobby.
+      markZoneQueuedMatch(matchId);
       // A search that matched in the same batch as its first answer (or a followed one) has no rendered stadium yet:
       // the room still starts from the player's card.
       const a = attemptRef.current;

@@ -9,7 +9,7 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import type { AvatarCustomization } from '@/types/game';
 import type { CardEvent, MatchState } from './zoneMatch.machine';
@@ -148,13 +148,13 @@ function MudSplat() {
   );
 }
 
-/** ✓ / ✗ over a player at a result: who was right. */
+/** ✓ / ✗ on a player's plate at a result, over the face: who was right (beside the plate it ran into the other one). */
 function MarkBadge({ mark, delay }: { mark: Mark; delay: number }) {
   if (!mark) return null;
   const right = mark === 'right';
   return (
     <motion.span
-      className="absolute -left-10 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border-[3px] border-white text-xl font-black text-white"
+      className="absolute -left-1.5 top-[calc(50%-18px)] grid size-9 place-items-center rounded-full border-[3px] border-white text-xl font-black text-white"
       style={{ background: right ? MARK_RIGHT : MARK_WRONG }}
       initial={{ scale: 0, rotate: -30 }}
       animate={{ scale: [0, 1.35, 1], rotate: 0 }}
@@ -165,7 +165,7 @@ function MarkBadge({ mark, delay }: { mark: Mark; delay: number }) {
   );
 }
 
-function Nameplate({ side, seat, plateRef, mark, markKey, booked }: { side: ZoneSide; seat: ZoneMatch3DSeat; plateRef: RefObject<HTMLDivElement | null>; mark: Mark; markKey: string; booked: boolean }) {
+function Nameplate({ side, seat, plateRef, mark, markKey, booked, said = null }: { side: ZoneSide; seat: ZoneMatch3DSeat; plateRef: RefObject<HTMLDivElement | null>; mark: Mark; markKey: string; booked: boolean; said?: string | null }) {
   const { c } = useZoneCopy();
   const mine = side === 'player';
   // `side` is the seat shown (in a swapped shootout view, the scene's other slot).
@@ -173,7 +173,7 @@ function Nameplate({ side, seat, plateRef, mark, markKey, booked }: { side: Zone
     <div
       ref={plateRef}
       data-pitch-plate={side}
-      className="pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-1 rounded-full border-2 border-white/70 py-[2px] pl-[2px] pr-2 transition-opacity duration-200 will-change-transform"
+      className="pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-1.5 rounded-full border-2 border-white/70 py-[2px] pl-[2px] pr-2 transition-opacity duration-200 will-change-transform"
       style={{ background: SIDE_COLOR[side], opacity: 0, transform: 'translate3d(-200px, -200px, 0)' }}
     >
       <span className="grid size-6 place-items-center overflow-hidden rounded-full bg-black/25">
@@ -198,6 +198,22 @@ function Nameplate({ side, seat, plateRef, mark, markKey, booked }: { side: Zone
         </motion.span>
       )}
       <MarkBadge key={markKey} mark={mark} delay={side === 'player' ? 0.05 : 0.2} />
+      {/* Hung on the plate's lower edge, so the plate stays as wide as it was measured. */}
+      <AnimatePresence>
+        {said && (
+          <motion.span
+            key={said}
+            className="absolute left-1/2 top-[calc(100%-5px)] flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-yellow px-2 py-0.5 text-xs font-black leading-none text-surface-page shadow-lg"
+            initial={{ x: '-50%', scale: 0, y: -6 }}
+            animate={{ x: '-50%', scale: [0, 1.3, 1], y: 0 }}
+            exit={{ x: '-50%', scale: 0, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.32, ease: 'easeOut' }}
+            data-zm-said={side}
+          >
+            {said}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -212,7 +228,16 @@ export function ZoneMatch3D({
   swapSides = false,
   underlay,
   replay,
+  moods,
+  onCue,
+  said,
 }: {
+  /** While a question is open: how each seat takes it. */
+  moods?: DirectorInput['moods'];
+  /** The heard moments of a result, as the scene gets to them. */
+  onCue?: DirectorInput['onCue'];
+  /** A word on a seat's nameplate ("Answered"). */
+  said?: Partial<Record<ZoneSide, string | null>>;
   /** The full-time replay of a goal: the scene runs on this clock (slow through the shot) from another camera. */
   replay?: SlowMoClock;
   state: MatchState;
@@ -258,11 +283,15 @@ export function ZoneMatch3D({
   const warm = hasMoment([loadouts?.you.moments, loadouts?.them.moments], 'kickoffWon');
   useEffect(() => { if (warm) void import('./dark-arts/host/sceneKit').catch(() => {}); }, [warm]);
   const input = useMemo(() => {
-    const base = directorInput(state, fx, salt, celebrations, saves);
+    const base: DirectorInput = {
+      ...directorInput(state, fx, salt, celebrations, saves),
+      onCue,
+      moods: moods && swapSides ? { player: moods.opponent, opponent: moods.player } : moods,
+    };
     // As the replay's goal starts, the director hands its beats over: the clock slows from just before the boot meets
     // the ball until the net has taken it.
     return replay ? { ...base, replay: { arm: (beats: GoalBeats) => replay.arm(slowWindow(beats)) } } : base;
-  }, [state, fx, salt, celebrations, saves, replay]);
+  }, [state, fx, salt, celebrations, saves, replay, moods, onCue, swapSides]);
   // Season 3: home and away halves that follow the match, and both seats' tifos (from the server's loadouts in v5).
   const teams = useStandTeams(player, opponent);
   const equippedTifo = useEquippedTifo();
@@ -283,7 +312,7 @@ export function ZoneMatch3D({
     return { theme: homeTheme, detail: detail.current, kit };
   }, [homeTheme, kit]);
   // The sky shot labels each ball itself: the nameplates step out of its sky.
-  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} ready={ready} score={state.score} />;
+  return <ZoneMatch3DView input={input} fx={fx} player={player} opponent={opponent} insets={insets} fallback={fallback} plates={state.battleStep !== 'numericReveal' && !replay} swapSides={swapSides} underlay={underlay} teams={teams} crowd={crowd} clock={replay} stadium={stadium} ready={ready} score={state.score} said={said} />;
 }
 
 /** The 3D view from the director's input and the card effects directly (the match above; the dev animation lab). */
@@ -303,7 +332,9 @@ export function ZoneMatch3DView({
   crowd = null,
   stadium = null,
   ready = true,
+  said,
 }: {
+  said?: Partial<Record<ZoneSide, string | null>>;
   /** The score as it stands (the player's goals first); omitted: nothing is written of it. */
   score?: Record<ZoneSide, number>;
   /** Season 3 crowd (zoneMatch.crowd): home and away colours, and what the match says to them. */
@@ -411,8 +442,8 @@ export function ZoneMatch3DView({
       {underlay && <div className="pointer-events-none absolute inset-0 z-[2]">{underlay}</div>}
       {webgl && <CutoutLayer registry={cutouts} customizations={customizations} names={words.names} />}
       <div className="transition-opacity duration-300" style={{ opacity: showPlates ? 1 : 0 }}>
-        <Nameplate side={slotSeat('player')} seat={swapSides ? opponent : player} plateRef={playerPlate} mark={fx.reason?.marks[slotSeat('player')] ?? null} markKey={`m-${fx.duelNo}`} booked={fx.booked.includes(slotSeat('player'))} />
-        <Nameplate side={slotSeat('opponent')} seat={swapSides ? player : opponent} plateRef={opponentPlate} mark={fx.reason?.marks[slotSeat('opponent')] ?? null} markKey={`m-${fx.duelNo}`} booked={fx.booked.includes(slotSeat('opponent'))} />
+        <Nameplate side={slotSeat('player')} seat={swapSides ? opponent : player} plateRef={playerPlate} mark={fx.reason?.marks[slotSeat('player')] ?? null} markKey={`m-${fx.duelNo}`} booked={fx.booked.includes(slotSeat('player'))} said={said?.[slotSeat('player')]} />
+        <Nameplate side={slotSeat('opponent')} seat={swapSides ? player : opponent} plateRef={opponentPlate} mark={fx.reason?.marks[slotSeat('opponent')] ?? null} markKey={`m-${fx.duelNo}`} booked={fx.booked.includes(slotSeat('opponent'))} said={said?.[slotSeat('opponent')]} />
       </div>
       {/* Each player's body on screen (the scene keeps these on them): score flights land here. */}
       <div ref={playerAnchor} className="pointer-events-none absolute left-0 top-0 z-10 size-px" data-pitch-avatar={slotSeat('player')} />

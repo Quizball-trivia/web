@@ -20,13 +20,16 @@ import { ZoneMatch3D } from './ZoneMatch3D';
 import { PointsFlight, useAnswerPoints } from './ZoneMatchPointsFlight';
 import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { FitHeight, McqPanel, penaltyRound, PHONE_PLAYER_BAND, SIDEWAYS_CARD, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
-import { SHOOTOUT_BATTLE_MS, type MatchState } from './zoneMatch.machine';
+import { hasSkipped, SHOOTOUT_BATTLE_MS, skippable, type MatchState } from './zoneMatch.machine';
 import { isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
 import { shootoutMirrored } from './emotePlace';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
-import { useZoneTime, ZoneNow, ZoneTime } from './zoneMatch.clock';
+import { useZoneTime, ZoneNow } from './zoneMatch.clock';
+import { useDuelLife } from './useDuelLife';
+import { useZoneSounds } from './useZoneSounds';
+import { SkipButton } from './ZoneMatchStatus';
 
 /** Between the HUD and the question's space: the "You shoot" line, over the stand behind the players. */
 const ROLE_BAND = 40;
@@ -59,6 +62,7 @@ export function ZoneMatchShootout({
   onAnswer,
   onQuit,
   opponentAnswered = false,
+  onSkip,
 }: {
   state: MatchState;
   /** Omitted: the room's clock (ZoneClockContext), read only by the parts that count down. */
@@ -69,6 +73,8 @@ export function ZoneMatchShootout({
   onQuit: () => void;
   /** Online: the other side has locked this kick's answer (the answer itself stays hidden until the reveal). */
   opponentAnswered?: boolean;
+  /** Seen enough of a kick (given only where the match can move on early). */
+  onSkip?: () => void;
 }) {
   const { c } = useZoneCopy();
   const so = state.shootout!;
@@ -79,6 +85,12 @@ export function ZoneMatchShootout({
   const attempts = (side: DuelSide) => so.kicks.filter((k) => k.shooter === side).map((k) => (k.result === 'goal' ? ('goal' as const) : ('miss' as const)));
   const secondsLeft = (t: number) => stepSecondsLeft(state, t) ?? 0;
   const swap = shootoutMirrored(state);
+  const { onCue } = useZoneSounds(state, { now, opponentAnswered, opponentGuessed: false });
+  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentGuessed: false });
+  const seats = useMemo(() => ({ player, opponent }), [player, opponent]);
+  const skip = onSkip && skippable(state) ? { you: hasSkipped(state, 'player'), them: hasSkipped(state, 'opponent'), onSkip } : null;
+  // The first question waits for the countdown before it to be gone.
+  const entersAfter = so.kicks.length === 0 ? 0.2 : 0;
   const scene = useMemo(() => sceneState(state, swap), [state, swap]);
 
   const kickKey = mcq?.key ?? 0;
@@ -131,12 +143,14 @@ export function ZoneMatchShootout({
           insets={insets}
           moment={null}
           swapSides={swap}
+          moods={moods}
+          said={said}
+          onCue={onCue}
           fallback={<ZoneMatchFlatPitch pitch={flatPitch} top={insets.top} bottom={showQuestion && !desktop && !sideways ? flatQuestionPx() : 0} beside={desktop || sideways} />}
         />
       </div>
 
       <div ref={hudRef} data-score-header className="absolute inset-x-0 top-0 z-20 mx-auto max-w-3xl pt-2">
-        <ZoneTime select={secondsLeft} now={now}>{(timeLeft) => (
           <PenaltyHUD
             penaltyPlayerScore={goals.player}
             penaltyOpponentScore={goals.opponent}
@@ -155,18 +169,18 @@ export function ZoneMatchShootout({
             opponentAvatarCustomization={opponent.avatarCustomization}
             playerRankPoints={player.rankPoints}
             opponentRankPoints={opponent.rankPoints}
-            timeRemaining={timeLeft}
+            // The question's own card has the clock.
+            timeRemaining={null}
             phase={so.step === 'mcq' ? 'penalty-playing' : 'penalty-result'}
             onQuit={onQuit}
             renderAvatar={hudAvatars}
           />
-        )}</ZoneTime>
       </div>
 
       {/* Who's shooting this kick. */}
       <AnimatePresence>
         {so.step === 'mcq' && (
-          <motion.div key={`role-${kickKey}`} className={cn('absolute z-20 flex', sideways ? 'left-16' : 'inset-x-0 top-[104px] justify-center')} style={sideways ? { top: hudHeight + 4 } : undefined} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+          <motion.div key={`role-${kickKey}`} className={cn('absolute z-20 flex', sideways ? 'left-16' : 'inset-x-0 top-[104px] justify-center')} style={sideways ? { top: hudHeight + 4 } : undefined} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0, transition: { delay: entersAfter } }} exit={{ opacity: 0 }}>
             <span data-under-score className={cn('px-4 py-1.5 shadow-lg', sideways ? 'max-w-[calc(48vw-5.5rem)] rounded-2xl text-xs leading-tight' : 'rounded-full text-xs ', youShoot ? 'bg-brand-blue' : 'bg-tictactoe')} style={poppins}>
               {youShoot ? c.shootout.youShoot : fill(c.shootout.themShoot, { name: opponent.name })}
             </span>
@@ -192,13 +206,13 @@ export function ZoneMatchShootout({
             style={{ background: STEP_CARD_BG }}
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
+            transition={{ duration: 0.25, delay: entersAfter, ease: 'easeOut' }}
             data-zm-step-card
           >
             <FitHeight max={Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND - ROLE_BAND))}>
               <div className="px-1 py-2 sm:px-4">
                 <ZoneNow now={now}>
-                  {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} />}
+                  {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} seats={seats} showTimes />}
                 </ZoneNow>
               </div>
             </FitHeight>
@@ -227,6 +241,12 @@ export function ZoneMatchShootout({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {skip && (
+        <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+24px)] z-20 flex justify-center">
+          <SkipButton skip={skip} name={opponent.name} />
+        </div>
+      )}
 
       <AnimatePresence>
         {so.step === 'intro' && <ShootoutIntro key="intro" opponent={opponent} score={state.score.player} opener={so.opener} secondsLeft={secondsLeft} now={now} />}
