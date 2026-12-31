@@ -31,6 +31,7 @@ import { useStoreWallet } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AvatarCustomization } from "@/types/game";
 import { useBuyProfileItem, useFrameCatalogue, useIdentityLoadout, useSetIdentityLoadout, type ProfileItemBuyFailure } from "../api";
+import { fanOrder, useFan, whoseIs } from "@/lib/fanOrder";
 import { STORE_FRAMES, type StoreFrameDef } from "../catalog";
 import { storeFrameName, useFlairCopy } from "../copy";
 
@@ -68,7 +69,8 @@ export function FramesStoreSection() {
   const local = useLocalCosmetic("frame", loadout?.enabled === false);
   const owned = new Set(local ? STORE_FRAMES.map(f => f.id) : (loadout?.frame.owned ?? []).filter((f) => f.kind === "store").map((f) => f.item));
   const equipped = local?.selected ?? loadout?.frame.equipped?.item ?? null;
-  const frames = STORE_FRAMES.filter((f) => owned.has(f.id) || catalogue.items[f.id]).sort((a, b) => ORDER(a) - ORDER(b));
+  const fan = useFan();
+  const frames = fanOrder(STORE_FRAMES.filter((f) => owned.has(f.id) || catalogue.items[f.id]).sort((a, b) => ORDER(a) - ORDER(b)), fan, (f) => whoseIs(fan, f));
   if ((!local && loadout?.enabled === false) || frames.length === 0) return null;
 
   // The same card the profile shows: the best tier held in any game, else unranked.

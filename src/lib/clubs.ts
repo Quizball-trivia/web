@@ -334,3 +334,30 @@ export function resolveClubCrestByName(name: string | null | undefined): Resolve
   if (!club || CORRUPT_LOGO_CLUB_IDS.has(club.id)) return null;
   return { label: club.label, logo: club.logo };
 }
+
+/** Hidden catalogue entries that are another club’s duplicate; their board is the public club’s (backend alias seed). */
+export const CLUB_TWINS: Record<string, string> = {
+  'wl-basaksehir': 'istanbul-basaksehir',
+  'wl-bayer-leverkusen': 'bayer-04-leverkusen',
+  'wl-benfica': 'sl-benfica',
+  'wl-besiktas': 'besiktas',
+  'wl-bordeaux': 'fc-girondins-de-bordeaux',
+  'wl-bordeaux-b': 'fc-girondins-de-bordeaux',
+  'wl-el-mokawloon': 'wl-al-mokawloon',
+  'wl-espanyol': 'rcd-espanyol',
+  'wl-fenerbahce': 'fenerbahce',
+  'wl-fiorentina': 'acf-fiorentina',
+  'wl-galatasaray': 'galatasaray',
+  'wl-hamburger-sv': 'hamburger-sv',
+  'wl-internazionale': 'inter-milan',
+  'wl-kaiserslautern': '1-fc-kaiserslautern',
+  'wl-lille': 'losc-lille',
+  'wl-lyon': 'olympique-lyonnais',
+  'wl-marseille': 'olympique-de-marseille',
+  'wl-nice': 'ogc-nice',
+  'wl-osasuna': 'ca-osasuna',
+  'wl-rennes': 'stade-rennais-fc',
+  'wl-trabzonspor': 'trabzonspor',
+  'wl-vfl-wolfsburg': 'wl-wolfsburg',
+  'wl-zaragoza': 'real-zaragoza',
+};

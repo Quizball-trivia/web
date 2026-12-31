@@ -57,6 +57,8 @@ const BOOT_DESIGNS: Record<BootDesign, string> = {
   lower: "M0 1420 C120 1424 220 1412 320 1402 L320 1520 L0 1520 Z M380 1400 C480 1410 600 1422 744 1418 L744 1520 L380 1520 Z",
 };
 const BOOT_HEELS = "M304 1330 L304 1440 L270 1440 C266 1400 268 1366 280 1334 Z M394 1330 L394 1440 L428 1440 C432 1400 430 1366 418 1334 Z";
+// A fold-over tongue, under the laces and inside the boot's own outline.
+const BOOT_TONGUES = "M272 1318 C250 1316 226 1330 206 1352 C204 1366 216 1376 234 1376 C246 1364 258 1358 272 1356 Z M426 1318 C448 1316 472 1330 492 1352 C494 1366 482 1376 464 1376 C452 1364 440 1358 426 1356 Z";
 // Fades run from the heels (inner edges) out to both toes.
 const FADE_STOPS = [0, 0.37, 0.58, 1];
 // Knit ankle collars: the sock above each boot, from this line down.
@@ -93,7 +95,7 @@ function KitLayers({ kit, only }: { kit: Kit; only?: KitSlot }) {
       <defs>
         <clipPath id={`${clip}-boots`}><path d={FIGURE_PATHS.boots} transform="scale(0.5)" /></clipPath>
         {[["u", boots.main, boots.fadeTo], ["t", boots.trim, boots.trimTo]].map(([k, heel, toe]) => toe && (
-          <linearGradient key={k} id={`${clip}-${k}`} gradientUnits="userSpaceOnUse" x1={112} x2={608} y1={0} y2={0}>
+          <linearGradient key={k} id={`${clip}-${k}`} gradientUnits="userSpaceOnUse" x1={112} x2={608} y1={0} y2={0} gradientTransform={k === "u" ? "scale(2)" : undefined}>
             {FADE_STOPS.map((o, i) => <stop key={o} offset={o} stopColor={i === 0 || i === 3 ? toe : heel} />)}
           </linearGradient>
         ))}
@@ -105,9 +107,11 @@ function KitLayers({ kit, only }: { kit: Kit; only?: KitSlot }) {
           <path d={FIGURE_PATHS.socks} transform="scale(0.5)" fill="none" stroke={LINE} strokeWidth={10} />
         </g>
       )}
+      {/* Its own units are twice the figure's: so are its fade's. */}
       <path d={FIGURE_PATHS.boots} transform="scale(0.5)" fill={boots.fadeTo ? `url(#${clip}-u)` : boots.main} />
       <g clipPath={`url(#${clip}-boots)`}>
         {boots.heel && <path d={BOOT_HEELS} fill={boots.heel} />}
+        {boots.tongue && <path d={BOOT_TONGUES} fill={boots.tongue} />}
         {boots.design && <path d={BOOT_DESIGNS[boots.design]} fill={boots.trimTo ? `url(#${clip}-t)` : boots.trim} />}
       </g>
       <g transform="scale(0.5)">

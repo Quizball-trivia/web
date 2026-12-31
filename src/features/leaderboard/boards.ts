@@ -1,6 +1,6 @@
 import { KA_COUNTRIES } from "@/lib/i18n/kaCountries";
 import type { BoardScope, BoardView } from "@/lib/domain/leaderboard";
-import { getClub, type Club } from "@/lib/clubs";
+import { CLUB_TWINS, getClub, type Club } from "@/lib/clubs";
 import { normalizeCountryCode } from "@/lib/geo/countryCode";
 import { SEASON_3_ENABLED } from "@/lib/config";
 
@@ -106,33 +106,6 @@ export function countryLabel(code: string, locale: string): string {
   }
   return displayNames.get(locale)?.of(code.toUpperCase()) ?? code.toUpperCase();
 }
-
-/** Hidden catalogue entries that are another club's duplicate; their board is the public club's (backend alias seed). */
-const CLUB_TWINS: Record<string, string> = {
-  "wl-basaksehir": "istanbul-basaksehir",
-  "wl-bayer-leverkusen": "bayer-04-leverkusen",
-  "wl-benfica": "sl-benfica",
-  "wl-besiktas": "besiktas",
-  "wl-bordeaux": "fc-girondins-de-bordeaux",
-  "wl-bordeaux-b": "fc-girondins-de-bordeaux",
-  "wl-el-mokawloon": "wl-al-mokawloon",
-  "wl-espanyol": "rcd-espanyol",
-  "wl-fenerbahce": "fenerbahce",
-  "wl-fiorentina": "acf-fiorentina",
-  "wl-galatasaray": "galatasaray",
-  "wl-hamburger-sv": "hamburger-sv",
-  "wl-internazionale": "inter-milan",
-  "wl-kaiserslautern": "1-fc-kaiserslautern",
-  "wl-lille": "losc-lille",
-  "wl-lyon": "olympique-lyonnais",
-  "wl-marseille": "olympique-de-marseille",
-  "wl-nice": "ogc-nice",
-  "wl-osasuna": "ca-osasuna",
-  "wl-rennes": "stade-rennais-fc",
-  "wl-trabzonspor": "trabzonspor",
-  "wl-vfl-wolfsburg": "wl-wolfsburg",
-  "wl-zaragoza": "real-zaragoza",
-};
 
 /** A board's club: catalogue id or stored name. Owner-restricted clubs never get a public board. */
 export function clubOf(value: string | null | undefined): Club | null {
