@@ -115,6 +115,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   /** Today has no stored board: the screens say so, and nobody is invited to sign in "to play today". */
   const todayMissing = isTodayMissing(versions, indexDay, today, calendar.contentStart);
   const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
+  /** A guest came by a link to the day that is still open: they are told so and asked to sign in, and no older day opens in its place unless they choose one. */
+  const linkLocked = authReady && pastOnly && chosenDay !== null && chosenDay === initialDay && days.includes(chosenDay) && !isClosedDay(chosenDay, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
@@ -273,7 +275,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     spendAutoRef.current();
     setView("intro");
   }, [day, finished, newestOpenable, owner, returnedOn]);
-  useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
+  // The address keeps the link until its day is open to them: a reload asks the same again.
+  useEffect(() => { if (day && !linkLocked) handlers.current.onDay?.(day, day === newestOpenable); }, [day, linkLocked, newestOpenable]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
   const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet?: { seen: number }) => {
@@ -544,7 +547,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   return {
-    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, todayMissing,
+    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, linkLocked, todayMissing,
     run, state, view, setView, pending, notice, clock, boardRefresh,
     play, openDay,
     /** `due`: the board starts by itself; `ready`: what the server holds for it is known, so it may start now. */

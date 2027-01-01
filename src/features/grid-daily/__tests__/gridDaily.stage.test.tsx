@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GridWallStageProps } from "@/features/football-grid/stage/GridWallStage";
 import { DEMO_ANSWERS, DEMO_DAY, demoGridDaily } from "@/features/five-demo/gridDaily.demo";
@@ -131,8 +131,14 @@ describe("the daily grid on the goal wall", () => {
     expect(calls.mock.calls.slice(1)).toEqual([["2026-12-31", "en"]]);
   });
 
-  it("without a shared board everything is as before: the newest day, an older one for a guest, also with only a day in the address", async () => {
-    const { calls } = await opened({ initialDay: "2026-12-31" }, async (day) => { if (day === "2026-12-31") await refuse("sign_in_for_today", 403)(); });
+  it("without a country in the link: a guest gets an older day on a plain visit, and is asked to sign in when the link names the open day", async () => {
+    const refused = async (day: string) => { if (day === "2026-12-31") await refuse("sign_in_for_today", 403)(); };
+    const { calls } = await opened({}, refused);
     expect(calls.mock.calls).toEqual([["2026-12-31", "en"], ["2026-12-30", "en"]]);
+    cleanup();
+    const linked = await opened({ initialDay: "2026-12-31" }, refused);
+    expect(linked.calls.mock.calls).toEqual([["2026-12-31", "en"]]);
+    fireEvent.click(screen.getByText("Sign in"));
+    expect(consumePostAuthRedirect()).toBe("/daily-grid");
   });
 });

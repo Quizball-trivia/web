@@ -187,6 +187,8 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
           // A guest is refused the day still open on the server's clock: the next candidate is an older day.
           if (!(error instanceof DailyGameApiError && error.message === "sign_in_for_today")) throw error;
           refused = true;
+          // The day a link names: they are told so, and no older one opens in its place.
+          if (day === named) break;
         }
       }
       // Every listed day is still open and this visitor is a guest: what they need is an account, not a retry.

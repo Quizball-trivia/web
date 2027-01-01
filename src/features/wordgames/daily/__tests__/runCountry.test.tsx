@@ -108,21 +108,41 @@ describe("Played for Both: a run knows whose day it is", () => {
     if (says) expect(screen.getByText(says)).toBeTruthy();
   });
 
-  it("Top 10 for a guest: signing in from the result of yesterday's list still leads to the one the friend sent", async () => {
-    server("tr", { state: { ...state(BEFORE), ranked: false, rank: undefined, list: { title: { en: "Invented ten" }, note: null, asOf: null, kind: "player", release: "zorq" }, slots: [], lives: 0, maxLives: 3, misses: [], end: "lives", disclosed: true } });
-    const base = call.getMockImplementation()!;
-    call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : base(path, ...rest)));
-    useAuthStore.setState({ status: "anonymous", user: null } as never);
-    render(<QueryClientProvider client={new QueryClient()}><TenableDaily locale="en" initialDay={TODAY} initialCountry="tr" /></QueryClientProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: /play|result/i }));
-    const result = screen.queryByRole("button", { name: /result/i });
-    if (result) fireEvent.click(result);
-    await screen.findByRole("button", { name: /share/i });
-    for (const link of screen.getAllByRole("link").filter((a) => /login|sign/.test(a.getAttribute("href") ?? ""))) {
+  it.each([
+    ["Played for Both", SharedPlayerDaily, "/ortak-futbolcu"], ["Top 10", TenableDaily, "/football-tenable"], ["Horserace", FootballRaceDaily, "/horserace"],
+  ] as const)("%s: a guest at a friend's link to today is told why and asked to sign in; an older day only when they choose one", async (_name, Game, route) => {
+    for (const country of ["tr", undefined]) {
+      server("world");
+      const base = call.getMockImplementation()!;
+      call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : base(path, ...rest)));
+      useAuthStore.setState({ status: "anonymous", user: null } as never);
+      const onDay = vi.fn();
+      const { unmount } = render(<QueryClientProvider client={new QueryClient()}><Game locale="en" initialDay={TODAY} initialCountry={country} onDay={onDay} /></QueryClientProvider>);
+      expect(await screen.findByText("Today's game needs an account. As a guest you can play past days.")).toBeTruthy();
+      await new Promise((done) => setTimeout(done, 30));
+      expect(asked("/start")).toHaveLength(0);
+      // The address keeps the link, so a reload asks the same.
+      expect(onDay).not.toHaveBeenCalled();
+      const link = screen.getAllByRole("link").find((a) => /login|sign/.test(a.getAttribute("href") ?? ""))!;
       link.addEventListener("click", (e) => e.preventDefault());
       fireEvent.click(link);
-      expect(consumePostAuthRedirect()).toBe(`/football-tenable?dia=${TODAY}&c=tr`);
+      expect(consumePostAuthRedirect()).toBe(country ? `${route}?dia=${TODAY}&c=tr` : route);
+      fireEvent.click(screen.getByRole("button", { name: "Past days" }));
+      fireEvent.click(await screen.findByRole("button", { name: new RegExp(BEFORE) }));
+      await waitFor(() => expect(asked("/start")).toHaveLength(1));
+      expect(asked("/start")[0]![2]).toMatchObject({ day: BEFORE });
+      unmount(); call.mockClear();
     }
+  });
+
+  it("a member at a link to today, and a guest at one to a day that is over, play it at once", async () => {
+    server("tr");
+    const { unmount } = render(<SharedPlayerDaily locale="en" initialDay={TODAY} initialCountry="tr" />);
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: TODAY, country: "tr" }));
+    unmount(); call.mockClear();
+    useAuthStore.setState({ status: "anonymous", user: null } as never);
+    render(<SharedPlayerDaily locale="en" initialDay={BEFORE} initialCountry="tr" />);
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: BEFORE, country: "tr" }));
   });
 
   it("a guest who has played a friend's day that is over signs in to play today, not that day again", async () => {
