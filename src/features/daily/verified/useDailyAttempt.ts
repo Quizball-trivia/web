@@ -50,12 +50,13 @@ export interface DailyAttempt {
  * The browser side of a server-verified daily attempt. Returns null for a legacy session (no `attempt`), so a game
  * reads `const verified = useDailyAttempt(session)` and keeps its old path when it is null.
  */
-export function useDailyAttempt(session: unknown, options: { transport?: AttemptTransport; autoOpenFirst?: boolean; /** The game's clock waits for its first item: that one is asked for until it is here. */ waitsForFirst?: boolean } = {}): DailyAttempt | null {
+export function useDailyAttempt(session: unknown, options: { transport?: AttemptTransport; autoOpenFirst?: boolean; /** The game's clock starts with its item and follows `msLeft`: the first item is asked for until it is here. */ followsServer?: boolean } = {}): DailyAttempt | null {
   const initial = attemptOf(session);
   const [attempt, setAttempt] = useState<DailyAttemptView | null>(initial);
   const latest = useRef<DailyAttemptView | null>(initial);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const transport = options.transport ?? memberAttemptTransport;
+  const followsServer = options.followsServer ?? false;
   const notified = useRef(false);
   /** Whoever has left the game starts no more clocks and ends no more items from here. */
   const left = useRef(false);
@@ -109,12 +110,12 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       };
       try {
         const { attempt: served } = await transport.open(current.id, index, sent);
-        if (asked === undefined || Date.now() - asked < 1_000) return accept(served, asked);
+        if (!followsServer || asked === undefined || Date.now() - asked < 1_000) return accept(served, asked);
         // A slow answer: which way was the slow one is not known. A quick second look says how much time there really is.
         let lookedAt = 0;
         const now = await Promise.race([
           transport.get(current.id, () => { lookedAt = Date.now(); }).then((response) => response.attempt, () => null),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_500)),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_000)),
         ]);
         if (!now || !lookedAt || now.version < served.version) return accept(served, asked);
         // Both are never late, so the later end is the truer one.
@@ -125,7 +126,7 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       }
     }
     throw lastError;
-  }), [accept, enqueue, transport]);
+  }), [accept, enqueue, followsServer, transport]);
 
   const msLeft = useCallback((index: number) => (latest.current?.resolved[index] ? 0 : latest.current?.index === index ? openItemMsLeft(latest.current) : null), []);
 
@@ -156,17 +157,19 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
     // It waited behind another step, and the player has left meanwhile: the item stays open for their return.
     if (left.current && action.type === "skip") throw new Error("left");
     let response: { attempt: DailyAttemptView; feedback?: unknown; stale?: boolean };
+    // The time left it brings counts from when it was asked for: a slow answer must not give time the server has not.
+    let asked = Date.now();
     try {
       response = await transport.act(current.id, { index, version: current.version, action });
     } catch (error) {
       // No answer: the step may or may not have landed. The attempt as it is now says which.
       try {
-        response = { attempt: (await transport.get(current.id)).attempt, stale: true };
+        response = { attempt: (await transport.get(current.id, () => { asked = Date.now(); })).attempt, stale: true };
       } catch {
         throw error;
       }
     }
-    const next = accept(response.attempt);
+    const next = accept(response.attempt, asked);
     return {
       feedback: (response.stale ? null : response.feedback ?? null) as F | null,
       stale: Boolean(response.stale),
@@ -196,7 +199,7 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
 
   useEffect(() => {
     if (!initial || options.autoOpenFirst === false || initial.state !== "playing") return;
-    if (options.waitsForFirst) void bring(startIndex);
+    if (options.followsServer) void bring(startIndex);
     else void open(startIndex).catch(() => undefined);
     // Once, at mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps

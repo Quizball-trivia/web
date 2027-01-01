@@ -64,7 +64,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   const { t, locale } = useLocale();
   const TIME_PER_ROUND = session.secondsPerRound;
   // Season 3: a server-verified attempt — guesses are judged on the server, a round's answers arrive once it is over.
-  const verified = useDailyAttempt(session, { waitsForFirst: true });
+  const verified = useDailyAttempt(session, { followsServer: true });
   // Daily Countdown is exactly 2 rounds — cap here so it stays consistent even
   // if the backend config ever returns more.
   const [legacyQuestions] = useState<CountdownQuestion[]>(() =>

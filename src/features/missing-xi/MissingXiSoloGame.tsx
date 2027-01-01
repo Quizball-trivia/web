@@ -55,7 +55,7 @@ export function MissingXiSoloGame({
   const { t } = useLocale();
   // Season 3: a server-verified attempt — names are judged on the server; a shirt's name and face arrive once it is
   // named (or the squad is over). null = legacy session.
-  const verified = useDailyAttempt(session, { waitsForFirst: true });
+  const verified = useDailyAttempt(session, { followsServer: true });
   const squads: Array<XiSquad | null> = verified
     ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
       const view = verified.item<XiSquad>(i);

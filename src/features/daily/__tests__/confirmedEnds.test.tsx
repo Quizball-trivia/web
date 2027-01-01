@@ -226,8 +226,9 @@ it("Money Drop: a hand-in that did not get through is sent again once there is a
   transport.act.mockRejectedValue(new Error("offline"));
   transport.get.mockRejectedValue(new Error("offline"));
   money(open);
-  for (let i = 0; i < 30; i += 1) await wait(100);
-  expect(transport.act).toHaveBeenCalledTimes(1);
+  for (let i = 0; i < 34; i += 1) await wait(100);
+  // Once more while the server still takes it, then every few seconds.
+  expect(transport.act).toHaveBeenCalledTimes(2);
   transport.act.mockResolvedValue({ attempt: { ...open, version: 2, state: "finished", resolved: [true, false], reveals: [{ correctAnswerIndex: 1 }, null], result: result(0) }, feedback: null, stale: true });
   for (let i = 0; i < 120; i += 1) await wait(100);
   expect(screen.getByText(/^over/)).toBeInTheDocument();
@@ -394,6 +395,30 @@ it("the other dailies stop asking for the first item after a few tries, as they 
   renderHook(() => useDailyAttempt({ attempt: open }));
   for (let i = 0; i < 60; i += 1) await wait(1_000);
   expect(transport.open).toHaveBeenCalledTimes(4);
+});
+
+it("the other dailies get a slow item at once, without a second look", async () => {
+  const open = view({ challengeType: "statSniper", index: -1, remainingMs: null });
+  transport.open.mockImplementation(async (_id: string, _index: number, onSent: () => void) => { onSent(); await new Promise((resolve) => setTimeout(resolve, 1_100)); return { attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: 8_900 } }; });
+  const { result: hook } = renderHook(() => useDailyAttempt({ attempt: open }));
+  await wait(1_150);
+  expect(hook.current!.item(0)).not.toBeNull();
+  expect(transport.get).not.toHaveBeenCalled();
+});
+
+it("Money Drop: a Skip that got lost brings the question back with no more time than it has", async () => {
+  const open = view({ challengeType: "moneyDrop", itemCount: 3, items: [question(0), null, null], resolved: [false, false, false], reveals: [null, null, null], points: [null, null, null], remainingMs: 8_000, run: { bank: 1000 } });
+  const started = Date.now();
+  transport.act.mockRejectedValueOnce(new Error("lost")).mockReturnValue(new Promise(() => {}));
+  // It looks at once, and the answer takes three seconds to come back.
+  transport.get.mockImplementation(async (_id: string, onSent: () => void) => { onSent(); const remainingMs = 8_000 - (Date.now() - started); await new Promise((resolve) => setTimeout(resolve, 3_000)); return { attempt: { ...open, version: 2, remainingMs } }; });
+  money(open);
+  fireEvent.click(screen.getByRole("button", { name: /skip/i }));
+  for (let i = 0; i < 32; i += 1) await wait(100);
+  expect(screen.getByText("Robot question 0?")).toBeInTheDocument();
+  for (let i = 0; i < 51; i += 1) await wait(100);
+  expect(transport.act).toHaveBeenCalledTimes(2);
+  expect(transport.act).toHaveBeenLastCalledWith("a", expect.objectContaining({ action: expect.objectContaining({ type: "bet", auto: true }) }));
 });
 
 it("Countdown: lists finished in another tab all count in the review", async () => {

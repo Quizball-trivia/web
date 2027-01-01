@@ -236,7 +236,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   // Season 3: a server-verified attempt — bets and lifelines are judged on the server; the right answer arrives with
   // the result. null = legacy session.
-  const verified = useDailyAttempt(session, { waitsForFirst: true });
+  const verified = useDailyAttempt(session, { followsServer: true });
   // Verified: the right option and the clue of each question as the server revealed them.
   const [revealedCorrect, setRevealedCorrect] = useState<Record<number, number>>({});
   const [clueText, setClueText] = useState<Record<number, string>>({});
@@ -425,10 +425,13 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         setRevealedCorrect((prev) => ({ ...prev, [index]: correctIndex }));
         revealBets(effective, correctIndex);
       }).catch(() => {
-        // Nothing got through. The clock hands in again in a moment; a player's own press is theirs to repeat.
+        // Nothing got through. The clock hands in again, at first while the server still takes it; a player's own press
+        // is theirs to repeat.
         if (autoAdvanceRef.current) {
+          const again = resubmittedRef.current === index;
+          resubmittedRef.current = index;
           autoAdvanceRef.current = false;
-          setTimeout(() => { timeoutHandledRef.current = false; }, 4_000);
+          setTimeout(() => { if (onScreenRef.current === index) timeoutHandledRef.current = false; }, again ? 4_000 : 500);
         }
         setHasConfirmed(false);
         setIsAnimating(false);
