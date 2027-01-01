@@ -110,6 +110,26 @@ describe('podcast quiz', () => {
     expect(screen.getByRole('status')).toBeTruthy();
   });
 
+  it('gives a player that was still loading the clip of the question it is on now', async () => {
+    const answer = vi.fn(async (i: number) => { const r = result(i, true); return i ? { ...r, solution: { ...r.solution, clip: { youtube: 'bbbbbbbbbbb', start: 5, end: 9 } } } : r; });
+    setup({ answer });
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ა');
+    const clip = screen.getByTitle<HTMLIFrameElement>(/ორშაბათობა #12/);
+    const post = vi.spyOn(clip.contentWindow!, 'postMessage').mockImplementation(() => {});
+    await tap('პასუხის ნახვა');
+    await tap('შემდეგი კითხვა');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'პასუხი' } });
+    await tap('პასუხი');
+    const loads = () => post.mock.calls.map(([m]) => JSON.parse(String(m)) as { func?: string; args?: unknown[] }).filter((m) => m.func === 'loadVideoById');
+    expect(loads()).toEqual([]);
+    await act(async () => {
+      window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: clip.contentWindow, data: JSON.stringify({ event: 'onReady', info: null }) }));
+    });
+    expect(loads().map((m) => m.args)).toEqual([[{ videoId: 'bbbbbbbbbbb', startSeconds: 5, endSeconds: 9 }]]);
+  });
+
   it('sends one answer when the time runs out: what is typed, or nothing', async () => {
     const { api } = setup();
     await pass(10);

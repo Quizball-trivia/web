@@ -9,7 +9,7 @@
  * tap, the next ones start by themselves.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { PodcastQuizClip } from '@/lib/api/endpoints';
 import { cn } from '@/lib/utils';
@@ -34,20 +34,29 @@ export function ClipPlayer({ clip, episode, onEnd }: { clip: PodcastQuizClip | n
   if (clip?.youtube && src === null) setSrc(embedUrl(clip));
   const [waiting, setWaiting] = useState<PodcastQuizClip | null>(null);
 
-  const command = (func: string, ...args: unknown[]) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), PLAYER_ORIGIN);
-  const loaded = useRef<PodcastQuizClip | null>(null);
-  const on = useRef({ playing: false });
+  const command = useCallback((func: string, ...args: unknown[]) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), PLAYER_ORIGIN), []);
+  /** The clip that should be on (null: none), the one the player has, and whether it listens yet: before that, commands are lost. */
+  const player = useRef<{ want: PodcastQuizClip | null; has: PodcastQuizClip | null; ready: boolean; playing: boolean }>({ want: null, has: null, ready: false, playing: false });
+  const follow = useCallback(() => {
+    const p = player.current;
+    if (!p.ready) return;
+    // Paused, not taken away, when the next question opens.
+    if (!p.want) command('pauseVideo');
+    else if (p.want !== p.has) {
+      p.has = p.want;
+      command('loadVideoById', { videoId: p.want.youtube, startSeconds: Math.floor(p.want.start), endSeconds: Math.ceil(p.want.end) });
+    }
+  }, [command]);
   useEffect(() => {
     if (!clip?.youtube) return;
-    on.current = { playing: false };
-    if (loaded.current && loaded.current !== clip) {
-      command('loadVideoById', { videoId: clip.youtube, startSeconds: Math.floor(clip.start), endSeconds: Math.ceil(clip.end) });
-    }
-    loaded.current = clip;
-    const hint = window.setTimeout(() => { if (!on.current.playing) setWaiting(clip); }, TAP_HINT_MS);
-    // Paused, not taken away, when the next question opens.
-    return () => { window.clearTimeout(hint); command('pauseVideo'); };
-  }, [clip]);
+    const p = player.current;
+    p.playing = false;
+    p.want = clip;
+    p.has ??= clip;
+    follow();
+    const hint = window.setTimeout(() => { if (!p.playing) setWaiting(clip); }, TAP_HINT_MS);
+    return () => { window.clearTimeout(hint); p.want = null; follow(); };
+  }, [clip, follow]);
 
   useEffect(() => {
     if (!src) return;
@@ -58,19 +67,22 @@ export function ClipPlayer({ clip, episode, onEnd }: { clip: PodcastQuizClip | n
         heard = true;
         // Errors are only told to those who ask.
         command('addEventListener', 'onError');
+        player.current.ready = true;
+        follow();
       }
       let message: { event?: unknown; info?: unknown };
       try { message = JSON.parse(e.data) as typeof message; } catch { return; }
+      if (!player.current.want) return;
       if (message.event === 'onError') { end.current(); return; }
       const state = message.event === 'onStateChange' ? message.info : (message.info as { playerState?: unknown } | null)?.playerState;
-      if (state === PLAYING && !on.current.playing) {
-        on.current.playing = true;
+      if (state === PLAYING && !player.current.playing) {
+        player.current.playing = true;
         setWaiting(null);
         // YouTube remembers a mute or a low volume from another video.
         command('unMute');
         command('setVolume', 100);
       }
-      if (state === ENDED && on.current.playing) end.current();
+      if (state === ENDED && player.current.playing) end.current();
     };
     window.addEventListener('message', listen);
     // The player reports to whoever said hello, and only once it has loaded far enough to hear it.
@@ -79,7 +91,7 @@ export function ClipPlayer({ clip, episode, onEnd }: { clip: PodcastQuizClip | n
       else frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), PLAYER_ORIGIN);
     }, 250);
     return () => { window.removeEventListener('message', listen); window.clearInterval(hello); };
-  }, [src]);
+  }, [src, command, follow]);
 
   if (!clip && !src) return null;
   const youtube = clip?.youtube;
