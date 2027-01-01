@@ -10,6 +10,16 @@ export const CONTACT = 0.42;
 /** Where the movement is when the strike of a match is at `k`, and the ball is met at `hit`. */
 export const movementAt = (k: number, hit: number) => (k < hit ? (k / hit) * CONTACT : CONTACT + ((k - hit) / (1 - hit)) * (1 - CONTACT));
 
+/** Where foot or head meets the ball, along his way to the goal and across it, standing on the spot. */
+const MEETS: Record<StrikeMove, [number, number]> = { foot: [1.25, 0.55], freekick: [1.25, 0.55], chip: [1.25, 0.55], volley: [2.24, 1.85], header: [2.1, 0], bicycle: [0.4, 0.73] };
+/** How far he stands from the ball so that he meets it, in metres of the pitch: from where he runs and back there, eased. `size`: how much larger than life he is drawn. */
+export function standsOff(move: StrikeMove, k: number, angle: number, size: number): { x: number; y: number } {
+  const air = lifted(move, CONTACT);
+  const near = k < CONTACT ? ease(clamp(k / CONTACT)) : 1 - ease(clamp((k - CONTACT) / (1 - CONTACT)));
+  const [u, v] = MEETS[move].map((n) => n * (1 + air * 0.22)) as [number, number];
+  return { x: -(Math.cos(angle) * u - Math.sin(angle) * v) * size * near, y: -(Math.sin(angle) * u + Math.cos(angle) * v - air * 1.1) * size * near };
+}
+
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const ease = (k: number) => k * k * (3 - 2 * k);
@@ -18,10 +28,13 @@ const phase = (k: number) => (k < CONTACT ? ease(clamp(k / CONTACT)) : 1 + ease(
 /** What it is at the start, when he meets the ball, and at the end. */
 const through = (at: number, start: number, hit: number, end: number) => (at < 1 ? mix(start, hit, at) : mix(hit, end, at - 1));
 
+/** How high he is, 0 → 1. */
+const lifted = (move: StrikeMove, k: number) => (move === 'bicycle' ? Math.sin(clamp(k / 0.86) * Math.PI) : move === 'header' ? Math.sin(clamp(k / 0.9) * Math.PI) : move === 'volley' ? Math.sin(k * Math.PI) * 0.3 : 0);
+
 export function drawStrike(ctx: CanvasRenderingContext2D, x: number, y: number, look: { move: StrikeMove; k: number; /** Towards the goal. */ angle: number; kit: string; outline: string }) {
   const { move, k } = look;
   const at = phase(k);
-  const air = move === 'bicycle' ? Math.sin(clamp(k / 0.86) * Math.PI) : move === 'header' ? Math.sin(clamp(k / 0.9) * Math.PI) : move === 'volley' ? Math.sin(k * Math.PI) * 0.3 : 0;
+  const air = lifted(move, k);
   ctx.save();
   ctx.translate(x, y);
   // The shadow stays on the grass, and slides away from under him while he is up.

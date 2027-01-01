@@ -7,9 +7,9 @@
  * picture to picture, and after a jump in time it starts afresh.
  */
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { drawFigure, type Body } from '@/features/auction2/figure';
-import { CONTACT, drawStrike } from '@/features/auction2/strike';
+import { CONTACT, drawStrike, standsOff } from '@/features/auction2/strike';
 import { sampleTimeline, type TacticsGoalDef, type TacticsSample, type Timeline } from '../lib/tacticsEngine';
 
 const L = 105;
@@ -23,9 +23,12 @@ const JUMP_S = 0.5;
 const STRIKE_S = 1.05;
 const STRIKE_SIZE = 1.35;
 
+/** A body, and how fast it was at the last picture: drawn again at the same moment, nobody stops running. */
+type Man = Body & { speed: number };
+
 const turnTo = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
-function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Timeline, sample: TacticsSample, t: number, dt: number, bodies: Map<string, Body>) {
+function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Timeline, sample: TacticsSample, t: number, dt: number, bodies: Map<string, Man>) {
   const shot = timeline.steps.findLast((step) => step.kind === 'shot');
   // Everything here is along the pitch first: the board lies on its side.
   const ballX = sample.ball[1], ballY = sample.ball[0];
@@ -34,14 +37,17 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
   const striking = k >= 0 && k <= 1;
   const flying = shot !== undefined && t >= shot.start && t < shot.end + 0.5;
   const scored = shot !== undefined && t > shot.end + 0.1;
-  const order = [...goal.players].sort((a, b) => sample.players[a.id][0] - sample.players[b.id][0]);
+  // Whoever strikes the ball lies over the men round him.
+  const over = (id: string) => (striking && id === shot?.player ? 1 : 0);
+  const order = [...goal.players].sort((a, b) => over(a.id) - over(b.id) || sample.players[a.id][0] - sample.players[b.id][0]);
   for (const player of order) {
     const [y, x] = sample.players[player.id];
     const known = bodies.get(player.id);
-    const body = known ?? { x, y, heading: Math.atan2(ballY - y, ballX - x), stride: 0, kickAt: 0, kickAngle: 0 };
+    const body = known ?? { x, y, heading: Math.atan2(ballY - y, ballX - x), stride: 0, kickAt: 0, kickAngle: 0, speed: 0 };
     bodies.set(player.id, body);
     const vx = dt > 0 ? (x - body.x) / dt : 0, vy = dt > 0 ? (y - body.y) / dt : 0;
-    const speed = Math.min(12, Math.hypot(vx, vy)) * 1.6;
+    const speed = dt > 0 ? Math.min(12, Math.hypot(vx, vy)) * 1.6 : body.speed;
+    body.speed = speed;
     body.x = x; body.y = y;
     const scorer = player.id === shot?.player;
     const his = scorer && striking;
@@ -56,8 +62,9 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
     const grow = his ? 1 + (STRIKE_SIZE - 1) * Math.min(1, Math.sin(k * Math.PI) * 1.6) : 1;
     // The wall goes up as the free kick is hit.
     const wall = strike === 'freekick' && shot && player.team === 'defense' && Math.hypot(x - shot.from[1], y - shot.from[0]) < 13 && x > shot.from[1] ? Math.max(0, Math.sin(((t - shot.start) / 0.75) * Math.PI)) : 0;
+    const off = his ? standsOff(strike, k, atGoal, SIZE * grow) : { x: 0, y: 0 };
     ctx.save();
-    ctx.translate(x, y); ctx.scale(SIZE * grow, SIZE * grow); ctx.translate(-x, -y);
+    ctx.translate(x + off.x, y + off.y); ctx.scale(SIZE * grow, SIZE * grow); ctx.translate(-x, -y);
     if (his) drawStrike(ctx, x, y, { move: strike, k, angle: atGoal, kit: KIT[player.team], outline: 'rgba(255,255,255,0.95)' });
     else drawFigure(ctx, x, y, body, {
       kit: KIT[player.team], outline: 'rgba(255,255,255,0.9)', focus: false, keeper,
@@ -78,7 +85,8 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
 
 export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef; timeline: Timeline; t: number; view: { pad: number; width: number } }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const before = useRef<{ goal: TacticsGoalDef; t: number; bodies: Map<string, Body> } | null>(null);
+  const before = useRef<{ goal: TacticsGoalDef; t: number; bodies: Map<string, Man> } | null>(null);
+  const redraw = useRef<() => void>(() => undefined);
 
   useLayoutEffect(() => {
     const element = canvas.current;
@@ -101,17 +109,22 @@ export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef;
           const at = sampleTimeline(goal, timeline, from), now = sampleTimeline(goal, timeline, t);
           const [y, x] = at.players[player.id], [toY, toX] = now.players[player.id];
           const moves = Math.hypot(toX - x, toY - y) > 0.15;
-          return [player.id, { x, y, heading: moves ? Math.atan2(toY - y, toX - x) : Math.atan2(at.ball[0] - y, at.ball[1] - x), stride: 0, kickAt: 0, kickAngle: 0 }];
+          return [player.id, { x, y, heading: moves ? Math.atan2(toY - y, toX - x) : Math.atan2(at.ball[0] - y, at.ball[1] - x), stride: 0, kickAt: 0, kickAngle: 0, speed: 0 }];
         })) };
       }
       paint(ctx, goal, timeline, sampleTimeline(goal, timeline, t), t, t - last.t, last.bodies);
       before.current = { ...last, t };
     };
+    redraw.current = draw;
     draw();
-    const resized = new ResizeObserver(draw);
-    resized.observe(element);
-    return () => resized.disconnect();
   }, [goal, timeline, t, view.pad, view.width]);
+
+  useEffect(() => {
+    if (!canvas.current) return;
+    const resized = new ResizeObserver(() => redraw.current());
+    resized.observe(canvas.current);
+    return () => resized.disconnect();
+  }, []);
 
   return <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
 }

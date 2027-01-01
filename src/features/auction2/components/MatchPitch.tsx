@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { formationSpots, frameAt, shootoutFrameAt, type Frame, type MatchScript, type SimKick } from '../matchSim';
 import { drawFigure, SKIN, type Body } from '../figure';
-import { drawStrike, movementAt } from '../strike';
+import { drawStrike, movementAt, standsOff, type StrikeMove } from '../strike';
 
 /**
  * Kit colours by seat order: readable against grass and against each other. The first four are the ranked table's;
@@ -177,10 +177,15 @@ export function createPitchPainter(script: MatchScript, colors: [string, string]
         // The keeper spreads himself when the ball is coming at his goal fast.
         const ownGoalX = dot.side === 0 ? 0 : W;
         const incoming = dot.keeper && ballSpeed > 14 && Math.abs(bx - ownGoalX) < 26 ? 1 : 0;
-        enlarged(x, y, () => {
         if (strike) {
-          drawStrike(ctx, x, y, { move: strike.kind === 'head' ? 'header' : strike.kind, k: movementAt(strike.k, strike.hit), angle: Math.atan2(H / 2 - y, goalX - x), kit: colors[dot.side], outline: '#FFFFFF' });
-        } else drawFigure(ctx, x, y, body, {
+          const move: StrikeMove = strike.kind === 'head' ? 'header' : strike.kind;
+          const k = movementAt(strike.k, strike.hit), angle = Math.atan2(H / 2 - y, goalX - x);
+          const off = standsOff(move, k, angle, figure);
+          enlarged(x + off.x, y + off.y, () => drawStrike(ctx, x + off.x, y + off.y, { move, k, angle, kit: dot.keeper ? '#1B1F23' : colors[dot.side], outline: dot.keeper ? colors[dot.side] : '#FFFFFF' }));
+          return;
+        }
+        enlarged(x, y, () => {
+        drawFigure(ctx, x, y, body, {
           kit: dot.keeper ? '#1B1F23' : colors[dot.side],
           outline: dot.keeper ? colors[dot.side] : focused ? '#FFFFFF' : 'rgba(255,255,255,0.85)',
           focus: focused,

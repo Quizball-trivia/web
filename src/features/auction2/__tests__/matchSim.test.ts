@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sample from '../dev/sampleTournament.json';
 import { buildMatchScript, clockAt, formationSpots, frameAt, KICKOFF_MS, kickoffMsOf, moveNameOf, redShownAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
-import { CONTACT, movementAt } from '../strike';
+import { CONTACT, movementAt, standsOff, type StrikeMove } from '../strike';
 import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2Tactic, Auction2Tournament, PositionGroup } from '../types';
 
 const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
@@ -71,6 +71,16 @@ describe('match simulation', () => {
     }
     expect(seen).toBeGreaterThan(5);
     expect([movementAt(0, 0.3), movementAt(1, 0.3)]).toEqual([0, 1]);
+  });
+
+  it('has him stand off the ball by as much as he reaches, and back on his spot before and after', () => {
+    for (const move of ['foot', 'volley', 'header', 'bicycle', 'freekick', 'chip'] satisfies StrikeMove[]) {
+      const reach = (k: number, angle = 0, size = 1) => { const off = standsOff(move, k, angle, size); return Math.hypot(off.x, off.y); };
+      expect(reach(0)).toBeCloseTo(0); expect(reach(1)).toBeCloseTo(0);
+      expect(standsOff(move, CONTACT, 0, 1).x).toBeLessThan(-0.3);
+      expect(reach(CONTACT, 0, 2)).toBeCloseTo(reach(CONTACT) * 2);
+      expect(reach(CONTACT)).toBeLessThan(3.5);
+    }
   });
 
   it('does not build two chances of a kind the same way', () => {
