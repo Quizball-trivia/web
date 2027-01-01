@@ -206,8 +206,9 @@ function GgtBoardReplay({
   const anim = t;
   return (
     <div
-      className="w-full overflow-hidden rounded-2xl bg-black"
-      style={{ aspectRatio: aspectOf(view) }}
+      className="mx-auto w-full overflow-hidden rounded-2xl bg-black"
+      // Never so high that the buttons round it leave a phone that lies on its side.
+      style={{ aspectRatio: aspectOf(view), maxWidth: `calc(60dvh * ${(view.w / view.h).toFixed(3)})` }}
     >
       <TacticsBoard2D
         goal={goal}

@@ -121,9 +121,9 @@ export function TacticsBoard2D({
   const box = `${view.x} ${view.y} ${view.w} ${view.h}`;
   /** Words stay as large as on the whole pitch. */
   const zoom = view.w / WHOLE.w;
-  // They stand where the man who scored does not.
+  // Close up they stand where the man who scored does not.
   const scorer = shot ? sample.players[shot.player] : null;
-  const wordsY = scorer && scorer[0] < view.y + view.h * 0.45 ? view.y + view.h - (said ? 26 : 16) * zoom : view.y + 9 * zoom;
+  const wordsY = view !== WHOLE && scorer && scorer[0] < view.y + view.h * 0.45 ? view.y + view.h - (said ? 26 : 16) * zoom : view.y + 9 * zoom;
 
   return (
     <div className="relative h-full w-full">
