@@ -12,17 +12,27 @@ export const movementAt = (k: number, hit: number) => (k < hit ? (k / hit) * CON
 
 /** Where foot or head meets the ball, along his way to the goal and across it, standing on the spot. */
 const MEETS: Record<StrikeMove, [number, number]> = { foot: [1.25, 0.55], freekick: [1.25, 0.55], chip: [1.25, 0.55], volley: [2.24, 1.85], header: [2.1, 0], bicycle: [0.4, 0.73] };
-/** How far he stands from the ball so that he meets it, in metres of the pitch: from where he runs and back there, eased. `size`: how much larger than life he is drawn. */
-export function standsOff(move: StrikeMove, k: number, angle: number, size: number): { x: number; y: number } {
+/** From the spot he stands on to where he meets the ball, in metres of the pitch. `size`: how much larger than life he is drawn. */
+export function reachOf(move: StrikeMove, angle: number, size: number): { x: number; y: number } {
   const air = lifted(move, CONTACT);
-  const near = k < CONTACT ? ease(clamp(k / CONTACT)) : 1 - ease(clamp((k - CONTACT) / (1 - CONTACT)));
   const [u, v] = MEETS[move].map((n) => n * (1 + air * 0.22)) as [number, number];
-  return { x: -(Math.cos(angle) * u - Math.sin(angle) * v) * size * near, y: -(Math.sin(angle) * u + Math.cos(angle) * v - air * 1.1) * size * near };
+  return { x: (Math.cos(angle) * u - Math.sin(angle) * v) * size, y: (Math.sin(angle) * u + Math.cos(angle) * v - air * 1.1) * size };
 }
+/**
+ * What man and ball lack so that he meets it, half of it each, or one of them would be seen sliding. `gap`: from his spot to the ball at
+ * that moment. `man` and `ball`, 0 → 1: how far each has come towards the other.
+ */
+export function meeting(move: StrikeMove, angle: number, size: number, gap: { x: number; y: number }, man: number, ball: number) {
+  const reach = reachOf(move, angle, size);
+  const lacks = { x: (gap.x - reach.x) / 2, y: (gap.y - reach.y) / 2 };
+  return { man: { x: lacks.x * man, y: lacks.y * man }, ball: { x: -lacks.x * ball, y: -lacks.y * ball } };
+}
+/** There and back: 1 when he meets the ball. */
+export const closeTo = (k: number) => (k < CONTACT ? ease(clamp(k / CONTACT)) : 1 - ease(clamp((k - CONTACT) / (1 - CONTACT))));
 
-const clamp = (n: number) => Math.max(0, Math.min(1, n));
+export const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const ease = (k: number) => k * k * (3 - 2 * k);
+export const ease = (k: number) => k * k * (3 - 2 * k);
 /** 0 before he meets the ball → 1 then → 2 at the end of the movement. */
 const phase = (k: number) => (k < CONTACT ? ease(clamp(k / CONTACT)) : 1 + ease(clamp((k - CONTACT) / (1 - CONTACT))));
 /** What it is at the start, when he meets the ball, and at the end. */

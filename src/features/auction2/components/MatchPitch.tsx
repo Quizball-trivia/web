@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { formationSpots, frameAt, shootoutFrameAt, type Frame, type MatchScript, type SimKick } from '../matchSim';
 import { drawFigure, SKIN, type Body } from '../figure';
-import { drawStrike, movementAt, standsOff, type StrikeMove } from '../strike';
+import { closeTo, drawStrike, meeting, movementAt, type StrikeMove } from '../strike';
 
 /**
  * Kit colours by seat order: readable against grass and against each other. The first four are the ranked table's;
@@ -149,6 +149,17 @@ export function createPitchPainter(script: MatchScript, colors: [string, string]
       if (figure === 1) { draw(); return; }
       ctx.save(); ctx.translate(x, y); ctx.scale(figure, figure); ctx.translate(-x, -y); draw(); ctx.restore();
     };
+    // The one who strikes the ball, and how he and the ball come together.
+    const striker = pitchOptions.limbs && frame.strike && frame.focus !== null ? frame.dots[frame.focus] : null;
+    const blow = striker && frame.strike ? (() => {
+      const { kind, k: at, hit, ball } = frame.strike;
+      const x = (striker.x / 100) * W, y = (striker.y / 100) * H;
+      const move: StrikeMove = kind === 'head' ? 'header' : kind;
+      // The goal the ball is struck at is the near one: his own, for an own goal.
+      const k = movementAt(at, hit), angle = Math.atan2(H / 2 - y, (x > W / 2 ? W : 0) - x), near = closeTo(k);
+      return { move, k, angle, ...meeting(move, angle, figure, { x: (ball.x / 100) * W - x, y: (ball.y / 100) * H - y }, near, near) };
+    })() : null;
+    const ballX = bx + (blow?.ball.x ?? 0), ballY = by + (blow?.ball.y ?? 0);
     if (frame.monitor) drawMonitor(ctx, (frame.monitor.x / 100) * W, (frame.monitor.y / 100) * H, 1 + (figure - 1) * 0.5, at);
     frame.dots.forEach((dot, index) => {
       const x = (dot.x / 100) * W;
@@ -170,18 +181,13 @@ export function createPitchPainter(script: MatchScript, colors: [string, string]
         if (near && ballSpeed > 16 && at - body.kickAt > 450 && frame.ball.height < 2) { body.kickAt = at; body.kickAngle = ballAngle; }
         const focused = index === frame.focus;
         const act = frame.acts?.[key];
-        const strike = focused ? frame.strike ?? null : null;
         const sinceKick = (at - body.kickAt) / 260;
-        // The goal the ball is struck at is the near one: his own, for an own goal.
-        const goalX = x > W / 2 ? W : 0;
         // The keeper spreads himself when the ball is coming at his goal fast.
         const ownGoalX = dot.side === 0 ? 0 : W;
         const incoming = dot.keeper && ballSpeed > 14 && Math.abs(bx - ownGoalX) < 26 ? 1 : 0;
-        if (strike) {
-          const move: StrikeMove = strike.kind === 'head' ? 'header' : strike.kind;
-          const k = movementAt(strike.k, strike.hit), angle = Math.atan2(H / 2 - y, goalX - x);
-          const off = standsOff(move, k, angle, figure);
-          enlarged(x + off.x, y + off.y, () => drawStrike(ctx, x + off.x, y + off.y, { move, k, angle, kit: dot.keeper ? '#1B1F23' : colors[dot.side], outline: dot.keeper ? colors[dot.side] : '#FFFFFF' }));
+        if (focused && blow) {
+          const { move, k, angle, man } = blow;
+          enlarged(x + man.x, y + man.y, () => drawStrike(ctx, x + man.x, y + man.y, { move, k, angle, kit: dot.keeper ? '#1B1F23' : colors[dot.side], outline: dot.keeper ? colors[dot.side] : '#FFFFFF' }));
           return;
         }
         enlarged(x, y, () => {
@@ -268,7 +274,7 @@ export function createPitchPainter(script: MatchScript, colors: [string, string]
     }
 
     // Ball: shadow on the grass, the ball lifted by its height, a short trail when it is struck.
-    trail.push({ x: bx, y: by - frame.ball.height * 0.35 });
+    trail.push({ x: ballX, y: ballY - frame.ball.height * 0.35 });
     if (trail.length > 7) trail.shift();
     if (frame.drama > 0.5) {
       trail.forEach((point, index) => {
@@ -277,9 +283,9 @@ export function createPitchPainter(script: MatchScript, colors: [string, string]
       });
     }
     const ballSize = 1 + (figure - 1) * 0.7;
-    ctx.beginPath(); ctx.ellipse(bx + 0.2, by + 0.3, 0.75 * ballSize, 0.45 * ballSize, 0, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.ellipse(ballX + 0.2, ballY + 0.3, 0.75 * ballSize, 0.45 * ballSize, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(bx, by - frame.ball.height * 0.35, (0.78 + frame.ball.height * 0.03) * ballSize, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(ballX, ballY - frame.ball.height * 0.35, (0.78 + frame.ball.height * 0.03) * ballSize, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF'; ctx.fill();
     ctx.lineWidth = 0.14; ctx.strokeStyle = '#1B1F23'; ctx.stroke();
   };

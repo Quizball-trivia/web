@@ -9,7 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { drawFigure, type Body } from '@/features/auction2/figure';
-import { CONTACT, drawStrike, standsOff } from '@/features/auction2/strike';
+import { clamp, CONTACT, drawStrike, ease, meeting } from '@/features/auction2/strike';
 import { sampleTimeline, type TacticsGoalDef, type TacticsSample, type Timeline } from '../lib/tacticsEngine';
 
 const L = 105;
@@ -31,8 +31,12 @@ const turnTo = (from: number, to: number) => Math.atan2(Math.sin(to - from), Mat
 function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Timeline, sample: TacticsSample, t: number, dt: number, bodies: Map<string, Man>) {
   const shot = timeline.steps.findLast((step) => step.kind === 'shot');
   // Everything here is along the pitch first: the board lies on its side.
-  const ballX = sample.ball[1], ballY = sample.ball[0];
   const strike = shot?.strike ?? 'foot';
+  // He comes to the ball in the second before, and stays there; the ball comes to him only at the last moment, and its flight begins there.
+  const spot = shot ? sampleTimeline(goal, timeline, shot.start).players[shot.player] : null;
+  const met = shot && spot ? meeting(strike, Math.atan2(W / 2 - spot[0], L - spot[1]), SIZE * STRIKE_SIZE, { x: shot.from[1] - spot[1], y: shot.from[0] - spot[0] },
+    ease(clamp(t - shot.start + 1)), t < shot.start ? ease(clamp((t - shot.start) / 0.3 + 1)) : 1 - ease(clamp((t - shot.start) / 0.35))) : null;
+  const ballX = sample.ball[1] + (met?.ball.x ?? 0), ballY = sample.ball[0] + (met?.ball.y ?? 0);
   const k = shot ? (t - shot.start) / STRIKE_S + CONTACT : -1;
   const striking = k >= 0 && k <= 1;
   const flying = shot !== undefined && t >= shot.start && t < shot.end + 0.5;
@@ -41,7 +45,9 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
   const over = (id: string) => (striking && id === shot?.player ? 1 : 0);
   const order = [...goal.players].sort((a, b) => over(a.id) - over(b.id) || sample.players[a.id][0] - sample.players[b.id][0]);
   for (const player of order) {
-    const [y, x] = sample.players[player.id];
+    const scorer = player.id === shot?.player;
+    const [drawnY, drawnX] = sample.players[player.id];
+    const x = drawnX + (scorer && met ? met.man.x : 0), y = drawnY + (scorer && met ? met.man.y : 0);
     const known = bodies.get(player.id);
     const body = known ?? { x, y, heading: Math.atan2(ballY - y, ballX - x), stride: 0, kickAt: 0, kickAngle: 0, speed: 0 };
     bodies.set(player.id, body);
@@ -49,10 +55,9 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
     const speed = dt > 0 ? Math.min(12, Math.hypot(vx, vy)) * 1.6 : body.speed;
     body.speed = speed;
     body.x = x; body.y = y;
-    const scorer = player.id === shot?.player;
     const his = scorer && striking;
     const keeper = player.team === 'keeper';
-    const atGoal = Math.atan2(W / 2 - y, L - x);
+    const atGoal = Math.atan2(W / 2 - drawnY, L - drawnX);
     // He looks where he runs; standing, he looks at the ball. For a bicycle kick his back is to the goal.
     let want = speed > 1.6 && !(keeper && flying) ? Math.atan2(vy, vx) : Math.atan2(ballY - y, ballX - x);
     if (his) want = strike === 'bicycle' ? atGoal + Math.PI : atGoal;
@@ -62,9 +67,8 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
     const grow = his ? 1 + (STRIKE_SIZE - 1) * Math.min(1, Math.sin(k * Math.PI) * 1.6) : 1;
     // The wall goes up as the free kick is hit.
     const wall = strike === 'freekick' && shot && player.team === 'defense' && Math.hypot(x - shot.from[1], y - shot.from[0]) < 13 && x > shot.from[1] ? Math.max(0, Math.sin(((t - shot.start) / 0.75) * Math.PI)) : 0;
-    const off = his ? standsOff(strike, k, atGoal, SIZE * grow) : { x: 0, y: 0 };
     ctx.save();
-    ctx.translate(x + off.x, y + off.y); ctx.scale(SIZE * grow, SIZE * grow); ctx.translate(-x, -y);
+    ctx.translate(x, y); ctx.scale(SIZE * grow, SIZE * grow); ctx.translate(-x, -y);
     if (his) drawStrike(ctx, x, y, { move: strike, k, angle: atGoal, kit: KIT[player.team], outline: 'rgba(255,255,255,0.95)' });
     else drawFigure(ctx, x, y, body, {
       kit: KIT[player.team], outline: 'rgba(255,255,255,0.9)', focus: false, keeper,
