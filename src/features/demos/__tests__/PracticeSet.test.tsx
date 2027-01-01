@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+
+afterEach(() => { vi.useRealTimers(); });
 
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 const { PracticeSet } = await import("../PracticeSet");
@@ -28,4 +30,28 @@ it("keeps the round on screen while another language loads, and forgets a set th
   await act(async () => sets.get("tr")!("Türkçe"));
   await act(async () => sets.get("ka")!("ქართული"));
   expect(screen.getByText("Türkçe")).toBeInTheDocument();
+});
+
+it("says when another language does not come, and gives it when it does", async () => {
+  const load = vi.fn<() => Promise<string>>().mockResolvedValueOnce("English").mockRejectedValueOnce(new Error("offline")).mockResolvedValue("ქართული");
+  const view = (id: string) => <PracticeSet id={id} load={load} onExit={vi.fn()}>{(set) => <p>{set}</p>}</PracticeSet>;
+  const { rerender } = render(view("en"));
+  expect(await screen.findByText("English")).toBeInTheDocument();
+  rerender(view("ka"));
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "common.tryAgain" }));
+  expect(await screen.findByText("ქართული")).toBeInTheDocument();
+});
+
+it("a load that hangs gets a way out, then an end; a set that still comes is played", async () => {
+  vi.useFakeTimers();
+  let arrive: (set: string) => void = () => undefined;
+  render(<PracticeSet id="a" load={() => new Promise<string>((done) => { arrive = done; })} onExit={vi.fn()}>{(set) => <p>{set}</p>}</PracticeSet>);
+  expect(screen.queryByRole("button")).toBeNull();
+  await act(async () => { vi.advanceTimersByTime(4_000); });
+  expect(screen.getByRole("button", { name: "training.demoBack" })).toBeInTheDocument();
+  await act(async () => { vi.advanceTimersByTime(26_000); });
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+  await act(async () => arrive("late"));
+  expect(screen.getByText("late")).toBeInTheDocument();
 });

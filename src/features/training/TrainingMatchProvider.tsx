@@ -141,12 +141,16 @@ export function TrainingMatchProvider({
     locale,
   );
 
-  const categoryQuestionPool = useMemo(() => buildTrainingCategoryQuestionPool({
+  const freshPool = useMemo(() => buildTrainingCategoryQuestionPool({
     firstHalfCategory,
     secondHalfCategory,
     firstHalfQuestions: firstHalfQuery.data?.items ?? [],
     secondHalfQuestions: secondHalfQuery.data?.items ?? [],
   }), [firstHalfCategory, firstHalfQuery.data?.items, secondHalfCategory, secondHalfQuery.data?.items]);
+  // While the questions load again (another language), the match goes on with the ones it has.
+  const [lastPool, setLastPool] = useState(freshPool);
+  if (freshPool && freshPool !== lastPool) setLastPool(freshPool);
+  const categoryQuestionPool = freshPool ?? lastPool;
   const usingCategoryQuestions = !questionsOverride && categoryQuestionPool !== null;
   const questionsReady = questionsOverride
     ? questionsOverride.length >= QUESTIONS_PER_HALF * 2

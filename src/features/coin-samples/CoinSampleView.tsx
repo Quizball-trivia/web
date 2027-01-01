@@ -46,7 +46,7 @@ interface CoinSampleProps {
 }
 
 export function CoinSampleView(props: CoinSampleProps) {
-  return <PracticeSet id={props.game} load={() => load(props.game)} onExit={props.onExit}>{(sets) => <CoinSampleRound {...props} {...sets} />}</PracticeSet>;
+  return <PracticeSet key={props.game} id={props.game} load={() => load(props.game)} onExit={props.onExit}>{(sets) => <CoinSampleRound {...props} {...sets} />}</PracticeSet>;
 }
 
 function CoinSampleRound({ game, modeId, title, backHref, playPath, onExit, onEvent, onLeaveToRealGame, questions: bank, combos }: CoinSampleProps & Sets) {

@@ -8,6 +8,7 @@ type Text = { en: string; ka: string };
 const PLAYERS: Text[] = [
   { en: "Tomás Varelo", ka: "ტომას ვარელო" }, { en: "Iker Montañés", ka: "იკერ მონტანიესი" }, { en: "Bruno Salcedal", ka: "ბრუნო სალსედალი" }, { en: "Nico Arrizábal", ka: "ნიკო არისაბალი" },
   { en: "Dante Ferrolo", ka: "დანტე ფეროლო" }, { en: "Mateo Quirogal", ka: "მატეო კიროგალი" }, { en: "Gael Ortuzar", ka: "გაელ ორტუსარი" }, { en: "Hugo Maldonar", ka: "უგო მალდონარი" },
+  { en: "Fede Luquín", ka: "ფედე ლუკინი" }, { en: "Joaquín Zubeldo", ka: "ხოაკინ სუბელდო" }, { en: "Emi Castañar", ka: "ემი კასტანიარი" },
 ];
 const CLUBS: Text[] = [
   { en: "Atlético Aurora", ka: "ატლეტიკო ავრორა" }, { en: "Real Brisa", ka: "რეალ ბრისა" }, { en: "Deportivo Nube", ka: "დეპორტივო ნუბე" }, { en: "Northport FC", ka: "ნორთპორტი" },
@@ -20,16 +21,18 @@ const TEMPLATES: Array<{ category: Text; ask: (who: Text) => Text; options: (i: 
 ];
 const LEVELS = ["easy", "medium", "hard"] as const;
 
-export function inventedQuestions(prefix: string, count: number, locale: string = "en"): GameQuestion[] {
+/** 33 different ones, then the same again. `from`: where a second set begins, so that two sets in one match share none. */
+export function inventedQuestions(prefix: string, count: number, locale: string = "en", from = 0): Array<GameQuestion & { difficulty: (typeof LEVELS)[number] }> {
   const say = (text: Text) => (locale === "ka" ? text.ka : text.en);
-  return Array.from({ length: count }, (_, i) => {
+  return Array.from({ length: count }, (_, at) => {
+    const i = from + at;
     const template = TEMPLATES[i % TEMPLATES.length]!;
     return {
-      id: `${prefix}-${i + 1}`,
+      id: `${prefix}-${at + 1}`,
       prompt: say(template.ask(PLAYERS[i % PLAYERS.length]!)),
       options: template.options(i).map(say),
-      correctIndex: [1, 1, 3, 2, 0][i % 5]!,
-      difficulty: LEVELS[Math.floor((i * LEVELS.length) / count)],
+      correctIndex: [1, 1, 3, 2, 0][at % 5]!,
+      difficulty: LEVELS[Math.floor((at * LEVELS.length) / count)]!,
       categoryName: say(template.category),
     };
   });

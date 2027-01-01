@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { DailyChallengeSession } from "@/lib/domain/dailyChallenge";
 
@@ -12,16 +12,18 @@ vi.mock("@/features/daily/StatSniperGame", () => ({ StatSniperGame: ({ onComplet
 const { DemoDailyChallenge } = await import("../DemoDailyChallenge");
 
 const sample = { challengeType: "statSniper", title: "Aproximado", secondsPerQuestion: 20, questions: [] } as unknown as DailyChallengeSession;
-const play = (session: DailyChallengeSession) => {
+const play = async (session: DailyChallengeSession) => {
   render(<DemoDailyChallenge type="statSniper" session={session} onExit={vi.fn()} resultExtra={<p>friends</p>} />);
+  // (Vitest gives the real file to the second of two import()s at once, so the one ahead ends first.)
+  await act(async () => { await new Promise((done) => setTimeout(done, 50)); });
   fireEvent.click(screen.getByText("begin"));
-  fireEvent.click(screen.getByText("finish"));
+  fireEvent.click(await screen.findByText("finish"));
   expect(screen.getByText("friends")).toBeInTheDocument();
 };
 beforeEach(() => post.mockReset().mockResolvedValue(null));
 
 it("ends a guest's real Stat Sniper with the report flag, one choice per question", async () => {
-  play({ ...sample, attempt: { id: "attempt-1", itemCount: 2, index: -1 } } as unknown as DailyChallengeSession);
+  await play({ ...sample, attempt: { id: "attempt-1", itemCount: 2, index: -1 } } as unknown as DailyChallengeSession);
   fireEvent.click(screen.getByRole("button", { name: "Report a mistake" }));
   expect(screen.queryByRole("button", { name: "3" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "2" }));
@@ -30,7 +32,7 @@ it("ends a guest's real Stat Sniper with the report flag, one choice per questio
   expect(await screen.findByRole("status")).toBeInTheDocument();
 });
 
-it("offers none after a sample, which nobody keeps", () => {
-  play(sample);
+it("offers none after a sample, which nobody keeps", async () => {
+  await play(sample);
   expect(screen.queryByRole("button", { name: "Report a mistake" })).toBeNull();
 });

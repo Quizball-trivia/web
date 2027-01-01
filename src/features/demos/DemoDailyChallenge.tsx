@@ -1,20 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { MoneyDropGame } from "@/features/daily/MoneyDropGame";
-import { ClueGame } from "@/features/daily/ClueGame";
-import { CountdownGame } from "@/features/daily/CountdownGame";
-import { PutInOrderGame } from "@/features/daily/PutInOrderGame";
-import { TrueFalseGame } from "@/features/daily/TrueFalseGame";
-import { ImposterGame } from "@/features/daily/ImposterGame";
-import { CareerPathGame } from "@/features/daily/CareerPathGame";
-import { HighLowGame } from "@/features/daily/HighLowGame";
-import { FootballLogicGame } from "@/features/daily/FootballLogicGame";
-import { CardDetectiveDailyGame } from "@/features/daily/CardDetectiveDailyGame";
-import { MissingXiSoloGame } from "@/features/missing-xi/MissingXiSoloGame";
-import { PassChainGame } from "@/features/daily/PassChainGame";
-import { StatSniperGame } from "@/features/daily/StatSniperGame";
 import { DailyChallengeIntro } from "@/features/daily/components/DailyChallengeIntro";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { DailyChallengeSession, DailyChallengeType, StatSniperLeaderboard } from "@/lib/domain/dailyChallenge";
@@ -24,6 +12,38 @@ import { DemoResultScreen } from "./DemoResultScreen";
 import { DemoBackButton } from "./DemoBackButton";
 import { attemptOf, type AttemptTransport } from "@/features/daily/verified/attemptApi";
 import { ReportFlag, numbered } from "@/features/report";
+import type { PassChainGame as PassChain } from "@/features/daily/PassChainGame";
+
+// Each game is a file of its own: some bring lists of footballers that the others have no use for.
+const GAMES = {
+  moneyDrop: () => import("@/features/daily/MoneyDropGame").then((m) => m.MoneyDropGame),
+  clues: () => import("@/features/daily/ClueGame").then((m) => m.ClueGame),
+  countdown: () => import("@/features/daily/CountdownGame").then((m) => m.CountdownGame),
+  putInOrder: () => import("@/features/daily/PutInOrderGame").then((m) => m.PutInOrderGame),
+  trueFalse: () => import("@/features/daily/TrueFalseGame").then((m) => m.TrueFalseGame),
+  imposter: () => import("@/features/daily/ImposterGame").then((m) => m.ImposterGame),
+  careerPath: () => import("@/features/daily/CareerPathGame").then((m) => m.CareerPathGame),
+  highLow: () => import("@/features/daily/HighLowGame").then((m) => m.HighLowGame),
+  footballLogic: () => import("@/features/daily/FootballLogicGame").then((m) => m.FootballLogicGame),
+  cardDetective: () => import("@/features/daily/CardDetectiveDailyGame").then((m) => m.CardDetectiveDailyGame),
+  missingXi: () => import("@/features/missing-xi/MissingXiSoloGame").then((m) => m.MissingXiSoloGame),
+  passChain: () => import("@/features/daily/PassChainGame").then((m) => m.PassChainGame),
+  statSniper: () => import("@/features/daily/StatSniperGame").then((m) => m.StatSniperGame),
+};
+const Wait = () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" />;
+const MoneyDropGame = dynamic(GAMES.moneyDrop, { ssr: false, loading: Wait });
+const ClueGame = dynamic(GAMES.clues, { ssr: false, loading: Wait });
+const CountdownGame = dynamic(GAMES.countdown, { ssr: false, loading: Wait });
+const PutInOrderGame = dynamic(GAMES.putInOrder, { ssr: false, loading: Wait });
+const TrueFalseGame = dynamic(GAMES.trueFalse, { ssr: false, loading: Wait });
+const ImposterGame = dynamic(GAMES.imposter, { ssr: false, loading: Wait });
+const CareerPathGame = dynamic(GAMES.careerPath, { ssr: false, loading: Wait });
+const HighLowGame = dynamic(GAMES.highLow, { ssr: false, loading: Wait });
+const FootballLogicGame = dynamic(GAMES.footballLogic, { ssr: false, loading: Wait });
+const CardDetectiveDailyGame = dynamic(GAMES.cardDetective, { ssr: false, loading: Wait });
+const MissingXiSoloGame = dynamic(GAMES.missingXi, { ssr: false, loading: Wait });
+const PassChainGame = dynamic(GAMES.passChain, { ssr: false, loading: Wait });
+const StatSniperGame = dynamic(GAMES.statSniper, { ssr: false, loading: Wait });
 
 interface DemoDailyChallengeProps {
   type: DailyChallengeType;
@@ -52,7 +72,7 @@ interface DemoDailyChallengeProps {
   /** Stat Sniper: false = its back arrow exits without the quit dialog. */
   confirmQuit?: boolean;
 }
-type ResolveLink = NonNullable<Parameters<typeof PassChainGame>[0]["resolveLink"]>;
+type ResolveLink = NonNullable<ComponentProps<typeof PassChain>["resolveLink"]>;
 
 export function DemoDailyChallenge(props: DemoDailyChallengeProps) {
   const { type, backHref = "/demos", onExit, session } = props;
@@ -77,6 +97,8 @@ function DailyRound({ type, onExit, onEvent, session: whole, onRemoteComplete, r
   const [finalScore, setFinalScore] = useState<number | null>(null);
 
   const session = useMemo(() => (peek ? toSneakPeekSession(whole) : whole), [whole, peek]);
+  // Its file comes while "Get ready" is on screen.
+  useEffect(() => { if (session.challengeType !== "fifaCards") GAMES[session.challengeType]().catch(() => undefined); }, [session.challengeType]);
 
   // A finished round is submitted once per attempt, at the terminal state when the engine offers one
   // (Stat Sniper's save hook) and otherwise when the results modal is dismissed.

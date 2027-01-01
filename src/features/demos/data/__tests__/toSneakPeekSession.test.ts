@@ -3,7 +3,9 @@ import { loadDemoDailySession } from "../demoDailySessions";
 import { toSneakPeekSession } from "../sneakPeek";
 import type { DailyChallengeSession, DailyChallengeType } from "@/lib/domain/dailyChallenge";
 
-const TYPES: DailyChallengeType[] = ["moneyDrop", "trueFalse", "clues", "countdown", "putInOrder", "imposter", "careerPath", "highLow", "footballLogic", "statSniper", "cardDetective", "missingXi", "passChain"];
+/** What a visitor gets of each: a whole unit of the game, or a handful of questions. */
+const PEEK = { moneyDrop: 5, trueFalse: 5, clues: 2, countdown: 1, putInOrder: 1, imposter: 5, careerPath: 3, highLow: 1, footballLogic: 5, statSniper: 10, cardDetective: 2, missingXi: 1, passChain: 1 } satisfies Partial<Record<DailyChallengeType, number>>;
+const TYPES = Object.keys(PEEK) as Array<keyof typeof PEEK>;
 
 /** The unit each engine reports progress on, and the count field it reads. */
 function units(session: DailyChallengeSession): { items: number; declared: number } {
@@ -22,7 +24,7 @@ describe("toSneakPeekSession", () => {
     const peek = toSneakPeekSession(full);
     const before = units(full);
     const after = units(peek);
-    expect(after.items).toBeGreaterThan(0);
+    expect(after.items).toBe(PEEK[type]);
     expect(after.items).toBeLessThanOrEqual(before.items);
     expect(after.declared).toBe(after.items);
     expect(peek.challengeType).toBe(type);

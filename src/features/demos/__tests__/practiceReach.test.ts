@@ -41,4 +41,15 @@ describe("who downloads the practice questions", () => {
     expect(existsSync(join(SRC, set))).toBe(true);
     expect([...all].filter(([, { lazy }]) => lazy.includes(set)).map(([path]) => path).sort()).toEqual(loaders);
   });
+  it("what every room or coin game downloads holds invented questions only", () => {
+    // Each of them is written by the one generator of an invented universe, and nothing else.
+    for (const path of ["features/demos/data/demoQuestions.ts", "features/training/data/trainingQuestions.ts", "features/mini-games/data/trivia.ts"]) {
+      const source = readFileSync(join(SRC, path), "utf8");
+      expect(source, path).toContain("inventedQuestions(");
+      expect(source, path).not.toMatch(/\b(?:prompt|q|options)"?: ?["'`[{]/);
+    }
+  });
+  it("a daily round brings no other game's file", () => {
+    expect(all.get("features/demos/DemoDailyChallenge.tsx")!.plain.filter((path) => /Game\.tsx$/.test(path))).toEqual([]);
+  });
 });
