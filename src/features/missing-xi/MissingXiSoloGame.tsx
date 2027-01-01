@@ -14,6 +14,7 @@ import { footballGridAssetUrl } from "@/lib/football-grid/assets";
 import { optimizeSupabaseImage } from "@/lib/images/optimizeSupabaseImage";
 import type { MissingXiSession } from "@/lib/domain/dailyChallenge";
 import { ARROW_DIRECTIONS, nextOpenSlotId, slotInDirection } from "./missingXi.navigation";
+import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { useDailyAttempt } from "@/features/daily/verified/useDailyAttempt";
 
 type XiSquad = MissingXiSession["squads"][number];
@@ -54,7 +55,7 @@ export function MissingXiSoloGame({
   const { t } = useLocale();
   // Season 3: a server-verified attempt — names are judged on the server; a shirt's name and face arrive once it is
   // named (or the squad is over). null = legacy session.
-  const verified = useDailyAttempt(session);
+  const verified = useDailyAttempt(session, { followsServer: true });
   const squads: Array<XiSquad | null> = verified
     ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
       const view = verified.item<XiSquad>(i);
@@ -91,13 +92,37 @@ export function MissingXiSoloGame({
   const named = Object.keys(claimed).length;
   const selectedSlot = squad?.slots.find((slot) => slot.id === selected) ?? null;
 
-  const advance = () => {
-    if (index + 1 >= squads.length) {
+  /** Verified: the server's word that the squad on screen is over. */
+  const closing = useRef<ReturnType<NonNullable<typeof verified>["end"]> | null>(null);
+  const [advancing, setAdvancing] = useState(false);
+  /** Rolling on by itself did not work: the button is there for it. */
+  const [stalled, setStalled] = useState(false);
+  const stall = () => { setAdvancing(false); setStalled(true); };
+  /** The last squad that was ended: a verdict that comes after a skip ends nothing twice. */
+  const ended = useRef(-1);
+  const advance = async () => {
+    if (advancing) return;
+    if (advanceRef.current) clearTimeout(advanceRef.current);
+    let finished = index + 1 >= squads.length;
+    if (verified) {
+      setAdvancing(true);
+      // A failed one is tried again with each press; the line-up stays until the server has it.
+      const over = (await closing.current) ?? (await (closing.current = verified.end(index)));
+      if (!over) {
+        stall();
+        return;
+      }
+      finished ||= over.state === "finished";
+    }
+    if (finished) {
       setDone(true);
       return;
     }
     const next = () => {
-      setIndex((i) => i + 1);
+      closing.current = null;
+      setAdvancing(false);
+      setStalled(false);
+      setIndex(index + 1);
       setClaimed({});
       setRevealed(false);
       setEndReason(null);
@@ -106,32 +131,41 @@ export function MissingXiSoloGame({
       setTimeLeft(SECONDS_PER_SQUAD);
     };
     // Verified: the next squad is served (and its clock started) only now.
-    if (verified) void verified.open(index + 1).then(next, next);
+    if (verified) void verified.open(index + 1).then((served) => (served.state === "finished" ? setDone(true) : next()), stall);
     else next();
   };
 
   // A solved squad rolls on by itself; a skipped, timed-out or missed-out one
   // stays revealed until the player has looked at the line-up and taps Next.
   const finishSquad = (reason: EndReason, alreadyClosed = false) => {
-    if (revealed) return;
+    if (revealed || ended.current >= index) return;
+    ended.current = index;
     setRevealed(true);
     setEndReason(reason);
     setFeedback(null);
     setSelected(null);
     setAnswer("");
     // Verified: a squad the player ends (skip, time) ends on the server too, which then names the rest.
-    if (verified && !alreadyClosed) void verified.act(index, { type: "skip" }).catch(() => undefined);
-    if (reason === "complete") advanceRef.current = setTimeout(advance, 2200);
+    if (verified && !alreadyClosed) closing.current = verified.end(index);
+    if (reason === "complete") advanceRef.current = setTimeout(() => void advance(), 2200);
   };
 
   // Countdown per squad; the tick itself ends the squad at zero so no
   // effect has to react to state (which would set state inside an effect).
+  // The clock starts with the squad, not while it is on its way.
+  const here = squad != null;
   const finishRef = useRef(finishSquad);
   useEffect(() => {
     finishRef.current = finishSquad;
   });
+  // One whose answer was slow, or got lost and was asked for again, has less than the full time left.
+  const msLeft = verified?.msLeft;
   useEffect(() => {
-    if (revealed || done) return;
+    const left = here ? msLeft?.(index) ?? null : null;
+    if (left !== null) queueMicrotask(() => setTimeLeft((prev) => Math.min(prev, Math.ceil(left / 1000))));
+  }, [here, index, msLeft]);
+  useEffect(() => {
+    if (revealed || done || !here) return;
     const id = setInterval(() => {
       setTimeLeft((s) => {
         if (s <= 1) {
@@ -143,7 +177,7 @@ export function MissingXiSoloGame({
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [revealed, done, index]);
+  }, [revealed, done, index, here]);
   useEffect(() => () => { if (advanceRef.current) clearTimeout(advanceRef.current); }, []);
   // After every guess (and whenever the selected shirt changes) the cursor
   // goes back into the answer field, so a run of names never needs the mouse.
@@ -207,9 +241,17 @@ export function MissingXiSoloGame({
             setMisses(step.feedback.misses ?? misses + 1);
             setFeedback({ kind: "miss", text: t("missingXi.wrongGuess") });
             if (step.resolved) finishSquad("misses", true);
-          } else if (step.resolved) {
-            // Closed by the server before this name got there: its clock had run out.
-            finishSquad("time", true);
+          } else {
+            // The verdict got lost on the way, or the server closed the squad first: what it has now counts.
+            const has = (step.attempt.items[index] as { claimed?: string[]; misses?: number } | null) ?? {};
+            const names = has.claimed ?? [];
+            if (names.length > named) {
+              setClaimed(Object.fromEntries(names.map((id) => [id, true as const])));
+              setTotalNamed((n) => n + names.length - named);
+              if (names.includes(slot.id)) setSelected(nextOpenSlotId(squad.slots, (s) => !names.includes(s.id), slot.id));
+            }
+            setMisses((n) => Math.max(n, has.misses ?? 0));
+            if (step.resolved) finishSquad(names.length === squad.slots.length ? "complete" : (has.misses ?? 0) >= MAX_MISSES ? "misses" : "time", true);
           }
         })
         .catch(() => undefined)
@@ -238,7 +280,20 @@ export function MissingXiSoloGame({
     setFocusTick((n) => n + 1);
   };
 
-  if (!squad) return null;
+  const complete = (open: boolean) => (
+    <DailyChallengeCompleteModal
+      attempt={verified?.attempt}
+      practice={practice}
+      challengeType={session.challengeType}
+      open={open}
+      title={t("play.missingXiTitle")}
+      correct={verified?.attempt.result?.score ?? totalNamed}
+      total={squads.reduce((n, s) => n + (s?.slots.length ?? 11), 0)}
+      onDone={(next) => onComplete(verified?.attempt.result?.score ?? totalNamed, next)}
+    />
+  );
+  // On its way from the server; or its time ran out there before it got here.
+  if (!squad) return verified?.attempt.state === "finished" ? complete(true) : <LoadingScreen className="bg-surface-page-alt" />;
 
   return (
     <>
@@ -399,12 +454,13 @@ export function MissingXiSoloGame({
             </button>
           )}
 
-          {revealed && named < squad.slots.length && (
+          {revealed && (endReason !== "complete" || stalled) && (
             <button
               type="button"
               autoFocus
-              onClick={advance}
-              className="font-poppins mt-4 h-14 w-full rounded-xl bg-raised text-white outline-none transition-colors hover:bg-line"
+              disabled={advancing}
+              onClick={() => void advance()}
+              className="font-poppins mt-4 h-14 w-full rounded-xl bg-raised text-white outline-none transition-colors hover:bg-line disabled:opacity-60"
               style={{ fontSize: 16, }}
             >
               {index + 1 >= squads.length ? t("missingXi.seeResults") : t("missingXi.nextSquad")}
@@ -414,16 +470,7 @@ export function MissingXiSoloGame({
       </DailyGameStage>
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
-      <DailyChallengeCompleteModal
-        attempt={verified?.attempt}
-        practice={practice}
-        challengeType={session.challengeType}
-        open={done}
-        title={t("play.missingXiTitle")}
-        correct={verified?.attempt.result?.score ?? totalNamed}
-        total={squads.reduce((n, s) => n + (s?.slots.length ?? 11), 0)}
-        onDone={(next) => onComplete(verified?.attempt.result?.score ?? totalNamed, next)}
-      />
+      {complete(done)}
     </>
   );
 }

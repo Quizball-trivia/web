@@ -3953,8 +3953,8 @@
       "friendsLine": "Apri una stanza, condividi il codice"
     },
     "weekly": "{n} questa settimana",
-    "dailyBadgeNew": "Giornaliero · Nuovo oggi",
-    "dailyBadgeDone": "Giornaliero · Fatto",
+    "dailyBadgeNew": "Giornaliero",
+    "dailyBadgeDone": "Fatto",
     "boardGames": "Giochi da tavolo",
     "boardGamesHint": "Giocate a turno sul tabellone, con amici o con un avversario online."
   },

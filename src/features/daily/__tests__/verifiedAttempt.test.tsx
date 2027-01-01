@@ -40,7 +40,7 @@ describe("useDailyAttempt", () => {
     transport.open.mockResolvedValue({ attempt: view({ version: 1, index: 0, items: [statement] }) });
     const { result } = renderHook(() => useDailyAttempt(session(view())));
     await waitFor(() => expect(result.current?.item(0)).toEqual(statement));
-    expect(transport.open).toHaveBeenCalledWith("att-1", 0);
+    expect(transport.open).toHaveBeenCalledWith("att-1", 0, expect.any(Function));
 
     const finished = view({ version: 2, index: 0, state: "finished", items: [statement], resolved: [true], reveals: [{ correctAnswer: false, picked: true, correct: false }], points: [0] });
     transport.act.mockResolvedValueOnce({ attempt: finished, feedback: { correct: false } });

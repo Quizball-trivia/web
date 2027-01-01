@@ -3990,8 +3990,8 @@
       "friendsLine": "Ouvre un salon, partage le code"
     },
     "weekly": "{n} cette semaine",
-    "dailyBadgeNew": "Quotidien · Nouveau",
-    "dailyBadgeDone": "Quotidien · Fait",
+    "dailyBadgeNew": "Quotidien",
+    "dailyBadgeDone": "Fait",
     "boardGames": "Jeux de plateau",
     "boardGamesHint": "Jouez chacun votre tour sur le plateau, entre amis ou en ligne."
   },

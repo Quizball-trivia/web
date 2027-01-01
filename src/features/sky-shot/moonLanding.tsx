@@ -11,7 +11,7 @@ import { flagCode } from "@/components/CountryFlag";
 import { resolveAvatarCustomization } from "@/lib/avatars";
 import { getSkinPart } from "@/lib/avatars/parts";
 import type { FullBodyColors } from "@/features/zone-match/zoneMatch.fullBody";
-import { FULL_H, FULL_W } from "@/features/zone-match/zoneMatch.fullBody";
+import { FULL_H, FULL_W, PAINTED_BOOTS } from "@/features/zone-match/zoneMatch.fullBody";
 import type { AvatarCustomization } from "@/types/game";
 import { TOP_Y } from "./skyShot.logic";
 
@@ -247,7 +247,7 @@ export const SUIT_SHIRT_FILTER = "grayscale(1) contrast(0.32) brightness(1.85)";
 export const SUIT_KIT: Partial<FullBodyColors> = {
   skin: "#eef1f6", skinShade: "#c9cfda", shorts: "#eef1f6", shortsShade: "#d3d8e1",
   socks: "#e3e7ee", sockShade: "#b9c0cc", sockBand: "#ff5d4a",
-  boots: "#a4abba", bootShade: "#7b8396", bootTrim: "#d7dbe3", sole: "#4a5063", laces: "#d7dbe3",
+  boots: "#a4abba", bootShade: "#7b8396", bootTrim: "#d7dbe3", sole: "#4a5063", laces: "#d7dbe3", ...PAINTED_BOOTS,
 };
 
 /**

@@ -71,7 +71,7 @@ export function kitOf(customization: AvatarCustomization): Partial<FullBodyColor
     bootShade: shade(boots.main, 0.18),
     bootTrim: boots.trim,
     sole: boots.detail ?? shade(boots.main, 0.6),
-    laces: laceless(boots) ? shade(boots.main, 0.1) : laceColor(boots),
+    laces: laceless(boots) ? null : laceColor(boots),
   };
 }
 

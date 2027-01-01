@@ -92,8 +92,9 @@ export function forgetGuestToken(rejected: string): void {
 }
 
 /** Fetch against the guest API with this tab's identity. */
-export async function guestFetch<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown; locale: string }): Promise<T> {
+export async function guestFetch<T>(path: string, init: { method?: "GET" | "POST"; body?: unknown; locale: string; /** The request itself goes out now. */ onSent?: () => void }): Promise<T> {
   const token = await getGuestToken(init.locale);
+  init.onSent?.();
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: init.method ?? "GET",
     headers: { "Content-Type": "application/json", 'x-quizball-platform': CLIENT_PLATFORM, [GUEST_TOKEN_HEADER]: token },

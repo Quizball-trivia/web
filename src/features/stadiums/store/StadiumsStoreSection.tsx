@@ -24,6 +24,7 @@ import { RarityDot } from "@/features/store/rarity";
 import { ShelfFallback } from "@/features/store/ShelfFallback";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { fanOrder, useFan, whoseIs } from "@/lib/fanOrder";
 import { cn } from "@/lib/utils";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
@@ -73,8 +74,9 @@ export function StadiumsStoreSection() {
   const local = useStadiumPreview(loadout?.enabled === false);
   const mine = local ?? stadiumLoadout(loadout);
   const owned = new Set([...mine.owned, ...(bought.by === userId ? bought.ids : [])]);
-  // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
-  const stadiums = [...STAR_STADIUMS, ...STADIUMS].filter((s) => owned.has(s.id) || catalogue[s.id]);
+  const fan = useFan();
+  // Sold ones (and any owned ones): those of the player's country first, then the catalogue's order, cheapest tier first.
+  const stadiums = fanOrder([...STAR_STADIUMS, ...STADIUMS].filter((s) => owned.has(s.id) || catalogue[s.id]), fan, (s) => whoseIs(fan, { country: s.country }));
   const { isLoading } = useStoreProducts();
   if ((!local && loadout?.enabled === false) || stadiums.length === 0) {
     return (

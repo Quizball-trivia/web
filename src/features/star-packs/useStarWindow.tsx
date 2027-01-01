@@ -17,6 +17,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { starSlug } from "./catalog";
 import { useStarGoal, writeStarGoal } from "./goal";
 import type { StarDeal } from "./offers";
+import { noteLooked } from "./pace";
 import { useStarCoins } from "./StarPrice";
 
 export const StarPackWindow = dynamic(() => import("./StarPackWindow").then((m) => m.StarPackWindow), { ssr: false });
@@ -47,6 +48,7 @@ export function useStarWindow(deals: readonly StarDeal[] | undefined, refetch: (
 
   const openStar = (next: StarDeal) => {
     setOpened({ id: next.pack.id, owner: userId });
+    if (!next.offer.claimed && userId) noteLooked(userId, next.pack.id);
     if (!next.offer.claimed) trackCoinItemOpened(starSlug(next.pack), next.price, coins);
   };
 
