@@ -359,6 +359,18 @@ it("asked again over a slow line, a second look gives the question the time it r
   expect(transport.act).toHaveBeenCalledTimes(1);
 });
 
+it("an ordinary answer takes nothing off the clock", async () => {
+  const open = view({ challengeType: "moneyDrop", index: -1, remainingMs: null, run: { bank: 1000 } });
+  transport.open.mockImplementation(async (_id: string, _index: number, onSent: () => void) => { onSent(); await new Promise((resolve) => setTimeout(resolve, 900)); return { attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: 5_000 } }; });
+  transport.act.mockReturnValue(new Promise(() => {}));
+  money(open);
+  for (let i = 0; i < 57; i += 1) await wait(100);
+  expect(transport.act).not.toHaveBeenCalled();
+  for (let i = 0; i < 6; i += 1) await wait(100);
+  expect(transport.act).toHaveBeenCalledTimes(1);
+  expect(transport.get).not.toHaveBeenCalled();
+});
+
 it("a slow answer never lets the clock hand in too late, second look or not", async () => {
   const open = view({ challengeType: "moneyDrop", index: -1, remainingMs: null, run: { bank: 1000 } });
   const { left } = slowSecondAnswer(open, 30_000, 10_000);

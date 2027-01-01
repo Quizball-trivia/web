@@ -110,7 +110,8 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       };
       try {
         const { attempt: served } = await transport.open(current.id, index, sent);
-        if (!followsServer || asked === undefined || Date.now() - asked < 1_000) return accept(served, asked);
+        // (Under a second it does not matter: the server takes a hand-in that much late.)
+        if (!followsServer || asked === undefined || Date.now() - asked < 1_000) return accept(served);
         // A slow answer: which way was the slow one is not known. A quick second look says how much time there really is.
         // (Never for long: the question's time runs meanwhile.)
         const patience = Math.min(3_000, Math.max(0, (asked + (served.remainingMs ?? 0) - Date.now()) / 4));
