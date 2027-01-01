@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
-import { getSocket } from "@/lib/realtime/socket-client";
+import { connectSocket, getSocket } from "@/lib/realtime/socket-client";
 import { useRoomConnection, type RoomClientRules } from "@/features/room/useRoomConnection";
 import { RoomGameShell } from "@/features/wordgames/RoomGameShell";
 import { RoomHostContext, type RoomHost } from "@/features/wordgames/roomHost";
@@ -23,6 +23,9 @@ import { useRankedPlayResult, type PartnerRankedResult } from "./useRankedPlayRe
 /** Freecroco's players have no avatars: each side wears the colour it has on the pitch. */
 const YOUR_SHIRT = { hair: "hair_boy_basic", jersey: "jersey_violet" };
 const RIVAL_SHIRT = { hair: "hair_boy_basic", jersey: "jersey_red" };
+/** A connection that could not be made is tried again this often, and given up on (while only searching) after this. */
+const RECONNECT_MS = 3_000;
+const OFFLINE_LIMIT_MS = 25_000;
 const GAMES = ["zone_match", ...CLIENT_GAME_VERSIONS.filter((game) => game.startsWith("zone_match@"))];
 const rulesFor = (game: string) => (game === "zone_match" ? (zoneMatchRoomRules as RoomClientRules<ZoneMatchCommand>) : null);
 
@@ -50,6 +53,18 @@ export function PartnerKickOffScreen({ api, resumeMatchId, onFinished, onExit }:
     };
     socket.on("room:active", onActive);
     return () => { socket.off("room:active", onActive); };
+  }, [matchId]);
+
+  // A connect that failed before it began (no token just then) is nobody's to repeat but this page's.
+  useEffect(() => {
+    let downSince = performance.now();
+    const timer = window.setInterval(() => {
+      const socket = getSocket();
+      if (socket.connected) { downSince = performance.now(); return; }
+      if (!matchId && performance.now() - downSince >= OFFLINE_LIMIT_MS) { setRefused((was) => was ?? "OFFLINE"); return; }
+      if (!socket.active) connectSocket();
+    }, RECONNECT_MS);
+    return () => window.clearInterval(timer);
   }, [matchId]);
 
   const host = useMemo<Omit<RoomHost, "result">>(

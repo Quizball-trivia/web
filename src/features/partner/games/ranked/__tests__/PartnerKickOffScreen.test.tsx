@@ -3,10 +3,11 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { useRoomHost } from "@/features/wordgames/roomHost";
 
 const room = vi.hoisted(() => ({ snapshot: null as unknown, fatal: null as string | null }));
-const socket = vi.hoisted(() => ({ handlers: new Map<string, (p: unknown) => void>() }));
+const socket = vi.hoisted(() => ({ handlers: new Map<string, (p: unknown) => void>(), connected: true, connect: vi.fn() }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
 vi.mock("@/lib/realtime/socket-client", () => ({
-  getSocket: () => ({ on: (e: string, f: (p: unknown) => void) => socket.handlers.set(e, f), off: (e: string) => socket.handlers.delete(e), emit: vi.fn(), connected: true }),
+  getSocket: () => ({ on: (e: string, f: (p: unknown) => void) => socket.handlers.set(e, f), off: (e: string) => socket.handlers.delete(e), emit: vi.fn(), connected: socket.connected, active: false }),
+  connectSocket: socket.connect,
 }));
 vi.mock("@/features/room/useRoomConnection", () => ({ useRoomConnection: () => room }));
 vi.mock("@/features/zone-match/ZoneMatchRoom", () => ({ zoneMatchRoomRules: {}, zoneMatchScreens: {} }));
@@ -47,6 +48,19 @@ describe("Freecroco's Kick Off", () => {
     open(result({}), null);
     act(() => socket.handlers.get("room:active")!({ matchId: "r-2", game: "zone_match" }));
     expect(screen.getByTestId("match").dataset.id).toBe("r-2");
+  });
+
+  it("connects again by itself, and says so when it cannot", () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
+    socket.connected = false;
+    open(result({}), null);
+    act(() => vi.advanceTimersByTime(6_500));
+    expect(socket.connect).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("matched")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(25_000));
+    expect(screen.getByText(/not available right now/)).toBeTruthy();
+    socket.connected = true;
+    vi.useRealTimers();
   });
 
   it("says when there are no plays left", () => {

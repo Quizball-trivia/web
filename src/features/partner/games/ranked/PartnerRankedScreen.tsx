@@ -46,9 +46,14 @@ const PartnerKickOffScreen = dynamic(() => import("./PartnerKickOffScreen").then
  * The partner socket authenticates with a short-lived partner access token from the game endpoint (the session's
  * own token never leaves the partner session core). Cached until shortly before it expires.
  */
-function partnerTokenSource(api: PartnerGameApi, onRefused: () => void): RealtimeTokenSource {
+function partnerTokenSource(api: PartnerGameApi, onRefused: () => void): RealtimeTokenSource & { first: () => Promise<SocketTokenResponse> } {
   let cached: SocketTokenResponse | null = null;
   return {
+    /** The one the page opens with (it also says who plays); the socket connects with it too. */
+    async first() {
+      cached = await api.post<SocketTokenResponse>("socket-token");
+      return cached;
+    },
     async getToken() {
       if (cached && Date.parse(cached.expiresAt) - Date.now() > TOKEN_REFRESH_LEAD_MS) return cached.accessToken;
       try {
@@ -89,7 +94,7 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
     void (async () => {
       try {
         const [token, ranked] = await Promise.all([
-          api.post<SocketTokenResponse>("socket-token"),
+          source.first(),
           api.get<PartnerRankedState>("state"),
         ]);
         if (!active) return;
