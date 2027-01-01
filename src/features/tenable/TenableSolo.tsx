@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { wordDailyCopy } from "@/features/wordgames/copy";
-import { DailyEnd } from "@/features/wordgames/daily/WordDailyShell";
+import { DailyEnd, type WordDailyGame } from "@/features/wordgames/daily/WordDailyShell";
 import { GreenButton, RefusedReports, TopBar, poppins } from "@/features/wordgames/ui";
 import { wordSharedCopy } from "@/features/wordgames/copy";
 import { SuggestBox, type SuggestLookup } from "./SuggestBox";
@@ -95,8 +95,12 @@ export function TenablePlayView({ locale, number, state, pending, notice, lookup
   );
 }
 
-export function TenableEndView({ locale, number, state, guestOnPastBoard, leaderboard, friends, practice, onArchive, onExit, onReport }: {
+export function TenableEndView({ locale, game, number, state, country, guestOnPastBoard, leaderboard, friends, practice, onArchive, onExit, onReport }: {
   locale: string; number: number; state: TenableSoloState; guestOnPastBoard: boolean; leaderboard: ReactNode; friends?: ReactNode;
+  /** With the way back to the day a friend sent, for who signs in here. */
+  game?: WordDailyGame;
+  /** Whose day was played, where countries have days of their own. */
+  country?: string;
   /** A way into a low-stakes practice tower, under the revealed list. */
   practice?: ReactNode;
   onArchive: () => void; onExit?: () => void;
@@ -111,10 +115,10 @@ export function TenableEndView({ locale, number, state, guestOnPastBoard, leader
   // The list was corrected after this run finished: the server sends none of either version's content.
   const corrected = state.slots.length === 0;
   return (
-    <DailyEnd report="tenable" game={tenableDailyGame(locale)} locale={locale} day={state.day} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
+    <DailyEnd report="tenable" game={game ?? tenableDailyGame(locale)} locale={locale} day={state.day} country={country} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={state.endReason !== "complete"} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
-        <p className="text-xs font-black text-white/70">{c.title} #{number}</p>
+        <p className="text-xs font-black text-white/70">{c.title} <bdi dir="ltr">#{number}</bdi></p>
         <p className="mt-2 text-6xl font-black tabular-nums" style={poppins}>{c.score(found)}</p>
         <p className="mt-1 text-sm font-bold text-white">{state.endReason === "complete" ? c.endComplete : state.endReason === "gaveUp" ? c.endGaveUp : c.endLives}</p>
         {corrected ? (

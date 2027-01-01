@@ -64,7 +64,7 @@ const withRun = (data: WordRun<RaceDailyState> | { run: null }) => ("state" in d
 export const footballRaceDailyApi: typeof base = {
   ...base,
   current: (day, locale) => base.current(day, locale).then(withRun),
-  start: (day, contentVersion, locale, timeoutMs) => base.start(day, contentVersion, locale, timeoutMs).then((r) => clockless(r as unknown as { run: WordRun<RaceDailyState>["run"]; state: ServerState })),
+  start: (day, contentVersion, locale, timeoutMs, country) => base.start(day, contentVersion, locale, timeoutMs, country).then((r) => clockless(r as unknown as { run: WordRun<RaceDailyState>["run"]; state: ServerState })),
   answer: (run, value, locale, extra) => {
     const move: RaceMove = extra?.move === "choose" ? "choose" : "pick";
     const body = { runId: run.run.id, version: run.run.version, ...(move === "choose" ? { nation: value } : { stat: value }) };
@@ -75,7 +75,7 @@ export const footballRaceDailyApi: typeof base = {
 };
 
 /** The day's board in picks: a win in fewer picks ranks higher, and every win ranks above every loss (the server's order). */
-export const loadRaceBoard = (day: string, locale: string): Promise<WordBoard> => footballRaceDailyApi.leaderboard(day, locale).then((board) => {
+export const loadRaceBoard = (day: string, locale: string, country?: string): Promise<WordBoard> => footballRaceDailyApi.leaderboard(day, locale, country).then((board) => {
   const picks = (row: WordBoardRow) => ({ ...row, score: (row as WordBoardRow & { picks?: number }).picks ?? 0 });
   return { ...board, top: board.top.map(picks), me: board.me && picks(board.me) };
 });
