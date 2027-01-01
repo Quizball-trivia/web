@@ -27,10 +27,12 @@ export function phaseOf(status: string | null, kickoffMs: number | null, screenK
 }
 
 export function OrshabatobaShow({
-  tournamentId, role, status, kickoffMs, registered, rounds, title, lobbyLine, pregamePanel, countdownPanel, onExit, fullPage, eliminated,
+  tournamentId, role, status, kickoffMs, registered, rounds, title, lobbyLine, pregamePanel, countdownPanel, onExit, fullPage, eliminated, clipSound,
 }: {
   fullPage?: boolean;
   eliminated?: boolean;
+  /** The hosts' own screen: clips from the show start with sound. */
+  clipSound?: boolean;
   tournamentId: string;
   role: 'player' | 'spectator';
   status: string | null;
@@ -88,6 +90,7 @@ export function OrshabatobaShow({
       onExit={onExit}
       fullPage={fullPage}
       eliminated={eliminated}
+      clipSound={clipSound}
     />
   );
 }

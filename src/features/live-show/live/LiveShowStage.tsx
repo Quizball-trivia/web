@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crown, LogOut, Users, X } from 'lucide-react';
 import { LayoutGroup, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import type { WlAnswerAck, WlBoardRow, WlSkyLatePayload } from '@/lib/realtime/socket.types';
+import type { WlAnswerAck, WlBoardRow, WlDispatchEventPayload, WlSkyLatePayload } from '@/lib/realtime/socket.types';
 import type { WlLiveScreen } from '@/features/weekend-league/live/useWlLive';
 import { SHOW_COPY } from '../show.copy';
 import type { SimPlayer } from '../show.sim';
@@ -25,9 +25,10 @@ import { QuestionView } from '../views/QuestionViews';
 import { ShowHeader, StageIntro } from '../views/ShowScreens';
 import { ArenaScoreSplash } from '@/components/game/ArenaScoreSplash';
 import { WlKindQuestion } from './WlKindQuestion';
+import { ClipReveal } from './ClipReveal';
 import { SkyShotShowStage, skyShotHeightOf } from './SkyShotShowStage';
 import {
-  bigRounds, correctIdOf, showKindOf, WL_SHOW_KINDS, toBoard, toRevealStats, toShowQuestion, toStages, type LiveShowKind, type ShowRound,
+  awaitsClip, bigRounds, clipOf, correctIdOf, showKindOf, WL_SHOW_KINDS, toBoard, toRevealStats, toShowQuestion, toStages, type LiveShowKind, type ShowRound,
 } from './showLive.adapter';
 
 export type LiveShowPhase = 'pregame' | 'countdown' | 'game';
@@ -67,6 +68,8 @@ export interface LiveShowStageProps {
   fullPage?: boolean;
   /** Cut at a round end: watches from then on (the server refuses this player's answers). */
   eliminated?: boolean;
+  /** Clips start with sound (the hosts' screen, which the stream takes its sound from). */
+  clipSound?: boolean;
 }
 
 const DISPATCH_LEAD_MS = 3_000;
@@ -83,12 +86,42 @@ function youOf(selfUserId: string | null, score: number): SimPlayer {
   };
 }
 
+function promptOf(attempt: WlDispatchEventPayload, locale: ShowLocale): string {
+  const prompt = attempt.question?.['prompt'] as { ka?: unknown; en?: unknown } | null | undefined;
+  return String((locale === 'ka' ? prompt?.ka : prompt?.en) ?? prompt?.ka ?? '');
+}
+
 function ackResult(ack: WlAnswerAck | null): { points: number; correct: boolean } | null {
   return ack && ack.accepted ? { points: ack.points, correct: ack.correct } : null;
 }
 
+const NO_BOARD: WlBoardRow[] = [];
+
 export function LiveShowStage(props: LiveShowStageProps) {
-  const { locale, title, phase, now, kickoffMs, registered, screen: liveScreen, board: liveBoard, score, selfUserId, canAnswer, onAnswer, retryNonce, rounds } = props;
+  const { locale, title, phase, now, kickoffMs, registered, screen: liveScreen, board: incomingBoard, score: liveScore, selfUserId, canAnswer, onAnswer, retryNonce, rounds } = props;
+  // A reveal that opens with a clip: until it has played, this screen must not say who was right, so the verdict, the
+  // score and the board stay as they were when the question went out.
+  const [clipSound, setClipSound] = useState(props.clipSound ?? false);
+  const [clipDone, setClipDone] = useState<string | null>(null);
+  const clipAttempt = (liveScreen.kind === 'question' || liveScreen.kind === 'reveal') && awaitsClip(liveScreen.attempt) ? liveScreen.attempt : null;
+  const clip = liveScreen.kind === 'reveal' ? clipOf(liveScreen.reveal) : null;
+  const clipKey = liveScreen.kind === 'reveal' ? liveScreen.reveal.attempt_id : null;
+  const clipPlaying = clip != null && clipKey != null && clipDone !== clipKey;
+  const verdictHeld = clipPlaying || (clipAttempt != null && liveScreen.kind === 'question');
+  const [before, setBefore] = useState<{ attemptId: string; board: WlBoardRow[]; score: number } | null>(null);
+  if (clipAttempt && liveScreen.kind === 'question' && before?.attemptId !== clipAttempt.attempt_id) {
+    // Joined or reconnected with the answer already in: its points are in the score, so take them back out.
+    const counted = liveScreen.answer?.accepted ? liveScreen.answer.points : 0;
+    setBefore({ attemptId: clipAttempt.attempt_id, board: incomingBoard, score: Math.max(0, liveScore - counted) });
+  }
+  const snapshot = before && before.attemptId === (clipAttempt?.attempt_id ?? clipKey) ? before : null;
+  // Arrived in the middle of the clip: there is no board from before it, so none is shown until it has played.
+  const arrivedLate = clipPlaying && !snapshot && liveScreen.kind === 'reveal'
+    ? { board: NO_BOARD, score: Math.max(0, liveScore - (liveScreen.answer?.accepted ? liveScreen.answer.points : 0)) }
+    : null;
+  const kept = verdictHeld ? snapshot ?? arrivedLate : null;
+  const liveBoard = kept?.board ?? incomingBoard;
+  const score = kept?.score ?? liveScore;
   // A cut flips an eliminated player to the (slightly delayed) spectator feed, and that resubscribe starts empty. Hold
   // the last screen and leaderboard until the new feed catches up, so the round break shows their fate instead of a
   // blank round-1 card and an empty board.
@@ -150,7 +183,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
     ?? (localTap && retriedAttempt !== attempt?.attempt_id && (localTap.kind === 'choice' || localTap.kind === 'reveal_choice')
       ? localTap.optionId
       : null);
-  const verdict = attempt && serverAck?.accepted && verdictId
+  const verdict = !verdictHeld && attempt && serverAck?.accepted && verdictId
     ? { optionId: verdictId, correct: serverAck.correct, correctId: serverAck.correct_id ?? null }
     : null;
 
@@ -167,7 +200,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
     else (scrollRef.current ?? rootRef.current).scrollTo({ top: 0 });
   }, [questionId, phase]);
 
-  const reveal = screen.kind === 'reveal' ? screen.reveal : null;
+  const reveal = screen.kind === 'reveal' && !clipPlaying ? screen.reveal : null;
   const question = attempt ? toShowQuestion(attempt, correctIdOf(reveal)) : null;
   const revealStats = reveal ? toRevealStats(reveal) : null;
   const showBoard = useMemo(() => {
@@ -197,6 +230,8 @@ export function LiveShowStage(props: LiveShowStageProps) {
         return { kind: 'question', stage: a.round_index, q: a.question_index, shownAt: a.playableAt - DISPATCH_LEAD_MS, startsAt: a.playableAt, deadline: a.deadlineAt };
       }
       case 'reveal':
+        // The clip is still part of the question: the studio reacts once the answer is out.
+        if (clipPlaying) return { kind: 'question', stage: screen.reveal.round_index, q: screen.reveal.question_index, shownAt: now, startsAt: now - 1, deadline: now };
         return { kind: 'reveal', stage: screen.reveal.round_index, q: screen.reveal.question_index, until: now + REVEAL_HOLD_MS };
       case 'game_result':
       case 'final_result':
@@ -244,7 +279,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
     you,
     youAlive: canAnswer,
     yourAnswer,
-    yourResult: ackResult(serverAck),
+    yourResult: verdictHeld ? null : ackResult(serverAck),
     reveal: revealStats,
     answeredCount: revealStats?.answered ?? 0,
     aliveCount: alive,
@@ -295,6 +330,13 @@ export function LiveShowStage(props: LiveShowStageProps) {
     );
   } else if (showScreen.kind === 'stage_intro' && stage) {
     panel = <StageIntro locale={locale} stage={stage} index={showScreen.stage} count={Math.max(stages.length, 1)} />;
+  } else if (clipPlaying && clip && attempt) {
+    panel = (
+      <div className="flex flex-col gap-4">
+        <p className="text-center font-poppins text-base font-bold leading-snug text-white [overflow-wrap:anywhere] sm:text-xl">{promptOf(attempt, locale)}</p>
+        <ClipReveal key={clipKey} clip={clip} locale={locale} soundOn={clipSound} onSound={setClipSound} onDone={() => setClipDone(clipKey)} />
+      </div>
+    );
   } else if (attempt && WL_SHOW_KINDS.has(attempt.kind) && (showScreen.kind === 'question' || showScreen.kind === 'reveal')) {
     // Put in order / career path / who am I: the Weekend League views, inside the studio panel.
     const secondsLeft = showScreen.kind === 'question' ? Math.max(0, Math.ceil((showScreen.deadline - Math.max(now, showScreen.startsAt)) / 1000)) : null;
@@ -323,9 +365,10 @@ export function LiveShowStage(props: LiveShowStageProps) {
             ack={serverAck}
             revealed={showScreen.kind === 'reveal'}
             onAnswer={onAnswer}
+            held={verdictHeld}
           />
         </div>
-        {canAnswer && (
+        {canAnswer && !verdictHeld && (
           <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex justify-center">
             <ArenaScoreSplash key={attempt.attempt_id} show={serverAck?.accepted === true && serverAck.correct === true} points={serverAck?.accepted ? serverAck.points : null} side="right" />
           </div>
@@ -375,7 +418,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
             variant={question.kind === 'zoom_out' || question.kind === 'evolution' ? 'host' : 'phone'}
           />
         </div>
-        {canAnswer && attempt && (
+        {canAnswer && attempt && !verdictHeld && (
           <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex justify-center">
             <ArenaScoreSplash key={attempt.attempt_id} show={verdict?.correct === true} points={serverAck?.accepted ? serverAck.points : null} side="right" />
           </div>

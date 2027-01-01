@@ -140,7 +140,7 @@ const ka: Copy = {
 
 export const SHOW_COPY: Record<ShowLocale, Copy> = { en, ka };
 
-export const KIND_LABEL: Record<ShowQuestionKind | 'sky_shot', Localized> = {
+export const KIND_LABEL: Record<ShowQuestionKind | 'sky_shot' | 'typed', Localized> = {
   true_false: { en: 'True or false', ka: 'მართალია თუ ტყუილი' },
   mcq: { en: 'Quiz', ka: 'ვიქტორინა' },
   odd_one_out: { en: 'Odd one out', ka: 'ზედმეტი' },
@@ -151,6 +151,7 @@ export const KIND_LABEL: Record<ShowQuestionKind | 'sky_shot', Localized> = {
   closest_number: { en: 'Closest number', ka: 'უახლოესი რიცხვი' },
   what_minute: { en: 'What minute?', ka: 'რომელ წუთზე?' },
   sky_shot: { en: 'Type any right answer', ka: 'ჩაწერე ნებისმიერი სწორი პასუხი' },
+  typed: { en: 'Type the answer', ka: 'ჩაწერე პასუხი' },
 };
 
 export function L(text: Localized | undefined, locale: ShowLocale): string {

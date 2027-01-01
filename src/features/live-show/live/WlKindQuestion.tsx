@@ -5,7 +5,7 @@
  * the Weekend League plays them with, so typing a name or sorting items works exactly as players already know.
  */
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WlAnswerAck, WlDispatchEventPayload } from '@/lib/realtime/socket.types';
 import type { Locale } from '@/lib/i18n/messages';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -23,7 +23,7 @@ function pick(text: unknown, locale: Locale): string {
   return '';
 }
 
-export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswer }: {
+export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswer, held = false }: {
   attempt: WlDispatchEventPayload;
   /** Server-clock now (ms). */
   now: number;
@@ -32,15 +32,19 @@ export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswe
   ack: WlAnswerAck | null;
   revealed: boolean;
   onAnswer: (answer: unknown) => void;
+  /** A clip tells the answer first: your answer is locked in, and whether it is right is not said yet. */
+  held?: boolean;
 }) {
   const { t } = useLocale();
   const locale: Locale = 'ka';
   const nowRef = useRef(now);
   useEffect(() => { nowRef.current = now; }, [now]);
   const serverNow = useCallback(() => nowRef.current, []);
+  /** What you typed, kept on screen while the clip is still to come. */
+  const [sent, setSent] = useState('');
   const q = attempt.question;
   const ready = now >= attempt.playableAt;
-  const feedback = ack ? (ack.accepted ? { accepted: true, correct: ack.correct, points: ack.points } : { accepted: false }) : null;
+  const feedback = ack ? (ack.accepted ? held ? { accepted: true } : { accepted: true, correct: ack.correct, points: ack.points } : { accepted: false }) : null;
   const locked = !canAnswer || feedback != null || !ready || now >= attempt.deadlineAt;
   const spectator = !canAnswer && !revealed && feedback == null;
 
@@ -68,11 +72,29 @@ export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswe
     );
   }
   if (attempt.kind === 'career_path') {
+    const typed = (q['show'] as { kind?: unknown } | null | undefined)?.kind === 'typed';
+    const answer = revealed && !held ? pick(attempt.evaluation?.['display_answer'], locale) : '';
+    if (typed && (answer || feedback?.accepted)) {
+      const right = feedback?.accepted === true && 'correct' in feedback ? feedback.correct : null;
+      return (
+        <>
+          <QuestionCard>{pick(q['prompt'], locale)}</QuestionCard>
+          {answer && (
+            <div className="mt-4 rounded-xl bg-brand-green px-5 py-4 text-center font-poppins text-xl font-black text-play-ink">{answer}</div>
+          )}
+          {feedback?.accepted && (
+            <p className={`mt-3 text-center font-poppins text-base font-bold ${right === true ? 'text-brand-green-light' : right === false ? 'text-brand-red-soft' : 'text-white/70'}`}>
+              {right === true ? t('weekendLeague.gCorrect') : sent ? `შენი პასუხი: ${sent}` : right === false ? t('weekendLeague.gWrong') : 'პასუხი მიღებულია'}
+            </p>
+          )}
+        </>
+      );
+    }
     return (
       <TypedKindQuestion
         revealed={revealed}
         grace={!ready && !revealed}
-        card={(
+        card={typed ? <QuestionCard>{pick(q['prompt'], locale)}</QuestionCard> : (
           <CareerPathCard
             heading={t('weekendLeague.gCareerPrompt')}
             items={(Array.isArray(q['clubs']) ? (q['clubs'] as unknown[]) : []).map((c) => ({
@@ -83,7 +105,7 @@ export function WlKindQuestion({ attempt, now, canAnswer, ack, revealed, onAnswe
         )}
         locked={locked}
         spectator={spectator}
-        onSubmit={(guess) => onAnswer(guess)}
+        onSubmit={(guess) => { setSent(guess); onAnswer(guess); }}
         feedback={feedback}
         evaluation={attempt.evaluation ?? {}}
         locale={locale}

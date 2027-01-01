@@ -250,6 +250,7 @@ export function LiveEventScreen({ fallback, studio, studioEmpty }: {
       <studio.Show
         fullPage
         eliminated={known && eliminated}
+        clipSound={you?.is_host === true}
         tournamentId={activeId}
         role={role}
         status={status}

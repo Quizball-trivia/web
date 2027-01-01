@@ -11,13 +11,15 @@ import { useEffect, useMemo, useState } from 'react';
 import type { WlBoardRow, WlDispatchEventPayload, WlRevealEventPayload } from '@/lib/realtime/socket.types';
 import type { WlLiveScreen } from '@/features/weekend-league/live/useWlLive';
 import { LiveShowStage, type LiveShowPhase } from '@/features/live-show/live/LiveShowStage';
-import type { ShowRound } from '@/features/live-show/live/showLive.adapter';
+import { clipRunMs, type ShowRound } from '@/features/live-show/live/showLive.adapter';
 import { EventLobby, KickoffCountdown } from '@/features/live-event/LiveEventScreen';
 import { liveEventCopy } from '@/features/live-event/liveEvent.copy';
 
 type I18n = { ka: string; en?: string };
 type PackQ = {
   prompt: I18n; options?: Array<{ id: string; text: I18n; image?: string }>; correct?: string; image?: string;
+  clip?: { youtube?: string; url?: string; start: number; end: number };
+  answer?: { accepted: string[]; display: I18n };
   wl?: { payload: Record<string, unknown>; evaluation: Record<string, unknown> };
 };
 type PackRound = { kind: string; title?: I18n; cut?: { keep_percent?: number; keep_count?: number }; questions: PackQ[] };
@@ -51,13 +53,17 @@ function buildSteps(pack: Pack, kickoff: number): Step[] {
   let t = kickoff;
   pack.rounds.forEach((r, ri) => r.questions.forEach((q, qi) => {
     const lead = LEAD + (qi === 0 ? INTRO : 0) + (qi === 0 && ri > 0 && pack.rounds[ri - 1]!.cut ? BREAK : 0);
-    const win = windowOf(r.kind);
-    const show = { kind: r.kind, ...(r.title ? { round_title: i18n(r.title) } : {}) };
+    // A question about the show gets the live event's window.
+    const win = q.clip ? Math.max(25_000, windowOf(r.kind)) : windowOf(r.kind);
+    const show = { kind: r.kind, ...(q.clip ? { clip: true } : {}), ...(r.title ? { round_title: i18n(r.title) } : {}) };
     let question: Record<string, unknown>;
     let evaluation: Record<string, unknown>;
     if (q.wl) {
       question = { ...q.wl.payload, show };
       evaluation = q.wl.evaluation;
+    } else if (q.answer) {
+      question = { prompt: i18n(q.prompt), show };
+      evaluation = { accepted_answers: q.answer.accepted, display_answer: i18n(q.answer.display) };
     } else {
       question = {
         prompt: i18n(q.prompt), show,
@@ -66,9 +72,12 @@ function buildSteps(pack: Pack, kickoff: number): Step[] {
       };
       evaluation = { correct_id: q.correct };
     }
-    const kind = q.wl ? r.kind : r.kind === 'true_false' ? 'true_false' : 'mcq';
-    steps.push({ round: ri, q: qi, kind, dispatchAt: t, playableAt: t + lead, deadlineAt: t + lead + win, nextAt: t + lead + win + REVEAL_HOLD, question, evaluation });
-    t = t + lead + win + REVEAL_HOLD;
+    if (q.clip) evaluation = { ...evaluation, clip: q.clip };
+    // Like the server: a clip plays out, then the right answer stays up.
+    const hold = q.clip ? clipRunMs(q.clip) + 5_000 : REVEAL_HOLD;
+    const kind = q.wl ? r.kind : q.answer ? 'career_path' : r.kind === 'true_false' ? 'true_false' : 'mcq';
+    steps.push({ round: ri, q: qi, kind, dispatchAt: t, playableAt: t + lead, deadlineAt: t + lead + win, nextAt: t + lead + win + hold, question, evaluation });
+    t = t + lead + win + hold;
   }));
   return steps;
 }
@@ -95,7 +104,7 @@ function judge(step: Step, answer: unknown, at: number): { correct: boolean; poi
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
   walk(step.evaluation);
-  const ok = guess.length >= 3 && strings.some((s) => s === guess || s.split(' ').includes(guess));
+  const ok = guess.length >= (/^\d+$/.test(guess) ? 1 : 3) && strings.some((s) => s === guess || s.split(' ').includes(guess));
   if (!ok) return { correct: false, points: 0 };
   if (step.kind === 'who_am_i') return { correct: true, points: WHO_AM_I_POINTS[Math.min(4, Math.floor(elapsed / (win / 5)))] ?? 20 };
   return { correct: true, points: Math.min(100, speed) };

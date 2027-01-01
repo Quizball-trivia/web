@@ -18,8 +18,29 @@ export type LiveShowKind = Extract<ShowQuestionKind, 'true_false' | 'mcq' | 'zoo
 const LIVE_KINDS: readonly LiveShowKind[] = ['true_false', 'mcq', 'zoom_out', 'evolution', 'odd_one_out', 'fake_fact'];
 
 /** Weekend League kinds a show can also play (rendered with the Weekend League question views). */
-export type WlShowKind = 'put_in_order' | 'career_path' | 'who_am_i' | 'sky_shot';
-export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_order', 'career_path', 'who_am_i', 'sky_shot']);
+export type WlShowKind = 'put_in_order' | 'career_path' | 'who_am_i' | 'sky_shot' | 'typed';
+export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_order', 'career_path', 'who_am_i', 'sky_shot', 'typed']);
+
+/** A few seconds of an old episode: a YouTube video or a video file. It arrives with the reveal, never before. */
+export interface ShowClip { youtube?: string; url?: string; start: number; end: number }
+
+/** Server: WL_CLIP_LOAD_MS. The next question waits for the clip, this, and the answer's own time. */
+const CLIP_LOAD_MS = 2_500;
+export const clipRunMs = (clip: ShowClip) => (clip.end - clip.start) * 1000 + CLIP_LOAD_MS;
+
+/** The clip a reveal opens with. */
+export function clipOf(reveal: Pick<WlRevealEventPayload, 'evaluation'> | null | undefined): ShowClip | null {
+  const c = reveal?.evaluation?.['clip'] as Partial<ShowClip> | null | undefined;
+  if (!c || typeof c.start !== 'number' || typeof c.end !== 'number' || !(c.end > c.start)) return null;
+  if (typeof c.youtube === 'string' && /^[\w-]{11}$/.test(c.youtube)) return { youtube: c.youtube, start: c.start, end: c.end };
+  if (typeof c.url === 'string' && c.url.startsWith('https://')) return { url: c.url, start: c.start, end: c.end };
+  return null;
+}
+
+/** This question's reveal opens with a clip: the verdict, the points and the board wait for it. */
+export function awaitsClip(d: Pick<WlDispatchEventPayload, 'question'> | null | undefined): boolean {
+  return (d?.question?.['show'] as { clip?: unknown } | null | undefined)?.clip === true;
+}
 
 export interface ShowRound {
   kind: LiveShowKind | WlShowKind;
@@ -173,7 +194,7 @@ export function toStages(rounds: readonly ShowRound[] | null | undefined, seen: 
     : Array.from({ length: seen.size ? Math.max(...seen.keys()) + 1 : 0 }, (_, i) => seen.get(i) ?? { kind: 'mcq' as const, count: 1 });
   return layout.map((r, i) => ({
     id: `round-${i}`,
-    title: r.title ? { en: r.title.en, ka: r.title.ka } : KIND_LABEL[isLiveKind(r.kind) ? r.kind : r.kind === 'sky_shot' ? 'sky_shot' : 'mcq'],
+    title: r.title ? { en: r.title.en, ka: r.title.ka } : KIND_LABEL[isLiveKind(r.kind) || r.kind === 'sky_shot' || r.kind === 'typed' ? r.kind : 'mcq'],
     // The round card lists the kinds it plays; one is enough to label it.
     questions: Array.from({ length: r.count }, (_, q) => (
       { id: `round-${i}-${q}`, kind: isLiveKind(r.kind) ? r.kind : r.kind === 'sky_shot' ? 'sky_shot' : 'mcq', prompt: { en: '' }, options: [], correctId: '' } as unknown as ShowQuestion
