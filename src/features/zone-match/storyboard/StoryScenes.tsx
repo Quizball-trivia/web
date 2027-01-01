@@ -271,6 +271,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       loadoutIn: { you: true, them: true },
       match: seen.state,
       opponentAnswered: seen.opponentAnswered,
+      opponentResult: seen.opponentResult,
       opponentGuessed: seen.opponentGuessed,
       question: null,
       categories: full.categoryPool,

@@ -5,6 +5,9 @@ import { questionMs, type Mcq } from './zoneMatch.machine';
 import { answerPoints } from './zoneMatch.shootout';
 import { HIDDEN_ANSWER } from './zoneMatch.view';
 
+/** An answer's time as both screens write it: "3.2". */
+export const answerSeconds = (ms: number) => (Math.max(0, ms) / 1000).toFixed(1);
+
 const timeOf = (mcq: Mcq, side: DuelSide) => (mcq.answeredAt[side] === null ? null : mcq.answeredAt[side]! - mcq.startedAt);
 const pointsIn = (mcq: Mcq, ms: number) => answerPoints(true, ms, questionMs(mcq)) / 10;
 

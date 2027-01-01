@@ -60,7 +60,9 @@ import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
 import { SkyShot, skyWinnerAt } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
 import { SHOOTOUT_KICKS_EACH } from './zoneMatch.shootout';
-import { HIDDEN_ANSWER } from './zoneMatch.view';
+import { answerResult, HIDDEN_ANSWER, type AnswerResult } from './zoneMatch.view';
+import { answerSeconds } from './zoneMatch.points';
+import { RivalResultPop } from './RivalResultPop';
 import { canAnswer, revealedPicks } from './zoneMatch.answer';
 import { cardEventLine, fill, type ZoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
@@ -142,6 +144,7 @@ export function ZoneMatchStage({
   onHomeCategory,
   onPickCategory,
   opponentAnswered = false,
+  opponentResult = null,
   opponentGuessed = false,
   opponentTyping = false,
   opponentTouch = null,
@@ -168,6 +171,8 @@ export function ZoneMatchStage({
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
   opponentAnswered?: boolean;
+  /** How that answer went, before the reveal (never which option). */
+  opponentResult?: AnswerResult | null;
   /** Online: the other side has locked their guess in the number question (the guess itself stays hidden). */
   opponentGuessed?: boolean;
   /** They have begun to type their number. */
@@ -213,7 +218,7 @@ export function ZoneMatchStage({
   const seats: StatusSeats = useMemo(() => ({ player, opponent }), [player, opponent]);
   const skip: SkipState | null = onSkip && skippable(state) ? { you: hasSkipped(state, 'player'), them: hasSkipped(state, 'opponent'), onSkip } : null;
   const { onCue } = useZoneSounds(state, { now, opponentAnswered, opponentGuessed, opponentTouch });
-  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentGuessed });
+  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentResult, opponentGuessed });
   const mcqOpen = state.battleStep === 'mcq' && state.mcq !== null;
 
   const hudModel = useCallback(
@@ -454,6 +459,7 @@ export function ZoneMatchStage({
                               onAnswer={onAnswer}
                               opponentName={opponent.name}
                               opponentAnswered={opponentAnswered}
+                              opponentResult={opponentResult}
                               seats={seats}
                               skip={skip}
                             />
@@ -473,6 +479,8 @@ export function ZoneMatchStage({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <RivalResultPop result={opponentResult} questionKey={state.mcq?.key ?? null} />
 
       {skyShot?.result && (
         <SkyShot
@@ -976,9 +984,9 @@ export function McqPanel({
   onAnswer,
   opponentName: opponentNameProp,
   opponentAnswered = false,
+  opponentResult = null,
   seats: seatsProp,
   skip = null,
-  showTimes = false,
 }: {
   state: MatchState;
   mcq: Mcq;
@@ -989,12 +997,12 @@ export function McqPanel({
   opponentName?: string;
   /** Online the other side's answer stays hidden until the reveal: only that they have answered. */
   opponentAnswered?: boolean;
+  /** How that answer went, before the reveal (never which option). */
+  opponentResult?: AnswerResult | null;
   /** Both players' faces, on the answers they tapped and beside where each of them is. */
   seats?: StatusSeats;
   /** At the reveal: moving on early. */
   skip?: SkipState | null;
-  /** At the reveal: how long each took (penalties, where speed decides). */
-  showTimes?: boolean;
 }) {
   const { c } = useZoneCopy();
   const sideways = useSideways();
@@ -1095,14 +1103,14 @@ export function McqPanel({
       {index === theirMissView && index !== theirView && <PickMark seat={seats.opponent} side="opponent" result="wrong" faded />}
     </>
   );
-  // Where each side is with it: theirs says only that they have answered until the answers show.
+  // Where each side is with it: theirs turns right or wrong the moment they answer; which option waits for the reveal.
   const status: Record<DuelSide, SideStatus> = {
     player: myResult === 'correct' ? 'right' : myResult === 'wrong' ? 'wrong' : mine !== null ? 'in' : revealed ? 'none' : 'thinking',
-    opponent: revealed ? (resultOf(theirShown) ?? 'none') : theirs !== null || opponentAnswered ? 'in' : 'thinking',
+    opponent: revealed ? (resultOf(theirShown) ?? 'none') : opponentResult ? (opponentResult.right ? 'right' : 'wrong') : theirs !== null || opponentAnswered ? 'in' : 'thinking',
   };
   const took = (side: DuelSide) => {
-    const at = mcq.answeredAt[side];
-    return !showTimes || !revealed || at === null || mcq.answers[side] === null ? null : fill(c.common.secondsShort, { s: (Math.max(0, at - mcq.startedAt) / 1000).toFixed(1) });
+    const ms = revealed ? (answerResult({ mcq }, side)?.ms ?? null) : side === 'opponent' ? (opponentResult?.ms ?? null) : null;
+    return ms === null ? null : fill(c.common.secondsShort, { s: answerSeconds(ms) });
   };
   // The moment your result lands (a lock, or a Second Ball miss): the answer pops or shakes, with a sound and a buzz.
   const missView = mine === null && !revealed ? toView(mcq.firstMiss.player) : null;
@@ -1193,7 +1201,7 @@ export function McqPanel({
         </div>
       )}
       <div className="mt-2 px-3 sm:px-4" data-zm-answer-status data-zm-own-result={mine === null ? undefined : (ownResult ?? 'pending')}>
-        <StatusRow seats={seats} status={status} times={showTimes ? { player: took('player'), opponent: took('opponent') } : undefined} />
+        <StatusRow seats={seats} status={status} times={{ player: took('player'), opponent: took('opponent') }} />
       </div>
       <AnimatePresence>{fogged && <FogWipe key={`fog-${mcq.key}-${mcq.question.id}`} panelRef={panelRef} seed={mcq.key * 97 + 13} />}</AnimatePresence>
       <AnimatePresence>{splashing && <MudSplash key={shuffle?.at} top={shuffle?.top ?? 0} />}</AnimatePresence>

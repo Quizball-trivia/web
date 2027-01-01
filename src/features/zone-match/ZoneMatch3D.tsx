@@ -10,6 +10,8 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Check, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { AvatarDisplay } from '@/components/AvatarDisplay';
 import type { AvatarCustomization } from '@/types/game';
 import type { CardEvent, MatchState } from './zoneMatch.machine';
@@ -33,6 +35,7 @@ import { useWebGL } from './zoneMatch3d.webgl';
 import type { SceneClock } from './zoneMatch3d.clock';
 import { SIDE_COLOR } from './zoneMatch3d.layout';
 import { useZoneCopy } from './useZoneCopy';
+import type { Said } from './useDuelLife';
 import { useEquippedCelebration, useEquippedTifo } from '@/features/play-redesign/cosmetics/quizMatchItems';
 import { hasMoment, pickMoment } from './dark-arts/moments';
 import { useZoneLoadouts, useZoneMatchSeed } from './zoneMatch.loadouts';
@@ -165,7 +168,13 @@ function MarkBadge({ mark, delay }: { mark: Mark; delay: number }) {
   );
 }
 
-function Nameplate({ side, seat, plateRef, mark, markKey, booked, said = null }: { side: ZoneSide; seat: ZoneMatch3DSeat; plateRef: RefObject<HTMLDivElement | null>; mark: Mark; markKey: string; booked: boolean; said?: string | null }) {
+const SAID_LOOK: Record<Said['tone'], string> = {
+  in: 'bg-brand-yellow text-surface-page',
+  right: 'bg-brand-green text-surface-page',
+  wrong: 'bg-brand-red text-play-ink',
+};
+
+function Nameplate({ side, seat, plateRef, mark, markKey, booked, said = null }: { side: ZoneSide; seat: ZoneMatch3DSeat; plateRef: RefObject<HTMLDivElement | null>; mark: Mark; markKey: string; booked: boolean; said?: Said | null }) {
   const { c } = useZoneCopy();
   const mine = side === 'player';
   // `side` is the seat shown (in a swapped shootout view, the scene's other slot).
@@ -202,15 +211,17 @@ function Nameplate({ side, seat, plateRef, mark, markKey, booked, said = null }:
       <AnimatePresence>
         {said && (
           <motion.span
-            key={said}
-            className="absolute left-1/2 top-[calc(100%-5px)] flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-yellow px-2 py-0.5 text-xs font-black leading-none text-surface-page shadow-lg"
+            key={`${said.tone}-${said.text}`}
+            className={cn('absolute left-1/2 top-[calc(100%-5px)] flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-black leading-none shadow-lg', SAID_LOOK[said.tone])}
             initial={{ x: '-50%', scale: 0, y: -6 }}
             animate={{ x: '-50%', scale: [0, 1.3, 1], y: 0 }}
             exit={{ x: '-50%', scale: 0, transition: { duration: 0.12 } }}
             transition={{ duration: 0.32, ease: 'easeOut' }}
             data-zm-said={side}
           >
-            {said}
+            {said.tone === 'right' && <Check className="size-3.5" strokeWidth={4} aria-hidden />}
+            {said.tone === 'wrong' && <X className="size-3.5" strokeWidth={4} aria-hidden />}
+            {said.text}
           </motion.span>
         )}
       </AnimatePresence>
@@ -237,7 +248,7 @@ export function ZoneMatch3D({
   /** The heard moments of a result, as the scene gets to them. */
   onCue?: DirectorInput['onCue'];
   /** A word on a seat's nameplate ("Answered"). */
-  said?: Partial<Record<ZoneSide, string | null>>;
+  said?: Partial<Record<ZoneSide, Said | null>>;
   /** The full-time replay of a goal: the scene runs on this clock (slow through the shot) from another camera. */
   replay?: SlowMoClock;
   state: MatchState;
@@ -334,7 +345,7 @@ export function ZoneMatch3DView({
   ready = true,
   said,
 }: {
-  said?: Partial<Record<ZoneSide, string | null>>;
+  said?: Partial<Record<ZoneSide, Said | null>>;
   /** The score as it stands (the player's goals first); omitted: nothing is written of it. */
   score?: Record<ZoneSide, number>;
   /** Season 3 crowd (zoneMatch.crowd): home and away colours, and what the match says to them. */

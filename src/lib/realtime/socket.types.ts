@@ -2044,9 +2044,9 @@ export interface RoomFoundPayload {
   startedAt?: number;
 }
 
-/** `key`: the round of the category pick, or the question. Never what was answered or guessed. */
+/** `key`: the round of the category pick, or the question. An answer comes as right or wrong and its time (absent from older servers), never which option; a guess only as made. */
 export type RoomSignalSent = { kind: 'touch'; key: number; categoryId: string | null } | { kind: 'typing'; key: number };
-export type RoomSignal = RoomSignalSent | { kind: 'answered' | 'guessed'; key: number };
+export type RoomSignal = RoomSignalSent | { kind: 'answered'; key: number; right?: boolean; ms?: number } | { kind: 'guessed'; key: number };
 
 /** Database time of the read behind a room:active / room:sitting_out answer (absent from older servers). */
 export interface RoomPointerMeta {

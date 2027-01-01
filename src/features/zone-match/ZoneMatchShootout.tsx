@@ -28,6 +28,8 @@ import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import { useZoneTime, ZoneNow } from './zoneMatch.clock';
 import { useDuelLife } from './useDuelLife';
+import { RivalResultPop } from './RivalResultPop';
+import type { AnswerResult } from './zoneMatch.view';
 import { useZoneSounds } from './useZoneSounds';
 import { SkipButton } from './ZoneMatchStatus';
 
@@ -62,6 +64,7 @@ export function ZoneMatchShootout({
   onAnswer,
   onQuit,
   opponentAnswered = false,
+  opponentResult = null,
   onSkip,
 }: {
   state: MatchState;
@@ -73,6 +76,8 @@ export function ZoneMatchShootout({
   onQuit: () => void;
   /** Online: the other side has locked this kick's answer (the answer itself stays hidden until the reveal). */
   opponentAnswered?: boolean;
+  /** How that answer went, before the reveal (never which option). */
+  opponentResult?: AnswerResult | null;
   /** Seen enough of a kick (given only where the match can move on early). */
   onSkip?: () => void;
 }) {
@@ -86,7 +91,7 @@ export function ZoneMatchShootout({
   const secondsLeft = (t: number) => stepSecondsLeft(state, t) ?? 0;
   const swap = shootoutMirrored(state);
   const { onCue } = useZoneSounds(state, { now, opponentAnswered, opponentGuessed: false });
-  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentGuessed: false });
+  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentResult, opponentGuessed: false });
   const seats = useMemo(() => ({ player, opponent }), [player, opponent]);
   const skip = onSkip && skippable(state) ? { you: hasSkipped(state, 'player'), them: hasSkipped(state, 'opponent'), onSkip } : null;
   // The first question waits for the countdown before it to be gone.
@@ -212,13 +217,15 @@ export function ZoneMatchShootout({
             <FitHeight max={Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND - ROLE_BAND))}>
               <div className="px-1 py-2 sm:px-4">
                 <ZoneNow now={now}>
-                  {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} seats={seats} showTimes />}
+                  {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} opponentResult={opponentResult} seats={seats} />}
                 </ZoneNow>
               </div>
             </FitHeight>
           </motion.div>
         </div>
       )}
+
+      <RivalResultPop result={opponentResult} questionKey={mcq?.key ?? null} />
 
       {/* Who was faster: each side's points fly from its answer onto its player. */}
       <PointsFlight points={earned} />

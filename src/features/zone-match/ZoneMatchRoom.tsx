@@ -13,6 +13,7 @@ import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import type { AnswerResult } from './zoneMatch.view';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
@@ -78,6 +79,8 @@ export interface ZoneMatchServerView {
   loadoutIn: { you: boolean; them: boolean };
   match: MatchState;
   opponentAnswered: boolean;
+  /** Right or wrong and how long it took, while the question is open (absent on older servers: only that they answered). */
+  opponentResult?: AnswerResult | null;
   opponentGuessed: boolean;
   question: { prompt: string; options: string[] } | null;
   categories: Category[];
@@ -413,6 +416,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // What the rival is doing right now, ahead of the state that will say so (hints named after the open question).
   const { rival, signal } = room;
   const opponentAnswered = view.opponentAnswered || (!!view.match.mcq && rival.answered === view.match.mcq.key);
+  const opponentResult = view.opponentResult ?? (view.match.battleStep === 'mcq' && view.match.mcq && rival.result?.key === view.match.mcq.key ? rival.result : null);
   const opponentGuessed = view.opponentGuessed || (!!view.match.numeric && rival.guessed === view.match.numeric.key);
   const opponentTyping = !!view.match.numeric && rival.typing === view.match.numeric.key;
   const opponentTouch = view.match.battleStep === 'category' && view.match.possession.attacker === 'opponent' && rival.touch?.key === view.match.round
@@ -563,6 +567,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     body = (
       <ZoneMatchShootout
         opponentAnswered={opponentAnswered}
+        opponentResult={opponentResult}
         onSkip={skipAhead}
         state={state}
         player={seats.player}
@@ -576,6 +581,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       <>
       <ZoneMatchStage
         opponentAnswered={opponentAnswered}
+        opponentResult={opponentResult}
         opponentGuessed={opponentGuessed}
         opponentTyping={opponentTyping}
         opponentTouch={opponentTouch}

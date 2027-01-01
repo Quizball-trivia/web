@@ -7,14 +7,14 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
 const playSfx = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/sounds/gameSounds", async (original) => ({ ...(await original<object>()), playSfx, isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn() }));
-type StageProps = { opponentAnswered: boolean; opponentGuessed: boolean; opponentTyping: boolean; opponentTouch: string | null; onSkip?: () => void; onTyping: () => void; onTouchCategory: (id: string | null) => void; state: { skips?: { by: { player: boolean } } } };
+type StageProps = { opponentAnswered: boolean; opponentResult: { right: boolean; ms: number } | null; opponentGuessed: boolean; opponentTyping: boolean; opponentTouch: string | null; onSkip?: () => void; onTyping: () => void; onTouchCategory: (id: string | null) => void; state: { skips?: { by: { player: boolean } } } };
 const stage = vi.hoisted(() => ({ props: null as unknown }));
 vi.mock("../ZoneMatchStage", () => ({ ZoneMatchStage: (props: StageProps) => { stage.props = props; return <button type="button" onClick={props.onSkip}>skip</button>; } }));
 const props = () => stage.props as StageProps;
 
 const NOW = 1_000_000;
 const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${n}`, avatarUrl: null, avatarCustomization: null, isGuest: false, connected: true, active: true, ready: true });
-const nothing = { touch: null, typing: null, answered: null, guessed: null };
+const nothing = { touch: null, typing: null, answered: null, result: null, guessed: null };
 const send = vi.fn();
 const signal = vi.fn();
 const mcq = { key: 7, startedAt: NOW - 1_000, deadline: NOW + 9_000, squeeze: { player: 0, opponent: 0 }, question: { id: "q7", correctIndex: -1 }, answers: { player: null, opponent: null }, firstMiss: { player: null, opponent: null }, hidden: { player: [], opponent: [] } };
@@ -33,6 +33,21 @@ describe("the other player's moves, ahead of the state", () => {
     expect(props().opponentAnswered).toBe(false);
     rerender(board({}, { answered: 7 }));
     expect(props().opponentAnswered).toBe(true);
+  });
+
+  it("whether it was right, from the signal or the state, for the open question only", () => {
+    const { rerender } = render(board({}, { answered: 6, result: { key: 6, right: true, ms: 900 } }));
+    expect(props().opponentResult).toBeNull();
+    rerender(board({}, { answered: 7, result: { key: 7, right: false, ms: 2300 } }));
+    expect(props().opponentResult).toMatchObject({ right: false, ms: 2300 });
+    rerender(board({}, {}, { opponentAnswered: true, opponentResult: { right: true, ms: 1800 } }));
+    expect(props().opponentResult).toEqual({ right: true, ms: 1800 });
+    // An older server says only that they answered.
+    rerender(board({}, { answered: 7 }));
+    expect(props()).toMatchObject({ opponentAnswered: true, opponentResult: null });
+    // The reveal speaks for itself.
+    rerender(board({ battleStep: "mcqReveal" }, { answered: 7, result: { key: 7, right: false, ms: 2300 } }));
+    expect(props().opponentResult).toBeNull();
   });
 
   it("typing and locking the number they are asked now", () => {

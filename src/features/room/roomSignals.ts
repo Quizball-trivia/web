@@ -11,17 +11,23 @@ export interface RivalNow {
   typing: number | null;
   /** The question they have answered, and the number question they have locked. */
   answered: number | null;
+  /** How that answer went (null: an older server, which says only that it was made). */
+  result: { key: number; right: boolean; ms: number } | null;
   guessed: number | null;
 }
 
-export const NO_SIGNALS: RivalNow = { touch: null, typing: null, answered: null, guessed: null };
+export const NO_SIGNALS: RivalNow = { touch: null, typing: null, answered: null, result: null, guessed: null };
 
 export function withSignal(now: RivalNow, signal: RoomSignal): RivalNow {
   switch (signal.kind) {
     case 'touch':
       return { ...now, touch: signal.categoryId === null ? null : { key: signal.key, categoryId: signal.categoryId } };
+    case 'answered': {
+      const { key, right, ms } = signal;
+      const result = typeof right === 'boolean' && typeof ms === 'number' ? { key, right, ms } : now.result?.key === key ? now.result : null;
+      return now.answered === key && now.result?.right === result?.right && now.result?.ms === result?.ms ? now : { ...now, answered: key, result };
+    }
     case 'typing':
-    case 'answered':
     case 'guessed':
       return now[signal.kind] === signal.key ? now : { ...now, [signal.kind]: signal.key };
     default:
