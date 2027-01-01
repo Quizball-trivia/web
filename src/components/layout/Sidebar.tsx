@@ -8,8 +8,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { AppLogo } from "@/components/AppLogo";
 import { LogoSnow, TrophySnow, dropLogoSnow } from "./SidebarWinter";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
-import { isPathActive, navItemsToday } from "./app-shell/appShell.helpers";
-import { useEventToday } from "@/features/live-event/useEventToday";
+import { isPathActive, visibleNavItems } from "./app-shell/appShell.helpers";
+import { useShowsEventsTab } from "@/features/live-event/useShowsEventsTab";
 import { TabSettled, useTabNavigation } from "./app-shell/tabNavigation";
 import { StoreNewTag } from "@/features/store/news/StoreNewTag";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
   const { t } = useLocale();
   const hasNew = useHasNewUnlocks();
   useRefreshNewUnlocksOnBrowse();
-  const items = navItemsToday(NAV_ITEMS, useEventToday());
+  const items = visibleNavItems(NAV_ITEMS, useShowsEventsTab());
   const tabs = useTabNavigation(prefetchRoutes, items.length);
 
   return (
