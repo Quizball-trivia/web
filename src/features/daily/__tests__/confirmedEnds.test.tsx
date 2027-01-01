@@ -409,6 +409,19 @@ it("the other dailies stop asking for the first item after a few tries, as they 
   expect(transport.open).toHaveBeenCalledTimes(4);
 });
 
+it("Money Drop: the next question keeps the 50/50 another tab used on it", async () => {
+  const open = view({ challengeType: "moneyDrop", itemCount: 3, items: [question(0), null, null], resolved: [false, false, false], reveals: [null, null, null], points: [null, null, null], run: { bank: 1000 } });
+  const placed = { ...open, version: 3, resolved: [true, false, false], reveals: [{ correctAnswerIndex: 0 }, null, null], run: { bank: 1000, manual: true } };
+  transport.act.mockResolvedValue({ attempt: placed, feedback: { kept: 1000, correctAnswerIndex: 0 } });
+  transport.open.mockResolvedValue({ attempt: { ...placed, version: 5, index: 1, items: [question(0), { ...question(1), hiddenAnswers: [1, 2] }, null], run: { bank: 1000, manual: true, fiftyUsed: true } } });
+  money(open);
+  await betAllOn(0);
+  await wait(6_000);
+  fireEvent.click(screen.getByRole("button", { name: /next question/i }));
+  await wait(50);
+  expect([...document.querySelectorAll(".line-through")].map((el) => el.textContent)).toEqual(expect.arrayContaining(["Gear United", "Nut City"]));
+});
+
 it("Money Drop: an idle second tab does not open the next question for the one who plays", async () => {
   const open = view({ challengeType: "moneyDrop", itemCount: 3, items: [question(0), null, null], resolved: [false, false, false], reveals: [null, null, null], points: [null, null, null], remainingMs: 2_000, run: { bank: 1000 } });
   transport.act.mockResolvedValue({ attempt: { ...open, version: 3, resolved: [true, false, false], reveals: [{ correctAnswerIndex: 0 }, null, null], run: { bank: 1000, manual: true } }, feedback: null, stale: true });

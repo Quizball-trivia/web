@@ -548,7 +548,9 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       finishRun(newMoney);
       return;
     }
-    const go = () => {
+    const go = (served?: DailyAttemptView) => {
+      // Opened in another tab already: with the lifelines used on it there.
+      const view = (served?.items[next] ?? null) as MoneyDropView | null;
       record();
       movedOnRef.current = null;
       setGoesOn(false);
@@ -560,8 +562,8 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       setHasConfirmed(false);
       setIsAnimating(false);
       setDroppedAnswers([]);
-      setHiddenAnswers([]);
-      setShowClue(false);
+      setHiddenAnswers(view?.hiddenAnswers ?? []);
+      setShowClue(Boolean(view?.clue));
       setTimeLeft(QUESTION_TIME);
       timeoutHandledRef.current = false;
     };
@@ -571,7 +573,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     // Not served: this result stays, and its button asks again.
     void verified.open(next).then((served) => {
       // Its time ran out before it got here.
-      if (served.state === "finished") { record(); finishRun(newMoney); } else go();
+      if (served.state === "finished") { record(); finishRun(newMoney); } else go(served);
     }, () => { advancingRef.current = false; });
   };
   // Keep the ref pointing at the latest handler so the timer's auto-advance
