@@ -216,9 +216,10 @@ export class MatchBuilder {
     return this.run((now) => ({ type: 'GUESS', side, value, now }));
   }
 
-  /** One whole duel without frames: both answer (the reveal comes at once), the result. */
+  /** One whole duel without frames: both answer (the reveal comes at once), the result. Both wrong: the extra question too. */
   duel(you: boolean, them: boolean): this {
-    return this.wait(2500).answer('player', you).wait(800).answer('opponent', them).wait(MCQ_REVEAL_MS).advance();
+    this.wait(2500).answer('player', you).wait(800).answer('opponent', them).wait(MCQ_REVEAL_MS).advance();
+    return this.state.battleStep === 'mcq' ? this.duel(you, them) : this;
   }
 
   shootout(opener: DuelSide): this {

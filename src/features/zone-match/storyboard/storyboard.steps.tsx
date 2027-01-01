@@ -80,9 +80,12 @@ type Build = (b: MatchBuilder) => MatchBuilder;
 const openQuestion = (zone: 'own' | 'centre' | 'opponent' = 'centre', kickoff: 'player' | 'opponent' = 'player'): Build => (b) =>
   b.intro(kickoff).patch((s) => ({ possession: { attacker: s.possession.attacker, zone } })).pick();
 
-/** Both answer, the reveal (frame 0), then the result (frame at 3 s). */
+/** Nobody right: the extra question is up. */
+const oneMore: Build = (b) => b.wait(2500).answer('player', false).wait(800).answer('opponent', false).wait(MCQ_REVEAL_MS).advance();
+
+/** Both answer, the reveal (frame 0), then the result (frame at 3 s). Both wrong: about the extra question. */
 const outcome = (you: boolean, them: boolean, zone: 'own' | 'centre' | 'opponent' = 'centre', kickoff: 'player' | 'opponent' = 'player'): Build => (b) =>
-  openQuestion(zone, kickoff)(b).wait(2500).answer('player', you).wait(800).answer('opponent', them).start().wait(MCQ_REVEAL_MS).advance().snap();
+  (you || them ? openQuestion(zone, kickoff)(b) : oneMore(openQuestion(zone, kickoff)(b))).wait(2500).answer('player', you).wait(800).answer('opponent', them).start().wait(MCQ_REVEAL_MS).advance().snap();
 
 /** Both right → the number question. */
 const toNumber: Build = (b) => b.intro('player').patch({ deck: { player: [], opponent: [] } }).pick().wait(2500).answer('player', true).wait(800).answer('opponent', true).wait(MCQ_REVEAL_MS).advance();
@@ -251,9 +254,12 @@ const FLOW: StoryStep[] = [
   { id: 'second-ball-room', chapter: '5', title: 'Second Ball · wrong at once → retry', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
     caption: 'With Second Ball in play the first wrong tap shakes red at once ("Second Ball · wrong · one more try") and stays struck; the retry (right here, at 2.6 s) locks with its own ✓. The rival\'s view does not change. Second Ball is only available in the legacy playstyle mode.',
     render: room({ build: (b) => openQuestion()(b).patch((s) => ({ played: { ...s.played, player: ['second-ball'] } })).wait(1500).start().wait(1000).answer('player', false).snap().wait(1600).answer('player', true).snap() }), loop: 7000 },
-  { id: 'they-answered', chapter: '5', title: 'Opponent answered first', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
-    caption: 'They lock first: you see "answered" by their name, the rival\'s side sees their own locked pick.',
-    render: room({ build: (b) => openQuestion()(b).wait(2000).answer('opponent', false).start(), freezeAt: 0 }) },
+  { id: 'they-answered', chapter: '5', title: 'Opponent answered first · wrong', status: 'live', file: `${F.stage} (McqPanel) + RivalResultPop.tsx`, dual: true,
+    caption: 'While you think, their answer shows the moment they tap (owner 2027-01-01): a red ✗ and their time pop over their player and settle on their name and their chip. Which option they tapped waits for the reveal.',
+    render: room({ build: (b) => openQuestion()(b).wait(3000).start().wait(1200).answer('opponent', false).snap() }), loop: 6000 },
+  { id: 'they-answered-right', chapter: '5', title: 'Opponent answered first · right', status: 'live', file: `${F.stage} (McqPanel) + RivalResultPop.tsx`, dual: true,
+    caption: 'The same with a green ✓: you need a right answer now.',
+    render: room({ build: (b) => openQuestion()(b).wait(3000).start().wait(1200).answer('opponent', true).snap() }), loop: 6000 },
   { id: 'out-advance', chapter: '5', title: 'Reveal → you right, they wrong · advance', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
     caption: 'Reveal (3 s: both picks shown), then the result: the attacker dribbles past and moves one zone forward; the reason arrow along the pitch.',
     render: room({ build: outcome(true, false) }), loop: 9000 },
@@ -273,8 +279,11 @@ const FLOW: StoryStep[] = [
   { id: 'out-stolen-goal', chapter: '5', title: 'Steal near your goal · stolen goal', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'Attacking from your own half, you miss and they are right: they steal it and score at once (6 s).',
     render: room({ build: outcome(false, true, 'own') }), loop: 12000 },
-  { id: 'out-both-wrong', chapter: '5', title: 'Both wrong · loose ball', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
-    caption: 'Nobody right: the ball squirts loose and changes hands where it was lost.',
+  { id: 'one-more', chapter: '5', title: 'Both wrong → one more question', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
+    caption: 'Nobody right (owner 2027-01-01): "Nobody got it! One more question", a new one from the same category with the ball where it was. Here you get it.',
+    render: room({ build: (b) => openQuestion()(b).wait(2500).answer('player', false).start().wait(800).answer('opponent', false).snap().wait(MCQ_REVEAL_MS).advance().snap().wait(3500).answer('opponent', false).snap().wait(900).answer('player', true).snap().wait(MCQ_REVEAL_MS).advance().snap() }), loop: 13000 },
+  { id: 'out-both-wrong', chapter: '5', title: 'Both wrong twice · loose ball', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
+    caption: 'Nobody right about the extra question either: the ball squirts loose and changes hands where it was lost.',
     render: room({ build: outcome(false, false) }), loop: 9000 },
   { id: 'out-shot-stopped', chapter: '5', title: 'Shot · you wrong, they right · stopped', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'Your shot, but the keeper is right and you are not: they win it and break.',

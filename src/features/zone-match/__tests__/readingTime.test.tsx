@@ -95,3 +95,16 @@ it("the round stays while its kick is in the air", () => {
   const so = (length: number, step: string) => ({ kicks: Array(length).fill(null), step }) as never;
   expect([penaltyRound(so(1, "battle")), penaltyRound(so(2, "kick")), penaltyRound(so(2, "mcq"))]).toEqual([1, 1, 2]);
 });
+
+it("the extra question says why it is there while it is read, and keeps its name after", async () => {
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop })) as never;
+  const mcq = LAB_ENTRIES.find((e) => e.id === "q-right")!.question!.state(0, 0).mcq!;
+  const state = { ...IDLE, stage: "play", duelNo: 1, battleStep: "mcq", advanceAt: MCQ_READ_MS + MCQ_MS, mcq: { ...mcq, extra: true }, possession: { attacker: "player", zone: "centre" } } as unknown as MatchState;
+  const client = new QueryClient();
+  const at = (now: number, over: object = {}) => <QueryClientProvider client={client}><ZoneMatchStage state={{ ...state, ...over } as MatchState} now={now} player={seat("You")} opponent={seat("Them")} muted onToggleMute={noop} onQuit={noop} onAnswer={noop} onGuess={noop} onChooseCard={noop} onLiveCard={noop} onReaction={noop} onHomeCategory={noop} onPickCategory={noop} /></QueryClientProvider>;
+  const { container, rerender } = render(at(0));
+  expect(container.querySelector("[data-zm-one-more]")?.textContent).toContain("Nobody got it!");
+  expect(container.querySelector("[data-zm-category-banner]")?.textContent).toContain("One more question");
+  rerender(at(0, { mcq }));
+  expect(container.querySelector("[data-zm-category-banner]")?.textContent).not.toContain("One more question");
+});

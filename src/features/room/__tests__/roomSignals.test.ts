@@ -7,11 +7,22 @@ describe('what the rival is doing right now', () => {
     const seen = ([
       { kind: 'touch', key: 3, categoryId: 'a' }, { kind: 'touch', key: 3, categoryId: 'b' }, { kind: 'answered', key: 8 }, { kind: 'typing', key: 2 },
     ] as RoomSignal[]).reduce(withSignal, NO_SIGNALS);
-    expect(seen).toEqual({ touch: { key: 3, categoryId: 'b' }, answered: 8, typing: 2, guessed: null });
+    expect(seen).toEqual({ touch: { key: 3, categoryId: 'b' }, answered: 8, result: null, typing: 2, guessed: null });
     expect(withSignal(seen, { kind: 'touch', key: 3, categoryId: null }).touch).toBeNull();
     // A repeat, or a kind this build does not know, redraws nothing.
     expect(withSignal(seen, { kind: 'answered', key: 8 })).toBe(seen);
     expect(withSignal(seen, { kind: 'dancing', key: 1 } as unknown as RoomSignal)).toBe(seen);
+  });
+});
+
+describe("how the rival's answer went", () => {
+  it('belongs to the question it was for, and a repeat without it takes nothing back', () => {
+    const wrong = withSignal(NO_SIGNALS, { kind: 'answered', key: 8, right: false, ms: 2300 });
+    expect(wrong).toMatchObject({ answered: 8, result: { key: 8, right: false, ms: 2300 } });
+    expect(withSignal(wrong, { kind: 'answered', key: 8 })).toBe(wrong);
+    expect(withSignal(wrong, { kind: 'answered', key: 8, right: false, ms: 2300 })).toBe(wrong);
+    // The next question's answer, from a server that says only that it was made.
+    expect(withSignal(wrong, { kind: 'answered', key: 9 })).toMatchObject({ answered: 9, result: null });
   });
 });
 

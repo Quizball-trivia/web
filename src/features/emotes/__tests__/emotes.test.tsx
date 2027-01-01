@@ -19,7 +19,7 @@ vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t
 import { AUCTION2_REACTIONS } from '@/features/auction2/types';
 import { MatchEmotes } from '../MatchEmotes';
 import { EMOTES, EMOTE_LINES, EMOTE_FACES, EMOTE_TEXT } from '../emotes';
-import { emotePlaceOf } from '@/features/zone-match/emotePlace';
+import { emotePlaceOf, emoteSpot } from '@/features/zone-match/emotePlace';
 import { EMOTE_PLACES, GENERAL_EMOTES, SUGGESTED, emotesAt, type EmotePlace } from '../places';
 
 const say = (event: string, data: unknown) => act(() => { for (const handler of [...(wire.handlers.get(event) ?? [])]) handler(data); });
@@ -69,6 +69,30 @@ describe('Dark Arts emotes in a match', () => {
       expect(shown('me')).toBe('robbed');
       act(() => { vi.advanceTimersByTime(4_000); });
       expect(button()?.closest('.invisible') ?? null).not.toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('Kick Off: the button keeps its one place wherever the players are, and waits there while his words are up', () => {
+    vi.useFakeTimers();
+    try {
+      const spot = emoteSpot(true, false);
+      const view = render(<MatchEmotes source="room" matchId="m1" place="kickoffGoal" selfUserId="me" spot={spot} />);
+      owned(['robbed']);
+      const holder = () => document.querySelector<HTMLElement>('[data-emote-spot]')!;
+      const before = holder().className;
+      expect(before).toContain('right-2');
+      const figure = document.querySelector<HTMLElement>('[data-hud-figure="player"]')!;
+      figure.getBoundingClientRect = () => ({ left: 20, right: 50, top: 300, bottom: 350, width: 30, height: 50 }) as DOMRect;
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(holder().className).toBe(before);
+      expect(holder().getAttribute('style')).toBeNull();
+      emote('me', 'robbed');
+      expect(holder()).toContainElement(button());
+      expect(holder().className).toContain('pointer-events-none');
+      act(() => { vi.advanceTimersByTime(8_000); });
+      expect(holder().className).toBe(before);
+      view.rerender(<MatchEmotes source="room" matchId="m1" place="kickoffGoal" selfUserId="me" spot={spot} covered />);
+      expect(holder().className).toContain('invisible');
     } finally { vi.useRealTimers(); }
   });
 
