@@ -4,6 +4,7 @@ import { buildTimeline, type TacticsGoalDef } from "../../lib/tacticsEngine";
 import { GgtLegend } from "../guessTheGoalUi";
 import { TacticsBoard2D } from "../TacticsBoard2D";
 
+vi.mock("@/hooks/useIsDesktop", () => ({ useIsDesktop: () => false }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "id" }) }));
 
 it("shows Indonesian replay labels and goal celebration, with actions described as movements", () => {

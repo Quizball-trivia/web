@@ -4,6 +4,8 @@ import { buildTimeline, type TacticsGoalDef, type TacticsStrike } from '../../li
 import { GGT_STRIKE_WORDS } from '../guessTheGoalUi';
 import { TacticsBoard2D } from '../TacticsBoard2D';
 
+const screen = vi.hoisted(() => ({ large: false }));
+vi.mock('@/hooks/useIsDesktop', () => ({ useIsDesktop: () => screen.large }));
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'ka' }) }));
 
 const goal = (strike?: TacticsStrike): TacticsGoalDef => ({
@@ -31,8 +33,6 @@ it('every way to strike has a word in every language', () => {
 
 it('a phone sees the move close up, a large screen the whole pitch', () => {
   const box = () => { const it = goal(); const { container, unmount } = render(<TacticsBoard2D goal={it} timeline={buildTimeline(it)} t={1} goalFlash={false} />); const said = container.querySelector('svg')!.getAttribute('viewBox')!.split(' ').map(Number); unmount(); return said[2]!; };
-  const screen = (large: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: large, addEventListener: () => undefined, removeEventListener: () => undefined }));
-  screen(false); expect(box()).toBeLessThan(80);
-  screen(true); expect(box()).toBeCloseTo(113.6);
-  vi.unstubAllGlobals();
+  expect(box()).toBeLessThan(80);
+  screen.large = true; expect(box()).toBeCloseTo(113.6); screen.large = false;
 });
