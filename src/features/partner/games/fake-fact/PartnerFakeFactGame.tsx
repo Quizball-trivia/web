@@ -11,7 +11,7 @@ import { PartnerApiError } from "../../api/partnerApiClient";
 import { PartnerGameIntro } from "../../game-kit/PartnerGameIntro";
 import { PaperButton } from "../../game-kit/play/PaperButton";
 import { PlayFrame } from "../../game-kit/play/PlayFrame";
-import { toPartnerLocale } from "../../partnerCopy";
+import { partnerCopy, toPartnerLocale } from "../../partnerCopy";
 import { serverOffset } from "../quiz-board/quizBoardApi";
 import type { PartnerGameScreenProps } from "../../game-kit/types";
 import type { FakeFactState } from "./fakeFactPartner.types";
@@ -247,7 +247,7 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
       steps={{ index: cardIndex, marks }}
       score={isTold ? play.score : play.score - (settled?.points ?? 0)}
       scoreTestId="ff-score"
-      scoreLabel={copy.pointsTotal(play.score)}
+      scoreLabel={partnerCopy(toPartnerLocale(locale)).pointsLabel}
       locale={toPartnerLocale(locale)}
       clock={card && opened === card.id ? { left: onCard ? seconds ?? play.cardSeconds : 0, total: play.cardSeconds, stopped: !onCard, key: cardIndex } : null}
       data-testid="ff-play"

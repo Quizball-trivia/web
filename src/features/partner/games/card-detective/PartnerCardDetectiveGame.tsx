@@ -11,7 +11,7 @@ import { PartnerApiError } from "../../api/partnerApiClient";
 import { PartnerGameIntro } from "../../game-kit/PartnerGameIntro";
 import { AnswerBar } from "../../game-kit/play/AnswerBar";
 import { PlayFrame, Rays } from "../../game-kit/play/PlayFrame";
-import { toPartnerLocale } from "../../partnerCopy";
+import { partnerCopy, toPartnerLocale } from "../../partnerCopy";
 import type { PartnerGameScreenProps } from "../../game-kit/types";
 import type { CdPlayState } from "./cardDetectivePartner.types";
 import { useCardDetectiveCopy } from "./cardDetectivePartnerCopy";
@@ -102,6 +102,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
       }
       if (dealNext) {
         setGuessText("");
+        setMisses(0);
         setPhase(state.current ? "deal" : "result");
       }
     },
@@ -187,6 +188,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
         setShown(null);
         // A name typed while the last answer was on its way is not for this card.
         setGuessText("");
+        setMisses(0);
         setPhase("deal");
       }, solved ? 1600 : 2400);
     },
@@ -291,7 +293,7 @@ export function PartnerCardDetectiveGame({ api, onFinished, onExit }: PartnerGam
   const at = Math.max(0, (play?.resolved.length ?? 0) - (shown ? 1 : 0));
 
   return (
-    <PlayFrame onBack={() => setShowQuit(true)} backLabel={copy.quit} steps={{ index: at, marks }} score={play?.score ?? 0} scoreTestId="cd-score" scoreLabel={copy.pointsTotal(play?.score ?? 0)} locale={toPartnerLocale(locale)} data-testid="cd-play">
+    <PlayFrame onBack={() => setShowQuit(true)} backLabel={copy.quit} steps={{ index: at, marks }} score={play?.score ?? 0} scoreTestId="cd-score" scoreLabel={partnerCopy(toPartnerLocale(locale)).pointsLabel} locale={toPartnerLocale(locale)} data-testid="cd-play">
       <div className="relative flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:grid-cols-[400px_minmax(0,440px)] lg:content-center lg:items-center lg:justify-center lg:gap-16">
         <div className="contents lg:order-2 lg:flex lg:flex-col lg:gap-5">
           {!shown && current ? <WorthMeter key={current.ref} points={current.points} start={play?.startPoints ?? 100} label={copy.cardPoints(current.points)} /> : <div className="h-6 shrink-0 lg:hidden" />}
