@@ -95,7 +95,7 @@ export function TrainingMatchProvider({
 
   // Use the real category catalog and artwork. The pool is no longer shuffled:
   // the tutorial scripts the displayed positions, not fake category content.
-  const banCategories = useMemo(() => {
+  const freshCategories = useMemo(() => {
     if (banCategoriesOverride) {
       return banCategoriesOverride.slice(0, BAN_CATEGORY_COUNT);
     }
@@ -112,6 +112,10 @@ export function TrainingMatchProvider({
     if (items.length === 0) return [];
     return items.slice(0, BAN_CATEGORY_COUNT);
   }, [banCategoriesOverride, banCategoriesFallback, categoriesData, categoriesError]);
+  // While they load again (another language), or when that fails, the match goes on with the categories and questions it has.
+  const [lastCategories, setLastCategories] = useState(freshCategories);
+  if (freshCategories.length >= BAN_CATEGORY_COUNT && freshCategories !== lastCategories) setLastCategories(freshCategories);
+  const banCategories = freshCategories.length >= BAN_CATEGORY_COUNT || lastCategories.length < BAN_CATEGORY_COUNT ? freshCategories : lastCategories;
 
   // In ranked, both bans leave one category. Preload the two scripted
   // survivors and use their real published MCQs for the corresponding halves.
@@ -147,7 +151,6 @@ export function TrainingMatchProvider({
     firstHalfQuestions: firstHalfQuery.data?.items ?? [],
     secondHalfQuestions: secondHalfQuery.data?.items ?? [],
   }), [firstHalfCategory, firstHalfQuery.data?.items, secondHalfCategory, secondHalfQuery.data?.items]);
-  // While the questions load again (another language), the match goes on with the ones it has.
   const [lastPool, setLastPool] = useState(freshPool);
   if (freshPool && freshPool !== lastPool) setLastPool(freshPool);
   const categoryQuestionPool = freshPool ?? lastPool;

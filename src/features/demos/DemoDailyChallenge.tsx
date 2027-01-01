@@ -30,7 +30,7 @@ const GAMES = {
   passChain: () => import("@/features/daily/PassChainGame").then((m) => m.PassChainGame),
   statSniper: () => import("@/features/daily/StatSniperGame").then((m) => m.StatSniperGame),
 };
-const Wait = () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" />;
+const Wait = () => <div data-practice-loading className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" />;
 const MoneyDropGame = dynamic(GAMES.moneyDrop, { ssr: false, loading: Wait });
 const ClueGame = dynamic(GAMES.clues, { ssr: false, loading: Wait });
 const CountdownGame = dynamic(GAMES.countdown, { ssr: false, loading: Wait });

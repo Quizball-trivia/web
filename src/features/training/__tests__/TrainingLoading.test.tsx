@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TrainingMatchScreen } from '../TrainingMatchScreen';
+import { useTraining } from '../TrainingMatchProvider';
 import { TRAINING_QUESTIONS } from '../data/trainingQuestions';
 
 const mocks = vi.hoisted(() => ({
@@ -14,7 +15,7 @@ vi.mock('../hooks/useTrainingCompletion', () => ({ useTrainingCompletion: () => 
 vi.mock('../hooks/useTrainingTooltips', () => ({ useTrainingTooltips: () => ({ isPaused: false, activeTooltip: null }) }));
 vi.mock('../hooks/useTrainingMatch', () => ({ useTrainingMatch: (paused: boolean, questions?: Array<{ prompt: string }>) => { mocks.pause(paused); mocks.played(questions?.[0]?.prompt); return { state: { stage: 'matchmaking' } }; } }));
 vi.mock('../lib/trainingRealtimeSim', () => ({ resetTrainingMatch: vi.fn() }));
-vi.mock('../components/TrainingMatchmakingStage', () => ({ TrainingMatchmakingStage: () => <div>Tutorial running</div> }));
+vi.mock('../components/TrainingMatchmakingStage', () => ({ TrainingMatchmakingStage: function Stage() { const { banCategories } = useTraining(); return <><div>Tutorial running</div><p>{`Categories: ${banCategories.map((c) => c.slug).join(' ')}`}</p></>; } }));
 vi.mock('../components/TrainingShowdownStage', () => ({ TrainingShowdownStage: () => null }));
 vi.mock('../components/TrainingBanningStage', () => ({ TrainingBanningStage: () => null }));
 vi.mock('../components/TrainingPlayingStage', () => ({ TrainingPlayingStage: () => null }));
@@ -55,7 +56,9 @@ describe('tutorial loading recovery', () => {
     const view = render(<TrainingMatchScreen {...props} />);
     expect(mocks.played).toHaveBeenLastCalledWith('In English');
     mocks.questions.mockReturnValue(pending());
+    mocks.categories.mockReturnValue({ ...pending(), isError: true, isFetched: true, isFetching: false, refetch: mocks.refetchCategories });
     view.rerender(<TrainingMatchScreen {...props} />);
+    expect(screen.getByText('Categories: premier-league world-cup champios-leage')).toBeInTheDocument();
     expect(mocks.played).toHaveBeenLastCalledWith('In English');
     act(() => vi.advanceTimersByTime(60_000));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

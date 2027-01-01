@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -32,15 +33,18 @@ it("keeps the round on screen while another language loads, and forgets a set th
   expect(screen.getByText("Türkçe")).toBeInTheDocument();
 });
 
-it("says when another language does not come, and gives it when it does", async () => {
+it("says when another language does not come, while the round goes on where it was", async () => {
   const load = vi.fn<() => Promise<string>>().mockResolvedValueOnce("English").mockRejectedValueOnce(new Error("offline")).mockResolvedValue("ქართული");
-  const view = (id: string) => <PracticeSet id={id} load={load} onExit={vi.fn()}>{(set) => <p>{set}</p>}</PracticeSet>;
+  function Round({ set }: { set: string }) { const [n, setN] = useState(0); return <button type="button" onClick={() => setN(n + 1)}>{`${set} ${n}`}</button>; }
+  const view = (id: string) => <PracticeSet id={id} load={load} onExit={vi.fn()}>{(set) => <Round set={set} />}</PracticeSet>;
   const { rerender } = render(view("en"));
-  expect(await screen.findByText("English")).toBeInTheDocument();
+  fireEvent.click(await screen.findByText("English 0"));
   rerender(view("ka"));
   expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(screen.getByText("English 1")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "common.tryAgain" }));
-  expect(await screen.findByText("ქართული")).toBeInTheDocument();
+  expect(await screen.findByText("ქართული 1")).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it("a load that hangs gets a way out, then an end; a set that still comes is played", async () => {

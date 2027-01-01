@@ -47,3 +47,16 @@ it("asks which question of the attack is meant, and sends that one", async () =>
   expect(post).toHaveBeenCalledOnce();
   expect(post.mock.calls[0][2]).toMatchObject({ game: "free-kicks", context: "round-1", ref: "q1", kind: "question_wrong" });
 });
+
+it("a live question whose time is over stays on screen until the server says what follows, never one of the prototype's", async () => {
+  vi.useFakeTimers();
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  api.current.mockReset().mockResolvedValueOnce(stateOf(1, "q1")).mockImplementation(() => new Promise(() => {}));
+  render(<QueryClientProvider client={new QueryClient()}><FinalThird live /></QueryClientProvider>);
+  await pass(4_000);
+  expect(screen.getByText(QUESTIONS.q1)).toBeInTheDocument();
+  for (let i = 0; i < 12; i += 1) await pass(3_000);
+  expect(api.current).toHaveBeenCalledTimes(2);
+  expect(screen.getByText(QUESTIONS.q1)).toBeInTheDocument();
+  expect(document.body.textContent).not.toContain("2031");
+});

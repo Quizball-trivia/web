@@ -594,8 +594,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
 
   const demoQuestion: TriviaQuestion = trivia[qIndex % trivia.length];
   const effectiveBalance = live ? (wallet?.coins ?? 0) : sample ? sample.wallet.coins : balance;
-  const question: TriviaQuestion = live && liveQuestion
-    ? { id: liveQuestion.id, q: liveQuestion.q, options: liveQuestion.options, answer: liveQuestion.answer, difficulty: 'medium' }
+  // Its time is over and the server is asked what follows: the question stays as it was. A live round never shows one of the prototype's.
+  const [lastLive, setLastLive] = useState(liveQuestion);
+  if (liveQuestion && liveQuestion !== lastLive) setLastLive(liveQuestion);
+  const shownLive = liveQuestion ?? lastLive;
+  const question: TriviaQuestion = live && shownLive
+    ? { id: shownLive.id, q: shownLive.q, options: shownLive.options, answer: shownLive.answer, difficulty: 'medium' }
     : demoQuestion;
   const mult = STATE_MULTS[openCount];
   const goalPct = Math.round(((openCount - 1) / openCount) * 100);

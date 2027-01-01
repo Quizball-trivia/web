@@ -8,7 +8,7 @@ import { findDemoMode } from "@/features/demos/demoModes";
 import { isFifaSlug } from "@/features/fifa-universe/registry";
 
 // Each engine is a file of its own: a visitor who plays one round downloads that one, without the other games or their questions.
-const Wait = () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" />;
+const Wait = () => <div data-practice-loading className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" />;
 const CoinSampleView = dynamic(() => import("@/features/coin-samples/CoinSampleView").then((m) => m.CoinSampleView), { ssr: false, loading: Wait });
 const DemoDailyChallenge = dynamic(() => import("@/features/demos/DemoDailyChallenge").then((m) => m.DemoDailyChallenge), { ssr: false, loading: Wait });
 const DemoTraining = dynamic(() => import("@/features/demos/DemoTraining").then((m) => m.DemoTraining), { ssr: false, loading: Wait });
