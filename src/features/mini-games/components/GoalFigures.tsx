@@ -10,6 +10,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { drawFigure, type Body } from '@/features/auction2/figure';
 import { clamp, CONTACT, drawStrike, ease, meeting } from '@/features/auction2/strike';
+import type { BoardView } from '../lib/boardView';
 import { easeInOut, sampleTimeline, type TacticsGoalDef, type TacticsSample, type Timeline } from '../lib/tacticsEngine';
 
 const L = 105;
@@ -91,7 +92,7 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
   ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 0.35; ctx.strokeStyle = '#111111'; ctx.stroke();
 }
 
-export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef; timeline: Timeline; t: number; view: { pad: number; width: number } }) {
+export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef; timeline: Timeline; t: number; view: BoardView }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const before = useRef<{ goal: TacticsGoalDef; t: number; bodies: Map<string, Man> } | null>(null);
   const redraw = useRef<() => void>(() => undefined);
@@ -105,10 +106,10 @@ export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef;
       const height = Math.round(element.clientHeight * Math.min(2, window.devicePixelRatio || 1));
       if (width === 0) return;
       if (element.width !== width || element.height !== height) { element.width = width; element.height = height; }
-      const scale = width / view.width;
+      const scale = width / view.w;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      ctx.setTransform(scale, 0, 0, scale, view.pad * scale, view.pad * scale);
+      ctx.setTransform(scale, 0, 0, scale, -view.x * scale, -view.y * scale);
       let last = before.current;
       if (!last || last.goal !== goal || t < last.t || t - last.t > JUMP_S) {
         // So that nobody stands wrong after a jump, the moment before it is looked at first.
@@ -125,7 +126,7 @@ export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef;
     };
     redraw.current = draw;
     draw();
-  }, [goal, timeline, t, view.pad, view.width]);
+  }, [goal, timeline, t, view]);
 
   useEffect(() => {
     if (!canvas.current || typeof ResizeObserver === 'undefined') return;
