@@ -82,9 +82,9 @@ function Stage() {
   useEffect(() => {
     if (spare) return;
     if (!known) return tellStudio({ type: "error", message: "There is no such screen any more.", turn });
-    // Its code loads by itself, after this page: it is there once it has drawn something.
+    // Its code loads by itself, after this page: it is there once it has drawn something, and the questions of a practice round after that.
     const look = window.setInterval(() => {
-      if (box.current && !box.current.firstElementChild) return;
+      if (box.current && (!box.current.firstElementChild || box.current.querySelector("[data-practice-loading]"))) return;
       window.clearInterval(look);
       if (!box.current) return; // It broke, and the page says so in its place.
       quietFrom.current = performance.now() + 2_500;

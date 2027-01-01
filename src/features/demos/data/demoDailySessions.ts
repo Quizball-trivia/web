@@ -1,9 +1,9 @@
 import { normalizeAnswer } from "@/lib/answerMatching";
 import { arabicDemoAliases, arabicDemoName } from "./arabicDemoNames";
-import { missingXiMatches } from "@/features/game-mode-lab/data/missingXi";
-import { CHAIN_PLAYERS, CHAIN_PUZZLES, findChainPlayer, getPlayer, shareClub, solve } from "@/features/mini-games/data/passChain";
+import { loadPracticeQuestions } from "@/features/coin-samples/practiceSets";
+import { sampleGameQuestions, takeFromBank } from "@/features/coin-samples/questionBank";
+import type { ChainPlayer } from "@/features/mini-games/data/passChain";
 import type { PassChainLinkResult, PassChainPlayer } from "@/lib/domain/dailyChallenge";
-import { getSniperRounds } from "@/features/mini-games/data/statSniper";
 import type {
   CardDetectiveSession,
   DailyChallengeSession,
@@ -12,11 +12,8 @@ import type {
   MoneyDropSession,
 } from "@/lib/domain/dailyChallenge";
 import type { Locale } from "@/lib/i18n/messages";
-import { getI18nText } from "@/lib/utils/i18n";
-import { getPoolSessions } from "./demoPoolSessions";
+import type { PoolSessions } from "./demoPoolSessions";
 import type { FifaCardsSession } from "@/lib/domain/dailyChallenge";
-import { FIFA_CARDS, PLAYABLE_EDITIONS } from "@/features/mini-games/data/guessFifaCard";
-import { DEMO_QUESTIONS } from "./demoQuestions";
 
 type L = Locale;
 /** The labels here sit on real demo content, which stays out of French: fr reads English. */
@@ -498,7 +495,7 @@ const pick = (locale: L, en: ExtraKey, ka: string): string => {
 };
 
 /** The pool's questions have no French; its session names and one-line rules do, so English game names stay off French pages. */
-function frenchPoolLabels(pool: ReturnType<typeof getPoolSessions>): ReturnType<typeof getPoolSessions> {
+function frenchPoolLabels(pool: PoolSessions): PoolSessions {
   return {
     trueFalse: { ...pool.trueFalse, title: "Vrai ou faux", description: "Dis si chaque affirmation de foot est vraie ou fausse" },
     clues: { ...pool.clues, title: "Qui suis-je ?", description: "Devine le joueur avec les indices : moins d’indices, plus de points" },
@@ -510,7 +507,9 @@ function frenchPoolLabels(pool: ReturnType<typeof getPoolSessions>): ReturnType<
   };
 }
 
-function moneyDropSession(locale: L): MoneyDropSession {
+/** Ten of the practice questions, easy ones first: the sneak peek plays the first five. */
+async function moneyDropSession(locale: L): Promise<MoneyDropSession> {
+  const questions = sampleGameQuestions(takeFromBank(await loadPracticeQuestions(), { easy: 4, medium: 4, hard: 2 }), locale);
   return {
     challengeType: "moneyDrop",
     title: pick(locale, "Money Drop", "ფულის ვარდნა"),
@@ -519,18 +518,10 @@ function moneyDropSession(locale: L): MoneyDropSession {
       "Answer correctly to protect your money",
       "უპასუხე სწორად, რომ დაიცვა შენი თანხა",
     ),
-    questionCount: 10,
+    questionCount: questions.length,
     secondsPerQuestion: 20,
     startingMoney: 1000,
-    questions: DEMO_QUESTIONS.slice(0, 10).map((q) => ({
-      id: q.id,
-      category: getI18nText(q.category, locale),
-      difficulty: q.difficulty,
-      prompt: getI18nText(q.prompt, locale),
-      options: q.options.map((option) => getI18nText(option, locale)),
-      correctAnswerIndex: q.correctIndex,
-      clue: null,
-    })),
+    questions: questions.map((q) => ({ id: q.id, category: q.categoryName, difficulty: q.difficulty, prompt: q.prompt, options: q.options, correctAnswerIndex: q.correctIndex, clue: null })),
   };
 }
 
@@ -759,10 +750,11 @@ function footballLogicSession(locale: L): FootballLogicSession {
   };
 }
 
-const toDemoChainPlayer = (p: (typeof CHAIN_PLAYERS)[number], locale: Locale): PassChainPlayer => ({ id: p.id, name: locale === "ar" ? arabicDemoName(p.name) : p.name, clubs: p.clubs, imageUrl: null });
+const toDemoChainPlayer = (p: ChainPlayer, locale: Locale): PassChainPlayer => ({ id: p.id, name: locale === "ar" ? arabicDemoName(p.name) : p.name, clubs: p.clubs, imageUrl: null });
 
 /** Demo chains resolve client-side against the prototype's small graph; the real daily asks the API. */
 export async function resolveDemoPassChainLink(fromPlayerId: string, text: string, targetId: string, locale: Locale = "en"): Promise<PassChainLinkResult> {
+  const { CHAIN_PLAYERS, findChainPlayer, getPlayer, shareClub } = await import("@/features/mini-games/data/passChain");
   const from = getPlayer(fromPlayerId);
   const target = getPlayer(targetId);
   const candidate = findChainPlayer(text) ?? (locale === "ar" && CHAIN_PLAYERS.find((player) =>
@@ -776,7 +768,8 @@ export async function resolveDemoPassChainLink(fromPlayerId: string, text: strin
   return { status: "linked", player: toDemoChainPlayer(candidate, locale), viaClub: via, viaKind: "club", reachesTarget: Boolean(toTarget), targetClub: toTarget, targetKind: toTarget ? "club" : null };
 }
 
-function statSniperSession(locale: Locale): DailyChallengeSession {
+async function statSniperSession(locale: Locale): Promise<DailyChallengeSession> {
+  const { getSniperRounds } = await import("@/features/mini-games/data/statSniper");
   const rounds = getSniperRounds(locale);
   return {
     challengeType: "statSniper",
@@ -788,7 +781,8 @@ function statSniperSession(locale: Locale): DailyChallengeSession {
   };
 }
 
-function passChainSession(locale: Locale): DailyChallengeSession {
+async function passChainSession(locale: Locale): Promise<DailyChallengeSession> {
+  const { CHAIN_PLAYERS, CHAIN_PUZZLES, getPlayer, shareClub, solve } = await import("@/features/mini-games/data/passChain");
   const puzzles = CHAIN_PUZZLES.slice(0, 2).map((puzzle, index) => {
     const start = getPlayer(puzzle.startId)!;
     const target = getPlayer(puzzle.endId)!;
@@ -828,7 +822,8 @@ const ARABIC_TEAM_NAMES: Record<string, string> = {
 };
 const teamLabel = (locale: Locale, name: string) => locale === "ar" ? ARABIC_TEAM_NAMES[name] ?? name : locale === "id" ? INDONESIAN_TEAM_NAMES[name] ?? name : locale === "it" ? ITALIAN_TEAM_NAMES[name] ?? name : name;
 
-function missingXiSession(locale: Locale): DailyChallengeSession {
+async function missingXiSession(locale: Locale): Promise<DailyChallengeSession> {
+  const { missingXiMatches } = await import("@/features/game-mode-lab/data/missingXi");
   // Prototype squads until the demo pool carries missing_xi rows.
   return {
     challengeType: "missingXi",
@@ -858,32 +853,25 @@ function missingXiSession(locale: Locale): DailyChallengeSession {
   };
 }
 
-export function buildDemoDailySession(
-  type: DailyChallengeType,
-  locale: Locale,
-): DailyChallengeSession {
-  // Sessions come from the real published question pool (demoPoolSessions)
-  // wherever the pool has native content for the type. moneyDrop keeps the
-  // pool MCQ fixture; footballLogic keeps curated club riddles because the
-  // pool's footballLogic rows still carry placeholder images.
-  const pool = locale === "fr" ? frenchPoolLabels(getPoolSessions(locale)) : getPoolSessions(locale);
+/**
+ * The bundled sample of one daily game, and with it only the data of that game. The seven pool types come from the real
+ * question pool (demoPoolSessions); Football Logic keeps curated club riddles, because the pool's rows still carry
+ * placeholder pictures.
+ */
+export async function loadDemoDailySession(type: DailyChallengeType, locale: Locale): Promise<DailyChallengeSession> {
   switch (type) {
+    case "trueFalse":
+    case "clues":
+    case "countdown":
+    case "putInOrder":
+    case "imposter":
+    case "careerPath":
+    case "highLow": {
+      const pool = (await import("./demoPoolSessions")).getPoolSessions(locale);
+      return (locale === "fr" ? frenchPoolLabels(pool) : pool)[type];
+    }
     case "moneyDrop":
       return moneyDropSession(locale);
-    case "trueFalse":
-      return pool.trueFalse;
-    case "clues":
-      return pool.clues;
-    case "countdown":
-      return pool.countdown;
-    case "putInOrder":
-      return pool.putInOrder;
-    case "imposter":
-      return pool.imposter;
-    case "careerPath":
-      return pool.careerPath;
-    case "highLow":
-      return pool.highLow;
     case "footballLogic":
       return footballLogicSession(locale);
     case "fifaCards": // replaced by Card Detective; the type only lives on for completion history
@@ -903,7 +891,8 @@ export function buildDemoDailySession(
  * of each playable edition, ten in total. Faces use the proxy's dataset
  * allowlist (no signature needed for bundled cards).
  */
-function fifaCardsSession(locale: Locale): FifaCardsSession {
+async function fifaCardsSession(locale: Locale): Promise<FifaCardsSession> {
+  const { FIFA_CARDS, PLAYABLE_EDITIONS } = await import("@/features/mini-games/data/guessFifaCard");
   const cards = PLAYABLE_EDITIONS
     .map((edition) => FIFA_CARDS.filter((card) => card.edition === edition).sort((a, b) => b.overall - a.overall)[0])
     .filter((card) => card != null)
@@ -934,8 +923,8 @@ function fifaCardsSession(locale: Locale): FifaCardsSession {
 }
 
 /** Demo Card Detective round: the same ten bundled cards as the FIFA Cards demo, with the daily's clue prices. */
-function cardDetectiveSession(locale: Locale): CardDetectiveSession {
-  const base = fifaCardsSession(locale);
+async function cardDetectiveSession(locale: Locale): Promise<CardDetectiveSession> {
+  const base = await fifaCardsSession(locale);
   return {
     challengeType: "cardDetective",
     title: pick(locale, "Card Detective", "ბარათის დეტექტივი"),
@@ -946,64 +935,4 @@ function cardDetectiveSession(locale: Locale): CardDetectiveSession {
     wrongGuessCost: 15,
     cards: base.cards,
   };
-}
-
-/**
- * Sneak-peek lengths for the public game pages: one complete unit of the
- * mechanic (a squad, a puzzle, a round) or a handful of questions — enough to
- * understand the format, short enough to finish in a minute. Count fields are
- * kept consistent with the sliced content so every engine's progress UI is right.
- */
-const PEEK_QUESTIONS = 5;
-// The page copy promises ten numbers a day; the bundled bank holds exactly ten.
-const PEEK_SNIPER_QUESTIONS = 10;
-const PEEK_CLUES = 2;
-const PEEK_CAREER_PATHS = 3;
-const PEEK_CARDS = 2;
-
-export function toSneakPeekSession(session: DailyChallengeSession): DailyChallengeSession {
-  switch (session.challengeType) {
-    case "moneyDrop":
-    case "trueFalse":
-    case "imposter":
-    case "footballLogic": {
-      const questions = session.questions.slice(0, PEEK_QUESTIONS);
-      return { ...session, questions, questionCount: questions.length } as DailyChallengeSession;
-    }
-    case "statSniper": {
-      const questions = session.questions.slice(0, PEEK_SNIPER_QUESTIONS);
-      return { ...session, questions, questionCount: questions.length } as DailyChallengeSession;
-    }
-    case "clues": {
-      const questions = session.questions.slice(0, PEEK_CLUES);
-      return { ...session, questions, questionCount: questions.length };
-    }
-    case "careerPath": {
-      const questions = session.questions.slice(0, PEEK_CAREER_PATHS);
-      return { ...session, questions, questionCount: questions.length };
-    }
-    case "countdown":
-    case "highLow": {
-      const rounds = session.rounds.slice(0, 1);
-      return { ...session, rounds, roundCount: rounds.length } as DailyChallengeSession;
-    }
-    case "putInOrder": {
-      const rounds = session.rounds.slice(0, 1);
-      return { ...session, rounds, roundCount: rounds.length };
-    }
-    case "missingXi": {
-      const squads = session.squads.slice(0, 1);
-      return { ...session, squads, squadCount: squads.length };
-    }
-    case "passChain": {
-      const puzzles = session.puzzles.slice(0, 1);
-      return { ...session, puzzles, puzzleCount: puzzles.length };
-    }
-    case "cardDetective": {
-      const cards = session.cards.slice(0, PEEK_CARDS);
-      return { ...session, cards, cardCount: cards.length };
-    }
-    case "fifaCards":
-      return session;
-  }
 }

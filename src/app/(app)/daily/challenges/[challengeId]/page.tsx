@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { resolveDailyChallengeType } from "@/lib/domain/dailyChallengeSlugs";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,6 @@ import { ImposterGame } from "@/features/daily/ImposterGame";
 import { CareerPathGame } from "@/features/daily/CareerPathGame";
 import { HighLowGame } from "@/features/daily/HighLowGame";
 import { FootballLogicGame } from "@/features/daily/FootballLogicGame";
-import { CardDetectiveDailyGame } from "@/features/daily/CardDetectiveDailyGame";
 import { MissingXiSoloGame } from "@/features/missing-xi/MissingXiSoloGame";
 import { PassChainGame } from "@/features/daily/PassChainGame";
 import { StatSniperGame } from "@/features/daily/StatSniperGame";
@@ -38,6 +38,9 @@ import {
   isDailyChallengeAlreadyCompletedError,
 } from "@/lib/queries/dailyChallengeCompletion";
 import { attemptOf, finishedAttempts, memberAttemptTransport, noteAttemptArrival, openItemMsLeft } from "@/features/daily/verified/attemptApi";
+
+// It brings the names of 1,200 cards, which no other challenge needs.
+const CardDetectiveDailyGame = dynamic(() => import("@/features/daily/CardDetectiveDailyGame").then((m) => m.CardDetectiveDailyGame), { ssr: false });
 
 
 export default function ChallengePage() {
