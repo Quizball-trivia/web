@@ -88,7 +88,7 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, initialCount
   ) : null;
 
   const end = solo && day && state?.done ? (
-    <TenableEndView locale={locale} number={number} state={solo} country={country} guestOnPastBoard={daily.guestOnPastBoard}
+    <TenableEndView locale={locale} game={game} number={number} state={solo} country={country} guestOnPastBoard={daily.guestOnPastBoard}
       leaderboard={<>
         <GameFeedbackSlot className="mt-6" game="tenable" title={tenableCopy(locale).title} locale={locale} send={(answer) => sendTenableFeedback("solo", answer, locale)} />
         <WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(TENABLE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />
