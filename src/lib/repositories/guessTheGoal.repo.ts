@@ -41,6 +41,8 @@ export interface GgtStep {
   to: [number, number];
   via?: [number, number];
   loft?: number;
+  /** Of the shot, when the goal knows it. */
+  strike?: "foot" | "volley" | "header" | "bicycle" | "freekick" | "chip";
   withPrev?: boolean;
   duration: number;
 }

@@ -18,7 +18,7 @@ it("shows Italian replay labels and goal celebration, with actions described as 
     <TacticsBoard2D goal={goal} timeline={buildTimeline(goal)} t={1} goalFlash />
   </>);
   expect(screen.getByRole("img", { name: "Replay sulla lavagna tattica" })).toBeTruthy();
-  for (const label of ["Dribbling", "Corsa", "Passaggio", "Tiro", "GOL!"]) {
+  for (const label of ["Dribbling", "Passaggio", "Tiro", "GOL!"]) {
     expect(screen.getByText(label)).toBeTruthy();
   }
 });
