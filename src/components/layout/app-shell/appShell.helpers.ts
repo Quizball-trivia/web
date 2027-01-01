@@ -19,9 +19,9 @@ export const MOBILE_NAV_ITEMS = [
   { path: '/profile', labelKey: 'navigation.profile', icon: CircleUserRound },
 ] as const;
 
-/** The Events tab is there only on a day with an event (owner 12-27); its page stays open to direct links. */
-export const navItemsToday = <T extends { path: string }>(items: readonly T[], eventToday: boolean): readonly T[] =>
-  eventToday ? items : items.filter((item) => item.path !== '/events');
+/** The Events tab is for the people the Monday show is for (useShowsEventsTab); its page stays open to direct links. */
+export const visibleNavItems = <T extends { path: string }>(items: readonly T[], eventsTab: boolean): readonly T[] =>
+  eventsTab ? items : items.filter((item) => item.path !== '/events');
 
 export const HIDE_NAV_PATHS = ['/game', '/onboarding', '/pistas', '/buscaminas', '/ultimo', '/minuto', '/ortak-futbolcu', '/son-harfle', '/daily-grid', '/football-tenable', '/horserace', '/codenames', '/dato-falso-futbolero', '/conexiones-futboleras', '/football-darts-501', '/football-draft'];
 export const HEADER_PATHS = ['/', '/play', '/events', '/leaderboard', '/social', '/profile', '/store', '/career', '/daily'];

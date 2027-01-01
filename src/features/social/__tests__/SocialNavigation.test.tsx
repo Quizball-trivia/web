@@ -5,7 +5,7 @@ import { isPathActive, navPathOf } from "@/components/layout/app-shell/appShell.
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { SocialNavigation } from "../SocialNavigation";
 
-vi.mock("@/features/live-event/useEventToday", () => ({ useEventToday: () => true }));
+vi.mock("@/features/live-event/useShowsEventsTab", () => ({ useShowsEventsTab: () => true }));
 vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => false, openOwnCollection: () => {} }));
 
 describe("Social navigation", () => {
