@@ -10,6 +10,9 @@
 export type TacticsTeam = "attack" | "defense" | "keeper";
 export type TacticsStepKind = "pass" | "carry" | "run" | "shot";
 
+/** How the ball is struck at goal. Not known: drawn as a shot with the foot, and nothing is said of it. */
+export type TacticsStrike = "foot" | "volley" | "header" | "bicycle" | "freekick" | "chip";
+
 export interface TacticsPlayerDef {
   id: string;
   team: TacticsTeam;
@@ -25,6 +28,8 @@ export interface TacticsStepDef {
   via?: [number, number];
   /** 0..1 — how high a pass/shot travels (3D arc height, 2D curve hint). */
   loft?: number;
+  /** A shot only. */
+  strike?: TacticsStrike;
   /** Animate concurrently with the previous main step (off-ball runs). */
   withPrev?: boolean;
   duration: number;

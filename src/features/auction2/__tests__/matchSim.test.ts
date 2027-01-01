@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sample from '../dev/sampleTournament.json';
 import { buildMatchScript, clockAt, formationSpots, frameAt, KICKOFF_MS, kickoffMsOf, moveNameOf, redShownAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
+import { CONTACT, movementAt } from '../strike';
 import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2Tactic, Auction2Tournament, PositionGroup } from '../types';
 
 const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
@@ -51,6 +52,25 @@ describe('match simulation', () => {
         expect(entry.side === 0 ? frame.ball.x : 100 - frame.ball.x).toBeGreaterThan(98);
       }
     }
+  });
+
+  it('has the man meet the ball in the middle of his movement as the shot begins', () => {
+    let seen = 0;
+    for (const fixture of fixtures) {
+      const script = scriptOf(fixture);
+      const spots = script.teams.map(formationSpots);
+      for (const entry of script.highlights) {
+        const shot = entry.startMs + entry.buildMs;
+        const [before, at, after] = [-200, 0, 200].map((ms) => frameAt(script, spots, shot + ms).strike);
+        if (!before || !at || !after) continue;
+        seen += 1;
+        expect(movementAt(at.k, at.hit)).toBeCloseTo(CONTACT, 1);
+        expect(movementAt(before.k, before.hit)).toBeLessThan(CONTACT);
+        expect(movementAt(after.k, after.hit)).toBeGreaterThan(CONTACT);
+      }
+    }
+    expect(seen).toBeGreaterThan(5);
+    expect([movementAt(0, 0.3), movementAt(1, 0.3)]).toEqual([0, 1]);
   });
 
   it('does not build two chances of a kind the same way', () => {

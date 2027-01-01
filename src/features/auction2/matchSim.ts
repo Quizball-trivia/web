@@ -344,7 +344,7 @@ export interface Frame {
   /** The side that scored, while the ball is in the net after a goal: its players throw their arms up. */
   goalSide: 0 | 1 | null;
   /** The focused player striking the ball: with his foot, his head, or upside down in the air. `k` runs 0 → 1 through the strike. */
-  strike?: { kind: 'foot' | 'head' | 'bicycle' | 'volley'; k: number } | null;
+  strike?: { kind: 'foot' | 'head' | 'bicycle' | 'volley' | 'freekick' | 'chip'; k: number; /** The `k` at which he meets the ball. */ hit: number } | null;
   /** Where the picture is centred when that is not the ball: the scorer running off, a man being sent off. */
   camera?: { x: number; y: number };
   /** 0 → 1: closer still, for a face-to-face moment. */
@@ -1060,8 +1060,9 @@ function highlightFrame(script: MatchScript, spots: { u: number; y: number }[][]
     acts, ...(man && runs > 0 ? { camera: { x: lerp(looksAt.x, man.x, runs), y: lerp(looksAt.y, man.y, runs) }, close: Math.max(review?.close ?? 0, runs * 0.6) } : {}),
     strike: striking && !ownKeeper && into < entry.buildMs + entry.shotMs * 0.7
       ? {
-        kind: event.style === 'bicycle' ? 'bicycle' : headed ? 'head' : event.style === 'volley' || name === 'edge_volley' || name === 'half_volley' ? 'volley' : 'foot',
+        kind: event.style === 'bicycle' ? 'bicycle' : headed ? 'head' : event.style === 'volley' || name === 'edge_volley' || name === 'half_volley' ? 'volley' : name === 'free_kick' ? 'freekick' : name === 'chip' ? 'chip' : 'foot',
         k: clamp((into - (entry.buildMs - STRIKE_LEAD_MS)) / (STRIKE_LEAD_MS + entry.shotMs * 0.7), 0, 1),
+        hit: STRIKE_LEAD_MS / (STRIKE_LEAD_MS + entry.shotMs * 0.7),
       }
       : null,
   };
