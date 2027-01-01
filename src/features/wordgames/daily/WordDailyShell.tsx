@@ -11,6 +11,7 @@ import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { useAuthStore } from "@/stores/auth.store";
 import { wordDailyCopy } from "../copy";
 import { Brand, Frame, GreenButton, poppins } from "../ui";
+import { dayLink } from "./dayAddress";
 import { puzzleNumber } from "./wordDaily.logic";
 import { DailySignIn, YELLOW_PILL } from "./WordDailySignIn";
 import { PlayRankedLink } from "@/features/online-kit/PlayRankedLink";
@@ -125,8 +126,10 @@ export function DailyArchive({ game, locale, days, today, current, onBack, onOpe
 /** The dailies answered in the player's own words, where a right answer can be refused. */
 const TYPED_DAILIES: ReadonlySet<ReportGame> = new Set<ReportGame>(["darts501", "tenable", "shared-player", "name-chain"]);
 
-export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, report, parts = 0, children, leaderboard, onArchive, onExit, friends }: {
+export function DailyEnd({ game, locale, day, country, shareText, guestOnPastBoard, ranked, rank, lost = false, report, parts = 0, children, leaderboard, onArchive, onExit, friends }: {
   game: WordDailyGame; locale: string; day: string; shareText: string; guestOnPastBoard: boolean; ranked: boolean; rank?: number;
+  /** Whose day was played, where countries have days of their own: the link names it too. */
+  country?: string;
   /** The run was lost: its place on the board is left to the table, not cheered. */
   lost?: boolean;
   /** The game's name in reports, and how many parts its day has when each is asked by itself. */
@@ -136,7 +139,7 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
   const c = wordDailyCopy(locale);
   const [copied, setCopied] = useState(false);
   // The link names the day that was played: whoever opens it gets that puzzle, not whichever day is newest for them.
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}?dia=${day}`;
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}?${dayLink(day, country)}`;
   const text = `${shareText}\n${url}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 2_000); } catch { /* the clipboard is not available: nothing to say */ }
@@ -180,6 +183,8 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
     setView: (view: "intro" | "play" | "end" | "archive") => void; pending: string | null; notice: WordDailyNotice | null; guestLockedOut: boolean; guestOnPastBoard: boolean;
     openDay: (day: string) => void; reload: () => void;
     autoStart: { due: boolean; ready: boolean; chosen: boolean; listDay: string | null; spend: () => void };
+    /** A guest at a link to the day that is still open (useWordDaily). */
+    linkLocked?: boolean;
     /** Today has no stored board: every screen but the play one says so (a game with its own `banner` says it itself). */
     todayMissing?: boolean;
   };
@@ -208,7 +213,7 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
   const banner = ownBanner ?? missingNote;
   const loaded = daily.versions != null && daily.authReady;
   // A note (today's board is missing, so an older one is up) is read first, unless the player picked that day.
-  const startsItself = loaded && daily.autoStart.due && (!banner || daily.autoStart.chosen);
+  const startsItself = loaded && !daily.linkLocked && daily.autoStart.due && (!banner || daily.autoStart.chosen);
   useStartWhenSeen(startsItself && daily.autoStart.ready, daily.autoStart.listDay, () => { daily.autoStart.spend(); onStart(); });
   const opening = startsItself || (daily.view === "intro" && daily.pending !== null && !daily.notice);
   let body: ReactNode;
@@ -224,13 +229,13 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
     body = <Centered><p className="animate-pulse text-sm text-white/70">{c.loading}</p>{onExit && <ExitLink label={c.exit} onExit={onExit} />}</Centered>;
   } else if (archive && daily.view === "archive") {
     body = archive;
-  } else if (!day) {
+  } else if (!day || (daily.linkLocked && daily.view !== "play" && daily.view !== "archive")) {
     body = (
       <Centered>
         <Brand words={game.brand} className="text-3xl" />
         {banner ? <div className="mt-4 w-full max-w-sm">{banner}</div> : <p className="mt-3 text-center text-sm text-white/70">{daily.guestLockedOut ? c.guestToday : c.soon}</p>}
         {daily.guestLockedOut && <div className="mt-4"><DailySignIn game={game} placement="intro">{c.playToday}</DailySignIn></div>}
-        {archive && <button type="button" onClick={() => daily.setView("archive")} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
+        {(archive || day) && <button type="button" onClick={() => daily.setView("archive")} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
         {onExit && <ExitLink label={c.exit} onExit={onExit} />}
       </Centered>
     );

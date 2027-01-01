@@ -59,12 +59,14 @@ export function replacesShown<State extends WordRunStateBase>(current: WordRun<S
  * call at a time. A run is only ever shown for the player and board it belongs to; only a newer version of it replaces
  * what is shown; a lost answer or a stale version is re-synced from the server, never blindly resent.
  */
-export function useWordDaily<State extends WordRunStateBase, Result extends string>({ api, calendar, locale, initialDay, onDay, onEvent, onResult, onAnswerNotSaved, resendStaleAnswers = false, resendLostAnswers = false, resumesOnScreen }: {
+export function useWordDaily<State extends WordRunStateBase, Result extends string>({ api, calendar, locale, initialDay, initialCountry, onDay, onEvent, onResult, onAnswerNotSaved, resendStaleAnswers = false, resendLostAnswers = false, resumesOnScreen }: {
   api: WordDailyApi<State, Result>;
   calendar: WordDailyCalendar;
   locale: string;
   /** A past day from the archive link (?dia=); ignored when it isn't playable. */
   initialDay?: string | null;
+  /** Whose day the link names (?c=): only for `initialDay`, and only until a run of it is begun. */
+  initialCountry?: string | null;
   /** `newest`: the day is the one a visit without a chosen day opens. */
   onDay?: (day: string, newest: boolean) => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: { score?: number }) => void;
@@ -113,6 +115,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   /** Today has no stored board: the screens say so, and nobody is invited to sign in "to play today". */
   const todayMissing = isTodayMissing(versions, indexDay, today, calendar.contentStart);
   const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
+  /** A guest came by a link to the day that is still open: they are told so and asked to sign in, and no older day opens in its place unless they choose one. Also while it is not known yet who it is. */
+  const linkLocked = pastOnly && chosenDay !== null && chosenDay === initialDay && days.includes(chosenDay) && !isClosedDay(chosenDay, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
@@ -142,6 +146,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const lostAnswerRef = useRef<{ owner: string; day: string; runId: string; version: number; resend?: () => void; missed?: (fresh: WordRun<State>) => void } | null>(null);
   const startedRef = useRef(false);
   const currentRef = useRef({ owner, day });
+  const linkedCountry = (d: string): [string?] => (initialCountry && d === initialDay ? [initialCountry] : []);
   const handlers = useRef({ onDay, onEvent, onResult, onAnswerNotSaved });
   useEffect(() => { handlers.current = { onDay, onEvent, onResult, onAnswerNotSaved }; });
   useEffect(() => {
@@ -270,7 +275,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     spendAutoRef.current();
     setView("intro");
   }, [day, finished, newestOpenable, owner, returnedOn]);
-  useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
+  // The address keeps the link until its day is open to them: a reload asks the same again.
+  useEffect(() => { if (day && !linkLocked) handlers.current.onDay?.(day, day === newestOpenable); }, [day, linkLocked, newestOpenable]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
   const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet?: { seen: number }) => {
@@ -356,7 +362,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const readBack = async (o: string, d: string): Promise<"shown" | "behind" | false> => {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const current = await api.start(d, contentVersion, locale, RESYNC_TIMEOUT_MS);
+        const current = await api.start(d, contentVersion, locale, RESYNC_TIMEOUT_MS, ...linkedCountry(d));
         if (!stillCurrent(o, d)) return false;
         needsRecoveryRef.current = false;
         apply(current, o, d);
@@ -523,14 +529,14 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (runRef.current?.state.done && stillCurrent(owner, day)) { setView("end"); return null; }
     // Pinned: midnight in Buenos Aires (or a device clock change) must not swap the board under a run in progress.
     pin();
-    const fresh = await act("start", () => api.start(day, contentVersion, locale), undefined, false);
+    const fresh = await act("start", () => api.start(day, contentVersion, locale, undefined, ...linkedCountry(day)), undefined, false);
     if (!fresh || !stillCurrent(owner, day)) return null;
     if (!fresh.state.done && !startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     setView(fresh.state.done ? "end" : "play");
     return fresh;
     // act closes over this render's owner/day/contentVersion and pin over the newest day, all listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, contentVersion, day, locale, newestOpenable, owner]);
+  }, [api, contentVersion, day, initialCountry, initialDay, locale, newestOpenable, owner]);
 
   const openDay = (target: string) => {
     playedAsNewestRef.current = target === newestOpenable ? target : null;
@@ -541,7 +547,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   return {
-    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, todayMissing,
+    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, linkLocked, todayMissing,
     run, state, view, setView, pending, notice, clock, boardRefresh,
     play, openDay,
     /** `due`: the board starts by itself; `ready`: what the server holds for it is known, so it may start now. */

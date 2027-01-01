@@ -85,8 +85,10 @@ export function LanesTrack({ view, locale, rivalTarget }: { view: RaceView; loca
  * Before the first pick: the day's four nations (same for everyone), tap one to race as it, the lanes as they will
  * look with it, and Start. `view` already has the chosen nation in seat 0.
  */
-export function ChooseNation({ view, nations, chosen, locale, rivalTarget, busy = false, notice = null, onChoose, onStart, onExit }: {
+export function ChooseNation({ view, nations, chosen, locale, rivalTarget, hint, busy = false, notice = null, onChoose, onStart, onExit }: {
   view: RaceView; nations: RaceNation[]; chosen: string | null; locale: string; rivalTarget: number;
+  /** Under the title, instead of "the same four for everyone": that is not so where countries have races of their own. Empty: nothing. */
+  hint?: string;
   busy?: boolean; notice?: string | null; onChoose: (id: string) => void; onStart: () => void; onExit: () => void;
 }) {
   const copy = raceCopy(locale);
@@ -100,7 +102,7 @@ export function ChooseNation({ view, nations, chosen, locale, rivalTarget, busy 
       </header>
       <section className="flex flex-col gap-2">
         <h2 className="text-center text-lg font-black" style={poppins}>{copy.chooseTitle}</h2>
-        <p className="text-center text-xs font-bold text-white/70">{copy.chooseHint}</p>
+        {(hint ?? copy.chooseHint) && <p className="text-center text-xs font-bold text-white/70">{hint ?? copy.chooseHint}</p>}
         <div className="mt-1 grid grid-cols-2 gap-2">
           {nations.map((n) => {
             const on = chosen === n.id;
