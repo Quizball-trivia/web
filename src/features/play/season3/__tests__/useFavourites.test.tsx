@@ -75,6 +75,87 @@ describe("useFavourites", () => {
     expect(window.localStorage.getItem(FAVOURITES_IMPORTED_BY_KEY)).toBe("acc-1");
   });
 
+  it("the stars wait while the browser's list is on its way into the account", async () => {
+    window.localStorage.setItem(FAVOURITES_KEY, JSON.stringify(["minuto"]));
+    api.fetchFavourites.mockResolvedValue({ games: [], updatedAt: null });
+    let imported: (value: unknown) => void = () => {};
+    api.saveFavourites
+      .mockImplementationOnce(() => new Promise((resolve) => { imported = resolve; }))
+      .mockImplementation(async (_owner: string, games: string[]) => ({ games, updatedAt: "2027-01-01T10:00:00Z" }));
+    const { result } = setup();
+    expect(result.current.ready).toBe(false);
+    await waitFor(() => expect(api.saveFavourites).toHaveBeenCalledTimes(1));
+    expect(result.current.ready).toBe(false);
+    api.fetchFavourites.mockResolvedValue({ games: ["minuto"], updatedAt: "2027-01-01T09:59:59Z" });
+    await act(async () => { imported({ games: ["minuto"], updatedAt: "2027-01-01T09:59:59Z" }); });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggle("pistas"));
+    await waitFor(() => expect(api.saveFavourites).toHaveBeenLastCalledWith("acc-1", ["minuto", "pistas"]));
+    expect(result.current.favs).toEqual(["minuto", "pistas"]);
+  });
+
+  it("two quick taps whose first save fails keep both, as the server has them", async () => {
+    api.fetchFavourites.mockResolvedValue({ games: [], updatedAt: "2027-01-01T09:00:00Z" });
+    api.saveFavourites.mockRejectedValueOnce(new Error("lost")).mockImplementation(async (_owner: string, games: string[]) => ({ games, updatedAt: "2027-01-01T10:00:00Z" }));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => { result.current.toggle("minuto"); });
+    act(() => { result.current.toggle("pistas"); });
+    await waitFor(() => expect(api.saveFavourites).toHaveBeenCalledTimes(2));
+    await act(async () => { await Promise.resolve(); });
+    expect(result.current.favs).toEqual(["minuto", "pistas"]);
+  });
+
+  it("a first import that failed comes along with the next star", async () => {
+    window.localStorage.setItem(FAVOURITES_KEY, JSON.stringify(["minuto"]));
+    const server = { games: [] as string[], updatedAt: null as string | null };
+    api.fetchFavourites.mockImplementation(async () => ({ ...server }));
+    api.saveFavourites.mockRejectedValueOnce(new PlayApiError(500)).mockImplementation(async (_owner: string, games: string[]) => { server.games = games; server.updatedAt = "2027-01-01T10:00:00Z"; return { ...server }; });
+    const { result } = setup();
+    await waitFor(() => expect(api.saveFavourites).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.toggle("pistas"));
+    await waitFor(() => expect(server.games).toEqual(["minuto", "pistas"]));
+    await waitFor(() => expect(result.current.favs).toEqual(["minuto", "pistas"]));
+  });
+
+  it("a star is added to what another tab has saved meanwhile", async () => {
+    const server = { games: [] as string[], updatedAt: "2027-01-01T09:00:00Z" as string | null };
+    api.fetchFavourites.mockImplementation(async () => ({ ...server }));
+    api.saveFavourites.mockImplementation(async (_owner: string, games: string[]) => { server.games = games; return { ...server }; });
+    const one = setup();
+    const two = setup();
+    await waitFor(() => expect(one.result.current.ready && two.result.current.ready).toBe(true));
+    act(() => one.result.current.toggle("minuto"));
+    await waitFor(() => expect(server.games).toEqual(["minuto"]));
+    act(() => two.result.current.toggle("pistas"));
+    await waitFor(() => expect(server.games).toEqual(["minuto", "pistas"]));
+    await waitFor(() => expect(two.result.current.favs).toEqual(["minuto", "pistas"]));
+  });
+
+  it("a page left and opened again goes on in the same line of saves", async () => {
+    api.fetchFavourites.mockResolvedValue({ games: [], updatedAt: "2027-01-01T09:00:00Z" });
+    let first: (value: unknown) => void = () => {};
+    api.saveFavourites
+      .mockImplementationOnce(() => new Promise((resolve) => { first = resolve; }))
+      .mockImplementation(async (_owner: string, games: string[]) => ({ games, updatedAt: "2027-01-01T10:00:00Z" }));
+    const client = new QueryClient();
+    const open = () => renderHook(() => useFavourites(["minuto", "pistas"]), { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+    const before = open();
+    await waitFor(() => expect(before.result.current.ready).toBe(true));
+    act(() => before.result.current.toggle("minuto"));
+    await waitFor(() => expect(api.saveFavourites).toHaveBeenCalledWith("acc-1", ["minuto"]));
+    before.unmount();
+    const after = open();
+    act(() => after.result.current.toggle("pistas"));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(api.saveFavourites).toHaveBeenCalledTimes(1);
+    api.fetchFavourites.mockResolvedValue({ games: ["minuto"], updatedAt: "2027-01-01T09:30:00Z" });
+    await act(async () => { first({ games: ["minuto"], updatedAt: "2027-01-01T09:30:00Z" }); });
+    await waitFor(() => expect(api.saveFavourites).toHaveBeenLastCalledWith("acc-1", ["minuto", "pistas"]));
+    await waitFor(() => expect(after.result.current.favs).toEqual(["minuto", "pistas"]));
+  });
+
   it("a second account on the same browser does not import the list", async () => {
     window.localStorage.setItem(FAVOURITES_KEY, JSON.stringify(["minuto"]));
     window.localStorage.setItem(FAVOURITES_IMPORTED_BY_KEY, "acc-1");

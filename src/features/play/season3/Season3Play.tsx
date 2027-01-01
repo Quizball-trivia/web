@@ -79,7 +79,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   const onlineDialog = useOnlineGameDialog();
   const canUseDevReset = useAuthStore((state) => state.user?.role) === "admin";
   const rewards = useRewardsState();
-  const { favs, toggle } = useFavourites(cards.map((card) => card.slug));
+  const { favs, toggle, ready: favsReady } = useFavourites(cards.filter((card) => card.slug !== "sky-shot").map((card) => card.slug));
   const art = useCardArt();
   const searchParams = useSearchParams();
   const layoutParam = searchParams.get("layout");
@@ -105,7 +105,7 @@ export function Season3Play({ playHomeNotice, beforeFooter, adSlot, ...flowOptio
   // An online game's card (its ranked queue is open) opens the shared ranked dialog; guests keep today's routes.
   const openCardMode = (slug: string) => (onlineDialog.slugs.has(slug) ? onlineDialog.open(slug) : openMode(slug));
   const env: CardEnv = {
-    isGuest, favs, onToggleFav: toggle, onOpenOnline: openOnline, onOpenMode: openCardMode, unlockLabel, showDevReset: canUseDevReset, art,
+    isGuest, favs, onToggleFav: toggle, favsReady, onOpenOnline: openOnline, onOpenMode: openCardMode, unlockLabel, showDevReset: canUseDevReset, art,
     ...(isGuest ? {} : { onlineDialogSlugs: onlineDialog.slugs }),
   };
   const grid = (list: Season3Card[], key: string) => (

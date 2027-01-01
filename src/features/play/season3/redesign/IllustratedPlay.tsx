@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useAllGameTexts } from "@/features/demos/useGameTexts";
 import { useRouter } from "next/navigation";
 import { GUEST_LOBBIES_ENABLED } from "@/lib/config";
 import { trackPlayCardClicked } from "@/lib/analytics/game-events";
@@ -11,7 +12,7 @@ import { compactNumber } from "@/lib/i18n/compactNumber";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { skyShotBoardQuery } from "../gamePage/skyShotBoardQuery";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChartNoAxesColumnIncreasing, Clock3, Globe, Swords, Trophy, User, UsersRound } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Clock3, Globe, Search, Star, Swords, Trophy, User, UsersRound, X } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useRankGames } from "@/features/leaderboard/rankLayerBoards";
 import type { StreakPay } from "@/features/rewards/rewards.api";
@@ -27,7 +28,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { playPopularityKey } from "@/features/play/playCatalog";
 import { usePlayOrder } from "../../PlayOrderProvider";
 import { formatUnlockIn } from "../../playCards";
-import { hrefFor } from "../../playCards";
+import { hrefFor, matchesSearch } from "../../playCards";
 import { orderPlayList } from "../playLayout";
 import { type CardEnv, useCardPlay } from "../Season3Card";
 import type { Season3Card } from "../season3Cards";
@@ -274,11 +275,19 @@ function Tile({
       badge={badge}
       done={dailyDone}
       primary={primary}
+      favourite={env.favs.includes(card.slug)}
+      onFavourite={primary || card.slug === "sky-shot" ? undefined : () => env.onToggleFav(card.slug)}
+      favouriteReady={env.favsReady !== false}
       onClick={play ?? undefined}
     />
   );
 }
 
+/** The games with a card of their own above the list: a search finds them too. (The server keeps no star for Longshot.) */
+const ABOVE_LIST: GameArt[] = [
+  ...ranked.map((game) => ({ ...game, image: { match: "kick-off.webp", "mini-football-grid": "tic-tac-toe.webp", auction: "auction.webp" }[game.slug]! })),
+  { slug: "sky-shot", title: "Longshot", image: "longshot.webp", color: "#1645FF" },
+];
 /** Board games: played across a board with friends or online, listed under the main list (owner 12-20). */
 const BOARD_GAMES = new Set(["football-codenames", "football-horserace", "football-treble"]);
 
@@ -315,8 +324,23 @@ function MoreGames({
 }) {
   const { t, locale } = useLocale();
   const { weeklyPlayers } = usePlayOrder();
-  // Most played first, nothing pinned ahead of it: everyone sees the same order.
-  const items = orderPlayList(library, [], weeklyPlayers).flatMap((game) => {
+  const [query, setQuery] = useState("");
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const allTextsOf = useAllGameTexts(query.trim() !== "");
+  const list = useRef<HTMLDivElement>(null);
+  /** The star just pressed: its card moves, and the keyboard goes along (or to the filter, if the card is gone). */
+  const pressed = useRef<string | null>(null);
+  useEffect(() => {
+    const slug = pressed.current;
+    pressed.current = null;
+    if (!slug || !list.current || (document.activeElement && document.activeElement !== document.body)) return;
+    const star = list.current.querySelector<HTMLElement>(`[data-star="${slug}"]`) ?? list.current.querySelector<HTMLElement>("[data-favourites]");
+    star?.focus({ preventScroll: true });
+  }, [env.favs]);
+  const starEnv: CardEnv = { ...env, onToggleFav: (slug) => { pressed.current = slug; env.onToggleFav(slug); } };
+  // The player's favourites first, then most played.
+  const items = orderPlayList(library, env.favs, weeklyPlayers).flatMap((game) => {
     const card = bySlug.get(game.slug);
     if (!card) return [];
     const players = weeklyPlayers?.[playPopularityKey(game.slug)] ?? 0;
@@ -330,20 +354,74 @@ function MoreGames({
         key={game.slug}
         game={game}
         card={card}
-        env={env}
+        env={starEnv}
         preview={preview}
         description={card.description}
         players={players >= 50 ? t("playSeason3.weekly", { n: compactNumber(players, locale) }) : null}
-        badge={daily ? (done ? t("playSeason3.dailyBadgeDone") : t("playSeason3.dailyBadgeNew")) : null}
+        badge={daily && card.slug !== "sky-shot" ? (done ? t("playSeason3.dailyBadgeDone") : t("playSeason3.dailyBadgeNew")) : null}
         done={daily && done}
       />
     );
   });
-  const main = items.filter(({ game }) => !BOARD_GAMES.has(game.slug));
-  const boards = items.filter(({ game }) => BOARD_GAMES.has(game.slug));
+  const searched = query.trim();
+  const narrowed = searched !== "" || onlyFavourites;
+  const above = ABOVE_LIST.flatMap((game) => {
+    const card = bySlug.get(game.slug);
+    return card ? [{ game, card, players: weeklyPlayers?.[playPopularityKey(game.slug)] ?? 0 }] : [];
+  });
+  const everything = [...above, ...items];
+  const saved = everything.filter(({ game }) => env.favs.includes(game.slug));
+  const finder = (
+    <div className={s.filters} role="search">
+      <div className={s.search}>
+        <Search size={18} aria-hidden />
+        <input
+          ref={input}
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          value={query}
+          placeholder={t("playSeason3.searchPlaceholder")}
+          aria-label={t("playSeason3.searchPlaceholder")}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Escape") setQuery(""); else if (event.key === "Enter") event.currentTarget.blur(); }}
+        />
+        {query && (
+          <button type="button" aria-label={t("store.search.clear")} onClick={() => { setQuery(""); input.current?.focus(); }}>
+            <X size={17} aria-hidden />
+          </button>
+        )}
+      </div>
+      <button type="button" data-favourites className={s.filter} aria-pressed={onlyFavourites} aria-label={t("playSeason3.favourites")} title={t("playSeason3.favourites")} onClick={() => setOnlyFavourites((on) => !on)}>
+        <Star size={17} fill="currentColor" aria-hidden />
+        <span className={s.filterName}>{t("playSeason3.favourites")}</span>
+        {saved.length > 0 && <span>{saved.length.toLocaleString(locale)}</span>}
+      </button>
+    </div>
+  );
+  if (narrowed) {
+    // By the name the player knows it under, in any of the site's languages.
+    const shown = (onlyFavourites ? saved : everything)
+      .filter(({ game, card }) => matchesSearch([game.title, ...card.searchTexts, ...(card.slug === "sky-shot" ? [t("playSeason3.longshotTitle", { title: card.title })] : []), ...(allTextsOf?.(card.slug) ?? [])], query));
+    return (
+      <div ref={list}>
+        <WaysToPlay />
+        {finder}
+        {shown.length > 0 ? <div className={s.lib}>{tiles(shown)}</div> : (
+          <p className={s.empty}>{searched ? t("playSeason3.noMatches", { query: searched }) : t("playSeason3.noFavourites")}</p>
+        )}
+        <p className="sr-only" role="status">{`${t("playSeason3.results")}: ${shown.length}`}</p>
+      </div>
+    );
+  }
+  // A favourite stands at the top, a board game too.
+  const onBoard = (slug: string) => BOARD_GAMES.has(slug) && !env.favs.includes(slug);
+  const main = items.filter(({ game }) => !onBoard(game.slug));
+  const boards = items.filter(({ game }) => onBoard(game.slug));
   return (
-    <>
+    <div ref={list}>
       <WaysToPlay />
+      {finder}
       <div className={s.lib}>{tiles(main)}</div>
       {boards.length > 0 && (
         <>
@@ -352,7 +430,7 @@ function MoreGames({
           <div className={s.lib}>{tiles(boards)}</div>
         </>
       )}
-    </>
+    </div>
   );
 }
 

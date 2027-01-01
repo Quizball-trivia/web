@@ -35,6 +35,8 @@ export interface CardEnv {
   isGuest: boolean;
   favs: readonly string[];
   onToggleFav: (slug: string) => void;
+  /** False while the player's list is still on its way: a star pressed now would be lost. */
+  favsReady?: boolean;
   /** Opens an online mode's dialog. */
   onOpenOnline: (id: OnlineModeId) => void;
   /** Opens a catalog mode's own dialog (Missing XI, Stat Sniper, an online game's ranked dialog). */

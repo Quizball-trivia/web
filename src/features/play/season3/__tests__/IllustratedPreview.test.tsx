@@ -128,7 +128,7 @@ it("shows placement progress on the ranked cards until the rank is there", () =>
   expect(card("auction")).toHaveTextContent("profileCollection.playStats.minutes");
 });
 
-it("keeps the ranked cards in their fixed places and sorts the library by weekly players, whatever was pinned", () => {
+it("keeps the ranked cards in their fixed places and sorts the library by favourites, then weekly players", () => {
   session.user = null;
   const cards = buildSeason3Cards({
     online: [
@@ -153,7 +153,7 @@ it("keeps the ranked cards in their fixed places and sorts the library by weekly
     const card = container.querySelector(`[data-play-card="${slug}"]`)!;
     expect(card.parentElement?.querySelector("[aria-pressed]")).toBeNull();
   }
-  expect(container.querySelector("[aria-pressed]")).toBeNull();
+  expect(container.querySelector('[data-play-card="football-treble"]')!.parentElement!.querySelector("[aria-pressed]")).toHaveAttribute("aria-pressed", "false");
   const slugs = () => Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
   // Auction has the most players this week and still comes third: a ranked card does not move.
   expect(slugs()).toEqual(["match", "mini-football-grid", "auction", "football-horserace", "football-treble"]);
@@ -173,10 +173,10 @@ it("keeps the ranked cards in their fixed places and sorts the library by weekly
   fireEvent.pointerLeave(kickOff);
   expect(container.querySelector("video")).toBeNull();
   rerender(page(["mini-football-grid", "football-treble"]));
-  expect(slugs()).toEqual(["match", "mini-football-grid", "auction", "football-horserace", "football-treble"]);
+  expect(slugs()).toEqual(["match", "mini-football-grid", "auction", "football-treble", "football-horserace"]);
 });
 
-it("lists every game by weekly players with its line and count, board games in their own section, no search or filters", () => {
+it("lists every game by weekly players with its line and count, board games in their own section", () => {
   session.user = { id: "member" };
   const cards = buildSeason3Cards({
     online: [{ id: "codenames", title: "Football Codenames", description: "Give clues, find your players" }],
@@ -185,14 +185,13 @@ it("lists every game by weekly players with its line and count, board games in t
     isDailyCompleted: (mode) => mode.slug === "tenable", coinRewardFor: () => undefined,
   });
   const weeklyPlayers = { "football-codenames": 2535, pistas: 1542, tenable: 5359, "football-treble": 12 };
-  const env = { isGuest: false, favs: ["pistas"], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
+  const env = { isGuest: false, favs: [], onToggleFav: vi.fn(), onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false };
   const { container } = render(
     <PlayOrderProvider value={{ weeklyPlayers, daily: null, coins: null, hot: null, newSlugs: [] }}>
       <IllustratedPlay cards={cards} env={env} preview={false} />
     </PlayOrderProvider>,
   );
   expect(container.querySelector("[data-play-profile]")).toBeInTheDocument();
-  expect(container.querySelector('input[type="search"]')).toBeNull();
   expect(container).toHaveTextContent("playSeason3.ways.title");
   const slugs = Array.from(container.querySelectorAll<HTMLElement>('[data-play-card]:not([data-play-card="friendly"])'), el => el.dataset.playCard);
   expect(slugs).toEqual(["tenable", "pistas", "football-codenames", "football-treble"]);
@@ -205,6 +204,50 @@ it("lists every game by weekly players with its line and count, board games in t
   expect(container.querySelector('[data-play-card="tenable"]')).toHaveTextContent("playSeason3.weekly");
   // Too few players to show a count.
   expect(container.querySelector('[data-play-card="football-treble"]')).not.toHaveTextContent("playSeason3.weekly");
+});
+
+it("finds a game by any part of its name, a ranked one too, and shows the favourites alone", () => {
+  session.user = null;
+  const cards = buildSeason3Cards({
+    online: [{ id: "ranked", title: "ქიქ ოფი", description: "" }, { id: "codenames", title: "Football Codenames", description: "" }],
+    pages: [{ slug: "football-treble", title: "Football Treble", description: "", href: "/treble" }],
+    dailyModes: DAILY_CHALLENGE_MODES.filter((mode) => mode.slug === "tenable" || mode.slug === "sky-shot"), coinModes: [], newSlugs: [],
+    isDailyCompleted: () => false, coinRewardFor: () => undefined,
+  });
+  const onToggleFav = vi.fn();
+  const client = new QueryClient();
+  const page = (favs: string[]) => <QueryClientProvider client={client}><IllustratedPlay cards={cards} preview={false} env={{ isGuest: true, favs, onToggleFav, onOpenOnline: vi.fn(), onOpenMode: vi.fn(), unlockLabel: () => "", showDevReset: false }} /></QueryClientProvider>;
+  const { container, rerender, getByRole } = render(page([]));
+  const found = () => Array.from(container.querySelectorAll<HTMLElement>('[class*="lib"] [data-play-card]'), (el) => el.dataset.playCard);
+  const search = getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "codena" } });
+  expect(found()).toEqual(["football-codenames"]);
+  // By its English name, whatever the language of the page.
+  fireEvent.change(search, { target: { value: "kick of" } });
+  expect(found()).toEqual(["match"]);
+  fireEvent.change(search, { target: { value: "longsh" } });
+  expect(found()).toEqual(["sky-shot"]);
+  expect(container.querySelector('[class*="lib"] [aria-pressed]')).toBeNull();
+  fireEvent.change(search, { target: { value: "zzz" } });
+  expect(container).toHaveTextContent("playSeason3.noMatches");
+  fireEvent.click(getByRole("button", { name: "store.search.clear" }));
+  expect(found()).toHaveLength(3);
+
+  const filter = getByRole("button", { name: /playSeason3.favourites/ });
+  fireEvent.click(filter);
+  expect(container).toHaveTextContent("playSeason3.noFavourites");
+  rerender(page(["football-treble"]));
+  expect(found()).toEqual(["football-treble"]);
+  fireEvent.click(container.querySelector('[class*="lib"] [aria-pressed]')!);
+  expect(onToggleFav).toHaveBeenCalledWith("football-treble");
+  fireEvent.click(filter);
+  expect(found()[0]).toBe("football-treble");
+  // The card moves up when it is starred; the keyboard stays on its star.
+  const star = () => container.querySelector<HTMLElement>('[data-star="football-codenames"]')!;
+  star().focus();
+  fireEvent.click(star());
+  rerender(page(["football-treble", "football-codenames"]));
+  expect(document.activeElement).toBe(star());
 });
 
 it("shows the daily challenge under the ranked games with its streak, pay and result", () => {
