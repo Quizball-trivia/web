@@ -5,9 +5,11 @@ import { useAuthStore } from "@/stores/auth.store";
 
 const call = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/repositories/dailyGameApi", async (real) => ({ ...(await real<object>()), createDailyGameCall: () => call }));
+vi.mock("@/contexts/PlayerContext", () => ({ usePlayer: () => ({ player: { avatarCustomization: null } }) }));
 vi.mock("../WordDailyLeaderboardRows", () => ({ WordDailyLeaderboardRows: () => <p>rows</p> }));
 const { SharedPlayerDaily } = await import("@/features/shared-player/SharedPlayerDaily");
 
+const { FootballRaceDaily } = await import("@/features/football-race/FootballRaceDaily");
 const { TenableDaily } = await import("@/features/tenable/TenableDaily");
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
 
@@ -81,6 +83,17 @@ describe("Played for Both: a run knows whose day it is", () => {
     render(<QueryClientProvider client={new QueryClient()}><TenableDaily locale="en" initialDay={BEFORE} initialCountry="tr" /></QueryClientProvider>);
     await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: BEFORE, country: "tr" }));
     fireEvent.click(await screen.findByRole("button", { name: /result/i }));
+    await waitFor(() => expect(asked("/leaderboard").at(-1)?.[0]).toBe(`/leaderboard?day=${BEFORE}&country=tr&locale=en`));
+    fireEvent.click(await screen.findByRole("button", { name: /share/i }));
+    expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`\\?dia=${BEFORE}&c=tr$`)) });
+  });
+
+  it("Horserace: the race a friend sent, the table of the run's own country, and a link that names it", async () => {
+    server("tr", { state: { ...state(BEFORE), ranked: false, rank: undefined, release: "", cutoff: "", source: { en: "", es: "" }, tournament: { id: "", label: { en: "", es: "" } }, racers: [], nation: null, target: 5, rivalTarget: 3, positions: [5, 2, 2, 2], eras: [], families: [], metrics: [], stats: [], results: [], result: "won", picks: 5 } });
+    const share = vi.fn(async () => undefined);
+    Object.assign(navigator, { share });
+    render(<FootballRaceDaily locale="en" initialDay={BEFORE} initialCountry="tr" />);
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: BEFORE, country: "tr" }));
     await waitFor(() => expect(asked("/leaderboard").at(-1)?.[0]).toBe(`/leaderboard?day=${BEFORE}&country=tr&locale=en`));
     fireEvent.click(await screen.findByRole("button", { name: /share/i }));
     expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`\\?dia=${BEFORE}&c=tr$`)) });

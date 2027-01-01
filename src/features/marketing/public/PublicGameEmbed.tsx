@@ -175,7 +175,7 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
           ) : demoSlug === "name-chain" ? (
             <NameChainDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-horserace" ? (
-            <FootballRaceDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <FootballRaceDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "football-codenames" ? (
             <CodenamesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
           ) : demoSlug === "dato-falso-futbolero" ? (

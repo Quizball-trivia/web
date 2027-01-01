@@ -44,8 +44,8 @@ export function normalizePostAuthRedirect(pathname: string | null | undefined): 
   // Season 3: the store (its items need an account) is where a visitor who opened it lands after signing in.
   if (SEASON_3_ENABLED && /^\/store\/?$/.test(path)) return "/store";
   if (!RETURNABLE_PATH.test(path)) return null;
-  // The queries kept: a friend's challenge or a past day of Football Draft, and a shared day of the daily grid, Played for Both or Top 10.
-  const kept = /^\/(football-draft\?(challenge=[A-Za-z0-9_-]{6,16}|dia=\d{4}-\d{2}-\d{2})|(daily-grid|ortak-futbolcu|football-tenable)\?dia=\d{4}-\d{2}-\d{2}(&c=[a-z]{2,8})?)$/.exec(pathname);
+  // The queries kept: a friend's challenge or a past day of Football Draft, and a shared day of the daily grid, Played for Both, Top 10 or Horserace.
+  const kept = /^\/(football-draft\?(challenge=[A-Za-z0-9_-]{6,16}|dia=\d{4}-\d{2}-\d{2})|(daily-grid|ortak-futbolcu|football-tenable|horserace)\?dia=\d{4}-\d{2}-\d{2}(&c=[a-z]{2,8})?)$/.exec(pathname);
   if (kept) return pathname;
   return path.length > 1 ? path.replace(/\/$/, "") : path;
 }
