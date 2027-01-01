@@ -20650,7 +20650,7 @@ const SESSIONS = {
   }
 } as const;
 
-type PoolSessions = {
+export type PoolSessions = {
   trueFalse: TrueFalseSession;
   clues: CluesSession;
   countdown: CountdownSession;

@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-/** Every engine lives in one client chunk that is fetched only when a visitor presses Play. */
+/** Fetched only when a visitor presses Play; each engine behind it is a file of its own. */
 const DemoModeView = dynamic(() => import("@/features/demos/DemoModeView").then((m) => m.DemoModeView), { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> });
 
 /** Engines that render their own way out ("Skip training"); the layer hides its exit control for them. */

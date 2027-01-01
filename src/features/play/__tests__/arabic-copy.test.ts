@@ -3,7 +3,7 @@ import { conexionesCopy } from "../../conexiones/conexiones.copy";
 import { d501Copy } from "../../darts501/d501.copy";
 import { allTextsOf } from "../../demos/texts/all";
 import { ar } from "../../demos/texts/ar";
-import { buildDemoDailySession } from "../../demos/data/demoDailySessions";
+import { loadDemoDailySession } from "../../demos/data/demoDailySessions";
 import { draftCopy } from "../../draft/draft.copy";
 import { textFor } from "../../pistas/pistas.copy";
 import { nameChainCopy, sharedPlayerCopy } from "../../wordgames/copy";
@@ -37,8 +37,8 @@ describe("Arabic gameplay", () => {
     }
   });
 
-  it("accepts both Arabic and original player names in practice", () => {
-    const session = buildDemoDailySession("missingXi", "ar");
+  it("accepts both Arabic and original player names in practice", async () => {
+    const session = await loadDemoDailySession("missingXi", "ar");
     if (session.challengeType !== "missingXi") throw new Error("Expected a Missing XI squad");
     expect(session.squads[0].team).toBe("برشلونة");
     expect(session.squads[0].slots[0].acceptedAnswers).toEqual(expect.arrayContaining(["فيكتور فالديز", "فالديز", "Víctor Valdés"]));

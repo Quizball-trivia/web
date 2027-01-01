@@ -27,13 +27,15 @@ vi.mock("@/features/trivia-mines/TriviaMinesLive", () => ({
 }));
 
 const { CoinSampleView } = await import("../CoinSampleView");
+await import("../data/sampleQuestions");
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
 
 describe("CoinSampleView rounds", () => {
   it("keeps an open round on screen even when the balance drops below the minimum, and re-emits start after replay", async () => {
     const onEvent = vi.fn();
     render(<CoinSampleView game="trivia_mines" modeId="m" title="ტრივია-მაღაროები" backHref="/b" playPath="/p" onExit={vi.fn()} onEvent={onEvent} onLeaveToRealGame={vi.fn()} />, { wrapper });
-    await act(async () => { fireEvent.click(screen.getByText("lose500")); });
+    const lose = await screen.findByText("lose500");
+    await act(async () => { fireEvent.click(lose); });
     await waitFor(() => expect(screen.getByText(/Play again/i)).toBeTruthy());
     expect(screen.getByText("ტრივია-მაღაროები")).toBeTruthy(); // the page's own title, not the app catalogue
     expect(onEvent.mock.calls.map((c) => c[0])).toEqual(["start", "complete"]);
