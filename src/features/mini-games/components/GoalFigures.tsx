@@ -120,7 +120,7 @@ export function GoalFigures({ goal, timeline, t, view }: { goal: TacticsGoalDef;
   }, [goal, timeline, t, view.pad, view.width]);
 
   useEffect(() => {
-    if (!canvas.current) return;
+    if (!canvas.current || typeof ResizeObserver === 'undefined') return;
     const resized = new ResizeObserver(() => redraw.current());
     resized.observe(canvas.current);
     return () => resized.disconnect();
