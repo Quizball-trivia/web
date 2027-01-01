@@ -27,9 +27,9 @@ import { handOffStadium } from '../search/stadiumHandoff';
 import type { FutSeat } from '../ZoneMatchFutCard';
 import { ZoneMatchAnimationLab } from '../ZoneMatchAnimationLab';
 import { API_BASE_URL } from '@/lib/config';
-import type { Category } from '../zoneMatch.machine';
+import type { Category, Content } from '../zoneMatch.machine';
 import { TifoOverride } from '../zoneMatch.tifos';
-import { CATEGORY_ENTRIES, SEATS, buildScene, categoryName, type MatchBuilder, type ZoneCategoryEntry } from './storyboard.fixtures';
+import { CATEGORY_ENTRIES, SEATS, buildScene, categoryName, type MatchBuilder, type StorySeat, type ZoneCategoryEntry } from './storyboard.fixtures';
 
 export type As = 'you' | 'opponent';
 
@@ -233,6 +233,10 @@ export interface RoomSceneProps {
   chosenCategories?: boolean;
   /** The categories the match is played from (default: the invented fixtures). */
   pool?: Category[];
+  /** The questions it is played with (default: the invented fixtures). */
+  content?: Content;
+  /** Who plays (default: the storyboard's two). */
+  cast?: Record<'player' | 'opponent', StorySeat>;
   /** Your equipped tifo for this scene (default: whatever this browser's locker has). */
   tifo?: string | null;
   /** A Season 3 items match (engine v5): each seat's own picks, no coin prices, both seats' loadouts in the view. */
@@ -248,8 +252,8 @@ function flipEnd(end: ZoneMatchServerView['end']): ZoneMatchServerView['end'] {
   return { ...end, winner: end.winner === 'you' ? 'them' : 'you' };
 }
 
-export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic', moments }: RoomSceneProps) {
-  const [scene] = useState(() => buildScene(build ?? ((b) => b.intro('player', 'showdown').start()), Date.now(), seed, pool));
+export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic', moments, content, cast = SEATS }: RoomSceneProps) {
+  const [scene] = useState(() => buildScene(build ?? ((b) => b.intro('player', 'showdown').start()), Date.now(), seed, pool, content));
   // Connecting straight from the search (Season 3): the room's stadium carries on from its first paint.
   useState(() => connecting && handOffStadium({ matchId: 'storyboard', self: { ...SEATS.player, rankPoints: null }, startedAt: Date.now() - 20_000, mystery: mysterySeat(null) }));
   const { nowMs, frame: frameIndex } = useSceneClock(scene.frames, scene.base, freezeAt);
@@ -288,7 +292,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
   const snapshot = useMemo<RoomStatePayload | null>(() => {
     if (connecting) return null;
     const seats = ([0, 1] as const).map((seat) => {
-      const who = seat === 0 ? SEATS.player : SEATS.opponent;
+      const who = seat === 0 ? cast.player : cast.opponent;
       return {
         seat, slot: seat, userId: `story-${seat}`, username: who.name, avatarUrl: null, avatarCustomization: who.avatarCustomization,
         isGuest: false, ready: gate ? gate[seat] : true, connected: true, admitted: true, active: !(meLeft && seat === mySeat),
@@ -300,7 +304,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       me: { userId: `story-${mySeat}`, admitted: true, active: !meLeft, left: meLeft, seat: mySeat, slot: mySeat, ready: true },
       seats, view, result: null,
     };
-  }, [connecting, gate, meLeft, mySeat, roomStatus, scene.base, view]);
+  }, [cast, connecting, gate, meLeft, mySeat, roomStatus, scene.base, view]);
 
   const room = useMemo(
     () => ({

@@ -119,15 +119,15 @@ describe("partner framing headers", () => {
     const all = await nextConfig.headers!();
     const withHeader = (key: string) => all.filter((rule) => rule.headers.some((header) => header.key === key));
 
-    // DENY covers every path but the staging game previews, whose framing the middleware's CSP decides alone.
+    // DENY covers every path but the staging game previews and the Ads site's live games, whose framing the middleware's CSP decides alone.
     const [noFraming] = withHeader("X-Frame-Options");
     expect(withHeader("X-Frame-Options")).toHaveLength(1);
     expect(noFraming.missing).toEqual([{ type: "host", value: partnerHostPattern() }]);
     expect(noFraming.has).toBeUndefined();
     expect(noFraming.headers).toEqual([{ key: "X-Frame-Options", value: "DENY" }]);
     const covered = new RegExp(`^${noFraming.source}$`);
-    for (const path of ["/", "/play", "/en/football-games", "/demosx", "/dev/leaderboard", "/dev/gamesx"]) expect(covered.test(path)).toBe(true);
-    for (const path of ["/demos", "/demos/auction", "/dev/games", "/dev/games/preview"]) expect(covered.test(path)).toBe(false);
+    for (const path of ["/", "/play", "/en/football-games", "/demosx", "/dev/leaderboard", "/dev/gamesx", "/ads-site", "/ads-site/app", "/live-game", "/app/live-game/x"]) expect(covered.test(path)).toBe(true);
+    for (const path of ["/demos", "/demos/auction", "/dev/games", "/dev/games/preview", "/live-game/kick-off", "/ads-site/live-game/kick-off"]) expect(covered.test(path)).toBe(false);
 
     const referrerRules = withHeader("Referrer-Policy").filter((rule) => rule.source === "/:path*");
     expect(referrerRules).toHaveLength(2);

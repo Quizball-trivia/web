@@ -64,7 +64,8 @@ export const DEFAULT_BRAND: CreativeDraft = { text: "", line: "", bg: "#FFFFFF",
 
 type Memory = {
   brand: CreativeDraft;
-  setBrand: (next: CreativeDraft) => void;
+  /** `visitor`: typed on a public page, so it may belong to an account that is about to be opened. */
+  setBrand: (next: CreativeDraft, visitor?: boolean) => void;
   invite: InviteMemo | null;
   rememberInvite: (invite: InviteMemo) => void;
   forgetInvite: () => void;
@@ -73,7 +74,7 @@ type Memory = {
   plan: Plan | null;
   /** Starts over from a plan: it replaces the draft, and the next draft replaces it. It survives opening an account. */
   rememberPlan: (plan: Omit<Plan, "at">) => void;
-  /** Drops what the previous person left in this browser: their draft, and an invite or a plan from before `since` (all of it when omitted). */
+  /** Drops what the previous person left in this browser: their draft and brand, and an invite, a plan or a brand typed as a visitor from before `since` (all of it when omitted). */
   forgetPerson: (since?: number) => void;
 };
 
@@ -121,15 +122,19 @@ export function AdsSiteProvider({ base, staging, company = "QuizBall", initialIn
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const [brand, setBrandState] = useState<CreativeDraft>(DEFAULT_BRAND);
+  /** When a visitor typed the brand in use; 0 when it came from a signed-in campaign. */
+  const brandAt = useRef(0);
   const [invite, setInvite] = useState<InviteMemo | null>(initialInvite ?? null);
   const [draft, setDraftState] = useState<Draft | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
 
   // Read after hydration, so the server and the first client render agree.
   useEffect(() => {
-    const storedBrand = load<CreativeDraft>(session, BRAND_KEY) ?? load<CreativeDraft>(local, BRAND_KEY);
+    const stored = load<CreativeDraft & { at?: number }>(session, BRAND_KEY) ?? load<CreativeDraft & { at?: number }>(local, BRAND_KEY);
+    const { at: typedAt, ...storedBrand } = stored ?? { ...DEFAULT_BRAND, at: 0 };
+    if (stored) brandAt.current = typedAt ?? 0;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage can only be read after hydration
-    if (storedBrand && typeof storedBrand.bg === "string") setBrandState({ ...DEFAULT_BRAND, ...storedBrand });
+    if (stored && typeof storedBrand.bg === "string") setBrandState({ ...DEFAULT_BRAND, ...storedBrand });
     const storedInvite = load<InviteMemo>(local, INVITE_KEY);
     if (storedInvite?.slug) setInvite((current) => current ?? storedInvite);
     // A draft kept by an earlier version of the site is carried over or dropped, never used as it is.
@@ -142,11 +147,12 @@ export function AdsSiteProvider({ base, staging, company = "QuizBall", initialIn
 
   const memory = useMemo<Memory>(() => ({
     brand,
-    setBrand: (next) => {
+    setBrand: (next, visitor = false) => {
+      brandAt.current = visitor ? Date.now() : 0;
       setBrandState(next);
       // The picture can be large: it lives in this tab only, the words and colours are kept for the next visit.
-      save(session, BRAND_KEY, next);
-      save(local, BRAND_KEY, { ...next, imageUrl: null });
+      save(session, BRAND_KEY, { ...next, at: brandAt.current });
+      save(local, BRAND_KEY, { ...next, imageUrl: null, at: brandAt.current });
     },
     invite,
     rememberInvite: (next) => { const stamped = { ...next, at: Date.now() }; setInvite(stamped); save(local, INVITE_KEY, stamped); },
@@ -168,6 +174,10 @@ export function AdsSiteProvider({ base, staging, company = "QuizBall", initialIn
     },
     forgetPerson: (since) => {
       setDraftState(null); save(session, DRAFT_KEY, null);
+      if (since === undefined || brandAt.current < since) {
+        brandAt.current = 0; setBrandState(DEFAULT_BRAND);
+        save(session, BRAND_KEY, null); save(local, BRAND_KEY, null);
+      }
       const stored = load<InviteMemo>(local, INVITE_KEY);
       if (since === undefined || !stored?.at || stored.at < since) { setInvite(null); save(local, INVITE_KEY, null); }
       // Decided on the plan in use, which may never have reached storage.

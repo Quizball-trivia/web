@@ -3,6 +3,7 @@ import type { Draft, Plan } from "../context";
 import { budgetPresets, dateLimits, defaultFlight, endFor } from "./budget";
 import { marketForCountry } from "./countries";
 import { addDays, isDay } from "./format";
+import { boardName } from "./wallet";
 
 const EMPTY_CARD: CardSpec = { headline: "", line: "", code: "", url: "" };
 const EMPTY_CREATIVE: CreativeDraft = { text: "", line: "", bg: "#E4002B", fg: "#FFFFFF", imageUrl: null };
@@ -41,7 +42,7 @@ export function newDraft(options: {
     startsOn: "",
     endsOn: "",
     budgetCents: defaultBudgetCents(catalogue),
-    creative: { ...brand, text: brand.text || account.advertiser.name.slice(0, 18) },
+    creative: { ...brand, text: brand.text || boardName(account.advertiser.name) },
     creativeId: null,
     card: { ...EMPTY_CARD },
     agree: false,

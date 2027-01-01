@@ -18,6 +18,12 @@ const TIER_POINTS = [10, 30, 60, 85, 100];
 const ASKS = ["scored in the first Aurora Cup", "played for Atlético Aurora", "captained Real Brisa", "wore number 10 for Deportivo Nube", "won Liga Aurora twice", "scored from the halfway line", "played in goal and up front"];
 
 interface Prompt { view: SkyShotPrompt; answers: { name: string; tier: number }[] }
+/** Questions of one's own, seven of them: each with its right answers, the best known first. */
+export type SkyShotQuestions = ReadonlyArray<{ question: string; answers: readonly string[] }>;
+const promptsOf = (questions: SkyShotQuestions): Prompt[] => questions.map(({ question, answers: names }) => ({
+  view: { kind: "footballer", question: { en: question }, open: false },
+  answers: names.map((name, k) => ({ name, tier: Math.floor((k / names.length) * TIER_POINTS.length) })),
+}));
 const makePrompts = (): Prompt[] => ASKS.map((ask, i) => {
   // Ten invented players answer each question, the first ones the best known.
   const names = Array.from({ length: 10 }, (_, k) => PLAYERS[(i * 3 + k) % PLAYERS.length] as string);
@@ -27,9 +33,9 @@ const makePrompts = (): Prompt[] => ASKS.map((ask, i) => {
   };
 });
 
-function newRun() {
+function newRun(questions?: SkyShotQuestions) {
   const s = { version: 1, kick: 0, open: false, deadline: 0, lock: 0, attempt: 0, last: null as SkyShotState["last"], end: null as "found" | "time" | null, results: [] as SkyShotKickResult[] };
-  const prompts = makePrompts();
+  const prompts = questions ? promptsOf(questions) : makePrompts();
   const used = () => new Set(s.results.map((r) => r.found));
   /** Nobody can know invented answers: the question names an easy and a rare one that were not said yet. */
   const hint = () => {
@@ -67,7 +73,7 @@ function newRun() {
       if (s.open || s.results.length >= KICKS) return;
       if (s.end) s.kick += 1;
       Object.assign(s, { version: s.version + 1, open: true, deadline: Date.now() + KICK_MS, lock: 0, attempt: 0, last: null, end: null });
-      hint();
+      if (!questions) hint();
     },
     answer(text: string): SkyShotResult {
       expire();
@@ -88,7 +94,7 @@ function newRun() {
   };
 }
 
-function answers(): Answer {
+const answers = (questions?: SkyShotQuestions) => (): Answer => {
   const day = releaseDay();
   let run: ReturnType<typeof newRun> | null = null;
   return (path, _params, body) => {
@@ -96,15 +102,15 @@ function answers(): Answer {
       case "/boards": return { days: { [day]: 1 } };
       case "/current": return run ? run.view(day) : { run: null };
       // The page also starts to catch up with its run: only a finished one begins again.
-      case "/start": if (!run || run.finished()) run = newRun(); return run.view(day);
-      case "/next": run ??= newRun(); run.next(); return run.view(day);
-      case "/answer": { run ??= newRun(); const result = run.answer(String(body.answer ?? "")); return { ...run.view(day), result }; }
+      case "/start": if (!run || run.finished()) run = newRun(questions); return run.view(day);
+      case "/next": run ??= newRun(questions); run.next(); return run.view(day);
+      case "/answer": { run ??= newRun(questions); const result = run.answer(String(body.answer ?? "")); return { ...run.view(day), result }; }
       case "/leaderboard": return { day, players: 0, top: [], me: null };
       default: return null;
     }
   };
-}
+};
 
-export function SkyShotLocal({ locale, onExit }: { locale: string; onExit: () => void }) {
-  return useAnsweredCalls("/api/v1/sky-shot", answers) ? <SkyShotGame locale={locale} onExit={onExit} /> : null;
+export function SkyShotLocal({ locale, onExit, questions }: { locale: string; onExit: () => void; questions?: SkyShotQuestions }) {
+  return useAnsweredCalls("/api/v1/sky-shot", answers(questions)) ? <SkyShotGame locale={locale} onExit={onExit} /> : null;
 }

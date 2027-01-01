@@ -28,6 +28,11 @@ export function isAdsSitePath(pathname: string): boolean {
   return pathname === ADS_SITE_PREFIX || pathname.startsWith(`${ADS_SITE_PREFIX}/`);
 }
 
+/** The pages the Ads home page shows in a frame (a game with the visitor's brand on its boards): only the site itself may. */
+export function isAdsLiveGame(pathname: string, host: string | null | undefined): boolean {
+  return pathname.startsWith(`${ADS_SITE_PREFIX}/live-game/`) || (isAdsHost(host) && pathname.startsWith("/live-game/"));
+}
+
 /**
  * The prefix is reachable directly (http://localhost:3000/ads-site) everywhere except the production deployment,
  * where the site lives only on its own host. Staging keeps its password in front of it.
