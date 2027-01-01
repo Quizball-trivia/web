@@ -47,13 +47,14 @@ import type {
 } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, SeatFigure } from './Auction2Bits';
-import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
+import { Auction2MatchView, colorOfSeat, tacticsOf, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2MarketReport } from './Auction2MarketReport';
 import { ReportFlag } from '@/features/report';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
 import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
+import { Auction2HalfTime } from './Auction2HalfTime';
 import { OpponentScout, RoundLine, RoundOverBanner, WatchFinalNote, WatchSemisNote } from './Auction2TeamTalk';
 
 interface Auction2TournamentScreenProps {
@@ -127,7 +128,7 @@ export function Auction2TournamentScreen({
   const { t, locale } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
   // Kept per talk: a pick that reached the server too late must not show as the choice in the next talk.
-  const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic; at: number } | null>(null);
+  const [localPick, setLocalPick] = useState<{ talk: string; tactic: Auction2Tactic; at: number } | null>(null);
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';
@@ -143,6 +144,8 @@ export function Auction2TournamentScreen({
   const semiMs = hasSemis ? timeline.semiMs ?? timeline.matchdayMs : 0;
   // A semi-final level after ninety minutes has its shootout played out before the final.
   const semisOnPenalties = semis.some((fixture) => fixture.penalties);
+  // The break in the middle of every knockout: in real time, on top of its length.
+  const halfTimeMs = timeline.halfTimeMs ?? 0;
   const semiShootoutMs = semisOnPenalties ? timeline.shootoutMs ?? 0 : 0;
   const stage = replayOver || startedAt === null
     ? ({ kind: 'done' } as const)
@@ -158,7 +161,8 @@ export function Auction2TournamentScreen({
   // The change window pushes back everything that comes after it.
   const pausedBefore = (matchday: number) => Array.from({ length: Math.max(0, matchday - 1) }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
   const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchdays + 1);
-  const finalStartsAt = leagueEndsAt + semiMs + semiShootoutMs;
+  const semiShootoutAt = leagueEndsAt + semiMs + halfTimeMs;
+  const finalStartsAt = hasSemis ? semiShootoutAt + semiShootoutMs : leagueEndsAt;
   const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchday);
   const quit = useMemo(() => new Set(state.seats.filter((seat) => seat.forfeited).map((seat) => seat.seatId)), [state.seats]);
   const table = tableAfter(tournament, completedMatchdays, [], quit);
@@ -168,18 +172,25 @@ export function Auction2TournamentScreen({
     const home = seatOf(state, fixture.homeSeatId);
     const away = seatOf(state, fixture.awaySeatId);
     return [fixture.fixtureId, buildMatchScript(
-      fixture,
+      { ...fixture, tactics: tacticsOf(fixture, home, away) },
       [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
-      (fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs) * speed
+      (fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs) * speed,
+      { halfTime: fixture.stage === 'semi' && halfTimeMs > 0 }
     )] as const;
     // The squads are fixed once the league starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  })), [tournament, timeline.matchdayMs, timeline.semiMs, speed]);
+  })), [tournament, timeline.matchdayMs, timeline.semiMs, halfTimeMs, speed]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
   const finalId = tournament.final.fixtureId;
   const onFinalScore = useCallback((home: number, away: number) => setLiveScore((old) => (old && old.fixtureId === finalId && old.home === home && old.away === away ? old : { fixtureId: finalId, home, away })), [finalId]);
-  const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday && localPick.at > (tacticRefusedAt ?? 0) ? localPick.tactic : null) ?? pickedTactic;
+  const talk = stage.kind === 'change' ? `after-${stage.matchday}` : stage.kind === 'break' ? stage.round : null;
+  const changedTo = (talk !== null && localPick?.talk === talk && localPick.at > (tacticRefusedAt ?? 0) ? localPick.tactic : null) ?? pickedTactic;
   const self = selfSeat?.seatId ?? null;
+  const pick = (tactic: Auction2Tactic) => {
+    if (talk === null || !onTactic) return;
+    setLocalPick({ talk, tactic, at: Date.now() });
+    onTactic(tactic);
+  };
   // The talk after the league is for the sides that play on (the semi-finalists, or the two finalists); before a
   // league match, for every manager still in.
   const playsOn = (fixture: Auction2Fixture) => self !== null && (fixture.homeSeatId === self || fixture.awaySeatId === self);
@@ -204,7 +215,9 @@ export function Auction2TournamentScreen({
       ? stage.kind === 'table' && changeMsAfter(timeline, stage.matchday, matchdays) > 0
         ? { label: t(stage.matchday >= matchdays && !inFinal ? (hasSemis ? 'auction2.startsSemis' : 'auction2.startsFinal') : 'auction2.startsTalk'), ms: stage.remainingMs + (stage.matchday >= matchdays && !inFinal ? changeMsAfter(timeline, stage.matchday, matchdays) : 0), big: false }
         : { label: stage.matchday < matchdays ? t('auction2.startsMatchday', { n: stage.matchday + 1 }) : t(hasSemis ? 'auction2.startsSemis' : 'auction2.startsFinal'), ms: stage.remainingMs, big: true }
-      : null;
+      : stage.kind === 'break'
+        ? { label: t('auction2.startsSecondHalf'), ms: stage.remainingMs, big: true }
+        : null;
   // Only for a manager with a seat he is still in, while the league is being shown, on a server that knows how.
   const controls = state.phase === 'tournament' && selfSeat && !selfSeat.forfeited && paceServer(state) && stage.kind !== 'awards' && stage.kind !== 'done';
   // The podium's own celebration is fetched ahead: it opens the screen after the final.
@@ -216,13 +229,14 @@ export function Auction2TournamentScreen({
   return (
     // (Clipped, not hidden, on a phone held sideways: the pitch of a matchday sticks while the page scrolls.)
     <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col sideways:overflow-clip">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pt-14 sideways:gap-2 sideways:pt-3 sm:px-6 tall:sm:pt-8 ${controls && onReact ? LEAGUE_BAR_ROOM : 'pb-8'} ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pt-14 sideways:gap-2 sideways:pt-3 sm:px-6 tall:sm:pt-8 ${controls && onReact ? LEAGUE_BAR_ROOM : 'pb-8'} ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'break' && stage.round === 'semi') || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown || stage.kind === 'break' ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <h1 className="text-center text-xl text-white sideways:text-base tall:sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
           {stage.kind === 'table' && t('auction2.leagueTable')}
           {stage.kind === 'change' && (watchingFinal ? t(hasSemis ? 'auction2.watchSemisTitle' : 'auction2.watchFinalTitle') : t('auction2.changeTitle'))}
           {(stage.kind === 'semis' || stage.kind === 'semiShootout') && t('auction2.semiFinals')}
+          {stage.kind === 'break' && `${t(stage.round === 'semi' ? 'auction2.semiFinals' : 'auction2.final')} · ${t('auction2.halfTime')}`}
           {stage.kind === 'final' && t('auction2.final')}
           {stage.kind === 'shootout' && t('auction2.final')}
           {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
@@ -410,7 +424,7 @@ export function Auction2TournamentScreen({
                   <OpponentScout state={state} tournament={tournament} fixture={nextMatch} selfSeatId={self} completed={stage.matchday} selfCustomization={selfCustomization} />
                 )}
                 {canChange && !watchingFinal && selfSeat && onTactic && (
-                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic, at: Date.now() }); onTactic(tactic); }} />
+                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { pick(tactic); }} />
                 )}
               </div>
               <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} through={hasSemis ? 4 : 2} form={formAfter(tournament, stage.matchday)} />
@@ -433,6 +447,8 @@ export function Auction2TournamentScreen({
                     state={state}
                     fixture={fixture}
                     stageMs={semiMs * speed}
+                    halfTimeMs={halfTimeMs}
+                    crowd={index === 0}
                     speed={speed}
                     stageStartedAt={leagueEndsAt}
                     now={now}
@@ -440,7 +456,7 @@ export function Auction2TournamentScreen({
                     selfSeatId={self}
                     selfCustomization={selfCustomization}
                     // Only a semi-final that ended level has a shootout; the other sits at full time meanwhile.
-                    shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: leagueEndsAt + semiMs, durationMs: semiShootoutMs } : null}
+                    shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: semiShootoutAt, durationMs: semiShootoutMs } : null}
                     onScore={index === 0 ? (home, away) => setLiveScore((old) => (old && old.fixtureId === fixture.fixtureId && old.home === home && old.away === away ? old : { fixtureId: fixture.fixtureId, home, away })) : undefined}
                   />
                 </div>
@@ -450,19 +466,35 @@ export function Auction2TournamentScreen({
           );
         })()}
 
+        {stage.kind === 'break' && (() => {
+          // His own match first. Only a manager still in it has anything to choose.
+          const ties = stage.round === 'semi' ? [...semis].sort((a, b) => Number(playsOn(b)) - Number(playsOn(a))) : [tournament.final];
+          return ties.map((fixture) => (
+            <Auction2HalfTime
+              key={fixture.fixtureId}
+              state={state}
+              fixture={fixture}
+              selfSeatId={self}
+              tactic={playsOn(fixture) ? changedTo : null}
+              onTactic={playsOn(fixture) && selfSeat && !selfSeat.forfeited && onTactic ? pick : undefined}
+            />
+          ));
+        })()}
+
         {(stage.kind === 'final' || stage.kind === 'shootout') && (
           <Auction2MatchView
             key={tournament.final.fixtureId}
             state={state}
             fixture={tournament.final}
             stageMs={timeline.finalMs * speed}
+            halfTimeMs={halfTimeMs}
             speed={speed}
             stageStartedAt={finalStartsAt}
             now={now}
             serverOffsetMs={serverOffsetMs}
             selfSeatId={self}
             selfCustomization={selfCustomization}
-            shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
+            shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs + halfTimeMs, durationMs: timeline.shootoutMs ?? 0 } : null}
             onScore={onFinalScore}
           />
         )}

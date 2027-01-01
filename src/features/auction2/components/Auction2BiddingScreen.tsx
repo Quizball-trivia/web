@@ -23,7 +23,7 @@ import { FirstHint, RatingGame, ReactionButton, RoomNotices, useSeatNotices } fr
 import { styleEffect, styleName } from '../managers';
 import { POSITIONS, type Auction2DealPick, type Auction2Lot, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
-import { CardPositions, FootballerPhoto, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
+import { CardPositions, FootballerPhoto, PlayerTypeTag, RatingChip, SeatAvatar, VersionTag } from './Auction2Bits';
 import { SquadOnPitch } from './Auction2SetupScreens';
 import { LastDealDock, LastDealStage, useLastDeal } from './Auction2LastDeal';
 import { DEAL_FLIGHT_MS, dealRoomBelow } from '../lastDeal';
@@ -585,6 +585,7 @@ function RoomDock({
             <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-white @2xl:text-base" style={heavy}>
               <span className="min-w-0 max-w-full truncate">{footballer.name}</span>
               <VersionTag version={footballer.version} size="sm" />
+              {!lot.manager && <PlayerTypeTag type={footballer.playerType} />}
             </p>
             {details.length > 0 && <p className={`${lot.manager ? 'line-clamp-2 leading-tight' : 'truncate'} text-xs text-white/70 @2xl:text-xs`} style={poppins}>{details.join(' · ')}</p>}
           </div>
@@ -797,6 +798,7 @@ function LotPanel({
           </span>
         </div>
         <h2 className="mt-2 text-2xl text-white sm:text-3xl" style={poppins}>{footballer.name}</h2>
+        {!lot.manager && <PlayerTypeTag type={footballer.playerType} size="md" />}
         {details.length > 0 && (
           <p className="text-xs text-white/70 sm:text-sm" style={poppins}>{details.join(' · ')}</p>
         )}

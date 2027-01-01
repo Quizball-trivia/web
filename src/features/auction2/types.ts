@@ -40,6 +40,8 @@ export interface Auction2Footballer {
   outOfPosition?: boolean;
   /** In a lineup the manager set himself: the rating points his slot costs him. */
   penalty?: number;
+  /** What kind of player he is: a poacher, a playmaker. Missing: all-round, or an older server. A newer server may name a kind this page does not know. */
+  playerType?: string;
 }
 
 export interface Auction2Seat {
@@ -149,11 +151,13 @@ export interface Auction2Goal {
   footballerId: string | null;
   scorerName: string;
   how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
+  /** The tactic that beat the other side's and made this chance. */
+  tactic?: Auction2Tactic;
   assistId?: string | null;
   assistName?: string | null;
 }
 
-export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'header' | 'keeper_error' | 'scramble';
+export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'volley' | 'curler' | 'panenka' | 'top_corner' | 'header' | 'keeper_error' | 'scramble';
 
 export interface Auction2MatchEvent {
   minute: number;
@@ -173,6 +177,11 @@ export interface Auction2MatchEvent {
   var?: boolean;
   /** A goalkeeper who came up late and scored. */
   keeperUp?: boolean;
+  /** What kind of open-play chance the engine made it, and the attacking side's flank it came down (none: the middle). */
+  kind?: 'through_ball' | 'box' | 'cutback' | 'cross';
+  channel?: 'left' | 'right';
+  /** The tactic that beat the other side's and made this chance. */
+  tactic?: Auction2Tactic;
   how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
   playerId: string | null;
   playerName: string;
@@ -259,6 +268,8 @@ export interface Auction2Fixture {
   goals: Auction2Goal[];
   penalties: { home: number; away: number } | null;
   winnerSeatId: string | null;
+  /** What each side played in this match. */
+  tactics?: { home: Auction2Tactic; away: Auction2Tactic };
   events?: Auction2MatchEvent[];
   stats?: { home: Auction2MatchStats; away: Auction2MatchStats };
   odds?: Auction2Odds;
@@ -269,6 +280,12 @@ export interface Auction2Fixture {
   players?: Auction2PlayerMatch[];
   manOfTheMatchId?: string | null;
   shootout?: Auction2ShootoutKick[];
+  /** A knockout with a half-time break: the score and the numbers when it was reached. */
+  atBreak?: { home: number; away: number; stats: { home: Auction2MatchStats; away: Auction2MatchStats } };
+  /** What each side played after the break, once the second half has been played. */
+  secondHalfTactics?: { home: Auction2Tactic; away: Auction2Tactic };
+  /** The managers have still to choose for the second half: only the first is told here. */
+  firstHalfOnly?: true;
 }
 
 export interface Auction2TableRow {
@@ -339,6 +356,8 @@ export interface Auction2Timeline {
   /** Added only when the final goes to penalties. */
   shootoutMs?: number;
   awardsMs?: number;
+  /** The break in the middle of a semi-final and of the final, on top of their length: the two managers may change their tactic in it. Absent: no break. */
+  halfTimeMs?: number;
   /** A friendly table's host has set the league to play this many times faster: the lengths above are already shorter. */
   speed?: number;
 }

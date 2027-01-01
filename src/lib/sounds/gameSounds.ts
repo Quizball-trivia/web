@@ -63,6 +63,10 @@ export const SOUND_FILES = {
   openingStar: "/sounds/opening/star.mp3",
   openingCoins: "/sounds/opening/coins.mp3",
   openingFinale: "/sounds/opening/finale.mp3",
+  // The crowd of the Auction's matches: ElevenLabs, by scripts/sounds/generate-auction-crowd-sounds.mjs.
+  crowdBuild: "/sounds/auction/crowd/build.mp3",
+  crowdGroan: "/sounds/auction/crowd/groan.mp3",
+  crowdPenalty: "/sounds/auction/crowd/penalty.mp3",
 } as const;
 
 /** The one soundtrack of every match, in every game (owner, 2026-12-22), and the music of the search for a rival. */
@@ -125,6 +129,9 @@ const SOUND_VOLUME: Partial<Record<SoundName, number>> = {
   openingStar: 0.55,
   openingCoins: 0.7,
   openingFinale: 0.42,
+  crowdBuild: 0.2,
+  crowdGroan: 0.3,
+  crowdPenalty: 0.3,
 };
 
 function getSound(name: SoundName): Howl {
@@ -152,6 +159,19 @@ export function playSfx(name: SoundName) {
     getSound(name).play();
   } catch {
     // Silently fail — sound files might not exist yet
+  }
+}
+
+/** Ends an effect that is still sounding, gently: the crowd's rise when the shot has been taken. */
+export function fadeOutSfx(name: SoundName, fadeMs = 250) {
+  try {
+    const sound = sounds[name];
+    if (!sound?.playing()) return;
+    const volume = SOUND_VOLUME[name] ?? GAME_SOUND_VOLUME.sfx;
+    sound.fade(volume, 0, fadeMs);
+    window.setTimeout(() => { sound.stop(); sound.volume(volume); }, fadeMs + 20);
+  } catch {
+    // Same as playSfx.
   }
 }
 
@@ -266,8 +286,8 @@ export function preloadSfx(...names: SoundName[]) {
 /** Preload all sounds (call on game start) */
 export function preloadAll() {
   if (!areEffectsOn()) return;
-  // Football Draft and the pack and bundle openings preload their own clips, so other screens do not download them.
-  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening)/.test(name)).forEach(getSound);
+  // Football Draft, the pack and bundle openings and the Auction's crowd preload their own clips, so other screens do not download them.
+  (Object.keys(SOUND_FILES) as SoundName[]).filter((name) => !/^(draft|pack|opening|crowd)/.test(name)).forEach(getSound);
 }
 
 // ─── Background music (looping) ──────────────────────────────────

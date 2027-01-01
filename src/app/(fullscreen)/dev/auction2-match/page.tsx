@@ -26,7 +26,7 @@ import { Auction2TournamentScreen } from '@/features/auction2/components/Auction
 import sample from '@/features/auction2/dev/sampleTournament.json';
 import { sampleTable } from '@/features/auction2/dev/sampleTable';
 import { changeMsAfter, leagueMatchdays } from '@/features/auction2/logic';
-import { AUCTION2_REACTIONS, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State, type Auction2Tournament, type Auction2TransferOffer } from '@/features/auction2/types';
+import { AUCTION2_REACTIONS, type Auction2Fixture, type Auction2MatchStats, type Auction2ReactionKind, type Auction2ReactionPayload, type Auction2Seat, type Auction2State, type Auction2Tournament, type Auction2TransferOffer } from '@/features/auction2/types';
 import type { Auction2Position } from '@/features/auction2/positions';
 import { useAuction2Audio } from '@/features/auction2/useAuction2Audio';
 
@@ -187,7 +187,14 @@ function DealDemo({ state, emotes }: { state: Auction2State; emotes: Record<stri
   );
 }
 
-const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 48000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 40000, finalMs: 60000, shootoutMs: 40000, awardsMs: 14000 };
+const TIMELINE = { introMs: 20000, marketMs: 12000, matchdayMs: 42000, tableMs: 7000, changeAfterMatchday: 1, changeEvery: true, changeMs: 7000, transferAfterMatchday: 3, transferMs: 30000, semiMs: 44000, finalMs: 64000, shootoutMs: 40000, awardsMs: 14000, halfTimeMs: 12000 };
+
+/** The sample's knockouts have no break of their own: their numbers at half-time are made up from the full match. */
+const withBreak = (fixture: Auction2Fixture): Auction2Fixture => {
+  const goals = (seatId: string) => fixture.goals.filter((goal) => goal.seatId === seatId && goal.minute <= 45).length;
+  const half = (stats: Auction2MatchStats): Auction2MatchStats => Object.fromEntries(Object.entries(stats).map(([key, value]) => [key, key === 'possession' || key === 'passAccuracy' ? value : key === 'expectedGoals' ? value / 2 : Math.floor(value / 2)])) as unknown as Auction2MatchStats;
+  return fixture.stats ? { ...fixture, atBreak: { home: goals(fixture.homeSeatId), away: goals(fixture.awaySeatId), stats: { home: half(fixture.stats.home), away: half(fixture.stats.away) } } } : fixture;
+};
 
 export default function DevAuction2MatchPage() {
   if (process.env.NODE_ENV !== 'development') {
@@ -296,14 +303,16 @@ function Stages() {
   const table = useMemo(() => (seatCount === 4
     ? { seats: sample.seats, tournament: (penalties ? sample.penalties : sample.normal) as unknown as Auction2Tournament }
     : sampleTable(seatCount, penalties)), [penalties, seatCount]);
-  const tournament = table.tournament;
+  const tournament = useMemo(() => ({ ...table.tournament, final: withBreak(table.tournament.final), ...(table.tournament.semis ? { semis: table.tournament.semis.map(withBreak) } : {}) }), [table]);
   const me = Math.min(selfIndex, seatCount - 1);
   const matchdays = leagueMatchdays(tournament);
   // A team talk follows every matchday's table.
   // The January window opens only in a home-and-away league (up to six managers), after its first round; elsewhere every talk is a plain one.
   const hasWindow = table.seats.length <= 6;
   const windowAfter = table.seats.length % 2 === 0 ? table.seats.length - 1 : table.seats.length;
-  const semiMs = tournament.semis?.length ? TIMELINE.semiMs : 0;
+  // (The breaks of the knockouts are part of how long they take.)
+  const semiMs = tournament.semis?.length ? TIMELINE.semiMs + TIMELINE.halfTimeMs : 0;
+  const finalMs = TIMELINE.finalMs + TIMELINE.halfTimeMs;
   // The semi-finals, and their shootout when one of them ended level.
   const knockoutMs = semiMs + (semiMs && tournament.semis?.some((tie) => tie.penalties) ? TIMELINE.shootoutMs : 0);
   const timeline = useMemo(() => {
@@ -326,7 +335,7 @@ function Stages() {
     seats: table.seats.map((seat, index): Auction2Seat => ({
       seatId: seat.seatId, userId: seat.seatId, displayName: seat.displayName, avatarUrl: null, avatarCustomization: null,
       tier: null, rp: null, budget: [24, 6, 41, 0][index % 4] * 1_000_000, maxBid: 0, emptySlots: 0, forfeited: false,
-      formation: '4-3-3', moments: arts,
+      formation: '4-3-3', moments: arts, tactic: (['counter', 'aggressive', 'balanced'] as const)[index % 3],
       squad: withPositions(seat.squad as unknown as Auction2Seat['squad']),
       // Invented fees for the market report: roughly by rating, with some over- and under-payment.
       paid: Object.fromEntries(Object.values(seat.squad as unknown as Auction2Seat['squad']).flat().map((player, at) => [
@@ -399,7 +408,7 @@ function Stages() {
       manager: managerLot ? DEV_MANAGER : null,
       footballer: managerLot
         ? { id: 'manager:dev', name: DEV_MANAGER.name, positionGroup: 'FWD', imageUrl: null, currentClub: null, nationality: null, league: null }
-        : { ...striker, rating: sold ? striker.rating : undefined, version: 'prime', currentClub: 'Example City FC', nationality: 'Netherlands' },
+        : { ...striker, rating: sold ? striker.rating : undefined, version: 'prime', playerType: ['poacher', 'inside_forward', 'speedster', 'target_man', 'creator'][lotNumber % 5], currentClub: 'Example City FC', nationality: 'Netherlands' },
       eligibleSeatIds: state.seats.map((seat) => seat.seatId), outSeatIds: [],
       bids,
       highestBidderSeatId: top.seatId, highestBid: top.amount, minBid: top.amount + M,
@@ -419,8 +428,9 @@ function Stages() {
     ...(semiMs ? [['Semi-finals', league] as [string, number]] : []),
     ...(semiMs && penalties ? [['Semi pens', league + semiMs] as [string, number]] : []),
     ['Final', league + knockoutMs],
-    ...(penalties ? [['Shootout', league + knockoutMs + TIMELINE.finalMs] as [string, number]] : []),
-    ['Awards', league + knockoutMs + TIMELINE.finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
+    ['Half-time', league + knockoutMs + TIMELINE.finalMs / 2],
+    ...(penalties ? [['Shootout', league + knockoutMs + finalMs] as [string, number]] : []),
+    ['Awards', league + knockoutMs + finalMs + (penalties ? TIMELINE.shootoutMs : 0)],
   ];
 
   // Game Studio opens one screen: `?screen=bidding`, or a moment of the tournament by its button's name (`?stop=Final`). `?bar=0` leaves the buttons out.
@@ -431,8 +441,8 @@ function Stages() {
     setBar(wanted.get('bar') !== '0');
     if (stop) jump(stop[1]);
     else if (['search', 'showdown', 'draft', 'formation', 'bidding', 'tactics'].includes(wanted.get('screen') ?? '')) setScreen(wanted.get('screen') as typeof screen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on arrival, and once more when the table has the size asked for
+  }, [seatCount]);
 
   return (
     <div className="relative min-h-dvh">
