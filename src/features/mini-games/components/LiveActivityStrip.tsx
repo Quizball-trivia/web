@@ -39,14 +39,14 @@ export function LiveActivityStrip({ fetchStats, className = "" }: { fetchStats: 
   const win = stats?.recent_wins[index % Math.max(1, stats.recent_wins.length)];
   return (
     <div className={`flex items-center justify-between gap-2 px-1 py-1 ${className}`}>
-      <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-brand-red-soft" style={poppins}>
+      <span className="flex items-center gap-1.5 text-xs font-black text-brand-red-soft" style={poppins}>
         <Radio className="size-3.5 animate-pulse" /> {t("miniGames.playingNow", { n: (stats?.playing_now ?? 0).toLocaleString() })}
       </span>
       <div className="relative h-4 min-w-0 flex-1 overflow-hidden text-right">
         <AnimatePresence mode="popLayout">
           {win && (
-            <motion.span key={`${win.nickname}-${win.settled_at}-${index}`} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} transition={{ duration: 0.35 }} className="absolute right-0 top-0 truncate text-[10px] font-bold text-white/60" style={poppins}>
-              {win.nickname} <span className="text-brand-yellow">+{win.amount.toLocaleString()}</span> <span className="text-white/40">×{win.run_mult}</span>
+            <motion.span key={`${win.nickname}-${win.settled_at}-${index}`} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} transition={{ duration: 0.35 }} className="absolute right-0 top-0 truncate text-xs font-bold text-white/70" style={poppins}>
+              {win.nickname} <span className="text-brand-yellow">+{win.amount.toLocaleString()}</span> <span className="text-white/50">×{win.run_mult}</span>
             </motion.span>
           )}
         </AnimatePresence>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,18 +13,19 @@ import {
   suggestedEnd, type ProblemField,
 } from "../lib/budget";
 import { GOALS, can, placementCopy } from "../lib/copy";
-import { LAST_STEP, STEP, needsCard, newDraft } from "../lib/draft";
+import { LAST_STEP, STEP, draftFromPlan, needsCard, newDraft } from "../lib/draft";
 import { normaliseLink, parseDollars } from "../lib/inputs";
-import { addDays, dayLabel, dayRangeYear, dayYearLabel, daysInclusive, isDay, num, percent, plural, rangeText, usd } from "../lib/format";
+import { addDays, dayLabel, dayRangeYear, dayYearLabel, daysInclusive, isDay, money, num, percent, plural, rangeText, aboutUsd, usd } from "../lib/format";
+import { BOARD_NAME_MAX, arrivingCents, owedCents, payFrom } from "../lib/wallet";
 import { useAdsSession } from "../session";
-import { ImagePicker, Swatches, withColor } from "../components/BrandFields";
-import { GameMock, MOCK_PLACEMENTS, STAGE_PLACEMENTS } from "../components/GameMock";
+import { ImagePicker } from "../components/BrandFields";
+import { ColourField } from "../components/ColourField";
+import { PlacementArt } from "../components/PlacementArt";
 import { StageBox } from "../components/Stage";
 import { useTopUp } from "../components/TopUp";
 import { ErrorNote, FieldNote, Loading, Pill } from "../components/ui";
-import type { SceneId } from "../lib/copy";
 
-const STEPS = ["Goal", "Placements", "Countries and dates", "Budget", "Creative", "Review and pay"];
+const STEPS = ["Goal", "Placements", "Audience", "Budget", "Creative", "Review"];
 const LENGTHS: [number, string][] = [[7, "1 week"], [14, "2 weeks"], [28, "4 weeks"], [56, "8 weeks"]];
 /** How long typing may pause before the estimate is asked for again. */
 const QUOTE_DELAY_MS = 350;
@@ -54,10 +56,10 @@ type Names = { placement: (id: string) => string; market: (code: string) => stri
 function problemText(problem: QuoteProblem, limits: QuoteDates, catalogue: Catalogue | null, names: Names): string {
   const pricing = catalogue?.pricing;
   switch (problem.code) {
-    case "BUDGET_TOO_LOW": return pricing?.minBudgetCents ? `The smallest campaign budget is ${usd(pricing.minBudgetCents)}.` : "This budget is below the smallest we accept.";
-    case "BUDGET_TOO_HIGH": return pricing?.maxBudgetCents ? `The largest budget you can set here is ${usd(pricing.maxBudgetCents)}. For more, talk to us about a custom deal.` : "This budget is above the largest we accept here.";
-    case "START_TOO_SOON": return `The earliest first day is ${dayYearLabel(limits.minStart)}: a person reviews every creative before it runs.`;
-    case "END_TOO_FAR": return `The latest last day we take today is ${dayYearLabel(limits.maxEnd)}.`;
+    case "BUDGET_TOO_LOW": return pricing?.minBudgetCents ? `The minimum campaign budget is ${usd(pricing.minBudgetCents)}.` : "This budget is below the minimum.";
+    case "BUDGET_TOO_HIGH": return pricing?.maxBudgetCents ? `The maximum budget online is ${usd(pricing.maxBudgetCents)}. For a larger budget, contact us.` : "This budget is above the online maximum.";
+    case "START_TOO_SOON": return `The earliest first day is ${dayYearLabel(limits.minStart)}: our team reviews every creative before it runs.`;
+    case "END_TOO_FAR": return `The latest possible last day is ${dayYearLabel(limits.maxEnd)}.`;
     case "TOO_SHORT": return `A campaign runs for at least ${limits.minDays} days.`;
     case "TOO_LONG": return `A campaign runs for at most ${limits.maxDays} days.`;
     case "NO_INVENTORY":
@@ -85,11 +87,11 @@ function BudgetBreakdown({ quote, catalogue, names }: { quote: Quote; catalogue:
               <td className="nw"><b>{names.placement(row.placementId)}</b></td>
               <td>{names.market(row.market)}</td>
               <td className="r" data-label="Price per 1,000"><span>{usd(row.cpmCents)}</span></td>
-              <td className="r" data-label="Budget share"><span>{usd(row.budgetCents)}{quote.budgetCents ? <span className="muted"> · {percent(row.budgetCents / quote.budgetCents)}</span> : null}</span></td>
+              <td className="r" data-label="Budget share"><span>{money(row.budgetCents)}{quote.budgetCents ? <span className="muted pct"> · {percent(row.budgetCents / quote.budgetCents)}</span> : null}</span></td>
               <td className="r" data-label="Est. viewable impressions">
                 <span>
                   {estimate(row.plannedImpressions)}
-                  {capped ? <span className="small warnink cellnote">{row.plannedImpressions > 0 ? `audience limit: about ${usd(usable)} of it can be used` : "no audience free in these dates"}</span> : null}
+                  {capped ? <span className="small warnink cellnote">{row.plannedImpressions > 0 ? `audience limit: ${aboutUsd(usable)} of it can be used` : "no audience free in these dates"}</span> : null}
                 </span>
               </td>
             </tr>
@@ -98,7 +100,7 @@ function BudgetBreakdown({ quote, catalogue, names }: { quote: Quote; catalogue:
         <tr className="total">
           <td colSpan={2}><b>Whole campaign</b></td>
           <td className="r" data-label="Price per 1,000"><span>{quote.blendedCpmCents ? <>{usd(quote.blendedCpmCents)} <span className="muted">blended</span></> : "–"}</span></td>
-          <td className="r" data-label="Budget"><b>{usd(quote.budgetCents)}</b></td>
+          <td className="r" data-label="Budget"><b>{money(quote.budgetCents)}</b></td>
           <td className="r" data-label="Est. viewable impressions"><b>{rangeText(quote.impressions)}</b></td>
         </tr>
       </tbody>
@@ -106,23 +108,35 @@ function BudgetBreakdown({ quote, catalogue, names }: { quote: Quote; catalogue:
   );
 }
 
+/** What there is to spend, in a sentence: the balance, a debt, and the pilot credit that is still on its way. */
+function balanceText(wallet: Wallet, arriving: number): string {
+  const balance = wallet.cashCents + wallet.creditCents;
+  const pilot = `${usd(arriving)} pilot credit is added once your business is verified.`;
+  const owed = owedCents(wallet);
+  if (owed) {
+    return `You owe ${usd(owed)} for a returned card payment${wallet.creditCents ? `, and have ${usd(wallet.creditCents)} of ad credit` : ""}.${arriving ? ` Your ${pilot}` : ""}`;
+  }
+  if (arriving && !balance) return `Your ${pilot}`;
+  return `Your balance is ${usd(balance)}${wallet.creditCents ? `, ${usd(wallet.creditCents)} of it ad credit, which is used first` : ""}${arriving ? `, and your ${pilot}` : "."}`;
+}
+
 function EstimatePanel({ draft, quote, current, loading, blocked, wallet }: { draft: Draft; quote: Quote | undefined; current: boolean; loading: boolean; blocked: boolean; wallet: Wallet }) {
   if (!draft.lines.length) {
-    return <div className="est"><span className="eyebrow">Estimate</span><p>Choose a placement and the estimate appears here: viewable impressions, people reached and the price per 1,000 for your budget.</p></div>;
+    return <div className="est"><h3>Forecast</h3><p>Select a placement to see the viewable impressions, reach and price per 1,000 your budget is expected to deliver.</p></div>;
   }
   const days = daysInclusive(draft.startsOn, draft.endsOn);
   const countries = draft.markets.length;
   // A campaign that cannot be submitted as it is has no estimate worth reading.
   const ready = !!quote && countries > 0 && days > 0 && draft.budgetCents > 0 && !blocked;
-  const credit = Math.min(wallet.creditCents, draft.budgetCents);
+  const { credit, cash } = payFrom(wallet, draft.budgetCents);
   return (
     <div className="est" aria-live="polite" aria-busy={loading}>
-      <span className="eyebrow">
+      <div><h3>Forecast</h3><span className="eyebrow">
         Estimate{days ? ` · ${days} ${plural(days, "day", "days")}` : ""}{countries ? ` · ${countries} ${plural(countries, "country", "countries")}` : ""}
-      </span>
+      </span></div>
       <div className={current ? undefined : "stale"}>
         <div className="big">{ready ? rangeText(quote.impressions) : "–"}</div>
-        <div className="small" style={{ color: "#c9d2ee" }}>viewable impressions</div>
+        <div className="small muted">viewable impressions</div>
       </div>
       <dl className={current ? undefined : "stale"}>
         <dt>People reached</dt><dd>{ready ? rangeText(quote.people) : "–"}</dd>
@@ -131,14 +145,14 @@ function EstimatePanel({ draft, quote, current, loading, blocked, wallet }: { dr
       <hr />
       <dl>
         <dt>Budget</dt><dd>{draft.budgetCents > 0 ? usd(draft.budgetCents) : "–"}</dd>
-        {ready && current && quote.limited ? <><dt>Expected to be used</dt><dd>about {usd(quote.expectedSpendCents)}</dd></> : null}
-        {credit && draft.budgetCents > 0 ? <><dt>From ad credit</dt><dd>{usd(credit)}</dd><dt>From cash</dt><dd>{usd(draft.budgetCents - credit)}</dd></> : null}
+        {ready && current && quote.limited ? <><dt>Expected to be used</dt><dd>{aboutUsd(quote.expectedSpendCents)}</dd></> : null}
+        {credit && draft.budgetCents > 0 ? <><dt>From ad credit</dt><dd>{usd(credit)}</dd><dt>From cash</dt><dd>{usd(cash)}</dd></> : null}
       </dl>
       <p className="fine">
-        {blocked ? "Something on this step needs changing before the campaign can be submitted. "
-          : !ready ? "Choose countries, dates and a budget to see the numbers. "
+        {blocked ? "Something on this step needs to be changed before the campaign can be submitted. "
+          : !ready ? "Choose countries, dates and a budget to see the forecast. "
           : "An estimate from the last complete week of traffic, not a guarantee. "}
-        You pay only for impressions that were counted. Unspent budget goes back to your balance.
+        You are charged only for impressions that were counted. Unspent budget is returned to your balance.
       </p>
     </div>
   );
@@ -150,7 +164,7 @@ export function BuilderScreen() {
   const aid = account?.advertiser.id ?? null;
   const catalogueQuery = useCatalogue();
   const catalogue = catalogueQuery.data ?? null;
-  const { brand, setBrand, draft, setDraft } = useAdsMemory();
+  const { brand, setBrand, draft, setDraft, plan } = useAdsMemory();
   const creatives = useCreatives(aid);
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -163,10 +177,10 @@ export function BuilderScreen() {
   const [budgetText, setBudgetText] = useState<string | null>(null);
   const [today] = useState(() => new Date());
 
-  // A campaign started from this page: the advertiser's country, the brand typed on the home page.
+  // A campaign started from this page: what was estimated on the public pages if anything, otherwise the advertiser's country; the brand typed on the home page.
   useEffect(() => {
-    if (!draft && account && (catalogue || catalogueQuery.isError)) setDraft(newDraft({ account, catalogue, brand }));
-  }, [draft, account, catalogue, catalogueQuery.isError, brand, setDraft]);
+    if (!draft && account && (catalogue || catalogueQuery.isError)) setDraft(plan ? draftFromPlan(plan, { account, catalogue, brand, today }) : newDraft({ account, catalogue, brand }));
+  }, [draft, plan, account, catalogue, catalogueQuery.isError, brand, today, setDraft]);
 
   // Dates are filled in once the rules for them are known: the earliest start, two weeks long.
   useEffect(() => {
@@ -233,7 +247,7 @@ export function BuilderScreen() {
       void queryClient.invalidateQueries({ queryKey: ["ads", "billing"] });
       void queryClient.invalidateQueries({ queryKey: ["ads", "campaign", result.id] });
       await session.refresh();
-      toast("Submitted. A person at QuizBall reviews it within one working day.");
+      toast("Campaign submitted. Our team reviews it within one working day.");
       router.push(href(`/app/campaigns/${result.id}`));
     },
     onError: (error) => {
@@ -258,8 +272,8 @@ export function BuilderScreen() {
   if (!can.campaigns(account.role)) {
     return (
       <>
-        <header><div><div className="crumbs"><A to="/app/campaigns">Campaigns</A> / New</div><h2>New campaign</h2></div></header>
-        <div className="note warn">Your role in this account does not build or submit campaigns. Ask the account owner for the campaign manager role.</div>
+        <header><div><div className="crumbs"><A to="/app/campaigns"><ArrowLeft size={14} aria-hidden="true" />All campaigns</A></div><h2>New campaign</h2></div></header>
+        <div className="note warn">Your role does not allow building or submitting campaigns. Ask the account owner for the campaign manager role.</div>
       </>
     );
   }
@@ -320,7 +334,7 @@ export function BuilderScreen() {
   const waitingForQuote = !!liveKey && !quoteIsCurrent && !quoteFailed;
   const hint = step === STEP.placements ? "Choose at least one placement."
     : step === STEP.where ? (!draft.markets.length ? "Choose at least one country." : at("start").length || at("end").length ? "Change the dates marked above." : at("inventory").length ? "Change the countries marked above." : quoteFailed ? "The dates could not be checked." : "Checking the dates…")
-    : step === STEP.budget ? (budgetUnreadable || draft.budgetCents <= 0 ? "Type a budget." : issues.length ? "Change what is marked above." : quoteFailed ? "The estimate could not be worked out." : "Working out the estimate…")
+    : step === STEP.budget ? (budgetUnreadable || draft.budgetCents <= 0 ? "Enter a budget." : issues.length ? "Change what is marked above." : quoteFailed ? "The estimate could not be worked out." : "Working out the estimate…")
     : step === STEP.creative ? (cardNeeded && normaliseLink(draft.card.url).error ? "Correct the card link." : `Add a brand name or an image${cardNeeded ? ", and a card headline." : "."}`)
     : "";
 
@@ -356,18 +370,24 @@ export function BuilderScreen() {
     </div>
   ) : null;
 
+  // The business check comes first: until then everything can be built and saved, nothing can be sent.
+  const waitingForCheck = account.advertiser.status === "pending";
+  // The pilot credit arrives with the check, before anything can be submitted: the sums count it.
+  const arriving = arrivingCents(account);
+  const funds: Wallet = { ...account.wallet, creditCents: account.wallet.creditCents + arriving };
   let body: React.ReactNode = null;
   let extra: React.ReactNode = null;
 
   if (step === STEP.goal) {
     body = (
       <>
-        <h3>What should this campaign do?</h3>
-        <div className="stack">
+        <h3>Campaign goal</h3>
+        <p className="muted">Used to suggest placements. You can change it at any time before you submit.</p>
+        <div className="opts">
           {GOALS.map((goal) => (
             <button type="button" className="opt radio" key={goal.id} aria-pressed={draft.goal === goal.id} onClick={() => patch({ goal: goal.id })}>
               <span className="tick" /><span className="grow"><b>{goal.name}</b><span>{goal.line}</span></span>
-              <span className="small muted optside">You will be shown: {goal.metric.toLowerCase()}</span>
+              <span className="optside">{goal.metric}</span>
             </button>
           ))}
         </div>
@@ -380,30 +400,31 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>Choose placements</h3>
-        <p className="muted">Pick one or several. Your budget is shared between them by the size of their audience, and each is charged at its own price per 1,000 viewable impressions.</p>
+        <p className="muted">Select one or several. They share one budget, divided by audience size, each at its own price.</p>
         {catalogueQuery.isPending ? <Loading label="Loading placements…" /> : null}
         {catalogueQuery.isError && !catalogue ? <ErrorNote onRetry={() => void catalogueQuery.refetch()}>The placements could not be loaded.</ErrorNote> : null}
-        <div className="stack">
+        <div className="opts">
           {order.map((placement) => {
             const copy = placementCopy(placement.id, placement.name);
             const line = has(placement.id);
             const price = fromCpm(placement);
             return (
-              <div className="stack" style={{ gap: 8 }} key={placement.id}>
+              <div key={placement.id}>
                 <button
                   type="button" className="opt" aria-pressed={!!line}
                   onClick={() => patch({ lines: line ? draft.lines.filter((item) => item.placementId !== placement.id) : [...draft.lines, { placementId: placement.id }] })}
                 >
                   <span className="tick" />
+                  <span className="thumb"><PlacementArt id={placement.id} /></span>
                   <span className="grow"><b>{placement.name} {copy.goals.includes(draft.goal) ? <Pill tone="info" plain>Fits your goal</Pill> : null}</b><span>{copy.line}</span></span>
-                  <span className="small muted optside">{price !== null ? <>from {usd(price)}<br />per 1,000</> : null}</span>
+                  <span className="optside">{price !== null ? <><b>From {usd(price)}</b>per 1,000</> : null}</span>
                 </button>
-                {line && placement.mode === "assist" ? <div className="note subcard">We build this one for you. Submit as usual and we send the preview within one working day; nothing runs until you say yes.</div> : null}
+                {line && placement.mode === "assist" ? <div className="note subcard">Our team produces this one. Submit as usual and we send a preview within one working day; nothing runs without your approval.</div> : null}
               </div>
             );
           })}
         </div>
-        <p className="small muted">Looking for a question pack, a cup in your name or a kit? Those are <A to="/custom">custom deals</A> with one fixed price.</p>
+        <p className="small muted">For a question pack, a sponsored cup or a kit, see <A to="/custom">partnerships</A>.</p>
       </>
     );
   }
@@ -421,20 +442,22 @@ export function BuilderScreen() {
     const startId = `${fieldId}-start`, endId = `${fieldId}-end`;
     body = (
       <>
-        <h3>Where</h3>
-        <div className="chips" role="group" aria-label="Countries">
-          {(catalogue?.markets ?? []).map((market) => (
+        <h3>Countries</h3>
+        <div className="opts markets" role="group" aria-label="Countries">
+          {[...(catalogue?.markets ?? [])].sort((x, y) => Number(x.code === "row") - Number(y.code === "row") || y.weekVisitors - x.weekVisitors).map((market) => (
             <button
-              type="button" className="chip" key={market.code} aria-pressed={draft.markets.includes(market.code)}
+              type="button" className="opt" key={market.code} aria-pressed={draft.markets.includes(market.code)}
               onClick={() => patch({ markets: draft.markets.includes(market.code) ? draft.markets.filter((code) => code !== market.code) : [...draft.markets, market.code] })}
             >
-              <b>{market.name}</b><span>{num(market.weekVisitors)} visitors a week</span>{priceIn(market.code) ? <span>{priceIn(market.code)}</span> : null}
+              <span className="tick" /><span className="grow"><b>{market.name}</b></span>
+              <span className="vis">{num(market.weekVisitors)} weekly visitors</span><span className="cpm">{priceIn(market.code) || "–"}</span>
             </button>
           ))}
         </div>
         {problemList(at("inventory"))}
-        <p className="small muted">Targeting is by country only. We do not profile people or sell interests, ages or retargeting.</p>
-        <h3 style={{ marginTop: 8 }}>When</h3>
+        <p className="small muted">Targeting is by country. We do not offer interest, age or retargeting segments.</p>
+        <hr className="rule" />
+        <h3>Dates</h3>
         <div className="row dates">
           <label className="f grow">First day
             <input
@@ -449,7 +472,7 @@ export function BuilderScreen() {
             />
           </label>
         </div>
-        <div className="chips tight" role="group" aria-label="Length of the campaign">
+        <div className="chips" role="group" aria-label="Length of the campaign">
           {lengths.map(([length, label]) => (
             <button type="button" className="chip" key={length} aria-pressed={days === length} disabled={!isDay(draft.startsOn)} onClick={() => patch({ endsOn: endFor(draft.startsOn, length, limits) })}><b>{label}</b></button>
           ))}
@@ -459,7 +482,7 @@ export function BuilderScreen() {
         {days && !at("start").length && !at("end").length ? <p className="flight"><b>{days} {plural(days, "day", "days")}</b> · {dayRangeYear(draft.startsOn, draft.endsOn)}</p> : null}
         {quoteFailed && draft.markets.length ? <ErrorNote onRetry={() => void quote.refetch()}>{errorText(quote.error, "The dates could not be checked. Try again.")}</ErrorNote> : null}
         <p className="small muted">
-          The earliest first day is {dayLabel(limits.minStart)}: a person reviews every creative first, within one working day. A campaign runs for {limits.minDays} to {limits.maxDays} days, and its budget is spread evenly over them.
+          The earliest first day is {dayLabel(limits.minStart)}: our team reviews every creative first, within one working day. A campaign runs for {limits.minDays} to {limits.maxDays} days, and its budget is spread evenly over them.
         </p>
       </>
     );
@@ -472,8 +495,8 @@ export function BuilderScreen() {
     const shown = budgetText ?? dollarsText(draft.budgetCents);
     const budgetIssues = at("budget");
     const noteId = `${fieldId}-budget-note`;
-    const balance = wallet.cashCents + wallet.creditCents;
-    const short = Math.max(0, draft.budgetCents - balance);
+    const { short } = payFrom(funds, draft.budgetCents);
+    const owed = owedCents(wallet);
     const longer = data?.limited ? suggestedEnd(data, draft.startsOn, draft.endsOn, limits) : null;
     const useful = data?.limited && data.maxUsefulBudgetCents > 0 && data.maxUsefulBudgetCents < draft.budgetCents && (!pricing?.minBudgetCents || data.maxUsefulBudgetCents >= pricing.minBudgetCents)
       ? data.maxUsefulBudgetCents : 0;
@@ -481,7 +504,7 @@ export function BuilderScreen() {
     body = (
       <>
         <h3>Budget</h3>
-        <p className="muted">One total for the whole campaign. It is held when you submit, spent only as viewable impressions are counted, and whatever is left goes back to your balance when the campaign ends.</p>
+        <p className="muted">The most the campaign can cost. It is held when you submit and spent only as viewable impressions are counted. Any remainder is returned to your balance.</p>
         <div className="fgroup budgetfield">
           <label htmlFor={`${fieldId}-budget`}>Campaign budget, in US dollars</label>
           <span className="money lg">
@@ -499,7 +522,7 @@ export function BuilderScreen() {
             />
           </span>
         </div>
-        <div className="chips tight" role="group" aria-label="Budget presets">
+        <div className="chips" role="group" aria-label="Budget presets">
           {presets.map((preset) => (
             <button type="button" className="chip" key={preset} aria-pressed={draft.budgetCents === preset && !budgetUnreadable} onClick={() => setBudget(preset)}><b>{usd(preset)}</b></button>
           ))}
@@ -515,14 +538,14 @@ export function BuilderScreen() {
         {data?.limited && !issues.length ? (
           <div className="note limited" role="status">
             <p>
-              <b>This budget is more than the audience can use.</b>{" "}
+              <b>This budget exceeds the available audience.</b>{" "}
               {data.expectedSpendCents > 0
-                ? <>In these countries and dates there is room for about <b>{usd(data.expectedSpendCents)}</b> of your {usd(data.budgetCents)} (an estimate). You are not charged for the rest: about {usd(data.budgetCents - data.expectedSpendCents)} goes back to your balance when the campaign ends.</>
-                : <>In these countries and dates there is almost no audience free for it (an estimate). You are not charged for what is not shown: the budget goes back to your balance when the campaign ends.</>}
+                ? <>In these countries and dates the audience can use <b>{aboutUsd(data.expectedSpendCents)}</b> of your {usd(data.budgetCents)} (an estimate). You are not charged for the rest: {aboutUsd(data.budgetCents - data.expectedSpendCents)} is returned to your balance when the campaign ends.</>
+                : <>In these countries and dates almost no audience is available (an estimate). You are not charged for what is not shown: the budget is returned to your balance when the campaign ends.</>}
             </p>
             {useful || longer || more.length ? (
               <div className="row fixes">
-                <span className="small muted">To use more of it:</span>
+                <span className="small muted">Suggested changes:</span>
                 {useful ? <button type="button" className="btn sm" onClick={() => setBudget(useful)}>Set the budget to {usd(useful)}</button> : null}
                 {longer ? <button type="button" className="btn sm" onClick={() => patch({ endsOn: longer })}>Run until {dayLabel(longer)}</button> : null}
                 {more.map((market) => <button type="button" className="btn sm" key={market.code} onClick={() => patch({ markets: [...draft.markets, market.code] })}>Add {market.name}</button>)}
@@ -532,15 +555,16 @@ export function BuilderScreen() {
         ) : null}
         {draft.budgetCents > 0 && !budgetIssues.length ? (
           <p className="small muted">
-            Your balance is {usd(balance)}{wallet.creditCents ? `, ${usd(wallet.creditCents)} of it ad credit, which is used first` : ""}.
-            {short ? ` This budget needs ${usd(short)} more; you can add funds at the last step.` : " It covers this budget."}
+            {balanceText(wallet, arriving)}
+            {short ? ` This budget needs ${usd(short)} more${owed ? `, including the ${usd(owed)} owed` : ""}; you can add funds ${waitingForCheck ? "under Billing" : "at the last step"}.`
+              : arriving && wallet.cashCents + wallet.creditCents > 0 ? " Together they cover this budget." : " It covers this budget."}
           </p>
         ) : null}
       </>
     );
     extra = data && data.rows.length ? (
       <div className="card flush bextra">
-        <div className="cardhead"><h3>Where the budget goes</h3><p className="muted">The budget is shared by the size of each audience. Every row is an estimate; you are charged per counted impression at the price in its row.</p></div>
+        <div className="cardhead"><h3>Budget allocation</h3><p className="muted">Divided by audience size. Impressions are estimates; prices are what you are charged.</p></div>
         <BudgetBreakdown quote={data} catalogue={catalogue} names={names} />
       </div>
     ) : waitingForQuote && draft.budgetCents > 0 && !budgetUnreadable ? <div className="bextra"><Loading label="Working out the estimate…" lines={3} /></div> : null;
@@ -548,17 +572,17 @@ export function BuilderScreen() {
 
   if (step === STEP.creative) {
     const creative = draft.creative;
-    const stageLines = draft.lines.filter((line) => STAGE_PLACEMENTS.includes(line.placementId));
-    const scenes: SceneId[] = has("boards") ? ["k-q", "k-goal", "sky", "ttt", "m-q", "m-goal", ...(has("queue") ? ["k-search" as const] : [])] : has("queue") ? ["k-search"] : ["k-attack"];
     const library = (creatives.data ?? []).filter((item) => item.status !== "rejected");
     const cardLink = normaliseLink(draft.card.url);
+    const booked = draft.lines.map((line) => line.placementId);
+    const isCard = (id: string) => needsCard([{ placementId: id }]);
     body = (
       <>
-        <h3>Your creative</h3>
-        <div className="grid g2">
+        <h3>{cardNeeded && booked.every(isCard) ? "Logo and colours" : "Stadium creative"}</h3>
+        <div className="grid g2 top">
           <div className="stack">
             {library.length ? (
-              <label className="f">Start from one in your library (optional)
+              <label className="f">Use a creative from your library (optional)
                 <select
                   className="in" value={draft.creativeId ?? ""}
                   onChange={(event) => {
@@ -573,76 +597,78 @@ export function BuilderScreen() {
               </label>
             ) : null}
             <label className="f">Brand name on the board
-              <input className="in" maxLength={18} value={creative.text} onChange={(event) => patchCreative({ ...creative, text: event.target.value })} />
+              <input className="in" maxLength={BOARD_NAME_MAX} value={creative.text} onChange={(event) => patchCreative({ ...creative, text: event.target.value })} />
             </label>
-            <label className="f">Second panel, shown in turn (optional)
+            <label className="f">Second panel, alternating (optional)
               <input className="in" maxLength={26} value={creative.line} onChange={(event) => patchCreative({ ...creative, line: event.target.value })} />
             </label>
-            <div><span className="eyebrow">Board colour</span><div style={{ marginTop: 6 }}><Swatches light value={creative.bg} onPick={(bg) => patchCreative(withColor(creative, bg))} /></div></div>
+            <ColourField creative={creative} onChange={patchCreative} />
             <ImagePicker creative={creative} onChange={patchCreative} addLabel="Upload a finished board or logo" changeLabel="Change the image" />
-            <p className="small muted">Best size 1392 × 240 px, PNG, JPG or WebP, up to 2 MB. Keep words big: on a phone the board is about 40 pixels tall. No club crests, player photos or league marks unless you hold the licence.</p>
-            {cardNeeded ? (
-              <>
-                <hr className="rule" />
-                <label className="f">Card headline (up to 40 letters)
-                  <input className="in" maxLength={40} value={draft.card.headline} onChange={(event) => patch({ card: { ...draft.card, headline: event.target.value } })} />
-                </label>
-                <label className="f">One more line
-                  <input className="in" maxLength={70} value={draft.card.line} onChange={(event) => patch({ card: { ...draft.card, line: event.target.value } })} />
-                </label>
-                <div className="row">
-                  <label className="f grow">Offer code (optional)
-                    <input className="in" maxLength={14} value={draft.card.code} onChange={(event) => patch({ card: { ...draft.card, code: event.target.value } })} />
-                  </label>
-                  <label className="f grow">Link
-                    <input
-                      className="in" maxLength={300} inputMode="url" placeholder="yourbrand.com/offer" value={draft.card.url} aria-invalid={!!cardLink.error || undefined}
-                      onChange={(event) => patch({ card: { ...draft.card, url: event.target.value } })}
-                      onBlur={() => { if (!cardLink.error && cardLink.url && cardLink.url !== draft.card.url) patch({ card: { ...draft.card, url: cardLink.url } }); }}
-                    />
-                    {cardLink.error ? <span className="small" role="alert" style={{ color: "var(--bad)", fontWeight: 500 }}>{cardLink.error}</span>
-                      : cardLink.url && cardLink.url !== draft.card.url.trim() ? <span className="small" style={{ fontWeight: 500 }}>Opens {cardLink.url}</span> : null}
-                  </label>
-                </div>
-              </>
-            ) : null}
+            <p className="small muted">Recommended size 1392 × 240 px, PNG, JPG or WebP, up to 2 MB. Use large lettering: on a phone the board is about 40 pixels tall. No club crests, player photos or league marks unless you hold the licence.</p>
           </div>
           <div className="stack">
-            {stageLines.length ? <StageBox scenes={scenes} creative={creative} queueLineOn={has("queue") ? ["k-search"] : undefined} /> : null}
-            {draft.lines.filter((line) => MOCK_PLACEMENTS.includes(line.placementId)).map((line) => <GameMock key={line.placementId} placementId={line.placementId} creative={creative} card={draft.card} brand={account.advertiser.name} />)}
+            <StageBox compact placements={cardNeeded ? booked.filter((id) => !isCard(id)) : booked} creative={creative} card={draft.card} brand={account.advertiser.name} />
           </div>
         </div>
+        {cardNeeded ? (
+          <>
+            <hr className="rule" />
+            <h3>Sponsored card</h3>
+            <div className="grid g2 top">
+              <div className="stack">
+              <label className="f">Card headline (up to 40 letters)
+                <input className="in" maxLength={40} value={draft.card.headline} onChange={(event) => patch({ card: { ...draft.card, headline: event.target.value } })} />
+              </label>
+              <label className="f">Supporting line (up to 70 letters)
+                <input className="in" maxLength={70} value={draft.card.line} onChange={(event) => patch({ card: { ...draft.card, line: event.target.value } })} />
+              </label>
+              <div className="row">
+                <label className="f grow">Offer code (optional)
+                  <input className="in" maxLength={14} value={draft.card.code} onChange={(event) => patch({ card: { ...draft.card, code: event.target.value } })} />
+                </label>
+                <label className="f grow">Link
+                  <input
+                    className="in" maxLength={300} inputMode="url" placeholder="yourbrand.com/offer" value={draft.card.url} aria-invalid={!!cardLink.error || undefined}
+                    onChange={(event) => patch({ card: { ...draft.card, url: event.target.value } })}
+                    onBlur={() => { if (!cardLink.error && cardLink.url && cardLink.url !== draft.card.url) patch({ card: { ...draft.card, url: cardLink.url } }); }}
+                  />
+                  {cardLink.error ? <span className="small" role="alert" style={{ color: "var(--bad)", fontWeight: 500 }}>{cardLink.error}</span>
+                    : cardLink.url && cardLink.url !== draft.card.url.trim() ? <span className="small" style={{ fontWeight: 500 }}>Opens {cardLink.url}</span> : null}
+                </label>
+              </div>
+              </div>
+              <div className="stack">
+                <StageBox compact placements={booked.filter(isCard)} creative={creative} card={draft.card} brand={account.advertiser.name} />
+              </div>
+            </div>
+          </>
+        ) : null}
       </>
     );
   }
 
   if (step === STEP.review) {
-    const wallet = account.wallet;
     const data = quoteIsCurrent ? quote.data : undefined;
     const budget = draft.budgetCents;
-    const credit = Math.min(wallet.creditCents, budget);
-    const cash = budget - credit;
-    const short = Math.max(0, cash - wallet.cashCents);
+    const { credit, cash, short } = payFrom(funds, budget);
     const handled = isAdsError(submit.error, "INSUFFICIENT_FUNDS") || isCampaignRuleError(submit.error) || isAdsError(submit.error, "PRICE_CHANGED");
     const submitError = submit.error && !handled ? errorText(submit.error, "The campaign could not be submitted. Nothing was held. Try again.") : null;
-    // The business check comes first: until then everything can be built and saved, nothing can be sent.
-    const waitingForCheck = account.advertiser.status === "pending";
     const busy = submit.isPending;
     const sound = !!data && issues.length === 0;
     const ready = draft.agree && sound && !busy;
     const saveDraft = () => sound && submit.mutate({ mode: "save" }, {
-      onSuccess: () => toast(waitingForCheck ? "Draft saved. It waits under Campaigns until your business is checked." : "Draft saved. It waits under Campaigns."),
+      onSuccess: () => toast(waitingForCheck ? "Draft saved. You can submit it from Campaigns once your business is verified." : "Draft saved under Campaigns."),
     });
     body = (
       <>
-        <h3>Review</h3>
+        <h3>Review and submit</h3>
         <label className="f">Campaign name
           <input className="in" maxLength={80} placeholder={defaultName(draft, catalogue)} value={draft.name} onChange={(event) => patch({ name: event.target.value })} />
         </label>
         <dl className="facts2">
-          <div><dt>Placements</dt><dd>{draft.lines.map((line) => names.placement(line.placementId)).join(", ")}</dd></div>
-          <div><dt>Countries</dt><dd>{draft.markets.map(names.market).join(", ")}</dd></div>
-          <div><dt>Dates</dt><dd>{dayRangeYear(draft.startsOn, draft.endsOn)} · {days} {plural(days, "day", "days")}</dd></div>
+          <div><dt>Placements</dt><dd>{draft.lines.map((line) => <span key={line.placementId}>{names.placement(line.placementId)}</span>)}</dd></div>
+          <div><dt>Countries</dt><dd>{draft.markets.map((code) => <span key={code}>{names.market(code)}</span>)}</dd></div>
+          <div><dt>Dates</dt><dd><span>{dayRangeYear(draft.startsOn, draft.endsOn)}</span><span>{days} {plural(days, "day", "days")}</span></dd></div>
           <div><dt>Budget</dt><dd>{usd(budget)}</dd></div>
         </dl>
         {quoteFailed ? <ErrorNote onRetry={() => void quote.refetch()}>{errorText(quote.error, "The estimate could not be worked out. Try again.")}</ErrorNote> : null}
@@ -650,22 +676,22 @@ export function BuilderScreen() {
         {problemList(issues)}
         {data ? (
           <>
-            <BudgetBreakdown quote={data} catalogue={catalogue} names={names} />
+            <div className="plaintbl"><BudgetBreakdown quote={data} catalogue={catalogue} names={names} /></div>
             <p className="small muted">Estimates for the whole campaign: {rangeText(data.impressions)} viewable impressions, {rangeText(data.people)} people reached.</p>
             {data.limited && !issues.length ? (
               <div className="note limited">
-                <b>The audience can use about {usd(data.expectedSpendCents)} of this budget</b> (an estimate). The rest is not charged and goes back to your balance when the campaign ends.{" "}
+                <b>The audience can use {aboutUsd(data.expectedSpendCents)} of this budget</b> (an estimate). The rest is not charged and is returned to your balance when the campaign ends.{" "}
                 <button type="button" className="linkbtn dark" onClick={() => goTo(STEP.budget)}>Change the budget</button>
               </div>
             ) : null}
           </>
         ) : null}
-        <div className="note good">
+        <div className="note">
           <b>How you are charged</b>
           <ul className="list" style={{ marginTop: 8 }}>
-            <li><span><b>{usd(budget)} is held {waitingForCheck ? "when you submit" : "now"}</b>{credit ? <>: {usd(credit)} from ad credit{cash ? <> and {usd(cash)} from cash</> : null}</> : null}. It is returned in full if a person at QuizBall does not approve the campaign, or if you cancel before the first day.</span></li>
+            <li><span><b>{usd(budget)} is held when you submit</b>{credit ? <>: {usd(credit)} from ad credit{cash ? <> and {usd(cash)} from cash</> : null}</> : null}. It is returned in full if the campaign is not approved, or if you cancel before the first day.</span></li>
             <li><span><b>You are charged only for counted impressions</b>, each at the price per 1,000 listed for its placement and country above. Those prices are fixed for this campaign when you submit.</span></li>
-            <li><span><b>Unspent budget is returned</b> to your balance when the campaign ends{isDay(draft.endsOn) ? <>, the day after {dayLabel(draft.endsOn)}</> : null}, or at once if you cancel it while it runs.</span></li>
+            <li><span><b>Unspent budget is returned</b> to your balance when the campaign ends{isDay(draft.endsOn) ? <>, the day after {dayLabel(draft.endsOn)}</> : null}, or immediately if you stop it early.</span></li>
           </ul>
         </div>
         <label className="check">
@@ -674,8 +700,8 @@ export function BuilderScreen() {
         </label>
         {waitingForCheck ? (
           <div className="note warn">
-            <b>One step before you can submit: our business check.</b> A person at QuizBall checks every new company, usually the same working day, and we email you when it is done.
-            Save this campaign as a draft now: nothing is lost, and you submit it from Campaigns as soon as the check is through.
+            <b>Your business is being verified.</b> We verify every new company, usually the same working day, and email you when it is done.
+            Save this campaign as a draft now and submit it from Campaigns once verification is complete.
           </div>
         ) : null}
         {notice ? <div className="note warn" role="alert">{notice}</div> : null}
@@ -686,7 +712,7 @@ export function BuilderScreen() {
             <>
               <button type="button" className="btn primary lg" disabled={!sound || busy} onClick={saveDraft}>{busy ? "Saving the draft…" : "Save the draft"}</button>
               <button type="button" className="btn lg" disabled aria-describedby="submit-blocked">Submit for review</button>
-              <span className="small muted grow" id="submit-blocked">Submit opens when the business check is done, usually the same working day.</span>
+              <span className="small muted grow" id="submit-blocked">Available once your business is verified, usually the same working day.</span>
             </>
           ) : short && can.billing(account.role) ? (
             <>
@@ -715,8 +741,8 @@ export function BuilderScreen() {
   return (
     <>
       <header>
-        <div><div className="crumbs"><A to="/app/campaigns">Campaigns</A> / New</div><h2>New campaign</h2></div>
-        <button type="button" className="btn ghost danger" onClick={() => { setDraft(null); router.push(href("/app/campaigns")); }}>Discard draft</button>
+        <div><div className="crumbs"><A to="/app/campaigns"><ArrowLeft size={14} aria-hidden="true" />All campaigns</A></div><h2>New campaign</h2></div>
+        <button type="button" className="btn ghost" onClick={() => { setDraft(null); router.push(href("/app/campaigns")); }}>Discard draft</button>
       </header>
       <ol className="steps">
         {STEPS.map((label, index) => (
@@ -727,9 +753,9 @@ export function BuilderScreen() {
       </ol>
       {notice && step !== STEP.review ? <div className="note warn" role="alert">{notice}</div> : null}
       <div className="build">
-        <div className="card stack bbody" style={{ gap: 16 }}>{body}</div>
-        <aside className="rail" aria-label="Estimate">
-          <EstimatePanel draft={draft} quote={quote.data} current={quoteIsCurrent} loading={quote.isFetching || waitingForQuote} blocked={issues.length > 0} wallet={account.wallet} />
+        <div className="card stack bbody">{body}</div>
+        <aside className="rail" aria-label="Forecast">
+          <EstimatePanel draft={draft} quote={quote.data} current={quoteIsCurrent} loading={quote.isFetching || waitingForQuote} blocked={issues.length > 0} wallet={funds} />
         </aside>
         {extra}
         <div className="row between bnav">

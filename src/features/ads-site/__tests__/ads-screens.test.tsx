@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { AdsApiError, adsApi } from "../api/adsApi";
 import type { AdvertiserAccount, Billing, Campaign, CampaignDetail, Catalogue, Proposal, Quote, Report } from "../api/adsTypes";
+import { GameMock } from "../components/GameMock";
+import { OptionalPart } from "../components/OptionalPart";
+import { StageBox } from "../components/Stage";
+import { AreaChart } from "../components/ui";
 import { AppShell } from "../components/Shell";
 import { AdsSiteProvider, useAdsMemory } from "../context";
 import { BillingScreen } from "../screens/BillingScreen";
@@ -101,19 +105,23 @@ describe("public prices", () => {
     const card = screen.getByRole("table", { name: "Stadium boards: price per 1,000 viewable impressions by country" });
     const rows = Array.from(card.querySelectorAll("tbody tr")).map((row) => row.textContent);
     expect(rows).toEqual(["United Kingdomabout 4,700$32", "Türkiyeabout 9,400$24", "Brazilabout 6,500$14"]);
-    expect(screen.getAllByText(/You pay only for impressions that were counted\. Unspent budget goes back to your balance\./).length).toBeGreaterThan(0);
-    expect(screen.getByText("smallest campaign budget").previousSibling?.textContent).toBe("$50");
+    expect(screen.getAllByText(/You are charged only for impressions that were counted\. Unspent budget is returned to your balance\./).length).toBeGreaterThan(0);
+    expect(screen.getByText("minimum campaign budget").previousSibling?.textContent).toBe("$50");
     expect(document.body.textContent).not.toMatch(/slot|share of|a week in one country|promise|shortfall/i);
   });
 
-  it("opens the home page on the lowest real price and works out what a budget buys", () => {
+  it("opens the home page on the lowest price of the stadium boards and works out what a budget buys", () => {
     renderWith(signedOut, <HomeScreen catalogue={catalogue} />);
-    expect(screen.getByText(/pay only for viewable impressions\s*, from \$4 per 1,000/)).toBeInTheDocument();
+    expect(screen.getByText(/pay only for viewable impressions\s*, from \$14 per 1,000/)).toBeInTheDocument();
     // $500 in Türkiye (the biggest audience) on the boards at $24 per 1,000.
     const result = screen.getByText("Estimate · Stadium boards · Türkiye").parentElement!;
     expect(result.textContent).toContain("about 21,000");
     expect(result.textContent).toContain("Price per 1,000 in Türkiye$24");
     expect(result.textContent).toContain("about 16 days");
+    // The headline carries the brand as it is typed, and the sample report says it is an example.
+    fireEvent.change(screen.getByLabelText("Brand name"), { target: { value: "Lumo" } });
+    expect(screen.getByRole("heading", { level: 1, name: "Put Lumo pitchside." })).toBeInTheDocument();
+    expect(screen.getByText("Example data")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Country"), { target: { value: "br" } });
     fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "100" } });
     expect(result.textContent).toContain("about 7,100");
@@ -127,12 +135,12 @@ describe("billing, signed in", () => {
   it("shows cents as dollars, the pending account and the bank transfer being waited for", async () => {
     renderWith(signedIn, <AppShell><BillingScreen /></AppShell>);
     expect(await screen.findByText("QBA-7F3K2M")).toBeInTheDocument();
-    expect(screen.getAllByText("$140").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("$140.00").length).toBeGreaterThan(0);
     // The pilot credit is not in the wallet yet, but its size is said: in the side bar and on the credit tile.
-    expect(screen.getByText(/\$250 pilot credit arriving after the business check/)).toBeInTheDocument();
-    expect(screen.getByText(/arriving after the business check, usually the same working day/)).toBeInTheDocument();
+    expect(screen.getByText(/\$250 pilot credit once your business is verified/)).toBeInTheDocument();
+    expect(screen.getByText(/added once the business is verified, usually the same working day/)).toBeInTheDocument();
     expect(screen.getByText(/We email the invoice with our bank details within one working day/)).toBeInTheDocument();
-    expect(screen.getByText("+$140")).toBeInTheDocument();
+    expect(screen.getByText("+$140.00")).toBeInTheDocument();
     expect(screen.getByText(/dollar for dollar/).textContent).toContain("$250");
   });
 
@@ -140,8 +148,8 @@ describe("billing, signed in", () => {
     renderWith(signedIn, <AppShell><BillingScreen /></AppShell>);
     const rows = Array.from((await screen.findByText("+$117.47")).closest("tbody")!.querySelectorAll("tr")).map((row) => row.children[1].textContent);
     // The API's own notes are read once: not "Budget held · Budget held: Winter boards".
-    expect(rows).toEqual(["Top-up · Card", "Budget held · Winter boards", "Unspent budget returned · Winter boards"]);
-    expect(screen.getByText("−$500")).toBeInTheDocument();
+    expect(rows).toEqual(["Unspent budget returned · Winter boards", "Budget held · Winter boards", "Top-up · Card"]);
+    expect(screen.getByText("−$500.00")).toBeInTheDocument();
     expect(screen.getByText("+$117.47")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/shortfall|promise/i);
   });
@@ -181,7 +189,7 @@ describe("billing: money that moves", () => {
     // The address is cleaned so a reload does not replay the message.
     paid = true;
     expect(await screen.findByText(/is in your balance/, undefined, { timeout: 6000 })).toBeInTheDocument();
-    expect(screen.getByText("$390")).toBeInTheDocument();
+    expect(screen.getByText("$390.00")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
   }, 10_000);
 
@@ -248,6 +256,27 @@ describe("accepting a proposal", () => {
   });
 });
 
+describe("a balance below zero, after a returned card payment", () => {
+  const owing: AdsSession = { ...signedIn, account: { ...account, advertiser: { ...account.advertiser, status: "active" }, wallet: { ...account.wallet, cashCents: -10547, creditCents: 20000 }, pendingPilotCreditCents: 0 } };
+
+  it("is called owed in the side bar and on the billing page, not refundable", async () => {
+    vi.spyOn(adsApi, "billing").mockResolvedValue({ ...billing, wallet: owing.account!.wallet });
+    renderWith(owing, <AppShell><BillingScreen /></AppShell>);
+    expect(await screen.findByText("Owed for a returned card payment. Your next top-up covers it first.")).toBeInTheDocument();
+    expect(screen.queryByText("Refundable on request")).toBeNull();
+    expect(screen.getByText("$105.47 owed for a returned payment · $200 ad credit")).toBeInTheDocument();
+  });
+
+  it("blocks a proposal that the ad credit alone would cover, as the server does", async () => {
+    vi.spyOn(adsApi, "proposals").mockResolvedValue([{ id: "p1", title: "The Lumo Cup", items: ["Weekend knockout"], priceCents: 7000, state: "sent", createdAt: null }]);
+    vi.spyOn(adsApi, "leads").mockResolvedValue([]);
+    renderWith(owing, <CustomDealsScreen catalogue={null} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Accept and pay from balance" }));
+    expect((await screen.findByRole("dialog", { name: "Accept this proposal?" })).textContent).toContain("You owe $105.47 for a returned card payment, so you are $105.47 short.");
+    expect(screen.queryByRole("button", { name: /Accept and pay \$/ })).toBeNull();
+  });
+});
+
 describe("the published counting rule", () => {
   it("says what the game measures, including what it does not subtract yet", () => {
     renderWith(signedOut, <RulesScreen />);
@@ -260,8 +289,8 @@ describe("the published counting rule", () => {
       "are not subtracted in this version, so a board can count while it is partly covered",
       "screens left within five seconds count nothing",
       "test accounts are not filtered out separately",
-      "It is not accredited",
-      "Covered boards are the known gap",
+      "not accredited by an independent body",
+      "Known limitations",
     ]) expect(page).toContain(phrase);
     expect(page).not.toMatch(/after anything in front of it is taken away|once per person per match/);
   });
@@ -283,6 +312,45 @@ describe("what one person leaves in the browser", () => {
     expect(window.sessionStorage.getItem("qb-ads-draft")).toBeNull();
     expect(window.localStorage.getItem("qb-ads-invite")).toBeNull();
   });
+
+  function Brand({ since }: { since?: number }) {
+    const { brand, setBrand, forgetPerson } = useAdsMemory();
+    return (
+      <>
+        <p>brand: {brand.text || "none"}</p>
+        <button type="button" onClick={() => setBrand({ ...brand, text: "Visitor" }, true)}>visitor</button>
+        <button type="button" onClick={() => setBrand({ ...brand, text: "Campaign" })}>campaign</button>
+        <button type="button" onClick={() => forgetPerson(since)}>forget</button>
+      </>
+    );
+  }
+
+  it("drops the brand of the last company, on sign-out and when someone else signs in", async () => {
+    window.localStorage.setItem("qb-ads-brand", JSON.stringify({ text: "Lumo", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null }));
+    const first = renderWith(signedOut, <Brand />);
+    expect(await screen.findByText("brand: Lumo")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: none")).toBeInTheDocument();
+    expect(window.localStorage.getItem("qb-ads-brand")).toBeNull();
+    expect(window.sessionStorage.getItem("qb-ads-brand")).toBeNull();
+    first.unmount();
+    renderWith(signedOut, <Brand since={1} />);
+    fireEvent.click(await screen.findByText("campaign"));
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: none")).toBeInTheDocument();
+  });
+
+  it("keeps a brand typed on the home page since the last person, also after a reload", async () => {
+    const first = renderWith(signedOut, <Brand />);
+    fireEvent.click(await screen.findByText("visitor"));
+    first.unmount();
+    renderWith(signedOut, <Brand since={1} />);
+    expect(await screen.findByText("brand: Visitor")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("forget"));
+    expect(await screen.findByText("brand: Visitor")).toBeInTheDocument();
+    window.localStorage.removeItem("qb-ads-brand");
+    window.sessionStorage.removeItem("qb-ads-brand");
+  });
 });
 
 describe("the team page of a company still being checked", () => {
@@ -290,8 +358,8 @@ describe("the team page of a company still being checked", () => {
     vi.spyOn(adsApi, "members").mockResolvedValue([{ userId: "u1", email: "ana@lumo.example", name: null, role: "owner", pending: false }]);
     const invite = vi.spyOn(adsApi, "inviteMember");
     renderWith(signedIn, <TeamScreen />);
-    expect(await screen.findByText(/You can invite colleagues once we have checked your business/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Send invite" })).toBeDisabled();
+    expect(await screen.findByText(/You can invite colleagues once we have verified your business/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send invitation" })).toBeDisabled();
     expect(screen.getByPlaceholderText("colleague@company.com")).toBeDisabled();
     expect(invite).not.toHaveBeenCalled();
   });
@@ -334,19 +402,61 @@ describe("the campaign builder", () => {
     vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
     const submit = vi.spyOn(adsApi, "submitCampaign");
     renderWith(withStatus("pending", 0), <BuilderScreen />);
-    expect(await screen.findByText(/One step before you can submit: our business check/)).toBeInTheDocument();
+    expect(await screen.findByText(/Your business is being verified/)).toBeInTheDocument();
     // The numbers are all there to look at.
     expect(await screen.findByText("Est. viewable impressions", undefined, SLOW)).toBeInTheDocument();
-    expect(screen.getByText(/Estimates for the whole campaign: 8,300 – 10,000 viewable impressions, 2,300 – 3,400 people reached/)).toBeInTheDocument();
+    expect(screen.getByText(/Estimates for the whole campaign: 8,300–10,000 viewable impressions, 2,300–3,400 people reached/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Submit for review" })).toBeDisabled();
-    expect(screen.getByText(/Submit opens when the business check is done/)).toBeInTheDocument();
+    expect(screen.getByText(/Available once your business is verified/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save the draft" }));
     await waitFor(() => expect(adsApi.createCampaign).toHaveBeenCalledWith("adv-1", expect.objectContaining({
       name: "Winter boards", lines: [{ placementId: "boards" }], markets: ["tr"], startsOn: START, endsOn: END, budgetCents: 25000, creativeId: "cr1",
     })));
     expect(vi.mocked(adsApi.createCampaign).mock.calls[0][1]).not.toHaveProperty("weeks");
-    expect(await screen.findByText(/Draft saved\. It waits under Campaigns until your business is checked/)).toBeInTheDocument();
+    expect(await screen.findByText(/Draft saved\. You can submit it from Campaigns once your business is verified/)).toBeInTheDocument();
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("starts from the budget and country estimated on the home page, in place of an older draft", async () => {
+    window.localStorage.clear();
+    const home = renderWith(signedOut, <HomeScreen catalogue={catalogue} />);
+    // A budget that cannot run does not start a plan.
+    fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "5" } });
+    expect(screen.getByRole("button", { name: "Plan this campaign" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Budget, in US dollars"), { target: { value: "750" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Country" }), { target: { value: "br" } });
+    const plan = screen.getByRole("link", { name: "Plan this campaign" });
+    // Opening the account comes back to the builder, not to the overview.
+    expect(plan).toHaveAttribute("href", "/ads-site/signin?mode=signup&next=%2Fapp%2Fcampaigns%2Fnew");
+    fireEvent.click(plan);
+    home.unmount();
+    const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+    renderWith(withStatus("active", 100000), <BuilderScreen />);
+    expect(await screen.findByRole("heading", { name: "Countries" })).toBeInTheDocument();
+    await waitFor(() => expect(quote).toHaveBeenCalled(), SLOW);
+    expect(quote.mock.calls.at(-1)![1]).toMatchObject({ lines: [{ placementId: "boards" }], markets: ["br"], budgetCents: 75000 });
+    // As long as the estimate said it takes, up to the 56 days a campaign may run.
+    expect(quote.mock.calls.at(-1)![1]).toMatchObject({ startsOn: addDays(TODAY, 2), endsOn: addDays(TODAY, 57) });
+    // Used once: the draft holds it from here.
+    expect(window.localStorage.getItem("qb-ads-plan")).toBeNull();
+  });
+
+  it("leaves a newer plan from another tab alone when it uses its own", async () => {
+    window.sessionStorage.clear();
+    const plan = { placementId: "boards", market: "br", budgetCents: 75000, days: null, at: Date.now() - 1000 };
+    window.localStorage.setItem("qb-ads-plan", JSON.stringify(plan));
+    vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+    // The other tab stores its plan while this one is still loading the prices.
+    vi.mocked(adsApi.catalogue).mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      window.localStorage.setItem("qb-ads-plan", JSON.stringify({ ...plan, market: "gb", at: plan.at + 500 }));
+      return catalogue;
+    });
+    renderWith(withStatus("active", 100000), <BuilderScreen />);
+    expect(await screen.findByRole("heading", { name: "Countries" })).toBeInTheDocument();
+    expect(JSON.parse(window.sessionStorage.getItem("qb-ads-draft")!).markets).toEqual(["br"]);
+    expect(JSON.parse(window.localStorage.getItem("qb-ads-plan")!).market).toBe("gb");
+    window.localStorage.clear();
   });
 
   it("drops a placement the catalogue no longer sells from a kept draft", async () => {
@@ -365,7 +475,7 @@ describe("the campaign builder", () => {
     const quote = vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
     renderWith(withStatus("active", 50000), <BuilderScreen />);
     // It reopens on its countries and dates: the dates are filled in from today's rules and it has the starting budget.
-    expect(await screen.findByRole("heading", { name: "Where" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Countries" })).toBeInTheDocument();
     await waitFor(() => expect((screen.getByLabelText("First day") as HTMLInputElement).value).toBe(DATES.minStart));
     expect((screen.getByLabelText("Last day") as HTMLInputElement).value).toBe(addDays(DATES.minStart, 13));
     await waitFor(() => expect(quote).toHaveBeenCalled(), SLOW);
@@ -380,7 +490,7 @@ describe("the campaign builder", () => {
     const button = await screen.findByRole("button", { name: "Hold $250 and submit for review" });
     await waitFor(() => expect(button).toBeEnabled(), SLOW);
     const terms = screen.getByText("How you are charged").parentElement!.textContent ?? "";
-    expect(terms).toContain("$250 is held now: $100 from ad credit and $150 from cash");
+    expect(terms).toContain("$250 is held when you submit: $100 from ad credit and $150 from cash");
     expect(terms).toContain("You are charged only for counted impressions, each at the price per 1,000 listed");
     expect(terms).toContain("Unspent budget is returned to your balance when the campaign ends");
     fireEvent.click(button);
@@ -395,7 +505,7 @@ describe("the campaign builder", () => {
     const button = await screen.findByRole("button", { name: "Hold $250 and submit for review" });
     await waitFor(() => expect(button).toBeEnabled(), SLOW);
     fireEvent.click(button);
-    expect(await screen.findByRole("heading", { name: "When" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Dates" })).toBeInTheDocument();
     expect(screen.getByText(/The start date is now too close.*Nothing was held\./)).toBeInTheDocument();
   });
 
@@ -407,7 +517,7 @@ describe("the campaign builder", () => {
       renderWith(withStatus("active", 0, 14000), <BuilderScreen />);
       const field = await screen.findByLabelText("Campaign budget, in US dollars");
       expect((field as HTMLInputElement).value).toBe("250");
-      expect(await screen.findByText("Where the budget goes", undefined, SLOW)).toBeInTheDocument();
+      expect(await screen.findByText("Budget allocation", undefined, SLOW)).toBeInTheDocument();
       fireEvent.change(field, { target: { value: "5" } });
       fireEvent.change(field, { target: { value: "50" } });
       fireEvent.change(field, { target: { value: "500" } });
@@ -415,9 +525,21 @@ describe("the campaign builder", () => {
       // The keystrokes on the way were not each sent.
       expect(quote.mock.calls.map((call) => call[1].budgetCents)).toEqual([25000, 50000]);
       const table = (await screen.findByText("Whole campaign", undefined, SLOW)).closest("table")!;
-      await waitFor(() => expect(table.textContent).toContain("Stadium boardsTürkiye$24$500 · 100%17,000 – 21,000"), SLOW);
+      await waitFor(() => expect(table.textContent).toContain("Stadium boardsTürkiye$24$500.00 · 100%17,000–21,000"), SLOW);
       expect(screen.getByText(/Your balance is \$140\. This budget needs \$360 more; you can add funds at the last step\./)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+    });
+
+    it("counts the pilot credit that is still on its way, and a debt that has to be made up", async () => {
+      vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents));
+      const { unmount } = renderWith(withStatus("pending", 0), <BuilderScreen />);
+      expect(await screen.findByText("Your $250 pilot credit is added once your business is verified. It covers this budget.")).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText("Campaign budget, in US dollars"), { target: { value: "300" } });
+      expect(await screen.findByText(/This budget needs \$50 more; you can add funds under Billing\./)).toBeInTheDocument();
+      unmount();
+      store({ ...draft, step: 3 });
+      renderWith(withStatus("active", 30000, -10547), <BuilderScreen />);
+      expect(await screen.findByText("You owe $105.47 for a returned card payment, and have $300 of ad credit. This budget needs $105.47 more, including the $105.47 owed; you can add funds at the last step.")).toBeInTheDocument();
     });
 
     it("says calmly when the audience cannot use the whole budget, with one-tap ways to use more", async () => {
@@ -426,18 +548,18 @@ describe("the campaign builder", () => {
         : quoteOf(input.budgetCents)));
       store({ ...draft, step: 3, budgetCents: 100000 });
       renderWith(withStatus("active", 0, 200000), <BuilderScreen />);
-      const note = (await screen.findByText("This budget is more than the audience can use.", undefined, SLOW)).closest(".note")!;
-      expect(note.textContent).toContain("there is room for about $382.53 of your $1,000 (an estimate)");
-      expect(note.textContent).toContain("about $617.47 goes back to your balance when the campaign ends");
+      const note = (await screen.findByText("This budget exceeds the available audience.", undefined, SLOW)).closest(".note")!;
+      expect(note.textContent).toContain("the audience can use about $383 of your $1,000 (an estimate)");
+      expect(note.textContent).toContain("about $617 is returned to your balance when the campaign ends");
       // It is advice, not an error: the campaign can go on as it is.
       expect(note.getAttribute("role")).toBe("status");
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
-      expect(screen.getByText(/audience limit: about \$382\.53 of it can be used/)).toBeInTheDocument();
+      expect(screen.getByText(/audience limit: about \$383 of it can be used/)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Add Brazil" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /^Run until / })).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Set the budget to $383" }));
       await waitFor(() => expect(quote.mock.calls.at(-1)![1].budgetCents).toBe(38300), SLOW);
-      await waitFor(() => expect(screen.queryByText("This budget is more than the audience can use.")).toBeNull(), SLOW);
+      await waitFor(() => expect(screen.queryByText("This budget exceeds the available audience.")).toBeNull(), SLOW);
       expect((screen.getByLabelText("Campaign budget, in US dollars") as HTMLInputElement).value).toBe("383");
     });
 
@@ -446,12 +568,12 @@ describe("the campaign builder", () => {
       store({ ...draft, step: 3, budgetCents: 2000 });
       renderWith(withStatus("active", 50000), <BuilderScreen />);
       const field = await screen.findByLabelText("Campaign budget, in US dollars");
-      expect(await screen.findByText("The smallest campaign budget is $50.")).toBeInTheDocument();
+      expect(await screen.findByText("The minimum campaign budget is $50.")).toBeInTheDocument();
       expect(field).toHaveAttribute("aria-invalid", "true");
       expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
       fireEvent.click(screen.getByRole("button", { name: "Set $50" }));
       await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled(), SLOW);
-      expect(screen.queryByText("The smallest campaign budget is $50.")).toBeNull();
+      expect(screen.queryByText("The minimum campaign budget is $50.")).toBeNull();
       fireEvent.change(field, { target: { value: "1,000" } });
       expect(screen.getByText(/Type the budget as dollars, like 500 or 500\.00/)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
@@ -462,7 +584,7 @@ describe("the campaign builder", () => {
     store({ ...draft, step: 2, startsOn: TODAY, endsOn: addDays(TODAY, 13) });
     vi.spyOn(adsApi, "quote").mockImplementation(async (_aid, input) => quoteOf(input.budgetCents, input.startsOn < DATES.minStart ? { problems: [{ code: "START_TOO_SOON", message: "soon", placementId: null, market: null }] } : {}));
     renderWith(withStatus("active", 50000), <BuilderScreen />);
-    expect(await screen.findByText(/The earliest first day is .*: a person reviews every creative before it runs\./)).toBeInTheDocument();
+    expect(await screen.findByText(/The earliest first day is .*: our team reviews every creative before it runs\./)).toBeInTheDocument();
     expect(screen.getByLabelText("First day")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("First day")).toHaveAttribute("min", DATES.minStart);
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
@@ -515,15 +637,22 @@ describe("a campaign and its report", () => {
     expect(spend.textContent).toContain("$376.55 remaining");
     expect(spend.textContent).toContain("On track");
     expect(spend.textContent).toContain("At this rate the budget is used by the last day");
-    expect(spend.textContent).toContain("Counted so far: 6,032; an even spread would be at about 6,000 by now");
-    expect(spend.textContent).toContain("Effective price per 1,000$20.47");
-    expect(spend.textContent).toContain("6,032 of about 21,000");
+    expect(spend.textContent).toContain("Delivered so far: 6,032 impressions, against about 6,000 at an even pace");
+    const results = screen.getByText("People reached").closest(".card")!;
+    expect(results.textContent).toContain("Price per 1,000$20.47");
+    expect(results.textContent).toContain("Viewable impressions6,032of about 21,000 estimated");
     expect(screen.getByRole("img", { name: "24.7% of the budget spent: $123.45 of $500" })).toBeInTheDocument();
     const byCountry = screen.getByRole("heading", { name: "By country" }).closest(".card")!;
-    expect(Array.from(byCountry.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Türkiye3,900$93.60$24", "Brazil2,132$29.85$14"]);
+    expect(Array.from(byCountry.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Türkiye3,90064.7%$93.60$24.00", "Brazil2,13235.3%$29.85$14.00"]);
+    // One breakdown at a time, picked in its card.
+    fireEvent.click(screen.getByRole("button", { name: "Placement" }));
+    expect(screen.queryByRole("heading", { name: "By country" })).toBeNull();
     // The last column is what was paid (spend over counted impressions), not the budget-weighted list price the API sends.
     const byPlacement = screen.getByRole("heading", { name: "By placement" }).closest(".card")!;
-    expect(Array.from(byPlacement.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boards6,032$123.45$20.47"]);
+    expect(Array.from(byPlacement.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boards6,032100%$123.45$20.47"]);
+    fireEvent.click(screen.getByRole("button", { name: "Placement and country" }));
+    const cells = screen.getByRole("heading", { name: "Placement by country" }).closest(".card")!;
+    expect(cells.querySelector("tbody tr")!.textContent).toBe("Stadium boardsTürkiye$24$350.00$93.603,900 of about 15,000");
     expect(document.body.textContent).not.toMatch(/promise|shortfall|slot/i);
   });
 
@@ -539,16 +668,41 @@ describe("a campaign and its report", () => {
     expect(spent.textContent).toContain("Price per 1,000$23.51");
   });
 
+  it("adds the campaigns' days together on the overview, with a quiet day between them as zero", async () => {
+    const day = (value: string, impressions: number, spendCents: number) => ({ day: value, impressions, shows: 0, secondsInView: 0, clicks: 0, spendCents });
+    const second: Campaign = { ...campaign, id: "c2", name: "Second" };
+    vi.spyOn(adsApi, "campaigns").mockResolvedValue([campaign, second]);
+    vi.spyOn(adsApi, "report").mockImplementation(async (id) => ({ ...report, daily: id === "c1" ? [day("2027-01-04", 1000, 2400), day("2027-01-06", 500, 1200)] : [day("2027-01-06", 300, 720)] }));
+    renderWith(active, <OverviewScreen />);
+    const chart = await screen.findByRole("img", { name: "Viewable impressions by day, all campaigns. Latest: 800 viewable impressions on 6 Jan." });
+    fireEvent.focus(chart);
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    expect(chart.parentElement!.querySelector(".tip")!.textContent).toBe("5 Jan0 viewable impressions");
+    fireEvent.click(screen.getByRole("button", { name: "Cost" }));
+    expect(screen.getByRole("img", { name: /^Cost of counted impressions by day, all campaigns\. Latest: \$19\.20 / })).toBeInTheDocument();
+  });
+
+  it("says when the overview chart covers only the latest campaigns", async () => {
+    vi.spyOn(adsApi, "campaigns").mockResolvedValue(Array.from({ length: 21 }, (_, index) => ({ ...campaign, id: `c${index}`, name: `Campaign ${index}` })));
+    const load = vi.spyOn(adsApi, "report").mockResolvedValue({ ...report, daily: [{ day: "2027-01-04", impressions: 100, shows: 0, secondsInView: 0, clicks: 0, spendCents: 240 }] });
+    renderWith(active, <OverviewScreen />);
+    expect(await screen.findByRole("heading", { name: /^Latest 20 campaigns by day/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /^Viewable impressions by day, latest 20 campaigns\./ })).toBeInTheDocument();
+    expect(screen.getByText("sum of the latest 20 campaigns")).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(20);
+  });
+
   it("lets a running campaign be stopped, saying what is charged and what comes back", async () => {
     const act = vi.spyOn(adsApi, "campaignAction").mockResolvedValue(undefined);
     renderWith(active, <CampaignScreen campaignId="c1" />);
     await screen.findByRole("heading", { name: "Budget" });
-    fireEvent.click(screen.getByRole("button", { name: "Stop and cancel" }));
-    const dialog = await screen.findByRole("dialog", { name: "Stop and cancel this campaign?" });
-    expect(dialog.textContent).toContain("The campaign stops now");
+    fireEvent.click(screen.getByRole("button", { name: "Stop campaign" }));
+    const dialog = await screen.findByRole("dialog", { name: "Stop this campaign?" });
+    expect(dialog.textContent).toContain("The campaign ends now and cannot be restarted");
     expect(dialog.textContent).toContain("$123.45 of the $500 budget at this moment");
-    expect(dialog.textContent).toContain("about $376.55, goes back to your balance at once");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Stop and cancel" }));
+    expect(dialog.textContent).toContain("about $376.55, is returned to your balance immediately");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Stop campaign" }));
     await waitFor(() => expect(act).toHaveBeenCalledWith("c1", "cancel"));
   });
 
@@ -556,12 +710,44 @@ describe("a campaign and its report", () => {
     vi.spyOn(adsApi, "campaign").mockResolvedValue({ ...detail, campaign: { ...campaign, status: "scheduled", spentCents: 0, impressions: 0 }, cells: detail.cells.map((cell) => ({ ...cell, impressions: 0, spentCents: 0 })) });
     const reportCall = vi.spyOn(adsApi, "report");
     renderWith(active, <CampaignScreen campaignId="c1" />);
-    const table = (await screen.findByRole("heading", { name: "Where the budget goes" })).closest(".card")!;
-    expect(Array.from(table.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boardsTürkiye$24$350up to 14,583", "Stadium boardsBrazil$14$150up to 6,250"]);
+    const table = (await screen.findByRole("heading", { name: "Budget allocation" })).closest(".card")!;
+    expect(Array.from(table.querySelectorAll("tbody tr")).map((row) => row.textContent)).toEqual(["Stadium boardsTürkiye$24$350.00up to 14,583", "Stadium boardsBrazil$14$150.00up to 6,250"]);
     expect(screen.getByText("$100 of it from ad credit")).toBeInTheDocument();
     expect(screen.getByText(/Blended price: \$21 per 1,000 viewable impressions\./)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel campaign" }));
-    expect((await screen.findByRole("dialog", { name: "Cancel this campaign?" })).textContent).toContain("the whole $500 held for it goes back to your balance");
+    expect((await screen.findByRole("dialog", { name: "Cancel this campaign?" })).textContent).toContain("the full $500 is returned to your balance");
     expect(reportCall).not.toHaveBeenCalled();
+  });
+});
+
+describe("creative previews", () => {
+  it("shows a booked daily game as a daily game, not as the home billboard", () => {
+    render(<GameMock placementId="daily" creative={{ text: "LUMO", line: "", bg: "#FFFFFF", fg: "#0B1430", imageUrl: null }} card={{ headline: "An offer" }} brand="Lumo Mobile" />);
+    expect(screen.getByRole("img", { name: "Daily game presented with Lumo Mobile" })).toBeInTheDocument();
+    expect(screen.getByText("With Lumo Mobile · Sponsored")).toBeInTheDocument();
+    expect(screen.queryByText("An offer")).toBeNull();
+  });
+
+  it("still shows a preview for a placement this site does not know yet", () => {
+    render(<StageBox placements={["season"]} creative={null} />);
+    expect(screen.getByRole("img", { name: /Play page with a sponsored card/ })).toBeInTheDocument();
+  });
+
+  it("reads out the day picked with the arrow keys", () => {
+    render(<AreaChart rows={[{ date: "2026-12-01", value: 10 }, { date: "2026-12-02", value: 20 }]} label="Views" unit="views" />);
+    const chart = screen.getByRole("img", { name: /^Views/ });
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    expect(screen.getByRole("status")).toHaveTextContent("2 Dec: 20 views");
+    fireEvent.keyDown(chart, { key: "ArrowLeft" });
+    expect(screen.getByRole("status")).toHaveTextContent("1 Dec: 10 views");
+  });
+
+  it("loses only the part that breaks, never the page", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const onFail = vi.fn();
+    const Broken = (): ReactNode => { throw new Error("chunk"); };
+    render(<div>The form<OptionalPart onFail={onFail}><Broken /></OptionalPart></div>);
+    expect(screen.getByText("The form")).toBeInTheDocument();
+    expect(onFail).toHaveBeenCalled();
   });
 });

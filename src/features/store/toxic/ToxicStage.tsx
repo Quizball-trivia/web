@@ -15,7 +15,7 @@ import { ToxicClip } from './ToxicClip';
 
 export type ToxicShow = { kind: 'art'; id: ToxicArt } | { kind: 'emotes'; id: EmoteSetId };
 
-const COLORS: { you: [string, string]; them: [string, string] } = { you: ['#1CB0F6', '#FFFFFF'], them: ['#FF4B4B', '#FFFFFF'] };
+const COLORS: { you: [string, string]; them: [string, string] } = { you: ['#7FA4FF', '#FFFFFF'], them: ['#FF6660', '#FFFFFF'] };
 /** Who it is done to: the red side, as in the recorded clips. */
 const RIVAL: AvatarCustomization = { skin: 'skin_male_black', jersey: 'jersey_red', hair: 'hair_curly_crop' };
 /** A pause on the last picture before it plays again (s). */
@@ -49,7 +49,7 @@ function ArtStage({ id, customization, onDone }: { id: ToxicArt | null; customiz
     if (!kit) return;
     const { length, rate } = timingOf(art);
     kit.host.play({
-      key: `store:${art}:${round}`, art, dir: 1, rate, at: kit.host.clock(), length: length + HOLD + 1,
+      key: `store:${art}:${round}`, art, dir: 1, rate, at: kit.host.clock(), length: length + HOLD + 1, score: [1, 0],
       scorer: { name: '', look: customization, color: COLORS.you[0] }, victim: { name: '', look: RIVAL, color: COLORS.them[0] },
     });
     setUp(true);

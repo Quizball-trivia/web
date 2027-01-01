@@ -8,7 +8,7 @@ import { X } from "lucide-react";
 import { CoinIcon } from "@/features/store/components/CoinIcon";
 import { ArtPanel } from "@/features/play-redesign/v2/ArtPanel";
 import { BUY_ERROR, LOCKER_ERROR, useQuizMatchItems } from "./quizMatchItems";
-import { H, PURPLE } from "./CosmeticControls";
+import { H } from "./CosmeticControls";
 import { CosmeticsSections } from "./CosmeticsShop";
 import { bag } from "./prototypeWallet";
 import { locker } from "./locker";
@@ -48,17 +48,17 @@ function ShopSheet({ shop, onClose, focus }: { shop: GameShop; onClose: () => vo
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[45] bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <motion.div role="dialog" aria-label={`${shop.name} shop`} data-game-shop-sheet={shop.slug}
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        className="fixed inset-x-0 bottom-0 top-[6vh] z-[46] mx-auto flex max-w-5xl flex-col overflow-hidden rounded-t-[24px] border-[3px] border-b-0 sm:inset-x-4 sm:bottom-[4vh] sm:rounded-[24px] sm:border-b-[3px]"
-        style={{ backgroundColor: "#081013", borderColor: PURPLE }}>
+        className="fixed inset-x-0 bottom-0 top-[6vh] z-[46] mx-auto flex max-w-5xl flex-col overflow-hidden rounded-t-xl border-[3px] border-b-0 sm:inset-x-4 sm:bottom-[4vh] sm:rounded-xl sm:border-b-[3px]"
+        style={{ backgroundColor: "var(--color-surface)", borderColor: "transparent" }}>
         <div className="relative shrink-0">
           <ArtPanel slug={shop.slug} className="h-28 w-full sm:h-36" artClassName="h-[80%] w-auto" sizes="600px" />
           <div className="absolute inset-0 bg-gradient-to-t from-surface-page via-surface-page/30 to-transparent" aria-hidden />
           <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3 sm:inset-x-6">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.12em] text-white/60 sm:text-[12px]" style={H}>Game shop</div>
-              <div className="text-[24px] uppercase leading-none text-white sm:text-[32px]" style={H}>{shop.name}</div>
+              <div className="text-xs text-white/70 sm:text-xs" style={H}>Game shop</div>
+              <div className="text-3xl leading-none text-white sm:text-3xl" style={H}>{shop.name}</div>
             </div>
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-yellow px-3 text-[13px] tabular-nums text-black" style={H} title={items.server ? "Your coins" : "Test coins (prototype)"} data-shop-coins>
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-yellow px-3 text-sm tabular-nums text-black" style={H} title={items.server ? "Your coins" : "Test coins (prototype)"} data-shop-coins>
               <CoinIcon size={16} />{coins === null ? "…" : coins.toLocaleString()}
             </span>
           </div>
@@ -88,17 +88,17 @@ function ShopItems({ shop, canvasHost, onBusy }: { shop: GameShop; canvasHost: H
     <>
       <div className="space-y-8">
       {error && (
-        <div role="alert" className="rounded-[14px] bg-brand-red/90 px-4 py-2.5 text-center text-[12px] uppercase text-white" style={H} data-shop-error>{error}</div>
+        <div role="alert" className="rounded-xl bg-brand-red/90 px-4 py-2.5 text-center text-xs text-white" style={H} data-shop-error>{error}</div>
       )}
       {items.failed && (
-        <div role="alert" className="rounded-[14px] bg-brand-red/90 px-4 py-2.5 text-center text-[12px] uppercase text-white" style={H} data-shop-locker-error>{LOCKER_ERROR}</div>
+        <div role="alert" className="rounded-xl bg-brand-red/90 px-4 py-2.5 text-center text-xs text-white" style={H} data-shop-locker-error>{LOCKER_ERROR}</div>
       )}
       {items.server && !items.signedIn && (
-        <div className="rounded-[14px] border border-white/15 bg-white/[0.06] px-4 py-2.5 text-center text-[12px] uppercase text-white/80" style={H} data-shop-sign-in>{BUY_ERROR.sign_in}</div>
+        <div className="rounded-xl bg-line/30 px-4 py-2.5 text-center text-xs text-white/70" style={H} data-shop-sign-in>{BUY_ERROR.sign_in}</div>
       )}
       {shop.slug === "match" && <CosmeticsSections canvasHost={canvasHost} onBusy={setCosmeticBusy} onError={setError} />}
       {!items.server && (
-        <p className="text-center text-[10px] uppercase tracking-[0.04em] text-white/35" style={H}>Prototype · test coins in this browser · <button type="button" className="underline" onClick={() => bag.grant(10000)}>+10,000</button> · <button type="button" className="underline" onClick={() => { bag.reset(); locker.reset(); }}>reset</button></p>
+        <p className="text-center text-xs text-white/50" style={H}>Prototype · test coins in this browser · <button type="button" className="underline" onClick={() => bag.grant(10000)}>+10,000</button> · <button type="button" className="underline" onClick={() => { bag.reset(); locker.reset(); }}>reset</button></p>
       )}
       </div>
     </>

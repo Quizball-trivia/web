@@ -7,7 +7,7 @@
  */
 
 import { fitTitle } from '@/lib/fitTitle';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { SeatFriendButton } from '@/features/online-kit/SeatFriendButton';
 import { AnimatedCounter } from '@/features/game/results/AnimatedCounter';
@@ -16,9 +16,10 @@ import { useZoneLoadouts } from './zoneMatch.loadouts';
 import type { DuelSide } from '@/features/numeric-question/numericDuel';
 import { FutCard, type FormResult, type FutReaction, type FutSeat } from './ZoneMatchFutCard';
 import { CELEBRATION_LIST, CLASSIC_CELEBRATION, type Celebration } from './zoneMatch.celebrations';
+import { cn } from '@/lib/utils';
 import { useZoneCopy } from './useZoneCopy';
 
-const HEADING_COLOR = { won: '#22C55E', draw: '#FACC15', lost: '#FB3101' } as const;
+const HEADING_COLOR = { won: '#22C55E', draw: '#FACC15', lost: '#FF6660' } as const;
 /** The celebration starts once the cards have landed, and plays again after a pause. */
 const CELEBRATE_AFTER_MS = 700;
 const CELEBRATE_PAUSE_MS = 2200;
@@ -72,6 +73,7 @@ export function FullTimeCards({
   pens = null,
   countsForm,
   friendId,
+  emotes,
 }: {
   player: FutSeat;
   opponent: FutSeat;
@@ -88,6 +90,8 @@ export function FullTimeCards({
   countsForm: boolean;
   /** The rival's account, for "Add friend" under their card. */
   friendId?: string | null;
+  /** Over each player's head: what he says. */
+  emotes?: (side: 'me' | 'rival') => ReactNode;
 }) {
   const { c } = useZoneCopy();
   const [ref, width] = useWidth();
@@ -110,7 +114,13 @@ export function FullTimeCards({
     const won = winner === side;
     const lost = winner !== null && !won;
     return (
-      <div className="flex flex-col items-center self-start pt-8 md:pt-10" data-zm-ft-card={side} data-zm-ft-result={won ? 'won' : lost ? 'lost' : 'draw'}>
+      <div className="relative flex flex-col items-center self-start pt-8 md:pt-10" data-zm-ft-card={side} data-zm-ft-result={won ? 'won' : lost ? 'lost' : 'draw'}>
+        {/* Right beside the player's mouth/cheek: clear of the crown on top and close to the face. */}
+        {emotes && (
+          <div className={cn('pointer-events-none absolute inset-x-0 top-8 z-30 md:top-10', won ? (row ? '[--say-x:66%] [--say-y:-6px]' : '[--say-x:68%] [--say-y:-10px]') : (row ? '[--say-x:66%] [--say-y:10px]' : '[--say-x:68%] [--say-y:6px]'))}>
+            {emotes(side === 'player' ? 'me' : 'rival')}
+          </div>
+        )}
         <motion.div
           className="relative"
           initial={{ opacity: 0, x: side === 'player' ? -40 : 40 }}
@@ -151,21 +161,21 @@ export function FullTimeCards({
 
   const score = (
     <div className="flex flex-col items-center" data-zm-ft-score>
-      <div className="scoreline flex h-[48px] min-w-[116px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins text-[28px] font-semibold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-[36px]">
+      <div className="scoreline flex h-[48px] min-w-[116px] items-center justify-center rounded-xl bg-raised px-5 font-poppins text-3xl font-bold tabular-nums text-white sm:h-[56px] sm:min-w-[140px] sm:text-4xl">
         <AnimatedCounter from={0} to={playerScore} delay={0.25} />
-        {pens && <span className="ml-1.5 text-[18px] text-brand-yellow sm:text-[22px]" data-zm-ft-pens="player">({pens.player})</span>}
+        {pens && <span className="ml-1.5 text-xl text-brand-yellow sm:text-xl" data-zm-ft-pens="player">({pens.player})</span>}
         <span className="mx-1 sm:mx-1.5">:</span>
-        {pens && <span className="mr-1.5 text-[18px] text-brand-yellow sm:text-[22px]" data-zm-ft-pens="opponent">({pens.opponent})</span>}
+        {pens && <span className="mr-1.5 text-xl text-brand-yellow sm:text-xl" data-zm-ft-pens="opponent">({pens.opponent})</span>}
         <AnimatedCounter from={0} to={opponentScore} delay={0.25} />
       </div>
-      <div className="mt-2 max-w-[220px] text-center font-poppins text-xs font-semibold uppercase text-white/50 sm:text-sm">{label}</div>
+      <div className="mt-2 max-w-[220px] text-center font-poppins text-xs font-semibold text-white/70 sm:text-sm">{label}</div>
     </div>
   );
 
   const tone = winner === null ? 'draw' : winner === 'player' ? 'won' : 'lost';
   return (
     <div ref={ref} className="mx-auto w-full max-w-[1100px]" data-zm-ft-hero>
-      <h1 className="text-center font-poppins text-[length:min(2.6rem,var(--fit))] font-black uppercase leading-[1.2] md:text-[3.5rem]" style={{ ...fitTitle(heading), color: HEADING_COLOR[tone] }}>
+      <h1 className="text-center font-poppins text-[length:min(2.6rem,var(--fit))] font-black leading-[1.2] md:text-6xl" style={{ ...fitTitle(heading), color: HEADING_COLOR[tone] }}>
         {heading}
       </h1>
       {cardW > 0 &&

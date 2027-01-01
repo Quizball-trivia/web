@@ -28,7 +28,7 @@ export function AppShellLobbyDebugBadge({
   return (
     <div
       className={cn(
-        'hidden lg:flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-semibold',
+        'hidden lg:flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold',
         lobbyDebugMismatch
           ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
           : 'border-slate-500/40 bg-slate-500/15 text-slate-200',

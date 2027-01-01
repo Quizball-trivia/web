@@ -25,6 +25,7 @@ import { profileOf, type StadiumTheme, type ThemeDetail } from './theme';
 import { ThemeShell } from './ThemeShell';
 import { useSponsorBoards } from '@/features/ads/sponsors/useSponsorBoards';
 import { usePreviewBoards, type BoardPreview } from '@/features/ads/sponsors/usePreviewBoards';
+import { tellPreviewShown, usePagePreview } from '@/features/ads/sponsors/pagePreview';
 import type { GroundLive } from './ground/GroundShell';
 import type { GroundKit } from './ground/kit';
 
@@ -271,13 +272,16 @@ function LedBoards({ clock, sponsors, preview, look, gap }: { clock: () => numbe
   const groups = useRef<(THREE.Group | null)[]>([]);
   const faces = useRef<(THREE.Mesh | null)[]>([]);
   const shape = useMemo(() => ({ lens: boards.map((b) => b.len), height: BOARD_H, faceLen: FACE_LEN, panelsPerFace: 4, texture: boardTexture }), [boards]);
-  const ads = useSponsorBoards(sponsors, shape);
+  // The Ads site's live games: this whole page shows one creative, and nothing on it is served or counted.
+  const page = usePagePreview();
+  const ads = useSponsorBoards(page ? false : sponsors, shape);
   // The Ads site's preview: one creative on every board, all the time (null everywhere else).
-  const previewed = usePreviewBoards(preview, shape);
+  const previewed = usePreviewBoards(preview ?? page, shape);
   useFrame(({ camera }) => {
     const t = clock();
     // Null unless a sponsor has this slot (always null with QuizBall Ads off): then everything below is as it was.
     const sponsored = previewed.frame((t * 0.05) % 1) ?? ads.frame(t, (t * 0.05) % 1, camera, faces.current, groups.current);
+    if (page && sponsored) tellPreviewShown();
     const cycle = Math.floor(t / 7);
     const flash = cycle % 2 === 1 && t % 7 < 2.4;
     // The flashes take turns: GO GO GO, then PLAY ONLINE.
@@ -537,7 +541,7 @@ export const Stadium3D = memo(function Stadium3D({
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vWorldXZ;\nuniform vec3 uCut;')
-        .replace('void main() {', 'void main() {\n  if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
+        .replace('void main() {', 'void main() {\n if (dot(normalize(vWorldXZ), uCut.xy) > uCut.z) discard;');
     };
     return material;
   }, [cutaway, nearFade, cut]);

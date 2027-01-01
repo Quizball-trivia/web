@@ -50,6 +50,7 @@ import { settleOnce, trackMiniGameRoundStarted } from '../analytics/coinGames.an
 import { createRealtimeCommandId } from '@/lib/realtime/command-id';
 import { answerSecondsForQuestion, liveAnswerSeconds } from '../lib/freeKicksTiming';
 import { decimalText, percentText } from "@/lib/i18n/typography";
+import { ReportFlag, type ReportItem } from '@/features/report';
 
 const BALL_URL = '/assets/brand/goal-ball-small.webp';
 const MIN_STAKE = 5;
@@ -65,7 +66,7 @@ const FinalThirdPitch3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative mx-auto aspect-[16/10] w-full animate-pulse rounded-[24px] border border-white/10 bg-surface-page" />
+      <div className="relative mx-auto aspect-[16/10] w-full animate-pulse rounded-xl bg-surface-page" />
     ),
   },
 );
@@ -150,18 +151,18 @@ function SoundSettings() {
         type="button"
         aria-label={t('Sound settings')}
         onClick={() => setOpen((o) => !o)}
-        className={`flex size-8 items-center justify-center rounded-full bg-white/[0.08] transition-colors hover:text-white ${open ? 'text-white' : 'text-white/70'}`}
+        className={`flex size-8 items-center justify-center rounded-full bg-line/50 transition-colors hover:text-white ${open ? 'text-white' : 'text-white/70'}`}
       >
         {allOff ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-[80] w-60 rounded-2xl bg-brand-blue p-3 shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
+        <div className="absolute right-0 top-10 z-[80] w-60 rounded-2xl bg-raised p-3">
           {([
             ['crowd', t('Crowd')],
             ['sfx', t('Effects')],
           ] as const).map(([key, label]) => (
             <div key={key} className="mb-2.5 last:mb-0">
-              <div className="mb-1 flex items-center justify-between font-poppins text-[10px] font-black uppercase tracking-wider text-white/70">
+              <div className="mb-1 flex items-center justify-between font-poppins text-xs font-black text-white/70">
                 <span>{label}</span>
                 <span className="tabular-nums text-white">{levels[key] === 0 ? t('Off') : `${Math.round(levels[key] * 100)}%`}</span>
               </div>
@@ -171,7 +172,7 @@ function SoundSettings() {
                 max={100}
                 value={Math.round(levels[key] * 100)}
                 onChange={(e) => apply(key, Number(e.target.value) / 100)}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25 accent-brand-yellow"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line/80 accent-brand-yellow"
               />
             </div>
           ))}
@@ -223,6 +224,8 @@ export interface CoinSampleMode {
   /** Relaxed practice: no answer clock at all (a question waits until it is answered). */
   untimed?: boolean;
 }
+
+const localPrompt = (question: NonNullable<FreeKicksState['question']>, locale: string) => (question.prompt as unknown as Record<string, string | undefined>)[locale] ?? question.prompt.en;
 
 export function FinalThird({ backHref, live = false, sample, onPractice }: {
   backHref?: string;
@@ -303,6 +306,10 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     topRuns: Array<{ name: string; mult: number }>;
   } | null>(null);
 
+  /** The round on screen, for a report about one of its questions (a sample has none). */
+  const [liveRound, setLiveRound] = useState<string | null>(null);
+  /** The questions of that round this page has shown: one attack can ask several, so a report names the question itself. */
+  const [liveAsked, setLiveAsked] = useState<ReportItem[]>([]);
   const applyLiveState = (state: FreeKicksState) => {
     const prev = liveStateRef.current;
     // Reject regressions: a late response for the same round must never roll
@@ -313,6 +320,13 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     settleOnce(liveSettledTrackedRef, 'free_kicks', state, state.goals);
     setPot(state.pot_coins);
     setRoundStake(state.stake_coins);
+    setLiveRound(state.round_id);
+    const { question } = state;
+    const sameRound = prev?.round_id === state.round_id;
+    setLiveAsked((all) => {
+      const kept = sameRound ? all : [];
+      return !question || kept.some((item) => item.refId === question.question_id) ? kept : [...kept, { refId: question.question_id, label: localPrompt(question, miniLocale) }];
+    });
     setAttack(state.attack);
     setOpenCount(state.open_count);
     setLiveZones(state.open_zones);
@@ -332,7 +346,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     const answerS = liveAnswerSeconds(state.question.time_limit_ms);
     setLiveQuestion({
       id: state.question.question_id,
-      q: (state.question.prompt as unknown as Record<string, string | undefined>)[miniLocale] ?? state.question.prompt.en,
+      q: localPrompt(state.question, miniLocale),
       options: state.question.options.map((option) => (option.text as unknown as Record<string, string | undefined>)[miniLocale] ?? option.text.en),
       optionIds: state.question.options.map((option) => option.id),
       answer: -1,
@@ -965,18 +979,18 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
     <div
       className={
         big
-          ? 'grid grid-cols-1 divide-y divide-white/15 rounded-2xl bg-brand-blue'
-          : 'mt-2 grid grid-cols-3 divide-x divide-white/15 rounded-2xl bg-brand-blue py-2'
+          ? 'grid grid-cols-1 divide-y divide-line rounded-2xl bg-brand-blue'
+          : 'mt-2 grid grid-cols-3 divide-x divide-line rounded-2xl bg-brand-blue py-2'
       }
     >
       <div className={big ? 'flex items-center justify-between px-4 py-3' : 'flex flex-col items-center gap-0.5 px-2'}>
-        <span className={`font-poppins font-black uppercase tracking-wider text-white/60 ${big ? 'text-[11px]' : 'text-[9px]'}`}>{t('Stake')}</span>
+        <span className={`font-poppins font-black text-white/70 ${big ? 'text-xs' : 'text-xs'}`}>{t('Stake')}</span>
         <span className={`inline-flex items-center gap-1 font-poppins font-black tabular-nums leading-none text-white ${big ? 'text-2xl' : 'text-base'}`}>
           {beat === 'bet' ? stake : roundStake} <CoinIcon size={big ? 20 : 14} />
         </span>
       </div>
       <div className={big ? 'flex items-center justify-between px-4 py-3' : 'flex flex-col items-center gap-0.5 px-2'}>
-        <span className={`font-poppins font-black uppercase tracking-wider text-white/60 ${big ? 'text-[11px]' : 'text-[9px]'}`}>{t('Your pot')}</span>
+        <span className={`font-poppins font-black text-white/70 ${big ? 'text-xs' : 'text-xs'}`}>{t('Your pot')}</span>
         <motion.span
           key={`pot-${attack}-${beat === 'goal' ? 'g' : 'x'}`}
           initial={{ scale: 1.2 }}
@@ -989,19 +1003,19 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
               <AnimatedNumber value={pot} decimals={Number.isInteger(pot) ? 0 : 2} /> <CoinIcon size={big ? 20 : 14} />
             </>
           ) : (
-            <span className="text-white/40">—</span>
+            <span className="text-white/50">—</span>
           )}
         </motion.span>
       </div>
       <div className={big ? 'flex items-center justify-between px-4 py-3' : 'flex flex-col items-center gap-0.5 px-2'}>
-        <span className={`font-poppins font-black uppercase tracking-wider text-white/60 ${big ? 'text-[11px]' : 'text-[9px]'}`}>{t('Run')}</span>
+        <span className={`font-poppins font-black text-white/70 ${big ? 'text-xs' : 'text-xs'}`}>{t('Run')}</span>
         {beat === 'goal' && runMult > 1 ? (
           <motion.span
             key={`run-${runMult}`}
             initial={{ scale: 1.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 13 }}
-            className={`font-poppins font-black tabular-nums leading-none text-brand-green drop-shadow-[0_0_10px_rgba(88,204,2,0.6)] ${big ? 'text-2xl' : 'text-base'}`}
+            className={`font-poppins font-black tabular-nums leading-none text-brand-green ${big ? 'text-2xl' : 'text-base'}`}
           >
             ×<AnimatedNumber value={runMult} decimals={2} />
           </motion.span>
@@ -1013,22 +1027,25 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
             transition={{ type: 'spring', stiffness: 400, damping: 15 }}
             className={`font-poppins font-black tabular-nums leading-none text-brand-green ${big ? 'text-2xl' : 'text-base'}`}
           >
-            ×{fmt(Math.max(1, runMult), miniLocale)} <span className="text-white/35">→</span> ×{fmt(Math.round(Math.max(1, runMult) * mult * 100) / 100, miniLocale)}
+            ×{fmt(Math.max(1, runMult), miniLocale)} <span className="text-white/50">→</span> ×{fmt(Math.round(Math.max(1, runMult) * mult * 100) / 100, miniLocale)}
           </motion.span>
         ) : (
-          <span className={`font-poppins font-black leading-none text-white/40 ${big ? 'text-2xl' : 'text-base'}`}>—</span>
+          <span className={`font-poppins font-black leading-none text-white/50 ${big ? 'text-2xl' : 'text-base'}`}>—</span>
         )}
       </div>
     </div>
   );
 
+  const liveReport = live && !sample && liveRound && (
+    <ReportFlag key={liveRound} target={{ game: 'free-kicks', place: 'solo', context: liveRound }} locale={miniLocale} items={liveAsked} />
+  );
   return (
     <MiniGameShell
       backHref={backHref}
       onBack={sample?.onExit}
       title={t('Free Kicks')}
       subtitle={t('Know football. Read the goal. Take the shot.')}
-      accent="#58CC02"
+      accent="#4BC81E"
       wide
       disclaimer={!sample}
       headerRight={
@@ -1053,10 +1070,10 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
         <div className="min-w-0">
       {/* Live stadium strip: player count + rotating last win. Cosmetic; the sneak peek shows its practice chip instead. */}
       {sample && (
-        <div className="mt-1 px-1 py-1 font-poppins text-[10px] font-black uppercase tracking-wide text-brand-yellow">{tApp(untimed ? 'miniGames.freeKicksPracticeChip' : 'coinSample.practiceChip')}</div>
+        <div className="mt-1 px-1 py-1 font-poppins text-xs font-black text-brand-yellow">{tApp(untimed ? 'miniGames.freeKicksPracticeChip' : 'coinSample.practiceChip')}</div>
       )}
       {!sample && <div className="mt-1 flex items-center justify-between gap-2 px-1 py-1">
-        <span className="flex items-center gap-1.5 font-poppins text-[10px] font-black uppercase tracking-wide text-brand-red-soft">
+        <span className="flex items-center gap-1.5 font-poppins text-xs font-black text-brand-red-soft">
           <Radio className="size-3.5 animate-pulse" /> {t('{n} playing now', { n: playingNow.toLocaleString() })}
         </span>
         <div className="relative h-4 min-w-0 flex-1 overflow-hidden text-right">
@@ -1068,10 +1085,10 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -12, opacity: 0 }}
                 transition={{ duration: 0.35 }}
-                className="absolute right-0 top-0 truncate font-poppins text-[10px] font-bold text-white/60"
+                className="absolute right-0 top-0 truncate font-poppins text-xs font-bold text-white/70"
               >
                 {ticker[0].name} <span className="text-brand-gold">+{fmt(ticker[0].amount, miniLocale)}</span>{' '}
-                <span className="text-white/40">×{fmt(ticker[0].mult, miniLocale)}</span>
+                <span className="text-white/50">×{fmt(ticker[0].mult, miniLocale)}</span>
               </motion.span>
             )}
           </AnimatePresence>
@@ -1082,7 +1099,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
       <div className="lg:hidden">{renderHud(false)}</div>
 
       {/* Zone ladder: a joined segmented bar — chance climbs 50% → 83%. */}
-      <div className="mt-1.5 flex overflow-hidden rounded-full border border-white/10">
+      <div className="mt-1.5 flex overflow-hidden rounded-full border border-line">
         {Array.from({ length: MAX_OPEN - MIN_OPEN + 1 }, (_, i) => MIN_OPEN + i).map((k) => {
           const inRound = beat !== 'bet' && beat !== 'cashed';
           const active = k === openCount && inRound;
@@ -1090,12 +1107,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
           return (
             <div
               key={k}
-              className={`flex-1 py-1 text-center font-poppins text-[9px] font-black tabular-nums transition-colors ${
+              className={`flex-1 py-1 text-center font-poppins text-xs font-black tabular-nums transition-colors ${
                 active
                   ? 'bg-brand-yellow text-black'
                   : passed
                     ? 'bg-brand-green/25 text-brand-green'
-                    : 'bg-white/[0.03] text-white/35'
+                    : 'bg-line/30 text-white/50'
               }`}
             >
               {k} · {percentText(Math.round(((k - 1) / k) * 100), miniLocale)}
@@ -1147,7 +1164,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
       </motion.div>
 
       {live && liveError && (
-        <p className="mt-2 text-center font-poppins text-[11px] font-bold text-brand-red">{liveError}</p>
+        <p className="mt-2 text-center font-poppins text-xs font-bold text-brand-red">{liveError}</p>
       )}
 
       {/* Beat area */}
@@ -1160,19 +1177,19 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                   <MoneyStack /> {t('Cashed out {amount}!', { amount: fmt(lastTake, miniLocale) })}
                 </div>
               )}
-              <p className="text-center font-poppins text-xs font-semibold text-white/55">
+              <p className="text-center font-poppins text-xs font-semibold text-white/70">
                 {t('The goal opens with 2 zones and one hidden keeper. Answer questions to open up to 6 — a wrong answer slams it back to 2.')}
               </p>
               {live && !wallet && walletError ? (
                 <button
                   type="button"
                   onClick={() => void refetchWallet()}
-                  className="mx-auto block rounded-xl border-2 border-white/20 px-4 py-2 text-center font-poppins text-sm font-bold text-white/70 hover:border-white/40"
+                  className="mx-auto block rounded-xl border-2 border-line px-4 py-2 text-center font-poppins text-sm font-bold text-white/70 hover:border-line"
                 >
                   {t('Could not load balance — tap to retry')}
                 </button>
               ) : live && (!wallet || !resumed) ? (
-                <p className="text-center font-poppins text-sm font-bold text-white/60">{t('Loading…')}</p>
+                <p className="text-center font-poppins text-sm font-bold text-white/70">{t('Loading…')}</p>
               ) : effectiveBalance >= MIN_STAKE ? (
                 <>
                   {/* Stake picker: presets + free entry, min 5 */}
@@ -1185,8 +1202,8 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                         disabled={p > effectiveBalance}
                         className={`rounded-xl border-2 px-3 py-2 font-poppins text-sm font-black tabular-nums transition-colors disabled:opacity-30 ${
                           stake === p
-                            ? 'border-brand-yellow bg-brand-yellow/15 text-brand-yellow'
-                            : 'border-white/15 bg-transparent text-white/70 hover:border-white/40'
+                            ? 'border-white bg-raised text-white'
+                            : 'border-line bg-transparent text-white/70 hover:border-line'
                         }`}
                       >
                         {p}
@@ -1204,31 +1221,31 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                       }}
                       onBlur={() => applyStake(Number(stakeText) || MIN_STAKE)}
                       aria-label={t('Stake')}
-                      className="h-[42px] w-16 rounded-xl border-2 border-white/15 bg-transparent text-center font-poppins text-sm font-black tabular-nums text-white outline-none placeholder:text-white/30 focus:border-brand-yellow/70"
+                      className="h-[42px] w-16 rounded-xl border-2 border-line bg-transparent text-center font-poppins text-sm font-black tabular-nums text-white outline-none placeholder:text-white/50 focus:border-brand-yellow/70"
                     />
                   </div>
-                  <p className="text-center font-poppins text-[10px] font-bold uppercase tracking-wide text-white/35">
+                  <p className="text-center font-poppins text-xs font-bold text-white/50">
                     {t('Min {n}', { n: MIN_STAKE })}
                   </p>
                   <button
                     type="button"
                     onClick={startRound}
                     disabled={stake < MIN_STAKE || stake > effectiveBalance}
-                    className="h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white shadow-[0_8px_24px_rgba(88,204,2,0.25)] active:scale-[0.98] disabled:opacity-40"
+                    className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink active:scale-[0.98] disabled:opacity-40"
                   >
                     {t('Stake {n} & attack', { n: stake })}
                   </button>
                 </>
               ) : (
                 live ? (
-                  <p className="text-center font-poppins text-sm font-bold text-white/60">
+                  <p className="text-center font-poppins text-sm font-bold text-white/70">
                     {t('Not enough coins — top up in the store')}
                   </p>
                 ) : (
                 <button
                   type="button"
                   onClick={() => (sample ? sample.wallet.reset() : setBalance(START_BALANCE))}
-                  className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black uppercase tracking-wide text-black active:scale-[0.98]"
+                  className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-black active:scale-[0.98]"
                 >
                   {t('Top up (demo)')}
                 </button>
@@ -1241,17 +1258,17 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                   type="button"
                   onClick={() => { if (!startingLive && resumed) onPractice(); }}
                   disabled={startingLive || !resumed}
-                  className="w-full rounded-2xl border-2 border-white/25 bg-white/10 px-3 py-2 font-poppins text-white transition-colors hover:bg-white/15 disabled:opacity-50"
+                  className="w-full rounded-2xl border-2 border-line bg-line/50 px-3 py-2 font-poppins text-white transition-colors hover:bg-line/80 disabled:opacity-50"
                 >
-                  <span className="block text-sm font-black uppercase tracking-wide">{tApp('miniGames.freeKicksPracticeCta')}</span>
-                  <span className="block text-[10px] font-bold text-white/70">{tApp('miniGames.freeKicksPracticeHint')}</span>
+                  <span className="block text-sm font-black">{tApp('miniGames.freeKicksPracticeCta')}</span>
+                  <span className="block text-xs font-bold text-white/70">{tApp('miniGames.freeKicksPracticeHint')}</span>
                 </button>
               )}
               {untimed && sample?.onExit && (
                 <button
                   type="button"
                   onClick={sample.onExit}
-                  className="w-full rounded-2xl border-2 border-brand-yellow/60 px-3 py-2.5 font-poppins text-sm font-black uppercase tracking-wide text-brand-yellow transition-colors hover:bg-brand-yellow/10"
+                  className="w-full rounded-2xl border-2 border-line px-3 py-2.5 font-poppins text-sm font-black text-brand-yellow transition-colors hover:bg-brand-yellow/10"
                 >
                   {tApp('miniGames.freeKicksPlayReal')}
                 </button>
@@ -1266,7 +1283,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                   initial={{ scale: 0.7, opacity: 0, rotate: -3 }}
                   animate={{ scale: 1, opacity: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 16 }}
-                  className="mx-auto inline-flex items-center gap-2 rounded-full bg-brand-green/15 px-4 py-2 font-poppins text-sm font-black uppercase text-brand-green"
+                  className="mx-auto inline-flex items-center gap-2 rounded-full bg-raised px-4 py-2 font-poppins text-sm font-black text-brand-green"
                 >
                   <Check className="size-4" /> {t('Zone opened! {k} of {max} in play', { k: openCount, max: MAX_OPEN })}
                 </motion.div>
@@ -1276,12 +1293,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 16 }}
-                  className="mx-auto inline-flex items-center gap-2 rounded-full bg-brand-red/15 px-4 py-2 font-poppins text-sm font-black uppercase text-brand-red"
+                  className="mx-auto inline-flex items-center gap-2 rounded-full bg-brand-red/15 px-4 py-2 font-poppins text-sm font-black text-brand-red"
                 >
                   <X className="size-4" /> {t('Wrong — goal slams back to {n} zones', { n: MIN_OPEN })}
                 </motion.div>
               )}
-              <p className="font-poppins text-xs font-bold uppercase tracking-wide text-white/60">
+              <p className="font-poppins text-xs font-bold text-white/70">
                 {t('{k} zones open · 1 keeper hidden · {pct}% goal', { k: openCount, pct: goalPct })}
               </p>
               <div className="flex gap-2">
@@ -1289,7 +1306,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                   <button
                     type="button"
                     onClick={() => askQuestion()}
-                    className="inline-flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-brand-blue font-poppins text-sm font-black uppercase tracking-wide text-white active:scale-[0.98]"
+                    className="inline-flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-raised font-poppins text-sm font-black text-white active:scale-[0.98]"
                   >
                     {t('Answer · open zone {n}', { n: openCount + 1 })}
                   </button>
@@ -1297,12 +1314,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 <button
                   type="button"
                   onClick={() => setBeat('shoot')}
-                  className="inline-flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-brand-green font-poppins text-sm font-black uppercase tracking-wide text-white active:scale-[0.98]"
+                  className="inline-flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-sm font-black text-play-ink active:scale-[0.98]"
                 >
                   {t('Shoot · {pot} → {next}', { pot: fmt(pot, miniLocale), next: fmt(potential, miniLocale) })}
                 </button>
               </div>
-              <p className="font-poppins text-[11px] font-semibold text-white/45">
+              <p className="font-poppins text-xs font-semibold text-white/50">
                 {answerLocked
                   ? t('Answering is locked this attack — take the shot.')
                   : t('More open zones = better odds of keeping the run alive.')}
@@ -1311,17 +1328,17 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
           )}
 
           {beat === 'question' && (
-            <motion.div key={`q-${live && liveQuestion ? liveQuestion.id : qIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl border border-white/15 bg-brand-blue p-3">
-              <div className="mb-1.5 flex items-center justify-between font-poppins text-[10px] font-black uppercase tracking-wider text-white/80">
+            <motion.div key={`q-${live && liveQuestion ? liveQuestion.id : qIndex}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl bg-raised p-3">
+              <div className="mb-1.5 flex items-center justify-between font-poppins text-xs font-black text-white/70">
                 <span>{t('Attack {n}', { n: attack + 1 })}</span>
                 <span className={!untimed && qLeft <= 1.5 && selected === null ? 'text-brand-red' : 'text-brand-yellow'}>
                   {reading ? t('Read the question…') : selected !== null ? t('Opening the goal…') : untimed ? tApp('miniGames.freeKicksNoTimer') : t('{n}s', { n: Math.max(0, Math.ceil(qLeft)) })}
                 </span>
               </div>
-              <div className="mb-2 h-1 overflow-hidden rounded-full bg-white/15">
+              <div className="mb-2 h-1 overflow-hidden rounded-full bg-line/80">
                 <div
                   key={live && liveQuestion ? liveQuestion.id : qIndex}
-                  className={`h-full origin-left rounded-full ${!untimed && qLeft <= 1.5 && selected === null ? 'bg-brand-red' : 'bg-brand-yellow'}`}
+                  className={`h-full origin-left rounded-full ${!untimed && qLeft <= 1.5 && selected === null ? 'bg-tictactoe' : 'bg-brand-yellow'}`}
                   style={{
                     transform: 'scaleX(1)',
                     // Longhands only: mixing the `animation` shorthand with animationPlayState trips React's style reconciliation.
@@ -1336,7 +1353,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
               <p className="mb-2 font-poppins text-sm font-bold leading-snug text-white">{question.q}</p>
               <div className="grid grid-cols-1 gap-1.5">
                 {reading ? (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-24 items-center justify-center font-poppins text-xs font-bold uppercase tracking-wide text-white/60">
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-24 items-center justify-center font-poppins text-xs font-bold text-white/70">
                     {t('Read the question…')}
                   </motion.div>
                 ) : (
@@ -1354,12 +1371,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                       onClick={() => answer(i)}
                       className={`flex items-center justify-between rounded-xl border-2 px-3.5 py-2 text-left font-poppins text-sm font-bold transition-[filter,opacity,transform] duration-300 ${
                         !locked
-                          ? 'border-brand-yellow/70 bg-transparent text-white shadow-[0_0_6px_1px_rgba(255,229,0,0.12)] hover:border-brand-yellow'
+                          ? 'border-line bg-transparent text-white hover:border-brand-yellow'
                           : isCorrect
-                            ? 'border-brand-green bg-brand-green text-black shadow-[0_0_22px_rgba(88,204,2,0.45)]'
+                            ? 'border-brand-green bg-brand-green text-black '
                             : isPickedWrong
                               ? 'border-brand-red bg-brand-red/25 text-white'
-                              : 'border-white/10 bg-black/20 text-white/35'
+                              : 'border-line bg-black/20 text-white/50'
                       }`}
                       style={isFiller ? { filter: 'blur(2px)', opacity: 0.45 } : undefined}
                     >
@@ -1373,7 +1390,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 )}
               </div>
               {selected !== null && !(sample && selected === question.answer) && (
-                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-center font-poppins text-[10px] font-bold uppercase tracking-wide text-white/50">
+                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-center font-poppins text-xs font-bold text-white/70">
                   {selected === -1
                     ? t("Time's up — the goal slams back to {n} zones", { n: MIN_OPEN })
                     : selected === question.answer
@@ -1388,19 +1405,19 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
           {beat === 'shoot' && (
             <motion.div key="shoot" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-2 text-center">
               {lastAnswer === 'up' && (
-                <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }} className="mx-auto inline-flex items-center gap-2 rounded-full bg-brand-green/15 px-4 py-2 font-poppins text-sm font-black uppercase text-brand-green">
+                <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }} className="mx-auto inline-flex items-center gap-2 rounded-full bg-raised px-4 py-2 font-poppins text-sm font-black text-brand-green">
                   <Check className="size-4" /> {t('Zone opened! {k} of {max} in play', { k: openCount, max: MAX_OPEN })}
                 </motion.div>
               )}
               {lastAnswer === 'reset' && (
-                <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }} className="mx-auto inline-flex items-center gap-2 rounded-full bg-brand-red/15 px-4 py-2 font-poppins text-sm font-black uppercase text-brand-red">
+                <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }} className="mx-auto inline-flex items-center gap-2 rounded-full bg-brand-red/15 px-4 py-2 font-poppins text-sm font-black text-brand-red">
                   <X className="size-4" /> {t('Wrong — goal slams back to {n} zones', { n: MIN_OPEN })}
                 </motion.div>
               )}
-              <p className="font-poppins text-xs font-bold uppercase tracking-wide text-white/60">
+              <p className="font-poppins text-xs font-bold text-white/70">
                 {t('{k} zones open · 1 keeper hidden · {pct}% goal', { k: openCount, pct: goalPct })}
               </p>
-              <p className="font-poppins text-sm font-black uppercase tracking-wide text-brand-yellow">
+              <p className="font-poppins text-sm font-black text-brand-yellow">
                 {t('Pick your angle and shoot · {pot} → {next}', { pot: fmt(pot, miniLocale), next: fmt(potential, miniLocale) })}
               </p>
             </motion.div>
@@ -1412,11 +1429,11 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 initial={{ scale: 2.2, opacity: 0, rotate: -6 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 14 }}
-                className="font-poppins text-3xl font-black uppercase text-brand-green drop-shadow-[0_0_18px_rgba(88,204,2,0.5)]"
+                className="font-poppins text-3xl font-black text-brand-green"
               >
                 {t('GOAL!')}
               </motion.div>
-              {!sample && <div className="flex flex-wrap items-center justify-center gap-2 font-poppins text-[10px] font-bold uppercase tracking-wide text-white/50">
+              {!sample && <div className="flex flex-wrap items-center justify-center gap-2 font-poppins text-xs font-bold text-white/70">
                 <span>{t('{pct}% scored', { pct: pulse.scored })}</span>
                 <span>·</span>
                 <span>{t('{pct}% cashed out', { pct: pulse.cashed })}</span>
@@ -1429,7 +1446,7 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                   onClick={cashOut}
                   animate={{ scale: [1, 1.03, 1] }}
                   transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="inline-flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-base font-black uppercase tracking-wide text-black active:scale-[0.98]"
+                  className="inline-flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-base font-black text-black active:scale-[0.98]"
                 >
                   <span>{t('TAKE {amount}', { amount: fmt(pot, miniLocale) })}</span>
                   <span className="inline-flex shrink-0 items-center">
@@ -1439,12 +1456,12 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 <button
                   type="button"
                   onClick={nextAttack}
-                  className="h-14 flex-1 rounded-2xl bg-brand-green font-poppins text-base font-black uppercase tracking-wide text-white active:scale-[0.98]"
+                  className="h-14 flex-1 rounded-2xl bg-brand-yellow font-poppins text-base font-black text-play-ink active:scale-[0.98]"
                 >
                   {t('NEXT ATTACK')} ⚽
                 </button>
               </div>
-              <p className="font-poppins text-[11px] font-semibold text-white/45">
+              <p className="font-poppins text-xs font-semibold text-white/50">
                 {t('Next attack risks the whole pot — the goal resets to {n} zones.', { n: MIN_OPEN })}
               </p>
             </motion.div>
@@ -1456,18 +1473,19 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 initial={{ scale: 1.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                className="font-poppins text-3xl font-black uppercase text-brand-red drop-shadow-[0_0_18px_rgba(255,75,75,0.45)]"
+                className="font-poppins text-3xl font-black text-brand-red"
               >
                 {t('SAVED!')}
               </motion.div>
-              <p className="font-poppins text-xs font-semibold text-white/55">{t('The keeper read it — pot lost.')}</p>
+              <p className="font-poppins text-xs font-semibold text-white/70">{t('The keeper read it — pot lost.')}</p>
               <button
                 type="button"
                 onClick={() => setBeat('bet')}
-                className="h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white active:scale-[0.98]"
+                className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink active:scale-[0.98]"
               >
                 {t('New round')}
               </button>
+              {liveReport}
             </motion.div>
           )}
 
@@ -1477,17 +1495,18 @@ export function FinalThird({ backHref, live = false, sample, onPractice }: {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 15 }}
-                className="inline-flex items-center gap-1.5 font-poppins text-3xl font-black text-brand-gold drop-shadow-[0_0_18px_rgba(255,215,0,0.4)]"
+                className="inline-flex items-center gap-1.5 font-poppins text-3xl font-black text-brand-gold"
               >
                 <MoneyStack count={4} /> +{fmt(lastTake ?? 0, miniLocale)}
               </motion.div>
               <button
                 type="button"
                 onClick={() => setBeat('bet')}
-                className="h-14 w-full rounded-2xl bg-brand-green font-poppins text-lg font-black uppercase tracking-wide text-white active:scale-[0.98]"
+                className="h-14 w-full rounded-2xl bg-brand-yellow font-poppins text-lg font-black text-play-ink active:scale-[0.98]"
               >
                 {t('New round')}
               </button>
+              {liveReport}
             </motion.div>
           )}
 
@@ -1533,20 +1552,20 @@ function StadiumBoard({
 
   return (
     <div className="relative mt-2">
-      <div className="mb-2 flex items-center gap-1.5 px-1 font-poppins text-[10px] font-black uppercase tracking-wider text-white/60">
+      <div className="mb-2 flex items-center gap-1.5 px-1 font-poppins text-xs font-black text-white/70">
         <Trophy className="size-3.5 text-brand-yellow" /> {t('Longest runs today')}
       </div>
-      <div className="overflow-hidden rounded-[10px] border-2 border-brand-green">
+      <div className="overflow-hidden rounded-lg border-2 border-brand-green">
         <div className="divide-y divide-brand-green/25">
           {rows.slice(0, 5).map((r, i) => (
             <div
               key={`${r.name}-${i}`}
               className={`flex items-center justify-between px-3 py-2.5 font-poppins text-sm font-bold ${
                 i === 0
-                  ? 'bg-brand-green text-white'
+                  ? 'bg-brand-green text-play-ink'
                   : r.you
                     ? 'bg-brand-blue text-white'
-                    : 'text-white/70 hover:bg-white/[0.03]'
+                    : 'text-white/70 hover:bg-line/30'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -1562,7 +1581,7 @@ function StadiumBoard({
   );
 }
 
-const CONFETTI = ['#58CC02', '#FFE500', '#1CB0F6', '#FF9600', '#CE82FF', '#FFD700'];
+const CONFETTI = ['#4BC81E', '#FFE500', '#7FA4FF', '#FDB301', '#B98AE6', '#FDB301'];
 
 function FinalThirdGoal({
   picking,
@@ -1591,7 +1610,7 @@ function FinalThirdGoal({
   const peakY = dest ? Math.min(dest.y, 70) - 16 : 50;
 
   return (
-    <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-[24px] border border-white/10 bg-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md">
+    <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-xl bg-line/30 backdrop-blur-md">
       {/* Stadium atmosphere: floodlight beams + crowd band + pitch wash */}
       <div
         aria-hidden
@@ -1728,8 +1747,8 @@ function FinalThirdGoal({
               transition={locked ? { duration: 0.35, ease: 'easeOut' } : { scale: { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } }}
               className={`group absolute z-20 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full border sm:size-11 ${
                 locked
-                  ? 'cursor-not-allowed border-brand-red/70 bg-brand-red/25 shadow-[0_0_14px_2px_rgba(255,75,75,0.35)]'
-                  : 'border-white/40 bg-white/10 transition-colors hover:border-brand-yellow hover:bg-brand-yellow/25 hover:shadow-[0_0_14px_2px_rgba(255,229,0,0.3)]'
+                  ? 'cursor-not-allowed border-brand-red/70 bg-brand-red/25 '
+                  : 'border-line bg-line/50 transition-colors hover:border-brand-yellow hover:bg-brand-yellow/25 '
               }`}
               style={{ left: `${z.x}%`, top: `${z.y}%` }}
             >
@@ -1739,7 +1758,7 @@ function FinalThirdGoal({
                 </span>
               ) : (
                 <>
-                  <span className="pointer-events-none absolute inset-[6px] rounded-full border border-white/45 group-hover:border-brand-yellow" />
+                  <span className="pointer-events-none absolute inset-[6px] rounded-full border border-line group-hover:border-brand-yellow" />
                   <span className="pointer-events-none absolute left-1/2 top-2 bottom-2 w-px -translate-x-1/2 bg-white/50 group-hover:bg-brand-yellow" />
                   <span className="pointer-events-none absolute top-1/2 left-2 right-2 h-px -translate-y-1/2 bg-white/50 group-hover:bg-brand-yellow" />
                 </>
@@ -1777,7 +1796,7 @@ function FinalThirdGoal({
           animate={{ left: [`50%`, `${peakX}%`, `${dest.x}%`], top: ['88%', `${peakY}%`, `${dest.y}%`], opacity: [0.4, 0.25, 0] }}
           transition={{ duration: 0.72, ease: [0.18, 0.7, 0.28, 1], times: [0, 0.45, 1], delay: 0.06 }}
         >
-          <span className="block size-7 rounded-full bg-white/40 blur-[6px]" />
+          <span className="block size-7 rounded-full bg-line/80 blur-[6px]" />
         </motion.div>
       )}
       <motion.div
@@ -1803,7 +1822,7 @@ function FinalThirdGoal({
           alt=""
           width={40}
           height={40}
-          className="size-9 drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] sm:size-10"
+          className="size-9 sm:size-10"
           animate={!inFlight ? { y: [0, -4, 0] } : { y: 0 }}
           transition={!inFlight ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
           draggable={false}

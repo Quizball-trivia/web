@@ -96,7 +96,7 @@ export function ResultsActions({
         {winStreakCount != null && winStreakCount >= 2 && (
           <div
             data-testid="win-streak-prompt"
-            className="flex items-center justify-center gap-2 py-0.5 font-poppins text-sm font-semibold uppercase tracking-wide text-brand-yellow md:text-base"
+            className="flex items-center justify-center gap-2 py-0.5 font-poppins text-sm font-semibold text-brand-yellow md:text-base"
           >
             <Flame aria-hidden="true" className="size-4 fill-current" />
             <span>{winStreakCount} {t('profileScreen.winStreak')}</span>
@@ -108,7 +108,7 @@ export function ResultsActions({
             data-testid="ranked-loss-recovery-prompt"
             className="flex min-h-8 items-center justify-center gap-2 px-1 font-poppins text-xs font-semibold md:text-sm"
           >
-            <RotateCcw className="size-4 shrink-0 text-brand-blue" aria-hidden />
+            <RotateCcw className="size-4 shrink-0 text-info" aria-hidden />
             <span className="text-white">{t('results.oneWinEraseLoss')}</span>
             <span className="shrink-0 text-brand-yellow">
               {t('results.rpToRecover', { count: lossRecoveryCue.rpToRecover })}
@@ -119,13 +119,13 @@ export function ResultsActions({
         <button
           onClick={handlePlayAgain}
           disabled={playAgainPending}
-          className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green font-poppins font-semibold uppercase text-white text-[1.5rem] transition-colors hover:bg-brand-green disabled:cursor-not-allowed disabled:bg-black/60 disabled:text-white/50 disabled:hover:bg-black/60 md:h-[80px] md:text-[28px]"
+          className="flex h-14 w-full items-center justify-center rounded-xl bg-brand-yellow font-poppins font-bold text-play-ink text-xl transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:bg-black/60 disabled:text-white/70 disabled:hover:bg-black/60"
         >
           {t('results.playAgain')}
         </button>
         <button
           onClick={onMainMenu}
-          className="flex h-[64px] w-full items-center justify-center rounded-[20px] border-[3px] border-brand-green bg-transparent font-poppins font-semibold uppercase text-white text-[1.5rem] transition-colors hover:bg-brand-green/10 md:h-[80px] md:text-[28px]"
+          className="flex h-14 w-full items-center justify-center rounded-xl bg-raised font-poppins font-bold text-white text-xl transition-colors hover:bg-line"
         >
           {t('results.mainMenu')}
         </button>

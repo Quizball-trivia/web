@@ -1,9 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppShellMobileBottomNav } from "@/components/layout/app-shell/AppShellMobileBottomNav";
 import { isPathActive, navPathOf } from "@/components/layout/app-shell/appShell.helpers";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { SocialNavigation } from "../SocialNavigation";
+
+vi.mock("@/features/live-event/useShowsEventsTab", () => ({ useShowsEventsTab: () => true }));
+vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => false, openOwnCollection: () => {} }));
 
 describe("Social navigation", () => {
   it("keeps friends and rooms under Friends while leaving game links under Play", () => {
@@ -30,6 +33,6 @@ describe("Social navigation", () => {
     const active = screen.getByRole("link", { current: "page" });
     expect(active).toHaveAccessibleName(/friends.*3/i);
     expect(active).toHaveAttribute("href", "/social");
-    expect(screen.getAllByRole("link")).toHaveLength(5);
+    expect(screen.getAllByRole("link")).toHaveLength(6);
   });
 });

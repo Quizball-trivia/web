@@ -55,7 +55,7 @@ export function OrderRound({ level, used, onDone }: RoundProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="mb-3 text-center font-poppins text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{t(PROMPT[variant])}</p>
+      <p className="mb-3 text-center font-poppins text-xs font-black text-brand-yellow">{t(PROMPT[variant])}</p>
       <p className="mb-2 text-center font-poppins text-sm font-black text-white">{cards[0].name}</p>
       <div className="flex justify-center gap-1.5">
         {cards.map((c) => {
@@ -65,7 +65,7 @@ export function OrderRound({ level, used, onDone }: RoundProps) {
           return (
             <div key={c.id} className="flex flex-col items-center gap-1.5">
               <MiniFutCard card={c} size="sm" showEdition={!hideEdition || checked} showName={false} badge={idx >= 0 ? String(idx + 1) : undefined} highlight={checked ? (ok ? 'correct' : 'wrong') : idx >= 0 ? 'pick' : null} onClick={() => tap(c.id)} />
-              <motion.span key={checked ? 'v' : 'h'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-poppins text-[11px] font-black tabular-nums text-white/70">
+              <motion.span key={checked ? 'v' : 'h'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-poppins text-xs font-black tabular-nums text-white/70">
                 {checked ? (variant === 'chrono' ? editionLabel(c.edition) : variant === 'overall' ? `${c.overall} OVR` : `${c.stats.pac} PAC`) : variant === 'overall' ? editionLabel(c.edition) : variant === 'pace' ? `${c.overall} OVR` : '·'}
               </motion.span>
             </div>

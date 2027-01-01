@@ -72,11 +72,11 @@ export function ResultsHero({
     <>
       <div className="pb-2 text-center">
         <h1
-          className="font-poppins text-[length:min(3rem,var(--fit))] font-black uppercase tracking-[0] md:text-[3.75rem]"
+          className="font-poppins text-[length:min(3rem,var(--fit))] font-black md:text-6xl"
           style={{
             ...fitTitle(resultHeading),
             lineHeight: '1.3',
-            color: isCancelledNoContest ? '#CBD5E1' : playerWon ? '#22C55E' : isDraw ? '#FACC15' : '#FB3101',
+            color: isCancelledNoContest ? '#CBD5E1' : playerWon ? '#22C55E' : isDraw ? '#FACC15' : '#FF6660',
           }}
         >
           {resultHeading}
@@ -84,7 +84,7 @@ export function ResultsHero({
         {resultSubheading ? (
           <p
             data-testid="result-subheading"
-            className="mt-1 font-poppins text-sm font-semibold uppercase tracking-wide text-white/60 sm:text-base"
+            className="mt-1 font-poppins text-sm font-semibold text-white/70 sm:text-base"
           >
             {resultSubheading}
           </p>
@@ -125,15 +125,15 @@ export function ResultsHero({
             <div className="hidden min-w-0 sm:block">
               <div
                 dir="auto"
-                className="truncate font-poppins font-semibold uppercase text-white text-base sm:text-lg md:text-xl [text-align:-webkit-match-parent]"
+                className="truncate font-poppins font-semibold text-white text-base sm:text-lg md:text-xl [text-align:-webkit-match-parent]"
               >
                 {playerUsername}
               </div>
               {!playerTier && preMatchRankedProfile?.rp != null && (
                 <div className="mt-2 flex items-center gap-2">
                   <span
-                    className="inline-flex h-[22px] items-center rounded-[20px] px-3 font-poppins font-semibold uppercase tabular-nums text-[12px] sm:text-[13px] md:text-[15px]"
-                    style={{ backgroundColor: '#FFE500', color: '#071013' }}
+                    className="inline-flex h-[22px] items-center rounded-xl px-3 font-poppins font-semibold tabular-nums text-xs sm:text-sm md:text-base"
+                    style={{ backgroundColor: '#FFE500', color: '#03101F' }}
                   >
                     {preMatchRankedProfile.rp} RP
                   </span>
@@ -145,14 +145,14 @@ export function ResultsHero({
           {/* Center score pill */}
           <div className="flex flex-col items-center">
             <div
-              className="scoreline flex h-[44px] min-w-[110px] items-center justify-center rounded-[20px] bg-brand-blue px-5 font-poppins font-semibold tabular-nums text-white text-2xl sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-[36px]"
+              className="scoreline flex h-[44px] min-w-[110px] items-center justify-center rounded-xl bg-raised px-5 font-poppins font-bold tabular-nums text-white text-2xl sm:h-[51px] sm:min-w-[133px] sm:px-6 sm:text-4xl"
             >
               <AnimatedCounter from={0} to={playerScore} delay={0.25} />
               <span className="mx-1 sm:mx-1.5">:</span>
               <AnimatedCounter from={0} to={opponentScore} delay={0.25} />
             </div>
             <div
-              className="mt-2 whitespace-nowrap font-poppins font-semibold uppercase text-white text-xs sm:text-sm md:text-[20px]"
+              className="mt-2 whitespace-nowrap font-poppins font-semibold text-white text-xs sm:text-sm md:text-xl"
               style={{ opacity: 0.5 }}
             >
               {totalGamesLabel}
@@ -193,15 +193,15 @@ export function ResultsHero({
             <div className="hidden min-w-0 text-right sm:block">
               <div
                 dir="auto"
-                className="truncate font-poppins font-semibold uppercase text-white text-base sm:text-lg md:text-xl [text-align:-webkit-match-parent]"
+                className="truncate font-poppins font-semibold text-white text-base sm:text-lg md:text-xl [text-align:-webkit-match-parent]"
               >
                 {opponentUsername}
               </div>
               {!opponentTier && opponentDisplayRp != null && (
                 <div className="mt-2 flex flex-row-reverse items-center gap-2">
                   <span
-                    className="inline-flex h-[22px] items-center rounded-[20px] px-3 font-poppins font-semibold uppercase tabular-nums text-[12px] sm:text-[13px] md:text-[15px]"
-                    style={{ backgroundColor: '#FFE500', color: '#071013' }}
+                    className="inline-flex h-[22px] items-center rounded-xl px-3 font-poppins font-semibold tabular-nums text-xs sm:text-sm md:text-base"
+                    style={{ backgroundColor: '#FFE500', color: '#03101F' }}
                   >
                     {opponentDisplayRp} RP
                   </span>

@@ -77,14 +77,14 @@ export function LoadingScreen({
           ease: [0.33, 0, 0.67, 1],
           times: [0, 0.45, 1],
         }}
-        className="w-14 h-3 rounded-[100%] bg-white/10 blur-[2px] mt-1"
+        className="w-14 h-3 rounded-full bg-line/50 blur-[2px] mt-1"
       />
 
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: [0.4, 0.8, 0.4] }}
         transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        className="mt-8 text-sm font-black uppercase tracking-[0.2em] text-white/40 font-fun"
+        className="mt-8 text-sm font-black text-white/50 font-fun"
       >
         {displayText}
       </motion.p>

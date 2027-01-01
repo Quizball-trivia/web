@@ -39,21 +39,21 @@ function StadiumMysteryLoadingState({
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={SPRING.settle}
-        className="relative z-10 w-full max-w-sm overflow-hidden rounded-[28px] border-2 border-white/15 bg-brand-blue px-5 py-6 text-center shadow-[0_18px_60px_rgba(0,0,0,0.5)]"
+        className="relative z-10 w-full max-w-sm overflow-hidden rounded-xl border-2 border-line bg-raised px-5 py-6 text-center"
       >
-        <div aria-hidden="true" className="absolute -right-14 -top-16 size-48 rotate-12 rounded-[42px] bg-white/5" />
-        <div aria-hidden="true" className="absolute -bottom-20 -left-12 size-48 -rotate-12 rounded-[42px] bg-black/10" />
+        <div aria-hidden="true" className="absolute -right-14 -top-16 size-48 rotate-12 rounded-xl bg-line/30" />
+        <div aria-hidden="true" className="absolute -bottom-20 -left-12 size-48 -rotate-12 rounded-xl bg-black/10" />
 
         <motion.div
           aria-hidden="true"
           animate={{ y: [0, -6, 0], rotate: [-3, 3, -3] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative mx-auto flex size-20 items-center justify-center rounded-full border-2 border-white/15 bg-black/20 text-4xl shadow-[0_8px_24px_rgba(0,0,0,0.25)]"
+          className="relative mx-auto flex size-20 items-center justify-center rounded-full border-2 border-line bg-black/20 text-4xl"
         >
           ❓
         </motion.div>
 
-        <p className="relative mt-4 font-poppins text-xl font-black uppercase tracking-wide text-white">
+        <p className="relative mt-4 font-poppins text-xl font-black text-white">
           {mysteryLabel}
         </p>
 
@@ -63,10 +63,10 @@ function StadiumMysteryLoadingState({
               key={width}
               animate={{ opacity: [0.35, 0.75, 0.35] }}
               transition={{ duration: 1.4, repeat: Infinity, delay: index * 0.18 }}
-              className="flex h-10 items-center gap-3 rounded-xl border border-white/10 bg-black/15 px-3"
+              className="flex h-10 items-center gap-3 rounded-xl bg-black/15 px-3"
             >
-              <span className="size-5 shrink-0 rounded-md bg-white/20" />
-              <span className="h-2.5 rounded-full bg-white/25" style={{ width: `${width}%` }} />
+              <span className="size-5 shrink-0 rounded-md bg-line/80" />
+              <span className="h-2.5 rounded-full bg-line/80" style={{ width: `${width}%` }} />
             </motion.div>
           ))}
         </div>
@@ -173,9 +173,9 @@ export function StadiumBiddingScreen({
           animate={{ y: 0, opacity: 1 }}
           transition={SPRING.settle}
           data-auction-anchor="lot-card"
-          className="relative mx-auto flex max-h-[54dvh] w-full max-w-lg flex-col overflow-y-auto rounded-t-[24px] border-2 border-white/15 bg-brand-blue px-3.5 pt-2 pb-2.5 shadow-[0_-8px_36px_rgba(0,0,0,0.5)] md:rounded-[24px]"
+          className="relative mx-auto flex max-h-[54dvh] w-full max-w-lg flex-col overflow-y-auto rounded-t-xl border-2 border-line bg-surface px-3.5 pt-2 pb-2.5 md:rounded-xl"
         >
-          <div className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-white/20 md:hidden" />
+          <div className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-line/80 md:hidden" />
 
           {/* Header — mirrors the mobile mystery card: black position chip +
               round chip up top, the mystery-player line beneath, live turn
@@ -191,16 +191,16 @@ export function StadiumBiddingScreen({
             </div>
           )}
           <div className="mb-2 flex shrink-0 items-center gap-2 pr-16">
-            <div className="flex h-7 shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] bg-black px-3 font-poppins text-xs font-black uppercase text-brand-yellow">
+            <div className="flex h-7 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-black px-3 font-poppins text-xs font-black text-brand-yellow">
               {posLabel(round.positionGroup)}
             </div>
-            <div className="flex h-7 shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] bg-black/25 px-3 font-poppins text-xs font-semibold uppercase text-white">
+            <div className="flex h-7 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-black/25 px-3 font-poppins text-xs font-semibold text-white">
               {t('auctionGame.round', { round: state.roundIndex })}
             </div>
           </div>
           <div className="mb-2 flex shrink-0 items-center gap-2">
             <span className="text-lg">❓</span>
-            <span className="font-poppins text-sm font-black uppercase text-white">
+            <span className="font-poppins text-sm font-black text-white">
               {t('auctionGame.mysteryPlayer')}
             </span>
           </div>
@@ -242,21 +242,21 @@ export function StadiumBiddingScreen({
                 outbidLabel={t('auctionGame.outbid')}
               />
             ) : (
-              <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-3" data-auction-anchor="starting-price">
+              <div className="flex items-center justify-between gap-2 border-t border-line pt-3" data-auction-anchor="starting-price">
                 {/* Origin line: the opening is not necessarily the scouted
                     season's value (it can be another valuation or a fallback
                     estimate), so it can't read as a contradiction of the card's
                     value row. Its real origin stays hidden until the reveal
                     (it would hint at a decline). */}
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-poppins text-[11px] font-black uppercase tracking-wide text-white/80">
+                  <span className="font-poppins text-xs font-black text-white/70">
                     {t('auctionGame.startingPriceLabel')}
                   </span>
-                  <span className="font-poppins text-[10px] font-semibold leading-tight text-white/60">
+                  <span className="font-poppins text-xs font-semibold leading-tight text-white/70">
                     {t('auctionGame.startingPriceHint')}
                   </span>
                 </span>
-                <span className="rounded-[10px] bg-black px-3.5 py-1.5 font-poppins text-lg font-black uppercase tabular-nums text-brand-yellow">
+                <span className="rounded-lg bg-black px-3.5 py-1.5 font-poppins text-lg font-black tabular-nums text-brand-yellow">
                   {formatMoney(round.startingPrice)}
                 </span>
               </div>
@@ -316,12 +316,12 @@ function BidStatusBar({
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className="font-poppins text-[9px] font-black uppercase tracking-wide text-white/70">{label}</span>
+          <span className="font-poppins text-xs font-black text-white/70">{label}</span>
           {outbid && (
             <motion.span
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="rounded-full bg-brand-red/20 px-2 py-0.5 font-poppins text-[9px] font-black uppercase text-brand-red"
+              className="rounded-full bg-brand-red/20 px-2 py-0.5 font-poppins text-xs font-black text-brand-red"
             >
               {outbidLabel}
             </motion.span>
@@ -359,7 +359,7 @@ function BidStatusBar({
               initial={{ opacity: 0, x: -5 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 5 }}
-              className="mt-0.5 font-poppins text-[10px] font-semibold text-white/50"
+              className="mt-0.5 font-poppins text-xs font-semibold text-white/70"
             >
               {by}
             </motion.div>
@@ -367,7 +367,7 @@ function BidStatusBar({
         </AnimatePresence>
       </div>
       <div className="text-right" data-auction-anchor="budget">
-        <div className="font-poppins text-[9px] font-black uppercase tracking-wide text-white/70">{budgetLabel}</div>
+        <div className="font-poppins text-xs font-black text-white/70">{budgetLabel}</div>
         <div className="font-poppins text-lg font-black tabular-nums leading-none text-white">{budget}</div>
       </div>
     </div>

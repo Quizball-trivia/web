@@ -13,7 +13,8 @@ import { canAccessDemos, gamePreviewFrameAncestors, isConceptPath, isGamePreview
 import { isPartnerNamespacePath, partnerBasePath, partnerFromHost, type PartnerSlug } from "@/features/partner/partnerHosts";
 import { partnerFrameAncestors } from "@/features/partner/partnerOrigins";
 import { PARTNER_LAUNCH_TOKEN_PARAM } from "@/features/partner/partnerLaunchToken";
-import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsSitePath, isAdsStagingHost } from "@/features/ads-site/adsHosts";
+import { adsFlagOn } from "@/features/ads/sponsors/flag";
+import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsLiveGame, isAdsSitePath, isAdsStagingHost } from "@/features/ads-site/adsHosts";
 import type { CampaignQuizRoute } from "@/features/campaign-quiz/campaignQuiz.types";
 import { CONFIRMED_QUIZ_HEADER } from "@/features/campaign-quiz/campaignQuiz.confirmed";
 import { CAMPAIGN_HUB_FOLDER, campaignHubPath, campaignQuizPath, campaignSourceSlug, type CampaignQuizLocale } from "@/features/campaign-quiz/campaignQuiz.routes";
@@ -109,6 +110,7 @@ function frameAncestors(pathname: string, partner: PartnerSlug | null, host: str
   // Staging and local development only: HQ (in the CMS) shows the game previews, and the playground frames its own preview page.
   const previews = gamePreviewFrameAncestors(pathname, host);
   if (previews) return `frame-ancestors ${previews}`;
+  if (isAdsLiveGame(pathname, host)) return "frame-ancestors 'self'";
   // Local development only: the Quiz Match storyboard and /dev/devices (phone + desktop side by side) frame our own pages.
   if (process.env.NODE_ENV === "development") return "frame-ancestors 'self'";
   return "frame-ancestors 'none'";
@@ -312,7 +314,11 @@ export async function middleware(req: NextRequest) {
 
   if (partner) return partnerHostResponse(req, partner, nonce, csp);
 
-  if (isAdsHost(req.headers.get("host"))) return adsHostResponse(req, nonce, csp);
+  if (isAdsHost(req.headers.get("host"))) {
+    // The advertiser site opens together with the ads themselves; until then its server part is not there either.
+    if (!adsPrefixIsPublic() && !adsFlagOn()) return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": csp, "X-Robots-Tag": "noindex, nofollow" } });
+    return adsHostResponse(req, nonce, csp);
+  }
 
   // On a player host the advertiser site answers only outside production (local development, previews, staging).
   if (!adsPrefixIsPublic() && (isAdsSitePath(pathname) || isAdsSitePath(decodedPath(pathname)))) {

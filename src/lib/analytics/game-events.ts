@@ -1,3 +1,4 @@
+import { takeStoreSource } from './storeSource';
 import { trackEvent } from '@/lib/posthog';
 import { trackGoogleEvent } from './google-analytics';
 import {
@@ -847,20 +848,68 @@ export function trackWeekendLeagueProgressRail(
 }
 
 export function trackStoreViewed() {
-  trackEvent('store_viewed');
+  trackEvent('store_viewed', { source: takeStoreSource() });
+}
+
+export function trackCustomiseOpened(place: 'play' | 'profile') {
+  trackEvent('customise_opened', { place });
+}
+
+export type StorePlace = 'store' | 'customise' | 'play' | 'result';
+
+/** A member met one of the Store's tests, in this group. */
+export function trackStoreTestSeen(test: string, group: string, place: string) {
+  trackEvent('store_test_seen', { test, group, place });
+}
+
+export function trackShirtTried(props: { itemSlug: string; price: number; of: string; position: number }) {
+  trackEvent('shirt_tried', { item_slug: props.itemSlug, price_coins: props.price, shirt_of: props.of, position: props.position });
+}
+
+export function trackShirtGoalSet(props: { itemSlug: string; price: number; coins: number | undefined; place: StorePlace }) {
+  trackEvent('shirt_goal_set', { item_slug: props.itemSlug, price_coins: props.price, coins: props.coins ?? null, place: props.place });
+}
+
+/** The bar of the shirt being saved for, on a result screen. */
+export function trackShirtGoalShown(props: { itemSlug: string; price: number; coins: number }) {
+  trackEvent('shirt_goal_shown', { item_slug: props.itemSlug, price_coins: props.price, coins: props.coins });
+}
+
+/** An item's buy window, priced in coins. `coins` null: the balance is not known yet. */
+export function trackCoinItemOpened(productSlug: string, price: number | null | undefined, coins: number | null | undefined, place: StorePlace = 'store') {
+  const shortBy = price != null && coins != null ? Math.max(0, price - coins) : null;
+  trackPurchaseModalOpened(productSlug, 'coins', { affordable: shortBy === null ? null : shortBy === 0, place, price, shortBy });
+}
+
+export function trackCoinOffer(step: 'shown' | 'clicked', props: { offerSlug: string; priceCents: number; shortBy: number; itemSlug?: string; place: StorePlace }) {
+  trackEvent(`coin_offer_${step}`, {
+    offer_slug: props.offerSlug, price_cents: props.priceCents, short_by: props.shortBy, item_slug: props.itemSlug ?? null, place: props.place,
+  });
+}
+
+/** A real-money window: opened, closed without paying, or on its way to the payment page. */
+export function trackCheckout(step: 'opened' | 'closed' | 'started', productSlug: string, priceCents: number) {
+  trackEvent(`checkout_${step}`, { product_slug: productSlug, price_cents: priceCents });
+}
+
+export function trackCheckoutReturned(outcome: string, productSlug?: string) {
+  trackEvent('checkout_returned', { outcome, product_slug: productSlug ?? null });
 }
 
 export function trackPurchaseModalOpened(
   productSlug: string,
   mode: 'coins' | 'stripe' | 'equip' | 'none',
-  options?: { affordable?: boolean },
+  options?: { affordable?: boolean | null; place?: StorePlace; price?: number | null; shortBy?: number | null },
 ) {
   trackEvent('purchase_modal_opened', {
     product_slug: productSlug,
     mode,
     // Distinguishes real purchase intent from "Need more" previews so the
     // open -> confirm/cancel funnel isn't skewed by broke-user window shopping.
-    affordable: options?.affordable ?? true,
+    affordable: options?.affordable === undefined ? true : options.affordable,
+    place: options?.place ?? 'store',
+    price_coins: options?.price ?? null,
+    short_by: options?.shortBy ?? null,
   });
 }
 
@@ -884,12 +933,13 @@ export function trackAvatarPartEquipped(slot: string, partId: string) {
   trackEvent('avatar_part_equipped', { slot, part_id: partId });
 }
 
-export function trackItemPurchased(itemId: string, itemName: string, cost: number, currency: 'coins' | 'usd' = 'coins') {
+export function trackItemPurchased(itemId: string, itemName: string, cost: number, currency: 'coins' | 'usd' = 'coins', place?: StorePlace) {
   trackEvent('item_purchased', {
     item_id: itemId,
     item_name: itemName,
     cost,
     currency,
+    ...(place ? { place } : {}),
   });
 }
 

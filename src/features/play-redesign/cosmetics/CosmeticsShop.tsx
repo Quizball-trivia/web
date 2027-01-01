@@ -1,5 +1,6 @@
 "use client";
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { FIGURE_RATIO } from "@/components/AvatarFigure";
 import { withLocalRewards } from "@/features/store/localMatchCatalogue";
 import dynamic from "next/dynamic";
@@ -34,7 +35,7 @@ import {
   type CosmeticKind,
   type Locker,
 } from "./locker";
-import { GRID, H, PURPLE, PricePill, SectionHeader, StoreCard } from "./CosmeticControls";
+import { GRID, H, PricePill, SectionHeader, StoreCard } from "./CosmeticControls";
 import { SearchGroup, SearchItem } from "@/features/store/search/StoreSearchProvider";
 import { RarityDot, asItemRarity } from "@/features/store/rarity";
 import { ROAD_COPY } from "@/features/season-road/copy";
@@ -143,7 +144,7 @@ function RarityTag({ item }: { item: CosmeticItem }) {
 /** No price yet (the catalogue or the bundle's quote is loading): nothing to confirm. */
 function PricePending() {
   return (
-    <span className="flex h-9 w-full items-center justify-center rounded-[16px] bg-white/10 text-[12px] uppercase text-white/50 sm:h-[44px] sm:rounded-[20px] sm:text-[16px]" style={H} data-price-pending>…</span>
+    <span className="flex h-9 w-full items-center justify-center rounded-xl bg-line/50 text-xs text-white/70 sm:h-[44px] sm:rounded-xl sm:text-base" style={H} data-price-pending>…</span>
   );
 }
 
@@ -154,7 +155,7 @@ function ItemAction({ kind, item, my, onBuy, items }: { kind: CosmeticKind; item
   // Until the locker is in, whether you own it is unknown: no Buy (it may be yours), no Equip.
   if (!items.ready) return <PricePending />;
   const equipped = my.owns(kind, item.id) && (kind === "ball" ? my.ball === item.id : kind === "tifo" ? my.tifo === item.id : my.celebration === item.id);
-  const base = "flex h-9 w-full items-center justify-center gap-1.5 rounded-[16px] text-[12px] uppercase sm:h-[44px] sm:rounded-[20px] sm:text-[16px]";
+  const base = "flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs sm:h-[44px] sm:rounded-xl sm:text-base";
   if (equipped) {
     return (
       <span className={cn(base, "bg-white text-black")} style={H} data-cosmetic-equipped>
@@ -165,7 +166,7 @@ function ItemAction({ kind, item, my, onBuy, items }: { kind: CosmeticKind; item
   }
   if (my.owns(kind, item.id)) {
     return (
-      <button type="button" disabled={items.busy} onClick={() => void items.equip(kind, item.id)} className={cn(base, "border-[3px] text-white transition-colors hover:bg-white/10")} style={{ ...H, borderColor: PURPLE }} data-cosmetic-equip>
+      <button type="button" disabled={items.busy} onClick={() => void items.equip(kind, item.id)} className={cn(base, "border-[3px] text-white transition-colors hover:bg-line/50")} style={{ ...H, borderColor: "var(--color-raised)" }} data-cosmetic-equip>
         {t("cosmetics.equip")}
       </button>
     );
@@ -247,7 +248,7 @@ function BundleCard({ bundle, quoted, onBuy }: { bundle: CosmeticBundle; quoted:
       <div className="flex -space-x-3">
         {bundle.items.map((id, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- small static ball pictures.
-          <img key={id} src={ballImage(id as BallStyle)} alt="" draggable={false} className="size-11 drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)] sm:size-14" style={{ zIndex: 10 - i }} />
+          <img key={id} src={ballImage(id as BallStyle)} alt="" draggable={false} className="size-11 sm:size-14" style={{ zIndex: 10 - i }} />
         ))}
       </div>
     ) : (
@@ -263,14 +264,14 @@ function BundleCard({ bundle, quoted, onBuy }: { bundle: CosmeticBundle; quoted:
     <StoreCard data={`bundle-${bundle.id}`} title={bundleName(bundle, locale)} subtitle={t(`cosmetics.bundle.${bundle.id}` as MessageKey)} price={price ?? 0} onBuy={() => { if (price !== null) onBuy(price); }} art={art}
       note={
         <span className="flex flex-col items-center gap-1 text-center">
-          <span className="line-clamp-2 text-[8px] uppercase leading-snug text-white/55 sm:text-[10px]" style={H}>{names}</span>
-          <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-[8px] uppercase text-black sm:text-[10px]" style={H}>
+          <span className="line-clamp-2 text-xs leading-snug text-white/70 sm:text-xs" style={H}>{names}</span>
+          <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-xs text-black sm:text-xs" style={H}>
             {t("cosmetics.bundleItems", { n: bundle.items.length, pct: Math.round(BUNDLE_DISCOUNT * 100) })}
           </span>
         </span>
       }
       action={missing ? (price === null ? <PricePending /> : undefined) : (
-        <span className="flex h-9 w-full items-center justify-center gap-1.5 rounded-[16px] bg-white/10 text-[12px] uppercase text-white/60 sm:h-[44px] sm:rounded-[20px] sm:text-[16px]" style={H}>
+        <span className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-line/50 text-xs text-white/70 sm:h-[44px] sm:rounded-xl sm:text-base" style={H}>
           <Check className="size-4" strokeWidth={3} />{t("cosmetics.allOwned")}
         </span>
       )} />
@@ -284,7 +285,7 @@ function BundlePreview({ bundle }: { bundle: CosmeticBundle }) {
       <div className="flex justify-center gap-2" data-confirm-preview={bundle.id}>
         {bundle.items.map((id) => (
           // eslint-disable-next-line @next/next/no-img-element -- the ball's static picture.
-          <img key={id} src={ballImage(id as BallStyle)} alt="" draggable={false} className="size-[60px] drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)] sm:size-[72px]" />
+          <img key={id} src={ballImage(id as BallStyle)} alt="" draggable={false} className="size-[60px] sm:size-[72px]" />
         ))}
       </div>
     );
@@ -340,7 +341,14 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     [host, webgl],
   );
 
-  const price = !pending ? 0 : "bundle" in pending ? pending.price : items.itemPrice(pending.kind, pending.item) ?? 0;
+  // The quote of now: it falls with each of its items bought.
+  const quote = useBundleQuote(pending && "bundle" in pending && items.server ? items.bundleSlug(pending.bundle) : null, items.signedIn);
+  const price = !pending ? 0 : "bundle" in pending ? quote.data?.price || pending.price : items.itemPrice(pending.kind, pending.item) ?? 0;
+  const slugOf = (of: Pending) => ("bundle" in of ? items.bundleSlug(of.bundle) ?? of.bundle.id : items.itemSlug(of.kind, of.item) ?? of.item.id);
+  const openItem = (next: Pending) => {
+    trackCoinItemOpened(slugOf(next), "bundle" in next ? next.price : items.itemPrice(next.kind, next.item), coins);
+    setPending(next);
+  };
   const confirm = async () => {
     if (!pending || items.busy) return;
     if (!("bundle" in pending) && items.itemPrice(pending.kind, pending.item) === null) {
@@ -351,9 +359,12 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
     const buying = pending;
     setPending(null);
     onError?.(null);
-    const result = "bundle" in buying ? await items.buyBundle(buying.bundle, buying.price) : await items.buyItem(buying.kind, buying.item.id, price);
+    const result = "bundle" in buying ? await items.buyBundle(buying.bundle, price) : await items.buyItem(buying.kind, buying.item.id, price);
     if (!result.ok) onError?.(BUY_ERROR[result.reason]);
+    else trackItemPurchased(slugOf(buying), slugOf(buying), result.spent ?? price);
   };
+  // Theirs by now (bought a moment ago, or in a bundle): nothing left to sell.
+  const theirs = !!pending && ("bundle" in pending ? pending.bundle.items.every((id) => my.owns(pending.bundle.kind, id)) : my.owns(pending.kind, pending.item.id));
   const preview: ReactNode = !pending ? null : "bundle" in pending ? <BundlePreview bundle={pending.bundle} /> : pending.kind === "ball" ? (
     // You, a foot on the ball.
     <BallStance id={pending.item.id as BallStyle} className="w-[190px]" />
@@ -387,7 +398,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <div className={GRID}>
           {celebrations.map((item) => (
             <SearchItem key={item.id} section="celebrations" itemKey={`celebration:${item.id}`}>
-              <CelebrationCard item={item} my={my} onBuy={() => setPending({ kind: "celebration", item })} items={items} />
+              <CelebrationCard item={item} my={my} onBuy={() => openItem({ kind: "celebration", item })} items={items} />
             </SearchItem>
           ))}
         </div>
@@ -399,7 +410,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <div className={GRID}>
           {tifos.map((item) => (
             <SearchItem key={item.id} section="tifos" itemKey={`tifo:${item.id}`}>
-              <TifoCard item={item} my={my} onBuy={() => setPending({ kind: "tifo", item })} items={items} />
+              <TifoCard item={item} my={my} onBuy={() => openItem({ kind: "tifo", item })} items={items} />
             </SearchItem>
           ))}
         </div>
@@ -412,7 +423,7 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <div className={GRID}>
           {balls.map((item) => (
             <SearchItem key={item.id} section="balls" itemKey={`ball:${item.id}`}>
-              <BallCard item={item} my={my} onBuy={() => setPending({ kind: "ball", item })} items={items} />
+              <BallCard item={item} my={my} onBuy={() => openItem({ kind: "ball", item })} items={items} />
             </SearchItem>
           ))}
         </div>
@@ -423,16 +434,17 @@ export function CosmeticsSections({ canvasHost: host, onBusy, onError, match, on
         <SectionHeader title={t("cosmetics.bundlesTitle")} subtitle={t("cosmetics.bundlesSub")} />
         <div className={GRID}>
           {bundles.map((bundle) => (
-            <BundleCell key={bundle.id} bundle={bundle} my={my} items={items} onBuy={(cost) => setPending({ bundle, price: cost })} />
+            <BundleCell key={bundle.id} bundle={bundle} my={my} items={items} onBuy={(cost) => openItem({ bundle, price: cost })} />
           ))}
         </div>
       </section>
       </SearchGroup>}
       </div>
       </div>
-      <PurchaseConfirmModal open={!!pending} onClose={() => setPending(null)} onConfirm={confirm}
+      <PurchaseConfirmModal open={!!pending && !theirs} onClose={() => setPending(null)} onConfirm={confirm}
         name={!pending ? "" : "bundle" in pending ? bundleName(pending.bundle, locale) : itemName(pending.kind, pending.item, locale)}
-        price={price.toLocaleString()} priceInCoins affordable={coins === null || coins >= price} preview={preview} />
+        price={price.toLocaleString()} priceInCoins affordable={coins === null || coins >= price} preview={preview}
+        shortfall={pending && items.server && coins !== null ? { coins, price, slug: slugOf(pending) } : undefined} />
     </SlotsContext.Provider>
   );
 }
@@ -466,13 +478,13 @@ export function LoadoutChips({ onChange }: { onChange: (section: "balls" | "cele
   const tifo = { name: equippedName("tifo", my.tifo, locale) };
   const chip = (label: string, name: string, icon: ReactNode, section: "balls" | "celebrations" | "tifos") => (
     <button type="button" onClick={() => onChange(section)} data-loadout-chip={section}
-      className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] py-1 pl-1 pr-3 text-left transition-colors hover:bg-white/[0.12]">
+      className="group inline-flex items-center gap-2 rounded-full bg-line/30 py-1 pl-1 pr-3 text-left transition-colors hover:bg-line/50">
       <span className="flex size-7 items-center justify-center overflow-hidden rounded-full bg-black/30">{icon}</span>
       <span className="flex flex-col">
-        <span className="font-poppins text-[9px] font-bold uppercase tracking-wide text-white/45">{label}</span>
-        <span className="text-[12px] uppercase leading-none text-white" style={H}>{name}</span>
+        <span className="font-poppins text-xs font-bold text-white/50">{label}</span>
+        <span className="text-xs leading-none text-white" style={H}>{name}</span>
       </span>
-      <span className="ml-1 font-poppins text-[10px] font-bold uppercase text-brand-yellow group-hover:underline">{t("cosmetics.change")}</span>
+      <span className="ml-1 font-poppins text-xs font-bold text-brand-yellow group-hover:underline">{t("cosmetics.change")}</span>
     </button>
   );
   return (

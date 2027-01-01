@@ -18,11 +18,11 @@ const cell: Record<StreakDayState, string> = {
   win: "bg-brand-orange text-surface-page",
   freeze: "bg-brand-cyan/15 text-brand-cyan ring-1 ring-inset ring-brand-cyan/60",
   repair: "bg-brand-yellow/12 text-brand-yellow ring-1 ring-inset ring-brand-yellow/50",
-  missed: "bg-white/[0.05] text-white/65",
-  today: "border-2 border-dashed border-white/45 text-white/50",
-  pending: "bg-white/[0.06] text-white/60",
-  future: "bg-white/[0.03] text-transparent",
-  before: "bg-white/[0.03] text-transparent",
+  missed: "bg-line/30 text-white/70",
+  today: "border-2 border-dashed border-line text-white/70",
+  pending: "bg-line/30 text-white/70",
+  future: "bg-line/30 text-transparent",
+  before: "bg-line/30 text-transparent",
 };
 
 /**
@@ -44,7 +44,7 @@ export function StreakWeek({ week, today: todayDay, reveal, revealDelay = 0, atR
   const { t, locale } = useLocale();
   const tr = t as unknown as (key: string, params?: Record<string, string | number>) => string;
   const reduced = useReducedMotion() ?? false;
-  const box = size === "lg" ? "size-11 rounded-[12px]" : size === "sm" ? "size-7 rounded-[8px]" : "size-9 rounded-[10px]";
+  const box = size === "lg" ? "size-11 rounded-xl" : size === "sm" ? "size-7 rounded-lg" : "size-9 rounded-lg";
   const icon = size === "lg" ? "size-5" : size === "sm" ? "size-3.5" : "size-4";
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   const today = todayDay ?? week.find((d) => d.state === "today")?.day ?? null;
@@ -58,7 +58,7 @@ export function StreakWeek({ week, today: todayDay, reveal, revealDelay = 0, atR
         return (
           <li key={day} className="flex flex-col items-center gap-1" data-day={day} data-state={state}>
             <span className="relative" aria-current={isToday ? "date" : undefined}>
-              <span className={cn("flex items-center justify-center", box, isReveal ? "bg-white/[0.05]" : cell[state], state === "today" && atRisk && "border-brand-orange/80")}>
+              <span className={cn("flex items-center justify-center", box, isReveal ? "bg-line/30" : cell[state], state === "today" && atRisk && "border-brand-orange/80")}>
                 {!isReveal && <DayGlyph state={state} className={icon} />}
               </span>
               {isReveal && (
@@ -72,7 +72,7 @@ export function StreakWeek({ week, today: todayDay, reveal, revealDelay = 0, atR
                 </motion.span>
               )}
               {isToday && state !== "today" && (
-                <span className={cn("pointer-events-none absolute -inset-[3px] border-2 border-dashed border-white/60", size === "lg" ? "rounded-[15px]" : size === "sm" ? "rounded-[10px]" : "rounded-[12px]")} aria-hidden />
+                <span className={cn("pointer-events-none absolute -inset-[3px] border-2 border-dashed border-white/60", size === "lg" ? "rounded-xl" : size === "sm" ? "rounded-lg" : "rounded-xl")} aria-hidden />
               )}
               {state === "today" && atRisk && !reduced && (
                 <motion.span
@@ -83,7 +83,7 @@ export function StreakWeek({ week, today: todayDay, reveal, revealDelay = 0, atR
                 />
               )}
             </span>
-            <span className={cn("font-poppins text-[11px] font-bold uppercase text-white/50", isToday && "text-white")} aria-hidden>{label}</span>
+            <span className={cn("font-poppins text-xs font-bold text-white/70", isToday && "text-white")} aria-hidden>{label}</span>
             <span className="sr-only">{tr(`streak.day.${state}`, { day: new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`)) })}</span>
           </li>
         );
@@ -103,13 +103,13 @@ function WeekKey({ states, hasToday }: { states: StreakDayState[]; hasToday: boo
   return (
     <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1" data-streak-week-key>
       {hasToday && (
-        <li className="inline-flex items-center gap-1 text-[11px] text-white/55">
-          <span className="size-4 rounded-[5px] border-2 border-dashed border-white/60" aria-hidden />{tr("streak.key.today")}
+        <li className="inline-flex items-center gap-1 text-xs text-white/70">
+          <span className="size-4 rounded-lg border-2 border-dashed border-white/60" aria-hidden />{tr("streak.key.today")}
         </li>
       )}
       {shown.map((s) => (
-        <li key={s} className="inline-flex items-center gap-1 text-[11px] text-white/55">
-          <span className={cn("flex size-4 items-center justify-center rounded-[5px]", cell[s])}><DayGlyph state={s} className="size-2.5" /></span>
+        <li key={s} className="inline-flex items-center gap-1 text-xs text-white/70">
+          <span className={cn("flex size-4 items-center justify-center rounded-lg", cell[s])}><DayGlyph state={s} className="size-2.5" /></span>
           {tr(`streak.key.${s}`)}
         </li>
       ))}

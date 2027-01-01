@@ -1,5 +1,9 @@
 "use client";
 
+import { trackCustomiseOpened } from "@/lib/analytics/game-events";
+import { StoreNewTag } from "@/features/store/news/StoreNewTag";
+import { markStoreSource } from "@/lib/analytics/storeSource";
+import { DressArrows, DressPanel, useDressUp } from "@/features/store/shirts/DressUp";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -23,19 +27,19 @@ import { useMatchTimeOfDay } from "@/features/stadium/timeOfDay";
 import { GuestKeepChips, useGuestKeep } from "@/features/rewards/GuestKeep";
 import { useOwnedBall } from "@/features/zone-match/api/zoneItems";
 import { useSaveAvatar } from "@/features/profile/useSaveAvatar";
-import { getClub } from "@/lib/clubs";
+import { useClubNames } from "@/hooks/useClubNames";
+import { useClub } from "@/hooks/useClub";
 import { useTierLabel } from "@/hooks/useTierLabel";
 import { useRankedProfile } from "@/lib/queries/ranked.queries";
 import { usePublicProfile } from "@/lib/queries/users.queries";
 import { useAuthStore } from "@/stores/auth.store";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
-import { DEFAULT_AVATAR_PRIMARY } from "@/lib/avatars";
-import type { MessageKey } from "@/lib/i18n/messages";
+import { DEFAULT_AVATAR_PRIMARY, resolveAvatarCustomization } from "@/lib/avatars";
 import type { AvatarCustomization } from "@/types/game";
-import { ranked } from "./art";
+import { GAME_TITLE_KEY, ranked } from "./art";
 import { useModeRank } from "./useModeRank";
-import { HeroAccountMenu, HeroName } from "./PlayProfileAccount";
+import { HeroName } from "./PlayProfileAccount";
 import s from "./PlayProfile.module.css";
 
 // The profile's own avatar picker, loaded only once a player opens it from Play.
@@ -84,13 +88,6 @@ function useHeroMotion(): [boolean, (on: boolean) => void] {
   return [on, set];
 }
 
-/** The ranked games' names in the viewer's language. */
-const GAME_TITLE_KEY = {
-  match: "playSeason3.quizMatch",
-  "mini-football-grid": "leaderboard.tabTicTacToe",
-  auction: "auction2.title",
-} as const satisfies Record<string, MessageKey>;
-
 function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; userId: string; games: readonly string[] | null }) {
   const { t, locale } = useLocale();
   const tierLabel = useTierLabel();
@@ -100,7 +97,7 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
   const unit = layer ? t("leaderboard.colRP") : slug === "auction" ? t("leaderboard.colAP") : slug === "mini-football-grid" ? t("leaderboard.colTP") : t("leaderboard.colRP");
   const rankText = rank ? "#" + (rank >= 10_000 ? new Intl.NumberFormat(locale, { notation: "compact" }).format(rank) : rank.toLocaleString(locale)) : "–";
   return (
-    <Link href={`/leaderboard?game=${slug}`} className={s.rank} data-profile-rank={slug}>
+    <Link href={`/leaderboard?game=${slug}`} prefetch={false} className={s.rank} data-profile-rank={slug}>
       {/* The game's rank badge (owner 12-21); no rank yet: the first badge, faded. */}
       <Image
         unoptimized
@@ -123,13 +120,14 @@ function RankTile({ slug, userId, games }: { slug: keyof typeof GAME_TITLE_KEY; 
 
 /** The player's favourite club as its crest; nothing when they have none or it has no crest. */
 function ClubCrest({ club }: { club: string | null | undefined }) {
-  const c = club ? getClub(club) : undefined;
+  const c = useClub(club);
+  const nameOf = useClubNames(club);
   const [failed, setFailed] = useState<string>();
-  if (!c?.logo || failed === c.logo) return null;
+  if (!club || !c?.logo || failed === c.logo) return null;
   return (
-    <span className={s.crest} title={c.label} data-profile-club={c.label}>
+    <span className={s.crest} title={nameOf(club)} data-profile-club={c.label}>
       {/* eslint-disable-next-line @next/next/no-img-element -- remote club crest, small and fixed size */}
-      <img src={c.logo} onError={() => setFailed(c.logo)} alt={c.label} width={40} height={40} loading="lazy" />
+      <img src={c.logo} onError={() => setFailed(c.logo)} alt={nameOf(club)} width={40} height={40} loading="lazy" />
     </span>
   );
 }
@@ -145,7 +143,7 @@ function useOpenAuth() {
 
 /**
  * The player's own hero on Play (owner 12-21, design "A2 home ground, blue"): the avatar juggling on their home stadium,
- * then name (with a quick rename), favourite club crest, the account menu, level, ranked places, Customise (the avatar
+ * then name (with a quick rename), favourite club crest, level, ranked places, Customise (the avatar
  * picker) and Store. On a phone it is a strip one row of games tall, so the ranked games start on the first screen
  * (12-25: a visitor's first screen was this card and its Customise button). Visitors get the default player and the
  * account prompt instead, placed under the games they have just been shown.
@@ -187,6 +185,7 @@ function AccountHero() {
     setPickerOpen(open);
   };
   const openPicker = () => {
+    trackCustomiseOpened("play");
     setPickerFor(userId ?? null);
     showPicker(true);
   };
@@ -204,6 +203,13 @@ function AccountHero() {
   const customization = useMemo<AvatarCustomization>(
     () => (guest ? ({ base: DEFAULT_AVATAR_PRIMARY } as AvatarCustomization) : avatar || ({ base } as AvatarCustomization)),
     [guest, avatar, base],
+  );
+
+  const dress = useDressUp(userId);
+  const tried = dress?.on?.part.id;
+  const shown = useMemo<AvatarCustomization>(
+    () => (tried ? { ...resolveAvatarCustomization(customization), jersey: tried } : customization),
+    [tried, customization],
   );
 
   const tier = (!guest && rankedProfile?.tier) || "Academy";
@@ -242,12 +248,12 @@ function AccountHero() {
   const figure = (
     <>
       <span className={s.shadow} aria-hidden />
-      <CardFigure customization={customization} ballId={guest ? null : ballId} animation={motion ? move : null} gap={[3.5, 5.5]} style={{ width: "100%" }} />
+      <CardFigure customization={shown} ballId={guest ? null : ballId} animation={motion ? move : null} gap={[3.5, 5.5]} style={{ width: "100%" }} />
     </>
   );
 
   return (
-    <section className={s.hero} aria-label={t("playProfile.label")} data-play-profile={guest ? "guest" : "member"}>
+    <section className={s.hero} aria-label={t("playProfile.label")} data-play-profile={guest ? "guest" : "member"} data-dress={dress ? "" : undefined}>
       <div className={s.card}>
         <div className={s.scene}>
           <span className={s.stadium}>
@@ -259,10 +265,11 @@ function AccountHero() {
               {figure}
             </button>
           ) : (
-            <Link href="/profile" className={s.figure} aria-label={t("playProfile.openProfile", { name })}>
+            <Link href="/profile" prefetch={false} className={s.figure} {...dress?.swipe} aria-label={t("playProfile.openProfile", { name })}>
               {figure}
             </Link>
           )}
+          {dress && <DressArrows dress={dress} />}
           {!reduce && (
             <button type="button" className={s.motionBtn} onClick={() => setMotion(!motion)} aria-label={motionLabel} title={motionLabel}>
               {motion ? <Pause size={14} fill="currentColor" aria-hidden /> : <Play size={14} fill="currentColor" aria-hidden />}
@@ -285,13 +292,12 @@ function AccountHero() {
                 <HeroName name={name} sub={sub} flag={country ? <CountryFlag code={country} className={s.flag} /> : null} />
                 <span className={s.headEnd}>
                   <ClubCrest club={club} />
-                  <HeroAccountMenu name={name} level={level} />
                 </span>
               </div>
 
               {!SEASON_ROAD_ENABLED
                 ? <div className={levelClass} data-profile-level={level}>{levelBar}</div>
-                : <Link href={SEASON_ROAD_ROUTE} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
+                : <Link href={SEASON_ROAD_ROUTE} prefetch={false} className={levelClass} data-profile-level={level}>{levelBar}</Link>}
 
               <div className={s.ranks}>
                 {ranked.map((game) => (
@@ -300,6 +306,8 @@ function AccountHero() {
               </div>
             </>
           )}
+
+          {dress && <DressPanel dress={dress} />}
 
           <div className={s.actions}>
             {guest ? (
@@ -320,9 +328,10 @@ function AccountHero() {
                   <Shirt size={16} aria-hidden />
                   <span>{t("playProfile.customise")}</span>
                 </button>
-                <Link href="/store" className={s.btnYellow}>
+                <Link href="/store" prefetch={false} className={`relative ${s.btnYellow}`} onClick={() => markStoreSource("play_profile")}>
                   <ShoppingBag size={16} aria-hidden />
                   <span>{t("playProfile.store")}</span>
+                  <StoreNewTag className="absolute -top-2.5 end-1" />
                 </Link>
               </>
             )}

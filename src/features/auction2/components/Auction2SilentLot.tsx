@@ -13,7 +13,7 @@ import type { Auction2Lot, Auction2Seat, Auction2State } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { SeatAvatar } from './Auction2Bits';
 
-const heavy = { ...poppins, fontWeight: 900 } as const;
+const heavy = { ...poppins, fontWeight: 700 } as const;
 const MILLION = 1_000_000;
 
 /**
@@ -59,7 +59,7 @@ export function SilentAnnouncement({ lot, serverOffsetMs }: { lot: Auction2Lot; 
           data-silent-announcement
         >
           <motion.div
-            className="relative flex w-full max-w-lg flex-col items-center gap-3 overflow-hidden rounded-[28px] border-4 border-brand-yellow bg-surface-page-alt px-6 py-7 text-center shadow-[0_0_80px_rgba(255,216,77,0.35)]"
+            className="relative flex w-full max-w-lg flex-col items-center gap-3 overflow-hidden rounded-xl border-4 border-brand-yellow bg-surface-page-alt px-6 py-7 text-center"
             initial={still ? false : { scale: 0.6, rotate: -5, y: 30 }}
             animate={{ scale: 1, rotate: 0, y: 0 }}
             exit={still ? undefined : { scale: 1.15, opacity: 0 }}
@@ -72,7 +72,7 @@ export function SilentAnnouncement({ lot, serverOffsetMs }: { lot: Auction2Lot; 
             >
               <EyeOff className="size-9" strokeWidth={2.5} aria-hidden="true" />
             </motion.span>
-            <h2 className="text-3xl uppercase leading-none text-brand-yellow sm:text-5xl" style={heavy}>{t('auction2.silentTitle')}</h2>
+            <h2 className="text-3xl leading-none text-brand-yellow sm:text-5xl" style={heavy}>{t('auction2.silentTitle')}</h2>
             <p className="max-w-sm text-sm leading-snug text-white sm:text-lg" style={poppins}>{t('auction2.silentIntro')}</p>
             <motion.span key={seconds} initial={still ? false : { scale: 1.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-5xl tabular-nums leading-none text-white" style={heavy} aria-hidden="true">
               {seconds}
@@ -122,7 +122,7 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
           return entry && (
             <span key={id} className={`relative rounded-full transition ${done ? '' : 'opacity-40'}`} title={entry.displayName}>
               <SeatAvatar seat={entry} size={30} />
-              {done && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full bg-brand-green text-white"><Check className="size-3" strokeWidth={4} aria-hidden="true" /></motion.span>}
+              {done && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full bg-brand-green text-play-ink"><Check className="size-3" strokeWidth={4} aria-hidden="true" /></motion.span>}
             </span>
           );
         })}
@@ -134,7 +134,7 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
     return (
       <div className="flex flex-col gap-2.5">
         {canWrite && (
-          <p className="flex items-center justify-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-center text-sm text-white" style={poppins} role="status" data-silent-written>
+          <p className="flex items-center justify-center gap-2 rounded-2xl bg-line/30 px-4 py-3 text-center text-sm text-white" style={poppins} role="status" data-silent-written>
             <Lock className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />
             {mine ? t('auction2.silentWritten', { amount: formatMoney(mine) }) : t('auction2.silentPassed')}
           </p>
@@ -150,8 +150,8 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
       data-silent-controls
     >
       <div className="flex flex-wrap items-stretch gap-2">
-        <label className="flex h-14 min-w-[9rem] flex-1 items-center gap-1.5 rounded-2xl border-2 border-brand-yellow bg-black/40 px-4 focus-within:ring-2 focus-within:ring-brand-yellow">
-          <span className="text-2xl text-white/60" style={heavy}>€</span>
+        <label className="flex h-14 sideways:h-11 min-w-[9rem] flex-1 items-center gap-1.5 rounded-2xl border-2 border-brand-yellow bg-black/40 px-4 focus-within:ring-2 focus-within:ring-brand-yellow">
+          <span className="text-2xl text-white/70" style={heavy}>€</span>
           <input
             type="text"
             inputMode="numeric"
@@ -160,25 +160,25 @@ export function SilentControls({ state, lot, seat, held, onBid, onPass }: {
             onChange={(event) => setTyped(latinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 4))}
             aria-label={t('auction2.silentWrite')}
             placeholder="?"
-            className="w-full min-w-0 bg-transparent text-center text-3xl tabular-nums text-white outline-none placeholder:text-white/30"
+            className="w-full min-w-0 bg-transparent text-center text-3xl tabular-nums text-white outline-none placeholder:text-white/50"
             style={heavy}
           />
-          <span className="text-2xl text-white/60" style={heavy}>M</span>
+          <span className="text-2xl text-white/70" style={heavy}>M</span>
         </label>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 sideways:order-last">
           {[1, 5, 20].map((millions) => (
-            <button key={millions} type="button" onClick={() => add(millions)} className="h-14 w-12 rounded-2xl bg-white/10 text-base text-white transition hover:bg-white/15" style={heavy}>+{millions}</button>
+            <button key={millions} type="button" onClick={() => add(millions)} className="h-14 sideways:h-11 w-12 rounded-2xl bg-line/50 text-base text-white transition hover:bg-line/80" style={heavy}>+{millions}</button>
           ))}
         </div>
-        <button type="submit" disabled={!valid} className="h-14 flex-1 whitespace-nowrap rounded-2xl bg-brand-yellow px-4 text-base uppercase text-black transition hover:bg-brand-yellow/90 disabled:opacity-35" style={heavy}>
+        <button type="submit" disabled={!valid} className="h-14 sideways:h-11 flex-1 whitespace-nowrap rounded-2xl bg-brand-yellow px-4 text-base text-black transition hover:bg-brand-yellow/90 disabled:opacity-35" style={heavy}>
           {t('auction2.silentSend')}
         </button>
-        <button type="button" onClick={() => { setSent(0); onPass(); }} className="h-14 rounded-2xl bg-white/10 px-4 text-sm text-white/85 transition hover:bg-white/15" style={poppins}
+        <button type="button" onClick={() => { setSent(0); onPass(); }} className="h-14 sideways:h-11 rounded-2xl bg-line/50 px-4 text-sm text-white transition hover:bg-line/80" style={poppins}
           title={cost && 'pay' in cost ? t('auction2.foldCost', { amount: formatMoney(cost.pay) }) : undefined}>
           {t('auction2.silentPass')}
         </button>
       </div>
-      <p className="text-center text-[11px] text-white/60" style={poppins}>{t('auction2.maxBid', { amount: formatMoney(seat.maxBid) })}</p>
+      <p className="text-center text-xs text-white/70" style={poppins}>{t('auction2.maxBid', { amount: formatMoney(seat.maxBid) })}</p>
       {people}
     </form>
   );
@@ -195,7 +195,7 @@ export function SilentReveal({ state, lot, selfSeatId }: { state: Auction2State;
       {lot && (
         <motion.div key={lot.lotId} className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center bg-black/80 px-3 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-silent-reveal>
           <div className="flex w-full max-w-3xl flex-col items-center gap-4">
-            <motion.h2 initial={still ? false : { y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-center text-2xl uppercase text-brand-yellow sm:text-4xl" style={heavy}>{t('auction2.silentReveal')}</motion.h2>
+            <motion.h2 initial={still ? false : { y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-center text-2xl text-brand-yellow sm:text-4xl" style={heavy}>{t('auction2.silentReveal')}</motion.h2>
             <div className="flex w-full flex-wrap justify-center gap-2 sm:gap-3">
               {lot.eligibleSeatIds.map((seatId) => {
                 const seat = seatOf(state, seatId);
@@ -215,10 +215,10 @@ export function SilentReveal({ state, lot, selfSeatId }: { state: Auction2State;
                       <SeatAvatar seat={seat} size={52} />
                       {winner && <motion.span initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.7 }} className="absolute -top-4 left-1/2 -translate-x-1/2"><Crown className="size-6 text-brand-yellow" aria-hidden="true" /></motion.span>}
                     </span>
-                    <span className={`max-w-full truncate text-xs sm:text-sm ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>{seat.displayName}</span>
+                    <span className={`max-w-full truncate pb-[0.25em] -mb-[0.25em] text-xs sm:text-sm ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>{seat.displayName}</span>
                     <span className="grid h-12 w-full place-items-center [perspective:400px]">
-                      <motion.span className="absolute grid h-10 w-20 place-items-center rounded-xl bg-white/15 text-2xl text-white/70" style={{ ...heavy, backfaceVisibility: 'hidden' }} initial={{ rotateX: 0 }} animate={{ rotateX: 180, opacity: 0 }} transition={{ delay: 0.6, duration: still ? 0 : 0.35 }} aria-hidden="true">?</motion.span>
-                      <motion.span className={`${written ? 'text-2xl sm:text-3xl' : 'text-sm text-white/60'} ${winner ? 'text-brand-yellow' : 'text-white'} tabular-nums`} style={{ ...heavy, backfaceVisibility: 'hidden' }} initial={{ rotateX: -180, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ delay: 0.75, duration: still ? 0 : 0.35 }}>
+                      <motion.span className="absolute grid h-10 w-20 place-items-center rounded-xl bg-line/80 text-2xl text-white/70" style={{ ...heavy, backfaceVisibility: 'hidden' }} initial={{ rotateX: 0 }} animate={{ rotateX: 180, opacity: 0 }} transition={{ delay: 0.6, duration: still ? 0 : 0.35 }} aria-hidden="true">?</motion.span>
+                      <motion.span className={`${written ? 'text-2xl sm:text-3xl' : 'text-sm text-white/70'} ${winner ? 'text-brand-yellow' : 'text-white'} tabular-nums`} style={{ ...heavy, backfaceVisibility: 'hidden' }} initial={{ rotateX: -180, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ delay: 0.75, duration: still ? 0 : 0.35 }}>
                         {written ? formatMoney(written) : t('auction2.silentNone')}
                       </motion.span>
                     </span>
@@ -226,7 +226,7 @@ export function SilentReveal({ state, lot, selfSeatId }: { state: Auction2State;
                 );
               })}
             </div>
-            {tied && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7 }} className="text-center text-sm text-white/80" style={poppins}>{t('auction2.silentTie')}</motion.p>}
+            {tied && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7 }} className="text-center text-sm text-white/70" style={poppins}>{t('auction2.silentTie')}</motion.p>}
           </div>
         </motion.div>
       )}

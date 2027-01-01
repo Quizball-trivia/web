@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import type { CataloguePlacement, Market, QuoteDates } from "../api/adsTypes";
 import {
   budgetEstimate, budgetPresets, budgetProblem, costOf, dateLimits, defaultFlight, earliestEnd, endFor, flightProblems, fromCpm, impressionsFor,
-  latestEnd, lowestCpm, priceGroups, problemField, spendShare, suggestedEnd, weeklyViewable,
+  latestEnd, priceGroups, problemField, spendShare, suggestedEnd, weeklyViewable,
 } from "../lib/budget";
 import { ledgerText } from "../lib/copy";
 import { STEP, defaultBudgetCents, migrateDraft } from "../lib/draft";
+import { boardName, owedCents, payFrom } from "../lib/wallet";
 
 const boards: CataloguePlacement = {
   id: "boards", name: "Stadium boards", kind: "board", mode: "self",
   cpmCents: { gb: 3200, us: 3200, tr: 2400, ge: 2400, br: 1400, row: 1400, xx: 0 },
   weeklyImpressions: { gb: 5033, us: 3473, tr: 10082, ge: 2923, br: 7006, row: 20000 },
 };
-const home: CataloguePlacement = { id: "home", name: "Home billboard", kind: "card", mode: "self", cpmCents: { gb: 1000, tr: 700, br: 400 }, weeklyImpressions: { gb: 2500, tr: 5000, br: 3500 } };
 const market = (code: string, weekVisitors: number): Market => ({ code, name: code.toUpperCase(), tier: 0, weekVisitors });
 const LIMITS: QuoteDates = { minStart: "2026-12-28", maxEnd: "2027-03-26", minDays: 3, maxDays: 56 };
 const PRICING = { minBudgetCents: 5000, maxBudgetCents: 5_000_000, minDays: 3, maxDays: 56, leadDays: 2, horizonDays: 90 };
@@ -31,8 +31,6 @@ describe("a budget and a price per 1,000", () => {
   it("finds the lowest real price, ignoring a country with none", () => {
     expect(fromCpm(boards)).toBe(1400);
     expect(fromCpm({ ...boards, cpmCents: {} })).toBeNull();
-    expect(lowestCpm({ placements: [boards, home] } as never)).toBe(400);
-    expect(lowestCpm(null)).toBeNull();
   });
 
   it("turns last week's times shown into viewable impressions", () => {
@@ -178,5 +176,31 @@ describe("the billing activity", () => {
     expect(ledgerText({ kind: "something_new", note: "" })).toEqual({ label: "Adjustment", note: "" });
     // A row written under the earlier weekly prices still reads, without the word the site no longer uses.
     expect(ledgerText({ kind: "shortfall_credit", note: "" }).label).not.toMatch(/shortfall/i);
+  });
+});
+
+describe("paying from the balance", () => {
+  it("uses credit first, and a debt is made up before anything can be bought, credit or not", () => {
+    expect(payFrom({ cashCents: 14000, creditCents: 5000 }, 10000)).toEqual({ credit: 5000, cash: 5000, short: 0 });
+    expect(payFrom({ cashCents: 1000, creditCents: 5000 }, 10000)).toEqual({ credit: 5000, cash: 5000, short: 4000 });
+    // $105.47 owed and $200 of credit: the credit covers the price, and the debt is still missing.
+    expect(payFrom({ cashCents: -10547, creditCents: 20000 }, 7000)).toEqual({ credit: 7000, cash: 0, short: 10547 });
+    expect(payFrom({ cashCents: -10547, creditCents: 0 }, 5000)).toEqual({ credit: 0, cash: 5000, short: 15547 });
+    expect(payFrom({ cashCents: -10547, creditCents: 0 }, 0).short).toBe(0);
+    expect([owedCents({ cashCents: -10547 }), owedCents({ cashCents: 10 })]).toEqual([10547, 0]);
+  });
+});
+
+describe("a company name on a board", () => {
+  it.each([
+    ["Lumo", "Lumo"],
+    ["  Lumo   Coffee ", "Lumo Coffee"],
+    ["Exactly eighteen c", "Exactly eighteen c"],
+    ["Caucasus Sports Equipment", "Caucasus Sports"],
+    ["Exactly eighteen c and more", "Exactly eighteen c"],
+    ["Smith, Jones & Partners", "Smith, Jones"],
+    ["Internationalmarketing", "Internationalmarke"],
+  ])("cuts %j between words: %j", (name, shown) => {
+    expect(boardName(name)).toBe(shown);
   });
 });

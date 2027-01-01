@@ -21,9 +21,8 @@
     border-radius: 50%;
     background: var(--card);
     color: var(--lime);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
-    box-shadow: 0 4px 16px #0008;
   }
   & .friendsTrigger svg {
     width: 22px;
@@ -46,7 +45,6 @@
     padding: 16px;
     background: #10172bf5;
     backdrop-filter: blur(16px);
-    box-shadow: 0 12px 42px #0009;
     border: 1px solid #ffffff26;
     overscroll-behavior: contain;
     @media (max-height: 560px) {
@@ -82,10 +80,10 @@
     position: absolute;
     top: -5px;
     right: -4px;
-    border-radius: 20px;
+    border-radius: 16px;
     background: var(--yellow);
     color: var(--ink);
-    font-size: 11px;
+    font-size: 0.75rem;
     line-height: 17px;
     min-width: 17px;
   }
@@ -168,7 +166,11 @@
 .qbHub.friendsColumn.liveFriends.chatOnly .friendsList {
   bottom: var(--foot);
   /* Leaves room above for the friend's row, even on a short landscape screen. */
-  max-height: calc(100dvh - var(--foot) - 64px - env(safe-area-inset-top));
+  max-height: calc(100dvh - var(--foot) - var(--row-room, 64px) - env(safe-area-inset-top));
+  /* On phones the row's buttons stand in two lines. */
+  @media (max-width: 39.99rem) {
+    --row-room: 92px;
+  }
 }
 
 /* Phones and short screens: a shorter chat. */

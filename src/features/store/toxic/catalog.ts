@@ -11,7 +11,7 @@ export const isToxicGoal = (id: string): boolean => (DARK_ART_GOALS as readonly 
 export type ToxicItem = { slug: string } & ({ kind: 'goal' | 'moment'; id: ToxicArt; moment: Moment | null } | { kind: 'emotes'; id: EmoteSetId });
 
 const goals: ToxicItem[] = DARK_ART_GOALS.map((id) => ({ kind: 'goal', id, slug: `zm_cel_${id}`, moment: null }));
-/** One moment each: a goal celebration that also plays for a won board is a goal's. */
+/** Each once, by the moment it was made for. */
 const moments: ToxicItem[] = (Object.entries(MOMENTS) as [Moment, readonly ToxicArt[]][]).flatMap(([moment, ids]) =>
   ids.filter((id) => !isToxicGoal(id)).map((id): ToxicItem => ({ kind: 'moment', id, slug: `toxic_moment_${id}`, moment })));
 const emotes: ToxicItem[] = (Object.keys(EMOTE_SETS) as EmoteSetId[]).map((id) => ({ kind: 'emotes', id, slug: `toxic_emotes_${id}` }));
@@ -24,6 +24,13 @@ export const TOXIC_ITEMS: readonly ToxicItem[] = [...goals, ...moments, ...emote
 
 export const TOXIC_CELEBRATIONS = goals.length + moments.length;
 export const TOXIC_EMOTES = EMOTES.length;
+
+/** Every moment it plays at, the one it was made for first (a goal celebration's own is a goal in Quiz Match, which is no moment here). */
+export const momentsOf = (id: string): Moment[] => {
+  const own = momentOf(id);
+  const all = (Object.keys(MOMENTS) as Moment[]).filter((moment) => (MOMENTS[moment] as readonly string[]).includes(id) && moment !== own && moment !== 'auctionGoal');
+  return own ? [own, ...all] : all;
+};
 
 export const momentOf = (id: string): Moment | null => moments.flatMap((item) => (item.id === id && item.kind === 'moment' ? [item.moment] : []))[0] ?? null;
 
@@ -48,4 +55,7 @@ export const TOXIC_REEL: readonly { art: ToxicArt; emote: Emote }[] = [
   { art: 'stamp', emote: 'under_your_nose' },
 ];
 
-export const TOXIC = { main: '#B6FF3C', deep: '#1D3B0A', floor: '#11200A' } as const;
+/** The pack's own lime, for its wrapper and emote art only. */
+export const TOXIC_ART = { main: '#B6FF3C', deep: '#1D3B0A', floor: '#11200A' } as const;
+/** Its cards, sheets and buttons use the system's colours. */
+export const TOXIC = { main: '#FFE500', deep: '#0D2A4A', floor: '#051A32' } as const;

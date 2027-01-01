@@ -40,6 +40,8 @@ export interface Auction2Footballer {
   outOfPosition?: boolean;
   /** In a lineup the manager set himself: the rating points his slot costs him. */
   penalty?: number;
+  /** What kind of player he is: a poacher, a playmaker. Missing: all-round, or an older server. A newer server may name a kind this page does not know. */
+  playerType?: string;
 }
 
 export interface Auction2Seat {
@@ -81,6 +83,22 @@ export interface Auction2Seat {
   paid: Record<string, number>;
 }
 
+/** One very general thing about the mystery player. */
+export type Auction2DealClue =
+  | { kind: 'region'; value: 'europe' | 'south_america' | 'north_america' | 'africa' | 'asia' | 'oceania' }
+  /** The decade he was born in: 1980. */
+  | { kind: 'born'; value: number }
+  | { kind: 'position'; value: NonNullable<Auction2Footballer['position']> }
+  | { kind: 'career'; value: 'playing' | 'retired' };
+export type Auction2DealPick = 'named' | 'mystery';
+export interface Auction2LastDeal {
+  seatId: string;
+  named: { footballer: Auction2Footballer; price: number };
+  /** `footballer` is null until he has chosen. */
+  mystery: { footballer: Auction2Footballer | null; price: number; clues: Auction2DealClue[] };
+  pick: Auction2DealPick | null;
+}
+
 export interface Auction2Lot {
   lotId: string;
   lotIndex: number;
@@ -106,6 +124,8 @@ export interface Auction2Lot {
   penalties: { seatId: string; amount: number }[];
   /** The silent auction: when the numbers can be written, and who has written one. How much is in `bids`, once it is settled. */
   silent?: { from: string; seatIds: string[] };
+  /** The last deal: the only manager who still needs a player here chooses between two cards. */
+  deal?: Auction2LastDeal;
 }
 
 /** What the table can see of the pack while it is being bought. */
@@ -131,11 +151,13 @@ export interface Auction2Goal {
   footballerId: string | null;
   scorerName: string;
   how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
+  /** The tactic that beat the other side's and made this chance. */
+  tactic?: Auction2Tactic;
   assistId?: string | null;
   assistName?: string | null;
 }
 
-export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'header' | 'keeper_error' | 'scramble';
+export type Auction2GoalStyle = 'bicycle' | 'solo' | 'chip' | 'screamer' | 'volley' | 'curler' | 'panenka' | 'top_corner' | 'header' | 'keeper_error' | 'scramble';
 
 export interface Auction2MatchEvent {
   minute: number;
@@ -155,6 +177,11 @@ export interface Auction2MatchEvent {
   var?: boolean;
   /** A goalkeeper who came up late and scored. */
   keeperUp?: boolean;
+  /** What kind of open-play chance the engine made it, and the attacking side's flank it came down (none: the middle). */
+  kind?: 'through_ball' | 'box' | 'cutback' | 'cross';
+  channel?: 'left' | 'right';
+  /** The tactic that beat the other side's and made this chance. */
+  tactic?: Auction2Tactic;
   how?: 'open_play' | 'penalty' | 'free_kick' | 'corner' | 'long_shot';
   playerId: string | null;
   playerName: string;
@@ -241,6 +268,8 @@ export interface Auction2Fixture {
   goals: Auction2Goal[];
   penalties: { home: number; away: number } | null;
   winnerSeatId: string | null;
+  /** What each side played in this match. */
+  tactics?: { home: Auction2Tactic; away: Auction2Tactic };
   events?: Auction2MatchEvent[];
   stats?: { home: Auction2MatchStats; away: Auction2MatchStats };
   odds?: Auction2Odds;
@@ -251,6 +280,12 @@ export interface Auction2Fixture {
   players?: Auction2PlayerMatch[];
   manOfTheMatchId?: string | null;
   shootout?: Auction2ShootoutKick[];
+  /** A knockout with a half-time break: the score and the numbers when it was reached. */
+  atBreak?: { home: number; away: number; stats: { home: Auction2MatchStats; away: Auction2MatchStats } };
+  /** What each side played after the break, once the second half has been played. */
+  secondHalfTactics?: { home: Auction2Tactic; away: Auction2Tactic };
+  /** The managers have still to choose for the second half: only the first is told here. */
+  firstHalfOnly?: true;
 }
 
 export interface Auction2TableRow {
@@ -321,6 +356,8 @@ export interface Auction2Timeline {
   /** Added only when the final goes to penalties. */
   shootoutMs?: number;
   awardsMs?: number;
+  /** The break in the middle of a semi-final and of the final, on top of their length: the two managers may change their tactic in it. Absent: no break. */
+  halfTimeMs?: number;
   /** A friendly table's host has set the league to play this many times faster: the lengths above are already shorter. */
   speed?: number;
 }
@@ -362,6 +399,20 @@ export interface Auction2TransferWindow {
   deals: Auction2TransferDeal[] | null;
 }
 
+/**
+ * Ranked: the table settles its pack before the formations. One pack more than managers; each blocks one in `order`,
+ * and the one left is played (`category`, null until then). Absent: the host chose the pack, or an older server drew it.
+ */
+export interface Auction2PackDraft {
+  packs: { slug: string; title: Record<string, string> }[];
+  order: string[];
+  bans: { seatId: string; slug: string }[];
+  /** Whose turn it is; null once the pack is settled. */
+  turnSeatId: string | null;
+  turnStartsAt: string;
+  turnEndsAt: string;
+}
+
 export interface Auction2State {
   matchId: string;
   version: number;
@@ -370,6 +421,7 @@ export interface Auction2State {
   required: Record<PositionGroup, number>;
   /** `drawnFrom`: on a drawn pack (ranked, practice), the slugs of every pack the draw was made from, this one included. */
   category: { id: string; slug: string; title: Record<string, string>; drawnFrom?: string[] } | null;
+  packDraft?: Auction2PackDraft;
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
@@ -413,6 +465,16 @@ export type Auction2StateEvent =
   | { type: 'speed'; speed: number }
   | { type: 'tournament_started' }
   | { type: 'finished' };
+
+/** What changed since `fromVersion`, for a page that synced with `patches` (`lib/realtime/auction2-patches`). An op without a `value` removes the key. */
+export interface Auction2PatchPayload {
+  matchId: string;
+  fromVersion: number;
+  stateVersion: number;
+  serverNow: string;
+  event: Auction2StateEvent;
+  ops: Array<{ path: Array<string | number>; value?: unknown }>;
+}
 
 export interface Auction2StatePayload {
   matchId: string;

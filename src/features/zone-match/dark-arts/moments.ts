@@ -8,11 +8,12 @@ export const DARK_ART_GOALS = ['binday', 'funeral', 'selfie', 'tissue', 'eyetest
 export const MOMENTS = {
   kickoffSave: ['nottoday', 'autograph'],
   kickoffWon: ['doormat'],
-  // (The auction's three and the rival's miss have none now, owner 12-26: the games still play one there once there is.)
+  // (None while the bidding is on, owner 12-31: the auction plays them on match days only. The server still names it.)
   auctionWon: [],
-  auctionGoal: [],
-  auctionTitle: [],
+  auctionGoal: DARK_ART_GOALS,
+  auctionTitle: DARK_ART_GOALS,
   gridSquare: ['stamp', 'undernose'],
+  // (Nothing yet: the game plays one here once there is.)
   gridMiss: [],
   gridWon: DARK_ART_GOALS,
 } as const satisfies Record<string, readonly string[]>;
@@ -25,7 +26,10 @@ export type SeatMoments = Partial<Record<Moment, string[]>>;
 const hash = (text: string) => {
   let h = 2166136261;
   for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
+  // Mixed once more: the low bits alone gave a keeper, who faces every second kick, the same scene all shootout.
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
 };
 
 /** Which one a seat plays now. `key` names the event (a lot, a claim), so every screen at the table picks the same one. */
@@ -43,7 +47,7 @@ export const MOMENT_TIMING: Record<Moment, { length: number; rate: number }> = {
   kickoffSave: { length: 2.4, rate: 1.2 },
   kickoffWon: { length: 3.4, rate: 1 },
   auctionWon: { length: 1.7, rate: 1.15 },
-  auctionGoal: { length: 1.9, rate: 1 },
+  auctionGoal: { length: 2, rate: 1.3 },
   auctionTitle: { length: 3.4, rate: 1 },
   gridSquare: { length: 1.9, rate: 1 },
   gridMiss: { length: 1.7, rate: 1 },

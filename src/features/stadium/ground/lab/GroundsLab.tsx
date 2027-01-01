@@ -54,20 +54,20 @@ export function GroundsLab() {
     <div className="flex h-dvh flex-col overflow-hidden bg-surface-page font-poppins text-white lg:flex-row">
       <main className="relative h-[60dvh] shrink-0 lg:h-auto lg:flex-1">
         <GroundTour kit={kit} view={view} wear={wear} partyAt={partyAt} score={SCORE} />
-        <p className="pointer-events-none absolute start-3 top-3 rounded-[12px] bg-surface-page/85 px-3.5 py-2 text-[17px] font-bold sm:text-[20px]">{STADIUMS.find((s) => s.id === id)?.name}</p>
+        <p className="pointer-events-none absolute start-3 top-3 rounded-xl bg-surface-page/85 px-3.5 py-2 text-base font-bold sm:text-xl">{STADIUMS.find((s) => s.id === id)?.name}</p>
         <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1.5 p-3">
-          {VIEWS.map(([v, label]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn('min-h-10 rounded-full px-3.5 text-[13px] font-semibold', view === v ? 'bg-white text-black' : 'bg-surface-page/85 hover:bg-surface-card')}>{label}</button>)}
+          {VIEWS.map(([v, label]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn('min-h-10 rounded-full px-3.5 text-sm font-semibold', view === v ? 'bg-white text-black' : 'bg-surface-page/85 hover:bg-surface-card')}>{label}</button>)}
         </div>
       </main>
       <aside className="min-h-0 flex-1 overflow-y-auto p-4 lg:w-[360px] lg:flex-none">
-        <button type="button" onClick={() => setPartyAt(performance.now())} className="min-h-12 w-full rounded-[14px] bg-brand-yellow text-[17px] font-bold text-black hover:bg-brand-yellow/90">Score a goal</button>
-        <label className="mt-4 flex items-center justify-between gap-3 text-[15px] font-semibold">
+        <button type="button" onClick={() => setPartyAt(performance.now())} className="min-h-12 w-full rounded-xl bg-brand-yellow text-base font-bold text-black hover:bg-brand-yellow/90">Score a goal</button>
+        <label className="mt-4 flex items-center justify-between gap-3 text-base font-semibold">
           Worn grass
           <input type="range" min={0} max={1} step={0.25} value={wear} onChange={(e) => setWear(Number(e.target.value))} className="h-10 w-44 accent-brand-yellow" />
         </label>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {STADIUMS.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s.id === id} onClick={() => setId(s.id)} className={cn('min-h-12 rounded-[12px] px-3 text-start text-[13px] font-bold leading-tight', s.id === id ? 'bg-white text-black' : 'bg-surface-card-deeper hover:bg-surface-card')}>{s.name.replace(' Stadium', '')}</button>
+            <button key={s.id} type="button" aria-pressed={s.id === id} onClick={() => setId(s.id)} className={cn('min-h-12 rounded-xl px-3 text-start text-sm font-bold leading-tight', s.id === id ? 'bg-white text-black' : 'bg-surface-card-deeper hover:bg-surface-card')}>{s.name.replace(' Stadium', '')}</button>
           ))}
         </div>
       </aside>

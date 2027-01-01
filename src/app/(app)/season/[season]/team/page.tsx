@@ -20,18 +20,18 @@ export default function SeasonTeamPage({ params }: { params: Promise<{ season: s
   const pack = data ? packFromTeam(data, T) : null;
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-4 font-poppins text-white">
-      <Link href="/leaderboard" className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-white/60 hover:text-white">
+      <Link href="/leaderboard" className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-white/70 hover:text-white">
         <ArrowLeft className="size-4" /> {T.c.team.back}
       </Link>
       <h1 className="text-2xl font-black">{T.f(T.c.team.title, { season: raw })}</h1>
-      <p className="mt-1 max-w-xl text-sm text-white/60">{T.c.team.intro}</p>
+      <p className="mt-1 max-w-xl text-sm text-white/70">{T.c.team.intro}</p>
       <div className="mt-6 flex justify-center">
         {!signedIn ? (
-          <p className="text-sm text-white/60">{T.c.team.signIn}</p>
+          <p className="text-sm text-white/70">{T.c.team.signIn}</p>
         ) : isLoading ? (
-          <Loader2 className="size-6 animate-spin text-white/50" />
+          <Loader2 className="size-6 animate-spin text-white/70" />
         ) : isError || !pack ? (
-          <p className="text-sm text-white/60">{T.c.team.notOut}</p>
+          <p className="text-sm text-white/70">{T.c.team.notOut}</p>
         ) : (
           <TotsPitch pack={pack} you={me ?? undefined} />
         )}

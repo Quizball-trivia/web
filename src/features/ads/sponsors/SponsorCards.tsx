@@ -83,7 +83,7 @@ function useSponsorCard(position: SponsorCardPosition, ask = true) {
 function Logo({ card }: { card: SponsorCard }) {
   const [broken, setBroken] = useState(false);
   return (
-    <div className="flex size-12 flex-none items-center justify-center overflow-hidden rounded-[10px] text-lg font-black" style={{ background: card.bg, color: card.fg }} aria-hidden>
+    <div className="flex size-12 flex-none items-center justify-center overflow-hidden rounded-lg text-lg font-black" style={{ background: card.bg, color: card.fg }} aria-hidden>
       {card.imageUrl && !broken
         // eslint-disable-next-line @next/next/no-img-element -- a sponsor's own file, any size, from the Ads storage
         ? <img src={card.imageUrl} alt="" className="size-full object-contain" onError={() => setBroken(true)} />
@@ -114,28 +114,28 @@ function CardView({ card, position }: { card: SponsorCard; position: 'result' | 
   const headline = card.headline || card.text;
   return (
     <aside ref={ref} aria-label={label} data-sponsor-card={position} className="mx-auto my-8 w-full max-w-[560px] px-3 font-poppins">
-      <div className={cn('relative flex items-center gap-3 rounded-[14px] border-b-4 border-surface-card-deep bg-surface-card p-3 text-start text-white',
+      <div className={cn('relative flex items-center gap-3 rounded-xl border-b-4 border-surface-card-deep bg-surface-card p-3 text-start text-white',
         href && 'transition-colors hover:bg-surface-card-tint')}>
         <Logo card={card} />
         <div className="min-w-0 flex-1">
-          <p className="mb-0.5 truncate text-[10px] font-bold uppercase tracking-[0.1em] text-white/55">{label}</p>
+          <p className="mb-0.5 truncate text-xs font-bold text-white/70">{label}</p>
           {href ? (
             <a href={href} target="_blank" rel="sponsored noopener noreferrer" onClick={() => reportSponsorEvent(session, card.lineId, 'click')}
-              className="block break-words text-[15px] font-extrabold leading-tight outline-none after:absolute after:inset-0 after:rounded-[14px] focus-visible:after:ring-2 focus-visible:after:ring-brand-yellow">
+              className="block break-words text-base font-extrabold leading-tight outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-brand-yellow">
               {headline}
             </a>
-          ) : <p className="break-words text-[15px] font-extrabold leading-tight">{headline}</p>}
-          {card.line && <p className="mt-0.5 break-words text-[12.5px] leading-snug text-white/70">{card.line}</p>}
+          ) : <p className="break-words text-base font-extrabold leading-tight">{headline}</p>}
+          {card.line && <p className="mt-0.5 break-words text-xs leading-snug text-white/70">{card.line}</p>}
           {(card.code || href) && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {card.code && (
                 <button type="button" onClick={copy} aria-label={`${c.copyCode}: ${card.code}`}
-                  className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-brand-yellow-deep px-2 py-0.5 max-w-full break-all text-start text-[13px] font-extrabold text-brand-yellow-deep hover:bg-white/5">
+                  className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-brand-yellow-deep px-2 py-0.5 max-w-full break-all text-start text-sm font-extrabold text-brand-yellow-deep hover:bg-line/30">
                   <span>{copied ? c.copied : card.code}</span>
                   {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
                 </button>
               )}
-              {href && <span className="inline-flex min-w-0 items-center gap-0.5 text-[12.5px] font-semibold text-white/70"><span className="truncate">{linkLabel(card.url)}</span><ArrowUpRight className="size-3.5 flex-none" aria-hidden /></span>}
+              {href && <span className="inline-flex min-w-0 items-center gap-0.5 text-xs font-semibold text-white/70"><span className="truncate">{linkLabel(card.url)}</span><ArrowUpRight className="size-3.5 flex-none" aria-hidden /></span>}
             </div>
           )}
         </div>
@@ -181,9 +181,9 @@ export function SponsorQueueLine({ className }: { className?: string }) {
   const c = sponsorCopy(locale);
   const [before, after] = c.withBrand.split('{brand}');
   return (
-    <div ref={(el) => { ref.current = el; }} data-sponsor-card="queue" className={cn('mx-auto mt-2 flex w-fit max-w-full items-baseline gap-1.5 rounded-full border-2 border-brand-yellow bg-surface-page-alt px-4 py-1 font-poppins text-sm font-extrabold normal-case tracking-normal text-white', className)}>
-      <span className="min-w-0 truncate">{before}<span className="uppercase text-brand-yellow">{card.brand}</span>{after}</span>
-      <span className="flex-none text-[10px] font-bold uppercase tracking-[0.1em] text-white/70">· {c.sponsored}</span>
+    <div ref={(el) => { ref.current = el; }} data-sponsor-card="queue" className={cn('mx-auto mt-2 flex w-fit max-w-full items-baseline gap-1.5 rounded-full border-2 border-brand-yellow bg-surface-page-alt px-4 py-1 font-poppins text-sm font-extrabold text-white', className)}>
+      <span className="min-w-0 truncate">{before}<span className="text-brand-yellow">{card.brand}</span>{after}</span>
+      <span className="flex-none text-xs font-bold text-white/70">· {c.sponsored}</span>
     </div>
   );
 }

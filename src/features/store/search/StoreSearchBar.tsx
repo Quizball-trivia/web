@@ -184,7 +184,12 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
   }, [getScroller, sectionEl]);
 
   /** How far to scroll to put the section just under the pinned bar. */
-  const deltaTo = useCallback((el: HTMLElement, box: HTMLElement) => el.getBoundingClientRect().top - viewTop(box) - (bar.current?.offsetHeight ?? 0) - 12, []);
+  const deltaTo = useCallback((el: HTMLElement, box: HTMLElement) => {
+    // The section menu is pinned below the bar, over everything that comes after it.
+    const menu = document.querySelector<HTMLElement>("[data-store-menu]");
+    const under = menu && menu.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING ? menu.offsetHeight : 0;
+    return el.getBoundingClientRect().top - viewTop(box) - (bar.current?.offsetHeight ?? 0) - under - 12;
+  }, []);
 
   // Cards off screen hold an estimated size until they first show (StoreScreen ITEM_GRID): those a smooth scroll passes
   // can move its target on the way. Once it stops, a jump puts the section exactly under the bar.
@@ -442,7 +447,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
         ref={bar}
         data-store-search-bar
         data-stuck={stuck ? "" : undefined}
-        className={cn("z-30", stuck && "fixed border-b border-white/10 bg-surface-page/90 shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md")}
+        className={cn("z-30", stuck && "fixed border-b border-line bg-surface-page/90 backdrop-blur-md")}
         style={stuck ? { top: stuck.top, left: stuck.left, width: stuck.width } : undefined}
       >
         <div className={cn("flex items-center gap-2 py-1 md:py-2.5", stuck && "container mx-auto max-w-5xl px-4 md:px-0")}>
@@ -465,7 +470,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
               className={cn(
                 "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                 !showChips && !expanded && "max-md:w-auto max-md:gap-2 max-md:px-4",
-                expanded ? "bg-brand-yellow text-black" : "bg-white/[0.07] text-white/75 hover:bg-white/[0.12] hover:text-white",
+                expanded ? "bg-white text-black" : "bg-line/50 text-white/70 hover:bg-line/50 hover:text-white",
               )}
               data-store-search-toggle={expanded ? "close" : "open"}
             >
@@ -507,7 +512,7 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
                     }}
                     placeholder={t("store.search.placeholder")}
                     aria-label={t("store.search.label")}
-                    className="h-10 w-full appearance-none rounded-full border-none bg-brand-blue px-4 font-poppins text-[13px] font-semibold uppercase tracking-[0.06em] text-white outline-none placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden"
+                    className="h-10 w-full appearance-none rounded-full border-none bg-raised px-4 font-poppins text-sm font-semibold text-white outline-none placeholder:text-white/70 [&::-webkit-search-cancel-button]:hidden"
                     data-store-search-input
                   />
                 </motion.div>
@@ -531,8 +536,8 @@ export const StoreSearchBar = forwardRef<StoreSearchBarHandle, StoreSearchBarPro
                       aria-current={on ? "location" : undefined}
                       data-store-chip={id}
                       className={cn(
-                        "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 font-poppins text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-accent last:mr-6",
-                        on ? "border-store-accent bg-store-accent text-white" : "border-white/12 text-white/75 hover:bg-white/[0.06] hover:text-white",
+                        "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white last:mr-6",
+                        on ? "border-white bg-store-accent text-white" : "border-line text-white/70 hover:bg-line/30 hover:text-white",
                       )}
                     >
                       {label(id)}

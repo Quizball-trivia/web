@@ -43,7 +43,7 @@ export const recordModes = (actions: ReadonlyArray<{ kind: GameActionKind }>): H
  */
 export function GameRecord({ slug, modes: offered, preview }: { slug: string; modes: readonly HistoryMode[]; preview?: GameHistory }) {
   const { t } = useLocale();
-  const localOnly = !preview && (slug === "football-chess" || slug === "football-treble");
+  const localOnly = !preview && slug === "football-chess";
   const owner = useAuthStore((state) => state.user?.id ?? null);
   const query = useQuery({
     queryKey: gameHistoryQueryKey(owner ?? "", slug),
@@ -81,9 +81,9 @@ export function GameRecord({ slug, modes: offered, preview }: { slug: string; mo
   return (
     <section aria-labelledby="game-record-title" data-game-record={slug}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pl-1">
-        <h2 id="game-record-title" className="font-poppins text-[20px] font-bold tracking-[-0.01em] text-white md:text-[22px]">{t("playSeason3.gamePage.record.title")}</h2>
+        <h2 id="game-record-title" className="font-poppins text-xl font-bold text-white md:text-xl">{t("playSeason3.gamePage.record.title")}</h2>
         {modes.length > 1 && (
-          <div role="tablist" aria-label={t("playSeason3.gamePage.record.modes")} className="flex gap-1 rounded-[12px] bg-black/30 p-1 max-sm:w-full">
+          <div role="tablist" aria-label={t("playSeason3.gamePage.record.modes")} className="flex gap-1 rounded-xl bg-black/30 p-1 max-sm:w-full">
             {modes.map((value, i) => (
               <button key={value} type="button" role="tab" id={`${panelId}-${value}`} aria-selected={value === mode} aria-controls={panelId}
                 tabIndex={value === mode ? 0 : -1} data-record-mode={value}
@@ -96,8 +96,8 @@ export function GameRecord({ slug, modes: offered, preview }: { slug: string; mo
                   setPicked(next);
                   (event.currentTarget.parentElement?.querySelector(`[data-record-mode="${next}"]`) as HTMLElement | null)?.focus();
                 }}
-                className={cn("min-h-9 rounded-[9px] px-3.5 font-poppins text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 max-sm:flex-1",
-                  value === mode ? "bg-brand-blue text-white" : "text-white/60 hover:bg-white/[0.06] hover:text-white")}>
+                className={cn("min-h-9 rounded-lg px-3.5 font-poppins text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 max-sm:flex-1",
+                  value === mode ? "bg-white text-black" : "text-white/70 hover:bg-line/30 hover:text-white")}>
                 {t(`playSeason3.gamePage.record.mode.${value}` as MessageKey)}
               </button>
             ))}
@@ -119,7 +119,7 @@ export function GameRecord({ slug, modes: offered, preview }: { slug: string; mo
           <Notice text={t("playSeason3.gamePage.record.empty")} />
         )}
         {history?.capped.includes(mode) && (
-          <p className="mt-2 pl-1 font-poppins text-[12px] text-white/45" data-record-capped>{t("playSeason3.gamePage.record.capped", { count: 500 })}</p>
+          <p className="mt-2 pl-1 font-poppins text-xs text-white/50" data-record-capped>{t("playSeason3.gamePage.record.capped", { count: 500 })}</p>
         )}
       </div>
     </section>
@@ -163,8 +163,8 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
           <ol className="mt-2.5 grid h-20 grid-cols-10 items-end gap-1.5" data-record-strip="scores">
             {solo.last.map((value, i) => (
               <li key={i} className="flex h-full min-w-0 flex-col justify-end gap-1" title={value === null ? undefined : String(value)}>
-                <span aria-hidden className="text-center font-poppins text-[10px] font-semibold leading-none tabular-nums text-white/60">{value ?? "–"}</span>
-                <span aria-hidden className={cn("block rounded-[5px]", value !== null && solo.max !== null && value >= solo.max ? "bg-brand-yellow" : i >= solo.last.length - 5 ? "bg-brand-blue" : "bg-brand-blue/55")}
+                <span aria-hidden className="text-center font-poppins text-xs font-semibold leading-none tabular-nums text-white/70">{value ?? "–"}</span>
+                <span aria-hidden className={cn("block rounded-lg", value !== null && solo.max !== null && value >= solo.max ? "bg-brand-yellow" : i >= solo.last.length - 5 ? "bg-brand-blue" : "bg-brand-blue/55")}
                   style={{ height: `max(4px, calc((100% - 14px) * ${(value ?? 0) / top}))` }} />
                 <span className="sr-only">{value ?? "–"}</span>
               </li>
@@ -175,7 +175,7 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
           <ol className="mt-2.5 grid grid-cols-10 gap-1.5" data-record-strip="goals">
             {solo.recent.slice(0, SLOTS).reverse().map((entry, i) => (
               <li key={i} className="min-w-0">
-                {entry.success === null ? <span aria-hidden className="grid h-8 place-items-center rounded-[7px] bg-white/[0.06] font-poppins text-white/45">–</span> : <Mark ok={entry.success} />}
+                {entry.success === null ? <span aria-hidden className="grid h-8 place-items-center rounded-lg bg-line/30 font-poppins text-white/50">–</span> : <Mark ok={entry.success} />}
                 <span className="sr-only">{entry.success === null ? "–" : t(entry.success && success ? `playSeason3.gamePage.record.reached.${success}` as MessageKey : "playSeason3.gamePage.record.notReached")}</span>
               </li>
             ))}
@@ -191,7 +191,7 @@ function SoloRecord({ slug, history, solo }: { slug: string; history: GameHistor
 
 function EmptySlots({ used }: { used: number }) {
   return Array.from({ length: Math.max(0, SLOTS - used) }, (_, i) => (
-    <li key={`empty-${i}`} aria-hidden className="flex h-full flex-col justify-end"><span className="block h-1 rounded-full bg-white/[0.06]" /></li>
+    <li key={`empty-${i}`} aria-hidden className="flex h-full flex-col justify-end"><span className="block h-1 rounded-full bg-line/30" /></li>
   ));
 }
 
@@ -207,13 +207,13 @@ function SoloRow({ entry, stat, success, binary }: { entry: SoloHistoryEntry; st
   return (
     <Row tone={tone} data-record-row="solo">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-fun text-sm font-black uppercase text-white sm:text-base">{entry.day ? puzzleDayLabel(entry.day, locale) : dayLabel(entry.at, locale)}</p>
-        {details.length > 0 && <p className="mt-0.5 truncate font-poppins text-[11px] font-semibold uppercase tracking-wide text-white/45">{details.join(" · ")}</p>}
+        <p className="truncate font-fun text-sm font-black text-white sm:text-base">{entry.day ? puzzleDayLabel(entry.day, locale) : dayLabel(entry.at, locale)}</p>
+        {details.length > 0 && <p className="mt-0.5 truncate font-poppins text-xs font-semibold text-white/50">{details.join(" · ")}</p>}
       </div>
       <ScoreCell>
         {entry.value !== null ? (
           <span className={best ? "text-brand-yellow" : undefined}>
-            {entry.value}{entry.max !== null && <span className="text-[11px] text-white/45 sm:text-[13px]">/{entry.max}</span>}
+            {entry.value}{entry.max !== null && <span className="text-xs text-white/50 sm:text-sm">/{entry.max}</span>}
           </span>
         ) : "–"}
       </ScoreCell>
@@ -239,7 +239,7 @@ function VersusRecord({ versus, rival }: { versus: VersusHistory; rival: Rival |
     <div className="space-y-4">
       <Summary tiles={tiles}>
         <StripHeading label={t("playSeason3.gamePage.record.lastResults")}>
-          <span className="font-poppins text-[12px] font-medium text-white/60">
+          <span className="font-poppins text-xs font-medium text-white/70">
             {t("playSeason3.gamePage.record.wdl", { wins: count(versus.last, "W"), draws: count(versus.last, "D"), losses: count(versus.last, "L") })}
           </span>
         </StripHeading>
@@ -249,7 +249,7 @@ function VersusRecord({ versus, rival }: { versus: VersusHistory; rival: Rival |
           ))}
         </ol>
         {versus.currentStreak >= 2 && (
-          <p className="mt-3 inline-flex items-center gap-1.5 font-poppins text-[12px] font-semibold text-brand-yellow">
+          <p className="mt-3 inline-flex items-center gap-1.5 font-poppins text-xs font-semibold text-brand-yellow">
             <Flame className="size-3.5" />{t("playSeason3.gamePage.record.onStreak", { count: versus.currentStreak })}
           </p>
         )}
@@ -274,12 +274,12 @@ function VersusRow({ entry }: { entry: VersusHistoryEntry }) {
     : entry.place !== null && entry.seats > 2 ? t("playSeason3.gamePage.record.place", { place: entry.place, seats: entry.seats }) : null;
   return (
     <Row tone={letter === "W" ? "win" : letter === "L" ? "loss" : letter === "D" ? "draw" : "none"} data-record-row="versus">
-      {opponent ? <PlayerFace player={opponent} /> : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/60"><Users className="size-4" /></span>}
+      {opponent ? <PlayerFace player={opponent} /> : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-line/30 text-white/70"><Users className="size-4" /></span>}
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-fun text-sm font-black uppercase text-white sm:text-base">{name}</span>
+          <span className="truncate font-fun text-sm font-black text-white sm:text-base">{name}</span>
         </p>
-        <p className="mt-0.5 truncate font-poppins text-[11px] font-semibold uppercase tracking-wide text-white/45">
+        <p className="mt-0.5 truncate font-poppins text-xs font-semibold text-white/50">
           {dayLabel(entry.at, locale)}{entry.walkedOut ? ` · ${t("playSeason3.gamePage.record.left")}` : ""}
         </p>
       </div>
@@ -295,11 +295,11 @@ function RivalLine({ rival }: { rival: Rival }) {
   const score = `${Math.max(rival.wins, rival.losses)}–${Math.min(rival.wins, rival.losses)}`;
   const key = rival.wins > rival.losses ? "rivalLead" : rival.wins < rival.losses ? "rivalTrail" : "rivalLevel";
   return (
-    <div className="flex items-center gap-3 rounded-[14px] bg-white/[0.04] px-4 py-3 ring-1 ring-inset ring-white/10" data-record-rival>
+    <div className="flex items-center gap-3 rounded-xl bg-line/30 px-4 py-3 ring-1 ring-inset ring-line" data-record-rival>
       <PlayerFace player={rival.player} />
-      <p className="min-w-0 flex-1 font-poppins text-[14px] text-white/80">
+      <p className="min-w-0 flex-1 font-poppins text-sm text-white/70">
         {t(`playSeason3.gamePage.record.${key}` as MessageKey, { name, score: key === "rivalLevel" ? `${rival.wins}–${rival.losses}` : score })}
-        {rival.draws > 0 && <span className="text-white/50"> · {t("playSeason3.gamePage.record.draws", { count: rival.draws })}</span>}
+        {rival.draws > 0 && <span className="text-white/70"> · {t("playSeason3.gamePage.record.draws", { count: rival.draws })}</span>}
       </p>
     </div>
   );
@@ -311,18 +311,18 @@ interface Tile { key: string; label: string; value: string; out?: number | null;
 
 function Summary({ tiles, children }: { tiles: Tile[]; children: React.ReactNode }) {
   return (
-    <div className="rounded-[16px] bg-[linear-gradient(115deg,rgba(22,69,255,0.16),rgba(255,255,255,0.03)_70%)] p-4 ring-1 ring-inset ring-white/10 md:p-5" data-record-summary>
+    <div className="rounded-xl bg-[linear-gradient(115deg,rgba(22,69,255,0.16),rgba(255,255,255,0.03)_70%)] p-4 ring-1 ring-inset ring-line md:p-5" data-record-summary>
       <dl className={cn("grid gap-y-3", tiles.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
         {tiles.map((tile, i) => (
-          <div key={tile.key} className={cn("min-w-0 pl-3 sm:pl-5", i > 0 && "border-l border-white/10", tiles.length === 4 && i === 2 && "max-sm:border-l-0 max-sm:pl-0", i === 0 && "pl-0 sm:pl-0")} data-record-tile={tile.key}>
-            <dt className="truncate font-poppins text-[12px] font-medium text-white/60">{tile.label}</dt>
-            <dd className={cn("font-poppins text-[26px] font-bold leading-tight tabular-nums tracking-[-0.03em] md:text-[30px]", tile.accent ? "text-brand-yellow" : "text-white")}>
-              {tile.value}{tile.out != null && <span className="ml-0.5 text-[15px] font-semibold text-white/45 md:text-[17px]">/{tile.out}</span>}
+          <div key={tile.key} className={cn("min-w-0 pl-3 sm:pl-5", i > 0 && "border-l border-line", tiles.length === 4 && i === 2 && "max-sm:border-l-0 max-sm:pl-0", i === 0 && "pl-0 sm:pl-0")} data-record-tile={tile.key}>
+            <dt className="truncate font-poppins text-xs font-medium text-white/70">{tile.label}</dt>
+            <dd className={cn("font-poppins text-3xl font-bold leading-tight tabular-nums md:text-3xl", tile.accent ? "text-brand-yellow" : "text-white")}>
+              {tile.value}{tile.out != null && <span className="ml-0.5 text-base font-semibold text-white/50 md:text-base">/{tile.out}</span>}
             </dd>
           </div>
         ))}
       </dl>
-      <div className="mt-4 border-t border-white/10 pt-3.5">{children}</div>
+      <div className="mt-4 border-t border-line pt-3.5">{children}</div>
     </div>
   );
 }
@@ -330,7 +330,7 @@ function Summary({ tiles, children }: { tiles: Tile[]; children: React.ReactNode
 function StripHeading({ label, children }: { label: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <p className="font-poppins text-[12px] font-semibold text-white/80">{label}</p>
+      <p className="font-poppins text-xs font-semibold text-white/70">{label}</p>
       {children}
     </div>
   );
@@ -340,7 +340,7 @@ function Trend({ value, locale }: { value: number; locale: string }) {
   const { t } = useLocale();
   const Icon = value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus;
   return (
-    <span className={cn("inline-flex items-center gap-1 font-poppins text-[12px] font-semibold", value > 0 ? "text-brand-green-light" : value < 0 ? "text-brand-red-soft" : "text-white/60")} data-record-trend>
+    <span className={cn("inline-flex items-center gap-1 font-poppins text-xs font-semibold", value > 0 ? "text-brand-green-light" : value < 0 ? "text-brand-red-soft" : "text-white/70")} data-record-trend>
       <Icon className="size-3.5" strokeWidth={2.5} />
       {value === 0 ? t("playSeason3.gamePage.record.steady") : t("playSeason3.gamePage.record.trend", { value: `${value > 0 ? "+" : "−"}${fmt(Math.abs(value), locale)}` })}
     </span>
@@ -351,9 +351,9 @@ function LetterChip({ letter, fixed }: { letter: HistoryLetter | null; fixed?: b
   const { t } = useLocale();
   const label = letter ? t(`playSeason3.gamePage.record.letter.${letter}` as MessageKey) : "–";
   return (
-    <span title={label} className={cn("grid h-8 place-items-center rounded-[7px] font-poppins text-[12px] font-bold",
+    <span title={label} className={cn("grid h-8 place-items-center rounded-lg font-poppins text-xs font-bold",
       fixed && "w-8 shrink-0",
-      letter === "W" ? "bg-brand-green-light/15 text-brand-green-light" : letter === "L" ? "bg-brand-red-soft/15 text-brand-red-soft" : "bg-white/[0.08] text-white/70")}>
+      letter === "W" ? "bg-brand-green-light/15 text-brand-green-light" : letter === "L" ? "bg-brand-red-soft/15 text-brand-red-soft" : "bg-line/50 text-white/70")}>
       <span aria-hidden>{letter ? t(`playSeason3.gamePage.record.short.${letter}` as MessageKey) : "–"}</span>
       <span className="sr-only">{label}</span>
     </span>
@@ -363,7 +363,7 @@ function LetterChip({ letter, fixed }: { letter: HistoryLetter | null; fixed?: b
 function Mark({ ok, small }: { ok: boolean; small?: boolean }) {
   const Icon = ok ? Check : X;
   return (
-    <span className={cn("grid place-items-center rounded-[7px]", small ? "size-8 shrink-0" : "h-8", ok ? "bg-brand-green-light/15 text-brand-green-light" : "bg-white/[0.06] text-white/45")}>
+    <span className={cn("grid place-items-center rounded-lg", small ? "size-8 shrink-0" : "h-8", ok ? "bg-brand-green-light/15 text-brand-green-light" : "bg-line/30 text-white/50")}>
       <Icon className="size-4" strokeWidth={3} aria-hidden />
     </span>
   );
@@ -375,16 +375,16 @@ function PlayerFace({ player }: { player: HistoryPlayer }) {
   const customization = player.avatarCustomization && typeof player.avatarCustomization === "object" ? (player.avatarCustomization as AvatarCustomization) : null;
   return customization
     ? <AvatarDisplay customization={customization} size="sm" className="shrink-0" />
-    : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.08] font-poppins text-[14px] font-bold text-white/70 sm:size-12">{(player.name ?? "?").slice(0, 1).toUpperCase()}</span>;
+    : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-line/50 font-poppins text-sm font-bold text-white/70 sm:size-12">{(player.name ?? "?").slice(0, 1).toUpperCase()}</span>;
 }
 
 type Tone = "win" | "loss" | "draw" | "none";
-const TONE_BG: Record<Tone, string> = { win: "bg-brand-green", loss: "bg-brand-red", draw: "bg-white/30", none: "bg-white/10" };
+const TONE_BG: Record<Tone, string> = { win: "bg-brand-green text-play-ink", loss: "bg-tictactoe", draw: "bg-line/80", none: "bg-line/50" };
 
 /** One row of the recent list: the leaderboard's row, with the profile's result strip on its left edge. */
 function Row({ tone, children, ...rest }: { tone: Tone; children: React.ReactNode } & Record<`data-${string}`, string>) {
   return (
-    <li className="relative flex min-h-[64px] items-center gap-3 py-2.5 pl-4 pr-3 transition-colors hover:bg-white/[0.03] sm:gap-4 sm:pl-5 sm:pr-4" {...rest}>
+    <li className="relative flex min-h-[64px] items-center gap-3 py-2.5 pl-4 pr-3 transition-colors hover:bg-line/30 sm:gap-4 sm:pl-5 sm:pr-4" {...rest}>
       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", TONE_BG[tone])} />
       {children}
     </li>
@@ -397,7 +397,7 @@ const RESULT_W = "w-10 sm:w-12";
 function ScoreCell({ children }: { children: React.ReactNode }) {
   const { t } = useLocale();
   return (
-    <span className={cn(SCORE_W, "shrink-0 text-center font-poppins text-[15px] font-black tabular-nums text-white sm:text-lg")}>
+    <span className={cn(SCORE_W, "shrink-0 text-center font-poppins text-base font-black tabular-nums text-white sm:text-lg")}>
       <span className="sr-only">{t("playSeason3.gamePage.record.col.score")}: </span>{children}
     </span>
   );
@@ -408,7 +408,7 @@ function ResultCell({ children }: { children: React.ReactNode }) {
 }
 
 function ResultBadge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return <span className={cn("grid size-8 place-items-center rounded-[7px] font-poppins text-[13px] font-black text-white", TONE_BG[tone])}>{children}</span>;
+  return <span className={cn("grid size-8 place-items-center rounded-lg font-poppins text-sm font-black text-white", TONE_BG[tone])}>{children}</span>;
 }
 
 function LetterBadge({ letter }: { letter: HistoryLetter | null }) {
@@ -431,17 +431,17 @@ function RecentList({ count, first, result, children }: { count: number; first: 
   const [all, setAll] = useState(false);
   return (
     <div data-record-recent>
-      <h3 className="mb-3 pl-1 font-poppins text-[15px] font-semibold uppercase text-white md:text-base">{t("playSeason3.gamePage.record.recent")}</h3>
-      <div aria-hidden className="flex items-center gap-3 pb-2 pl-4 pr-3 font-fun text-[10px] font-black uppercase tracking-[0.18em] text-white/45 sm:gap-4 sm:pl-5 sm:pr-4 sm:text-xs">
+      <h3 className="mb-3 pl-1 font-poppins text-base font-semibold text-white md:text-base">{t("playSeason3.gamePage.record.recent")}</h3>
+      <div aria-hidden className="flex items-center gap-3 pb-2 pl-4 pr-3 font-fun text-xs font-black text-white/50 sm:gap-4 sm:pl-5 sm:pr-4 sm:text-xs">
         <span className="min-w-0 flex-1 truncate">{first}</span>
         <span className={cn(SCORE_W, "shrink-0 whitespace-nowrap text-center")}>{t("playSeason3.gamePage.record.col.score")}</span>
         {result && <span aria-hidden className={cn(RESULT_W, "shrink-0")} />}
       </div>
-      <ol className="divide-y divide-brand-green/25 overflow-hidden rounded-[10px] border-2 border-brand-green">{children(all)}</ol>
+      <ol className="divide-y divide-brand-green/25 overflow-hidden rounded-lg border-2 border-brand-green">{children(all)}</ol>
       {count > SHOWN && (
         <div className="mt-2 text-center">
           <button type="button" onClick={() => setAll((value) => !value)} aria-expanded={all} data-record-more
-            className="inline-flex h-10 items-center gap-1 rounded-full px-3 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+            className="inline-flex h-10 items-center gap-1 rounded-full px-3 font-poppins text-xs font-bold text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line">
             {all ? t("playSeason3.gamePage.record.less") : t("playSeason3.gamePage.record.more", { count })}
             <ChevronDown className={cn("size-4 transition-transform", all && "rotate-180")} />
           </button>
@@ -453,8 +453,8 @@ function RecentList({ count, first, result, children }: { count: number; first: 
 
 function Notice({ text }: { text: string }) {
   return (
-    <div className="rounded-[14px] px-4 py-6 text-center ring-1 ring-inset ring-white/10" data-record-empty>
-      <p className="font-poppins text-[14px] text-white/60">{text}</p>
+    <div className="rounded-xl px-4 py-6 text-center ring-1 ring-inset ring-line" data-record-empty>
+      <p className="font-poppins text-sm text-white/70">{text}</p>
     </div>
   );
 }
@@ -462,8 +462,8 @@ function Notice({ text }: { text: string }) {
 function RecordSkeleton() {
   return (
     <div aria-hidden className="space-y-4">
-      <div className="h-[178px] animate-pulse rounded-[16px] bg-white/[0.04]" />
-      <div className="h-[180px] animate-pulse rounded-[14px] bg-white/[0.03]" />
+      <div className="h-[178px] animate-pulse rounded-xl bg-line/30" />
+      <div className="h-[180px] animate-pulse rounded-xl bg-line/30" />
     </div>
   );
 }

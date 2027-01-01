@@ -72,7 +72,7 @@ function kitOf(customization: AvatarCustomization): Partial<FullBodyColors> {
     bootShade: shade(boots.main, 0.18),
     bootTrim: boots.trim,
     sole: boots.detail ?? shade(boots.main, 0.6),
-    laces: laceless(boots) ? shade(boots.main, 0.1) : laceColor(boots),
+    laces: laceless(boots) ? null : laceColor(boots),
   };
 }
 
@@ -157,7 +157,7 @@ export const LockerRig = memo(function LockerRig({
       <div ref={stage} className="pointer-events-none absolute isolate" style={{ ...STAGE, visibility: "hidden", perspective: "900px" }}>
         {shadow && (
           <div className="absolute inset-x-0" style={{ top: pctY(GROUND_Y - 14), height: pctY(28) }} aria-hidden>
-            <div ref={his} className="absolute left-0 h-full w-[46%] rounded-[50%]" style={{ ...HIS_SHADE, transform: `translateX(${own((248 / HIS_SHADOW_W) * 100 - 50)})` }} />
+            <div ref={his} className="absolute left-0 h-full w-[46%] rounded-full" style={{ ...HIS_SHADE, transform: `translateX(${own((248 / HIS_SHADOW_W) * 100 - 50)})` }} />
           </div>
         )}
         <div ref={figure} className="relative z-[1]" style={{ transformOrigin: `${pctX(PIVOT[0])} ${pctY(PIVOT[1])}` }}>

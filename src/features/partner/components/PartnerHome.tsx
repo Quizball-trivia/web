@@ -29,19 +29,19 @@ export function PartnerHome() {
     if (isDesktop) {
       return (
         <div role="status" aria-busy className={`mt-4 ${WIDE_GRID}`}>
-          <div className="col-span-2 row-span-2 animate-pulse rounded-xl bg-white/[0.06]" />
+          <div className="col-span-2 row-span-2 animate-pulse rounded-xl bg-line/30" />
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-white/[0.06]" />
+            <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-line/30" />
           ))}
         </div>
       );
     }
     return (
       <div role="status" aria-busy className="mt-4 flex flex-col gap-6">
-        <div className="aspect-[21/9] w-full animate-pulse rounded-2xl bg-white/[0.06]" />
+        <div className="aspect-[21/9] w-full animate-pulse rounded-2xl bg-line/30" />
         <div className="flex gap-2.5">
-          <div className="aspect-[4/3] flex-1 animate-pulse rounded-xl bg-white/[0.06]" />
-          <div className="aspect-[4/3] flex-1 animate-pulse rounded-xl bg-white/[0.06]" />
+          <div className="aspect-[4/3] flex-1 animate-pulse rounded-xl bg-line/30" />
+          <div className="aspect-[4/3] flex-1 animate-pulse rounded-xl bg-line/30" />
         </div>
       </div>
     );
@@ -55,7 +55,7 @@ export function PartnerHome() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="mt-6 inline-flex h-11 items-center rounded-lg bg-brand-yellow px-5 font-poppins text-sm font-bold uppercase text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand-yellow px-5 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           {copy.tryAgain}
         </button>
@@ -88,7 +88,7 @@ export function PartnerHome() {
       {ranked && <PartnerRankedCard tile={ranked} locale={partnerLocale} resetLabel={resetLabel} />}
       {others.length > 0 && (
         <section aria-labelledby="partner-more-games">
-          <h2 id="partner-more-games" className="mb-3 font-poppins text-[15px] font-semibold uppercase text-white">
+          <h2 id="partner-more-games" className="mb-3 font-poppins text-base font-semibold text-white">
             {copy.moreGames}
           </h2>
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">

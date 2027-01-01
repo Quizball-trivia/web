@@ -458,6 +458,8 @@ export function AuctionLocal({ start = "formation", onExit }: { start?: AuctionS
         setTable((t) => ({ ...t, reactions: [...t.reactions.slice(-8), { matchId: t.state.matchId, seatId: me, kind, at: iso(Date.now()) }] }));
       },
       setSpeed: (speed: number) => setTable((t) => atSpeed(t, speed, Date.now())),
+      takeDeal: () => {},
+      banPack: () => {},
       setFormation: (formation, ready = false) => setTable((t) => change(t, { seats: t.state.seats.map((s, i) => (i === 0 ? { ...s, formation, required: shapeOf(formation) } : s)) }, { readyAt: ready ? Date.now() + 1_500 : null, own: { ...t.own, formation, formationReady: ready } })),
       setTactic: (tactic, ready) => (state.phase === "tactics" ? mine({ tactic, tacticReady: ready }, ready ? Date.now() + 1_500 : null) : mine({ nextTactic: tactic }, null)),
       setTransfer: (transfer) => mine({ transfer }, null),

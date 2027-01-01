@@ -26,7 +26,7 @@ import { ClubSlot, FormPills, FrameMark, Medals, NameSlot, PingPill, ShowcaseRow
 
 type Skin = 'metal' | 'earned' | 'cloth';
 const skinOf = (s: Side): Skin => (s.palette.cloth ? 'cloth' : s.frame.kind === 'season' || s.frame.kind === 'wl' ? 'earned' : 'metal');
-const NAVY = '#0B1220';
+const NAVY = '#03101F';
 /** Light fabric (the white card): stitches and stripes in its dark colour instead. */
 const isLight = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
@@ -214,7 +214,7 @@ export function FramePanel({ s: side, pair: pairSide, w, size, orient, pingLabel
               boxShadow: skin === 'cloth' ? `inset 0 ${NP * 0.09}px 0 ${stripe}, inset 0 -${NP * 0.09}px 0 ${stripe}, 0 0 0 1.5px ${p.dark}` : `0 0 0 2px ${p.base}, 0 0 0 3.5px ${p.dark}`,
               padding: `0 ${px(u, 6)}px`,
             }} data-frame-nameplate>
-              <NameSlot s={s} size={z.name} min={11} flag={medallions} ink={skin === 'cloth' ? '#13234F' : '#FFFFFF'} />
+              <NameSlot s={s} size={z.name} min={11} flag={medallions} ink={skin === 'cloth' ? '#0D2A4A' : '#FFFFFF'} />
               {s.loadout.goldenMark && <span className="ml-[0.3em] flex shrink-0 items-center" style={{ height: z.name * 1.2, width: z.name * 1.2 }} data-showdown-golden-mark>{s.loadout.goldenMark}</span>}
             </div>
             <motion.div initial={reduce ? { opacity: 0 } : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay, duration: 0.24 }}
@@ -244,7 +244,7 @@ export function FramePanel({ s: side, pair: pairSide, w, size, orient, pingLabel
             : `0 0 0 2px ${p.base}, 0 0 0 3.5px ${p.dark}, inset 0 0 0 1px ${p.light}66`,
           padding: `0 ${px(u, lg ? 14 : 6)}px`,
         }} data-frame-nameplate>
-          <NameSlot s={s} size={z.name} min={Math.max(11, z.name * 0.6)} flag={false} ink={skin === 'cloth' ? '#13234F' : '#FFFFFF'} className="justify-center" />
+          <NameSlot s={s} size={z.name} min={Math.max(11, z.name * 0.6)} flag={false} ink={skin === 'cloth' ? '#0D2A4A' : '#FFFFFF'} className="justify-center" />
           {s.loadout.goldenMark && <span className="ml-[0.3em] flex shrink-0 items-center" style={{ height: z.name * 1.2, width: z.name * 1.2 }} data-showdown-golden-mark>{s.loadout.goldenMark}</span>}
         </div>
         {medallions && (

@@ -279,10 +279,10 @@ function StreakMomentFull({ data, onClose, onRepair, onPlay, onBuyFreeze, repair
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[repeating-linear-gradient(90deg,transparent_0_46px,hsl(var(--brand-green)/0.045)_46px_92px)] [mask-image:linear-gradient(to_top,black,transparent)]" aria-hidden />
 
       <header className="relative flex items-center justify-between pl-4 pr-1.5 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pl-8 md:pr-5">
-        <span className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-brand-yellow">{tr("streak.skyTitle")}</span>
+        <span className="font-poppins text-xs font-bold text-brand-yellow">{tr("streak.skyTitle")}</span>
         <button
           ref={skipRef} type="button" onClick={(e) => { e.stopPropagation(); onClose(); }}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 font-poppins text-[12px] font-bold uppercase tracking-wide text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 font-poppins text-xs font-bold text-white/70 hover:bg-line/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           data-streak-skip
         >
           {tr("streak.skip")}<X className="size-4" aria-hidden />
@@ -385,7 +385,7 @@ function Stage({ data, instant, tr, bare = false }: { data: StreakMomentData; in
 
       {kind === "warning" ? (
         <div className="mt-3 flex flex-col items-center" data-streak-clock>
-          <span className={cn("font-poppins text-[40px] font-extrabold leading-none tabular-nums", protectedTonight ? "text-brand-cyan" : "text-brand-orange")}>
+          <span className={cn("font-poppins text-4xl font-extrabold leading-none tabular-nums", protectedTonight ? "text-brand-cyan" : "text-brand-orange")}>
             {tr("streak.clock", { time: clock ?? "0m" })}
           </span>
         </div>
@@ -394,14 +394,14 @@ function Stage({ data, instant, tr, bare = false }: { data: StreakMomentData; in
           <ScoreboardNumber
             key={`${kind}:${data.days}`}
             from={rolls ? Math.max(0, data.days - 1) : data.days} to={data.days} delay={time.roll} play={!instant && rolls}
-            className={cn("font-poppins font-extrabold", pay ? "text-[64px] md:text-[80px]" : "text-[80px] md:text-[92px]", kind === "milestone" ? "text-brand-gold" : kind === "lost" ? "text-brand-slate-light" : "text-white")}
+            className={cn("font-poppins font-extrabold", pay ? "text-6xl md:text-7xl" : "text-7xl md:text-7xl", kind === "milestone" ? "text-brand-gold" : kind === "lost" ? "text-brand-slate-light" : "text-white")}
           />
-          <span className="mt-1 font-poppins text-[12px] font-bold uppercase tracking-[0.18em] text-white/55">{tr("streak.dayStreak")}</span>
+          <span className="mt-1 font-poppins text-xs font-bold text-white/70">{tr("streak.dayStreak")}</span>
         </div>
       )}
 
-      {bare ? null : <motion.h2 id="streak-moment-title" className={cn("text-balance font-poppins text-[22px] font-bold leading-tight md:text-2xl", pay ? "mt-3" : "mt-4")} {...fade(time.title)}>{title}</motion.h2>}
-      {body && !pay && !bare && <motion.p className="mt-1.5 text-balance text-[14px] leading-snug text-white/70" {...fade(time.title + 0.05)}>{body}</motion.p>}
+      {bare ? null : <motion.h2 id="streak-moment-title" className={cn("text-balance font-poppins text-xl font-bold leading-tight md:text-2xl", pay ? "mt-3" : "mt-4")} {...fade(time.title)}>{title}</motion.h2>}
+      {body && !pay && !bare && <motion.p className="mt-1.5 text-balance text-sm leading-snug text-white/70" {...fade(time.title + 0.05)}>{body}</motion.p>}
 
       {kind !== "lost" && (
         <motion.div className={pay ? "mt-4" : "mt-5"} {...fade(Math.max(0, time.reveal - 0.15))}>
@@ -425,7 +425,7 @@ function Stage({ data, instant, tr, bare = false }: { data: StreakMomentData; in
         </motion.ul>
       )}
       {kind === "saved" && !bare && (
-        <motion.p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brand-cyan/12 px-3 py-1 font-poppins text-[12px] font-bold text-brand-cyan" {...fade(T.saved.title + 0.1)}>
+        <motion.p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-raised px-3 py-1 font-poppins text-xs font-bold text-white/70" {...fade(T.saved.title + 0.1)}>
           <Snowflake className="size-3.5" aria-hidden />{tr("streak.freezesLeft", { count: data.freezes })}
         </motion.p>
       )}
@@ -459,13 +459,13 @@ function PayCard({ pay, days, delay, instant, tr, locale }: { pay: StreakPay & {
   const current = pay.tiers.reduce((at, tier, i) => (days >= tier.from ? i : at), 0);
   const short = (coins: number) => (coins >= 1000 && coins % 1000 === 0 ? `${coins / 1000}k` : String(coins));
   return (
-    <section className="rounded-[20px] border border-brand-yellow/25 bg-brand-yellow/[0.07] px-4 pb-3.5 pt-3 text-left" data-streak-pay-card>
+    <section className="rounded-xl border border-raised bg-raised px-4 pb-3.5 pt-3 text-left" data-streak-pay-card>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-poppins text-[11px] font-bold uppercase tracking-[0.14em] text-white/55">{tr("streak.payEarned")}</p>
-          <p className="mt-0.5 truncate font-poppins text-[13px] font-semibold text-white/80">{tr("streak.payDay", { days })}</p>
+          <p className="font-poppins text-xs font-bold text-white/70">{tr("streak.payEarned")}</p>
+          <p className="mt-0.5 truncate font-poppins text-sm font-semibold text-white/70">{tr("streak.payDay", { days })}</p>
         </div>
-        <p className="flex shrink-0 items-center gap-1.5 font-poppins text-[34px] font-extrabold leading-none text-brand-yellow" data-streak-pay-coins={pay.coins}>
+        <p className="flex shrink-0 items-center gap-1.5 font-poppins text-4xl font-extrabold leading-none text-brand-yellow" data-streak-pay-coins={pay.coins}>
           <CoinIcon size={30} />
           <span aria-hidden>+</span><CountUp to={pay.coins} delay={delay} instant={instant} locale={locale} />
         </p>
@@ -478,8 +478,8 @@ function PayCard({ pay, days, delay, instant, tr, locale }: { pay: StreakPay & {
             <li key={tier.from} className="flex flex-col items-center gap-1" data-tier={tier.from} data-reached={reached || undefined} aria-current={now ? "step" : undefined}>
               <motion.span
                 className={cn(
-                  "flex h-8 w-full items-center justify-center rounded-[9px] font-poppins text-[12px] font-extrabold tabular-nums",
-                  now ? "bg-brand-yellow text-black" : reached ? "bg-brand-orange/85 text-surface-page" : "bg-white/[0.07] text-white/55",
+                  "flex h-8 w-full items-center justify-center rounded-lg font-poppins text-xs font-extrabold tabular-nums",
+                  now ? "bg-brand-yellow text-black" : reached ? "bg-brand-orange/85 text-surface-page" : "bg-line/50 text-white/70",
                 )}
                 initial={instant || !now ? false : { scale: 0.8 }}
                 animate={{ scale: 1 }}
@@ -487,14 +487,14 @@ function PayCard({ pay, days, delay, instant, tr, locale }: { pay: StreakPay & {
               >
                 {short(tier.coins)}
               </motion.span>
-              <span className={cn("font-poppins text-[10px] font-bold uppercase leading-none tracking-wide", now ? "text-brand-yellow" : "text-white/45")}>
+              <span className={cn("font-poppins text-xs font-bold leading-none", now ? "text-brand-yellow" : "text-white/50")}>
                 {tr("rewards.calendarStep", { step: tier.from })}
               </span>
             </li>
           );
         })}
       </ol>
-      <p className="mt-2.5 text-center text-[13px] font-semibold leading-snug text-white/80" data-streak-pay-next={pay.next?.days ?? "top"}>
+      <p className="mt-2.5 text-center text-sm font-semibold leading-snug text-white/70" data-streak-pay-next={pay.next?.days ?? "top"}>
         {pay.next ? tr("streak.payNext", { days: pay.next.days, coins: pay.next.coins.toLocaleString(locale) }) : tr("streak.payTop", { coins: pay.coins.toLocaleString(locale) })}
       </p>
     </section>
@@ -503,7 +503,7 @@ function PayCard({ pay, days, delay, instant, tr, locale }: { pay: StreakPay & {
 
 function Chip({ children, tone = "yellow" }: { children: ReactNode; tone?: "yellow" | "cyan" }) {
   return (
-    <li className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-poppins text-[12px] font-bold tabular-nums", tone === "yellow" ? "bg-brand-yellow/15 text-brand-yellow" : "bg-brand-cyan/15 text-brand-cyan")}>
+    <li className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-poppins text-xs font-bold tabular-nums", tone === "yellow" ? "bg-brand-yellow/15 text-brand-yellow" : "bg-brand-cyan/15 text-brand-cyan")}>
       {children}
     </li>
   );
@@ -533,14 +533,14 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, re
   const actionsAt = (paced ?? T[data.kind]).actions;
   const shown = at(actionsAt);
   const appear = instant ? { initial: false as const } : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: Math.max(0, actionsAt - 0.15), duration: 0.15 } };
-  const primary = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-poppins text-sm font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60";
-  const quiet = "min-h-11 w-full rounded-full font-poppins text-[13px] font-bold uppercase tracking-wide text-white/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
-  const green = "bg-brand-green text-surface-page hover:bg-brand-green-light";
+  const primary = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 font-poppins text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60";
+  const quiet = "min-h-11 w-full rounded-full font-poppins text-sm font-bold text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
+  const green = "bg-brand-yellow text-play-ink hover:bg-brand-yellow-deep";
   const offerFreeze = onBuyFreeze && data.freezeCoins != null && data.freezes === 0 && data.freezesMax > 0;
   const freezeButton = (label: string) => (
     <button type="button" onClick={onBuyFreeze} disabled={!shown} className={cn(primary, "min-h-11 border border-brand-cyan/50 text-brand-cyan hover:bg-brand-cyan/10")} data-streak-moment-buy-freeze>
       <Snowflake className="size-4" aria-hidden />{label}
-      <span className="inline-flex items-center gap-1 rounded-full bg-brand-cyan/15 px-2 py-0.5 normal-case text-white"><CoinIcon size={15} />{data.freezeCoins?.toLocaleString()}</span>
+      <span className="inline-flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-white"><CoinIcon size={15} />{data.freezeCoins?.toLocaleString()}</span>
     </button>
   );
 
@@ -552,14 +552,14 @@ function Actions({ data, tr, instant, onClose, onRepair, onPlay, onBuyFreeze, re
       <div className="flex flex-col gap-2">
         {offer ? (
           <div className="flex flex-col gap-2" data-streak-repair>
-            {left && <p className="text-center font-poppins text-[12px] font-bold text-white/70">{tr("streak.repairLeft", { time: left })}</p>}
+            {left && <p className="text-center font-poppins text-xs font-bold text-white/70">{tr("streak.repairLeft", { time: left })}</p>}
             <button type="button" onClick={onRepair} disabled={repairing || !shown} className={cn(primary, "bg-brand-yellow text-black hover:bg-brand-yellow-deep")} data-streak-repair-buy>
               {tr("streak.repairRestore")}
-              <span className="inline-flex items-center gap-1 normal-case"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
+              <span className="inline-flex items-center gap-1"><CoinIcon size={15} />{data.lost.repairCoins.toLocaleString()}</span>
             </button>
           </div>
         ) : null}
-        <button type="button" onClick={onClose} disabled={!shown} className={offer ? cn(primary, "border border-white/20 text-white hover:bg-white/[0.06]") : cn(primary, green)} data-streak-later>
+        <button type="button" onClick={onClose} disabled={!shown} className={offer ? cn(primary, "border border-line text-white hover:bg-line/30") : cn(primary, green)} data-streak-later>
           {offer ? tr("streak.continueWithout") : tr("rewards.continue")}
         </button>
       </div>

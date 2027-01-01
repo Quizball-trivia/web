@@ -7,6 +7,7 @@ import { NO_CARDS } from '../zoneMatch3d.fx';
 import { isDarkArt, playScript, type ScenePlay } from '../dark-arts/host/play';
 import { createSceneHost } from '../dark-arts/host/sceneHost';
 import { MOMENTS, MOMENT_IDS, MOMENT_TIMING, pickMoment, type Moment } from '../dark-arts/moments';
+import { shootoutMirrored } from '../emotePlace';
 import { ART_IDS, darkArtName, momentCopy } from '../dark-arts/names';
 
 const ALL = [...new Set(MOMENT_IDS.flatMap((moment) => [...MOMENTS[moment]]))];
@@ -52,6 +53,10 @@ describe('the Dark Arts by moment', () => {
     const all = { gridSquare: [...MOMENTS.gridSquare] };
     const seen = new Set(Array.from({ length: 40 }, (_, i) => pickMoment(all, 'gridSquare', `claim-${i}`)));
     expect([...seen].sort()).toEqual([...MOMENTS.gridSquare].sort());
+    // A keeper faces every second kick: across a shootout he still shows more than one.
+    const saves = { kickoffSave: [...MOMENTS.kickoffSave] };
+    const mixed = Array.from({ length: 200 }, (_, m) => new Set([1, 3, 5, 7, 9].map((kick) => pickMoment(saves, 'kickoffSave', `${m * 7919}:${kick}`))).size > 1);
+    expect(mixed.filter(Boolean).length).toBeGreaterThan(170);
     expect(pickMoment({ ...all }, 'gridSquare', 'claim-7')).toBe(pickMoment(all, 'gridSquare', 'claim-7'));
     expect(pickMoment({ gridSquare: ['undernose'] }, 'gridSquare', 'any')).toBe('undernose');
     expect(pickMoment({ gridSquare: ['from-the-future'] }, 'gridSquare', 'any')).toBeNull();
@@ -60,10 +65,16 @@ describe('the Dark Arts by moment', () => {
     expect(pickMoment(null, 'gridWon', 'any')).toBeNull();
   });
 
+  it('has the auction play none while the bidding is on, only on match days', () => {
+    expect(pickMoment({ auctionWon: ['stamp', 'undernose'] }, 'auctionWon', 'lot')).toBeNull();
+    expect(pickMoment({ auctionGoal: ['clown'] }, 'auctionGoal', 'goal')).toBe('clown');
+    expect(MOMENTS.auctionTitle).toEqual(MOMENTS.gridWon);
+  });
+
   it('offers in the editor only what this build can play', () => {
     expect(playableSlots([
       { moment: 'gridSquare', owned: ['stamp', 'from-the-future'], pick: 'from-the-future' },
-      { moment: 'auctionWon', owned: ['moneyrain'], pick: null },
+      { moment: 'auctionWon', owned: ['stamp'], pick: 'stamp' },
       { moment: 'gridMiss', owned: [], pick: null },
       { moment: 'half-time', owned: ['stamp'], pick: null },
     ])).toEqual([{ moment: 'gridSquare', owned: ['stamp'], pick: null }]);
@@ -117,5 +128,16 @@ describe('the refusal waits for the rival\'s scene', () => {
     expect(gridMissSceneMs({ gridSquare: ['stamp'] })).toBe(0);
     expect(gridMissSceneMs(null)).toBe(0);
     expect(hasMoment([null, { gridSquare: ['stamp'] }], 'gridSquare')).toBe(true);
+  });
+});
+
+describe('a penalty shootout', () => {
+  it('says which side this player stands on: the shooter\'s end changes with every kick', () => {
+    const of = (goal: 'left' | 'right', attacker: 'player' | 'opponent', step = 'kick') => shootoutMirrored({ shootout: { goal, step, opener: 'player' }, possession: { attacker, zone: 'opponent' } } as unknown as Parameters<typeof shootoutMirrored>[0]);
+    expect(of('right', 'player')).toBe(false);
+    expect(of('right', 'opponent')).toBe(true);
+    expect(of('left', 'player')).toBe(true);
+    // Before the first kick it is the opener's.
+    expect(of('right', 'opponent', 'intro')).toBe(false);
   });
 });

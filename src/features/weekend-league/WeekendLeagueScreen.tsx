@@ -162,19 +162,19 @@ export function WeekendLeagueScreen({
               this card a finalist could never check in and would be marked a
               no-show. */}
           {controller?.live && controller.status === 'final_checkin' && wl.qualified && onJoinLive && (
-            <div className="rounded-[24px] border-2 border-brand-gold/40 bg-brand-gold/10 p-5 text-center">
+            <div className="rounded-xl bg-brand-gold/10 p-5 text-center">
               <div className="mb-2 flex items-center justify-center gap-2"><LiveBadge /></div>
-              <div className="font-poppins text-xl font-black uppercase text-white" style={poppins}>
+              <div className="font-poppins text-xl font-black text-white" style={poppins}>
                 {controller.checkedIn ? t('weekendLeague.gCheckedIn') : t('weekendLeague.gCheckinTitle')}
               </div>
-              <p className="mx-auto mt-1 max-w-xs font-poppins text-[13px] font-semibold text-white/60">
+              <p className="mx-auto mt-1 max-w-xs font-poppins text-sm font-semibold text-white/70">
                 {controller.checkedIn ? t('weekendLeague.gWaitingKickoff') : t('weekendLeague.gCheckinBody', { time: formatWlTime(wl.milestones?.playoffs.targetMs ?? kickoff.finalMs, timeZone) })}
               </p>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={onJoinLive}
-                className="mx-auto mt-4 flex h-13 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green py-3 font-poppins text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90"
+                className="mx-auto mt-4 flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow py-3 font-poppins text-base font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90"
               >
                 <Play className="size-5 fill-current" />
                 {controller.checkedIn ? t('weekendLeague.joinGame') : t('weekendLeague.gCheckin')}
@@ -232,12 +232,12 @@ function PhaseContent({
     return (
       <>
         {wl.hasEntered ? (
-          <div className="rounded-[24px] bg-brand-cyan/[0.08] p-5 text-center">
+          <div className="rounded-xl bg-raised p-5 text-center">
             <div className="mb-2 flex items-center justify-center gap-2">
               <LiveBadge />
             </div>
-            <div className="font-poppins text-2xl font-black uppercase text-white" style={poppins}>{t('weekendLeague.qualifierLive')}</div>
-            <p className="mx-auto mt-1 max-w-xs font-poppins text-[13px] font-semibold text-white/60">
+            <div className="font-poppins text-2xl font-black text-white" style={poppins}>{t('weekendLeague.qualifierLive')}</div>
+            <p className="mx-auto mt-1 max-w-xs font-poppins text-sm font-semibold text-white/70">
               {t('weekendLeague.qualifierLiveBody')}
             </p>
             {onJoin && (
@@ -246,7 +246,7 @@ function PhaseContent({
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={onJoin}
-                  className="mx-auto mt-4 flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green py-3.5 font-poppins text-lg font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90"
+                  className="mx-auto mt-4 flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow py-3.5 font-poppins text-lg font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90"
                 >
                   <Play className="size-5 fill-current" /> {t('weekendLeague.joinGame')}
                 </motion.button>
@@ -254,7 +254,7 @@ function PhaseContent({
                   type="button"
                   onClick={onWatch}
                   hidden={!onWatch}
-                  className="mx-auto mt-2.5 flex items-center justify-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/50 hover:text-white"
+                  className="mx-auto mt-2.5 flex items-center justify-center gap-1.5 font-poppins text-xs font-bold text-white/70 hover:text-white"
                 >
                   <Eye className="size-4" /> {t('weekendLeague.watchLive')}
                 </button>
@@ -262,11 +262,11 @@ function PhaseContent({
             )}
           </div>
         ) : (
-          <div className="rounded-[24px] border-2 border-white/10 p-5 text-center">
-            <div className="font-poppins text-lg font-black uppercase text-white">
+          <div className="rounded-xl border-2 border-line p-5 text-center">
+            <div className="font-poppins text-lg font-black text-white">
               {t('weekendLeague.entryClosedTitle')}
             </div>
-            <p className="mx-auto mt-1 max-w-xs font-poppins text-[13px] font-semibold text-white/60">
+            <p className="mx-auto mt-1 max-w-xs font-poppins text-sm font-semibold text-white/70">
               {t('weekendLeague.entryClosedLiveBody')}
             </p>
             {onWatch && (
@@ -274,7 +274,7 @@ function PhaseContent({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={onWatch}
-                className="mx-auto mt-4 flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green py-3 font-poppins text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90"
+                className="mx-auto mt-4 flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow py-3 font-poppins text-base font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90"
               >
                 <Eye className="size-5" /> {t('weekendLeague.watchLive')}
               </motion.button>
@@ -304,14 +304,14 @@ function PhaseContent({
     return (
       <>
         {wl.qualified ? (
-          <div className="rounded-[24px] bg-brand-cyan/[0.08] p-5 text-center">
+          <div className="rounded-xl bg-raised p-5 text-center">
             <div className="mb-2 flex items-center justify-center gap-2">
               <LiveBadge />
             </div>
-            <div className="font-poppins text-2xl font-black uppercase text-white" style={poppins}>
+            <div className="font-poppins text-2xl font-black text-white" style={poppins}>
               {t('weekendLeague.finalLive')}
             </div>
-            <p className="mx-auto mt-1 max-w-xs font-poppins text-[13px] font-semibold text-white/60">
+            <p className="mx-auto mt-1 max-w-xs font-poppins text-sm font-semibold text-white/70">
               {t('weekendLeague.finalLiveBody', { n: PLAYOFF_CUTOFF })}
             </p>
             {onJoinFinal && (
@@ -320,7 +320,7 @@ function PhaseContent({
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={onJoinFinal}
-                  className="mx-auto mt-4 flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green py-3.5 font-poppins text-lg font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90"
+                  className="mx-auto mt-4 flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow py-3.5 font-poppins text-lg font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90"
                 >
                   <Play className="size-5 fill-current" /> {t('weekendLeague.joinGame')}
                 </motion.button>
@@ -328,7 +328,7 @@ function PhaseContent({
                   type="button"
                   onClick={onWatch}
                   hidden={!onWatch}
-                  className="mx-auto mt-2.5 flex items-center justify-center gap-1.5 font-poppins text-[12px] font-bold uppercase tracking-widest text-white/50 hover:text-white"
+                  className="mx-auto mt-2.5 flex items-center justify-center gap-1.5 font-poppins text-xs font-bold text-white/70 hover:text-white"
                 >
                   <Eye className="size-4" /> {t('weekendLeague.watchLive')}
                 </button>
@@ -336,11 +336,11 @@ function PhaseContent({
             )}
           </div>
         ) : (
-          <div className="rounded-[24px] border-2 border-white/10 p-5 text-center">
-            <div className="font-poppins text-lg font-black uppercase text-white">
+          <div className="rounded-xl border-2 border-line p-5 text-center">
+            <div className="font-poppins text-lg font-black text-white">
               {t('weekendLeague.notInFinal')}
             </div>
-            <p className="mx-auto mt-1 max-w-xs font-poppins text-[13px] font-semibold text-white/60">
+            <p className="mx-auto mt-1 max-w-xs font-poppins text-sm font-semibold text-white/70">
               {t('weekendLeague.notInFinalBody', { n: PLAYOFF_CUTOFF })}
             </p>
             {onWatch && (
@@ -348,7 +348,7 @@ function PhaseContent({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={onWatch}
-                className="mx-auto mt-4 flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-green py-3 font-poppins text-base font-black uppercase tracking-wide text-white transition-colors hover:bg-brand-green/90"
+                className="mx-auto mt-4 flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-yellow py-3 font-poppins text-base font-black text-play-ink transition-colors hover:bg-brand-yellow-deep/90"
               >
                 <Eye className="size-5" /> {t('weekendLeague.watchLive')}
               </motion.button>

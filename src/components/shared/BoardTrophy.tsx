@@ -5,7 +5,7 @@ import { Trophy } from "lucide-react";
 
 import { useLocale } from "@/contexts/LocaleContext";
 import { cn } from "@/lib/utils";
-import { BoardBadge, boardName } from "@/features/leaderboard/components/BoardBadge";
+import { BoardBadge, useBoardName } from "@/features/leaderboard/components/BoardBadge";
 
 const MEDAL: Record<1 | 2 | 3, string> = { 1: "#FFD700", 2: "#C7CBD1", 3: "#CD7F32" };
 
@@ -24,8 +24,8 @@ export function parseBoardTrophySlug(eventSlug: string): BoardTrophySlug | null 
 }
 
 function useTrophyTitle(trophy: BoardTrophySlug, place: number) {
-  const { t, locale } = useLocale();
-  const name = boardName(trophy.kind, trophy.key, locale);
+  const { t } = useLocale();
+  const name = useBoardName(trophy.kind)(trophy.kind, trophy.key);
   return {
     title: trophy.kind === "club"
       ? t("leaderboard.trophyClubTitle", { rank: place, name })
@@ -40,18 +40,18 @@ export function BoardTrophyCard({ trophy, place, flat = false }: { trophy: Board
   const { title, season } = useTrophyTitle(trophy, place);
   return (
     <div
-      className={cn("relative flex items-center gap-3 overflow-hidden rounded-[14px] px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3", flat ? "border bg-transparent" : "border-2 bg-surface-card")}
+      className={cn("relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3", flat ? "border bg-transparent" : "border-2 bg-surface-card")}
       style={{ borderColor: MEDAL[place] }}
     >
       <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-black/40 sm:size-14">
-        <BoardBadge kind={trophy.kind} value={trophy.key} className={trophy.kind === "club" ? "size-7 sm:size-9" : "text-[22px] sm:text-[28px]"} />
+        <BoardBadge kind={trophy.kind} value={trophy.key} className={trophy.kind === "club" ? "size-7 sm:size-9" : "text-xl sm:text-3xl"} />
         <Trophy className="absolute -bottom-1 -right-1 size-5 rounded-full bg-black p-0.5" style={{ color: MEDAL[place] }} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="font-poppins text-[12.5px] font-bold uppercase leading-tight sm:text-base" style={{ color: MEDAL[place] }}>
+        <div className="font-poppins text-xs font-bold leading-tight sm:text-base" style={{ color: MEDAL[place] }}>
           {title}
         </div>
-        <div className="mt-0.5 font-poppins text-[10.5px] font-semibold text-white/55 sm:text-[12px]">{season}</div>
+        <div className="mt-0.5 font-poppins text-xs font-semibold text-white/70 sm:text-xs">{season}</div>
       </div>
     </div>
   );
@@ -77,16 +77,16 @@ export function BoardTrophyUnlockOverlay({
         className={cn("w-full max-w-sm rounded-2xl border-2 bg-popover p-6 text-center font-fun")}
         style={{ borderColor: MEDAL[place] }}
       >
-        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white/60">{t("leaderboard.trophyUnlocked")}</p>
+        <p className="text-xs font-black text-white/70">{t("leaderboard.trophyUnlocked")}</p>
         <div className="mx-auto mt-4 flex size-24 items-center justify-center rounded-full bg-black/50" style={{ boxShadow: `0 0 40px ${MEDAL[place]}55` }}>
-          <BoardBadge kind={trophy.kind} value={trophy.key} className={trophy.kind === "club" ? "size-16" : "text-[52px]"} />
+          <BoardBadge kind={trophy.kind} value={trophy.key} className={trophy.kind === "club" ? "size-16" : "text-6xl"} />
         </div>
-        <p className="mt-4 font-poppins text-xl font-bold uppercase leading-tight" style={{ color: MEDAL[place] }}>{title}</p>
-        <p className="mt-1 text-xs font-bold uppercase tracking-wide text-white/55">{season}</p>
+        <p className="mt-4 font-poppins text-xl font-bold leading-tight" style={{ color: MEDAL[place] }}>{title}</p>
+        <p className="mt-1 text-xs font-bold text-white/70">{season}</p>
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 w-full rounded-lg bg-brand-yellow py-3 text-sm font-black uppercase tracking-wide text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="mt-6 w-full rounded-lg bg-brand-yellow py-3 text-sm font-black text-black transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
         >
           {t("leaderboard.trophyCollect")}
         </button>

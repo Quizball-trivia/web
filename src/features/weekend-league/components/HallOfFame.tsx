@@ -40,7 +40,7 @@ function Medals({
       {cells.map(([count, icon], i) => (
         <span
           key={icon}
-          className={`flex items-center gap-0.5 text-[13px] ${count > 0 ? 'text-white' : 'text-white/25'}`}
+          className={`flex items-center gap-0.5 text-sm ${count > 0 ? 'text-white' : 'text-white/50'}`}
           style={poppins}
         >
           <span className={count > 0 ? '' : 'grayscale opacity-50'} aria-hidden>{icon}</span>
@@ -73,19 +73,19 @@ export function HallOfFame({ data }: { data?: WlHallOfFameResponse }) {
       return (
         <section aria-busy="true" className="space-y-2.5">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[76px] animate-pulse rounded-[16px] bg-white/[0.04]" />
+            <div key={i} className="h-[76px] animate-pulse rounded-xl bg-line/30" />
           ))}
         </section>
       );
     }
     if (query.isError) {
       return (
-        <section className="rounded-[16px] bg-white/[0.04] px-4 py-5 text-center">
-          <p className="text-[13px] text-white/60" style={poppins}>{t('weekendLeague.hofError')}</p>
+        <section className="rounded-xl bg-line/30 px-4 py-5 text-center">
+          <p className="text-sm text-white/70" style={poppins}>{t('weekendLeague.hofError')}</p>
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="mt-2.5 rounded-full bg-white/[0.08] px-4 py-1.5 text-[12px] uppercase text-white/70 hover:text-white"
+            className="mt-2.5 rounded-full bg-line/50 px-4 py-1.5 text-xs text-white/70 hover:text-white"
             style={poppins}
           >
             {t('weekendLeague.hofRetry')}
@@ -107,7 +107,7 @@ export function HallOfFame({ data }: { data?: WlHallOfFameResponse }) {
     <section>
       <div className="mb-3 flex items-center justify-center gap-2">
         <Trophy className="size-5 text-brand-gold" />
-        <h2 className="text-lg uppercase tracking-wide text-white" style={poppins}>
+        <h2 className="text-lg text-white" style={poppins}>
           {t('weekendLeague.hofTitle')}
         </h2>
       </div>
@@ -118,8 +118,8 @@ export function HallOfFame({ data }: { data?: WlHallOfFameResponse }) {
             key={tb.key}
             type="button"
             onClick={() => setTab(tb.key)}
-            className={`rounded-full px-3.5 py-1.5 text-[12px] uppercase tracking-wide transition-colors ${
-              tab === tb.key ? 'bg-brand-green text-white' : 'bg-white/[0.06] text-white/50 hover:text-white'
+            className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${
+              tab === tb.key ? 'bg-white text-black' : 'bg-line/30 text-white/70 hover:text-white'
             }`}
             style={poppins}
           >
@@ -131,28 +131,28 @@ export function HallOfFame({ data }: { data?: WlHallOfFameResponse }) {
       {tab === 'editions' ? (
         <div className="space-y-2.5">
           {hof.editions.map((edition) => (
-            <div key={edition.week_key} className="rounded-[16px] bg-white/[0.04] px-4 py-3">
+            <div key={edition.week_key} className="rounded-xl bg-line/30 px-4 py-3">
               <div className="mb-2 flex items-baseline justify-between">
-                <span className="text-[13px] uppercase text-white" style={poppins}>
+                <span className="text-sm text-white" style={poppins}>
                   {editionLabel(edition.week_key, locale, currentYear)}
                 </span>
-                <span className="text-[11px] text-white/40" style={poppins}>
+                <span className="text-xs text-white/50" style={poppins}>
                   {t('weekendLeague.hofEntrants', { count: edition.entrants.toLocaleString(intlLocale(locale)) })}
                 </span>
               </div>
               <ol className="space-y-1">
                 {edition.podium.map((p) => (
                   <li key={p.rank} className="flex items-center gap-2.5">
-                    <span className={`w-5 shrink-0 text-center text-[14px] ${MEDAL_TINT[p.rank - 1]}`}>
+                    <span className={`w-5 shrink-0 text-center text-sm ${MEDAL_TINT[p.rank - 1]}`}>
                       {p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : '🥉'}
                     </span>
                     <span
-                      className={`min-w-0 flex-1 truncate text-[14px] ${p.rank === 1 ? 'text-white' : 'text-white/70'}`}
+                      className={`min-w-0 flex-1 truncate text-sm ${p.rank === 1 ? 'text-white' : 'text-white/70'}`}
                       style={poppins}
                     >
                       {p.nickname ?? '—'}
                     </span>
-                    <span className="shrink-0 text-[13px] tabular-nums text-white/50" style={poppins}>
+                    <span className="shrink-0 text-sm tabular-nums text-white/70" style={poppins}>
                       {p.points.toLocaleString(intlLocale(locale))}
                     </span>
                   </li>
@@ -162,16 +162,16 @@ export function HallOfFame({ data }: { data?: WlHallOfFameResponse }) {
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[16px] bg-white/[0.04]">
+        <div className="overflow-hidden rounded-xl bg-line/30">
           {hof.all_time.map((row, i) => (
             <div
               key={`${row.nickname}-${i}`}
               className="flex items-center gap-3 px-4 py-2.5 [&+&]:border-t [&+&]:border-white/[0.06]"
             >
-              <span className="w-5 shrink-0 text-center text-[13px] tabular-nums text-white/40" style={poppins}>
+              <span className="w-5 shrink-0 text-center text-sm tabular-nums text-white/50" style={poppins}>
                 {i + 1}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[14px] text-white" style={poppins}>
+              <span className="min-w-0 flex-1 truncate text-sm text-white" style={poppins}>
                 {row.nickname ?? '—'}
               </span>
               <Medals gold={row.gold} silver={row.silver} bronze={row.bronze} labels={medalLabels} />

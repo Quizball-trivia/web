@@ -58,13 +58,13 @@ export function Auction2TransferWindow({
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border-2 border-brand-yellow/60 bg-surface-page-alt/95 p-3 sm:p-4" aria-label={c.title}>
+    <section className="flex flex-col gap-3 rounded-xl border-2 border-line bg-surface-page-alt/95 p-3 sm:p-4" aria-label={c.title}>
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-yellow text-black" aria-hidden="true">
           <ArrowLeftRight className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base uppercase leading-tight text-white" style={{ ...poppins, fontWeight: 900 }}>{c.title}</h2>
+          <h2 className="text-base leading-tight text-white" style={{ ...poppins, fontWeight: 700 }}>{c.title}</h2>
           <p className="mt-0.5 text-xs leading-snug text-white/70" style={poppins}>{c.hint}</p>
         </div>
       </div>
@@ -72,42 +72,42 @@ export function Auction2TransferWindow({
       {refused && <p className="rounded-xl bg-brand-red/15 px-3 py-2 text-sm text-white" style={poppins} role="alert">{c.refused}</p>}
 
       {offer ? (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-line/30 px-3 py-2">
           <span className="flex min-w-0 items-center gap-2 text-sm text-white" style={poppins}>
             <Search className="size-4 shrink-0 text-brand-yellow" aria-hidden="true" />
             <span className="truncate">{offer.club}</span>
-            <span className="shrink-0 text-white/60">{offer.season}</span>
+            <span className="shrink-0 text-white/70">{offer.season}</span>
           </span>
           <span className="shrink-0 text-xs tabular-nums text-brand-yellow" style={poppins}>{fill(c.money, { amount: formatMoney(money) })}</span>
         </div>
       ) : (
-        <p className="rounded-xl bg-white/5 px-3 py-2 text-center text-sm text-white/70" style={poppins}>{c.noOffer}</p>
+        <p className="rounded-xl bg-line/30 px-3 py-2 text-center text-sm text-white/70" style={poppins}>{c.noOffer}</p>
       )}
 
       {offer && pick && pick !== 'none' && pick.out && (
-        <div className="flex flex-col gap-2 rounded-xl border-2 border-brand-green/60 bg-brand-green/10 p-3" role="status">
+        <div className="flex flex-col gap-2 rounded-xl bg-raised p-3" role="status">
           <p className="text-sm text-white" style={poppins}>{fill(c.picked, { in: pick.in.name, out: pick.out.name, fee: formatMoney(pick.in.fee) })}</p>
-          <button type="button" onClick={() => setPick(null)} className="self-start rounded-lg bg-white/10 px-3 py-1.5 text-xs uppercase text-white transition hover:bg-white/15" style={poppins}>{c.change}</button>
+          <button type="button" onClick={() => setPick(null)} className="self-start rounded-lg bg-line/50 px-3 py-1.5 text-xs text-white transition hover:bg-line/80" style={poppins}>{c.change}</button>
         </div>
       )}
       {pick === 'none' && (
-        <div className="flex flex-col gap-2 rounded-xl bg-white/5 p-3" role="status">
-          <p className="text-sm text-white/80" style={poppins}>{c.skipped}</p>
-          {offer && <button type="button" onClick={() => setPick(null)} className="self-start rounded-lg bg-white/10 px-3 py-1.5 text-xs uppercase text-white transition hover:bg-white/15" style={poppins}>{c.change}</button>}
+        <div className="flex flex-col gap-2 rounded-xl bg-line/30 p-3" role="status">
+          <p className="text-sm text-white/70" style={poppins}>{c.skipped}</p>
+          {offer && <button type="button" onClick={() => setPick(null)} className="self-start rounded-lg bg-line/50 px-3 py-1.5 text-xs text-white transition hover:bg-line/80" style={poppins}>{c.change}</button>}
         </div>
       )}
 
       {offer && pick && pick !== 'none' && !pick.out && (
         // Step two: who makes way. Only the men of a line the newcomer plays.
         <div className="flex flex-col gap-2">
-          <p className="text-xs uppercase text-white/70" style={poppins}>{fill(c.pickOut, { name: pick.in.name })}</p>
+          <p className="text-xs text-white/70" style={poppins}>{fill(c.pickOut, { name: pick.in.name })}</p>
           <ul className="flex flex-col gap-1.5">
             {ownIn(pick.in.lines).map((footballer) => (
               <li key={footballer.id}>
                 <button
                   type="button"
                   onClick={() => choose(pick.in, footballer)}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-left text-sm text-white transition hover:bg-white/10"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-line/30 px-3 py-2 text-left text-sm text-white transition hover:bg-line/50"
                   style={poppins}
                 >
                   <PositionBadge position={footballer.positionGroup} small />
@@ -117,13 +117,13 @@ export function Auction2TransferWindow({
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setPick(null)} className="self-start rounded-lg bg-white/10 px-3 py-1.5 text-xs uppercase text-white transition hover:bg-white/15" style={poppins}>{c.change}</button>
+          <button type="button" onClick={() => setPick(null)} className="self-start rounded-lg bg-line/50 px-3 py-1.5 text-xs text-white transition hover:bg-line/80" style={poppins}>{c.change}</button>
         </div>
       )}
 
       {offer && pick === null && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs uppercase text-white/70" style={poppins}>{c.pickPlayer}</p>
+          <p className="text-xs text-white/70" style={poppins}>{c.pickPlayer}</p>
           <ul className="flex max-h-[44vh] flex-col gap-1.5 overflow-y-auto pr-1">
             {offer.players.map((player) => {
               const dear = player.fee > money;
@@ -134,7 +134,7 @@ export function Auction2TransferWindow({
                     disabled={dear}
                     onClick={() => setPick({ in: player, out: null })}
                     aria-label={`${player.name}, ${player.rating}, ${dear ? c.tooDear : fill(c.signFor, { fee: formatMoney(player.fee) })}`}
-                    className="flex min-h-12 w-full items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-left text-white transition hover:bg-white/10 disabled:opacity-50 disabled:hover:bg-white/5"
+                    className="flex min-h-12 w-full items-center gap-2 rounded-xl bg-line/30 px-3 py-2 text-left text-white transition hover:bg-line/50 disabled:opacity-50 disabled:hover:bg-line/30"
                     style={poppins}
                   >
                     <RatingChip rating={player.rating} size="sm" />
@@ -144,7 +144,7 @@ export function Auction2TransferWindow({
                       </span>
                       <span className="mt-0.5 flex items-center gap-1">
                         {player.lines.map((line) => <PositionBadge key={line} position={line} small />)}
-                        <span className="ms-1 text-[11px] text-white/60">{fill(c.apps, { apps: player.apps, goals: player.goals })}</span>
+                        <span className="ms-1 text-xs text-white/70">{fill(c.apps, { apps: player.apps, goals: player.goals })}</span>
                       </span>
                     </span>
                     <span className={`shrink-0 text-right text-xs tabular-nums ${dear ? 'text-brand-red' : 'text-brand-yellow'}`}>
@@ -155,11 +155,11 @@ export function Auction2TransferWindow({
               );
             })}
           </ul>
-          <button type="button" onClick={skip} className="min-h-11 rounded-xl border-2 border-white/15 px-3 text-sm uppercase text-white transition hover:bg-white/10" style={poppins}>{c.skip}</button>
+          <button type="button" onClick={skip} className="min-h-11 rounded-xl border-2 border-line px-3 text-sm text-white transition hover:bg-line/50" style={poppins}>{c.skip}</button>
         </div>
       )}
 
-      <p className="text-[11px] leading-snug text-white/55" style={poppins}>{c.rule}</p>
+      <p className="text-xs leading-snug text-white/70" style={poppins}>{c.rule}</p>
     </section>
   );
 }
@@ -172,8 +172,8 @@ export function Auction2TransferNews({ state }: { state: Auction2State }) {
   if (!deals) return null;
   const nameOf = (seatId: string) => state.seats.find((seat) => seat.seatId === seatId)?.displayName ?? '';
   return (
-    <section className="rounded-[20px] border-2 border-white/10 bg-surface-page-alt/95 p-3" aria-label={c.news}>
-      <h3 className="mb-2 flex items-center gap-2 text-sm uppercase text-white" style={{ ...poppins, fontWeight: 900 }}>
+    <section className="rounded-xl border-2 border-line bg-surface-page-alt/95 p-3" aria-label={c.news}>
+      <h3 className="mb-2 flex items-center gap-2 text-sm text-white" style={{ ...poppins, fontWeight: 700 }}>
         <ArrowLeftRight className="size-4 text-brand-yellow" aria-hidden="true" />
         {c.news}
       </h3>
@@ -182,8 +182,8 @@ export function Auction2TransferNews({ state }: { state: Auction2State }) {
       ) : (
         <ul className="flex flex-col gap-1.5">
           {deals.map((deal) => (
-            <li key={deal.seatId} className="flex flex-col rounded-xl bg-white/5 px-3 py-2" style={poppins}>
-              <span className="text-xs text-white/60">{nameOf(deal.seatId)} · {deal.club} {deal.season}</span>
+            <li key={deal.seatId} className="flex flex-col rounded-xl bg-line/30 px-3 py-2" style={poppins}>
+              <span className="text-xs text-white/70">{nameOf(deal.seatId)} · {deal.club} {deal.season}</span>
               <span className="text-sm text-white">{fill(c.dealLine, { in: deal.in.name, out: deal.out.name, fee: formatMoney(deal.fee) })}</span>
             </li>
           ))}

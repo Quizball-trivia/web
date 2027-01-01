@@ -127,14 +127,14 @@ export function StreakLab() {
       <StreakSheetHost demo streak={liveSheet?.mode === "freeze" ? variants.freeze : variants[sheetVariant]} coins={1200} />
       {closed && (
         <div className="flex min-h-dvh items-center justify-center">
-          <button type="button" className="rounded-full bg-white/10 px-5 py-2.5 font-poppins text-sm font-bold" onClick={() => { setRun((n) => n + 1); setClosed(false); }}>Replay</button>
+          <button type="button" className="rounded-full bg-line/50 px-5 py-2.5 font-poppins text-sm font-bold" onClick={() => { setRun((n) => n + 1); setClosed(false); }}>Replay</button>
         </div>
       )}
       <nav className="fixed left-1/2 top-12 z-[100] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap justify-center gap-1 rounded-full bg-black/60 px-1.5 py-1 backdrop-blur" data-streak-lab-nav>
         {STATES.map((s) => (
-          <button key={s} type="button" onClick={() => go(s)} className={cn("rounded-full px-2 py-0.5 font-poppins text-[10px] font-bold uppercase", s === state ? "bg-brand-yellow text-black" : "bg-white/10 text-white/70")}>{s}</button>
+          <button key={s} type="button" onClick={() => go(s)} className={cn("rounded-full px-2 py-0.5 font-poppins text-xs font-bold", s === state ? "bg-white text-black" : "bg-line/50 text-white/70")}>{s}</button>
         ))}
-        <button type="button" onClick={() => { setRun((n) => n + 1); setClosed(false); }} className="rounded-full bg-white/10 px-2 py-0.5 font-poppins text-[10px] font-bold uppercase text-white/70">↻</button>
+        <button type="button" onClick={() => { setRun((n) => n + 1); setClosed(false); }} className="rounded-full bg-line/50 px-2 py-0.5 font-poppins text-xs font-bold text-white/70">↻</button>
       </nav>
     </div>
   );
@@ -146,15 +146,15 @@ function Surfaces({ streak, onSheet }: { streak: StreakState; onSheet: (variant:
   return (
     <div className="mx-auto max-w-4xl space-y-10 px-4 pb-24 pt-8">
       <section>
-        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Flame moods</h2>
+        <h2 className="mb-4 font-poppins text-sm font-bold text-white/70">Flame moods</h2>
         <div className="flex flex-wrap items-end gap-8">
           {(["lit", "dim", "frozen", "gold", "out"] as const).map((m) => (
-            <div key={m} className="flex flex-col items-center gap-2"><StreakFlame mood={m} size={72} /><span className="text-[11px] uppercase text-white/50">{m}</span></div>
+            <div key={m} className="flex flex-col items-center gap-2"><StreakFlame mood={m} size={72} /><span className="text-xs text-white/70">{m}</span></div>
           ))}
         </div>
       </section>
       <section>
-        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Week (form guide)</h2>
+        <h2 className="mb-4 font-poppins text-sm font-bold text-white/70">Week (form guide)</h2>
         <div className="space-y-4">
           <StreakWeek week={week(all)} size="lg" />
           <StreakWeek week={week(["win", "win", "win", "today", "future", "future", "future"])} atRisk />
@@ -162,20 +162,20 @@ function Surfaces({ streak, onSheet }: { streak: StreakState; onSheet: (variant:
         </div>
       </section>
       <section>
-        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Evening card (Play page)</h2>
+        <h2 className="mb-4 font-poppins text-sm font-bold text-white/70">Evening card (Play page)</h2>
         <div className="max-w-2xl space-y-2" data-streak-lab-risk>
           <StreakRiskCard streak={streak} />
           <StreakRiskCard streak={{ ...streak, freezes: 0 }} />
         </div>
       </section>
       <section>
-        <h2 className="mb-4 font-poppins text-sm font-bold uppercase tracking-widest text-white/50">Your streak (sheet from the Play page flame)</h2>
+        <h2 className="mb-4 font-poppins text-sm font-bold text-white/70">Your streak (sheet from the Play page flame)</h2>
         <div className="mb-4 flex flex-wrap gap-2">
           {(["view", "full", "repair", "freeze"] as const).map((v) => (
-            <button key={v} type="button" onClick={() => onSheet(v)} className="rounded-full bg-white/10 px-4 py-2 font-poppins text-[12px] font-bold uppercase" data-streak-lab-sheet={v}>Open sheet: {v}</button>
+            <button key={v} type="button" onClick={() => onSheet(v)} className="rounded-full bg-line/50 px-4 py-2 font-poppins text-xs font-bold " data-streak-lab-sheet={v}>Open sheet: {v}</button>
           ))}
         </div>
-        <div className="max-w-md rounded-[24px] border border-white/10 bg-brand-blue p-4"><StreakPanel streak={streak} coins={1200} demo /></div>
+        <div className="max-w-md rounded-xl border border-line bg-brand-blue p-4"><StreakPanel streak={streak} coins={1200} demo /></div>
       </section>
     </div>
   );

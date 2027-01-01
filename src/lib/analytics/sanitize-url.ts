@@ -12,6 +12,9 @@ const SENSITIVE_PARAM_KEYS = new Set([
   'provider_token',
   'refresh_token',
   'reset_token',
+  // A Stripe checkout's id, in the address a payment returns to.
+  'session',
+  'session_id',
   'state',
   'token',
 ]);
@@ -25,6 +28,13 @@ const URL_PROPERTY_KEY_PARTS = [
   'returnurl',
   'url',
 ];
+
+// A room's code opens the room, in a page address, inside a redirect (encoded) or in the lookup's own address.
+const INVITE_CODE = /((?:\/|%2F)(?:friend(?:\/|%2F)room|lobbies(?:\/|%2F)invite)(?:\/|%2F))(?!new(?![\w-]))[\w-]+/gi;
+
+export function maskInviteCode(value: string): string {
+  return value.replace(INVITE_CODE, '$1***');
+}
 
 function isSensitiveParamKey(key: string): boolean {
   const normalized = key.toLowerCase();
@@ -81,8 +91,9 @@ function hashContainsSensitiveParams(hash: string): boolean {
     lower.includes('otp=');
 }
 
-export function sanitizeAnalyticsUrl(value: string): string {
-  if (!value) return value;
+export function sanitizeAnalyticsUrl(input: string): string {
+  if (!input) return input;
+  const value = maskInviteCode(input);
 
   const isAbsolute = /^[a-z][a-z\d+.-]*:/i.test(value);
   const base = typeof window !== 'undefined' ? window.location.origin : 'https://quizball.io';
@@ -132,7 +143,7 @@ export function sanitizeAnalyticsProperties<T extends Properties | undefined>(pr
       sanitized[key] = sanitizeAnalyticsUrl(value);
       continue;
     }
-    sanitized[key] = value;
+    sanitized[key] = typeof value === 'string' ? maskInviteCode(value) : value;
   }
 
   return sanitized as T;

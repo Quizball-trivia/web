@@ -1,19 +1,34 @@
 'use client';
 
-import { CalendarX } from 'lucide-react';
+import Link from 'next/link';
+import { Play } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import { liveEventCopy } from './liveEvent.copy';
+import { PlayNext } from '@/features/play/season3/PlayNext';
+import { skyShotCopy } from '@/features/sky-shot/skyShot.copy';
+import { trackPlayCardClicked } from '@/lib/analytics/game-events';
+import { STORAGE_KEYS, storage } from '@/utils/storage';
 
-/** The Events tab when nothing is on: a neutral card (no show branding, so non-Georgian users never see ორშაბათობა). */
+/** The Events tab when nothing is on: what can be played today instead (no show branding, so non-Georgian users never see ორშაბათობა). */
 export function NoLiveEvent() {
-  const { locale } = useLocale();
-  const copy = liveEventCopy(locale);
+  const { locale, t } = useLocale();
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-10">
-      <section className="rounded-[20px] border-2 border-white/10 bg-surface-card-deep px-6 py-8 text-center">
-        <CalendarX className="mx-auto size-10 text-white/50" aria-hidden />
-        <div className="mt-3 font-poppins text-base font-black uppercase text-white">{copy.noEvent}</div>
-      </section>
+    <div className="mx-auto w-full max-w-xl px-4 py-6 font-poppins text-white" data-no-live-event>
+      <p className="text-sm font-semibold text-white/70">{t('playSeason3.noLiveEvent')}</p>
+      <h1 className="mt-1 text-2xl font-black leading-tight">{t('playSeason3.onToday')}</h1>
+      <Link href="/sky-shot" onClick={() => {
+        trackPlayCardClicked({ slug: 'sky-shot', group: 'daily', destination: 'quick_play' });
+        storage.set(STORAGE_KEYS.LOCALE, locale);
+      }}
+        className="relative isolate mt-4 block overflow-hidden rounded-xl bg-surface-card-deep p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow">
+        <span className="absolute inset-0 -z-10 bg-[url(/assets/play-redesign/matchday/flat/longshot.webp)] bg-cover bg-right rtl:-scale-x-100" aria-hidden />
+        <span className="absolute inset-0 -z-10 bg-gradient-to-r from-surface-page-alt via-surface-page-alt/85 to-transparent rtl:bg-gradient-to-l" aria-hidden />
+        <span className="block max-w-[62%]">
+          <b className="block text-2xl font-black leading-none">{t('playSeason3.longshotTitle', { title: skyShotCopy(locale).brand.join('') })}</b>
+          <span className="mt-2 block text-sm font-medium text-white">{t('playSeason3.questionsToday')}</span>
+          <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-yellow px-5 text-sm font-black text-black"><Play className="size-4" fill="currentColor" aria-hidden />{t('playSeason3.play')}</span>
+        </span>
+      </Link>
+      <PlayNext className="mt-6" title={t('playSeason3.rankedGames')} />
     </div>
   );
 }

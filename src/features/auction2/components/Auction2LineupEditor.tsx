@@ -29,18 +29,18 @@ function Chip({ footballer, slot, lifted = false, picked = false }: { footballer
         <FootballerPhoto footballer={footballer} size={44} className={picked ? 'ring-4 ring-brand-yellow' : penalty > 0 ? 'ring-2 ring-brand-red' : 'ring-2 ring-white/90'} />
         {played !== null && <span className="absolute -bottom-1 -right-2"><RatingChip rating={played} size="sm" /></span>}
         {penalty > 0 && (
-          <span className="absolute -right-2.5 -top-1.5 rounded-md bg-brand-red px-1 text-[9px] leading-4 text-white shadow" style={poppins}>−{penalty}</span>
+          <span className="absolute -right-2.5 -top-1.5 rounded-md bg-brand-red px-1 text-xs leading-4 text-play-ink shadow" style={poppins}>−{penalty}</span>
         )}
         <span className="absolute -left-1.5 -top-1"><VersionMark version={footballer.version} /></span>
       </div>
-      <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-[10px] text-white" style={poppins}>{shortName(footballer.name)}</span>
-      <span className={`mt-0.5 rounded px-1 text-[8px] uppercase leading-3 text-white ${penalty > 0 ? 'bg-brand-red/90' : 'bg-black/40'}`} style={poppins}>
+      <span className="mt-1 w-full truncate pb-[0.25em] -mb-[0.25em] rounded bg-black/55 px-1 text-center text-xs text-white" style={poppins}>{shortName(footballer.name)}</span>
+      <span className={`mt-0.5 rounded px-1 text-xs leading-3 text-white ${penalty > 0 ? 'bg-brand-red/90' : 'bg-black/40'}`} style={poppins}>
         {moved ? `${footballer.position} → ${slot.slot}` : slot.slot}
       </span>
       {others.length > 0 && (
         <span className="mt-0.5 flex max-w-full flex-wrap justify-center gap-0.5" data-testid="lineup-alt-positions">
           {others.map((position) => (
-            <span key={position} className="rounded border border-white/45 bg-black/25 px-1 text-[8px] uppercase leading-3 text-white/90" style={poppins}>{position}</span>
+            <span key={position} className="rounded bg-black/25 px-1 text-xs leading-3 text-white" style={poppins}>{position}</span>
           ))}
         </span>
       )}
@@ -136,7 +136,7 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
             aria-checked={name === formation}
             disabled={disabled}
             onClick={() => { setPicked(null); if (name !== formation) onChange(name, arrangeLineup(order, name)); }}
-            className={`rounded-full border px-2.5 py-1 text-[11px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${name === formation ? 'border-brand-yellow bg-brand-yellow text-black' : 'border-white/20 bg-black/30 text-white/80 hover:border-white/50'} ${disabled ? 'opacity-60' : ''}`}
+            className={`rounded-full border px-2.5 py-1 text-xs tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${name === formation ? 'border-white bg-white text-black' : 'border-line bg-black/30 text-white/70 hover:border-line'} ${disabled ? 'opacity-60' : ''}`}
             style={poppins}
           >
             {name}
@@ -147,7 +147,7 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
           type="button"
           disabled={disabled}
           onClick={() => { setPicked(null); onChange(formation, best); }}
-          className={`flex items-center gap-1 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[11px] text-white/80 transition hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${disabled ? 'opacity-60' : ''}`}
+          className={`flex items-center gap-1 rounded-full border border-line bg-black/30 px-2.5 py-1 text-xs text-white/70 transition hover:border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow ${disabled ? 'opacity-60' : ''}`}
           style={poppins}
         >
           <Wand2 className="size-3" aria-hidden="true" />
@@ -157,9 +157,9 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragged(null)}>
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl shadow-inner" style={{ backgroundColor: '#2A8334' }} data-testid="lineup-pitch">
           <div className="absolute inset-0" style={{ background: 'repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 12.5%, transparent 12.5% 25%)' }} />
-          <div className="absolute inset-x-0 top-1/2 h-px bg-white/25" />
-          <div className="absolute inset-x-[28%] bottom-0 h-[14%] border border-b-0 border-white/25" />
-          <div className="absolute inset-x-[28%] top-0 h-[14%] border border-t-0 border-white/25" />
+          <div className="absolute inset-x-0 top-1/2 h-px bg-line/80" />
+          <div className="absolute inset-x-[28%] bottom-0 h-[14%] border border-b-0 border-line" />
+          <div className="absolute inset-x-[28%] top-0 h-[14%] border border-t-0 border-line" />
           <div className="absolute inset-0 flex flex-col justify-around py-[3%]">
             {ROWS.map((line) => (
               <div key={line} className="flex items-start justify-around px-[2%]">
@@ -184,7 +184,7 @@ export function Auction2LineupEditor({ formation, order, disabled = false, onCha
           {dragged !== null && order[dragged] ? <Chip footballer={order[dragged]} slot={slots[dragged]} lifted /> : null}
         </DragOverlay>
       </DndContext>
-      {!disabled && <p className="text-center text-[11px] text-white/60" style={poppins}>{t('auction2.lineupHint')}</p>}
+      {!disabled && <p className="text-center text-xs text-white/70" style={poppins}>{t('auction2.lineupHint')}</p>}
     </div>
   );
 }

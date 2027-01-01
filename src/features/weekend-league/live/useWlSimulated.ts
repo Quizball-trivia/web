@@ -421,6 +421,7 @@ export function useWlSimulated(options?: {
     retryNonce: 0,
     snapshotMoneyBudget: null,
     recovering: null,
+    late: [],
   }), [screen, board, st.score, st.ack, step, serverNow, submitAnswer]);
 
   const jumpTo = useCallback((target: SimJumpTarget) => {

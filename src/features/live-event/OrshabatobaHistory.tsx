@@ -9,7 +9,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Trophy, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { getOrshabatobaHistory, getOrshabatobaLeaderboard, type OrshabatobaHistoryResponse } from '@/lib/api/endpoints';
+import { getOrshabatobaLeaderboard, type OrshabatobaHistoryResponse } from '@/lib/api/endpoints';
 import { useAuthStore } from '@/stores/auth.store';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { cn } from '@/lib/utils';
@@ -30,21 +30,11 @@ function todayInGeorgia(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi' }).format(new Date());
 }
 
-export function useOrshabatobaHistory() {
-  return useQuery({
-    queryKey: queryKeys.weekendLeague.orshabatobaHistory(),
-    queryFn: getOrshabatobaHistory,
-    staleTime: 60_000,
-    // The page can stay open across a show night: the finished episode must move into history on its own.
-    refetchInterval: 60_000,
-  });
-}
-
 /** One line for the card and the studio lobby: tonight's or the next episode, and when it airs (22:00 Georgian). */
 export function OrshabatobaNextLine({ next, className }: { next: OrshabatobaHistoryResponse['next']; className?: string }) {
   const tonight = next.event_date === todayInGeorgia();
   return (
-    <p className={cn('mt-2 font-poppins text-[14px] text-white/85', className)}>
+    <p className={cn('mt-2 font-poppins text-sm text-white', className)}>
       <span className="font-bold text-brand-yellow">ორშაბათობა #{next.episode}</span>
       {' · '}{tonight ? 'დღეს' : orshabatobaDate(next.event_date)}, 22:00
     </p>
@@ -64,32 +54,32 @@ export function OrshabatobaPastNights({ editions }: { editions: OrshabatobaHisto
     <section className="mt-6">
       <div className="mb-3 flex items-center justify-center gap-2">
         <Trophy className="size-5 text-brand-gold" aria-hidden />
-        <h2 className="font-poppins text-[17px] font-bold text-white">წინა ორშაბათობები</h2>
+        <h2 className="font-poppins text-base font-bold text-white">წინა ორშაბათობები</h2>
       </div>
       <div className="space-y-2.5">
         {editions.map((e) => (
-          <article key={e.episode} className="rounded-[16px] bg-white/[0.05] px-4 py-3 ring-1 ring-white/[0.06]">
+          <article key={e.episode} className="rounded-xl bg-line/30 px-4 py-3 ring-1 ring-line">
             <div className="mb-2 flex items-baseline justify-between gap-3">
-              <span className="font-poppins text-[15px] font-bold text-white">ორშაბათობა #{e.episode}</span>
-              <span className="flex shrink-0 items-center gap-1 font-poppins text-[12px] text-white/50">
+              <span className="font-poppins text-base font-bold text-white">ორშაბათობა #{e.episode}</span>
+              <span className="flex shrink-0 items-center gap-1 font-poppins text-xs text-white/70">
                 {orshabatobaDate(e.event_date)} · <Users className="size-3.5" aria-hidden /> {e.players}
               </span>
             </div>
             <ol className="space-y-1">
               {e.podium.map((p) => (
                 <li key={p.rank} className="flex items-center gap-2.5">
-                  <span className="w-5 shrink-0 text-center text-[15px]" aria-label={`${p.rank} ადგილი`}>{MEDAL[p.rank - 1]}</span>
-                  <span className={cn('min-w-0 flex-1 truncate font-poppins text-[14px]', p.rank === 1 ? 'font-bold text-white' : 'text-white/75')}>
+                  <span className="w-5 shrink-0 text-center text-base" aria-label={`${p.rank} ადგილი`}>{MEDAL[p.rank - 1]}</span>
+                  <span className={cn('min-w-0 flex-1 truncate font-poppins text-sm', p.rank === 1 ? 'font-bold text-white' : 'text-white/70')}>
                     {p.nickname ?? '—'}
                   </span>
-                  <span className="shrink-0 font-poppins text-[13px] tabular-nums text-white/50">{p.points} ქულა</span>
+                  <span className="shrink-0 font-poppins text-sm tabular-nums text-white/70">{p.points} ქულა</span>
                 </li>
               ))}
             </ol>
             <button
               type="button"
               onClick={(ev) => { opener.current = ev.currentTarget; setOpen(e); }}
-              className="mt-2.5 flex w-full items-center justify-center gap-1 rounded-[12px] bg-white/[0.07] py-2.5 font-poppins text-[13px] font-semibold text-white/85 transition-colors hover:bg-white/[0.12] hover:text-white"
+              className="mt-2.5 flex w-full items-center justify-center gap-1 rounded-xl bg-line/50 py-2.5 font-poppins text-sm font-semibold text-white transition-colors hover:bg-line/50 hover:text-white"
             >
               სრული ლიდერბორდი <ChevronRight className="size-4" aria-hidden />
             </button>
@@ -119,26 +109,26 @@ function FullBoard({ edition, onCloseAutoFocus }: {
   return (
     <DialogContent
       onCloseAutoFocus={onCloseAutoFocus}
-      className="flex max-h-[min(85dvh,720px)] flex-col gap-0 overflow-hidden border-white/10 bg-game-stadium-night p-0 text-white sm:max-w-md">
-      <div className="border-b border-white/10 px-5 pb-3 pt-5 pr-12">
-        <DialogTitle className="font-poppins text-[18px] font-bold">ორშაბათობა #{edition.episode}</DialogTitle>
-        <DialogDescription className="mt-1 font-poppins text-[13px] text-white/55">
+      className="flex max-h-[min(85dvh,720px)] flex-col gap-0 overflow-hidden border-line bg-game-stadium-night p-0 text-white sm:max-w-md">
+      <div className="border-b border-line px-5 pb-3 pt-5 pr-12">
+        <DialogTitle className="font-poppins text-xl font-bold">ორშაბათობა #{edition.episode}</DialogTitle>
+        <DialogDescription className="mt-1 font-poppins text-sm text-white/70">
           {orshabatobaDate(edition.event_date)} · {edition.players} მოთამაშე
         </DialogDescription>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
         {board.isLoading && (
           <div className="space-y-1.5 py-1" aria-busy="true">
-            {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-10 animate-pulse rounded-[10px] bg-white/[0.05]" />)}
+            {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-line/30" />)}
           </div>
         )}
         {board.isError && (
           <div className="py-8 text-center">
-            <p className="font-poppins text-[14px] text-white/60">ლიდერბორდი ვერ ჩაიტვირთა.</p>
+            <p className="font-poppins text-sm text-white/70">ლიდერბორდი ვერ ჩაიტვირთა.</p>
             <button
               type="button"
               onClick={() => void board.refetch()}
-              className="mt-3 rounded-full bg-white/[0.08] px-4 py-1.5 font-poppins text-[13px] text-white/80 hover:text-white"
+              className="mt-3 rounded-full bg-line/50 px-4 py-1.5 font-poppins text-sm text-white/70 hover:text-white"
             >
               თავიდან ცდა
             </button>
@@ -151,18 +141,18 @@ function FullBoard({ edition, onCloseAutoFocus }: {
                 key={r.rank}
                 ref={r.is_you ? youRef : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-[10px] px-3 py-2.5',
-                  r.is_you ? 'bg-brand-green/25 ring-1 ring-brand-green' : 'odd:bg-white/[0.03]',
+                  'flex items-center gap-3 rounded-lg px-3 py-2.5',
+                  r.is_you ? 'bg-brand-green/25 ring-1 ring-brand-green' : 'odd:bg-line/30',
                 )}
               >
-                <span className="w-8 shrink-0 text-center font-poppins text-[14px] tabular-nums text-white/55">
+                <span className="w-8 shrink-0 text-center font-poppins text-sm tabular-nums text-white/70">
                   {r.rank <= 3 ? MEDAL[r.rank - 1] : r.rank}
                 </span>
-                <span className={cn('min-w-0 flex-1 truncate font-poppins text-[14px]', r.rank <= 3 || r.is_you ? 'font-bold text-white' : 'text-white/85')}>
+                <span className={cn('min-w-0 flex-1 truncate font-poppins text-sm', r.rank <= 3 || r.is_you ? 'font-bold text-white' : 'text-white')}>
                   {r.nickname ?? '—'}
-                  {r.is_you && <span className="ml-1.5 text-[12px] font-semibold text-brand-green-light">(შენ)</span>}
+                  {r.is_you && <span className="ml-1.5 text-xs font-semibold text-brand-green-light">(შენ)</span>}
                 </span>
-                <span className="shrink-0 font-poppins text-[13px] tabular-nums text-white/60">{r.points}</span>
+                <span className="shrink-0 font-poppins text-sm tabular-nums text-white/70">{r.points}</span>
               </li>
             ))}
           </ol>

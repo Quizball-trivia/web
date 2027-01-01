@@ -38,7 +38,7 @@ export function CareerPath({
     <div className="relative w-full max-w-2xl mx-auto py-10 px-4">
        
        {/* Central Path Line */}
-       <div className="absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 bg-gradient-to-b from-transparent via-primary/20 to-transparent rounded-full" />
+       <div className="absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 bg-win rounded-full" />
        
        {/* Animated Progress Line (Fills down to current level) */}
        {/* Note: In a real implementation we'd calculate exact height. 

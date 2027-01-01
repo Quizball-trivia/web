@@ -10,7 +10,7 @@
 //
 //   • 48×48 square (`size-12`)
 //   • 12px radius (`rounded-xl`)
-//   • Red brand fill `#FB3101`, white icon, stroke 3
+//   • Red brand fill `#FF6660`, white icon, stroke 3
 //   • Anchored to the top-right of the parent modal, INSIDE its
 //     padding (not a floating negative-offset overlay) — keeps it
 //     reliably tappable on small screens.
@@ -25,18 +25,20 @@ interface ModalCloseButtonProps {
   /** Override the absolute position if a specific modal needs to nudge
    *  the button (rare — prefer keeping the default for consistency). */
   className?: string;
+  /** In the reader's language. */
+  label?: string;
 }
 
-export function ModalCloseButton({ onClose, className }: ModalCloseButtonProps) {
+export function ModalCloseButton({ onClose, className, label = "Close" }: ModalCloseButtonProps) {
   return (
     <button
       type="button"
       onClick={onClose}
-      aria-label="Close"
+      aria-label={label}
       className={cn(
         "absolute top-4 right-4 z-20 flex size-12 items-center justify-center",
-        "rounded-xl bg-brand-red text-white shadow-sm transition-colors",
-        "hover:bg-brand-red active:translate-y-[1px]",
+        "rounded-xl bg-raised text-white shadow-sm transition-colors",
+        "hover:bg-line active:translate-y-[1px]",
         // The app's default focus ring is green (--ring is a green hue), which
         // looks like a stray glow when Radix auto-focuses this button on open.
         // Suppress the default outline; show a tasteful white ring only on

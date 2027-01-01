@@ -98,7 +98,7 @@ const goatsOf = (c: Ctx) => GOAT_GAMES.filter((g) => c.earned.has(`goat-${g.id}`
 /* ── shared bits ─────────────────────────────────────────────────────── */
 
 type Filter = 'progress' | 'earned';
-const note = 'font-poppins text-[11px] font-bold uppercase tracking-wide text-white/40';
+const note = 'font-poppins text-xs font-bold text-white/50';
 /** A family's colour on the dark page (its tag cloth, lifted where the cloth is too dark to read). */
 const FAMILY_INK: Record<Exclude<TagFamily, 'season'>, string> = {
   album: '#E5484D', games: '#E4B43C', cabinet: '#B97A4A', everyday: '#14B3AF', locker: '#5B86F0', road: '#45A85B',
@@ -137,7 +137,7 @@ function Lit({ on, children, className }: { on: boolean; children: ReactNode; cl
 
 function Bar({ have, of, color = '#FFE500', className }: { have: number; of: number; color?: string; className?: string }) {
   return (
-    <span className={cn('block h-1 overflow-hidden rounded-full bg-white/10', className)} aria-hidden>
+    <span className={cn('block h-1 overflow-hidden rounded-full bg-line/50', className)} aria-hidden>
       <span className="block h-full rounded-full" style={{ width: `${Math.min(100, (have / of) * 100)}%`, background: color }} />
     </span>
   );
@@ -150,8 +150,8 @@ function MiniCard({ frame, look, className = 'w-[50px]' }: { frame: ReactNode; l
 function WearButton({ w }: { w: Wear }) {
   return (
     <button type="button" onClick={w.toggle} aria-pressed={w.on}
-      className={cn('inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 font-poppins text-[10.5px] font-bold uppercase tracking-wide transition-colors',
-        w.on ? 'bg-white text-[#0E1B3D]' : 'bg-white/[0.08] text-white hover:bg-white/[0.14]')}
+      className={cn('inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 font-poppins text-xs font-bold transition-colors',
+        w.on ? 'bg-white text-[#0E1B3D]' : 'bg-line/50 text-white hover:bg-line/80')}
       data-wear={w.key} data-on={w.on || undefined}>
       {w.on && <Check className="size-3" aria-hidden />}
       {w.on ? `Wearing ${w.label.toLowerCase()}` : `Wear ${w.label.toLowerCase()}`}
@@ -165,44 +165,44 @@ function RewardTile({ r, c, show }: { r: Reward; c: Ctx; show: Filter }) {
   const self = c.view === 'self';
   const left = r.of - r.have;
   return (
-    <div className={cn('min-w-0 rounded-[12px] p-2.5', r.earned ? 'bg-white/[0.06]' : 'bg-white/[0.025]')} data-reward={r.id} data-earned={r.earned || undefined}>
+    <div className={cn('min-w-0 rounded-xl p-2.5', r.earned ? 'bg-line/30' : 'bg-line/30')} data-reward={r.id} data-earned={r.earned || undefined}>
       <div className="flex items-start gap-3">
-        <button type="button" onClick={() => c.open(r.id)} className="flex h-[84px] w-[88px] shrink-0 items-center justify-center rounded-[8px] bg-black/20" aria-label={r.name} data-reward-art>
+        <button type="button" onClick={() => c.open(r.id)} className="flex h-[84px] w-[88px] shrink-0 items-center justify-center rounded-lg bg-black/20" aria-label={r.name} data-reward-art>
           <Lit on={r.earned}>{r.art}</Lit>
         </button>
         <div className="flex min-w-0 flex-1 flex-col self-stretch">
           <div className="flex items-baseline justify-between gap-2">
             <span className="flex min-w-0 items-center gap-1.5">
-              <span className={cn('truncate font-poppins text-[13px] font-bold', r.earned ? 'text-white' : 'text-white/70')}>{r.name}</span>
-              {r.milestone && <span className="shrink-0 rounded-full border border-white/20 px-1.5 py-px font-poppins text-[8.5px] font-bold uppercase tracking-wide text-white/55" data-milestone>Milestone</span>}
+              <span className={cn('truncate font-poppins text-sm font-bold', r.earned ? 'text-white' : 'text-white/70')}>{r.name}</span>
+              {r.milestone && <span className="shrink-0 rounded-full border border-line px-1.5 py-px font-poppins text-[8.5px] font-bold text-white/70" data-milestone>Milestone</span>}
             </span>
-            {self && <span className="shrink-0 font-poppins text-[11px] font-bold tabular-nums text-white/50" data-count>{r.have} / {r.of}</span>}
+            {self && <span className="shrink-0 font-poppins text-xs font-bold tabular-nums text-white/70" data-count>{r.have} / {r.of}</span>}
           </div>
-          <span className={cn('mt-0.5 line-clamp-2 font-poppins text-[11px] font-semibold leading-snug', r.earned ? 'text-[#E9C85B]' : 'text-white/45')}>{r.gives}</span>
+          <span className={cn('mt-0.5 line-clamp-2 font-poppins text-xs font-semibold leading-snug', r.earned ? 'text-[#E9C85B]' : 'text-white/50')}>{r.gives}</span>
           {self && !r.earned && show === 'progress' && <Bar have={r.have} of={r.of} className="mt-1.5" />}
           <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1.5">
             {!r.earned && self && (r.missing ? (
-              <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex items-center gap-0.5 font-poppins text-[11px] font-bold text-white/70 hover:text-white" data-see-which>
+              <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex items-center gap-0.5 font-poppins text-xs font-bold text-white/70 hover:text-white" data-see-which>
                 {left} left · see which
                 <ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} aria-hidden />
               </button>
             ) : (
-              <span className="font-poppins text-[11px] font-bold text-white/55">{r.leftText ?? `${left} left`}</span>
+              <span className="font-poppins text-xs font-bold text-white/70">{r.leftText ?? `${left} left`}</span>
             ))}
             {r.earned && self && r.wear?.map((w) => <WearButton key={w.key} w={w} />)}
-            {r.earned && (!self || !r.wear?.length) && r.shows && <span className="font-poppins text-[10.5px] font-semibold text-white/45">{r.shows}</span>}
+            {r.earned && (!self || !r.wear?.length) && r.shows && <span className="font-poppins text-xs font-semibold text-white/50">{r.shows}</span>}
           </div>
         </div>
       </div>
       {open && r.missing && (
-        <ul className="mt-2 grid gap-x-3 gap-y-1 border-t border-white/[0.06] pt-2 sm:grid-cols-2" data-missing={r.id}>
+        <ul className="mt-2 grid gap-x-3 gap-y-1 border-t border-line pt-2 sm:grid-cols-2" data-missing={r.id}>
           {r.missing.shown.map((m) => (
-            <li key={m} className="flex min-w-0 items-center gap-1.5 font-poppins text-[11px] font-semibold text-white/60">
-              <span aria-hidden className="size-2 shrink-0 rounded-full border border-dashed border-white/40" />
+            <li key={m} className="flex min-w-0 items-center gap-1.5 font-poppins text-xs font-semibold text-white/70">
+              <span aria-hidden className="size-2 shrink-0 rounded-full border border-dashed border-line" />
               <span className="truncate">{m}</span>
             </li>
           ))}
-          {r.missing.more > 0 && <li className="font-poppins text-[11px] font-semibold text-white/40">and {r.missing.more} more</li>}
+          {r.missing.more > 0 && <li className="font-poppins text-xs font-semibold text-white/50">and {r.missing.more} more</li>}
         </ul>
       )}
     </div>
@@ -338,8 +338,8 @@ function families(c: Ctx): Family[] {
 function TrackHead({ left, right }: { left: string; right?: string }) {
   return (
     <div className="mb-1.5 flex items-baseline justify-between gap-2">
-      <span className="shrink-0 whitespace-nowrap font-poppins text-[11px] font-bold tabular-nums text-white/70">{left}</span>
-      {right && <span className="truncate font-poppins text-[10.5px] font-semibold text-white/40">{right}</span>}
+      <span className="shrink-0 whitespace-nowrap font-poppins text-xs font-bold tabular-nums text-white/70">{left}</span>
+      {right && <span className="truncate font-poppins text-xs font-semibold text-white/50">{right}</span>}
     </div>
   );
 }
@@ -351,12 +351,12 @@ function GameTrack({ goats }: { goats: GoatGame[] }) {
     <div data-game-track={goats.length}>
       <TrackHead left={`GOAT in ${goats.length} / 10 games`} right="Each GOAT: that game’s golden item" />
       <div className="relative grid grid-cols-10 gap-1 md:gap-2">
-        <span aria-hidden className="absolute inset-x-[5%] top-1/2 h-px -translate-y-1/2 bg-white/10" />
+        <span aria-hidden className="absolute inset-x-[5%] top-1/2 h-px -translate-y-1/2 bg-line/50" />
         {order.map((g, i) => {
           const on = i < goats.length;
           const name = GOAT_GAMES.find((x) => x.id === g)!;
           return (
-            <span key={g} title={`${name.name} · ${name.item}`} className={cn('relative flex aspect-square max-h-11 items-center justify-center justify-self-center rounded-[7px]', on ? 'bg-[#E4B43C]' : 'border border-dashed border-white/20 bg-[#13232B]')} style={{ width: '100%', maxWidth: 44 }} data-goat-slot={g} data-on={on || undefined}>
+            <span key={g} title={`${name.name} · ${name.item}`} className={cn('relative flex aspect-square max-h-11 items-center justify-center justify-self-center rounded-lg', on ? 'bg-[#E4B43C]' : 'border border-dashed border-line bg-[#13232B]')} style={{ width: '100%', maxWidth: 44 }} data-goat-slot={g} data-on={on || undefined}>
               <ItemIcon game={g} color={on ? '#0D1B3E' : 'rgba(255,255,255,0.28)'} bg={on ? '#E4B43C' : '#13232B'} className="size-[62%]" />
             </span>
           );
@@ -367,8 +367,8 @@ function GameTrack({ goats }: { goats: GoatGame[] }) {
           <span key={i} className="flex flex-col items-center">
             {(i === 2 || i === 9) && (
               <>
-                <span className={cn('h-1.5 w-px', goats.length > i ? 'bg-[#E4B43C]' : 'bg-white/30')} />
-                <span className={cn('whitespace-nowrap font-poppins text-[9.5px] font-bold uppercase tracking-wide', goats.length > i ? 'text-[#E9C85B]' : 'text-white/45', i === 9 && 'self-end')}>{i === 2 ? 'Treble' : 'Grand Slam'}</span>
+                <span className={cn('h-1.5 w-px', goats.length > i ? 'bg-[#E4B43C]' : 'bg-line/80')} />
+                <span className={cn('whitespace-nowrap font-poppins text-[9.5px] font-bold ', goats.length > i ? 'text-[#E9C85B]' : 'text-white/50', i === 9 && 'self-end')}>{i === 2 ? 'Treble' : 'Grand Slam'}</span>
               </>
             )}
           </span>
@@ -401,7 +401,7 @@ function DayStrip({ have, of }: { have: number; of: number }) {
       <TrackHead left={`Day ${have} of ${of}`} right={have >= of ? 'Every day of the season' : 'Every day so far'} />
       <div className="grid grid-flow-col grid-rows-7 justify-start gap-[3px] md:gap-1">
         {Array.from({ length: of }, (_, i) => (
-          <span key={i} className={cn('size-[9px] rounded-full md:size-[10px]', i < have ? 'bg-[#14B3AF]' : 'bg-white/[0.09]', i === have - 1 && have < of && 'ring-2 ring-white/80 ring-offset-1 ring-offset-[#13232B]')} />
+          <span key={i} className={cn('size-[9px] rounded-full md:size-[10px]', i < have ? 'bg-[#14B3AF]' : 'bg-line/50', i === have - 1 && have < of && 'ring-2 ring-white/80 ring-offset-1 ring-offset-[#13232B]')} />
         ))}
       </div>
     </div>
@@ -420,13 +420,13 @@ function LockerTrack({ have, of }: { have: number; of: number }) {
           const full = n >= per;
           return (
             <span key={slot} title={`${slot} · ${n} / ${per}`} className="flex flex-col items-center gap-1" data-locker-slot={slot}>
-              <span className={cn('relative block aspect-[3/5] w-full max-w-[34px] overflow-hidden rounded-[3px]', full ? 'bg-[#2F5FD0]' : 'bg-white/[0.06]')}>
+              <span className={cn('relative block aspect-[3/5] w-full max-w-[34px] overflow-hidden rounded-[3px]', full ? 'bg-[#2F5FD0]' : 'bg-line/30')}>
                 <span className="absolute inset-x-[22%] top-[12%] space-y-[2px]">
-                  {[0, 1, 2].map((k) => <span key={k} className={cn('block h-[2px] rounded-full', full ? 'bg-[#1F3F96]' : 'bg-white/10')} />)}
+                  {[0, 1, 2].map((k) => <span key={k} className={cn('block h-[2px] rounded-full', full ? 'bg-[#1F3F96]' : 'bg-line/50')} />)}
                 </span>
                 {!full && <span className="absolute inset-x-0 bottom-0 bg-[#2F5FD0]/50" style={{ height: `${(n / per) * 100}%` }} />}
               </span>
-              <span className="w-full truncate text-center font-poppins text-[8.5px] font-bold uppercase leading-none text-white/40">{slot}</span>
+              <span className="w-full truncate text-center font-poppins text-[8.5px] font-bold leading-none text-white/50">{slot}</span>
             </span>
           );
         })}
@@ -441,7 +441,7 @@ function RoadTrack({ have, of }: { have: number; of: number }) {
     <div data-road-track={`${have}/${of}`}>
       <TrackHead left={`Level ${have} / ${of}`} />
       <div className="flex items-center gap-1.5">
-        <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+        <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-line/50">
           <span className="absolute inset-y-0 left-0 rounded-full bg-[#45A85B]" style={{ width: `${(have / of) * 100}%` }} />
           {[10, 20, 30, 40].map((l) => <span key={l} className="absolute inset-y-0 w-px bg-black/30" style={{ left: `${(l / of) * 100}%` }} />)}
         </div>
@@ -503,16 +503,16 @@ function PerfectSeason({ c, show }: { c: Ctx; show: Filter }) {
   const W = wears(c);
   const look = lookOf(c.loadout);
   return (
-    <div className={cn('rounded-[16px] p-3 md:p-4', earned ? 'bg-[#FBFAF6]/[0.07]' : 'bg-white/[0.035]')} data-perfect-season data-earned={earned || undefined}>
+    <div className={cn('rounded-xl p-3 md:p-4', earned ? 'bg-[#FBFAF6]/[0.07]' : 'bg-line/30')} data-perfect-season data-earned={earned || undefined}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
         <div className="flex items-center gap-3 md:w-[300px] md:shrink-0">
           {self && <PerfectRing done={done} goats={goatsOf(c).length} className="w-[104px] shrink-0 md:w-[118px]" />}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <WovenTag family="season" className="w-8 shrink-0" />
-              <span className="font-poppins text-[15px] font-extrabold uppercase text-white">Perfect Season</span>
+              <span className="font-poppins text-base font-extrabold text-white">Perfect Season</span>
             </div>
-            <p className="mt-1 font-poppins text-[11.5px] font-semibold leading-snug text-white/55">
+            <p className="mt-1 font-poppins text-xs font-semibold leading-snug text-white/70">
               {earned ? 'Every award of Season 3. Each family’s tag is sewn on your white card.' : 'Complete every award below. Each one sews its tag onto a white card.'}
             </p>
           </div>
@@ -520,11 +520,11 @@ function PerfectSeason({ c, show }: { c: Ctx; show: Filter }) {
         <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
           <button type="button" onClick={() => c.open('perfect-season')} className="flex items-center gap-2" aria-label="Perfect Season rewards">
             <Lit on={earned}><MiniCard frame={<WhiteCardFrame />} look={look} className="w-[56px]" /></Lit>
-            <Lit on={earned}><StatueAtGate look={look} className="!w-[104px] rounded-[8px]" /></Lit>
+            <Lit on={earned}><StatueAtGate look={look} className="!w-[104px] rounded-lg" /></Lit>
           </button>
           <div className="min-w-0">
-            <span className="block font-poppins text-[11px] font-semibold text-white/55">White card · your statue at your stadium gate · title</span>
-            <Lit on={earned} className="mt-1 justify-start"><MarbleSeal className="px-2 py-0.5 text-[10px]" /></Lit>
+            <span className="block font-poppins text-xs font-semibold text-white/70">White card · your statue at your stadium gate · title</span>
+            <Lit on={earned} className="mt-1 justify-start"><MarbleSeal className="px-2 py-0.5 text-xs" /></Lit>
             {earned && self && (
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <WearButton w={W.frame('perfect-season')} />
@@ -547,11 +547,11 @@ function FamilyRow({ f, c, show }: { f: Family; c: Ctx; show: Filter }) {
   if (rewards.length === 0 && !track) return null;
   const got = counted(f.rewards).filter((r) => r.earned).length;
   return (
-    <div className="rounded-[16px] bg-white/[0.035] p-3 md:p-4" data-family={f.id}>
+    <div className="rounded-xl bg-line/30 p-3 md:p-4" data-family={f.id}>
       <div className="mb-2.5 flex items-center gap-2">
         <WovenTag family={f.id} className="w-8 shrink-0" />
-        <h3 className="flex-1 truncate font-poppins text-[12px] font-extrabold uppercase tracking-[0.08em] text-white">{f.name}</h3>
-        {self && <span className="shrink-0 font-poppins text-[11px] font-bold tabular-nums" style={{ color: got === counted(f.rewards).length ? FAMILY_INK[f.id] : 'rgba(255,255,255,0.45)' }}>{got} / {counted(f.rewards).length} rewards</span>}
+        <h3 className="flex-1 truncate font-poppins text-xs font-extrabold text-white">{f.name}</h3>
+        {self && <span className="shrink-0 font-poppins text-xs font-bold tabular-nums" style={{ color: got === counted(f.rewards).length ? FAMILY_INK[f.id] : 'rgba(255,255,255,0.45)' }}>{got} / {counted(f.rewards).length} rewards</span>}
       </div>
       {track && <div className="mb-3">{track}</div>}
       {rewards.length > 0 && (
@@ -574,20 +574,20 @@ function Showcase({ c }: { c: Ctx }) {
   }
   if (l.title === 'every-title' && has(l.title)) items.push({ key: 'title', art: <WovenTitleLabel text="Name on the Shirt" className="text-[9px]" />, caption: 'Every Title' });
   else if (l.title === 'perfect-season' && has(l.title)) items.push({ key: 'title', art: <MarbleSeal className="px-2 text-[9px]" />, caption: 'Title' });
-  else if (has(l.title) && COMPLETION_TITLE[l.title]) items.push({ key: 'title', art: <span className="rounded-[4px] bg-white/[0.08] px-1.5 py-1 font-poppins text-[10px] font-extrabold uppercase tracking-wide text-white">{COMPLETION_TITLE[l.title]}</span>, caption: 'Title' });
+  else if (has(l.title) && COMPLETION_TITLE[l.title]) items.push({ key: 'title', art: <span className="rounded-[4px] bg-line/50 px-1.5 py-1 font-poppins text-xs font-extrabold text-white">{COMPLETION_TITLE[l.title]}</span>, caption: 'Title' });
   if (l.worn.includes('armband') && has('ever-present')) items.push({ key: 'band', art: <DayBand days={SEASON_DAYS} className="w-[46px]" />, caption: 'Ever-present band' });
   if (l.worn.includes('kit') && has('grand-slam')) items.push({ key: 'kit', art: <span className="flex size-7 items-center justify-center rounded-full bg-[#E4B43C] font-poppins text-[9px] font-black text-[#0D1B3E]">KIT</span>, caption: 'Golden kit' });
   if (l.holo && has('all-extras')) items.push({ key: 'holo', art: <HoloSticker look={lookOf(l)} name={NICK} className="w-[30px]" />, caption: 'Sticker No. 00' });
   if (l.locker && has('full-locker')) items.push({ key: 'locker', art: <LockerDoor name={NICK} className="w-[20px]" />, caption: 'Locker door' });
   if (items.length === 0) return null;
   return (
-    <div className="rounded-[16px] bg-white/[0.035] p-3" data-completion-showcase>
+    <div className="rounded-xl bg-line/30 p-3" data-completion-showcase>
       <div className={cn(note, 'mb-2')}>Wearing</div>
       <ul className="flex flex-wrap items-end gap-x-4 gap-y-3">
         {items.map((it) => (
           <li key={it.key} className="flex flex-col items-center gap-1">
             <span className="flex min-h-[40px] items-center">{it.art}</span>
-            <span className="font-poppins text-[9.5px] font-bold uppercase tracking-wide text-white/50">{it.caption}</span>
+            <span className="font-poppins text-[9.5px] font-bold text-white/70">{it.caption}</span>
           </li>
         ))}
       </ul>
@@ -607,17 +607,17 @@ export function CompletionCabinet({ c }: { c: Ctx }) {
   return (
     <section data-awards-this-season data-completion-cabinet={show}>
       <Label right={self ? (
-        <div role="radiogroup" aria-label="Show" className="inline-flex rounded-full bg-white/[0.06] p-0.5">
+        <div role="radiogroup" aria-label="Show" className="inline-flex rounded-full bg-line/30 p-0.5">
           {(['progress', 'earned'] as const).map((f) => (
             <button key={f} type="button" role="radio" aria-checked={filter === f} onClick={() => setFilter(f)}
-              className={cn('h-7 rounded-full px-3 font-poppins text-[10.5px] font-bold uppercase tracking-wide transition-colors', filter === f ? 'bg-white text-[#0E1B3D]' : 'text-white/60 hover:text-white')} data-cabinet-filter={f}>
+              className={cn('h-7 rounded-full px-3 font-poppins text-xs font-bold transition-colors', filter === f ? 'bg-white text-[#0E1B3D]' : 'text-white/70 hover:text-white')} data-cabinet-filter={f}>
               {f === 'progress' ? 'In progress' : `Earned · ${got}`}
             </button>
           ))}
         </div>
       ) : <span className={note}>{got} earned</span>}>This season</Label>
       {empty ? (
-        <p className="rounded-[16px] bg-white/[0.035] py-6 text-center font-poppins text-[12px] font-semibold text-white/45">Nothing completed yet this season</p>
+        <p className="rounded-xl bg-line/30 py-6 text-center font-poppins text-xs font-semibold text-white/50">Nothing completed yet this season</p>
       ) : (
         <div className="space-y-2.5">
           {!self && <Showcase c={c} />}
@@ -638,12 +638,12 @@ export function CompletionArt({ id, lit, c }: { id: string; lit: boolean; c: Ctx
   else if (id === 'all-extras') art = <HoloSticker look={look} name={NICK} tilt={-0.5} className="w-[90px]" />;
   else if (id === 'hall-of-famer') art = <Seal100 className="w-[92px]" />;
   else if (id === 'ever-present') art = <DayBand days={SEASON_DAYS} className="w-[120px]" />;
-  else if (id === 'every-title') art = <WovenTitleLabel text="Name on the Shirt" className="text-[13px]" />;
+  else if (id === 'every-title') art = <WovenTitleLabel text="Name on the Shirt" className="text-sm" />;
   else if (id === 'full-locker') art = <LockerDoor name={NICK} className="w-[64px]" />;
   else if (id === 'album-page') art = <PageCrest code={c.page.code} name={c.page.name} accent={c.page.color} className="w-[84px]" />;
   else if (id.startsWith('goat-')) {
     const g = id.slice(5) as GoatGame;
-    art = <span className="flex size-[84px] items-center justify-center rounded-[14px] bg-[#E4B43C]"><ItemIcon game={g} color="#0D1B3E" bg="#E4B43C" className="size-[60%]" /></span>;
+    art = <span className="flex size-[84px] items-center justify-center rounded-xl bg-[#E4B43C]"><ItemIcon game={g} color="#0D1B3E" bg="#E4B43C" className="size-[60%]" /></span>;
   }
   if (!art) return null;
   return <Lit on={lit} className="min-h-[124px]">{art}</Lit>;

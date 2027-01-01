@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type KeyboardEvent } from "react";
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
-import { CountryFlag } from "@/components/CountryFlag";
+import { LanguageFlag } from "@/components/i18n/LanguageFlag";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { LOCALES } from "@/lib/i18n/locale-config";
@@ -61,14 +61,14 @@ function DeferredLanguage(props: LanguageProps) {
     if (ready.focus === "pointer") return;
     const items = event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([data-disabled])');
     (ready.focus === "last" ? items[items.length - 1] : items[0])?.focus();
-  }} publicLink={ready.module.PublicLanguageLink} />;
+  }} />;
   return <>
     <button type="button" aria-label={t("languageSwitcher.chooseLanguage", { language: option.nativeName })} title={option.nativeName}
       aria-haspopup="menu" aria-expanded={false} aria-busy={intent.pending || undefined}
-      className={cn("group inline-flex size-10 items-center justify-center rounded-full bg-transparent text-white outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-white/10", props.className)}
+      className={cn("group inline-flex size-10 items-center justify-center rounded-full bg-transparent text-white outline-none transition-colors hover:bg-line/50 focus-visible:ring-2 focus-visible:ring-brand-yellow/60 data-[state=open]:bg-line/50", props.className)}
       onPointerEnter={intent.preload} onFocus={intent.preload} onKeyDown={keyboard}
       onClick={event => intent.activate(event.currentTarget, event.detail === 0 ? "first" : "pointer")}>
-      <CountryFlag code={option.countryCode} className="!h-5 !w-7 rounded-[3px]" />
+      <LanguageFlag code={option.countryCode} className="w-7 rounded-[3px]" />
     </button>
     {intent.failed && <LoadError />}
   </>;
@@ -106,7 +106,7 @@ export function SocialLinks(props: SocialProps) {
 function DeferredSocial(props: SocialProps) {
   const intent = useShellPopupIntent(socialChrome);
   const s = { xs: { box: "size-7", icon: "size-3.5" }, sm: { box: "size-9", icon: "size-4" }, md: { box: "size-11", icon: "size-5" } }[props.size ?? "md"];
-  const tileClass = cn("flex items-center justify-center rounded-[14px] text-white shadow-[0_4px_0_rgba(0,0,0,0.25)]", "transition-transform hover:-translate-y-0.5 active:translate-y-0", s.box);
+  const tileClass = cn("flex items-center justify-center rounded-xl text-white", "transition-transform hover:-translate-y-0.5 active:translate-y-0", s.box);
   if (intent.ready) return <intent.ready.module.SocialLinks {...props} initialFacebookOpen />;
   return <div className={cn("flex items-center justify-center gap-2.5", props.className)}>
     <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className={tileClass}
@@ -145,8 +145,8 @@ function MemberProfile(props: ProfileProps) {
   return <div className={desktop ? "flex items-center gap-3 rounded-full px-1 py-1" : "flex min-w-0 items-center gap-2 rounded-full"} role="status" aria-busy={!failed}>
     <div aria-hidden="true" className="shrink-0" style={{ width: 44, height: 62 }} />
     <div className={desktop ? "text-left" : "flex min-w-0 flex-col items-start text-left"}>
-      <div className={desktop ? "text-sm font-black uppercase tracking-wide text-white" : "max-w-[8.5rem] truncate text-sm font-black uppercase tracking-[0.03em] text-white"}>{props.playerStats.username}</div>
-      {desktop ? <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">{SEASON_3_ENABLED ? "…" : `${props.playerStats.rankPoints ?? 0}RP`}</div> : <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black uppercase leading-none text-black"><span className="text-[12px] tabular-nums">{SEASON_3_ENABLED ? "…" : props.playerStats.rankPoints ?? 0}</span>{!SEASON_3_ENABLED && <span className="text-[9px] tracking-wide">RP</span>}</div>}
+      <div className={desktop ? "text-sm font-black text-white" : "max-w-[8.5rem] truncate text-sm font-black text-white"}>{props.playerStats.username}</div>
+      {desktop ? <div className="mt-0.5 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-black">{SEASON_3_ENABLED ? "…" : `${props.playerStats.rankPoints ?? 0}RP`}</div> : <div className="mt-1 inline-flex items-baseline gap-1 whitespace-nowrap self-start rounded-full bg-brand-yellow px-2 py-1 font-black leading-none text-black"><span className="text-xs tabular-nums">{SEASON_3_ENABLED ? "…" : props.playerStats.rankPoints ?? 0}</span>{!SEASON_3_ENABLED && <span className="text-xs">RP</span>}</div>}
       <span className="sr-only">{t("common.loading")}</span>
     </div>
     {failed && <><LoadError /><button type="button" onClick={retry}>{t("common.tryAgain")}</button></>}
@@ -198,11 +198,11 @@ function DeferredLogout(props: LogoutProps) {
   }, [module, onOpenChange]);
   if (module) return <module.AppShellLogoutDialog {...props} onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }} />;
   return <div className="fixed inset-0 z-50 grid place-items-center bg-black/50">
-    <div ref={container} role="alertdialog" aria-modal="true" aria-labelledby={title} className="w-[92vw] max-w-md rounded-[24px] bg-brand-blue p-8 text-center font-poppins text-white">
-      <h2 id={title} className="text-[22px] font-semibold">{t("accountMenu.logOutQuestion")}</h2>
+    <div ref={container} role="alertdialog" aria-modal="true" aria-labelledby={title} className="w-[92vw] max-w-md rounded-xl bg-surface p-8 text-center font-poppins text-white">
+      <h2 id={title} className="text-xl font-bold">{t("accountMenu.logOutQuestion")}</h2>
       <p className="my-4 text-sm" role={failed ? "alert" : "status"}>{t(failed ? "errors.EXTERNAL_SERVICE_ERROR" : "common.loading")}</p>
-      {failed && <button type="button" onClick={retry} className="mb-2 w-full rounded-[16px] bg-brand-yellow p-3 text-black">{t("common.tryAgain")}</button>}
-      <button ref={cancelButton} type="button" onClick={() => props.onOpenChange(false)} className="w-full rounded-[16px] bg-white/15 p-3">{t("common.cancel")}</button>
+      {failed && <button type="button" onClick={retry} className="mb-2 w-full rounded-xl bg-brand-yellow p-3 text-black">{t("common.tryAgain")}</button>}
+      <button ref={cancelButton} type="button" onClick={() => props.onOpenChange(false)} className="w-full rounded-xl bg-line/80 p-3">{t("common.cancel")}</button>
     </div>
   </div>;
 }

@@ -1326,6 +1326,16 @@ export interface RankResultPayload {
 }
 
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
+/**
+ * A rematch after `matchId`, from this player's seat: `open` (nobody has asked), `asked` (the rival has), `waiting` (this
+ * player has), `closed` (not any more, whatever the reason), `matched` (both did: `nextMatchId`).
+ */
+export interface ZoneMatchRematchPayload {
+  matchId: string;
+  state: 'open' | 'asked' | 'waiting' | 'closed' | 'matched';
+  nextMatchId?: string;
+}
+
 export interface ZoneMatchSearchStatePayload {
   state: 'idle' | 'searching' | 'matched';
   searchId: string | null;
@@ -1357,6 +1367,8 @@ export interface FootballGridMatchFoundPayload {
   opponent: OpponentInfo;
   capabilities: {
     canAddFriend: boolean;
+    /** The server left guests out of canAddFriend (absent: an older server, which offers a guest too). */
+    guestsChecked?: boolean;
     canChallenge: boolean;
   };
   /** What the player himself plays when he takes a square, his rival misses or he wins the board (absent: none). */
@@ -2032,6 +2044,10 @@ export interface RoomFoundPayload {
   startedAt?: number;
 }
 
+/** `key`: the round of the category pick, or the question. An answer comes as right or wrong and its time (absent from older servers), never which option; a guess only as made. */
+export type RoomSignalSent = { kind: 'touch'; key: number; categoryId: string | null } | { kind: 'typing'; key: number };
+export type RoomSignal = RoomSignalSent | { kind: 'answered'; key: number; right?: boolean; ms?: number } | { kind: 'guessed'; key: number };
+
 /** Database time of the read behind a room:active / room:sitting_out answer (absent from older servers). */
 export interface RoomPointerMeta {
   asOf: number;
@@ -2113,11 +2129,13 @@ export interface ClientToServerEvents {
   'auction:bid': (data: AuctionBidPayload) => void;
   'auction2:bid': (data: { matchId: string; lotId: string; amount: number; sealed?: true }) => void;
   'auction2:out': (data: { matchId: string; lotId: string }) => void;
+  'auction2:deal': (data: { matchId: string; lotId: string; pick: 'named' | 'mystery' }) => void;
+  'auction2:ban_pack': (data: { matchId: string; slug: string }) => void;
   'auction2:formation': (data: { matchId: string; formation: '4-3-3' | '4-4-2' | '3-5-2'; ready?: boolean }) => void;
   'auction2:tactic': (data: { matchId: string; tactic: 'balanced' | 'counter' | 'aggressive' | 'manager'; ready: boolean }) => void;
   'auction2:transfer': (data: { matchId: string; choice: { inId: string; outId: string } | null }) => void;
   'auction2:lineup': (data: { matchId: string; formation: string; order: string[] }) => void;
-  'auction2:sync': (data: { matchId?: string }) => void;
+  'auction2:sync': (data: { matchId?: string; patches?: true }) => void;
   'auction2:forfeit': (data: { matchId: string }) => void;
   'auction2:react': (data: { matchId: string; kind: import('@/features/auction2/types').Auction2ReactionKind }) => void;
   'auction2:speed': (data: { matchId: string; speed: number }) => void;
@@ -2134,6 +2152,8 @@ export interface ClientToServerEvents {
   'room:ready': (data: { matchId: string; locale?: string; games?: readonly string[] }) => void;
   'room:command': (data: { matchId: string; commandId: string; command: unknown }) => void;
   'room:resync': (data: { matchId: string; locale?: string; games?: readonly string[] }) => void;
+  /** What this player is doing right now, for the rival's screen (a 1v1 match): nothing is kept. */
+  'room:signal': (data: { matchId: string; signal: RoomSignalSent }) => void;
   'room:leave': (data: { matchId: string; commandId: string }) => void;
   /** A refused answer the player says was right (word games); stored for review, never answered. */
   'room:report': (data: { matchId: string; round: number; text: string }) => void;
@@ -2160,6 +2180,8 @@ export interface ClientToServerEvents {
   'zone:search_cancel': (data: { searchId: string; attemptId?: string }) => void;
   /** A searching screen that reconnected: where its search stands (answered with one zone:search_state). */
   'zone:search_sync': (data: { searchId?: string | null; attemptId?: string }) => void;
+  /** Full time of a queue match: can the same two play again (`look`), I want to (`ask`), I'm off (`leave`). */
+  'zone:rematch': (data: { matchId: string; action: 'look' | 'ask' | 'leave' }) => void;
   /** Guest "Play now" (public Tic Tac Toe page): immediate bot pairing, no queue, no rewards. */
   'grid:practice_bot_start': (data?: FootballGridSearchStartPayload) => void;
   'grid:search_cancel': (data: { searchId: string }) => void;
@@ -2279,6 +2301,22 @@ export interface WlPhaseEventPayload extends WlEventBase {
   to?: string;
   game_index?: number;
   evicted_user_ids?: string[];
+  /** The standings again, after points that came once their question was over (Sky Shot's background check). */
+  board?: WlBoardRow[];
+}
+
+/** To one player: what became of a show answer that was checked in the background. */
+export interface WlSkyLatePayload {
+  tournamentId: string;
+  attempt_id: string;
+  typed: string;
+  result: 'right' | 'wrong' | 'unsure';
+  /** What the answer is worth, and how much of it is new (a better answer may have been counted already). */
+  points: number;
+  added: number;
+  elapsedMs: number;
+  answer_id?: string;
+  sky?: { name: Record<string, string>; tier: number };
 }
 
 export interface WlDispatchEventPayload extends WlEventBase {
@@ -2395,8 +2433,8 @@ export type WlAnswerAck =
   /** carry: money-drop only — the amount that survived this question. */
   /** answer_id: the option the server accepted (one-tap kinds), which a retry or second tab may not have tapped. */
   | { accepted: true; correct: boolean; points: number; elapsedMs: number; carry?: number; answer_id?: string; correct_id?: string; sky?: { name: Record<string, string>; tier: number } }
-  /** wrong / unsure (the live check could not confirm it) / locked: Sky Shot only — type again once lock_ms has passed. */
-  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'locked'; lock_ms?: number };
+  /** wrong / unsure (the live check could not confirm it) / later (still being checked: `wl:sky_late` follows) / locked: Sky Shot only — type again once lock_ms has passed. */
+  | { accepted: false; reason: 'closed' | 'not_participant' | 'duplicate' | 'unknown_attempt' | 'invalid' | 'wrong' | 'unsure' | 'later' | 'locked'; lock_ms?: number };
 
 /** A typed Tic Tac Toe answer is being live-checked. `typed` is null for a rival who may not see wrong answers. */
 export interface GridCheckingPayload {
@@ -2423,6 +2461,7 @@ export interface ServerToClientEvents {
   'wl:game_result': (data: WlGameResultEventPayload) => void;
   'wl:final_result': (data: WlFinalResultEventPayload) => void;
   'wl:cancellation': (data: WlCancellationEventPayload) => void;
+  'wl:sky_late': (data: WlSkyLatePayload) => void;
   'presence:online_count': (data: PresenceOnlineCountPayload) => void;
   'notification:new': (data: NotificationPayload) => void;
   'notification:unread_count': (data: NotificationUnreadCountPayload) => void;
@@ -2469,6 +2508,7 @@ export interface ServerToClientEvents {
   'ranked:queue_left': () => void;
   'auction:error': (data: AuctionErrorPayload) => void;
   'auction2:state': (data: import('@/features/auction2/types').Auction2StatePayload) => void;
+  'auction2:patch': (data: import('@/features/auction2/types').Auction2PatchPayload) => void;
   'auction2:finished': (data: import('@/features/auction2/types').Auction2FinishedPayload) => void;
   'auction2:reaction': (data: import('@/features/auction2/types').Auction2ReactionPayload) => void;
   /** A Toxic Cards emote at the table, under a name pages from before them do not listen to. */
@@ -2503,6 +2543,7 @@ export interface ServerToClientEvents {
   'grid:search_state': (data: FootballGridSearchStatePayload) => void;
   'zone:search_state': (data: ZoneMatchSearchStatePayload) => void;
   'zone:queue_info': (data: { versions: number[] }) => void;
+  'zone:rematch': (data: ZoneMatchRematchPayload) => void;
   'duel:found': (data: DuelFoundPayload) => void;
   /** Sent on every connect: the player's live duel, or null (a remembered duel has ended). */
   'duel:active': (data: DuelFoundPayload | null) => void;
@@ -2515,6 +2556,8 @@ export interface ServerToClientEvents {
   /** Sent on every connect: the live match of this player's room that they no longer play in, or null. */
   'room:sitting_out': (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => void;
   'room:state': (data: RoomStatePayload) => void;
+  /** What the rival is doing right now, ahead of the state (older servers send none). */
+  'room:signal': (data: { matchId: string; signal: RoomSignal }) => void;
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;

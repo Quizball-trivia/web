@@ -30,7 +30,7 @@ export function GameDialog({ isOpen, onOpenChange, slug, title, description, onF
   const kind = kindOf(slug);
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="!flex w-[92vw] max-w-[440px] flex-col !gap-0 overflow-hidden rounded-[22px] border-0 bg-surface-deep p-0 ring-1 ring-white/10 [&>button]:hidden" data-game-dialog={slug}>
+      <DialogContent className="!flex w-[92vw] max-w-[440px] flex-col !gap-0 overflow-hidden rounded-xl border-0 bg-surface-deep p-0 ring-1 ring-line [&>button]:hidden" data-game-dialog={slug}>
         <div className="relative">
           <GameSnapshot slug={slug} aspect={2} className="w-full" artClassName="size-[62%]" sizes="440px" />
           <button type="button" aria-label={t("common.close")} onClick={() => onOpenChange(false)}
@@ -39,19 +39,19 @@ export function GameDialog({ isOpen, onOpenChange, slug, title, description, onF
           </button>
         </div>
         <div className="p-5">
-          <span className="font-poppins text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: KIND_LABEL_COLOR }}>{t(KIND_LABEL_KEY[kind])}</span>
-          <DialogTitle className="mt-1 text-[28px] uppercase leading-none text-white" style={poppins}>{title}</DialogTitle>
-          <DialogDescription className="mt-2 font-poppins text-[13px] leading-snug text-white/65">{description}</DialogDescription>
+          <span className="font-poppins text-xs font-black" style={{ color: KIND_LABEL_COLOR }}>{t(KIND_LABEL_KEY[kind])}</span>
+          <DialogTitle className="mt-1 text-3xl leading-none text-white" style={poppins}>{title}</DialogTitle>
+          <DialogDescription className="mt-2 font-poppins text-sm leading-snug text-white/70">{description}</DialogDescription>
           {rankStrip && <div className="mt-4">{rankStrip}</div>}
           <button type="button" onClick={onFindOpponent} data-game-dialog-find
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand-yellow text-[15px] uppercase tracking-wide text-black transition-[filter] hover:brightness-105" style={poppins}>
+            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-yellow text-base text-black transition-[filter] hover:brightness-105" style={poppins}>
             <Swords className="size-5" />{t("playSeason3.dialog.findOpponent")}
           </button>
           <button type="button" onClick={onPlayFriend} data-game-dialog-friend
-            className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] bg-white/[0.08] text-[12px] uppercase tracking-wide text-white transition-colors hover:bg-white/[0.12]" style={poppins}>
+            className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-line/50 text-xs text-white transition-colors hover:bg-line/50" style={poppins}>
             <Users className="size-4" />{t("playSeason3.dialog.playFriend")}
           </button>
-          <div className="mt-4 flex justify-center gap-6 font-poppins text-[11px] font-bold uppercase tracking-wide text-white/50">
+          <div className="mt-4 flex justify-center gap-6 font-poppins text-xs font-bold text-white/70">
             <button type="button" onClick={onHowToPlay} className="hover:text-white" data-game-dialog-training>{t("playSeason3.dialog.howToPlay")}</button>
             <button type="button" onClick={onTable} className="inline-flex items-center hover:text-white">{t("playSeason3.dialog.table")}<ChevronRight className="size-3.5" /></button>
           </div>

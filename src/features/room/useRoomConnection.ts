@@ -6,7 +6,10 @@ import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { useEnsureGuestPrincipal, useRealtimePrincipal } from "@/lib/realtime/realtime-principal";
 import { useRealtimeConnection } from "@/lib/realtime/useRealtimeConnection";
 import { roomShowdownHoldMs, roomShowdownWanted } from "./roomShowdown";
-import type { DuelCommandResultPayload, ErrorPayload, RoomStatePayload } from "@/lib/realtime/socket.types";
+import { getServerReach } from "@/lib/realtime/connection-health";
+import type { DuelCommandResultPayload, ErrorPayload, RoomSignal, RoomSignalSent, RoomStatePayload } from "@/lib/realtime/socket.types";
+import { NO_SIGNALS, signalSender, withSignal, type RivalNow } from "./roomSignals";
+import { createServerClock } from "./serverClock";
 
 const FATAL_ERRORS = new Set(["room_not_found", "not_in_match"]);
 /** Refusals the screen already shows by itself (the state that follows says it). */
@@ -26,6 +29,8 @@ export interface RoomClientRules<C> {
   settled: (view: unknown, command: C) => boolean;
   /** Several commands may be out at once and the state cannot tell them apart: the server's yes settles each by itself. */
   acceptSettles?: boolean;
+  /** How long a command waits for the server's word before it may be sent again (default GIVE_UP_MS). */
+  giveUpMs?: (command: C) => number | undefined;
 }
 
 /**
@@ -43,11 +48,16 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
   const [error, setError] = useState<string | null>(null);
   /** The command `error` is about, when the server refused one by name. */
   const [refused, setRefused] = useState<C | null>(null);
+  /** The unanswered commands the last connect sent again by itself. */
+  const [resentOnConnect, setResentOnConnect] = useState<readonly C[]>([]);
   const [fatal, setFatal] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const latest = useRef<{ version: number; serverNowMs: number } | null>(null);
-  /** The server's clock at its newest snapshot, against the monotonic clock: a device clock change moves nothing. */
-  const clockRef = useRef<{ serverMs: number; perfMs: number; wallMs: number } | null>(null);
+  /** The server's clock (see serverClock); `clockRef`: when it was last heard, on both of this device's clocks. */
+  const [serverClock] = useState(createServerClock);
+  const clockRef = useRef<{ perfMs: number; wallMs: number } | null>(null);
+  /** What the rival is doing right now, ahead of the state. */
+  const [rival, setRival] = useState<RivalNow>(NO_SIGNALS);
   const rulesRef = useRef(rulesFor);
   const gamesRef = useRef(games);
   useEffect(() => { rulesRef.current = rulesFor; gamesRef.current = games; }, [rulesFor, games]);
@@ -93,14 +103,16 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
   }, [socket, matchId, locale]);
 
   const giveUpLater = useCallback((commandId: string) => {
-    const attempt = pending.current.get(commandId)?.attempt;
+    const sent = pending.current.get(commandId);
+    const attempt = sent?.attempt;
+    const rules = shown.current ? rulesRef.current(shown.current.game) : null;
     later(() => {
       const entry = pending.current.get(commandId);
       if (!entry?.live || entry.attempt !== attempt) return;
       pending.current.set(commandId, { ...entry, live: false });
       recount();
       if (socket?.connected) socket.emit("room:resync", { matchId, locale, games: gamesRef.current });
-    }, GIVE_UP_MS);
+    }, (sent && rules?.giveUpMs?.(sent.command)) ?? GIVE_UP_MS);
   }, [socket, matchId, locale, recount, later]);
 
   useEffect(() => {
@@ -112,7 +124,8 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
       const seen = latest.current;
       if (seen && (payload.stateVersion < seen.version || (payload.stateVersion === seen.version && serverNowMs < seen.serverNowMs))) return;
       latest.current = { version: payload.stateVersion, serverNowMs };
-      clockRef.current = { serverMs: serverNowMs, perfMs: performance.now(), wallMs: Date.now() };
+      clockRef.current = { perfMs: performance.now(), wallMs: Date.now() };
+      serverClock.note(serverNowMs, clockRef.current.perfMs, getServerReach()?.roundTripMs ?? null);
       const rules = rulesRef.current(payload.game);
       for (const [id, entry] of pending.current) {
         if (!payload.view || !rules || rules.settled(payload.view, entry.command)) pending.current.delete(id);
@@ -170,16 +183,23 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
       setConnected(true);
       readySent.current = null;
       socket.emit("room:resync", { matchId, locale, games: gamesRef.current });
+      const resent: C[] = [];
       for (const [commandId, entry] of pending.current) {
         if (entry.accepted) continue;
+        resent.push(entry.command);
         pending.current.set(commandId, { ...entry, live: true, attempt: entry.attempt + 1 });
         socket.emit("room:command", { matchId, commandId, command: entry.command });
         giveUpLater(commandId);
       }
+      if (resent.length > 0) setResentOnConnect(resent);
       recount();
     };
     const onDisconnect = () => setConnected(false);
+    const onSignal = (payload: { matchId: string; signal: RoomSignal }) => {
+      if (payload.matchId === matchId) setRival((now) => withSignal(now, payload.signal));
+    };
     socket.on("room:state", onState);
+    socket.on("room:signal", onSignal);
     socket.on("room:command_result", onResult);
     socket.on("room:error", onError);
     socket.on("connect", onConnect);
@@ -187,12 +207,13 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     if (socket.connected) onConnect();
     return () => {
       socket.off("room:state", onState);
+      socket.off("room:signal", onSignal);
       socket.off("room:command_result", onResult);
       socket.off("room:error", onError);
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
     };
-  }, [socket, matchId, locale, recount, giveUpLater, later]);
+  }, [socket, matchId, locale, recount, giveUpLater, later, serverClock]);
 
   // Coming back to the tab: the snapshot may be minutes old.
   useEffect(() => {
@@ -220,9 +241,8 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     // A match this player can no longer open (fatal) is never readied, also after a showdown's hold.
     if (fatal || !socket?.connected || !snapshot || snapshot.status !== "ready" || snapshot.me.ready || !snapshot.me.active) return;
     if (roomShowdownWanted(snapshot) && showdownPlayed !== snapshot.matchId) {
-      const clock = clockRef.current;
       const nowPerf = performance.now();
-      const serverNow = clock ? clock.serverMs + (nowPerf - clock.perfMs) : Date.now();
+      const serverNow = serverClock.at(nowPerf) ?? Date.now();
       const due = nowPerf + roomShowdownHoldMs(snapshot.phaseDeadlineAt, serverNow);
       const held = showdownTimer.current;
       // A newer state can bring the ready forward (its deadline closer than first thought), never push it back.
@@ -248,7 +268,7 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
       readyWatchdog.current = window.setTimeout(watch, READY_RETRY_MS);
     };
     if (!readyWatchdog.current) readyWatchdog.current = window.setTimeout(watch, READY_RETRY_MS);
-  }, [socket, snapshot, matchId, locale, connected, showdownPlayed, fatal]);
+  }, [socket, snapshot, matchId, locale, connected, showdownPlayed, fatal, serverClock]);
 
   // The server thinks this seat is away while this screen is connected (a check that raced a reconnect): say so.
   const selfAwayKey = useRef<string | null>(null);
@@ -308,7 +328,16 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     return true;
   }, [socket, matchId]);
 
-  const nowMs = useCallback(() => (clockRef.current ? clockRef.current.serverMs + (performance.now() - clockRef.current.perfMs) : Date.now()), []);
+  /** What this player is doing right now, for the rival's screen: fire and forget. */
+  const sender = useRef<ReturnType<typeof signalSender> | null>(null);
+  useEffect(() => {
+    const out = signalSender((signal) => { if (socket?.connected) socket.emit("room:signal", { matchId, signal }); });
+    sender.current = out;
+    return () => out.stop();
+  }, [socket, matchId]);
+  const signal = useCallback((what: RoomSignalSent) => sender.current?.send(what), []);
+
+  const nowMs = useCallback(() => serverClock.at(performance.now()) ?? Date.now(), [serverClock]);
   // The monotonic clock can stand still while a device sleeps (and the wall clock can be changed by hand): when the two
   // disagree about how long ago the last snapshot was, neither is trusted and the server is asked again.
   useEffect(() => {
@@ -342,5 +371,5 @@ export function useRoomConnection<C>(matchId: string, games: readonly string[], 
     for (const entry of pending.current.values()) if (entry.slot === slot && (entry.live || entry.waiting)) return true;
     return false;
   }, []);
-  return { snapshot, error, refused, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy };
+  return { snapshot, error, refused, resentOnConnect, fatal, clearError, connected, inFlight, retained, send, resendRetained, leave, report, nowMs, principal, guestStatus, resync, isSlotPending, isSlotBusy, rival, signal };
 }

@@ -16,7 +16,7 @@ import { BALL_R, BOWL, BOWL_BALLS, REACHABLE, innerSpan } from "./drawBowl";
 import { BALL_WHITE, DrawBall } from "./DrawBowlArt";
 import type { Crate, CrateItem } from "./crates.api";
 
-/** The draw's night backdrop (#070D1F), as RGB channels so it takes an alpha. */
+/** The draw's night backdrop (#03101F), as RGB channels so it takes an alpha. */
 const NIGHT = "7 13 31";
 
 type Phase = "enter" | "shuffle" | "reach" | "grab" | "lift" | "present" | "open" | "slip";
@@ -114,7 +114,7 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
   return createPortal(
     <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center font-poppins text-white" style={{ backgroundColor: `rgb(${NIGHT} / 0.96)`, backgroundImage: TICKET_STRIPES }}
       role="dialog" aria-modal="true" aria-label={title} data-crate-reel data-draw-phase={phase}>
-      <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.24em] text-white/60">{title}</div>
+      <div className="mb-2 text-xs font-bold text-white/70">{title}</div>
       <div className="relative w-[min(380px,92vw)]" style={{ aspectRatio: "360 / 400" }}>
         <svg viewBox="0 0 360 400" className={cn("absolute inset-0 size-full overflow-visible transition-opacity duration-500", phase === "slip" && "opacity-30")} aria-hidden>
           <defs>
@@ -169,21 +169,21 @@ export function CrateReel({ crate, title, prize, nameOf, owner, skipLabel, onDon
 
         {/* The slip from inside the ball: the prize */}
         {phase === "slip" && (
-          <motion.div className="absolute left-1/2 top-[6%] w-[220px] -translate-x-1/2 overflow-hidden rounded-[14px] bg-white text-[#0B1430]"
+          <motion.div className="absolute left-1/2 top-[6%] w-[220px] -translate-x-1/2 overflow-hidden rounded-xl bg-white text-[#0B1430]"
             initial={reduce ? false : { scaleY: 0.08, opacity: 0, y: 40 }} animate={{ scaleY: 1, opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
             style={{ originY: 0.5 }} data-reel-tile="prize">
             <div className="h-[6px]" style={{ backgroundColor: inside }} />
             <div className="mx-auto mt-3 h-[120px] w-[150px]"><ItemThumb entry={prize} owner={owner} still /></div>
             <div className="px-4 pb-4 pt-2 text-center">
-              <div className="text-[18px] font-black uppercase leading-tight">{nameOf(prize)}</div>
-              <div className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: inside === RARITY_COLOR.common ? "#5B6573" : inside }}>{t(`store.rarity.${prize.rarity}` as MessageKey)}</div>
+              <div className="text-xl font-black leading-tight">{nameOf(prize)}</div>
+              <div className="mt-1 text-xs font-bold" style={{ color: inside === RARITY_COLOR.common ? "#5B6573" : inside }}>{t(`store.rarity.${prize.rarity}` as MessageKey)}</div>
             </div>
           </motion.div>
         )}
       </div>
       {phase !== "slip" && (
         <button type="button" onClick={() => setPhase("slip")} autoFocus
-          className="mt-4 h-10 rounded-full bg-white/10 px-5 text-[12px] font-bold uppercase tracking-wide text-white/80 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-crate-skip>
+          className="mt-4 h-10 rounded-full bg-line/50 px-5 text-xs font-bold text-white/70 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60" data-crate-skip>
           {skipLabel}
         </button>
       )}

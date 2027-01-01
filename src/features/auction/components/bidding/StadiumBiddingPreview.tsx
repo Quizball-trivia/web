@@ -90,14 +90,14 @@ export function StadiumBiddingPreview() {
         <StadiumBiddingScreen key={key} state={scenarioState} actions={noop} humanPlayerId={HUMAN_ID} />
         {/* Floating scenario switcher (dev-only; top-left corner so it clears the
             stadium headers — the real game has no switcher). */}
-        <div className="fixed left-2 top-2 z-50 flex gap-1 rounded-full border border-white/10 bg-black/70 p-1 backdrop-blur">
+        <div className="fixed left-2 top-2 z-50 flex gap-1 rounded-full bg-black/70 p-1 backdrop-blur">
           {SCENARIOS.map((s) => (
             <button
               key={s.key}
               type="button"
               onClick={() => setKey(s.key)}
-              className={`rounded-full px-3 py-1 font-poppins text-[11px] font-black uppercase tracking-wide transition-colors ${
-                s.key === key ? 'bg-brand-yellow text-black' : 'text-white/60 hover:text-white'
+              className={`rounded-full px-3 py-1 font-poppins text-xs font-black transition-colors ${
+                s.key === key ? 'bg-white text-black' : 'text-white/70 hover:text-white'
               }`}
             >
               {s.label}

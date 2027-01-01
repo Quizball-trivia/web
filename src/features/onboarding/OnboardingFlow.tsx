@@ -10,7 +10,7 @@ import { AVATAR_COLORS } from '@/lib/avatars';
 import { DEFAULT_HAIR_ID, DEFAULT_JERSEY_ID, DEFAULT_SKIN_ID } from '@/lib/avatars/parts';
 import { trackOnboardingStarted, trackOnboardingStepCompleted } from '@/lib/analytics/game-events';
 import { useLocale } from '@/contexts/LocaleContext';
-import type { Locale } from '@/lib/i18n/messages';
+import { LOCALES, type Locale } from '@/lib/i18n/locale-config';
 
 interface OnboardingFlowProps {
   onComplete: (data: OnboardingData) => void;
@@ -27,17 +27,6 @@ interface OnboardingData {
   quizScore: number;
 }
 
-const LANGUAGES = [
-  { code: 'en', name: 'ENGLISH', nativeName: 'English', countryCode: 'gb' },
-  { code: 'ka', name: 'GEORGIAN', nativeName: 'ქართული', countryCode: 'ge' },
-  { code: 'es', name: 'SPANISH', nativeName: 'Español', countryCode: 'es' },
-  { code: 'pt', name: 'PORTUGUESE', nativeName: 'Português (Brasil)', countryCode: 'br' },
-  { code: 'de', name: 'GERMAN', nativeName: 'Deutsch', countryCode: 'de' },
-  { code: 'fr', name: 'FRENCH', nativeName: 'Français', countryCode: 'fr' },
-  { code: 'el', name: 'GREEK', nativeName: 'Ελληνικά', countryCode: 'gr' },
-  { code: 'tr', name: 'TURKISH', nativeName: 'Türkçe', countryCode: 'tr' },
-] as const satisfies readonly { code: Locale; name: string; nativeName: string; countryCode: string }[];
-
 function getAvatarCustomization(color: string | null | undefined): AvatarCustomization {
   return {
     skin: DEFAULT_SKIN_ID,
@@ -47,10 +36,10 @@ function getAvatarCustomization(color: string | null | undefined): AvatarCustomi
 }
 
 const PRIMARY_CTA_CLASS =
-  'w-full h-[56px] md:h-[64px] rounded-[18px] bg-brand-green text-white font-poppins text-[20px] md:text-[24px] font-semibold uppercase hover:brightness-110 transition-all disabled:opacity-40 disabled:pointer-events-none';
+  'w-full h-[56px] md:h-[64px] rounded-xl bg-brand-yellow text-play-ink font-poppins text-xl md:text-3xl font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:pointer-events-none';
 
 const OPTION_PILL_CLASS =
-  'flex h-[56px] md:h-[64px] w-full items-center gap-3 rounded-[18px] bg-brand-blue px-3 text-left transition-all hover:brightness-110';
+  'flex h-[56px] md:h-[64px] w-full min-w-0 items-center gap-2.5 rounded-xl bg-raised px-3 text-start transition-all hover:bg-line';
 
 type OnboardingStep = 'language' | 'club' | 'profile';
 const STEP_ORDER: OnboardingStep[] = ['language', 'club', 'profile'];
@@ -125,10 +114,11 @@ export function OnboardingFlow({
     });
   };
 
+  const ahead = locale === 'ar' ? -200 : 200;
   const variants = {
-    enter: (dir: 'forward' | 'backward') => ({ x: dir === 'forward' ? 200 : -200, opacity: 0 }),
+    enter: (dir: 'forward' | 'backward') => ({ x: dir === 'forward' ? ahead : -ahead, opacity: 0 }),
     center: { x: 0, opacity: 1 },
-    exit: (dir: 'forward' | 'backward') => ({ x: dir === 'forward' ? -200 : 200, opacity: 0 }),
+    exit: (dir: 'forward' | 'backward') => ({ x: dir === 'forward' ? -ahead : ahead, opacity: 0 }),
   };
 
   const canAdvance =
@@ -143,7 +133,7 @@ export function OnboardingFlow({
       </header>
 
       <div className="mx-auto w-full max-w-[440px] md:max-w-[520px] px-5 pb-10 pt-6 md:pt-8">
-        <p className="text-center font-poppins text-[20px] md:text-[24px] font-semibold uppercase text-white/50">
+        <p className="text-center font-poppins text-xl md:text-3xl font-bold text-white/70">
           {currentIndex + 1}/{STEP_ORDER.length}
         </p>
 
@@ -152,11 +142,11 @@ export function OnboardingFlow({
             type="button"
             onClick={goBack}
             aria-label={t("onboarding.goBack")}
-            className={`flex size-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/5 transition-colors ${
+            className={`flex size-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-line/30 transition-colors ${
               currentIndex > 0 ? '' : 'invisible'
             }`}
           >
-            <ChevronLeft className="size-5" />
+            <ChevronLeft className="size-5 rtl:rotate-180" />
           </button>
 
           <div
@@ -189,15 +179,15 @@ export function OnboardingFlow({
               exit="exit"
               transition={{ duration: 0.3 }}
             >
-              <h1 className="mt-8 md:mt-10 text-center font-poppins text-[28px] md:text-[40px] font-semibold uppercase leading-none">
+              <h1 className="mt-8 md:mt-10 text-center font-poppins text-3xl md:text-4xl font-bold leading-none">
                 {t("onboarding.chooseLanguage")}
               </h1>
-              <p className="mt-2 md:mt-3 text-center font-poppins text-[12px] md:text-[14px] font-semibold uppercase text-white/50">
+              <p className="mt-2 md:mt-3 text-center font-poppins text-xs md:text-sm font-semibold text-white/70">
                 {t("onboarding.chooseLanguageHint")}
               </p>
 
-              <div className="mt-7 md:mt-9 space-y-2.5 md:space-y-3">
-                {LANGUAGES.map((language) => {
+              <div className="mt-7 md:mt-9 grid grid-cols-2 gap-2.5 md:gap-3">
+                {LOCALES.map((language) => {
                   const isSelected = preferredLanguage === language.code;
                   return (
                     <button
@@ -205,20 +195,16 @@ export function OnboardingFlow({
                       type="button"
                       onClick={() => handleLanguageSelect(language.code)}
                       aria-pressed={isSelected}
+                      data-language={language.code}
                       className={`${OPTION_PILL_CLASS} ${isSelected ? 'ring-2 ring-white' : ''}`}
                     >
                       <CountryFlag
                         code={language.countryCode}
-                        className="shrink-0 overflow-hidden rounded-md text-[36px] md:text-[42px]"
+                        className="shrink-0 overflow-hidden rounded-md text-3xl md:text-3xl"
                       />
-                      <div className="flex flex-col leading-none">
-                        <span className="font-poppins text-[18px] md:text-[24px] font-semibold uppercase text-white">
-                          {language.name}
-                        </span>
-                        <span className="mt-1 font-poppins text-[12px] md:text-[14px] font-semibold uppercase text-white/50">
-                          {language.nativeName}
-                        </span>
-                      </div>
+                      <span lang={language.code} className="min-w-0 font-poppins text-base font-semibold leading-tight text-white md:text-xl">
+                        {language.nativeName}
+                      </span>
                     </button>
                   );
                 })}
@@ -245,7 +231,7 @@ export function OnboardingFlow({
               exit="exit"
               transition={{ duration: 0.3 }}
             >
-              <h1 className="mt-8 md:mt-10 text-center font-poppins text-[28px] md:text-[40px] font-semibold uppercase leading-none">
+              <h1 className="mt-8 md:mt-10 text-center font-poppins text-3xl md:text-4xl font-bold leading-none">
                 {t("onboarding.pickYourClub")}
               </h1>
 
@@ -261,6 +247,18 @@ export function OnboardingFlow({
               >
                 {t("onboarding.letsGo")}
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setFavoriteClub('');
+                  goNext();
+                }}
+                data-no-club
+                className="mt-3 flex h-12 w-full items-center justify-center rounded-xl font-poppins text-base font-semibold text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                {t("onboarding.noClub")}
+              </button>
             </motion.div>
           )}
 
@@ -274,10 +272,10 @@ export function OnboardingFlow({
               exit="exit"
               transition={{ duration: 0.3 }}
             >
-              <h1 className="mt-8 md:mt-10 text-center font-poppins text-[28px] md:text-[40px] font-semibold uppercase leading-none">
+              <h1 className="mt-8 md:mt-10 text-center font-poppins text-3xl md:text-4xl font-bold leading-none">
                 {t("onboarding.createYourProfile")}
               </h1>
-              <p className="mt-2 md:mt-3 text-center font-poppins text-[12px] md:text-[14px] font-semibold uppercase text-white/50">
+              <p className="mt-2 md:mt-3 text-center font-poppins text-xs md:text-sm font-semibold text-white/70">
                 {t("onboarding.pickUsernameAvatar")}
               </p>
 
@@ -292,7 +290,7 @@ export function OnboardingFlow({
                 spellCheck={false}
                 aria-invalid={!!usernameError}
                 aria-describedby={usernameError ? "onboarding-username-error" : undefined}
-                className={`mt-7 md:mt-9 h-[56px] md:h-[64px] w-full rounded-[18px] bg-brand-blue px-4 text-center font-poppins text-[15px] font-semibold leading-none text-white placeholder:text-white/50 focus:outline-none focus:ring-2 sm:text-[17px] md:text-[24px] ${
+                className={`mt-7 md:mt-9 h-[56px] md:h-[64px] w-full rounded-xl bg-brand-blue px-4 text-center font-poppins text-base font-semibold leading-none text-white placeholder:text-white/70 focus:outline-none focus:ring-2 sm:text-base md:text-3xl ${
                   usernameError ? 'ring-2 ring-brand-red focus:ring-brand-red' : 'focus:ring-white'
                 }`}
               />
@@ -301,13 +299,13 @@ export function OnboardingFlow({
                 <p
                   id="onboarding-username-error"
                   role="alert"
-                  className="mt-2 px-2 text-center font-poppins text-[12px] font-semibold leading-snug text-brand-red md:text-[13px]"
+                  className="mt-2 px-2 text-center font-poppins text-xs font-semibold leading-snug text-brand-red md:text-sm"
                 >
                   {usernameError}
                 </p>
               )}
 
-              <p className={`${usernameError ? 'mt-4 md:mt-6' : 'mt-6 md:mt-8'} text-center font-poppins text-[12px] md:text-[14px] font-semibold uppercase text-white/50`}>
+              <p className={`${usernameError ? 'mt-4 md:mt-6' : 'mt-6 md:mt-8'} text-center font-poppins text-xs md:text-sm font-semibold text-white/70`}>
                 {t("onboarding.chooseAvatar")}
               </p>
 

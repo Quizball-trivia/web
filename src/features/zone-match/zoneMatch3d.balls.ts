@@ -8,12 +8,24 @@
 import * as THREE from 'three';
 import type { BallStyle } from './zoneMatch.ballSkin';
 import { ROAD_BALL_LOOK_BY_ITEM_ID } from '@/features/season-road/roadBalls';
+import { STAR_PACKS } from '@/features/star-packs/packs.generated';
+import type { StarPack } from '@/features/star-packs/types';
 import { roadBallShader } from '@/features/season-road/art/roadBallDesign';
 
 // The designs' list and the chosen one live in the light module (no three.js) the 2D balls and the store read.
 export { BALL_STYLES, ballImage, setBallStyle, useBallSkin, useBallStyle, type BallStyle } from './zoneMatch.ballSkin';
 
 type Look = { base: string; ink: string; alt: string; ink3?: string; seam: string; style: number; seamW?: number; roughness?: number; metalness?: number; glow?: string };
+
+const STAR_BALL_STYLE: Record<StarPack['ball'], number> = { star: 25, panels: 4, stars: 16 };
+/** A Star Pack's ball: its two colours on cream with gold seams. White would not show there: gold instead, or navy beside a gold. */
+function starBallLook({ ball, colors }: StarPack): Look {
+  const hsl = (hex: string) => new THREE.Color(hex).getHSL({ h: 0, s: 0, l: 0 });
+  const white = (hex: string) => hsl(hex).l > 0.92;
+  const golden = (hex: string) => hsl(hex).s > 0.5 && hsl(hex).h > 0.08 && hsl(hex).h < 0.17;
+  const [ink, alt] = colors.map((hex, i) => (white(hex) ? (golden(colors[1 - i]!) ? '#16244A' : '#E3B341') : hex));
+  return { base: '#F7F0DC', ink: ink!, alt: alt!, seam: '#D9A62E', style: STAR_BALL_STYLE[ball], seamW: 0.016, roughness: 0.4 };
+}
 
 const LOOKS: Record<BallStyle, Look> = {
   classic: { base: '#F7F8FA', ink: '#16181D', alt: '#F7F8FA', seam: '#2A2D33', style: 0, roughness: 0.45 },
@@ -97,6 +109,8 @@ const LOOKS: Record<BallStyle, Look> = {
   'road-ball': { base: '#F6F7FA', ink: '#14275E', alt: '#FFC83A', seam: '#1B2A55', style: 20, seamW: 0.005, roughness: 0.32 },
   'road-ball-live': { base: '#F6F7FA', ink: '#14275E', alt: '#FFC83A', seam: '#1B2A55', style: 20, seamW: 0.005, roughness: 0.32 },
   'season3-road': { base: '#12224F', ink: '#0A1636', alt: '#FFC83A', seam: '#3B5196', style: 20, seamW: 0.005, roughness: 0.32 },
+  // The Star Packs': their team's two colours on cream, gold seams.
+  ...Object.fromEntries(STAR_PACKS.map((pack) => [`star_${pack.id}`, starBallLook(pack)])),
 };
 
 const PANELS = `

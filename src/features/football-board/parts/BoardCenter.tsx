@@ -35,10 +35,10 @@ export function BoardCenter({ state, idx, mySeat, copy, locale, fx, held, skip, 
         <AnimatePresence mode="wait">
           {canThrow ? (
             <motion.p key="hint" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              className="rounded-full bg-surface-page px-3 py-1 text-[11px] font-black uppercase text-brand-yellow lg:text-sm" style={poppins}>{copy.throwHint}</motion.p>
+              className="rounded-full bg-surface-page px-3 py-1 text-xs font-black text-brand-yellow lg:text-sm" style={poppins}>{copy.throwHint}</motion.p>
           ) : said && !held ? (
             <motion.p key={last!.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              className={cn("hidden max-w-[15rem] rounded-xl px-2 py-1 text-center text-[11px] font-bold leading-snug lg:block lg:max-w-xs lg:text-sm", TONE_BUBBLE[said.tone])}>
+              className={cn("hidden max-w-[15rem] rounded-xl px-2 py-1 text-center text-xs font-bold leading-snug lg:block lg:max-w-xs lg:text-sm", TONE_BUBBLE[said.tone])}>
               {said.text}
             </motion.p>
           ) : null}

@@ -21,13 +21,14 @@ export type { WordDailyGame } from "./wordDaily.games";
 import { TodayMissingNote } from "./TodayMissingNote";
 import type { WordDailyNotice } from "./useWordDaily";
 import { useStartWhenSeen } from "./useAutoStart";
+import { ReportFlag, numbered, type ReportGame } from "@/features/report";
 
 export function Centered({ children }: { children: ReactNode }) {
   return <div className="flex flex-1 flex-col items-center justify-center">{children}</div>;
 }
 
 export function ExitLink({ label, onExit }: { label: string; onExit: () => void }) {
-  return <button type="button" onClick={onExit} className="mt-4 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{label}</button>;
+  return <button type="button" onClick={onExit} className="mt-4 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{label}</button>;
 }
 
 /**
@@ -42,7 +43,7 @@ export function PlayRoomWithFriends({ game, locale, className }: { game: WordDai
   return (
     // App routes read the stored language, not the SEO page's URL: keep the room in the language the player is reading.
     <Link href={`/friend/room/new?room=${game.roomGame}`} prefetch={false} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-word-friends={game.roomGame}
-      className={cn("flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-blue text-sm font-black uppercase tracking-wide text-white hover:bg-brand-blue/90", className)} style={poppins}>
+      className={cn("flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-raised text-sm font-black text-white hover:bg-line", className)} style={poppins}>
       <Users className="size-4" aria-hidden />{friendsLabel(c.friends, choicePlayable({ gameMode: "room_game", roomGame: game.roomGame }))}
     </Link>
   );
@@ -69,20 +70,20 @@ export function DailyIntro({ game, locale, number, status, busy, notice, guestOn
     <div className="flex flex-1 flex-col">
       {onExit && (
         <header className="mb-4 flex h-10 items-center">
-          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
         </header>
       )}
       <GameStartArt slug={game.art} />
       <Brand words={game.brand} className="mt-5 text-3xl leading-none" />
       {picker && <div className="mt-4">{picker}</div>}
-      <p className="mt-2 text-sm font-bold text-white/60" style={poppins}>{number !== null && `#${number} · `}{game.tag}</p>
+      <p className="mt-2 text-sm font-bold text-white/70" style={poppins}>{number !== null && `#${number} · `}{game.tag}</p>
       {banner && <div className="mt-4">{banner}</div>}
-      <ul className="mt-4 space-y-2 text-sm leading-snug text-white/85">
+      <ul className="mt-4 space-y-2 text-sm leading-snug text-white">
         {(typeof game.lines === "function" ? game.lines(number ?? 0) : game.lines).map((line) => <li key={line} className="flex gap-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-green-light" />{line}</li>)}
       </ul>
       {guestOnPastBoard && (
-        <div className="mt-4 rounded-2xl border border-brand-yellow/60 bg-brand-yellow/10 px-4 py-3">
-          <p className="text-sm text-white/90">{guestLockedOut ? c.guestToday : c.guestPast}</p>
+        <div className="mt-4 rounded-2xl border border-raised bg-raised px-4 py-3">
+          <p className="text-sm text-white">{guestLockedOut ? c.guestToday : c.guestPast}</p>
           <DailySignIn game={game} placement="intro" className={cn(YELLOW_PILL, "mt-2 h-9 px-4")}>{c.playToday}</DailySignIn>
         </div>
       )}
@@ -93,7 +94,7 @@ export function DailyIntro({ game, locale, number, status, busy, notice, guestOn
       {/* Season 3: the game's ranked 1v1 queue (draws nothing unless the flag and the backend's release state say so). */}
       {!friends && game.roomGame && <PlayRankedLink roomGame={game.roomGame} locale={locale} className="mt-3" />}
       {friends ?? <PlayRoomWithFriends game={game} locale={locale} className="mt-3" />}
-      {onArchive && <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
+      {onArchive && <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
     </div>
   );
 }
@@ -103,13 +104,13 @@ export function DailyArchive({ game, locale, days, today, current, onBack, onOpe
   return (
     <div className="flex flex-1 flex-col">
       <header className="mb-5 flex h-10 items-center gap-3">
-        <button type="button" onClick={onBack} aria-label={c.back} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
-        <h1 className="text-lg font-black uppercase" style={poppins}>{c.archiveTitle}</h1>
+        <button type="button" onClick={onBack} aria-label={c.back} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
+        <h1 className="text-lg font-black" style={poppins}>{c.archiveTitle}</h1>
       </header>
       <ul className="space-y-2">
         {days.map((d) => (
           <li key={d}>
-            <button type="button" onClick={() => onOpen(d)} className={cn("flex h-12 w-full items-center justify-between rounded-2xl px-4 text-sm font-bold", d === current ? "bg-brand-blue" : "bg-white/[0.07] hover:bg-white/10")}>
+            <button type="button" onClick={() => onOpen(d)} className={cn("flex h-12 w-full items-center justify-between rounded-2xl px-4 text-sm font-bold", d === current ? "bg-white text-black" : "bg-line/50 hover:bg-line/50")}>
               <span style={poppins}>#{puzzleNumber(game.calendar, d)}</span>
               <span className="text-xs text-white/70">{d === today ? c.today : d}</span>
             </button>
@@ -121,10 +122,15 @@ export function DailyArchive({ game, locale, days, today, current, onBack, onOpe
 }
 
 /** The end of a run: the game's own result card, then share, friends, archive and the day's ranking. */
-export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, children, leaderboard, onArchive, onExit, friends }: {
+/** The dailies answered in the player's own words, where a right answer can be refused. */
+const TYPED_DAILIES: ReadonlySet<ReportGame> = new Set<ReportGame>(["darts501", "tenable", "shared-player", "name-chain"]);
+
+export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranked, rank, lost = false, report, parts = 0, children, leaderboard, onArchive, onExit, friends }: {
   game: WordDailyGame; locale: string; day: string; shareText: string; guestOnPastBoard: boolean; ranked: boolean; rank?: number;
   /** The run was lost: its place on the board is left to the table, not cheered. */
   lost?: boolean;
+  /** The game's name in reports, and how many parts its day has when each is asked by itself. */
+  report: ReportGame; parts?: number;
   children: ReactNode; leaderboard: ReactNode; onArchive: () => void; onExit?: () => void; friends?: ReactNode;
 }) {
   const c = wordDailyCopy(locale);
@@ -145,21 +151,22 @@ export function DailyEnd({ game, locale, day, shareText, guestOnPastBoard, ranke
     <div className="flex flex-1 flex-col">
       {onExit && (
         <header className="mb-2 flex h-10 items-center">
-          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="size-5" /></button>
+          <button type="button" onClick={onExit} aria-label={c.exit} className="flex size-10 items-center justify-center rounded-full bg-line/50 hover:bg-line/80"><ArrowLeft className="size-5" /></button>
         </header>
       )}
       {children}
       {ranked && !lost && rank !== undefined && <p className="mx-auto mt-3 w-fit rounded-full bg-brand-yellow px-4 py-1 text-sm font-black text-black" style={poppins}>{c.rank(rank)}</p>}
-      {!ranked && <p className="mt-3 text-center text-xs text-white/60">{guestOnPastBoard ? c.guestPast : c.practice}</p>}
+      {!ranked && <p className="mt-3 text-center text-xs text-white/70">{guestOnPastBoard ? c.guestPast : c.practice}</p>}
       {guestOnPastBoard && <div className="mt-3 text-center"><DailySignIn game={game} placement="end">{c.playToday}</DailySignIn></div>}
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => void share()} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{c.share}</button>
-        <button type="button" onClick={() => void copy()} className="h-12 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15" style={poppins} aria-live="polite">{copied ? c.copied : c.copy}</button>
+        <button type="button" onClick={() => void share()} className="h-12 rounded-full bg-brand-yellow text-sm font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>{c.share}</button>
+        <button type="button" onClick={() => void copy()} className="h-12 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80" style={poppins} aria-live="polite">{copied ? c.copied : c.copy}</button>
       </div>
       {/* The board opens by itself, so the ranked queue is offered here, where the first screen used to offer it. */}
       {!friends && game.roomGame && <PlayRankedLink roomGame={game.roomGame} locale={locale} className="mt-3" />}
       {friends ?? <PlayRoomWithFriends game={game} locale={locale} className="mt-3" />}
-      <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>
+      <button type="button" onClick={onArchive} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>
+      <ReportFlag target={{ game: report, place: "daily", context: day }} locale={locale} items={numbered(parts)} typed={TYPED_DAILIES.has(report)} className="mx-auto" />
       {leaderboard}
     </div>
   );
@@ -208,8 +215,8 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
   if (daily.versions === null) {
     body = (
       <Centered>
-        <p className="text-center text-sm text-white/80">{c.loadError}</p>
-        <button type="button" onClick={daily.reload} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>
+        <p className="text-center text-sm text-white/70">{c.loadError}</p>
+        <button type="button" onClick={daily.reload} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{c.retry}</button>
         {onExit && <ExitLink label={c.exit} onExit={onExit} />}
       </Centered>
     );
@@ -221,9 +228,9 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
     body = (
       <Centered>
         <Brand words={game.brand} className="text-3xl" />
-        {banner ? <div className="mt-4 w-full max-w-sm">{banner}</div> : <p className="mt-3 text-center text-sm text-white/75">{daily.guestLockedOut ? c.guestToday : c.soon}</p>}
+        {banner ? <div className="mt-4 w-full max-w-sm">{banner}</div> : <p className="mt-3 text-center text-sm text-white/70">{daily.guestLockedOut ? c.guestToday : c.soon}</p>}
         {daily.guestLockedOut && <div className="mt-4"><DailySignIn game={game} placement="intro">{c.playToday}</DailySignIn></div>}
-        {archive && <button type="button" onClick={() => daily.setView("archive")} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
+        {archive && <button type="button" onClick={() => daily.setView("archive")} className="mx-auto mt-3 min-h-9 text-sm font-bold text-white/70 underline-offset-4 hover:text-white hover:underline">{c.archive}</button>}
         {onExit && <ExitLink label={c.exit} onExit={onExit} />}
       </Centered>
     );

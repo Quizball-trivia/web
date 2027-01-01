@@ -23,22 +23,22 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
   return (
     <div
       className={cn(
-        'flex min-h-16 items-center gap-3 rounded-[14px] border px-3 py-2.5 transition-colors',
-        checked ? 'border-white/20 bg-white/10' : 'border-white/10 bg-black/15',
+        'flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors',
+        checked ? 'border-line bg-line/50' : 'border-line bg-black/15',
       )}
     >
       <div
         className={cn(
           'flex size-10 shrink-0 items-center justify-center rounded-full transition-colors',
-          checked ? 'bg-brand-yellow text-surface-page' : 'bg-black/25 text-white/45',
+          checked ? 'bg-brand-yellow text-surface-page' : 'bg-black/25 text-white/50',
         )}
       >
         <Icon className="size-5" aria-hidden="true" />
       </div>
 
       <div className="min-w-0 flex-1 font-poppins">
-        <div className="text-[13px] font-black leading-4 text-white">{label}</div>
-        {description && <div className="mt-0.5 line-clamp-2 text-[11px] font-semibold leading-4 text-white/55">{description}</div>}
+        <div className="text-sm font-black leading-4 text-white">{label}</div>
+        {description && <div className="mt-0.5 line-clamp-2 text-xs font-semibold leading-4 text-white/70">{description}</div>}
       </div>
 
       <div className="flex shrink-0 flex-col items-end gap-1">
@@ -46,12 +46,12 @@ function AudioPreferenceRow({ checked, description, icon: Icon, label, onChecked
           checked={checked}
           onCheckedChange={onCheckedChange}
           aria-label={`${label}: ${status}`}
-          className="h-7 w-12 border-2 border-white/15 bg-black/30 data-[state=checked]:bg-brand-yellow"
+          className="h-7 w-12 border-2 border-line bg-black/30 data-[state=checked]:bg-brand-yellow"
         />
         <span
           className={cn(
-            'font-poppins text-[9px] font-black uppercase tracking-[0.14em]',
-            checked ? 'text-brand-yellow' : 'text-white/35',
+            'font-poppins text-xs font-black ',
+            checked ? 'text-brand-yellow' : 'text-white/50',
           )}
         >
           {status}
@@ -85,14 +85,14 @@ export function SoundButton({ className, plain = false }: { className?: string; 
           align="end"
           sideOffset={8}
           collisionPadding={12}
-          className="z-[125] w-[min(18rem,calc(100vw-1.5rem))] rounded-[18px] border-white/15 bg-brand-blue p-3 text-white shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
+          className="z-[125] w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border-line bg-raised p-3 text-white"
         >
           <div className="mb-3 px-1 font-poppins">
-            <div className="text-[10px] font-black uppercase tracking-[0.24em] text-brand-yellow">
+            <div className="text-xs font-black text-brand-yellow">
               {t('auctionGame.audioControls')}
             </div>
             {!plain && (
-              <div className="mt-1 text-xs font-semibold leading-4 text-white/60">
+              <div className="mt-1 text-xs font-semibold leading-4 text-white/70">
                 {t('auctionGame.audioControlsDescription')}
               </div>
             )}
@@ -122,16 +122,16 @@ export function SoundButton({ className, plain = false }: { className?: string; 
 /**
  * Compact in-match audio controls. Mobile uses a split HUD (leave on the left,
  * audio on the right) so the controls never crowd the auction ribbon. Desktop
- * keeps the familiar side-by-side controls on the left.
+ * (and a phone held sideways while its right side has the bidding controls) keeps the familiar side-by-side controls on the left.
  * Hidden on a versus screen, where the corners hold the players' flags and clubs.
  */
 export function AuctionAudioControl() {
   return (
     <div
       data-testid="auction-audio-control"
-      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)]"
+      className="fixed [body:has([data-auction-versus],[data-showdown-v2])_&]:hidden right-[calc(env(safe-area-inset-right)+0.75rem)] top-[calc(env(safe-area-inset-top)+0.25rem)] z-[60] sm:left-[calc(env(safe-area-inset-left)+3.75rem)] sm:right-auto sm:top-[calc(env(safe-area-inset-top)+0.75rem)] max-sm:[body:has([data-side-controls])_&]:left-[calc(env(safe-area-inset-left)+3.75rem)] max-sm:[body:has([data-side-controls])_&]:right-auto"
     >
-      <SoundButton className="group flex size-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:border-brand-yellow/60 hover:bg-black/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow data-[state=open]:border-brand-yellow data-[state=open]:bg-brand-yellow data-[state=open]:text-surface-page" />
+      <SoundButton className="group flex size-10 items-center justify-center rounded-full bg-black/45 text-white/70 backdrop-blur-md transition hover:border-brand-yellow/60 hover:bg-black/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow data-[state=open]:border-brand-yellow data-[state=open]:bg-brand-yellow data-[state=open]:text-surface-page" />
     </div>
   );
 }

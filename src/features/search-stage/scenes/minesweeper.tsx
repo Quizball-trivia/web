@@ -21,7 +21,7 @@ const GAMES: Crossing[] = [
   { walker: 'me', mines: [5, 10, 3], path: [8, 13, 14, 11], gag: { step: 2, kind: 'bluff', tile: 14 } },
   { walker: 'rival', mines: [4, 9, 2], path: [15, 14, 13, 12], gag: { step: 1, kind: 'showoff' } },
 ];
-const NUMBER_COLOR = ['#9AA3B5', '#1CB0F6', '#3FB950', '#FF4B4B'];
+const NUMBER_COLOR = ['#9AA3B5', '#7FA4FF', '#3FB950', '#FF6660'];
 
 /** A tile's middle as a share of the prop (4 × 4 tiles with a 3% border). */
 const tilePoint = (tile: number) => ({ x: 0.03 + ((tile % 4) + 0.5) * 0.235, y: 0.03 + (Math.floor(tile / 4) + 0.5) * 0.235 });
@@ -140,7 +140,7 @@ function MinesweeperProp({ api, running, reduced }: SceneProps) {
   const { open, flag, blast } = board;
   return (
     <motion.div
-      className="relative grid aspect-square w-full grid-cols-4 gap-[1.2%] rounded-[6%] border border-white/10 bg-stage-pitch p-[3%]"
+      className="relative grid aspect-square w-full grid-cols-4 gap-[1.2%] rounded-[6%] border border-line bg-stage-pitch p-[3%]"
       animate={blast !== null ? { x: [0, -7, 6, -4, 3, 0], y: [0, 3, -4, 2, 0] } : { x: 0, y: 0 }}
       transition={{ duration: 0.5 }}
     >
@@ -157,7 +157,7 @@ function MinesweeperProp({ api, running, reduced }: SceneProps) {
             >
               {/* Unturned turf. */}
               <div
-                className="absolute inset-0 rounded-[14%] shadow-[inset_0_-4px_0_rgba(0,0,0,0.25)] [backface-visibility:hidden]"
+                className="absolute inset-0 rounded-[14%] [backface-visibility:hidden]"
                 style={{ background: stripe ? 'linear-gradient(180deg,#43B556,#36A048)' : 'linear-gradient(180deg,#3AA84D,#2F8F3F)' }}
               />
               {/* Dug: the number, or the mine. */}
@@ -213,7 +213,7 @@ function MinesweeperProp({ api, running, reduced }: SceneProps) {
             {/* The blast: a flash, a ring of fire and smoke drifting up. */}
             <motion.span
               className="absolute size-[min(30cqw,10rem)] -translate-x-1/2 -translate-y-1/2 rounded-full"
-              style={{ background: 'radial-gradient(closest-side, #FFF6C2, #FFB020 40%, #FF4B4B 65%, transparent)' }}
+              style={{ background: 'radial-gradient(closest-side, #FFF6C2, #FFB020 40%, #FF6660 65%, transparent)' }}
               initial={{ scale: 0.1, opacity: 1 }}
               animate={{ scale: 1.2, opacity: 0 }}
               transition={{ duration: 0.6, ease: 'easeOut' }}

@@ -29,15 +29,12 @@ interface LobbyHeaderProps {
 
 const labelStyle = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  fontSize: 11,
-  letterSpacing: '0.08em',
-} as const;
+  fontSize: 12,
+  } as const;
 
 const pillStyle = {
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
   fontSize: 12,
-  fontWeight: 600,
 } as const;
 
 const inviteRowHeight = 'h-7';
@@ -59,8 +56,8 @@ function InviteCopyButton({
       disabled={disabled}
       className={cn(
         inviteRowHeight,
-        'flex w-7 shrink-0 items-center justify-center rounded-[8px]',
-        'border border-brand-yellow/55 bg-brand-yellow/20 text-brand-yellow',
+        'flex w-7 shrink-0 items-center justify-center rounded-lg',
+        'border border-white bg-raised text-white',
         'transition-colors hover:border-brand-yellow hover:bg-brand-yellow/35',
         'disabled:pointer-events-none disabled:opacity-40',
       )}
@@ -119,25 +116,25 @@ export function LobbyHeader({
 
   return (
     <>
-      <div className="rounded-t-[20px] bg-surface-card/40 p-5 pb-3 mb-0!">
+      <div className="rounded-t-xl bg-surface-card/40 p-5 pb-3 mb-0!">
         <div className="flex flex-row items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1
-              className="uppercase text-white"
-              style={{ fontFamily: poppins, fontWeight: 600, fontSize: 'clamp(18px, 2.2vw, 24px)', lineHeight: 1.05 }}
+              className="text-white"
+              style={{ fontFamily: poppins, fontSize: 'clamp(18px, 2.2vw, 24px)', lineHeight: 1.05 }}
             >
               {lobbyName || t("friend.friendlyLobby")}
             </h1>
 
             <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex shrink-0 items-center gap-1.5">
-                <span className="shrink-0 uppercase text-white/55" style={labelStyle}>
+                <span className="shrink-0 text-white/70" style={labelStyle}>
                   {t("appShell.code")}
                 </span>
                 <span
                   className={cn(
                     inviteRowHeight,
-                    'inline-flex shrink-0 select-all items-center rounded-[8px] bg-surface-deep px-2 font-mono uppercase tracking-wider text-white',
+                    'inline-flex shrink-0 select-all items-center rounded-lg bg-surface-deep px-2 font-mono text-white',
                   )}
                   style={pillStyle}
                 >
@@ -151,13 +148,13 @@ export function LobbyHeader({
               </div>
 
               <div className="flex min-w-0 max-w-full items-center gap-1.5">
-                <span className="shrink-0 uppercase text-white/55" style={labelStyle}>
+                <span className="shrink-0 text-white/70" style={labelStyle}>
                   {t("friend.inviteLinkLabel")}
                 </span>
                 <span
                   className={cn(
                     inviteRowHeight,
-                    'inline-flex min-w-0 max-w-[9.5rem] select-all items-center truncate rounded-[8px] bg-surface-deep px-2 font-mono text-white sm:max-w-[13rem]',
+                    'inline-flex min-w-0 max-w-[9.5rem] select-all items-center truncate rounded-lg bg-surface-deep px-2 font-mono text-white sm:max-w-[13rem]',
                   )}
                   style={pillStyle}
                   title={inviteUrl ?? undefined}
@@ -176,39 +173,39 @@ export function LobbyHeader({
           <div className="flex flex-col items-end gap-2 shrink-0">
             <div className="text-right">
               <div
-                className="uppercase text-white/45"
-                style={{ fontFamily: poppins, fontWeight: 600, fontSize: 10, letterSpacing: '0.18em' }}
+                className="text-white/50"
+                style={{ fontFamily: poppins, fontSize: 12, }}
               >
                 {t("friend.lobbySize")}
               </div>
               <div
                 className="mt-1 text-white tabular-nums"
-                style={{ fontFamily: poppins, fontWeight: 600, fontSize: 22, lineHeight: 1 }}
+                style={{ fontFamily: poppins, fontSize: 20, lineHeight: 1 }}
               >
                 {roster.length}
-                {maxMembers !== null && <span className="ml-1 text-sm text-white/45">/ {maxMembers}</span>}
+                {maxMembers !== null && <span className="ml-1 text-sm text-white/50">/ {maxMembers}</span>}
               </div>
             </div>
 
             {showHeadToHead ? (
               <div className="text-right">
                 <div
-                  className="uppercase text-white/45"
-                  style={{ fontFamily: poppins, fontWeight: 600, fontSize: 10, letterSpacing: '0.18em' }}
+                  className="text-white/50"
+                  style={{ fontFamily: poppins, fontSize: 12, }}
                 >
                   {t("friend.headToHead")}
                 </div>
                 <div className="mt-1 flex items-center justify-end gap-2">
                   <span
                     className="text-brand-cyan tabular-nums"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 16 }}
+                    style={{ fontFamily: poppins, fontSize: 16 }}
                   >
                     {h2hSummary?.winsA ?? 0}
                   </span>
-                  <span className="text-[10px] text-white/45">-</span>
+                  <span className="text-xs text-white/50">-</span>
                   <span
                     className="text-brand-red-soft tabular-nums"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 16 }}
+                    style={{ fontFamily: poppins, fontSize: 16 }}
                   >
                     {h2hSummary?.winsB ?? 0}
                   </span>
@@ -228,7 +225,7 @@ export function LobbyHeader({
           </button>
         </div>
       )}
-      {(!rosterScene || details) && <div className="sticky top-0 z-20 flex gap-5 overflow-x-auto rounded-b-[20px] bg-surface-card/95 px-5 py-3 backdrop-blur-md xl:top-16">
+      {(!rosterScene || details) && <div className="sticky top-0 z-20 flex gap-5 overflow-x-auto rounded-b-xl bg-surface-card/95 px-5 py-3 backdrop-blur-md xl:top-16">
 
           {roster.map((member) => {
             const isMe = member.userId === me?.userId;
@@ -264,7 +261,7 @@ export function LobbyHeader({
                       <span
                         aria-label={t("friend.ready")}
                         title={t("friend.ready")}
-                        className="absolute -top-2 left-1/2 z-20 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-surface-card bg-brand-green text-white shadow-[0_4px_12px_rgba(88,204,2,0.45)]"
+                        className="absolute -top-2 left-1/2 z-20 flex size-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-surface-card bg-brand-green text-play-ink"
                       >
                         <Check className="size-4" strokeWidth={3.5} />
                       </span>
@@ -275,22 +272,22 @@ export function LobbyHeader({
                   <div className="max-w-28">
                   <div
                     className="truncate text-white max-w-full"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 14 }}
+                    style={{ fontFamily: poppins, fontSize: 14 }}
                   >
                     {member.username}
                   </div>
                   <SeatFlairTitle flair={member.flair} className="mt-0.5 justify-center" />
                   {member.isGuest && (
                     <div
-                      className="mt-0.5 rounded-full bg-white/10 px-1.5 py-[1px] uppercase text-white/60"
-                      style={{ fontFamily: poppins, fontWeight: 600, fontSize: 8, letterSpacing: '0.08em' }}
+                      className="mt-0.5 rounded-full bg-line/50 px-1.5 py-[1px] text-white/70"
+                      style={{ fontFamily: poppins, fontSize: 8, }}
                     >
                       {t("friend.guestBadge")}
                     </div>
                   )}
                   <div
-                    className="mt-0.5 uppercase text-white/45 text-center"
-                    style={{ fontFamily: poppins, fontWeight: 600, fontSize: 10, letterSpacing: '0.16em' }}
+                    className="mt-0.5 text-white/50 text-center"
+                    style={{ fontFamily: poppins, fontSize: 12, }}
                   >
                     {isMe ? t("friend.you") : member.isReady ? t("friend.ready") : t("friend.waiting")}
                   </div>

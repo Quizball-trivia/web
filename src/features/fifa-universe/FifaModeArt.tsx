@@ -46,12 +46,12 @@ export function FifaModeArt({ slug, className = '', glyph = true }: { slug: stri
           </span>
         )}
         {card && (
-          <div className={`${pair ? 'rotate-[-6deg]' : 'rotate-[6deg]'} drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]`}>
+          <div className={`${pair ? 'rotate-[-6deg]' : 'rotate-[6deg]'} `}>
             <MiniFutCard card={card} size={glyph ? 'sm' : 'md'} masked={masked} showEdition />
           </div>
         )}
         {card && pair && (
-          <div className="-ml-5 mt-5 rotate-[7deg] drop-shadow-[0_12px_22px_rgba(0,0,0,0.5)]">
+          <div className="-ml-5 mt-5 rotate-[7deg]">
             <MiniFutCard card={pair} size="xs" showEdition={false} />
           </div>
         )}

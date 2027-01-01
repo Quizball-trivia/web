@@ -15,7 +15,6 @@ import type { FootballGridCommandResultPayload, FootballGridSearchStatePayload }
 import {
   FOOTBALL_GRID_COPY,
   FootballGridTurnPanel,
-  GRID_BACKGROUND_STYLE,
   GridHud,
   GridResultHero,
   MatchBoard,
@@ -30,7 +29,6 @@ import { useGridTrainingMatch } from './hooks/useGridTrainingMatch';
 import { useGridTrainingTooltips } from './hooks/useGridTrainingTooltips';
 import { useTrainingRemaining } from './hooks/useTrainingRemaining';
 
-const GRID_BACKGROUND = footballGridAssetUrl('/assets/bg-pattern.webp')!;
 
 /**
  * The guided Tic Tac Toe tutorial: search → showdown → kickoff → a seven-turn
@@ -192,12 +190,12 @@ export function GridTrainingScreen({ onComplete }: { onComplete: () => void }) {
         opponentAvatarCustomization={opponent.avatarCustomization ?? null}
         playerReady
         opponentReady
-        className="h-dvh min-h-dvh w-screen bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
+        className="h-dvh min-h-dvh w-screen bg-surface-page-alt"
       />
     );
   } else if (state.phase === 'terminal' && resultsVisible) {
     content = (
-      <main className="min-h-dvh overflow-y-auto bg-surface-page-alt bg-cover bg-center bg-no-repeat px-5 py-10 text-white" style={GRID_BACKGROUND_STYLE}>
+      <main className="min-h-dvh overflow-y-auto bg-surface-page-alt px-5 py-10 text-white">
         <div className="mx-auto max-w-3xl text-center font-poppins">
           <div className="mx-auto max-w-xl">
             <GridResultHero
@@ -211,14 +209,14 @@ export function GridTrainingScreen({ onComplete }: { onComplete: () => void }) {
               myScore={myClaims}
               theirScore={state.claims.length - myClaims}
             />
-            <p className="mt-2 text-xs font-bold uppercase tracking-wide text-white/45">{t('training.gridClaimsLabel')}</p>
+            <p className="mt-2 text-xs font-bold text-white/50">{t('training.gridClaimsLabel')}</p>
           </div>
           <ResultSampleGallery samples={GRID_TRAINING_SAMPLES} board={state.board} locale={locale} title={copy.sampleAnswers} body={copy.sampleAnswersBody} />
           <div className="mx-auto mt-7 max-w-xl space-y-3">
-            <button type="button" onClick={replay} className="w-full rounded-2xl bg-brand-green px-6 py-4 font-black uppercase text-white transition-colors hover:bg-brand-green-deep">
+            <button type="button" onClick={replay} className="w-full rounded-2xl bg-brand-yellow px-6 py-4 font-black text-play-ink transition-colors hover:bg-brand-yellow-deep">
               {t('training.gridReplay')}
             </button>
-            <button type="button" onClick={exitResults} className="w-full rounded-2xl border border-white/15 px-6 py-4 font-bold text-white/70">
+            <button type="button" onClick={exitResults} className="w-full rounded-2xl border border-line px-6 py-4 font-bold text-white/70">
               {isMember ? t('training.gridFinish') : t('training.gridSignUp')}
             </button>
           </div>
@@ -227,7 +225,7 @@ export function GridTrainingScreen({ onComplete }: { onComplete: () => void }) {
     );
   } else {
     content = (
-      <MiniGameShell title={copy.title} accent="#1CB0F6" hideHeader disclaimer={false} backgroundImageUrl={GRID_BACKGROUND} wide scrollable>
+      <MiniGameShell title={copy.title} accent="#7FA4FF" hideHeader disclaimer={false} wide scrollable>
         <div className="mx-auto mt-14 flex w-full max-w-[26rem] flex-1 flex-col sm:mt-16 sm:max-w-[28rem]">
           <GridHud
             state={state}
@@ -282,7 +280,7 @@ export function GridTrainingScreen({ onComplete }: { onComplete: () => void }) {
         <button
           type="button"
           onClick={skip}
-          className="fixed right-[calc(env(safe-area-inset-right)+3.75rem)] top-[calc(env(safe-area-inset-top)+0.375rem)] z-[90] inline-flex h-9 items-center rounded-full bg-black/60 px-3 font-poppins text-xs font-bold uppercase tracking-wide text-white backdrop-blur-sm hover:bg-black/80 sm:right-3 sm:top-3"
+          className="fixed right-[calc(env(safe-area-inset-right)+3.75rem)] top-[calc(env(safe-area-inset-top)+0.375rem)] z-[90] inline-flex h-9 items-center rounded-full bg-black/60 px-3 font-poppins text-xs font-bold text-white backdrop-blur-sm hover:bg-black/80 sm:right-3 sm:top-3"
         >
           {t('training.skipTraining')}
         </button>

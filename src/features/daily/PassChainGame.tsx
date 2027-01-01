@@ -214,12 +214,12 @@ export function PassChainGame({
         {/* Keep the clock and form outside the scrolling list when a phone keyboard opens. */}
         <div className="mx-auto w-full max-w-md [@media(max-height:600px)]:min-h-0 [@media(max-height:600px)]:flex-1 [@media(max-height:600px)]:overflow-y-auto">
           {/* The rule, spelled out with tonight's names: what "link" means is not obvious. */}
-          <div className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 [@media(max-height:600px)]:py-1 text-center backdrop-blur-sm">
-            <p className="text-[13px] font-semibold leading-snug text-white md:text-sm" style={poppins}>
+          <div className="rounded-xl bg-line/30 px-4 py-3 [@media(max-height:600px)]:py-1 text-center backdrop-blur-sm">
+            <p className="text-sm font-semibold leading-snug text-white md:text-sm" style={poppins}>
               {t("passChain.rule", { start: surname(puzzle.start.name), target: surname(puzzle.target.name) })}
             </p>
             {/* What a win looks like tonight, in concrete terms: one bridge, or n bridges. */}
-            <p className="mt-1.5 text-[12px] font-bold leading-snug text-brand-cyan" style={poppins}>
+            <p className="mt-1.5 text-xs font-bold leading-snug text-white/70" style={poppins}>
               {puzzle.par <= 2
                 ? t("passChain.hintOne", { start: surname(puzzle.start.name), target: surname(puzzle.target.name) })
                 : t("passChain.hintMany", { n: String(puzzle.par - 1) })}
@@ -247,14 +247,14 @@ export function PassChainGame({
           </div>
 
           {state === "revealed" && (
-            <p className="mt-3 text-center text-xs font-bold uppercase tracking-wide text-white/45" style={poppins}>{t("passChain.shortest")}</p>
+            <p className="mt-3 text-center text-xs font-bold text-white/50" style={poppins}>{t("passChain.shortest")}</p>
           )}
           {state === "solved" && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl border-2 border-brand-green/40 bg-brand-green/10 p-4 text-center">
-              <div className="flex items-center justify-center gap-2 text-lg font-black uppercase text-brand-green" style={poppins}>
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl bg-raised p-4 text-center">
+              <div className="flex items-center justify-center gap-2 text-lg font-black text-brand-green" style={poppins}>
                 <Check className="size-5" /> {t("passChain.linked")}
               </div>
-              <div className="mt-1.5 flex items-center justify-center gap-3 text-xs font-bold text-white/60" style={poppins}>
+              <div className="mt-1.5 flex items-center justify-center gap-3 text-xs font-bold text-white/70" style={poppins}>
                 <span>{t("passChain.links", { n: String(links) })}</span>
                 {links <= puzzle.par
                   ? <span className="rounded-full bg-brand-yellow/15 px-2 py-1 text-brand-yellow">{t("passChain.perfect")}</span>
@@ -262,7 +262,7 @@ export function PassChainGame({
               </div>
               {/* A longer route than needed: show one shortest route right away, as the improvement goal. */}
               {links > puzzle.par && (
-                <p className="mt-2 text-[11px] font-semibold leading-snug text-white/55" style={poppins}>
+                <p className="mt-2 text-xs font-semibold leading-snug text-white/70" style={poppins}>
                   {t("passChain.shortestRoute", { route: shortestRouteNames(puzzle).map(surname).join(" → ") })}
                 </p>
               )}
@@ -284,7 +284,7 @@ export function PassChainGame({
                 submitLabel={t("common.submit")}
                 disabled={pending}
               />
-              <button type="button" onClick={reveal} className="mx-auto mt-3 block text-sm font-semibold text-white/70 [@media(max-height:600px)]:mt-1 underline-offset-4 transition-colors hover:text-white/80 hover:underline" style={poppins}>
+              <button type="button" onClick={reveal} className="mx-auto mt-3 block text-sm font-semibold text-white/70 [@media(max-height:600px)]:mt-1 underline-offset-4 transition-colors hover:text-white/70 hover:underline" style={poppins}>
                 {t("passChain.skip")}
               </button>
             </>
@@ -293,8 +293,8 @@ export function PassChainGame({
             <button
               type="button"
               onClick={advance}
-              className="font-poppins mt-4 h-14 w-full rounded-[20px] bg-brand-blue uppercase text-white outline-none transition-colors hover:bg-brand-blue/90"
-              style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
+              className="font-poppins mt-4 h-14 w-full rounded-xl bg-raised text-white outline-none transition-colors hover:bg-line"
+              style={{ fontSize: 16, }}
             >
               {index + 1 >= puzzleCount ? t("passChain.seeResults") : t("passChain.next")}
             </button>
@@ -304,6 +304,7 @@ export function PassChainGame({
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={done}
         title={t("play.passChainTitle")}
@@ -344,13 +345,13 @@ function PassChainRouteSummary({ puzzles, solvedRoutes }: { puzzles: PassChainSe
     <div data-testid="pass-chain-route-summary">
       {totals.solved > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-          <span className="font-poppins text-sm font-semibold text-white/80">{t("passChain.resultShortest", { n: String(totals.shortestLinks) })}</span>
+          <span className="font-poppins text-sm font-semibold text-white/70">{t("passChain.resultShortest", { n: String(totals.shortestLinks) })}</span>
           {totals.extra === 0 ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow/20 px-2.5 py-1 font-poppins text-xs font-bold text-brand-yellow">
               <Sparkles className="size-3.5" aria-hidden /> {t("passChain.resultPerfect")}
             </span>
           ) : (
-            <span className="rounded-full bg-white/10 px-2.5 py-1 font-poppins text-xs font-bold text-white/80">{t("passChain.resultExtra", { n: String(totals.extra) })}</span>
+            <span className="rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-bold text-white/70">{t("passChain.resultExtra", { n: String(totals.extra) })}</span>
           )}
         </div>
       )}
@@ -359,23 +360,23 @@ function PassChainRouteSummary({ puzzles, solvedRoutes }: { puzzles: PassChainSe
           const mine = solvedRoutes[z.id];
           const ends = (via: string[]) => [z.start.name, ...via, z.target.name].map(surname).join(" → ");
           return (
-            <li key={z.id} className="rounded-[14px] bg-black/18 px-3 py-2.5">
-              <p className="flex items-center gap-1.5 font-poppins text-[11px] font-semibold uppercase tracking-wide text-white/55">
+            <li key={z.id} className="rounded-xl bg-black/18 px-3 py-2.5">
+              <p className="flex items-center gap-1.5 font-poppins text-xs font-semibold text-white/70">
                 <Route className="size-3.5" aria-hidden /> {t("passChain.resultChain", { n: String(i + 1) })} · {surname(z.start.name)} → {surname(z.target.name)}
               </p>
               <p className={cn("mt-1 font-poppins text-xs font-bold", mine ? (mine.links <= z.par ? "text-brand-yellow" : "text-white") : "text-brand-red-soft")}>
                 {mine ? t("passChain.resultYou", { n: String(mine.links) }) : t("passChain.resultYouNone")}
-                {mine && <span className="block text-[11px] font-medium text-white/70">{ends(mine.via)}</span>}
+                {mine && <span className="block text-xs font-medium text-white/70">{ends(mine.via)}</span>}
               </p>
               <p className="mt-1 font-poppins text-xs font-bold text-white/70">
                 {t("passChain.resultBest", { n: String(z.par) })}
-                <span className="block text-[11px] font-medium text-white/55">{ends(solutionIntermediates(z).map((step) => step.player.name))}</span>
+                <span className="block text-xs font-medium text-white/70">{ends(solutionIntermediates(z).map((step) => step.player.name))}</span>
               </p>
             </li>
           );
         })}
       </ol>
-      <p className="mt-2 text-center font-poppins text-[11px] font-medium text-white/50">
+      <p className="mt-2 text-center font-poppins text-xs font-medium text-white/70">
         {t("passChain.resultLinkedCount", { solved: String(totals.solved), total: String(totals.total) })}
       </p>
     </div>
@@ -402,24 +403,24 @@ function ChainNode({ player, tone, caption }: { player: PassChainPlayer; tone: "
   const [failed, setFailed] = useState(false);
   const src = faceSrc(player.imageUrl);
   const styles: Record<typeof tone, string> = {
-    start: "border-brand-yellow bg-brand-yellow/10 text-brand-yellow",
+    start: "border-white bg-raised text-white",
     mid: "border-brand-cyan bg-brand-cyan/10 text-brand-cyan",
-    solution: "border-white/25 bg-white/[0.05] text-white/70 border-dashed",
-    end: "border-white/15 bg-white/[0.03] text-white/35",
+    solution: "border-line bg-line/30 text-white/70 border-dashed",
+    end: "border-line bg-line/30 text-white/50",
     "end-done": "border-brand-green bg-brand-green/10 text-brand-green",
   };
   return (
     <div className={cn("flex w-full max-w-[320px] items-center gap-3 rounded-2xl border-2 px-3 py-2.5 [@media(max-height:600px)]:py-1", styles[tone])}>
       {src && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" width={44} height={44} decoding="async" onError={() => setFailed(true)} className="size-11 shrink-0 rounded-full border border-white/20 object-cover" />
+        <img src={src} alt="" width={44} height={44} decoding="async" onError={() => setFailed(true)} className="size-11 shrink-0 rounded-full border border-line object-cover" />
       ) : (
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/30 text-sm font-black" style={poppins}>{initials(player.name)}</span>
       )}
       <div className="min-w-0">
         <div className="whitespace-normal [overflow-wrap:anywhere] text-sm font-black text-white" style={poppins}>{player.name}</div>
-        <div className="whitespace-normal [overflow-wrap:anywhere] text-[10px] font-semibold leading-snug text-white/40" style={poppins}>
-          {caption ? <span className="text-white/60">{caption} · </span> : null}
+        <div className="whitespace-normal [overflow-wrap:anywhere] text-xs font-semibold leading-snug text-white/50" style={poppins}>
+          {caption ? <span className="text-white/70">{caption} · </span> : null}
           {player.clubs.slice(0, caption ? 5 : 3).join(" · ")}
         </div>
       </div>
@@ -431,18 +432,18 @@ function Connector({ club, kind = "club", pending }: { club: string | null; kind
   const { t } = useLocale();
   return (
     <div className="flex flex-col items-center py-1">
-      <div className="h-3 w-0.5 bg-white/15 [@media(max-height:600px)]:h-1" />
+      <div className="h-3 w-0.5 bg-line/80 [@media(max-height:600px)]:h-1" />
       {club ? (
-        <span className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide", kind === "manager" ? "bg-brand-orange/15 text-brand-orange" : "bg-white/[0.08] text-white/70")} style={poppins}>
+        <span className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black", kind === "manager" ? "bg-brand-orange/15 text-brand-orange" : "bg-line/50 text-white/70")} style={poppins}>
           {kind === "manager" ? <UserRoundCog className="size-3" /> : <Shield className="size-3" />}
           {kind === "manager" ? t("passChain.coach", { name: club }) : club}
         </span>
       ) : (
-        <span className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase", pending ? "bg-white/[0.04] text-white/30" : "bg-white/[0.08] text-white/70")} style={poppins}>
+        <span className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black", pending ? "bg-line/30 text-white/50" : "bg-line/50 text-white/70")} style={poppins}>
           <ArrowDown className="size-3" /> ?
         </span>
       )}
-      <div className="h-3 w-0.5 bg-white/15 [@media(max-height:600px)]:h-1" />
+      <div className="h-3 w-0.5 bg-line/80 [@media(max-height:600px)]:h-1" />
     </div>
   );
 }

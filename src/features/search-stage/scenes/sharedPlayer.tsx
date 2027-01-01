@@ -151,7 +151,7 @@ function SharedPlayerProp({ api, running, reduced }: SceneProps) {
             animate={{ scale: pulse[side] % 2 ? [1, 1.07, 1] : [1, 1.06, 1] }}
             transition={{ duration: 0.35 }}
           >
-            <path d={shield(CREST_X[side])} fill="#141B2E" />
+            <path d={shield(CREST_X[side])} fill="#051A32" />
             <g clipPath={`url(#shared-crest-${side})`}>
               <path d={shield(CREST_X[side])} fill={SIDE_COLOR[side]} opacity={0.18} />
               <Emblem side={side} />
@@ -198,7 +198,7 @@ function SharedPlayerProp({ api, running, reduced }: SceneProps) {
               />
             )}
             <motion.div
-              className="relative aspect-[3/4] overflow-hidden rounded-[14%] border-2 bg-stage-ink shadow-[0_10px_30px_rgba(0,0,0,.55)]"
+              className="relative aspect-[3/4] overflow-hidden rounded-[14%] border-2 bg-stage-ink"
               initial={false}
               animate={{ rotateY: card.by ? [0, 90, 0] : 0, borderColor: card.by ? SIDE_COLOR[card.by] : '#FFE500' }}
               transition={{ duration: 0.4 }}

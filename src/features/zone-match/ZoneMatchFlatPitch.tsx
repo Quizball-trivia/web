@@ -9,13 +9,13 @@ const LANDSCAPE = 500 / 290;
 export const FLAT_PITCH_SHARE = '38%';
 
 /**
- * The ranked quiz's 2D pitch, for devices that get no 3D (support3d). On a desktop it stands on the left with the step
- * card beside it; on a phone (and in penalties) it fills the band the overlays leave free.
+ * The ranked quiz's 2D pitch, for devices that get no 3D (support3d). On a desktop, and a phone held sideways, it stands on
+ * the left with the step card beside it; on an upright phone it fills the band the overlays leave free.
  */
 export function ZoneMatchFlatPitch({ pitch, top, bottom, beside = false }: { pitch: PitchVisualizationProps; top: number; bottom: number; beside?: boolean }) {
   const free = `(100dvh - ${top + (beside ? 0 : bottom) + 16}px)`;
   return (
-    <div className="absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" data-zm-flat-pitch>
+    <div className="absolute inset-0 bg-surface-page-alt" data-zm-flat-pitch>
       <div
         dir="ltr"
         className="absolute left-0 flex items-center justify-center px-3"

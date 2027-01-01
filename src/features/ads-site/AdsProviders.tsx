@@ -10,7 +10,7 @@ import { AdsSessionProvider } from "./session";
  * The advertiser site's whole provider tree. Deliberately none of the player app's: no player profile, sockets,
  * analytics, consent banner or service worker.
  */
-export function AdsProviders({ base, staging, children }: { base: string; staging: boolean; children: ReactNode }) {
+export function AdsProviders({ base, staging, company, children }: { base: string; staging: boolean; company: string; children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {
       queries: {
@@ -23,7 +23,7 @@ export function AdsProviders({ base, staging, children }: { base: string; stagin
   }));
   return (
     <QueryClientProvider client={queryClient}>
-      <AdsSiteProvider base={base} staging={staging}>
+      <AdsSiteProvider base={base} staging={staging} company={company}>
         <AdsSessionProvider>{children}</AdsSessionProvider>
       </AdsSiteProvider>
     </QueryClientProvider>

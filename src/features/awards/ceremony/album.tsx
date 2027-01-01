@@ -108,8 +108,8 @@ function Center({ children }: { children: ReactNode }) {
 function Caption({ top, bottom }: { top: string; bottom?: string }) {
   return (
     <motion.div className="mt-4 text-center" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
-      <p className="text-[18px] font-extrabold uppercase leading-tight">{top}</p>
-      {bottom && <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">{bottom}</p>}
+      <p className="text-xl font-extrabold leading-tight">{top}</p>
+      {bottom && <p className="mt-0.5 text-xs font-bold text-white/70">{bottom}</p>}
     </motion.div>
   );
 }
@@ -126,14 +126,14 @@ function PageComplete({ page }: { page: AlbumPage }) {
   const last = page.stickers.length - 1;
   return (
     <Center>
-      <div className="rounded-[12px] bg-[#F4EFE2] px-[6%] pb-[6%] pt-[4%]" style={{ width: 'min(72vw, 300px, calc((100dvh - 370px) * 0.66))' }} data-album-page={page.code}>
-        <div className="flex items-baseline justify-between font-poppins text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#0E1B3D]/70">
+      <div className="rounded-xl bg-[#F4EFE2] px-[6%] pb-[6%] pt-[4%]" style={{ width: 'min(72vw, 300px, calc((100dvh - 370px) * 0.66))' }} data-album-page={page.code}>
+        <div className="flex items-baseline justify-between font-poppins text-[9px] font-extrabold text-[#0E1B3D]/70">
           <span className="truncate">{page.name}</span>
           <span className="shrink-0 pl-1">{page.code} 01–09</span>
         </div>
         <div className="mt-[4%] grid grid-cols-3 gap-[4%] [perspective:700px]">
           {page.stickers.map((s, i) => (
-            <div key={s.code} className="relative aspect-[3/4] rounded-[5px] bg-[#0E1B3D]/10">
+            <div key={s.code} className="relative aspect-[3/4] rounded-lg bg-[#0E1B3D]/10">
               {(i !== last || step >= 1) && (
                 <motion.div
                   className="absolute inset-0"
@@ -145,7 +145,7 @@ function PageComplete({ page }: { page: AlbumPage }) {
                     <div className="absolute inset-0 [backface-visibility:hidden]">
                       <StickerFace s={s} />
                     </div>
-                    <div className="absolute inset-0 grid place-items-center rounded-[5px] [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ backgroundColor: page.accent }}>
+                    <div className="absolute inset-0 grid place-items-center rounded-lg [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ backgroundColor: page.accent }}>
                       <svg viewBox="0 0 20 20" className="w-[46%]" aria-hidden>
                         <path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
@@ -202,7 +202,7 @@ export function CollectorBeat({ you }: { you: You }) {
           <motion.div key="book" className="flex flex-col items-center" exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.18 }}>
             <motion.div className="relative aspect-[1.6] [perspective:1200px]" style={{ width: 'min(86vw, 420px, calc((100dvh - 330px) * 1.3))' }} animate={{ x: closed ? '-25%' : '0%' }} transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }} data-collector-book>
               {/* The page block on the right, under the leaves. */}
-              <div className="absolute inset-y-[2%] left-1/2 right-[1%] rounded-r-[6px] bg-[#E6DECB]" />
+              <div className="absolute inset-y-[2%] left-1/2 right-[1%] rounded-r-lg bg-[#E6DECB]" />
               {list.map((p, i) => {
                 const done = i < flipped;
                 return (
@@ -213,7 +213,7 @@ export function CollectorBeat({ you }: { you: You }) {
               })}
               {/* The cover: open on the left, then closed over the pages; its outside is the plain album cover. */}
               <motion.div className="absolute inset-y-0 left-1/2 right-0 origin-left [transform-style:preserve-3d]" style={{ zIndex: 80 }} initial={{ rotateY: -180 }} animate={{ rotateY: closed ? 0 : -180 }} transition={{ duration: 0.4, ease: [0.5, 0, 0.3, 1] }}>
-                <div className="absolute inset-0 overflow-hidden rounded-r-[10px] [backface-visibility:hidden]">
+                <div className="absolute inset-0 overflow-hidden rounded-r-lg [backface-visibility:hidden]">
                   <PlainCover />
                   {gold && (
                     <motion.div className="absolute inset-0" initial={{ clipPath: 'inset(0% 100% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }} transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }} data-gold-wipe>
@@ -221,10 +221,10 @@ export function CollectorBeat({ you }: { you: You }) {
                     </motion.div>
                   )}
                 </div>
-                <div className="absolute inset-0 rounded-l-[10px] bg-[#B81C24] [backface-visibility:hidden] [transform:rotateY(180deg)]" />
+                <div className="absolute inset-0 rounded-l-lg bg-[#B81C24] [backface-visibility:hidden] [transform:rotateY(180deg)]" />
               </motion.div>
             </motion.div>
-            <p className="mt-4 text-[13px] font-extrabold uppercase tabular-nums tracking-[0.14em] text-white/70">
+            <p className="mt-4 text-sm font-extrabold tabular-nums text-white/70">
               {closed ? 'Album complete' : `${Math.max(1, flipped) * 9} / ${n * 9}`}
             </p>
           </motion.div>
@@ -244,7 +244,7 @@ export function CollectorBeat({ you }: { you: You }) {
 function FoldingAlbumFrame() {
   return (
     <div className="absolute inset-0 [perspective:900px]">
-      <motion.div className="absolute inset-0 rounded-[6px]" style={{ backgroundColor: GOLD.base }} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 0.15, duration: 0.45 }} />
+      <motion.div className="absolute inset-0 rounded-lg" style={{ backgroundColor: GOLD.base }} initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 0.15, duration: 0.45 }} />
       {(['left', 'right'] as const).map((side) => (
         <motion.div
           key={side}
@@ -271,12 +271,12 @@ function Leaf({ accent, code }: { accent: string; code: string }) {
   );
   return (
     <>
-      <div className="absolute inset-0 overflow-hidden rounded-r-[6px] bg-[#F4EFE2] [backface-visibility:hidden]">
+      <div className="absolute inset-0 overflow-hidden rounded-r-lg bg-[#F4EFE2] [backface-visibility:hidden]">
         {grid}
         <div className="absolute inset-y-[8%] right-0 w-[6%] rounded-l-[2px]" style={{ backgroundColor: accent }} />
         <span className="absolute bottom-[3%] right-[10%] font-poppins text-[9px] font-extrabold text-[#0E1B3D]/55">{code}</span>
       </div>
-      <div className="absolute inset-0 overflow-hidden rounded-l-[6px] bg-[#EFE8D6] [backface-visibility:hidden] [transform:rotateY(180deg)]">{grid}</div>
+      <div className="absolute inset-0 overflow-hidden rounded-l-lg bg-[#EFE8D6] [backface-visibility:hidden] [transform:rotateY(180deg)]">{grid}</div>
     </>
   );
 }
@@ -286,10 +286,10 @@ function PlainCover() {
   return (
     <div className="absolute inset-0 bg-[#D7262E] font-poppins">
       <div className="absolute inset-y-0 left-0 w-[10%] bg-[#B81C24]" />
-      <div className="absolute inset-[7%] left-[16%] rounded-[6px] border-2 border-[#F3EBD6]/70" />
-      <div className="absolute inset-x-0 top-[24%] pl-[10%] text-center font-extrabold uppercase text-[#F3EBD6]">
-        <div className="text-[11px] tracking-[0.24em]">Shmanini</div>
-        <div className="mt-1 text-[30px] leading-none">S3</div>
+      <div className="absolute inset-[7%] left-[16%] rounded-lg border-2 border-[#F3EBD6]/70" />
+      <div className="absolute inset-x-0 top-[24%] pl-[10%] text-center font-extrabold text-[#F3EBD6]">
+        <div className="text-xs">Shmanini</div>
+        <div className="mt-1 text-3xl leading-none">S3</div>
       </div>
     </div>
   );
@@ -337,10 +337,10 @@ export function HoloMeBeat({ you }: { you: You }) {
 
 function StickerBack() {
   return (
-    <div className="grid size-full place-items-center rounded-[6px] border-[3px] border-white bg-[#F3EBD6] font-poppins">
+    <div className="grid size-full place-items-center rounded-lg border-[3px] border-white bg-[#F3EBD6] font-poppins">
       <div className="flex flex-col items-center">
-        <div className="grid size-12 place-items-center rounded-full bg-[#D7262E] text-[22px] font-black text-[#F3EBD6]">S</div>
-        <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#D7262E]">Shmanini</p>
+        <div className="grid size-12 place-items-center rounded-full bg-[#D7262E] text-xl font-black text-[#F3EBD6]">S</div>
+        <p className="mt-2 text-xs font-extrabold text-[#D7262E]">Shmanini</p>
       </div>
     </div>
   );

@@ -41,10 +41,10 @@ export function TowerSetPins({ view, order, state }: { view: TenableView; order:
           const seat = shown && !slot.missed && slot.by !== null ? order.indexOf(slot.by) : -1;
           return (
             <li key={slot.rank} data-floor={slot.missed ? "missed" : shown ? "found" : "hidden"} className="flex h-[56.5px] items-center gap-3 px-4 font-poppins font-black text-white">
-              <span className={cn("w-12 shrink-0 text-center text-[32px] tabular-nums leading-none", seat >= 0 ? "text-white" : "text-brand-yellow")}>{slot.rank}</span>
+              <span className={cn("w-12 shrink-0 text-center text-3xl tabular-nums leading-none", seat >= 0 ? "text-white" : "text-brand-yellow")}>{slot.rank}</span>
               {shown ? (
-                <motion.span initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className={cn("h-full min-w-0 flex-1 uppercase leading-tight", slot.missed ? "text-[23px] text-white/60" : slot.name!.length > 18 ? "text-[23px]" : "text-[28px]")}><StageLabel className="h-full w-full">{slot.name!}</StageLabel></motion.span>
-              ) : <span aria-hidden className="flex-1 text-[26px] tracking-[0.5em] text-white/25">•••••</span>}
+                <motion.span initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} className={cn("h-full min-w-0 flex-1 leading-tight", slot.missed ? "text-3xl text-white/70" : slot.name!.length > 18 ? "text-3xl" : "text-3xl")}><StageLabel className="h-full w-full">{slot.name!}</StageLabel></motion.span>
+              ) : <span aria-hidden className="flex-1 text-3xl text-white/50">•••••</span>}
             </li>
           );
         })}

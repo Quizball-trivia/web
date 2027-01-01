@@ -17,14 +17,14 @@ export type GgtOptionState = 'idle' | 'locked' | 'correct' | 'wrong' | 'dim';
 export function ggtOptionStyle(state: GgtOptionState): CSSProperties {
   return {
     backgroundColor:
-      state === 'correct' ? '#38B60E' : state === 'locked' ? 'rgba(255,229,0,0.14)' : 'transparent',
+      state === 'correct' ? '#4BC81E' : state === 'locked' ? 'rgba(255,229,0,0.14)' : 'transparent',
     border:
       state === 'correct'
         ? '2px solid transparent'
         : state === 'wrong'
-          ? '2px solid #FB3101'
+          ? '2px solid #FF6660'
           : '2px solid #FFE500',
-    color: state === 'wrong' ? '#FB3101' : '#FFFFFF',
+    color: state === 'wrong' ? '#FF6660' : '#FFFFFF',
     boxShadow:
       state === 'correct'
         ? '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)'
@@ -38,7 +38,7 @@ export function ggtOptionStyle(state: GgtOptionState): CSSProperties {
 }
 
 export const GGT_OPTION_CLASS =
-  'flex min-h-[52px] items-center justify-center rounded-[16px] px-4 py-2.5 text-center font-poppins text-[13px] font-bold uppercase leading-[1.15] transition-shadow duration-150 sm:min-h-[56px] sm:text-sm';
+  'flex min-h-[52px] items-center justify-center rounded-xl px-4 py-2.5 text-center font-poppins text-sm font-bold leading-[1.15] transition-shadow duration-150 sm:min-h-[56px] sm:text-sm';
 
 /** Bilingual inline (NOT the mini-games dict — 'Run'/'Pass' collide with other
  *  games' entries there). */
@@ -80,7 +80,7 @@ export function GgtActionGlyph({ kind, color }: { kind: TacticsStepKind; color: 
 export function GgtLegend() {
   const locale = useMiniLocale();
   return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5 font-poppins text-[9px] font-bold uppercase tracking-wider">
+    <div className="flex flex-wrap items-center justify-center gap-1.5 font-poppins text-xs font-bold">
       {(['carry', 'run', 'pass', 'shot'] as const).map((kind) => (
         <span
           key={kind}

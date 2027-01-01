@@ -25,6 +25,7 @@ import { ULTIMO_SOUNDS, type UltimoSoundMoment } from "./ultimo.sounds";
 import {
   Brand, Centered, ExitLink, UltimoArchiveView, UltimoEndView, UltimoFrame, UltimoIntroView, UltimoPlayView, plural, type Feedback,
 } from "./ultimo.views";
+import { ReportFlag, numbered } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 type View = "intro" | "play" | "end" | "archive";
@@ -384,8 +385,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
     <UltimoFrame>
         {versions === null ? (
           <Centered>
-            <p className="text-center text-sm text-white/80">{c.loadError}</p>
-            <button type="button" onClick={() => { setVersions(undefined); setBoardsAttempt((n) => n + 1); }} className="mt-4 h-11 rounded-full bg-brand-yellow px-6 text-sm font-black uppercase text-black" style={poppins}>{c.retry}</button>
+            <p className="text-center text-sm text-white/70">{c.loadError}</p>
+            <button type="button" onClick={() => { setVersions(undefined); setBoardsAttempt((n) => n + 1); }} className="mt-4 h-12 rounded-xl bg-brand-yellow px-6 text-sm font-black text-black" style={poppins}>{c.retry}</button>
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : versions === undefined || !authReady ? (
@@ -394,8 +395,8 @@ export function UltimoGame({ locale, onExit, onEvent, initialDay, onDay }: {
           <Centered>
             {todayMissing && <TodayMissingNote locale={locale} day={null} className="mb-5" />}
             <Brand locale={locale} className="text-3xl" />
-            <p className="mt-3 text-center text-sm text-white/75">{guestLockedOut ? c.guestYesterday : c.soon}</p>
-            {guestLockedOut && signIn("mt-4 inline-flex h-10 items-center rounded-full bg-brand-yellow px-5 text-xs font-black uppercase text-black hover:bg-brand-yellow-deep", c.playToday)}
+            <p className="mt-3 text-center text-sm text-white/70">{guestLockedOut ? c.guestYesterday : c.soon}</p>
+            {guestLockedOut && signIn("mt-4 inline-flex h-10 items-center rounded-xl bg-brand-yellow px-5 text-xs font-black text-black hover:bg-brand-yellow-deep", c.playToday)}
             {onExit && <ExitLink label={c.exit} onExit={onExit} />}
           </Centered>
         ) : view === "archive" ? (
@@ -473,7 +474,7 @@ function EndScreen({ locale, day, today, state, boardRefresh, guestOnPastBoard, 
   return (
     <UltimoEndView locale={locale} day={day} state={state} guestOnPastBoard={guestOnPastBoard} todayMissing={todayMissing} onShare={share} onCopy={copy} onArchive={onArchive} onExit={onExit}
       slots={{
-        friend: <PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" />,
+        friend: <><PlayWithFriendButton game="ultimo" locale={locale} className="mt-3" /><ReportFlag target={{ game: "ultimo", place: "daily", context: day }} locale={locale} items={numbered(state.results.length)} typed className="mx-auto mt-2" /></>,
         // Like Pistas: a past (or pre-launch) board ends on today's leaderboard, the one there is still a rank to win on.
         leaderboard: <UltimoLeaderboard locale={locale} day={isLiveDay(day, today) ? day : undefined} refreshKey={boardRefresh} placement="end" className="mt-6" />,
       }} />

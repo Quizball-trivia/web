@@ -245,28 +245,28 @@ export function StatSniperGame({
             </div>
             {!started ? (
               openFailed ? (
-                <button type="button" onClick={() => { setOpenFailed(false); openFirst(); }} className="font-poppins mx-auto flex h-12 w-full max-w-xs items-center justify-center rounded-[20px] bg-brand-green uppercase text-white">
+                <button type="button" onClick={() => { setOpenFailed(false); openFirst(); }} className="font-poppins mx-auto flex h-12 w-full max-w-xs items-center justify-center rounded-xl bg-brand-yellow text-play-ink">
                   {t("common.tryAgain")}
                 </button>
               ) : null
             ) : (
             <>
-            <div className="rounded-[24px] border border-white/10 bg-white/5 px-5 py-4 text-center text-white backdrop-blur-sm" style={{ ...poppins, fontWeight: 700, fontSize: "clamp(15px, 1.9vw, 22px)" }}>
+            <div className="rounded-xl bg-line/30 px-5 py-4 text-center text-white backdrop-blur-sm" style={{ ...poppins, fontWeight: 700, fontSize: "clamp(15px, 1.9vw, 22px)" }}>
               <p className="[overflow-wrap:anywhere] leading-snug">{footballText(q.prompt)}</p>
             </div>
 
             {/* Guess readout — brand blue */}
             <OffSet>
-            <motion.div key={`${index}-${phase}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-[20px] bg-brand-blue p-4 text-center" style={{ boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}>
+            <motion.div key={`${index}-${phase}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-xl bg-surface p-4 text-center">
               <div className="text-4xl font-black tabular-nums text-white" style={poppins}>{phase === "reveal" && last?.guess === null ? "–" : guess.toLocaleString(numberLocale)}</div>
-              <div className="text-[11px] font-bold uppercase tracking-wide text-white/70" style={poppins}>{displayUnit(q.unit, locale)}</div>
+              <div className="text-xs font-bold text-white/70" style={poppins}>{displayUnit(q.unit, locale)}</div>
             </motion.div>
             </OffSet>
 
             {phase === "guessing" ? (
               <>
                 <div dir="ltr" className="mt-3 flex items-center gap-2">
-                  <button type="button" onClick={() => nudge(-1)} aria-label="-" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Minus className="size-4" /></button>
+                  <button type="button" onClick={() => nudge(-1)} aria-label="-" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-line/30 text-white/70"><Minus className="size-4" /></button>
                   <input
                     type="range"
                     min={q.min}
@@ -274,25 +274,25 @@ export function StatSniperGame({
                     step={q.step}
                     value={guess}
                     onChange={(e) => { touchedRef.current = true; setGuess(Number(e.target.value)); }}
-                    className="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-brand-blue"
+                    className="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-line/50 accent-brand-blue"
                   />
-                  <button type="button" onClick={() => nudge(1)} aria-label="+" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-white/70"><Plus className="size-4" /></button>
+                  <button type="button" onClick={() => nudge(1)} aria-label="+" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-line/30 text-white/70"><Plus className="size-4" /></button>
                 </div>
-                <div dir="ltr" className="mt-1 flex justify-between text-[10px] font-bold tabular-nums text-white/35" style={poppins}>
+                <div dir="ltr" className="mt-1 flex justify-between text-xs font-bold tabular-nums text-white/50" style={poppins}>
                   <span>{q.min.toLocaleString(numberLocale)}</span>
                   <span>{q.max.toLocaleString(numberLocale)}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => lockIn()}
-                  className="font-poppins mt-4 h-14 w-full rounded-[20px] bg-brand-green uppercase text-white outline-none transition-colors hover:bg-brand-green-deep"
-                  style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(56, 182, 14, 0.25)" }}
+                  className="font-poppins mt-4 h-14 w-full rounded-xl bg-brand-yellow text-play-ink outline-none transition-colors hover:bg-brand-yellow-deep"
+                  style={{ fontSize: 16, }}
                 >
                   {t("statSniper.lockIn")}
                 </button>
               </>
             ) : (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center">
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-2xl bg-line/30 p-4 text-center">
                 {/* You · Answer · Off by (share of the range) → points: the scoring made explicit. */}
                 <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1" style={poppins}>
                   {last && <span className="text-sm font-bold text-white/70">{last.guess === null ? aproximadoCopy(locale).noGuess : t("statSniper.yourGuess", { value: last.guess.toLocaleString(numberLocale) })}</span>}
@@ -302,10 +302,10 @@ export function StatSniperGame({
                   <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-sm font-bold" style={poppins}>
                     {last.points < 100 && last.guess !== null && (
                       <>
-                        <span className="text-white/65">
+                        <span className="text-white/70">
                           {t("statSniper.offBy", { diff: last.diff.toLocaleString(numberLocale), pct: last.offPercent.toLocaleString(numberLocale) })}
                         </span>
-                        <span aria-hidden className="text-white/35">→</span>
+                        <span aria-hidden className="text-white/50">→</span>
                       </>
                     )}
                     <span className={cn("rounded-full px-3 py-1", last.points >= 100 ? "bg-brand-yellow/15 text-brand-yellow" : last.points >= 60 ? "bg-brand-green/15 text-brand-green-light" : last.points > 0 ? "bg-brand-orange/15 text-brand-orange" : "bg-brand-red-soft/15 text-brand-red-soft")}>
@@ -315,12 +315,12 @@ export function StatSniperGame({
                     </span>
                   </div>
                 )}
-                <p className="mt-2 text-[11px] font-medium text-white/45" style={poppins}>{t("statSniper.scoringShort")}</p>
+                <p className="mt-2 text-xs font-medium text-white/50" style={poppins}>{t("statSniper.scoringShort")}</p>
                 <button
                   type="button"
                   onClick={advance}
-                  className="font-poppins mt-4 h-12 w-full rounded-[20px] bg-brand-blue uppercase text-white outline-none transition-colors hover:bg-brand-blue/90"
-                  style={{ fontWeight: 600, fontSize: 15, letterSpacing: "0.06em" }}
+                  className="font-poppins mt-4 h-12 w-full rounded-xl bg-raised text-white outline-none transition-colors hover:bg-line"
+                  style={{ fontSize: 16, }}
                 >
                   {index + 1 >= questions.length ? t("passChain.seeResults") : t("common.next")}
                 </button>
@@ -341,6 +341,7 @@ export function StatSniperGame({
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         open={done}
         title={t("play.statSniperTitle")}

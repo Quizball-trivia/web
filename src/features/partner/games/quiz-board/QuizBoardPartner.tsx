@@ -237,7 +237,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
       {screen === "board" ? (
         <button
           type="button"
-          className="rounded-full bg-white/10 px-3 py-1 font-semibold text-white"
+          className="rounded-full bg-line/50 px-3 py-1 font-semibold text-white"
           onClick={() => void request(() => api.get<QuizBoardResponse>(view ? `current?playId=${view.playId}` : "current"))}
         >
           {copy.retry}
@@ -335,7 +335,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
           <button
             type="button"
             onClick={onExit}
-            className="mt-2 h-10 rounded-full bg-white/[0.08] px-5 font-poppins text-sm font-semibold text-white transition-colors hover:bg-white/[0.14]"
+            className="mt-2 h-10 rounded-full bg-line/50 px-5 font-poppins text-sm font-semibold text-white transition-colors hover:bg-line/80"
           >
             {shellCopy.backToGames}
           </button>

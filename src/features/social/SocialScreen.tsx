@@ -139,9 +139,13 @@ function getApiErrorMessage(error: unknown, fallback: string) {
 const CARD_BASE = "relative flex items-center gap-3 overflow-hidden rounded-2xl border px-3 py-2.5 sm:py-3";
 
 const PILL_BASE =
-  "flex shrink-0 items-center justify-center gap-1.5 rounded-full h-9 w-9 px-0 sm:w-auto sm:px-3.5 font-poppins text-[11px] font-semibold uppercase text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
+  "flex shrink-0 items-center justify-center gap-1.5 rounded-full h-9 w-9 px-0 sm:w-auto sm:px-3.5 font-poppins text-xs font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
 
 const PILL_LABEL = "sr-only sm:not-sr-only";
+
+/** The one action a friend row is about: always with its name, on phones too. */
+const MAIN_PILL =
+  "flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 max-[359px]:px-2.5 font-poppins text-xs font-semibold transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-5 sm:text-xs";
 
 function CardShell({
   variant = "default",
@@ -161,8 +165,8 @@ function CardShell({
     variant === "alert"
       ? "border-2 border-brand-red bg-transparent"
       : highlight
-        ? "border-brand-yellow/40 bg-brand-yellow/[0.07]"
-        : "border-white/10 bg-white/[0.04]";
+        ? "border-white bg-raised"
+        : "border-line bg-line/30";
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -184,7 +188,7 @@ const KIND: Record<PresenceKind, { dot: string; text: string; icon?: LucideIcon 
   ranked: { dot: "bg-brand-orange", text: "text-brand-orange", icon: Trophy },
   playing: { dot: "bg-brand-blue-light", text: "text-brand-blue-light", icon: Gamepad2 },
   idle: { dot: "bg-brand-slate-light", text: "text-brand-slate-light", icon: Moon },
-  offline: { dot: "bg-brand-slate", text: "text-white/45" },
+  offline: { dot: "bg-brand-slate", text: "text-white/50" },
 };
 
 type Presence = { kind: PresenceKind; text: string };
@@ -259,14 +263,14 @@ function CardIdentity({ player, presence }: { player: SocialPlayer; presence?: P
       <div className="flex items-center gap-2">
         <p
           className={cn(
-            "truncate font-poppins text-sm font-semibold uppercase",
-            presence?.kind === "offline" ? "text-white/60" : "text-white",
+            "truncate font-poppins text-sm font-semibold",
+            presence?.kind === "offline" ? "text-white/70" : "text-white",
           )}
         >
           {player.nickname ?? "Unknown"}
         </p>
         {isPendingDeletion && (
-          <span className="shrink-0 rounded-full bg-brand-red/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-brand-red">
+          <span className="shrink-0 rounded-full bg-brand-red/15 px-2 py-0.5 text-xs font-black text-brand-red">
             {t("social.pendingDeletion")}
           </span>
         )}
@@ -278,11 +282,11 @@ function CardIdentity({ player, presence }: { player: SocialPlayer; presence?: P
           presence ? "hidden sm:flex" : "flex",
         )}
       >
-        <span className="text-[11px] font-bold text-brand-slate">Lvl {rankedDisplay.level}</span>
-        <span className="text-[11px] font-bold text-brand-slate">·</span>
-        <span className={`text-[11px] font-bold ${rankedDisplay.highlightClass}`}>{rankedDisplay.tierLabel}</span>
-        <span className="text-[11px] font-bold text-brand-slate">·</span>
-        <span className="text-[11px] font-bold text-brand-gold">{rankedDisplay.rpLabel}</span>
+        <span className="text-xs font-bold text-brand-slate">Lvl {rankedDisplay.level}</span>
+        <span className="text-xs font-bold text-brand-slate">·</span>
+        <span className={`text-xs font-bold ${rankedDisplay.highlightClass}`}>{rankedDisplay.tierLabel}</span>
+        <span className="text-xs font-bold text-brand-slate">·</span>
+        <span className="text-xs font-bold text-brand-gold">{rankedDisplay.rpLabel}</span>
       </div>
     </div>
   );
@@ -408,16 +412,16 @@ function FriendRow({
     >
       <CardPersonLink player={player} presence={presence} />
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div data-friend-actions className="flex shrink-0 flex-col-reverse items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2">
         {joinable ? (
           <button
             type="button"
             onClick={() => onJoin(activity!.inviteCode!)}
             disabled={joinDisabled}
-            className={`${PILL_BASE} bg-brand-yellow text-black!`}
+            className={cn(MAIN_PILL, "bg-brand-yellow text-black")}
           >
-            <UserPlus className="size-3.5" />
-            <span className={PILL_LABEL}>{t("friendPlay.join")}</span>
+            <UserPlus className="hidden size-4 sm:block" />
+            <span>{t("friendPlay.join")}</span>
           </button>
         ) : (
           (!presenceKnown || kind === "online" || kind === "idle") && (
@@ -425,51 +429,53 @@ function FriendRow({
               type="button"
               onClick={() => onChallenge(player.id)}
               disabled={isPendingDeletion || isChallenging || challengeDisabled}
-              className={`${PILL_BASE} bg-brand-cyan`}
+              className={cn(MAIN_PILL, "bg-raised text-white")}
             >
-              {isChallenging ? <Loader2 className="size-3.5 animate-spin" /> : <Swords className="size-3.5" />}
-              <span className={PILL_LABEL}>{t("socialScreen.challenge")}</span>
+              {isChallenging ? <Loader2 className="size-4 animate-spin" /> : <Swords className="size-4 max-[359px]:hidden" />}
+              <span>{t("socialScreen.challenge")}</span>
             </button>
           )
         )}
 
-        {CHAT_AVAILABLE && (
-          <button
-            type="button"
-            data-friend-chat={player.id}
-            onClick={() => openFriendChat(player.id)}
-            aria-label={t("friendsPanel.chat", { name }) + (unread ? " · " + unread : "")}
-            title={t("socialScreen.message")}
-            className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-          >
-            <MessageCircle className="size-4" />
-            {unread > 0 && (
-              <span
-                data-testid="friend-chat-unread"
-                className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-[9px] font-black leading-none text-white"
-              >
-                {unread > 9 ? "9+" : unread}
-              </span>
-            )}
-          </button>
-        )}
+        <div className="flex items-center gap-1">
+          {CHAT_AVAILABLE && (
+            <button
+              type="button"
+              data-friend-chat={player.id}
+              onClick={() => openFriendChat(player.id)}
+              aria-label={t("friendsPanel.chat", { name }) + (unread ? " · " + unread : "")}
+              title={t("socialScreen.message")}
+              className="relative grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-line/50 hover:text-white"
+            >
+              <MessageCircle className="size-4" />
+              {unread > 0 && (
+                <span
+                  data-testid="friend-chat-unread"
+                  className="absolute end-0 top-0 min-w-4 rounded-full bg-red-500 px-1 py-0.5 text-center text-xs font-black leading-none text-white"
+                >
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </button>
+          )}
 
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            data-friend-more={player.id}
-            aria-label={t("socialScreen.moreActions", { name })}
-            disabled={removalBusy}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
-          >
-            {isRemoving ? <Loader2 className="size-4 animate-spin" /> : <MoreHorizontal className="size-5" />}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-44">
-            <DropdownMenuItem variant="destructive" onSelect={() => onRemove(player.id)}>
-              <UserMinus className="size-4" />
-              {t("socialScreen.removeFriend")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              data-friend-more={player.id}
+              aria-label={t("socialScreen.moreActions", { name })}
+              disabled={removalBusy}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-line/50 hover:text-white disabled:opacity-40"
+            >
+              {isRemoving ? <Loader2 className="size-4 animate-spin" /> : <MoreHorizontal className="size-5" />}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-44">
+              <DropdownMenuItem variant="destructive" onSelect={() => onRemove(player.id)}>
+                <UserMinus className="size-4" />
+                {t("socialScreen.removeFriend")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </CardShell>
   );
@@ -494,23 +500,23 @@ function RemoveFriendDialog({
           event.preventDefault();
           if (returnFocusTo) document.querySelector<HTMLElement>(`[data-friend-more="${CSS.escape(returnFocusTo)}"]`)?.focus();
         }}
-        className="w-[min(92vw,420px)] max-w-[420px] rounded-[20px] border-[3px] p-7 text-center font-poppins shadow-none"
-        style={{ background: "linear-gradient(to bottom, #1645FF 35%, #1A35A1)", borderColor: "#1A35A1" }}
+        className="w-[min(92vw,420px)] max-w-[420px] rounded-xl border-[3px] p-7 text-center font-poppins shadow-none"
+        style={{ background: "var(--color-surface)", borderColor: "transparent" }}
       >
-        <AlertDialogTitle className="text-xl font-semibold uppercase text-white [overflow-wrap:anywhere]">
+        <AlertDialogTitle className="text-xl font-bold text-white [overflow-wrap:anywhere]">
           {t("socialScreen.removeConfirm", { name: name ?? "" })}
         </AlertDialogTitle>
         <AlertDialogDescription className="sr-only">{t("socialScreen.removeFriend")}</AlertDialogDescription>
         <div className="mt-6 flex flex-col gap-3">
           <AlertDialogAction
             onClick={onConfirm}
-            className="h-12 w-full rounded-[20px] bg-brand-red font-semibold uppercase text-white transition hover:bg-brand-red hover:brightness-110"
+            className="h-12 w-full rounded-xl bg-brand-red font-semibold text-play-ink transition hover:bg-brand-red hover:brightness-110"
           >
             {t("socialScreen.remove")}
           </AlertDialogAction>
           <AlertDialogCancel
             onClick={onCancel}
-            className="h-12 w-full rounded-[20px] border-[3px] border-white/40 bg-transparent font-semibold uppercase text-white transition hover:bg-white/10 hover:text-white"
+            className="h-12 w-full rounded-xl border-[3px] border-line bg-transparent font-semibold text-white transition hover:bg-line/50 hover:text-white"
           >
             {t("common.cancel")}
           </AlertDialogCancel>
@@ -575,7 +581,7 @@ function RequestCard({
   );
 }
 
-const HEADER = "font-poppins text-sm font-semibold uppercase tracking-wide text-white/70";
+const HEADER = "font-poppins text-sm font-semibold text-white/70";
 
 function SectionHeader({ title }: { title: string }) {
   return <h2 className={HEADER}>{title}</h2>;
@@ -607,11 +613,11 @@ function Disclosure({
         type="button"
         aria-expanded={expanded}
         onClick={toggle}
-        className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/[0.08]"
+        className="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-line/30 px-4 font-poppins text-sm font-semibold text-white transition-colors hover:bg-line/50"
       >
         <span className="min-w-0 flex-1 truncate text-left">{title}</span>
         {badge ? (
-          <span className="grid h-6 min-w-6 place-items-center rounded-full bg-brand-red px-1.5 text-xs font-bold text-white">
+          <span className="grid h-6 min-w-6 place-items-center rounded-full bg-brand-red px-1.5 text-xs font-bold text-play-ink">
             {badge}
           </span>
         ) : null}
@@ -832,7 +838,7 @@ export function SocialScreen() {
         <div className="relative w-full">
           <Search
             aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/55 sm:left-5 sm:size-5"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/70 sm:left-5 sm:size-5"
           />
           <input
             ref={searchRef}
@@ -844,7 +850,7 @@ export function SocialScreen() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("socialScreen.searchByUsername")}
-            className="h-12 w-full rounded-[20px] bg-brand-blue pl-9 pr-10 font-poppins text-sm font-semibold uppercase tracking-[.06em] text-white outline-none placeholder:text-white/45 focus:ring-2 focus:ring-white sm:h-14 sm:pl-14 sm:text-base"
+            className="h-12 w-full rounded-xl bg-raised pl-9 pr-10 font-poppins text-sm font-semibold text-white outline-none placeholder:text-white/50 focus:ring-2 focus:ring-white sm:h-14 sm:pl-14 sm:text-base"
           />
           {query && (
             <button
@@ -879,16 +885,16 @@ export function SocialScreen() {
                     <Loader2 className="size-7 animate-spin text-brand-green" />
                   </div>
                 ) : searchError ? (
-                  <p className="pt-8 text-center font-poppins text-sm font-semibold uppercase text-brand-red-light">
+                  <p className="pt-8 text-center font-poppins text-sm font-semibold text-brand-red-light">
                     {searchError}
                   </p>
                 ) : searchResults.length === 0 ? (
                   matchingFriends.length === 0 && (
                     <div className="pt-8 text-center">
-                      <h2 className="font-poppins text-xl md:text-2xl font-semibold uppercase text-white">
+                      <h2 className="font-poppins text-xl md:text-2xl font-bold text-white">
                         {t("socialScreen.noPlayersFound")}
                       </h2>
-                      <p className="mt-2 font-poppins text-[11px] md:text-xs font-semibold uppercase text-white/50">
+                      <p className="mt-2 font-poppins text-xs md:text-xs font-semibold text-white/70">
                         {t("socialScreen.tryDifferentUsername")}
                       </p>
                     </div>
@@ -922,20 +928,20 @@ export function SocialScreen() {
                 <p className="font-poppins text-sm font-semibold text-brand-red-light">{friendsError}</p>
               </div>
             ) : hasNoSocialData ? (
-              <div className="rounded-2xl border-2 border-brand-green p-8 text-center">
+              <div className="rounded-2xl border-2 border-line p-8 text-center">
                 <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-brand-blue">
                   <Users className="size-7 text-white" />
                 </div>
-                <h3 className="mb-1 font-poppins text-base font-semibold uppercase text-white">
+                <h3 className="mb-1 font-poppins text-base font-semibold text-white">
                   {t("socialScreen.noFriendsYet")}
                 </h3>
-                <p className="mb-4 font-poppins text-xs font-semibold uppercase text-white/50">
+                <p className="mb-4 font-poppins text-xs font-semibold text-white/70">
                   {t("socialScreen.searchPrompt")}
                 </p>
                 <button
                   type="button"
                   onClick={() => searchRef.current?.focus()}
-                  className="rounded-xl bg-brand-green px-5 py-2.5 font-poppins text-sm font-semibold uppercase text-white hover:brightness-110 transition-all"
+                  className="rounded-xl bg-brand-yellow px-5 py-2.5 font-poppins text-sm font-bold text-play-ink hover:brightness-110 transition-all"
                 >
                   {t("socialScreen.findFriends")}
                 </button>
@@ -970,7 +976,7 @@ export function SocialScreen() {
                       <section className="space-y-3">
                         <GroupHeader online title={t("socialScreen.onlineGroup", { count: onlineFriends.length })} />
                         {onlineFriends.length === 0 ? (
-                          <p className="py-2 text-sm font-semibold text-white/45">{t("friendsPanel.noOnline")}</p>
+                          <p className="py-2 text-sm font-semibold text-white/50">{t("friendsPanel.noOnline")}</p>
                         ) : (
                           onlineFriends.map(renderFriend)
                         )}

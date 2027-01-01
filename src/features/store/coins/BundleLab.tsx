@@ -31,7 +31,7 @@ const kitProduct = (slug: string) =>
 const TOXIC_PRODUCTS = TOXIC_ITEMS.map(({ slug, kind, id }) =>
   product(slug, "cosmetic", kind === "goal" ? { game: "zone_match", slot: "celebration", itemId: id, rarity: "legendary" } : { game: "profile", slot: kind === "moment" ? "moment" : "emote_set", itemId: id, rarity: "epic" }, 5000));
 const TOXIC_CHEST = product("s3_toxic_cards", "chest", { season: 3, chestId: "toxic_cards", limit: "account", coins: 0, contents: TOXIC_ITEMS.map(({ slug }) => ({ slug, quantity: 1 })) }, 599);
-const TOXIC_OFFER = { slug: "s3_toxic_cards", quoteHash: "toxic", limit: "account", claimed: false, choices: null, quote: { productSlug: "s3_toxic_cards", priceCents: 599, coins: 0, totalCoins: 0, converted: [], kind: "chest", choice: null } } as unknown as RealMoneyOffer;
+const TOXIC_OFFER = { slug: "s3_toxic_cards", quoteHash: "toxic", limit: "account", claimed: false, choices: null, quote: { productSlug: "s3_toxic_cards", priceCents: 599, coins: 0, totalCoins: 0, converted: [], items: TOXIC_ITEMS.map(({ slug }) => ({ slug, productId: slug, type: "cosmetic", quantity: 1, from: slug, value: 0 })), kind: "chest", choice: null } } as unknown as RealMoneyOffer;
 const CATALOGUE = [
   ...TOXIC_PRODUCTS, TOXIC_CHEST,
   ...EXAMPLE,
@@ -59,7 +59,7 @@ const price = (slug: string, cents: number) => `$${((OFFERS.get(slug)?.quote.pri
 /** /dev/store-bundles: "buying" goes straight to the opening. */
 export function BundleLab() {
   const { t } = useLocale();
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [pending, setPending] = useState<Exclude<Pending, { kind: "star" }> | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [opening, setOpening] = useState<{ chest: ChestView; choice: string | null } | null>(null);
   const [coins, setCoins] = useState(0);
@@ -81,7 +81,7 @@ export function BundleLab() {
       <div className="mx-auto mt-10 flex max-w-3xl flex-wrap gap-3 font-poppins">
         {CHESTS.map((chest) => (
           <button key={chest.slug} type="button" onClick={() => setOpening({ chest, choice: OFFERS.get(chest.slug)?.quote.choice ?? null })} data-lab-play={chest.slug}
-            className="h-11 flex-1 rounded-[12px] bg-white/10 px-3 text-[14px] font-semibold text-white">Opening: {chest.slug.split(":")[1] ?? "guest"}</button>
+            className="h-11 flex-1 rounded-xl bg-line/50 px-3 text-sm font-semibold text-white">Opening: {chest.slug.split(":")[1] ?? "guest"}</button>
         ))}
       </div>
       {coins > 0 && <CoinRollUp coins={coins} onClose={() => setCoins(0)} />}

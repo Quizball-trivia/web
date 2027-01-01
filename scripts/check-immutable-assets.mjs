@@ -12,7 +12,7 @@ if (!base) {
   process.exit(2);
 }
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+const git = (...args) => execFileSync("git", ["--literal-pathspecs", ...args], { encoding: "utf8" });
 const isLongCachedImage = (path) => {
   if (/^public\/buscaminas\/v1\/p\/\d+\.webp$/.test(path)) return true;
   return path.startsWith("public/assets/")
@@ -37,7 +37,7 @@ for (const line of git("diff", "--name-status", "-M", base, "HEAD", "--", "publi
   if (!isLongCachedImage(target)) continue;
   if (status === "M") modified.push(target);
   else if ((status === "A" || status.startsWith("R") || status.startsWith("C"))
-    && git("log", "-1", "--format=%H", base, "--", target).trim()) {
+    && git("log", "-1", "--full-history", "--format=%H", base, "--", target).trim()) {
     reused.push(target);
   }
 }

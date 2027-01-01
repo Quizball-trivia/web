@@ -8,8 +8,10 @@
  * seeded inactive until a release).
  */
 
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useStadiumPreview } from "../useStadiumPreview";
 import { useState, type CSSProperties } from "react";
+import { Rotate3d } from "lucide-react";
 import { toast } from "sonner";
 
 import { useLocale } from "@/contexts/LocaleContext";
@@ -22,18 +24,19 @@ import { RarityDot } from "@/features/store/rarity";
 import { ShelfFallback } from "@/features/store/ShelfFallback";
 import { SearchItem } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { fanOrder, useFan, whoseIs } from "@/lib/fanOrder";
 import { cn } from "@/lib/utils";
 import { useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { useAuthStore } from "@/stores/auth.store";
-import { STADIUMS, type HomeStadiumId } from "../catalog";
+import { STADIUMS, STAR_STADIUMS, type HomeStadiumId } from "../catalog";
 import { isStadiumId, stadiumName, useStadiumCatalogue } from "../stadiumNames";
 
 export { stadiumName, useStadiumCatalogue, type StadiumProduct } from "../stadiumNames";
-import { StadiumPhoto } from "../StadiumPhoto";
+import { StadiumPicture } from "../StadiumPicture";
 import { StadiumTour } from "../StadiumTour";
 
-const HEADER = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1 } as const;
-const BUY = { backgroundColor: "#BA02E8" } as const;
+const HEADER = { fontFamily: "'Poppins', sans-serif", letterSpacing: "0", lineHeight: 1 } as const;
+const BUY = { backgroundColor: "var(--color-raised)", color: "var(--color-white)" } as const;
 
 const FAILURE_KEY = {
   insufficient_coins: "store.notEnoughCoins",
@@ -71,8 +74,9 @@ export function StadiumsStoreSection() {
   const local = useStadiumPreview(loadout?.enabled === false);
   const mine = local ?? stadiumLoadout(loadout);
   const owned = new Set([...mine.owned, ...(bought.by === userId ? bought.ids : [])]);
-  // Sold ones (and any owned ones), in the catalogue's order: cheapest tier first.
-  const stadiums = STADIUMS.filter((s) => owned.has(s.id) || catalogue[s.id]);
+  const fan = useFan();
+  // Sold ones (and any owned ones): those of the player's country first, then the catalogue's order, cheapest tier first.
+  const stadiums = fanOrder([...STAR_STADIUMS, ...STADIUMS].filter((s) => owned.has(s.id) || catalogue[s.id]), fan, (s) => whoseIs(fan, { country: s.country }));
   const { isLoading } = useStoreProducts();
   if ((!local && loadout?.enabled === false) || stadiums.length === 0) {
     return (
@@ -81,7 +85,7 @@ export function StadiumsStoreSection() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {STADIUMS.filter(def => def.price !== null).map(def => (
               <div key={def.id} className="overflow-hidden rounded-2xl bg-store-card">
-                <div className="relative aspect-[400/240] overflow-hidden"><StadiumPhoto id={def.id} /></div>
+                <div className="relative aspect-[400/240] overflow-hidden"><StadiumPicture id={def.id} /></div>
                 <TileName name={stadiumName(def.id, locale)} country={def.country} className="p-3 text-sm" />
               </div>
             ))}
@@ -102,6 +106,7 @@ export function StadiumsStoreSection() {
 
   const look = (id: HomeStadiumId) => {
     const product = catalogue[id];
+    if (product && !owned.has(id)) trackCoinItemOpened(product.slug, product.price, wallet?.coins);
     setOpen({ id, sale: product ? { slug: product.slug, price: product.price } : null });
   };
   const onSale = open?.sale;
@@ -122,6 +127,7 @@ export function StadiumsStoreSection() {
       if (result.reason !== "insufficient_coins") setOpen(null);
       return;
     }
+    trackItemPurchased(onSale.slug, onSale.slug, result.spent ?? onSale.price);
     toast.success(t("store.purchaseCompleted"));
     setBought((now) => ({ by: userId, ids: [...(now.by === userId ? now.ids : []), open.id] }));
     // The window stays: the crowd celebrates in your new ground, and it is one tap to play in it.
@@ -130,9 +136,9 @@ export function StadiumsStoreSection() {
 
   return (
     <section id="stadiums" data-store-slot="stadiums" data-store-stadiums>
-      <div className="mb-6">
-        <h3 className="text-[28px] uppercase text-white sm:text-[32px]" style={HEADER}>{t("store.stadiumsTitle")}</h3>
-        <p className="mt-1.5 text-[13px] uppercase tracking-[0.04em] text-white/70 sm:text-[15px]" style={HEADER}>{t("store.stadiumsSubtitle")}</p>
+      <div className="mb-4">
+        <h3 className="text-3xl text-white sm:text-3xl" style={HEADER}>{t("store.stadiumsTitle")}</h3>
+        <p className="mt-1.5 text-sm text-white/70 sm:text-base" style={HEADER}>{t("store.stadiumsSubtitle")}</p>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {stadiums.map((def) => {
@@ -144,24 +150,25 @@ export function StadiumsStoreSection() {
           return (
             <SearchItem key={def.id} section="stadiums" itemKey={`stadium:${def.id}`}>
               <div
-                className={cn("relative flex flex-col overflow-hidden rounded-[20px] bg-store-card pb-3 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
+                className={cn("relative flex flex-col overflow-hidden rounded-xl bg-store-card pb-2.5 [contain-intrinsic-size:auto_300px] [content-visibility:auto]", !has && product && afford.card)}
                 style={!has && product ? ({ ["--price" as string]: product.price } as CSSProperties) : undefined}
                 data-store-stadium={def.id}
               >
                 <RarityDot rarity={rarity} label={t(`store.rarity.${rarity}` as MessageKey)} className="ring-1 ring-black/30" />
                 <button type="button" onClick={() => look(def.id)} aria-label={name} data-store-stadium-look={def.id}
                   className={cn("group relative block aspect-[400/240] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white", afford.art)}>
-                  <StadiumPhoto id={def.id} className="transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none" />
+                  <StadiumPicture id={def.id} />
+                  <span aria-hidden className="absolute bottom-2 end-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 font-poppins text-xs font-bold text-white"><Rotate3d className="size-3.5" />3D</span>
                 </button>
-                <TileName name={name} country={def.country} className="mt-3 px-3 text-[13px] sm:text-[14px]" />
-                <div className={cn("mt-auto w-full px-3 pt-3", afford.price)}>
+                <TileName name={name} country={def.country} className="mt-2 px-2.5 text-xs sm:text-sm" />
+                <div className={cn("mt-auto w-full px-2.5 pt-2", afford.price)}>
                   {inUse ? (
-                    <div className="flex h-10 items-center justify-center gap-1.5 rounded-[12px] bg-brand-green/15 text-[12px] font-bold uppercase text-brand-green-light">
+                    <div className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-raised text-xs font-bold text-brand-green-light">
                       <TickIcon />{t("cosmetics.equipped")}
                     </div>
                   ) : has ? (
                     <button type="button" disabled={saving} onClick={() => void equip(def.id)} data-store-stadium-equip={def.id}
-                      className="h-10 w-full rounded-[12px] border-2 border-brand-green text-[12px] font-bold uppercase text-white transition-colors hover:bg-brand-green/15 disabled:opacity-50">
+                      className="h-10 w-full rounded-xl border-2 border-line text-xs font-bold text-white transition-colors hover:bg-brand-green/15 disabled:opacity-50">
                       {t("cosmetics.equip")}
                     </button>
                   ) : product ? (
@@ -188,6 +195,7 @@ export function StadiumsStoreSection() {
         priceInCoins
         preview={open ? <StadiumTour key={open.id} id={open.id} name={stadiumName(open.id, locale, catalogue[open.id])} partyAt={open.boughtAt} /> : undefined}
         affordable={affordable}
+        shortfall={onSale && !yours && wallet ? { coins: wallet.coins, price: onSale.price, slug: onSale.slug } : undefined}
       />
     </section>
   );

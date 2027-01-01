@@ -9,6 +9,7 @@ import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator
 import { AuctionLeaveControl } from '@/features/auction/components/shared/AuctionLeaveControl';
 import { Auction2BiddingScreen } from './components/Auction2BiddingScreen';
 import { AUCTION2_FORMATION_SHAPES, Auction2FormationScreen, Auction2TacticsScreen } from './components/Auction2SetupScreens';
+import { Auction2PackDraft } from './components/Auction2PackDraft';
 import { BotTakeoverNotice } from './components/BotTakeover';
 import { Auction2TournamentScreen } from './components/Auction2TournamentScreen';
 import type { Auction2FormationName, Auction2State } from './types';
@@ -73,6 +74,11 @@ export function Auction2Flow({
   const [takeBack, setTakeBack] = useState<{ at: number; formation: Auction2FormationName } | null>(null);
 
   const selfSeatId = match.selfSeat?.seatId ?? null;
+  // The pack draft: seen being held here (a page opened after it goes straight to the formations), and its end shown.
+  const draft = state.packDraft ?? null;
+  const [draftWatched, setDraftWatched] = useState<string | null>(null);
+  const [draftShown, setDraftShown] = useState<string | null>(null);
+  if (state.phase === 'created' && draft && draft.turnSeatId !== null && draftWatched !== state.matchId) setDraftWatched(state.matchId);
   const auctioning = state.phase !== 'tournament' && state.phase !== 'finished';
   const karma = useMatchKarma('auction', state.matchId, !state.friendly && auctioning);
   const asked = useRankResult(state.matchId, SEASON_3_ENABLED && !state.friendly && !rankPreview && state.phase === 'finished', 'auction');
@@ -113,6 +119,28 @@ export function Auction2Flow({
     />
   );
 
+  if (state.phase === 'created' && draft && (draft.turnSeatId !== null || (draftWatched === state.matchId && draftShown !== state.matchId))) {
+    // Ranked: the managers block packs in turns; the one left over is held up for a moment, then the formations.
+    return (
+      <>
+        <Auction2PackDraft
+          key={state.matchId}
+          state={state}
+          draft={draft}
+          selfSeatId={selfSeatId}
+          selfCustomization={selfCustomization}
+          serverOffsetMs={match.serverOffsetMs}
+          refusedAt={error?.at ?? null}
+          onBan={match.banPack}
+          onDone={() => setDraftShown(state.matchId)}
+        />
+        <AuctionLeaveControl ariaLabel={t('auction2.leaveMatch')} onClick={() => setShowQuit(true)} />
+        {connectionNotice}
+        {quitModal}
+      </>
+    );
+  }
+
   if (state.phase === 'created') {
     // The showdown is over (or was missed): the last seconds before the first lot are for the formation.
     return (
@@ -122,7 +150,9 @@ export function Auction2Flow({
           serverOffsetMs={match.serverOffsetMs}
           packTitle={state.category ? state.category.title[locale] ?? state.category.title.en ?? null : null}
           packSlug={state.category?.slug ?? null}
-          drawnFrom={state.category?.drawnFrom}
+          // (A pack the table settled by blocking was just watched: it is named, not drawn again.)
+          drawnFrom={draft ? undefined : state.category?.drawnFrom}
+          settled={Boolean(draft)}
           drawKey={state.matchId}
           // Remounted when the server's answer arrives, so the screen starts from what the server holds.
           key={`${ownFormation ? 'synced' : 'fresh'}|${unreadyRefused ? error?.at : ''}`}
@@ -215,6 +245,7 @@ export function Auction2Flow({
         errorMessage={errorVisible ? errorText : null}
         onBid={match.bid}
         onOut={match.out}
+        onDeal={match.takeDeal}
         sealedHeld={match.own?.sealed ?? null}
         emotes={match.own?.emotes}
         onReact={match.react}

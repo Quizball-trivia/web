@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Crown, LogOut, Users, X } from 'lucide-react';
 import { LayoutGroup, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import type { WlAnswerAck, WlBoardRow } from '@/lib/realtime/socket.types';
+import type { WlAnswerAck, WlBoardRow, WlSkyLatePayload } from '@/lib/realtime/socket.types';
 import type { WlLiveScreen } from '@/features/weekend-league/live/useWlLive';
 import { SHOW_COPY } from '../show.copy';
 import type { SimPlayer } from '../show.sim';
@@ -54,6 +54,8 @@ export interface LiveShowStageProps {
   lastAck?: WlAnswerAck | null;
   /** The attempt whose typed answer is being asked about again after a disconnect. */
   recovering?: string | null;
+  /** Your Sky Shot answers that were settled in the background. */
+  late?: WlSkyLatePayload[];
   rounds?: ShowRound[] | null;
   /** Before kickoff: the registration / host Start panel. */
   pregamePanel: ReactNode;
@@ -271,7 +273,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
     panel = (
       <PanelCard>
         <p className="font-poppins text-lg font-black text-white">{locale === 'ka' ? 'თამაში გაუქმდა.' : 'The game was cancelled.'}</p>
-        <button type="button" onClick={props.onExit} className="mt-4 rounded-xl bg-white/10 px-6 py-3 font-poppins text-sm font-black uppercase text-white hover:bg-white/15">
+        <button type="button" onClick={props.onExit} className="mt-4 rounded-xl bg-line/50 px-6 py-3 font-poppins text-sm font-black text-white hover:bg-line/80">
           {locale === 'ka' ? 'გასვლა' : 'Exit'}
         </button>
       </PanelCard>
@@ -350,7 +352,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
         )}
         <div className="mx-auto mt-4 w-full max-w-xl px-1">
           {canAnswer && showScreen.kind === 'question' && now < showScreen.startsAt && (
-            <p className="mb-2 text-center font-poppins text-[14px] font-bold text-brand-yellow">
+            <p className="mb-2 text-center font-poppins text-sm font-bold text-brand-yellow">
               {locale === 'ka'
                 ? `პასუხი იხსნება ${Math.ceil((showScreen.startsAt - now) / 1000)} წამში`
                 : `Answers open in ${Math.ceil((showScreen.startsAt - now) / 1000)}`}
@@ -398,6 +400,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
         ack={serverAck}
         lastAck={props.lastAck ?? null}
         recovering={props.recovering != null && props.recovering === attempt.attempt_id}
+        late={props.late}
         retryNonce={retryNonce}
         onAnswer={onAnswer}
         score={score}
@@ -445,22 +448,22 @@ export function LiveShowStage(props: LiveShowStageProps) {
               type="button"
               onClick={props.onExit}
               aria-label={locale === 'ka' ? 'გასვლა' : 'Exit'}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-black/75"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-line backdrop-blur-md transition-colors hover:bg-black/75"
             >
               <X className="size-5" strokeWidth={2.5} />
             </button>
-            <div className="min-w-0 flex-1 truncate font-poppins text-[18px] font-bold text-white drop-shadow">{title}</div>
+            <div className="min-w-0 flex-1 truncate font-poppins text-xl font-bold text-white drop-shadow">{title}</div>
             {inGame && props.eliminated ? (
-              <span className="rounded-full bg-red-600/90 px-3 py-1.5 font-poppins text-[13px] font-bold text-white">
+              <span className="rounded-full bg-red-600/90 px-3 py-1.5 font-poppins text-sm font-bold text-white">
                 {locale === 'ka' ? 'გავარდი · უყურებ' : 'Out · watching'}
               </span>
             ) : inGame && canAnswer ? (
-              <div className="flex items-center gap-2 rounded-full bg-black/55 py-1 pl-1 pr-3 font-poppins text-[14px] font-bold text-white ring-1 ring-white/15 backdrop-blur-md">
+              <div className="flex items-center gap-2 rounded-full bg-black/55 py-1 pl-1 pr-3 font-poppins text-sm font-bold text-white ring-1 ring-line backdrop-blur-md">
                 <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-black">#{rank ?? '–'}</span>
                 <span className="tabular-nums">{score}</span>
               </div>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 font-poppins text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 font-poppins text-sm font-semibold text-white ring-1 ring-line backdrop-blur-md">
                 <Users className="size-4" aria-hidden /> {alive}
               </span>
             )}
@@ -472,7 +475,7 @@ export function LiveShowStage(props: LiveShowStageProps) {
               // (below on a phone). Nothing overlaps: they are separate columns.
               <div className="mx-auto grid min-h-full w-full max-w-[1400px] items-end gap-4 px-3 pb-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
                 <main className="min-w-0">
-                  <div className="mx-auto w-full max-w-2xl rounded-[24px] bg-surface-page-alt/90 p-4 ring-1 ring-white/10 backdrop-blur-md sm:p-5">{panel}</div>
+                  <div className="mx-auto w-full max-w-2xl rounded-xl bg-surface-page-alt/90 p-4 ring-1 ring-line backdrop-blur-md sm:p-5">{panel}</div>
                 </main>
                 {showScreen.kind !== 'champion' && !roundBreak && (
                   <aside className="min-w-0">
@@ -543,13 +546,13 @@ function LiveBoard({ locale, board, selfUserId, yourScore, title, rows = BOARD_R
   const me = selfUserId ? board.find((r) => r.id === selfUserId) : undefined;
   const meShown = me && top.some((r) => r.id === me.id);
   return (
-    <section className="rounded-2xl bg-surface-page-alt/90 p-3 ring-1 ring-white/10 backdrop-blur-md">
+    <section className="rounded-2xl bg-surface-page-alt/90 p-3 ring-1 ring-line backdrop-blur-md">
       <div className="mb-2 flex items-center justify-between px-1">
-        <h3 className="font-poppins text-[13px] font-bold uppercase tracking-wider text-white/70">{title ?? (locale === 'ka' ? 'ლაივ ლიდერბორდი' : 'Live leaderboard')}</h3>
+        <h3 className="font-poppins text-sm font-bold text-white/70">{title ?? (locale === 'ka' ? 'ლაივ ლიდერბორდი' : 'Live leaderboard')}</h3>
         <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-red-500" /></span>
       </div>
       {top.length === 0 ? (
-        <p className="px-1 py-3 font-poppins text-[13px] font-semibold text-white/50">{locale === 'ka' ? 'ქულები პირველი კითხვის შემდეგ გამოჩნდება.' : 'Scores appear after the first question.'}</p>
+        <p className="px-1 py-3 font-poppins text-sm font-semibold text-white/70">{locale === 'ka' ? 'ქულები პირველი კითხვის შემდეგ გამოჩნდება.' : 'Scores appear after the first question.'}</p>
       ) : (
         <LayoutGroup>
           <ol className={cn('flex flex-col', dense ? 'gap-0.5' : 'gap-1')}>
@@ -564,12 +567,12 @@ function LiveBoard({ locale, board, selfUserId, yourScore, title, rows = BOARD_R
       {/* Your own place under the top rows. Pinned to the bottom of whatever scrolls the board (the desktop panel, the
           phone's reveal sheet), so a long board never pushes you out of view. */}
       {me && !meShown && (
-        <div className="sticky bottom-[calc(-1px-var(--sheet-pad,0px))] z-10 -mx-3 -mb-3 mt-2 rounded-b-2xl border-t border-white/10 bg-surface-page-alt px-3 pb-[calc(0.75rem+var(--sheet-pad,0px))] pt-2">
+        <div className="sticky bottom-[calc(-1px-var(--sheet-pad,0px))] z-10 -mx-3 -mb-3 mt-2 rounded-b-2xl border-t border-line bg-surface-page-alt px-3 pb-[calc(0.75rem+var(--sheet-pad,0px))] pt-2">
           <BoardLine row={me} mine dense={dense} formatPoints={formatPoints} />
         </div>
       )}
       {!me && yourScore != null && (
-        <div className="mt-2 flex items-center justify-between rounded-xl bg-brand-green/20 px-3 py-2 ring-2 ring-brand-green">
+        <div className="mt-2 flex items-center justify-between rounded-xl bg-raised px-3 py-2 ring-2 ring-brand-green">
           <span className="font-poppins text-sm font-bold text-white">{locale === 'ka' ? 'შენი ქულა' : 'Your score'}</span>
           <span className="font-poppins text-sm font-bold tabular-nums text-white">{formatPoints(yourScore)}</span>
         </div>
@@ -593,11 +596,11 @@ function RoundBreak({ locale, finished, total, cut, status, secondsLeft, board, 
 }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl bg-white/[0.06] px-5 py-5 text-center ring-1 ring-white/10">
-        <div className="font-poppins text-[14px] font-semibold text-white/70">
+      <div className="rounded-2xl bg-line/30 px-5 py-5 text-center ring-1 ring-line">
+        <div className="font-poppins text-sm font-semibold text-white/70">
           {locale === 'ka' ? `რაუნდი ${finished} / ${total} დასრულდა` : `Round ${finished} of ${total} finished`}
         </div>
-        <div className="mt-2 font-poppins text-[14px] font-semibold text-brand-yellow">
+        <div className="mt-2 font-poppins text-sm font-semibold text-brand-yellow">
           {cut.keep_count != null
             ? (locale === 'ka' ? `შემდეგ რაუნდში გადადის ტოპ ${cut.keep_count}` : `Top ${cut.keep_count} go through`)
             : (locale === 'ka' ? `შემდეგ რაუნდში გადადის ტოპ ${cut.keep_percent}%` : `Top ${cut.keep_percent}% go through`)}
@@ -605,8 +608,8 @@ function RoundBreak({ locale, finished, total, cut, status, secondsLeft, board, 
         {status && (
         <div
           className={cn(
-            'mx-auto mt-3 w-fit rounded-full px-4 py-1.5 font-poppins text-[15px] font-bold',
-            status === 'out' ? 'bg-red-600/90 text-white' : 'bg-brand-green text-white',
+            'mx-auto mt-3 w-fit rounded-full px-4 py-1.5 font-poppins text-base font-bold',
+            status === 'out' ? 'bg-red-600/90 text-white' : 'bg-brand-green text-play-ink',
           )}
         >
           {status === 'out'
@@ -614,10 +617,10 @@ function RoundBreak({ locale, finished, total, cut, status, secondsLeft, board, 
             : (locale === 'ka' ? 'გადახვედი შემდეგ რაუნდში!' : "You're through!")}
         </div>
         )}
-        <div className="mt-4 font-poppins text-[20px] font-bold text-white">
+        <div className="mt-4 font-poppins text-xl font-bold text-white">
           {locale === 'ka' ? 'შემდეგი რაუნდი იწყება' : 'Next round starts in'}
         </div>
-        <div className="mt-1 font-poppins text-[56px] font-bold leading-none tabular-nums text-brand-yellow">{secondsLeft}</div>
+        <div className="mt-1 font-poppins text-6xl font-bold leading-none tabular-nums text-brand-yellow">{secondsLeft}</div>
       </div>
       <LiveBoard locale={locale} board={board} selfUserId={selfUserId} yourScore={null} title={locale === 'ka' ? 'ლიდერბორდი' : 'Leaderboard'} />
     </div>
@@ -625,7 +628,7 @@ function RoundBreak({ locale, finished, total, cut, status, secondsLeft, board, 
 }
 
 function PanelCard({ children }: { children: ReactNode }) {
-  return <div className="rounded-[24px] border-2 border-white/10 bg-surface-card-deep p-6 text-center">{children}</div>;
+  return <div className="rounded-xl border-2 border-line bg-surface-card-deep p-6 text-center">{children}</div>;
 }
 
 function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
@@ -641,13 +644,13 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
   const me = selfUserId ? board.find((r) => r.id === selfUserId) : undefined;
   const meShown = me && top.some((r) => r.id === me.id);
   return (
-    <div className="rounded-[24px] border-2 border-white/10 bg-surface-card-deep p-5">
+    <div className="rounded-xl border-2 border-line bg-surface-card-deep p-5">
       <div className="flex flex-col items-center gap-1 pb-3 text-center">
-        <Crown className="size-12 text-brand-yellow drop-shadow-[0_0_24px_rgba(255,229,0,0.5)]" />
-        <div className="font-poppins text-sm font-black uppercase tracking-[0.3em] text-brand-yellow">{copy.champion}</div>
-        <div className="font-poppins text-3xl font-black uppercase leading-tight text-white">{board[0]?.name ?? '—'}</div>
+        <Crown className="size-12 text-brand-yellow" />
+        <div className="font-poppins text-sm font-black text-brand-yellow">{copy.champion}</div>
+        <div className="font-poppins text-3xl font-black leading-tight text-white">{board[0]?.name ?? '—'}</div>
         {board[0] && <div className="font-poppins text-base font-bold tabular-nums text-white/70">{copy.points(board[0].points)}</div>}
-        <div className="mt-2 rounded-full bg-brand-yellow/15 px-3 py-1 font-poppins text-xs font-black uppercase tracking-wider text-brand-yellow">
+        <div className="mt-2 rounded-full bg-brand-yellow/15 px-3 py-1 font-poppins text-xs font-black text-brand-yellow">
           {locale === 'ka' ? `ტოპ ${WINNERS} იგებს` : `Top ${WINNERS} win`}
         </div>
       </div>
@@ -655,21 +658,21 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
         {top.map((r) => <li key={r.id}><BoardLine row={r} mine={r.id === selfUserId} /></li>)}
         {me && !meShown && (
           <>
-            <li className="text-center font-poppins text-xs font-bold text-white/40">…</li>
+            <li className="text-center font-poppins text-xs font-bold text-white/50">…</li>
             <li><BoardLine row={me} mine /></li>
           </>
         )}
       </ol>
       {!me && yourScore != null && (
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-brand-green/20 px-3 py-2 ring-2 ring-brand-green">
-          <span className="font-poppins text-sm font-black uppercase text-white">{locale === 'ka' ? 'შენი ქულა' : 'Your score'}</span>
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-raised px-3 py-2 ring-2 ring-brand-green">
+          <span className="font-poppins text-sm font-black text-white">{locale === 'ka' ? 'შენი ქულა' : 'Your score'}</span>
           <span className="font-poppins text-sm font-black tabular-nums text-white">{yourScore}</span>
         </div>
       )}
       <button
         type="button"
         onClick={onExit}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 font-poppins text-sm font-black uppercase text-white hover:bg-white/15"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-line/50 py-3 font-poppins text-sm font-black text-white hover:bg-line/80"
       >
         <LogOut className="size-4" /> {locale === 'ka' ? 'გასვლა' : 'Exit'}
       </button>
@@ -679,9 +682,9 @@ function FinalBoard({ locale, board, selfUserId, yourScore, onExit }: {
 
 function BoardLine({ row, mine, dense = false, formatPoints = String }: { row: ReturnType<typeof toBoard>[number]; mine: boolean; dense?: boolean; formatPoints?: (points: number) => string }) {
   return (
-    <div className={cn('flex items-center gap-3 rounded-xl px-3', dense ? 'py-1.5' : 'py-2', mine ? 'bg-brand-green/25 ring-2 ring-brand-green' : 'bg-white/5')}>
-      <span className={cn('w-7 font-poppins text-base font-black tabular-nums', row.rank <= 3 ? 'text-brand-yellow' : 'text-white/60')}>{row.rank}</span>
-      <span className="min-w-0 flex-1 truncate font-poppins text-sm font-black uppercase text-white">{row.name}</span>
+    <div className={cn('flex items-center gap-3 rounded-xl px-3', dense ? 'py-1.5' : 'py-2', mine ? 'bg-brand-green/25 ring-2 ring-brand-green' : 'bg-line/30')}>
+      <span className={cn('w-7 font-poppins text-base font-black tabular-nums', row.rank <= 3 ? 'text-brand-yellow' : 'text-white/70')}>{row.rank}</span>
+      <span className="min-w-0 flex-1 truncate font-poppins text-sm font-black text-white">{row.name}</span>
       <span className="font-poppins text-sm font-black tabular-nums text-white">{formatPoints(row.points)}</span>
     </div>
   );

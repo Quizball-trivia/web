@@ -285,7 +285,7 @@ function Scoreboard({ cue, className, top }: { cue: StageCue; className?: string
   // Six three-digit scores (Darts 501) overflow the board on a phone at the normal size: tighten long lines instead.
   const long = text.length > 24;
   return (
-    <div aria-hidden dir="auto" style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-yellow shadow-[0_0_14px_rgba(255,214,10,0.25)]', long && 'px-2 text-[10px] tracking-normal', className)} data-stage-scoreboard>
+    <div aria-hidden dir="auto" style={top === undefined ? undefined : { top }} className={cn('pointer-events-none rounded-md bg-black/80 px-2.5 py-1 font-mono text-xs font-bold text-brand-yellow', long && 'px-2 text-xs ', className)} data-stage-scoreboard>
       {text}
     </div>
   );
@@ -302,7 +302,7 @@ export function StageSeatCard({ seat, color, align = 'left', animate = true, com
         </div>
       </div>
       <div className="min-w-0">
-        <div className="font-poppins text-xs font-black uppercase leading-tight text-white"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{seat.name}</span></div>
+        <div className="font-poppins text-xs font-black leading-tight text-white"><span dir="auto" className="inline-block max-w-full truncate align-bottom">{seat.name}</span></div>
         <div className="mt-0.5 h-0.5 w-8 rounded-full" style={{ background: color, marginLeft: align === 'right' ? 'auto' : undefined }} />
         {title && !compact && <PlayerTitle title={title} size="sm" className="mt-0.5" />}
       </div>
@@ -339,6 +339,9 @@ export function StageReadout({ tier, meter, className }: { tier: StageTier | nul
     </span>
   );
 }
+
+/** The band over a set's 2D board (px): the height of the words shown in it. */
+const FLAT_SET_BAND = 40;
 
 export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, onReady, meter: meterProp, ground = null, set = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
   const { tier, onSlow } = useStageTier(choice);
@@ -390,7 +393,8 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const wings = root.w - column >= 2 * WINGS_MIN;
   // A wide screen without wings (a wide game) gets a taller band: the figures stay a readable size.
   // band ≤ 1 is a share of the screen's height (a 3D variant whose stage is the game).
-  const bandPx = band <= 1 ? Math.round(root.h * band) : band;
+  // A set's 2D board has no figures to stand in the band: only the called words need it, and a phone needs the height.
+  const bandPx = set && shownTier === '2d' ? FLAT_SET_BAND : band <= 1 ? Math.round(root.h * band) : band;
   const bandH = wings ? 0 : root.w > 900 ? Math.max(bandPx, Math.round(root.h * 0.24)) : bandPx;
 
   const footBeside = onSet && set?.dock === 'foot' && footStandsBeside(root.w, root.h);
@@ -496,9 +500,9 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
             className={cn(
               'absolute z-20 flex flex-col overflow-y-auto overscroll-contain',
               footSet ? 'inset-x-0 bottom-0'
-                : sideSet ? 'bottom-3 right-3 rounded-[24px] border border-white/10'
-                : !onSet && wings ? 'bottom-3 rounded-[24px] border border-white/10'
-                : 'inset-x-0 bottom-0 rounded-t-[24px] border-t border-white/10',
+                : sideSet ? 'bottom-3 right-3 rounded-xl border border-line'
+                : !onSet && wings ? 'bottom-3 rounded-xl border border-line'
+                : 'inset-x-0 bottom-0 rounded-t-xl border-t border-line',
               clearBody && 'stage-clear-body',
             )}
             // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
@@ -563,7 +567,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
           )}
           <div className={cn('relative z-10 flex min-h-0 flex-1 justify-center', wings ? 'px-0 pb-3' : '')}>
             <div
-              className={cn('relative flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain', wings ? 'rounded-[24px] border border-white/10' : 'rounded-t-[24px] border-t border-white/10', clearBody && 'stage-clear-body')}
+              className={cn('relative flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain', wings ? 'rounded-xl border border-line' : 'rounded-t-xl border-t border-line', clearBody && 'stage-clear-body')}
               // A full game screen's fixed frame is held inside the panel (a transform makes the panel its containing block).
               style={{ maxWidth: wings ? column : undefined, background: PANEL_BG, backdropFilter: shownTier === 'high' ? 'blur(10px)' : undefined, transform: clearBody ? 'translateZ(0)' : undefined }}
               data-stage-body

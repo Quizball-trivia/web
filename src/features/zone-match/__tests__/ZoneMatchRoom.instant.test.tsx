@@ -1,3 +1,4 @@
+import { cloneElement } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MatchState } from "../zoneMatch.machine";
@@ -7,6 +8,8 @@ import { LATE_ANSWER_MS } from "../zoneMatch.machine";
 import { __resetRealtimeConnectionHealthForTests, markRealtimeConnected, markRealtimeDisconnected, markRealtimePingMissed, markRealtimePingSent, recordRealtimeRtt } from "@/lib/realtime/connection-health";
 
 vi.mock("@/lib/realtime/connection-health", async (original) => ({ ...(await original<object>()), useRealtimeConnectionHealth: () => ({ phase: "connected" }) }));
+const trackEvent = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/posthog", async (original) => ({ ...(await original<object>()), trackEvent }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/features/online-kit/useRankStakes", () => ({ useRankStakes: () => null }));
 vi.mock("@/lib/sounds/gameSounds", async (importOriginal) => ({ ...(await importOriginal<object>()), isMuted: () => false, playBgm: vi.fn(), stopBgm: vi.fn(), toggleMute: () => true }));
@@ -24,6 +27,7 @@ const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${
 const held = new Set<string>();
 const lost = { now: false };
 const room = {
+  rival: { touch: null, typing: null, answered: null, guessed: null }, signal: vi.fn(),
   leave: vi.fn(), nowMs: () => Date.now(), resendRetained: vi.fn(), isSlotBusy: () => !lost.now, isSlotPending: (slot: string) => held.has(slot),
   send: vi.fn((c: { type: string; key: number; index: number }) => { held.add(`answer:${c.key}:${c.index}`); }),
 };
@@ -100,7 +104,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
   });
 
   it.each([
-    ["a slow connection", 750, LATE_ANSWER_MS],
+    ["a slow connection", LATE_ANSWER_MS, LATE_ANSWER_MS],
     ["an unmeasured connection", null, LATE_ANSWER_MS],
     ["a server without the late moment", 40, 0],
   ])("waits for the server's word when the answer may be too late: %s", (_, rtt, late) => {
@@ -113,7 +117,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
   it.each([
     ["the server on this connection is an older one, which takes no late answer", () => recordRealtimeRtt(40)],
     ["the connection is a new one, not yet measured", () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeConnected(); }],
-    ["the connection has just become slow", () => { for (const ms of [40, 40, 900]) recordRealtimeRtt(ms, LATE_ANSWER_MS); }],
+    ["the connection has just become slow", () => { for (const ms of [40, 40, LATE_ANSWER_MS]) recordRealtimeRtt(ms, LATE_ANSWER_MS); }],
   ])("waits for the server's word when %s", (_, connection) => {
     connection();
     render(board(NOW + 100, NOW + 100 + LATE_ANSWER_MS));
@@ -125,7 +129,7 @@ describe("an answer in Kick Off, before the server has replied", () => {
     ["a check just went unanswered", 1_100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingMissed(); }],
     ["the connection is lost", 5_000, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimeDisconnected("transport close"); }],
     ["an older server is a long way off", 1_100, () => recordRealtimeRtt(2_000)],
-    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(800); }],
+    ["a check has been on its way for a while", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); markRealtimePingSent(); vi.advanceTimersByTime(LATE_ANSWER_MS); }],
     ["the last measurement is old", 100, () => { recordRealtimeRtt(40, LATE_ANSWER_MS); vi.advanceTimersByTime(11_000); }],
   ])("shows no colour of its own when %s", (_, left, connection) => {
     connection();
@@ -165,5 +169,27 @@ describe("an answer in Kick Off, before the server has replied", () => {
     for (let i = 0; i < 60; i += 1) act(() => { vi.advanceTimersByTime(50); });
     expect(tries.some((at) => at > 300)).toBe(true);
     expect(Math.max(...tries)).toBeLessThanOrEqual(300 + LATE_ANSWER_MS);
+  });
+
+  it.each([
+    ["counts the answer a returning connection sent again", [{ type: "answer", key: 7, index: RIGHT }], 1],
+    ["counts it also when the reveal comes at the same moment", [{ type: "answer", key: 7, index: RIGHT }], 1, true],
+    ["counts nothing when it sent nothing again (the server had already taken the answer)", [], 0],
+    ["counts nothing for another command, or another question's answer", [{ type: "ban", categoryId: "c" }, { type: "answer", key: 6, index: RIGHT }], 0],
+  ])("%s", (_, resentOnConnect, retries, atOnce = false) => {
+    trackEvent.mockClear();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const open = board(NOW + 6_000);
+    const at = (resent: object[], step = "mcq") => {
+      const { view } = open.props as { view: ZoneMatchServerView };
+      return cloneElement(open, { room: { ...room, resentOnConnect: resent }, view: { ...view, match: { ...view.match, battleStep: step } } } as never);
+    };
+    const { rerender } = render(at([]));
+    tap(RIGHT);
+    if (!atOnce) rerender(at(resentOnConnect));
+    rerender(at(resentOnConnect, "mcqReveal"));
+    const traces = trackEvent.mock.calls.filter(([name]) => name === "kickoff_answer_trace");
+    expect(traces.map(([, props]) => props.retries)).toEqual([retries]);
+    vi.restoreAllMocks();
   });
 });

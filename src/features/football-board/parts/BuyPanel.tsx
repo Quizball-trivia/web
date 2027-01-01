@@ -35,10 +35,10 @@ export function BuyPanel({ state, idx, mySeat, copy, locale, phase, onBuy }: { s
   return (
     <div className="rounded-2xl bg-surface-page-alt p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-sm font-black uppercase" style={poppins}>{sq.league && !anyLeague && <LeagueMark league={sq.league} short={league?.short ?? ""} className="size-7 shrink-0 p-0.5" />}{title}</p>
-        {phase.note !== "list" && <span className="shrink-0 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-black uppercase text-black">{phase.note === "market" ? copy.marketNote : phase.note === "season" ? copy.seasonNote : copy.scoutedNote}</span>}
+        <p className="flex items-center gap-2 text-sm font-black" style={poppins}>{sq.league && !anyLeague && <LeagueMark league={sq.league} short={league?.short ?? ""} className="size-7 shrink-0 p-0.5" />}{title}</p>
+        {phase.note !== "list" && <span className="shrink-0 rounded-full bg-brand-yellow px-2 py-0.5 text-xs font-black text-black">{phase.note === "market" ? copy.marketNote : phase.note === "season" ? copy.seasonNote : copy.scoutedNote}</span>}
       </div>
-      <p className="mt-0.5 flex items-center gap-1 text-xs text-white/60"><Coins className="size-3.5" />{copy.money(me.money)} · {copy.points(me.points)}</p>
+      <p className="mt-0.5 flex items-center gap-1 text-xs text-white/70"><Coins className="size-3.5" />{copy.money(me.money)} · {copy.points(me.points)}</p>
       {rentPaid > 0 && <p className="mt-1 text-xs font-bold text-brand-red-light">{copy.rentPaid(rentPaid, rentTo)}</p>}
       <ul className="mt-3 grid gap-2">
         {phase.offers.map((o) => (

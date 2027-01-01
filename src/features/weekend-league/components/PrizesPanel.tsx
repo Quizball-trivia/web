@@ -13,7 +13,7 @@ export function PrizesPanel({ highlightRank, showBoard = true }: { highlightRank
     {showBoard ? (
       <WlPrizeCard surface="dark" highlightRank={highlightRank} />
     ) : (
-      <h2 className="mb-1 font-poppins text-lg font-black uppercase tracking-wide text-white">{t('weekendLeague.prizes')}</h2>
+      <h2 className="mb-1 font-poppins text-lg font-black text-white">{t('weekendLeague.prizes')}</h2>
     )}
     <WeekendLeagueRewardDetails />
   </section>;

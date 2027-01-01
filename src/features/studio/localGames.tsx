@@ -5,7 +5,7 @@ import { FootballChessGame } from "@/features/football-chess/FootballChessGame";
 import { staticSource } from "@/features/football-chess/questions";
 import type { GameLength } from "@/features/football-board/board.rules";
 import { BoardIntro } from "@/features/football-board/parts/BoardIntro";
-import { LocalGame } from "@/features/football-board/TrebleLocalPage";
+import { LocalGame } from "@/features/football-board/LocalGame";
 import { INVENTED_CHESS_QUESTIONS } from "@/features/playground/fixtures/football-chess";
 import { inventedBoardPack } from "@/features/playground/fixtures/football-board";
 

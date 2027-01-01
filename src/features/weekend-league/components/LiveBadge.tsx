@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 export function LiveBadge({ label = 'LIVE', className = '' }: { label?: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-brand-red-soft px-2.5 py-1 font-poppins text-[11px] font-black uppercase tracking-wide text-white ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-tictactoe px-2.5 py-1 font-poppins text-xs font-black text-white ${className}`}
     >
       <motion.span
         aria-hidden

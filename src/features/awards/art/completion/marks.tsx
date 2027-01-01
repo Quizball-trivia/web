@@ -182,7 +182,7 @@ export function HoloSticker({ look, name, tilt = 0, className }: {
             <AvatarFullBody customization={look} className="w-full" />
           </div>
           <div className="absolute inset-0 opacity-25" style={{ backgroundImage: holoBands(4), backgroundSize: '160% 100%', backgroundPosition: `${50 - t * 70}% 0` }} />
-          <span className="absolute left-[4cqw] top-[4cqw] rounded-[2cqw] bg-[#F4F1EA] px-[2.6cqw] py-[0.9cqw] font-poppins text-[8.4cqw] font-extrabold leading-none tracking-[0.04em] text-[#111]">
+          <span className="absolute left-[4cqw] top-[4cqw] rounded-[2cqw] bg-[#F4F1EA] px-[2.6cqw] py-[0.9cqw] font-poppins text-[8.4cqw] font-extrabold leading-none text-[#111]">
             No. 00
           </span>
         </div>
@@ -261,7 +261,7 @@ export function WovenTitleLabel({ text, className }: { text: string; className?:
   return (
     <span className={cn('inline-flex items-stretch font-poppins text-sm', className)} data-woven-title>
       {fold('l')}
-      <span className="relative flex items-center whitespace-nowrap px-[1em] py-[0.42em] text-[0.78em] font-extrabold uppercase leading-none tracking-[0.14em]" style={{ background: CREAM, backgroundImage: LABEL_WEAVE, color: '#13234F', boxShadow: `inset 0 0.16em 0 ${ALBUM_RED}, inset 0 -0.16em 0 ${ALBUM_RED}` }}>
+      <span className="relative flex items-center whitespace-nowrap px-[1em] py-[0.42em] text-[0.78em] font-extrabold leading-none" style={{ background: CREAM, backgroundImage: LABEL_WEAVE, color: '#13234F', boxShadow: `inset 0 0.16em 0 ${ALBUM_RED}, inset 0 -0.16em 0 ${ALBUM_RED}` }}>
         <span className="absolute inset-y-[0.3em] left-[0.38em] border-l border-dashed border-[#13234F]/45" aria-hidden />
         <span className="absolute inset-y-[0.3em] right-[0.38em] border-r border-dashed border-[#13234F]/45" aria-hidden />
         {text}
@@ -310,7 +310,7 @@ export function Seal100({ className }: { className?: string }) {
 
 export function MarbleSeal({ text = 'Perfect Season S3', className }: { text?: string; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center rounded-full border border-[#B9C0C6] bg-[#E9E6DF] px-3 py-1 font-poppins text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#3E4650]', className)} data-marble-seal>
+    <span className={cn('inline-flex items-center rounded-full border border-[#B9C0C6] bg-[#E9E6DF] px-3 py-1 font-poppins text-xs font-extrabold text-[#3E4650]', className)} data-marble-seal>
       {text}
     </span>
   );
@@ -376,7 +376,7 @@ export function LockerSwing({ children, name, replay = true, className }: { chil
         </motion.div>
       </div>
       {replay && (
-        <button type="button" onClick={() => setRun((r) => r + 1)} className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-extrabold uppercase text-white/80 hover:bg-white/15">
+        <button type="button" onClick={() => setRun((r) => r + 1)} className="rounded-full bg-line/50 px-4 py-1.5 text-xs font-extrabold text-white/70 hover:bg-line/80">
           Replay
         </button>
       )}

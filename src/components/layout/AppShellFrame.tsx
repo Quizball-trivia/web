@@ -39,6 +39,10 @@ const StreakSheetHost = dynamic(() => import("@/features/streaks/StreakSheet").t
 const ChallengeInvitePrompt = dynamic(() => import("@/components/layout/ChallengeInvitePrompt").then((module) => module.ChallengeInvitePrompt), { ssr: false });
 const LetterPrompt = dynamic(() => import("@/components/layout/LetterPrompt").then((module) => module.LetterPrompt), { ssr: false });
 const NotificationsDropdown = dynamic(() => import("@/components/layout/NotificationsDropdown").then((module) => module.NotificationsDropdown), { ssr: false });
+const NavbarAccountMenu = dynamic(() => import("./app-shell/NavbarAccountMenu").then((module) => module.NavbarAccountMenu), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="size-9 shrink-0" />,
+});
 const EventAwardCeremony = dynamic(() => import("@/components/shared/EventAwardCeremony").then((module) => module.EventAwardCeremony), { ssr: false });
 const SeasonRecapHost = dynamic(() => import("@/features/awards/season2/SeasonRecapHost").then((module) => module.SeasonRecapHost), { ssr: false });
 const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rewards/WlRewardCeremonyHost").then((module) => module.WlRewardCeremonyHost), { ssr: false });
@@ -46,7 +50,7 @@ const WlRewardCeremonyHost = dynamic(() => import("@/features/weekend-league/rew
 /** One unchanged frame/controller, shared by the two client entry bundles. */
 export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: ShellChromeComponents }) {
   const { LanguageSwitcher, InPlaceLanguageSwitcher, AppShellProfileMenu, AppShellLogoutDialog } = chrome;
-  // Season 3: the account menu lives on the Play hero (owner 12-21); the header keeps coins and the bell.
+  // Season 3: the header has coins, the bell and the account menu (owner 12-27: Log out within reach on every page).
   const vm = useAppShellViewModel();
   const friendsPanel = process.env.NEXT_PUBLIC_NATIVE_APP !== "1" && !!vm.friendsViewer;
   const friendsLauncher = FRIENDS_LAUNCHER_RELEASED && friendsPanel;
@@ -99,8 +103,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         onClick={signIn}
         // On the Play hub the yellow button is "Play": Sign in stays in view, in outline.
         className={playHub
-          ? "flex h-10 items-center justify-center rounded-xl border border-white/35 px-4 font-poppins text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10"
-          : "flex h-10 items-center justify-center rounded-xl bg-brand-yellow px-5 font-poppins text-sm font-black uppercase tracking-wide text-black transition-colors hover:bg-brand-yellow-deep"}
+          ? "flex h-10 items-center justify-center rounded-xl border border-line px-4 font-poppins text-sm font-bold text-white transition-colors hover:bg-line/50"
+          : "flex h-10 items-center justify-center rounded-xl bg-brand-yellow px-5 font-poppins text-sm font-black text-black transition-colors hover:bg-brand-yellow-deep"}
       >
         {t("welcome.signInTab")}
       </button>
@@ -173,7 +177,14 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
                   <NotificationsDropdown badgeCount={bellBadgeCount} />
 
-                  {!SEASON_3_ENABLED && (
+                  {SEASON_3_ENABLED ? (
+                    <NavbarAccountMenu
+                      variant="desktop"
+                      username={playerStats.username}
+                      level={playerStats.level}
+                      onRequestLogout={() => setShowLogoutConfirm(true)}
+                    />
+                  ) : (
                     <AppShellProfileMenu
                       variant="desktop"
                       playerStats={playerStats}
@@ -229,14 +240,22 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
                             onClick={(event) => openStreakSheet("view", event.currentTarget)}
                             aria-label={t("rewards.streak", { count: vm.navbarStreak.days })}
                             data-header-streak={vm.navbarStreak.days}
-                            className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-white/[0.08] ps-2 pe-2.5 text-sm font-black tabular-nums text-white transition-colors hover:bg-white/[0.14] md:hidden"
+                            className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-line/50 ps-2 pe-2.5 text-sm font-black tabular-nums text-white transition-colors hover:bg-line/80 md:hidden"
                           >
-                            <Flame className={vm.navbarStreak.days > 0 ? "size-4 fill-brand-yellow text-brand-yellow" : "size-4 text-white/45"} aria-hidden />
+                            <Flame className={vm.navbarStreak.days > 0 ? "size-4 fill-brand-yellow text-brand-yellow" : "size-4 text-white/50"} aria-hidden />
                             {vm.navbarStreak.days}
                           </button>
                         )}
                         <AppShellCurrencyPills variant="mobile" coins={navbarCoins} />
                         <NotificationsDropdown badgeCount={bellBadgeCount} />
+                        {SEASON_3_ENABLED && (
+                          <NavbarAccountMenu
+                            variant="mobile"
+                            username={playerStats.username}
+                            level={playerStats.level}
+                            onRequestLogout={() => setShowLogoutConfirm(true)}
+                          />
+                        )}
                       </>
                     )}
                   </div>
@@ -247,7 +266,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
 
           {/* Shared page mount: chrome can be responsive, but route children must only mount once. */}
           {/* Below xl the document scrolls. Let the two-column game preview and store sidebar stick to that scrollport. */}
-          <div className="min-h-0 flex-1 overflow-y-auto pb-20 lg:max-xl:has-[[data-play-index-aside]]:overflow-clip md:max-xl:has-[[data-dressing-room]]:overflow-clip xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
+          <div className="min-h-0 flex-1 overflow-y-auto max-xl:has-[[data-store-tabs]]:overflow-visible pb-20 lg:max-xl:has-[[data-play-index-aside]]:overflow-clip md:max-xl:has-[[data-dressing-room]]:overflow-clip xl:overscroll-contain xl:pb-0 xl:scrollbar-hide">
             <ActiveRoomBanner className="px-4 pt-4 xl:px-6" />
             <ActiveGridBanner className="px-4 pt-4 xl:px-6" />
             <div className="hidden xl:block">
@@ -290,6 +309,11 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
         open={showLogoutConfirm}
         onOpenChange={setShowLogoutConfirm}
         onConfirm={handleLogout}
+        // Opened from a menu item, not a trigger of its own: a cancelled log-out hands focus back to the menu button.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          [...document.querySelectorAll<HTMLElement>("[data-qb-profile-trigger]")].find((button) => button.getClientRects().length > 0)?.focus();
+        }}
       />
     </div>
   );

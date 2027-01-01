@@ -17,7 +17,7 @@ import type { Progress } from "./progress";
 import { ItemThumb, TitleChip } from "./ItemThumb";
 import { usePlayOne } from "./playOne";
 
-const H = { fontFamily: "'Poppins', sans-serif", fontWeight: 600, letterSpacing: "0", lineHeight: 1.1 } as const;
+const H = { fontFamily: "'Poppins', sans-serif", lineHeight: 1.1 } as const;
 const HOLD_MS = 350;
 
 /**
@@ -92,8 +92,8 @@ export function ItemTile({ entry, owner, onOpen, progress = null, className }: {
       type="button"
       {...handlers}
       className={cn(
-        "group relative flex min-w-0 select-none flex-col overflow-hidden rounded-[14px] text-left transition-colors [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-        locked ? "bg-white/[0.025] hover:bg-white/[0.05]" : "bg-white/[0.05] hover:bg-white/[0.08]",
+        "group relative flex min-w-0 select-none flex-col overflow-hidden rounded-xl text-left transition-colors [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+        locked ? "bg-line/30 hover:bg-line/30" : "bg-line/30 hover:bg-line/50",
         iconic && !locked && "ring-1 ring-[#D4AF37]/60",
         className,
       )}
@@ -113,11 +113,11 @@ export function ItemTile({ entry, owner, onOpen, progress = null, className }: {
         <ItemThumb entry={entry} owner={owner} playing={playing} />
       </div>
       <div className="px-2.5 pb-2.5">
-        <div className={cn("line-clamp-2 min-h-[2.2em] text-[11px] uppercase sm:text-[12px]", locked ? "text-white/55" : "text-white")} style={H}>{name}</div>
+        <div className={cn("line-clamp-2 min-h-[2.2em] text-xs sm:text-xs", locked ? "text-white/70" : "text-white")} style={H}>{name}</div>
         {locked ? (
           <LockedLine entry={entry} progress={progress} />
         ) : (
-          <div className={cn("mt-1 min-h-[1.2em] truncate font-poppins text-[10px] font-semibold sm:text-[11px]", iconic ? "text-[#E9C85B]" : "text-white/45")}>
+          <div className={cn("mt-1 min-h-[1.2em] truncate font-poppins text-xs font-semibold sm:text-xs", iconic ? "text-[#E9C85B]" : "text-white/50")}>
             {line ?? t("profileCollection.collection.earned")}
           </div>
         )}
@@ -131,13 +131,13 @@ function LockedLine({ entry, progress }: { entry: CollectionEntry; progress: Pro
   const { t, locale } = useLocale();
   return (
     <div className="mt-1 min-h-[1.2em]" data-locked-line>
-      <div className="line-clamp-2 font-poppins text-[10px] font-semibold leading-snug text-white/45 sm:text-[11px]">{howLine(entry, t, locale)}</div>
+      <div className="line-clamp-2 font-poppins text-xs font-semibold leading-snug text-white/50 sm:text-xs">{howLine(entry, t, locale)}</div>
       {progress && (
         <div className="mt-1 flex items-center gap-1.5" data-item-progress>
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-line/50">
             <div className="h-full rounded-full bg-brand-yellow/80" style={{ width: `${Math.min(100, (100 * progress.value) / progress.target)}%` }} />
           </div>
-          <span className="font-poppins text-[9px] font-bold tabular-nums text-white/60 sm:text-[10px]">{progress.value.toLocaleString(locale)}/{progress.target.toLocaleString(locale)}</span>
+          <span className="font-poppins text-xs font-bold tabular-nums text-white/70 sm:text-xs">{progress.value.toLocaleString(locale)}/{progress.target.toLocaleString(locale)}</span>
         </div>
       )}
     </div>
@@ -156,8 +156,8 @@ export function HonourTile({ entry, onOpen, progress = null }: { entry: Collecti
       type="button"
       onClick={() => onOpen(entry)}
       className={cn(
-        "relative flex min-h-[56px] min-w-0 items-center gap-2.5 rounded-[12px] px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-        locked ? "bg-white/[0.025] hover:bg-white/[0.05]" : "bg-white/[0.05] hover:bg-white/[0.08]",
+        "relative flex min-h-[56px] min-w-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+        locked ? "bg-line/30 hover:bg-line/30" : "bg-line/30 hover:bg-line/50",
       )}
       aria-label={locked ? `${name}, ${t("profileCollection.collection.locked")}` : name}
       data-collection-item={entry.key}
@@ -170,14 +170,14 @@ export function HonourTile({ entry, onOpen, progress = null }: { entry: Collecti
         ) : (
           <>
             {view && <BadgeMedal art={view.art} grade={view.grade} size={36} locked={locked} />}
-            <span className="line-clamp-2 min-w-0 font-poppins text-[11px] font-bold uppercase leading-tight text-white sm:text-[12px]">{name}</span>
+            <span className="line-clamp-2 min-w-0 font-poppins text-xs font-bold leading-tight text-white sm:text-xs">{name}</span>
           </>
         )}
       </span>
       {locked && progress && (
-        <span className="shrink-0 font-poppins text-[10px] font-bold tabular-nums text-white/55" data-item-progress>{progress.value.toLocaleString(locale)}/{progress.target.toLocaleString(locale)}</span>
+        <span className="shrink-0 font-poppins text-xs font-bold tabular-nums text-white/70" data-item-progress>{progress.value.toLocaleString(locale)}/{progress.target.toLocaleString(locale)}</span>
       )}
-      {locked && <Lock className="size-3.5 shrink-0 text-white/45" aria-hidden />}
+      {locked && <Lock className="size-3.5 shrink-0 text-white/50" aria-hidden />}
     </button>
   );
 }

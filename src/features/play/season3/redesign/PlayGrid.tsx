@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, Check, Clock3, Flame, KeyRound, Play, Plus } from "lucide-react";
+import { ArrowDown, Check, Clock3, Flame, Play } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { GAME_DURATIONS } from "../gameDurations";
 import { GameplayPreview } from "../GameplayPreview";
@@ -250,18 +250,11 @@ export function GameTile({
   badge,
   done,
   onClick,
-  playHref,
-  onPlayNow,
 }: {
   game: GameArt; primary?: boolean; label: ReactNode; footer?: ReactNode; description?: string; badge?: string | null; done?: boolean;
-  /** Ranked cards: where "Play" starts a match straight away. Without it the button does what the card does. */
-  playHref?: string | null;
-  onPlayNow?: () => void;
 } & Action) {
-  const { t } = useLocale();
   const { show, handlers } = usePreview(game.slug);
   if (primary) {
-    const playLabel = <><Play size={12} fill="currentColor" aria-hidden /><span>{t("playSeason3.play")}</span></>;
     return (
       <div className={s.rankSlot}>
         <button
@@ -283,16 +276,6 @@ export function GameTile({
           </span>
           {footer}
         </button>
-        {playHref ? (
-          <Link href={playHref} className={s.playNow} data-play-now={game.slug} onClick={onPlayNow} aria-label={`${game.title}: ${t("playSeason3.play")}`}>
-            {playLabel}
-          </Link>
-        ) : onClick ? (
-          // The card's own action again, as the button people look for: not a second stop for keyboards and screen readers.
-          <button type="button" className={s.playNow} data-play-now={game.slug} onClick={onClick} tabIndex={-1} aria-hidden>
-            {playLabel}
-          </button>
-        ) : null}
       </div>
     );
   }
@@ -332,8 +315,6 @@ export interface PlayCopy {
   ranked: string;
   friendly: string;
   hint: string;
-  create: string;
-  join: string;
 }
 export function PlayGrid({
   profile,
@@ -366,7 +347,7 @@ export function PlayGrid({
       <h2 id="ranked-games" tabIndex={-1} className={s.rankedHeading}>{copy.ranked}</h2>
       <div className={s.main4}>
         {primary}
-        {/* One tap to the rooms page (owner 12-20); the two buttons say what waits there: a new room, or a friend's code. */}
+        {/* One tap to the rooms page (owner 12-20): a new room and joining by code are both there. */}
         <div className={s.rk + " " + s.fr}>
           <Link href="/play/friend" className={s.frMain} data-play-card="friendly" onClick={onFriendly}>
             <span>
@@ -374,14 +355,6 @@ export function PlayGrid({
               <em>{copy.hint}</em>
             </span>
           </Link>
-          <div className={s.frActions}>
-            <Link href="/play/friend?tab=create" data-friendly-action="create" onClick={onFriendly}>
-              <Plus size={15} strokeWidth={3} aria-hidden />{copy.create}
-            </Link>
-            <Link href="/play/friend?tab=join" data-friendly-action="join" onClick={onFriendly}>
-              <KeyRound size={14} strokeWidth={2.6} aria-hidden />{copy.join}
-            </Link>
-          </div>
         </div>
       </div>
       {join}

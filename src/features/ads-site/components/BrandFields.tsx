@@ -2,19 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { CreativeDraft } from "../api/adsTypes";
-import { BOARD_COLORS, inkFor } from "../lib/copy";
 import { readImageFile } from "./Stage";
-
-/** The eight board colours. */
-export function Swatches({ value, onPick, light }: { value: string; onPick: (bg: string) => void; light?: boolean }) {
-  return (
-    <div className={`swatches${light ? " light" : ""}`} role="group" aria-label="Board colour">
-      {BOARD_COLORS.map((color) => (
-        <button type="button" key={color} style={{ background: color }} aria-pressed={value.toUpperCase() === color} aria-label={`Colour ${color}`} onClick={() => onPick(color)} />
-      ))}
-    </div>
-  );
-}
 
 /** "Upload a logo": reads the file in the browser, shrinks it and hands back a data URL. Nothing is sent yet. */
 export function ImagePicker({ creative, onChange, addLabel, changeLabel, dark }: {
@@ -34,14 +22,12 @@ export function ImagePicker({ creative, onChange, addLabel, changeLabel, dark }:
             readImageFile(file).then((imageUrl) => { setError(null); onChange({ ...creative, imageUrl }); }, (reason: Error) => setError(reason.message));
           }}
         />
-        <button type="button" className="btn sm" onClick={() => input.current?.click()}>{creative.imageUrl ? changeLabel : addLabel}</button>
+        <button type="button" className={dark ? "btn onink" : "btn"} onClick={() => input.current?.click()}>{creative.imageUrl ? changeLabel : addLabel}</button>
         {creative.imageUrl ? (
-          <button type="button" className="btn sm ghost" style={dark ? { color: "#c9d2ee" } : undefined} onClick={() => onChange({ ...creative, imageUrl: null })}>Remove</button>
+          <button type="button" className={dark ? "btn ghost" : "btn ghost"} style={dark ? { color: "#fff" } : undefined} onClick={() => onChange({ ...creative, imageUrl: null })}>Remove</button>
         ) : null}
       </div>
       {error ? <span className="small" role="alert" style={{ color: dark ? "#ffb4ab" : "var(--bad)" }}>{error}</span> : null}
     </div>
   );
 }
-
-export const withColor = (creative: CreativeDraft, bg: string): CreativeDraft => ({ ...creative, bg, fg: inkFor(bg) });

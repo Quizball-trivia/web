@@ -35,7 +35,7 @@ export function SettingsToggle({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-white/[0.04]",
+        "flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-line/30",
         disabled && "pointer-events-none opacity-50",
       )}
     >
@@ -46,18 +46,18 @@ export function SettingsToggle({
               "flex size-9 shrink-0 items-center justify-center rounded-xl border-b-2 transition-colors",
               checked
                 ? "border-brand-cyan-deep bg-brand-cyan text-white"
-                : "border-surface-card-deep bg-surface-card-tint text-white/60",
+                : "border-surface-card-deep bg-surface-card-tint text-white/70",
             )}
           >
             {icon}
           </div>
         )}
         <div className="min-w-0">
-          <div className="font-fun text-sm font-black uppercase tracking-wide text-white">
+          <div className="font-fun text-sm font-black text-white">
             {label}
           </div>
           {description && (
-            <div className="mt-0.5 text-xs text-white/55">{description}</div>
+            <div className="mt-0.5 text-xs text-white/70">{description}</div>
           )}
         </div>
       </div>

@@ -78,7 +78,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
 
   const top = (
     <TopBar wrap brand={t.brand} seconds={view.phase === "card" ? secs : null} exitLabel={c.leave} onExit={() => setLeaving(true)}
-      right={<span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-white/55 tabular-nums" style={poppins}>{t.cardOf(view.index + 1, view.total)}</span>} />
+      right={<span className="shrink-0 text-xs font-black text-white/70 tabular-nums" style={poppins}>{t.cardOf(view.index + 1, view.total)}</span>} />
   );
   const timeBar = view.phase === "card" && <TimeBar className="mt-3" share={msLeft / view.cardMs} urgent={msLeft <= 5_000} />;
 
@@ -89,12 +89,12 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
         const label = p?.pick ? card.options.find((o) => o.id === p.pick)?.label ?? "" : t.nobody;
         const g = gains[s.seat];
         return (
-          <li key={s.seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", s.seat === me ? "bg-white/15" : "bg-white/[0.07]")}>
+          <li key={s.seat} className={cn("flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold", s.seat === me ? "bg-line/80" : "bg-line/50")}>
             <DuelAvatar customization={s.avatar} size="xs" />
-            <span className="min-w-0 flex-1 truncate"><span className="font-bold">{nameOf(s.seat)}</span> <span className="text-white/60">· {label}</span></span>
-            {(p?.cut || p?.doubled) && <span className="shrink-0 rounded-full bg-brand-yellow/20 px-1.5 text-[10px] font-black text-brand-yellow" style={poppins}>{[p.doubled && "×2", p.cut && "✂"].filter(Boolean).join(" ")}</span>}
+            <span className="min-w-0 flex-1 truncate"><span className="font-bold">{nameOf(s.seat)}</span> <span className="text-white/70">· {label}</span></span>
+            {(p?.cut || p?.doubled) && <span className="shrink-0 rounded-full bg-brand-yellow/20 px-1.5 text-xs font-black text-brand-yellow" style={poppins}>{[p.doubled && "×2", p.cut && "✂"].filter(Boolean).join(" ")}</span>}
             <span {...scoreSourceAttr(s.seat)} className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums",
-              g > 0 ? "bg-brand-green-light text-black" : g < 0 ? "bg-brand-red-soft text-white" : "bg-white/15 text-white/70")} style={poppins}>{g > 0 ? `+${g}` : g}</span>
+              g > 0 ? "bg-brand-green-light text-black" : g < 0 ? "bg-brand-red-soft text-play-ink" : "bg-line/80 text-white/70")} style={poppins}>{g > 0 ? `+${g}` : g}</span>
           </li>
         );
       })}
@@ -109,7 +109,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
         <>
           <DfClaim card={card} copy={t} className="mt-4" />
           {view.myDoubled && !reveal && <p className="mt-3 rounded-xl bg-brand-yellow/15 px-3 py-2 text-xs font-bold text-brand-yellow">{t.doubleOn}</p>}
-          {view.phase === "card" && view.seats[me]?.idle && !view.myPick && <p role="status" data-df-idle className="mt-3 rounded-xl bg-white/[0.08] px-3 py-2 text-xs font-bold text-white/85">{t.idleNote}</p>}
+          {view.phase === "card" && view.seats[me]?.idle && !view.myPick && <p role="status" data-df-idle className="mt-3 rounded-xl bg-line/50 px-3 py-2 text-xs font-bold text-white">{t.idleNote}</p>}
           <DfOptions card={card} copy={t} removed={view.removed} selected={choice} reveal={reveal} myPick={reveal ? mine?.pick ?? null : null} pickers={pickers}
             disabled={locked || busy || !room.connected || view.phase !== "card"} onSelect={setSelected} />
         </>
@@ -117,7 +117,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
       {reveal && mine && (
         <DfVerdict copy={t} fakeLabel={fakeLabel} points={mine.points} pick={mine.pick} explain={reveal.explain}>
           {roundRows}
-          <p className="mt-2 text-xs font-bold text-white/60">{view.final ? t.lastCard : t.nextCard}</p>
+          <p className="mt-2 text-xs font-bold text-white/70">{view.final ? t.lastCard : t.nextCard}</p>
         </DfVerdict>
       )}
       {error && <p role="alert" className="mt-2 text-sm font-semibold text-brand-red-light">{roomCopy.errors[error] ?? roomCopy.errors.default}</p>}
@@ -126,7 +126,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
           <div className="flex-1" />
           <div className="relative z-20 mt-2 space-y-2 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-1 lg:mt-5 lg:space-y-3">
             {locked ? (
-              <p className="flex h-14 items-center justify-center gap-2 rounded-full bg-white/[0.07] text-sm font-black uppercase tracking-wide text-white/80" style={poppins} data-df-locked>
+              <p className="flex h-14 items-center justify-center gap-2 rounded-full bg-line/50 text-sm font-black text-white/70" style={poppins} data-df-locked>
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4 text-brand-green-light" strokeWidth={3} aria-hidden />}
                 {busy ? t.sending : `${t.lockedIn} · ${duel ? t.waiting : t.answeredOf(answered, live.length)}`}
               </p>
@@ -168,7 +168,7 @@ export function DatoFalsoBoard({ view, snapshot, room, locale, error }: { view: 
     const done = view.seats[seat]?.answered;
     return done
       ? <span role="img" aria-label={t.rivalAnswered} data-df-rival="answered" className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-green-light"><Check className="size-3.5 text-black" strokeWidth={3} /></span>
-      : <span role="img" aria-label={t.rivalThinking} data-df-rival="thinking" className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10"><Loader2 className="size-3.5 animate-spin text-white/60" /></span>;
+      : <span role="img" aria-label={t.rivalThinking} data-df-rival="thinking" className="grid size-6 shrink-0 place-items-center rounded-full bg-line/50"><Loader2 className="size-3.5 animate-spin text-white/70" /></span>;
   };
   const mineSeat = seatOf(me);
   const theirs = seatOf(rival);
@@ -207,7 +207,7 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-df-result>
         <div className="mt-4 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.2em] opacity-75">{t.brand.join(" ")}</p>
+          <p className="text-xs font-black opacity-75">{t.brand.join(" ")}</p>
           <ResultSeats seats={seats} me={me} rival={rival} youLabel={c.you}
             heading={firsts.length > 1 ? c.draw : own?.place === 1 ? c.won : c.lost}
             outcome={firsts.length > 1 ? "draw" : own?.place === 1 ? "win" : "loss"}
@@ -218,11 +218,11 @@ export function DatoFalsoResults({ view, snapshot, locale, onRoom, onExit }: { v
         {ranked && <RankResultPanel className="mt-4" result={rank} locale={locale} returnTo="/dato-falso-futbolero" />}
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[me, rival].map((seat) => (
-            <div key={seat} className="rounded-2xl border border-white/10 px-3 py-3">
+            <div key={seat} className="rounded-2xl border border-line px-3 py-3">
               <p className="truncate text-xs font-bold text-white/70">{seat === me ? c.you : seats[seat]?.name}</p>
               <p className="mt-1 text-2xl font-black tabular-nums" style={poppins}>{view.seats[seat].right}/{view.total}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/55">{t.rightStat}</p>
-              <p className="mt-1 text-[11px] font-bold text-white/45">{view.seats[seat].jokersUsed.map((j) => (j === "double" ? "×2" : "✂")).join(" ")}</p>
+              <p className="text-xs font-bold text-white/70">{t.rightStat}</p>
+              <p className="mt-1 text-xs font-bold text-white/50">{view.seats[seat].jokersUsed.map((j) => (j === "double" ? "×2" : "✂")).join(" ")}</p>
             </div>
           ))}
         </div>

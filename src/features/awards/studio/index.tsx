@@ -14,7 +14,7 @@ import { FixedLocaleProvider } from '@/contexts/LocaleContext';
 import { Lock, TierTag } from '@/features/collection-layouts/shared';
 import type { Collectible } from '@/features/collection-layouts/model';
 import { ShowdownV2 } from '@/features/showdown/ShowdownV2';
-import { BOARD_CLUB_IDS } from '@/features/leaderboard/boards';
+import { BOARD_CLUB_IDS } from '@/lib/fanClubs';
 import { CompletionCard } from '@/features/awards/art/completion';
 import { RarityDot } from '@/features/store/rarity';
 import { UnlockMoment } from '@/features/unlock/UnlockMoment';

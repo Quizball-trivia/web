@@ -12,7 +12,7 @@ import { usePrefersReducedMotion } from "@/features/card-animations/CardFigure";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import { cn } from "@/lib/utils";
 import { H, LineIcon, TIER_COLOR, TIER_NAME_KEY, useLineText } from "./ChestContents";
-import { TOXIC, TOXIC_CELEBRATIONS, TOXIC_EMOTES, TOXIC_REEL, clipOf } from "@/features/store/toxic/catalog";
+import { TOXIC_ART, TOXIC_CELEBRATIONS, TOXIC_EMOTES, TOXIC_REEL, clipOf } from "@/features/store/toxic/catalog";
 import { useSeen } from "@/features/store/toxic/ToxicClip";
 import { ToxicReel } from "@/features/store/toxic/ToxicReel";
 import { useBuyer } from "./LinePreview";
@@ -24,7 +24,7 @@ import { useFanKitLook } from "./fanKitLook";
 import { PackLookContext, usePackLook } from "./packLook";
 import { formatUsd, type ChestTier, type ChestView, type CoinPackView, type RealMoneyOffer } from "./realMoney";
 
-const CARD = "font-poppins text-white w-full rounded-[18px] border-[3px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page disabled:cursor-not-allowed";
+const CARD = "font-poppins text-white w-full rounded-xl border-[3px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page disabled:cursor-not-allowed";
 /** A card's turn (ms); a bundle's is long enough for its player to show a trick or two. */
 const TURN = 1500;
 const BUNDLE_TURN = 5300;
@@ -35,7 +35,7 @@ const GROUND: Record<ChestTier, { floor: string; band: string; edge: string }> =
   starter_kit: { floor: "#0A3A66", band: "#1C86D1", edge: "#FFFFFF" },
   season_set: { floor: "#0B1130", band: backdropOf(TIER_COLOR.season_set.main).fill, edge: TIER_COLOR.season_set.main },
   fan_kit: { floor: "#1B0A33", band: TIER_COLOR.fan_kit.main, edge: "#FFFFFF" },
-  toxic_cards: { floor: TOXIC.floor, band: TOXIC.main, edge: "#FFFFFF" },
+  toxic_cards: { floor: "#051A32", band: TOXIC_ART.main, edge: "#FFFFFF" },
 };
 
 /** Which card shows off now: one after another once the row is on screen; again and again only where nothing can hover. */
@@ -93,7 +93,7 @@ export function StruckPrice({ price, className }: { price: string | null; classN
 
 function Price({ label, full = null, disabled }: { label: string; full?: string | null; disabled: boolean }) {
   return (
-    <span className={cn(css.price, "relative flex min-h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-[12px] bg-brand-yellow px-1.5 py-1 text-center tabular-nums text-black sm:min-h-11", label.length > 9 ? "text-[11px] sm:text-[15px]" : "text-[15px] sm:text-[17px]", disabled && "opacity-50")} style={{ ...H, fontWeight: 700, lineHeight: 1.15 }}>
+    <span className={cn(css.price, "relative flex min-h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand-yellow px-1.5 py-1 text-center tabular-nums text-black sm:min-h-11", label.length > 9 ? "text-xs sm:text-base" : "text-base sm:text-base", disabled && "opacity-50")} style={{ ...H, fontWeight: 700, lineHeight: 1.15 }}>
       <StruckPrice price={full} className="text-[0.82em] text-black/65" />
       {full ? <span>{label}</span> : label}
     </span>
@@ -172,7 +172,7 @@ export function useLaunchNote(offer: RealMoneyOffer | undefined): string | null 
  * match), its name, the price. Two of them stand side by side, on a phone too; a wide one lies down.
  */
 function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, onBuy }: BundleCardProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const text = useLineText();
   const look = usePackLook(chest.tier);
   const { floor } = look ?? GROUND[chest.tier];
@@ -193,23 +193,23 @@ function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, 
         onPointerEnter={(event) => setPointed(event.pointerType === "mouse")} onPointerLeave={() => setPointed(false)}
         onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))} onBlur={() => setFocused(false)}
         data-store-bundle={chest.slug} data-claimed={claimed || undefined} data-tease={(tease && able) || undefined}
-        className={cn(CARD, css.offer, "flex h-full flex-col overflow-hidden @[400px]:min-h-[250px] @[400px]:flex-row", claimed && !toxic && "opacity-60")} style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: (look ?? TIER_COLOR[chest.tier]).main }}>
+        className={cn(CARD, css.offer, "flex h-full flex-col overflow-hidden @[400px]:min-h-[250px] @[400px]:flex-row", claimed && !toxic && "opacity-60")} style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: "transparent" }}>
         <span className="relative block aspect-[1/0.98] w-full shrink-0 overflow-hidden @[400px]:aspect-auto @[400px]:w-[52%] @[400px]:self-stretch" aria-hidden>
           {toxic ? <ToxicReel className="absolute inset-0" emote={84} /> : <PlayerArt chest={chest} on={pointed || focused || tease} able={able} index={index} />}
         </span>
         <span className="relative flex min-w-0 flex-1 flex-col gap-1.5 px-2.5 pb-2.5 pt-2.5 @[400px]:justify-center @[400px]:gap-2.5 @[400px]:p-4">
-          <span className="text-[clamp(16px,9.4cqw,19px)] uppercase [overflow-wrap:anywhere] @[400px]:text-[clamp(20px,5.4cqw,28px)]" style={{ ...H, fontWeight: 800, lineHeight: 1.05 }}>{name}</span>
-          {subtitle && <span className="text-[11px] font-semibold leading-[1.25] text-white/85 [overflow-wrap:anywhere] @[400px]:text-[14px]">{subtitle}</span>}
+          <span className="text-[clamp(16px,9.4cqw,19px)] [overflow-wrap:anywhere] @[400px]:text-[clamp(20px,5.4cqw,28px)]" style={{ ...H, fontWeight: 700, lineHeight: 1.05 }}>{name}</span>
+          {subtitle && <span className="text-xs font-semibold leading-[1.25] text-white [overflow-wrap:anywhere] @[400px]:text-sm">{subtitle}</span>}
           {chest.coins > 0 && (
-            <span className="flex w-fit items-center gap-1 text-[14px] tabular-nums @[400px]:text-[20px]" style={H}>
-              <CoinIcon size={18} />{chest.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
+            <span className="flex w-fit items-center gap-1 text-sm tabular-nums @[400px]:text-xl" style={H}>
+              <CoinIcon size={18} />{chest.coins.toLocaleString(locale)}<span className="sr-only"> {t("common.altCoins")}</span>
             </span>
           )}
           {toxic && (
             <span className="grid max-w-[260px] grid-cols-4 gap-1 @[400px]:gap-1.5" aria-hidden>
               {TOXIC_REEL.map(({ art }, n) => (
                 // eslint-disable-next-line @next/next/no-img-element -- small static stills.
-                <img key={art} src={clipOf(art).still} alt="" loading="lazy" draggable={false} className={cn(css.tile, "aspect-square w-full rounded-[7px] object-cover")} style={vars({ "--n": n })} />
+                <img key={art} src={clipOf(art).still} alt="" loading="lazy" draggable={false} className={cn(css.tile, "aspect-square w-full rounded-lg object-cover")} style={vars({ "--n": n })} />
               ))}
             </span>
           )}
@@ -222,7 +222,7 @@ function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, 
                 </span>
               )}
               {items.map((line, n) => (
-                <span key={slugOf(line)} className={cn(css.tile, "flex items-center rounded-[10px] bg-surface-page")} title={text(line).name} style={vars({ "--n": n + 1 })}>
+                <span key={slugOf(line)} className={cn(css.tile, "flex items-center rounded-lg bg-surface-page")} title={text(line).name} style={vars({ "--n": n + 1 })}>
                   <LineIcon line={line} size={30} /><span className="sr-only">{text(line).name}</span>
                 </span>
               ))}
@@ -231,14 +231,14 @@ function BundleOffer({ chest, offer, price, disabled, tease = false, index = 0, 
           {/* A Fan Kit without a club isn't "once per account": setting a club opens the next one, so it says nothing. */}
           {/* A claimed bundle says so here and has no price: its label is a sentence in some languages, too long for the button. */}
           {(claimed || (offer?.limit && !(offer.fanKit && !offer.fanKit.club))) && (
-            <span className={cn("flex w-fit items-center gap-1 rounded-full bg-black/35 px-2 py-1 text-[9px] uppercase text-white @[400px]:text-[11px]", !claimed && "@max-[399px]:sr-only")} style={H}>
+            <span className={cn("flex w-fit items-center gap-1 rounded-full bg-black/35 px-2 py-1 text-xs text-white @[400px]:text-xs", !claimed && "@max-[399px]:sr-only")} style={H}>
               {claimed && <Check aria-hidden size={12} strokeWidth={3} />}
               {t(claimed ? "store.rm.claimed" : offer?.limit === "season" ? "store.rm.onceSeasonTag" : offer?.fanKit ? "store.rm.onceClubTag" : "store.rm.onceTag")}
             </span>
           )}
           <span className="mt-auto flex flex-col gap-1.5 pt-0.5 @[400px]:mt-0">
             {!claimed && <Price label={price} full={fullPrice(offer)} disabled={disabled} />}
-            {launch && <span className="text-center text-[10px] font-semibold leading-tight text-white/80 @[400px]:text-[12px]" data-launch>{launch}</span>}
+            {launch && <span className="text-center text-xs font-semibold leading-tight text-white/70 @[400px]:text-xs" data-launch>{launch}</span>}
             {claimed && toxic && <Price label={t("store.equip")} disabled={false} />}
           </span>
         </span>
@@ -273,14 +273,14 @@ export function CoinStage({ pack }: { pack: CoinPackView | null }) {
   if (!pack) return null;
   const { band } = COIN_GROUND[2]!;
   return (
-    <div className="relative flex h-[190px] items-end justify-center overflow-hidden rounded-[16px] bg-black/30 pb-4" data-store-coin-stage>
+    <div className="relative flex h-[190px] items-end justify-center overflow-hidden rounded-xl bg-black/30 pb-4" data-store-coin-stage>
       <span className="absolute inset-y-0 left-[24%] w-[52%] -skew-x-12" style={{ backgroundColor: band }} aria-hidden />
       <span className={cn(css.offer, css.arrive, "block size-[124px]")} data-tease><CoinArt art={pack.art} size={2} /></span>
     </div>
   );
 }
 
-const COIN_GROUND = [{ floor: "#23104A", band: "#4A1C8C" }, { floor: "#33105C", band: "#7A1AB8" }, { floor: "#4A0D66", band: "#BA02E8" }];
+const COIN_GROUND = [{ floor: "#051A32", band: "#0D2A4A" }, { floor: "#051A32", band: "#0D2A4A" }, { floor: "#051A32", band: "#0D2A4A" }];
 
 /** How many more coins a dollar buys here than in the smallest pack, in whole percent. */
 export function extraCoins(pack: { coins: number; cents: number }, smallest: { coins: number; cents: number }): number {
@@ -290,32 +290,32 @@ export function extraCoins(pack: { coins: number; cents: number }, smallest: { c
 
 /** A coin pack: the bigger it is, the brighter the card and the more coins around it. `narrow`: beside the bundle, upright at every width. */
 function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, tease = false, index = 0, onBuy }: { pack: CoinPackView; size: number; narrow?: boolean; extra?: number; price: string; disabled: boolean; tease?: boolean; index?: number; onBuy: () => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { floor, band } = COIN_GROUND[Math.min(size, COIN_GROUND.length - 1)]!;
   return (
     <button type="button" onClick={onBuy} disabled={disabled} data-store-pack={pack.slug} data-tease={(tease && !disabled) || undefined}
       className={cn(CARD, css.offer, "flex h-full flex-col items-center gap-2 px-2 pb-2 pt-4", narrow ? "md:justify-center lg:px-3 lg:pb-3" : "lg:flex-row lg:gap-3 lg:px-4 lg:py-3")}
-      style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: pack.tag ? "#FFE500" : band }}>
-      <span className="absolute inset-0 overflow-hidden rounded-[15px]" aria-hidden>
+      style={{ ...vars({ "--i": index }), backgroundColor: floor, borderColor: "transparent" }}>
+      <span className="absolute inset-0 overflow-hidden rounded-xl" aria-hidden>
         <span className={cn(css.ground, "absolute inset-y-0 start-[18%] w-[64%]", !narrow && "lg:start-[4%] lg:w-[40%]")} style={{ backgroundColor: band }} />
-        <span className={cn(css.shine, "absolute inset-y-[-10%] w-[14%] -skew-x-12 bg-white/25")} />
+        <span className={cn(css.shine, "absolute inset-y-[-10%] w-[14%] -skew-x-12 bg-line/80")} />
       </span>
       {pack.tag && (
-        <span className="absolute bottom-[calc(100%-12px)] left-1/2 z-20 w-max max-w-[106%] -translate-x-1/2 text-balance rounded-[11px] bg-brand-yellow px-2 py-1 text-center text-[9px] uppercase text-black sm:px-2.5 sm:text-[12px]" style={H}>
+        <span className="absolute bottom-[calc(100%-12px)] left-1/2 z-20 w-max max-w-[106%] -translate-x-1/2 text-balance rounded-lg bg-brand-yellow px-2 py-1 text-center text-xs text-black sm:px-2.5 sm:text-xs" style={H}>
           {t(pack.tag === "popular" ? "store.rm.popular" : "store.rm.bestValue")}
         </span>
       )}
       <span className={cn(css.arrive, "relative aspect-square w-[70%] max-w-[108px] shrink-0", narrow ? "md:my-auto" : "lg:w-[38%]")}>
         <CoinArt art={pack.art} size={size} />
         {extra > 0 && (
-          <span className={cn(css.sticker, "absolute -end-[14%] top-0 z-20 rounded-[8px] bg-white px-1.5 py-1 text-[12px] text-black sm:text-[15px]")} style={{ ...H, fontWeight: 800 }} data-store-extra>
+          <span className={cn(css.sticker, "absolute -end-[14%] top-0 z-20 rounded-lg bg-white px-1.5 py-1 text-xs text-black sm:text-base")} style={{ ...H, fontWeight: 700 }} data-store-extra>
             <bdi dir="ltr" className="tabular-nums">+{extra}%</bdi><span className="sr-only"> {t("common.altCoins")}</span>
           </span>
         )}
       </span>
       <span className={cn("relative mt-auto flex w-full min-w-0 flex-col items-center gap-2", !narrow && "lg:my-auto lg:flex-1 lg:gap-2.5")}>
-        <span className="flex items-center gap-1 whitespace-nowrap text-[clamp(13px,4.2vw,17px)] tabular-nums sm:text-[clamp(15px,1.9vw,22px)]" style={{ ...H, fontWeight: 800 }}>
-          <CoinIcon size={16} />{pack.coins.toLocaleString()}<span className="sr-only"> {t("common.altCoins")}</span>
+        <span className="flex items-center gap-1 whitespace-nowrap text-[clamp(13px,4.2vw,17px)] tabular-nums sm:text-[clamp(15px,1.9vw,22px)]" style={{ ...H, fontWeight: 700 }}>
+          <CoinIcon size={16} />{pack.coins.toLocaleString(locale)}<span className="sr-only"> {t("common.altCoins")}</span>
         </span>
         <Price label={price} disabled={disabled} />
       </span>
@@ -323,8 +323,7 @@ function CoinPackCard({ pack, size, narrow = false, extra = 0, price, disabled, 
   );
 }
 
-/** Everything sold for real money: the bundles side by side, then the coin packs; one bundle alone shares its row with them where there is room. */
-export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: {
+export interface OfferRowsProps {
   chests: readonly ChestView[];
   packs: readonly CoinPackView[];
   offerBySlug: ReadonlyMap<string, RealMoneyOffer>;
@@ -332,7 +331,10 @@ export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest
   disabled: (slug: string) => boolean;
   onChest: (chest: ChestView, offer: RealMoneyOffer | undefined) => void;
   onPack: (pack: CoinPackView, offer: RealMoneyOffer | undefined) => void;
-}) {
+}
+
+/** Everything sold for real money: the bundles side by side, then the coin packs; one bundle alone shares its row with them where there is room. */
+export function OfferRows({ chests, packs, offerBySlug, price, disabled, onChest, onPack }: OfferRowsProps) {
   const row = useRef<HTMLDivElement>(null);
   const turn = useTease(row, chests.length, packs.length);
   const beside = chests.length === 1 && packs.length > 0;

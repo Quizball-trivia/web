@@ -55,7 +55,7 @@ function SquadColumn({
     <div className={`w-full max-w-[320px] p-1 transition-all ${player.isEliminated ? 'opacity-40' : ''}`}>
       {/* Header — centered name + (high-bidder crown) */}
       <div className="flex items-center justify-center gap-1.5 mb-1.5 px-0.5">
-        <span className="max-w-full truncate text-center text-sm sm:text-base font-black text-white uppercase" style={poppins}>
+        <span className="max-w-full truncate text-center text-sm sm:text-base font-black text-white" style={poppins}>
           {player.username}
         </span>
         {isHighBidder && (
@@ -75,18 +75,18 @@ function SquadColumn({
       {/* Budget + value — centered above the pitch */}
       <div className="mb-2 flex items-center justify-center gap-4">
         <div className="flex items-baseline gap-1">
-          <span className="text-[10px] sm:text-[11px] text-white/55 font-semibold uppercase" style={poppins}>
+          <span className="text-xs sm:text-xs text-white/70 font-semibold" style={poppins}>
             {t('auctionGame.budgetLabel')}
           </span>
           <span
             className="text-sm sm:text-base text-brand-yellow tabular-nums font-black"
-            style={{ ...poppins, textShadow: '0 1px 6px rgba(255,229,0,0.2)' }}
+            style={{ ...poppins, }}
           >
             {formatMoney(player.budget)}
           </span>
         </div>
         <div className="flex items-baseline gap-1">
-          <span className="text-[10px] sm:text-[11px] text-white/55 font-semibold uppercase" style={poppins}>
+          <span className="text-xs sm:text-xs text-white/70 font-semibold" style={poppins}>
             {t('auctionGame.valueLabel')}
           </span>
           <span className="text-sm sm:text-base text-white tabular-nums font-black" style={poppins}>
@@ -101,7 +101,7 @@ function SquadColumn({
       </div>
 
       {/* Pitch */}
-      <div className="relative mx-auto w-full max-w-[320px] overflow-hidden rounded-[18px]">
+      <div className="relative mx-auto w-full max-w-[320px] overflow-hidden rounded-xl">
         <div className={disconnected ? 'brightness-[0.28] saturate-50 blur-[1px]' : undefined}>
           <SquadPitch
             player={player}
@@ -163,7 +163,7 @@ export function AllSquads({
       {/* ── Mobile: segmented switcher + single pitch ── */}
       <div className="lg:hidden">
         {tabOrder.length > 1 && (
-          <div className="mx-auto mb-3 flex max-w-[320px] rounded-full bg-white/[0.06] p-1">
+          <div className="mx-auto mb-3 flex max-w-[320px] rounded-full bg-line/30 p-1">
             {tabOrder.map((p) => {
               const sel = p.id === activeId;
               return (
@@ -172,8 +172,8 @@ export function AllSquads({
                   type="button"
                   onClick={() => setActiveId(p.id)}
                   aria-pressed={sel}
-                  className={`min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[11px] font-black uppercase transition-colors ${
-                    sel ? 'bg-brand-yellow text-black' : 'text-white/60'
+                  className={`min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-xs font-black transition-colors ${
+                    sel ? 'bg-white text-black' : 'text-white/70'
                   }`}
                   style={poppins}
                 >

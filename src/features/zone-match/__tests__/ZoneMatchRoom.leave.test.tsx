@@ -19,7 +19,7 @@ const copy = { leaveConfirm: en.quitMatch.onlineDescription, leaveYes: en.quitMa
 const seat = (n: number) => ({ userId: `u${n}`, seat: n, slot: n, username: `P${n}`, avatarUrl: null, avatarCustomization: null, isGuest: false, connected: true, active: true, ready: true });
 const board = (stage: string, leave: () => void, shootout?: object, now?: object) => (
   <ZoneMatchBoard
-    view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, match: { stage, round: 3, battleStep: "mcq", shootout, advanceAt: null, mcq: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] }, ...now } } as unknown as ZoneMatchServerView}
+    view={{ phase: "match", you: 0, idleForfeitAt: null, loadoutIn: { you: true, them: true }, match: { stage, round: 3, battleStep: "mcq", shootout, possession: { attacker: "player", zone: "midfield" }, advanceAt: null, mcq: null, numeric: null, deck: { player: [], opponent: [] }, choice: {}, played: { player: [], opponent: [] }, ...now } } as unknown as ZoneMatchServerView}
     snapshot={{ matchId: "m1", me: { userId: "u0" }, seats: [seat(0), seat(1)] } as never}
     room={{ leave, nowMs: () => Date.now(), send: vi.fn(), isSlotBusy: () => false, isSlotPending: () => false, resendRetained: vi.fn() } as never}
     error={null}

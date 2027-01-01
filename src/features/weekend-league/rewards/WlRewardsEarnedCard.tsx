@@ -26,29 +26,29 @@ export function WlRewardsEarnedCard({ receipt, none = false, onOpen }: WlRewards
 
   if (!receipt) {
     return (
-      <div className="mt-5 w-full rounded-[20px] border border-white/10 bg-surface-card-deep px-5 py-4" role="status">
-        <div className="font-poppins text-[11px] font-black uppercase tracking-widest text-white/50">
+      <div className="mt-5 w-full rounded-xl bg-surface-card-deep px-5 py-4" role="status">
+        <div className="font-poppins text-xs font-black text-white/70">
           {t("wlRewards.resultTitle")}
         </div>
-        <div className="mt-2 font-poppins text-sm font-bold text-white/60">{t("wlRewards.resultPending")}</div>
+        <div className="mt-2 font-poppins text-sm font-bold text-white/70">{t("wlRewards.resultPending")}</div>
       </div>
     );
   }
 
   const place = wlPackPlace(receipt);
-  const accent = place ? WL_PLACE_ACCENT[place].main : "#FFD700";
+  const accent = place ? WL_PLACE_ACCENT[place].main : "#FDB301";
   const jerseyItem = receipt.items.find((item) => item.slot === "jersey");
   const jersey = jerseyItem ? getAvatarPart(jerseyItem.avatarPartId) : null;
 
   return (
     <motion.div
-      className="mt-5 w-full rounded-[20px] border-2 bg-surface-card-deep px-5 py-4 text-left"
+      className="mt-5 w-full rounded-xl border-2 bg-surface-card-deep px-5 py-4 text-left"
       style={{ borderColor: `${accent}66` }}
       initial={reduced ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5, duration: 0.4 }}
     >
-      <div className="font-poppins text-[11px] font-black uppercase tracking-widest text-white/50">
+      <div className="font-poppins text-xs font-black text-white/70">
         {t("wlRewards.resultTitle")}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -63,7 +63,7 @@ export function WlRewardsEarnedCard({ receipt, none = false, onOpen }: WlRewards
             {place && <CoinIcon size={22} />}
           </div>
           {place && (
-            <div className="mt-0.5 font-poppins text-[12px] font-bold uppercase leading-snug text-white/70">
+            <div className="mt-0.5 font-poppins text-xs font-bold leading-snug text-white/70">
               {t(WL_PACK_NAME_KEY[place])}
               {jersey ? ` · ${translatePartName(jersey.name, t)}` : ""}
             </div>
@@ -73,7 +73,7 @@ export function WlRewardsEarnedCard({ receipt, none = false, onOpen }: WlRewards
           <button
             type="button"
             onClick={onOpen}
-            className="h-11 w-full shrink-0 rounded-[14px] bg-brand-green px-5 font-poppins text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep sm:w-auto"
+            className="h-12 w-full shrink-0 rounded-xl bg-brand-yellow px-5 font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep sm:w-auto"
           >
             {place ? t("wlRewards.resultPackCta") : t("wlRewards.resultCoinsCta")}
           </button>

@@ -9,6 +9,8 @@ import { optimizedRemoteImageProps } from '@/lib/images/remoteImage';
 
 interface QuestionImageCardProps {
   image: GameQuestionImage;
+  /** Little height (a phone held sideways). */
+  compact?: boolean;
 }
 
 /**
@@ -23,7 +25,7 @@ interface QuestionImageCardProps {
  *
  * Styling mirrors the football-logic image card (yellow border + soft glow).
  */
-export function QuestionImageCard({ image }: QuestionImageCardProps) {
+export function QuestionImageCard({ image, compact = false }: QuestionImageCardProps) {
   const [failed, setFailed] = useState(false);
   // If the optimized (WebP) variant fails to load, fall back to the raw URL
   // before giving up entirely (so a transform hiccup never hides the image).
@@ -41,13 +43,12 @@ export function QuestionImageCard({ image }: QuestionImageCardProps) {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="mb-2 overflow-hidden rounded-[16px] p-2"
+      className="mb-2 overflow-hidden rounded-xl p-2"
       style={{
         border: '2px solid rgba(255,229,0,0.3)',
-        boxShadow: '0 0 6.334px 1.32px rgba(255,229,0,0.1)',
-      }}
+        }}
     >
-      <div className="relative flex h-[clamp(150px,34vw,260px)] w-full items-center justify-center overflow-hidden rounded-[12px] bg-surface-page">
+      <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-surface-page ${compact ? 'h-[100px]' : 'h-[clamp(150px,34vw,260px)]'}`}>
         {/* Blurred cover backdrop: fills the letterbox bars with the photo's
             own colors so portrait/landscape sources all read as one uniform,
             edge-to-edge card. Boosted brightness/saturation because most

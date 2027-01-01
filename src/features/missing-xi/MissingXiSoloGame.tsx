@@ -256,17 +256,17 @@ export function MissingXiSoloGame({
         <div className="w-full">
           <div className="text-center">
             <p className="text-lg font-bold text-white md:text-xl" style={poppins}>{squad.team}</p>
-            <p className="text-[13px] text-white/55 md:text-sm" style={poppins}>vs {squad.opponent} · {squad.matchLabel} · {squad.formation}</p>
+            <p className="text-sm text-white/70 md:text-sm" style={poppins}>vs {squad.opponent} · {squad.matchLabel} · {squad.formation}</p>
           </div>
 
           {/* Progress — centred above the pitch, brand yellow. */}
           <div className="mt-3 flex items-center justify-center gap-4">
-            <span className="rounded-full bg-brand-yellow px-3.5 py-1 text-[13px] font-black tabular-nums text-black" style={poppins}>
+            <span className="rounded-full bg-brand-yellow px-3.5 py-1 text-sm font-black tabular-nums text-black" style={poppins}>
               {named}/{squad.slots.length}
             </span>
             <span className="flex items-center gap-1" aria-label={t("missingXi.misses")}>
               {Array.from({ length: MAX_MISSES }).map((_, i) => (
-                <span key={i} className={cn("size-2.5 rounded-full", i < misses ? "bg-brand-red-soft" : "bg-white/20")} />
+                <span key={i} className={cn("size-2.5 rounded-full", i < misses ? "bg-tictactoe" : "bg-line/80")} />
               ))}
             </span>
           </div>
@@ -274,7 +274,7 @@ export function MissingXiSoloGame({
           {/* The pitch: vertical, drawn in CSS in the ranked turf green so the
               markings match the formation (the stadium photo is landscape). */}
           <div
-            className="relative mx-auto mt-3 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl border border-white/10"
+            className="relative mx-auto mt-3 aspect-[3/4] w-full max-w-sm overflow-hidden rounded-2xl border border-line"
             style={{ background: "repeating-linear-gradient(180deg, #3f8f2f 0px, #3f8f2f 12.5%, #46992f 12.5%, #46992f 25%)" }}
           >
             {/* Markings: touchlines, halfway line, centre circle + spot, both boxes. */}
@@ -331,7 +331,7 @@ export function MissingXiSoloGame({
                       <img src={face} alt="" className="absolute inset-0 size-full object-cover" />
                     ) : (
                       <>
-                        <span className="text-[9px] font-bold leading-none opacity-80" style={poppins}>{slot.position}</span>
+                        <span className="text-xs font-bold leading-none opacity-80" style={poppins}>{slot.position}</span>
                         <span className="text-xs font-extrabold leading-tight" style={poppins}>{slot.number}</span>
                       </>
                     )}
@@ -342,7 +342,7 @@ export function MissingXiSoloGame({
                         initial={{ opacity: 0, y: 3 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={revealed && !isClaimed ? { delay: slotIndex * 0.06 + 0.25 } : undefined}
-                        className="whitespace-nowrap rounded bg-black/60 px-1 text-[9px] font-bold text-white"
+                        className="whitespace-nowrap rounded bg-black/60 px-1 text-xs font-bold text-white"
                         style={poppins}
                       >
                         {shortName(slot.name)}
@@ -361,7 +361,7 @@ export function MissingXiSoloGame({
                   : endReason === "misses" ? t("missingXi.endMisses", { n: MAX_MISSES })
                     : endReason === "time" ? t("missingXi.endTime") : t("missingXi.endSkipped")}
               </p>
-              {endReason !== "complete" && <p className="mt-0.5 text-sm font-semibold text-white/65">{t("missingXi.endNamed", { n: named, total: squad.slots.length })}</p>}
+              {endReason !== "complete" && <p className="mt-0.5 text-sm font-semibold text-white/70">{t("missingXi.endNamed", { n: named, total: squad.slots.length })}</p>}
             </div>
           )}
 
@@ -381,10 +381,10 @@ export function MissingXiSoloGame({
                   placeholder={t("missingXi.whoStarted", { position: selectedSlot.position, number: String(selectedSlot.number ?? "–") })}
                   submitLabel={t("common.submit")}
                 />
-                <p className="mt-2 hidden text-center text-[11px] text-white/40 md:block" style={poppins}>{t("missingXi.keyboardHint")}</p>
+                <p className="mt-2 hidden text-center text-xs text-white/50 md:block" style={poppins}>{t("missingXi.keyboardHint")}</p>
               </div>
             ) : (
-              <p className="mt-4 text-center text-sm text-white/55" style={poppins}>{t("missingXi.tapShirt")}</p>
+              <p className="mt-4 text-center text-sm text-white/70" style={poppins}>{t("missingXi.tapShirt")}</p>
             )
           )}
 
@@ -392,7 +392,7 @@ export function MissingXiSoloGame({
             <button
               type="button"
               onClick={() => finishSquad("skipped")}
-              className="mx-auto mt-3 block text-sm font-semibold text-white/45 underline-offset-4 transition-colors hover:text-white/80 hover:underline"
+              className="mx-auto mt-3 block text-sm font-semibold text-white/50 underline-offset-4 transition-colors hover:text-white/70 hover:underline"
               style={poppins}
             >
               {t("missingXi.skipSquad")}
@@ -404,8 +404,8 @@ export function MissingXiSoloGame({
               type="button"
               autoFocus
               onClick={advance}
-              className="font-poppins mt-4 h-14 w-full rounded-[20px] bg-brand-blue uppercase text-white outline-none transition-colors hover:bg-brand-blue/90"
-              style={{ fontWeight: 600, fontSize: 16, letterSpacing: "0.06em", boxShadow: "0 1.76px 6.334px 1.32px rgba(22, 69, 255, 0.25)" }}
+              className="font-poppins mt-4 h-14 w-full rounded-xl bg-raised text-white outline-none transition-colors hover:bg-line"
+              style={{ fontSize: 16, }}
             >
               {index + 1 >= squads.length ? t("missingXi.seeResults") : t("missingXi.nextSquad")}
             </button>
@@ -415,6 +415,7 @@ export function MissingXiSoloGame({
 
       <QuitGameDialog open={showQuit} onOpenChange={setShowQuit} onQuit={onBack} />
       <DailyChallengeCompleteModal
+        attempt={verified?.attempt}
         practice={practice}
         challengeType={session.challengeType}
         open={done}

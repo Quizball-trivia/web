@@ -57,11 +57,11 @@ function ScoreBug({ you, them, gameMode, ranked, size }: { you: Side; them: Side
   const chip = (s: Side) => <span className="shrink-0" style={{ width: size * 0.32, background: s.palette.base, boxShadow: `inset 0 0 0 1.5px ${s.palette.dark}` }} />;
   return (
     <motion.div initial={reduce ? { opacity: 0 } : { y: -size * 1.4, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: T.bug, duration: 0.4, ease: EASE }}
-      className="flex max-w-full items-stretch overflow-hidden rounded-[8px] bg-surface-page text-white" style={{ height: size, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
+      className="flex max-w-full items-stretch overflow-hidden rounded-lg bg-surface-page text-white" style={{ height: size, boxShadow: '0 0 0 2px rgba(255,255,255,0.12)' }} data-showdown-bug>
       {chip(you)}
-      {gameMode && <span className="flex min-w-0 items-center truncate whitespace-nowrap font-semibold uppercase leading-none" style={{ fontSize: Math.max(11, size * 0.36), padding: `0 ${size * 0.36}px` }} data-showdown-mode>{gameMode}</span>}
-      <span className="flex shrink-0 items-center bg-brand-blue font-semibold uppercase leading-none" style={{ fontSize: Math.max(11, size * 0.36), padding: `0 ${size * 0.3}px` }}>VS</span>
-      <span className="flex min-w-0 items-center truncate whitespace-nowrap bg-white/[0.08] font-semibold uppercase leading-none tracking-[0.12em] text-white/75" style={{ fontSize: Math.max(11, size * 0.27), padding: `0 ${size * 0.36}px` }} data-showdown-kind><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
+      {gameMode && <span className="flex min-w-0 items-center truncate whitespace-nowrap font-semibold leading-none" style={{ fontSize: Math.max(11, size * 0.36), padding: `0 ${size * 0.36}px` }} data-showdown-mode>{gameMode}</span>}
+      <span className="flex shrink-0 items-center bg-brand-blue font-semibold leading-none" style={{ fontSize: Math.max(11, size * 0.36), padding: `0 ${size * 0.3}px` }}>VS</span>
+      <span className="flex min-w-0 items-center truncate whitespace-nowrap bg-line/50 font-semibold leading-none text-white/70" style={{ fontSize: Math.max(11, size * 0.27), padding: `0 ${size * 0.36}px` }} data-showdown-kind><span className="min-w-0 truncate">{kind} · {kickoff}</span></span>
       {chip(them)}
     </motion.div>
   );
@@ -74,7 +74,7 @@ function Runner({ s, x, bottom, h }: { s: Side; x: string; bottom: number; h: nu
   return (
     <div className="absolute" style={{ left: x, bottom, height: h, transform: 'translateX(-50%)' }}>
       <motion.div initial={reduce ? { opacity: 0 } : { x: you ? '-120%' : '120%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: T.fig, duration: 0.6, ease: EASE }} className="relative h-full">
-        <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-[50%] bg-black/30" aria-hidden />
+        <div className="absolute inset-x-[16%] -bottom-[1%] h-[3%] rounded-full bg-black/30" aria-hidden />
         <Fig s={s} mirror={!you} className="h-full" />
       </motion.div>
     </div>

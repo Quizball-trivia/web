@@ -43,9 +43,9 @@ export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile
             {state === "done" ? (
               <CheckCircle2 className="size-6 text-brand-green-light" aria-hidden />
             ) : (
-              <Lock className="size-5 text-white/80" aria-hidden />
+              <Lock className="size-5 text-white/70" aria-hidden />
             )}
-            <span className="font-poppins text-[10px] font-bold uppercase tracking-wide text-white">{statusLabel}</span>
+            <span className="font-poppins text-xs font-bold text-white">{statusLabel}</span>
             {state === "done" && tile.lastResult && (
               <span data-testid="partner-game-earned" className="font-poppins text-xl font-bold tabular-nums leading-tight text-brand-yellow">
                 {copy.earnedPoints(formatPartnerPoints(tile.lastResult.score, locale))}
@@ -55,17 +55,17 @@ export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile
         )}
       </div>
       <div className="flex flex-1 flex-col p-2.5">
-        <h3 className={cn("line-clamp-2 font-poppins text-[12px] font-semibold uppercase", state === "playable" ? "text-white" : "text-white/70")}>
+        <h3 className={cn("line-clamp-2 font-poppins text-xs font-semibold ", state === "playable" ? "text-white" : "text-white/70")}>
           {title}
         </h3>
         {state === "done" ? (
-          <p className="mt-auto flex items-center gap-1 pt-2 font-poppins text-[10px] text-brand-yellow">
+          <p className="mt-auto flex items-center gap-1 pt-2 font-poppins text-xs text-brand-yellow">
             <Clock3 className="size-3" aria-hidden /> {copy.comeBackTomorrow}
           </p>
         ) : (
           // The line stays without a cap so every card in a row keeps the same height.
           <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-            <p className="min-w-0 font-poppins text-[11px] leading-snug text-white/75">
+            <p className="min-w-0 font-poppins text-xs leading-snug text-white/75">
               {state === "playable" && <span className="block font-semibold text-brand-yellow">{statusLabel}</span>}
               {tile.maxScore !== null ? copy.upToPoints(formatPartnerPoints(tile.maxScore, locale)) : "\u00a0"}
             </p>

@@ -48,7 +48,7 @@ export function PartnerGameHost({ gameId, registry }: { gameId: PartnerGameId; r
   if (!opened) {
     return (
       <div className="mt-16 flex justify-center" aria-busy="true">
-        <span className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+        <span className="size-8 animate-spin rounded-full border-2 border-line border-t-white" />
       </div>
     );
   }

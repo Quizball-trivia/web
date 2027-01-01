@@ -38,6 +38,8 @@ import { CoinToss } from './ZoneMatchCoinToss';
 import { ResultsHero } from '@/features/game/results/ResultsHero';
 import { SEASON_3_ENABLED } from '@/lib/config';
 import { FullTimeCards } from './ZoneMatchFullTimeHero';
+import { FullTimeActions, FullTimeHighlights, keyMomentOf, type BestCategory } from './ZoneMatchFullTimeExtras';
+import type { GoalMoment } from './zoneMatch.replay';
 import { GoalReplayGate, useGoalLog, winningGoal } from './ZoneMatchGoalReplay';
 import { WinSceneGate } from './ZoneMatchWinScene';
 import { useDevMoments } from './dark-arts/devMoments';
@@ -51,7 +53,9 @@ import {
   DRAFT_BANS,
   IDLE,
   draftBans,
+  hasSkipped,
   reducer,
+  skippable,
   type Category,
   type Content,
   type DraftStat,
@@ -114,6 +118,15 @@ function scriptedAnswer(mcq: Mcq, skill: Skill): number {
   return pickOne(options.map((_, i) => i).filter((i) => i !== correctIndex)) ?? correctIndex;
 }
 
+interface Tally { key: number | null; rows: BestCategory[] }
+function tallied({ rows }: Tally, mcq: Mcq, category: Category): Tally {
+  const row = rows.find((r) => r.category.id === category.id) ?? { category, answered: 0, correct: 0 };
+  const right = mcq.answers.player === mcq.question.correctIndex ? 1 : 0;
+  return { key: mcq.key, rows: [...rows.filter((r) => r !== row), { category, answered: row.answered + (mcq.answers.player === null ? 0 : 1), correct: row.correct + right }] };
+}
+/** As the server picks it: most right, then fewest answered. */
+const bestOf = ({ rows }: Tally): BestCategory | null => rows.filter((r) => r.correct > 0).sort((a, b) => b.correct - a.correct || a.answered - b.answered)[0] ?? null;
+
 /** As many categories as a live draft lays out. */
 const DRAFT_POOL = 14;
 
@@ -151,6 +164,9 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   const muted = useMuted();
   const [state, dispatch] = useReducer(reducer, IDLE);
   const goals = useGoalLog(state);
+  // Your answers by category, as each question is revealed.
+  const [tally, setTally] = useState<Tally>({ key: null, rows: [] });
+  if (state.battleStep === 'mcqReveal' && state.mcq && state.roundCategory && tally.key !== state.mcq.key) setTally(tallied(tally, state.mcq, state.roundCategory));
   // One seed per match, as a live room has (its match id): the stage and the full-time replay of a goal then pick
   // the same shot and celebration for it.
   const [matchSeed, setMatchSeed] = useState(1);
@@ -224,6 +240,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
 
   const findMatch = useCallback(() => {
     setMatchSeed(1 + Math.floor(Math.random() * 1_000_000));
+    setTally({ key: null, rows: [] });
     dispatch({ type: 'RESET' });
     setSearch({ startedAt: Date.now(), found: false });
     setScreen('search');
@@ -333,16 +350,12 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   }, [stageKey]);
   useEffect(() => () => stopBgm(0), []);
 
-  // Your answer's right / wrong sound plays as it locks (McqPanel).
-
-  const outcomeKey = state.battleStep === 'outcome' && state.outcome ? state.duelNo : null;
-  useEffect(() => {
-    if (outcomeKey === null) return;
-    playSfx(stateRef.current.outcome?.kind === 'goal' ? 'kick' : 'pass');
-  }, [outcomeKey]);
+  // Your answer's right / wrong sound plays as it locks (McqPanel); the ball, the rival and the crowd are the stage's.
 
   // ── Scripted opponent (decisions read the latest state when their timer fires) ──
 
+  const [rivalTyping, setRivalTyping] = useState<number | null>(null);
+  const [rivalTouch, setRivalTouch] = useState<string | null>(null);
   const openNumericKey = state.numeric && !state.numeric.result && state.numeric.guesses.opponent.value === null ? state.numeric.key : null;
   useEffect(() => {
     if (openNumericKey === null) return;
@@ -351,8 +364,11 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     if (!question) return;
     const { value, delayMs } = scriptedGuess(question, skill);
     if (value === null) return;
-    const id = window.setTimeout(() => dispatch({ type: 'GUESS', side: 'opponent', value, now: Date.now() }), delayMs);
-    return () => window.clearTimeout(id);
+    // From when the question can be answered, seen typing on the way.
+    const from = Math.max(0, (s.numeric?.startedAt ?? 0) - Date.now());
+    const typing = window.setTimeout(() => setRivalTyping(openNumericKey), from + delayMs * 0.4);
+    const id = window.setTimeout(() => dispatch({ type: 'GUESS', side: 'opponent', value, now: Date.now() }), from + delayMs);
+    return () => { window.clearTimeout(typing); window.clearTimeout(id); };
   }, [openNumericKey, skill]);
 
   const openMcqKey = state.battleStep === 'mcq' && state.mcq && state.mcq.answers.opponent === null
@@ -376,12 +392,15 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
   const opponentCategoryKey = state.stage === 'play' && state.battleStep === 'category' && state.possession.attacker === 'opponent' ? state.round : null;
   useEffect(() => {
     if (opponentCategoryKey === null) return;
+    const pickAt = 1200 + Math.random() * 1200;
+    const choice = pickOne(unusedCategories(stateRef.current, 'opponent'));
+    // A finger over one or two of them first.
+    const looks = [pickOne(unusedCategories(stateRef.current, 'opponent')), choice].map((c, i) => window.setTimeout(() => setRivalTouch(c?.id ?? null), pickAt * (0.3 + i * 0.35)));
     const id = window.setTimeout(() => {
-      const s = stateRef.current;
-      const choice = pickOne(unusedCategories(s, 'opponent'));
+      setRivalTouch(null);
       if (choice) dispatch({ type: 'PICK_CATEGORY', side: 'opponent', categoryId: choice.id, content: contentRef.current, now: Date.now() });
-    }, 1000 + Math.random() * 1000);
-    return () => window.clearTimeout(id);
+    }, pickAt);
+    return () => { looks.forEach((t) => window.clearTimeout(t)); window.clearTimeout(id); setRivalTouch(null); };
   }, [opponentCategoryKey]);
 
   // Their bans: two categories, a few seconds apart.
@@ -395,6 +414,19 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     }, 2500 + Math.random() * 2500);
     return () => window.clearTimeout(id);
   }, [opponentBans]);
+
+  // Seen enough: you may ask to move on; they do too, now and then by themselves and mostly once you have.
+  const skipSeq = skippable(state) && !hasSkipped(state, 'opponent') ? state.seq : null;
+  const youSkipped = hasSkipped(state, 'player');
+  useEffect(() => {
+    if (skipSeq === null || (!youSkipped && Math.random() < 0.7)) return;
+    const id = window.setTimeout(() => dispatch({ type: 'SKIP', side: 'opponent', seq: skipSeq, content: contentRef.current, now: Date.now() }), youSkipped ? 250 + Math.random() * 600 : 900 + Math.random() * 900);
+    return () => window.clearTimeout(id);
+  }, [skipSeq, youSkipped]);
+  const onSkip = useCallback(() => {
+    const s = stateRef.current;
+    if (skippable(s)) dispatch({ type: 'SKIP', side: 'player', seq: s.seq, content: contentRef.current, now: Date.now() });
+  }, []);
 
   const startPenalties = useCallback(() => {
     stopBgm(300);
@@ -412,11 +444,11 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     body = (
       <ScreenFrame>
         <div className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center gap-6 font-poppins">
-          <h1 className="text-3xl font-semibold uppercase md:text-5xl">Kick Off</h1>
+          <h1 className="text-3xl font-bold md:text-5xl">Kick Off</h1>
           <button
             type="button"
             onClick={findMatch}
-            className="h-16 w-full max-w-sm rounded-[20px] bg-brand-green text-xl font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep"
+            className="h-14 w-full max-w-sm rounded-xl bg-brand-yellow text-xl font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep"
           >
             Find match
           </button>
@@ -471,6 +503,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
           categories={state.categoryPool}
           seats={{ player: playerSeat, opponent: opponentSeat }}
           onBan={(categoryId) => dispatch({ type: 'DRAFT_BAN', side: 'player', categoryId, now: Date.now() })}
+          skip={skippable(state) ? { you: youSkipped, them: hasSkipped(state, 'opponent'), onSkip } : null}
         />
       </ScreenFrame>
     );
@@ -496,6 +529,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
       <ZoneMatchShootout
         state={state}
         now={now}
+        onSkip={onSkip}
         player={playerSeat}
         opponent={opponentSeat}
         onQuit={toStart}
@@ -507,6 +541,9 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
       <ZoneMatchStage
         state={state}
         now={now}
+        opponentTyping={rivalTyping !== null && rivalTyping === state.numeric?.key}
+        opponentTouch={rivalTouch}
+        onSkip={onSkip}
         player={playerSeat}
         opponent={opponentSeat}
         muted={muted}
@@ -527,7 +564,7 @@ export function ZoneMatchPrototype({ asPlayed = false, versus }: { asPlayed?: bo
     body = (
       <GoalReplayGate moment={SEASON_3_ENABLED ? winningGoal(goals, state, winner) : null} player={playerSeat} opponent={opponentSeat}>
         <WinSceneGate winner={fullTimeWinner(state)} player={playerSeat} opponent={opponentSeat}>
-          <FullTime state={state} player={playerSeat} opponent={opponentSeat} onPlayAgain={findMatch} />
+          <FullTime state={state} player={playerSeat} opponent={opponentSeat} goals={goals} best={bestOf(tally)} onPlayAgain={findMatch} />
         </WinSceneGate>
       </GoalReplayGate>
     );
@@ -559,7 +596,7 @@ export const showdownFullBody: RenderCharacter = (customization, width) => <Avat
 /** `wide`: a two-column screen; `'full'`: one that fills a desktop (the draft's pool of big cards). */
 export function ScreenFrame({ children, wide = false }: { children: ReactNode; wide?: boolean | 'full' }) {
   return (
-    <div className="min-h-dvh bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat pb-12 text-white">
+    <div className="min-h-dvh bg-surface-page-alt pb-12 text-white">
       <div className={cn('mx-auto w-full px-4 pt-6', wide === 'full' ? 'max-w-[1624px] md:px-8' : wide ? 'max-w-5xl' : 'max-w-2xl')}>{children}</div>
     </div>
   );
@@ -584,7 +621,9 @@ export function fullTimeWinner({ score, shootout }: Pick<MatchState, 'score' | '
 /** The live results hero + match stats, as the training match uses them. */
 export function FullTime({
   rankResult,
+  shirt,
   offer,
+  emotes,
   state,
   player,
   opponent,
@@ -592,19 +631,32 @@ export function FullTime({
   playAgainLabel = 'findNew',
   onExit,
   verdict,
+  goals,
+  best = null,
+  rematchOf = null,
 }: {
   state: MatchState;
   player: ZoneMatchSeat;
   opponent: ZoneMatchSeat;
   onPlayAgain: () => void;
   rankResult?: React.ReactNode;
-  /** What the Store has for this player, over the buttons. */
+  /** The shirt this player saves for, right under the two players: on screen without scrolling. */
+  shirt?: React.ReactNode;
+  /** What the Store has for this player, under the buttons. */
   offer?: React.ReactNode;
+  /** Season 3: over each player's head, what he says. */
+  emotes?: (side: 'me' | 'rival') => React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
   onExit?: () => void;
   /** The server's result, when it decided the match (a side that leaves loses whatever the score). */
   verdict?: { winner: DuelSide | null; reason: 'score' | 'left' | 'idle' };
+  /** The goals seen here, for the key moment. */
+  goals?: GoalMoment[];
+  /** This player's best category in the match. */
+  best?: BestCategory | null;
+  /** A queue match whose rival may be asked for another one. */
+  rematchOf?: string | null;
 }) {
   const { c } = useZoneCopy();
   const { t } = useLocale();
@@ -629,7 +681,7 @@ export function FullTime({
           : c.common.fullTime;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overflow-x-hidden bg-surface-page-alt p-3 md:p-6">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt" />
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative z-10 my-auto w-full max-w-[1280px] space-y-4 font-poppins md:space-y-6">
         {SEASON_3_ENABLED ? (
           <FullTimeCards
@@ -643,6 +695,7 @@ export function FullTime({
             pens={left || idle ? null : pens}
             countsForm={playAgainLabel !== 'rematch'}
             friendId={opponent.friendId}
+            emotes={emotes}
           />
         ) : (
           <ResultsHero
@@ -671,19 +724,21 @@ export function FullTime({
         {!SEASON_3_ENABLED && (
           <div className="mx-auto -mt-2 flex w-full max-w-[498px] items-start justify-between gap-3 px-1 text-sm font-semibold sm:hidden" data-zm-ft-names>
             <span className="min-w-0 truncate text-left">{c.common.you} · {player.name}</span>
-            <span className="min-w-0 truncate text-right text-white/80">{opponent.name}</span>
+            <span className="min-w-0 truncate text-right text-white/70">{opponent.name}</span>
           </div>
         )}
+        {shirt}
         {rankResult}
+        <FullTimeHighlights moment={left || idle ? null : keyMomentOf(goals ?? [], state, playerWon ? 'player' : isDraw ? null : 'opponent')} best={best} opponentName={opponent.name} />
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-center gap-1 text-center" data-zm-ft-summary>
           <div className="text-sm font-semibold text-white/70">
             {c.fullTime.answersRight} <span className="text-white">{c.common.you} {correct('player')}</span>
             <span> · </span>
             <span className="text-white">{opponent.name} {correct('opponent')}</span>
-            <span className="text-white/50"> ({fill(c.fullTime.ofQuestions, { n: results('player').length })})</span>
+            <span className="text-white/70"> ({fill(c.fullTime.ofQuestions, { n: results('player').length })})</span>
           </div>
           {/* Season 3 awards no rank points from Kick Off yet: no line either way rather than a stale one. */}
-          {!SEASON_3_ENABLED && <div className="text-[11px] uppercase tracking-[0.12em] text-white/50">{c.fullTime.betaNoRp}</div>}
+          {!SEASON_3_ENABLED && <div className="text-xs text-white/70">{c.fullTime.betaNoRp}</div>}
         </div>
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">
           <MatchStatsDropdown
@@ -697,16 +752,13 @@ export function FullTime({
             opponentQuestionResults={results('opponent')}
             t={t}
           />
-          <button
-            onClick={onPlayAgain}
-            className="flex h-[64px] w-full items-center justify-center rounded-[20px] bg-brand-green font-poppins text-[1.15rem] font-semibold uppercase text-white transition-colors hover:bg-brand-green-deep sm:text-[1.5rem] md:h-[80px] md:text-[28px]"
-          >
-            {playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew}
-          </button>
+        </div>
+        <FullTimeActions rematchOf={rematchOf} opponentName={opponent.name} label={playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew} onPlayAgain={onPlayAgain} />
+        <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">
           {/* Under the button: the next match always comes before a purchase. */}
           {offer}
           {onExit && (
-            <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-white/60 transition-colors hover:text-white">
+            <button onClick={onExit} className="mx-auto h-11 px-6 text-sm font-semibold text-white/70 transition-colors hover:text-white">
               {c.fullTime.exit}
             </button>
           )}
@@ -776,7 +828,7 @@ function DevPanel({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Dev controls"
-        className="inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white/60 backdrop-blur hover:text-white"
+        className="inline-flex size-7 items-center justify-center rounded-full bg-black/60 text-white/70 backdrop-blur hover:text-white"
       >
         <Settings2 className={cn('size-3.5 transition', open && 'rotate-90')} />
       </button>
@@ -795,7 +847,7 @@ function DevPanel({
       )}
       {open && (
         <div className="w-72 rounded-2xl bg-black/85 p-3 text-white shadow-2xl backdrop-blur">
-          <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Opponent</div>
+          <div className="mb-1 text-xs font-black text-white/70">Opponent</div>
           <div className="mb-3 flex gap-1.5">
             {(Object.keys(SKILLS) as Skill[]).map((value) => (
               <DevChip key={value} active={skill === value} onClick={() => onSkill(value)}>
@@ -803,15 +855,15 @@ function DevPanel({
               </DevChip>
             ))}
           </div>
-          <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Timers</div>
+          <div className="mb-1 text-xs font-black text-white/70">Timers</div>
           <div className="mb-3 flex gap-1.5">
             <DevChip active={!timersOff} onClick={() => onTimersOff(false)}>On</DevChip>
             <DevChip active={timersOff} onClick={() => onTimersOff(true)}>Off — I press Next</DevChip>
           </div>
           {feed.length > 0 && (
             <>
-              <div className="mb-1 text-[10px] font-black uppercase tracking-wide text-white/50">Match log</div>
-              <ul className="mb-3 max-h-56 space-y-0.5 overflow-y-auto text-[11px] text-white/75">
+              <div className="mb-1 text-xs font-black text-white/70">Match log</div>
+              <ul className="mb-3 max-h-56 space-y-0.5 overflow-y-auto text-xs text-white/70">
                 {feed.map((line, i) => (
                   <li key={`${i}-${line}`} className={i === 0 ? 'text-white' : undefined}>
                     {line}
@@ -826,7 +878,7 @@ function DevPanel({
               setOpen(false);
               onPenalties();
             }}
-            className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[11px] font-black uppercase tracking-wide text-white hover:bg-white/20"
+            className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-line/50 px-3 py-2 text-xs font-black text-white hover:bg-line/80"
             data-zm-penalties
           >
             <Goal className="size-3.5" /> Penalties
@@ -835,7 +887,7 @@ function DevPanel({
             <button
               type="button"
               onClick={onSkip}
-              className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[11px] font-black uppercase tracking-wide text-white hover:bg-white/20"
+              className="mb-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-line/50 px-3 py-2 text-xs font-black text-white hover:bg-line/80"
             >
               <FastForward className="size-3.5" /> Skip step
             </button>
@@ -846,7 +898,7 @@ function DevPanel({
               setOpen(false);
               onNewMatch();
             }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-green px-3 py-2 text-[11px] font-black uppercase tracking-wide text-white hover:bg-brand-green-deep"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-yellow px-3 py-2 text-xs font-black text-play-ink hover:bg-brand-yellow-deep"
           >
             <RefreshCw className="size-3.5" /> New match
           </button>
@@ -862,8 +914,8 @@ function DevChip({ active, onClick, children }: { active: boolean; onClick: () =
       type="button"
       onClick={onClick}
       className={cn(
-        'rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-colors',
-        active ? 'bg-brand-blue text-white' : 'bg-white/10 text-white/70 hover:bg-white/20',
+        'rounded-full px-3 py-1.5 text-xs font-black transition-colors',
+        active ? 'bg-white text-black' : 'bg-line/50 text-white/70 hover:bg-line/80',
       )}
     >
       {children}

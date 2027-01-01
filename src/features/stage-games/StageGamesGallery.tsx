@@ -63,7 +63,7 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
     () => [you, ...RIVAL_SEATS].slice(0, entry.seats).map((s, i) => (names[i] ? { ...s, name: names[i].name, look: names[i].look ?? s.look } : s)),
     [you, entry.seats, names],
   );
-  const colors = useMemo(() => seats.map((_, i) => (i === 0 ? '#58CC02' : '#FF4B4B')), [seats]);
+  const colors = useMemo(() => seats.map((_, i) => (i === 0 ? '#4BC81E' : '#FF6660')), [seats]);
   const setSeats = useCallback((next: { name: string; look?: AvatarCustomization }[]) => setNames(next), []);
 
   const pick = (id: string) => {
@@ -85,7 +85,7 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
         <select
           value={gameId}
           onChange={(e) => pick(e.target.value)}
-          className="h-9 min-w-0 flex-1 rounded-xl border border-white/15 bg-surface-page px-2 text-sm font-bold text-white sm:max-w-xs"
+          className="h-9 min-w-0 flex-1 rounded-xl bg-surface-page px-2 text-sm font-bold text-white sm:max-w-xs"
           aria-label="Game"
           data-stage-game-select
         >
@@ -100,16 +100,16 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
             </optgroup>
           ))}
         </select>
-        <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase', entry.source === 'real' ? 'bg-brand-green text-white' : 'bg-brand-orange text-black')} data-stage-source={entry.source}>
+        <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-black ', entry.source === 'real' ? 'bg-brand-green text-play-ink' : 'bg-brand-orange text-black')} data-stage-source={entry.source}>
           {entry.variant3d ? 'In 3D' : entry.source === 'real' ? 'Real 2D' : 'Mock'}
         </span>
-        <span className="hidden shrink-0 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-bold text-white/75 sm:inline">
+        <span className="hidden shrink-0 rounded-full bg-black/40 px-2 py-0.5 text-xs font-bold text-white/70 sm:inline">
           <StageReadout tier={shownTier} meter={shownTier && shownTier !== '2d' ? meter : null} />
         </span>
-        <button type="button" onClick={() => setItemsOpen((n) => !n)} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="My items" aria-expanded={itemsOpen} data-my-items>
+        <button type="button" onClick={() => setItemsOpen((n) => !n)} className="grid size-9 shrink-0 place-items-center rounded-full bg-line/50 text-white hover:bg-line/80" aria-label="My items" aria-expanded={itemsOpen} data-my-items>
           <Shirt className="size-4" />
         </button>
-        <button type="button" onClick={() => setNotes((n) => !n)} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="What the stage does" aria-expanded={notes}>
+        <button type="button" onClick={() => setNotes((n) => !n)} className="grid size-9 shrink-0 place-items-center rounded-full bg-line/50 text-white hover:bg-line/80" aria-label="What the stage does" aria-expanded={notes}>
           <Info className="size-4" />
         </button>
       </div>
@@ -118,20 +118,20 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
   );
 
   const overlay = itemsOpen ? <MyItemsPanel loadout={mine} onClose={() => setItemsOpen(false)} /> : notes && (
-    <aside className="absolute inset-x-3 bottom-3 z-40 max-h-[60dvh] overflow-y-auto rounded-2xl border border-white/10 bg-surface-page/95 p-4 text-white shadow-[0_0_40px_rgba(0,0,0,0.5)] sm:left-auto sm:w-[360px]" data-stage-notes>
+    <aside className="absolute inset-x-3 bottom-3 z-40 max-h-[60dvh] overflow-y-auto rounded-2xl bg-surface-page/95 p-4 text-white sm:left-auto sm:w-[360px]" data-stage-notes>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-black uppercase">{entry.name}: the stage</h2>
-        <button type="button" onClick={() => setNotes(false)} className="grid size-8 place-items-center rounded-full bg-white/10" aria-label="Close">
+        <h2 className="text-sm font-black">{entry.name}: the stage</h2>
+        <button type="button" onClick={() => setNotes(false)} className="grid size-8 place-items-center rounded-full bg-line/50" aria-label="Close">
           <X className="size-4" />
         </button>
       </div>
-      <p className="mt-1 text-[11px] font-semibold text-white/55">{entry.source === 'real' ? 'The game’s own 2D screens and engine, invented content.' : 'A faithful stand-in: the real screen needs its room or socket.'}</p>
-      <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-4 text-xs leading-snug text-white/85">
+      <p className="mt-1 text-xs font-semibold text-white/70">{entry.source === 'real' ? 'The game’s own 2D screens and engine, invented content.' : 'A faithful stand-in: the real screen needs its room or socket.'}</p>
+      <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-4 text-xs leading-snug text-white">
         {entry.stage.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <h3 className="mt-4 text-[11px] font-extrabold uppercase text-white/55">Play a moment</h3>
+      <h3 className="mt-4 text-xs font-extrabold text-white/70">Play a moment</h3>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {[
           ['Walk-on', () => cue.onIntro()],
@@ -144,7 +144,7 @@ export function StageGamesGallery({ game: initial, tier = 'auto', items }: Stage
           ['Rival wins', () => cue.onWin(Math.min(1, seats.length - 1))],
           ['Reset', () => cue.onReset()],
         ].map(([label, run]) => (
-          <button key={label as string} type="button" onClick={run as () => void} className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold hover:bg-white/20">
+          <button key={label as string} type="button" onClick={run as () => void} className="rounded-full bg-line/50 px-3 py-1 text-xs font-bold hover:bg-line/80">
             {label as string}
           </button>
         ))}

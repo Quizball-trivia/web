@@ -15,7 +15,7 @@ import { useUserPreferences } from '@/lib/preferences/userPreferences';
 import { useRealtimeConnectionHealth } from '@/lib/realtime/connection-health';
 import type { AvatarCustomization } from '@/types/game';
 import { getTierAccent } from '@/utils/tierVisuals';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { normalizeCountryCode } from '@/lib/geo/countryCode';
 import { useIsMobile } from '@/hooks/useMobile';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ function FramedAvatar({
   ballId?: string | null;
   customization: AvatarCustomization;
   countryCode?: string | null;
-  club?: ReturnType<typeof getClub>;
+  club?: ReturnType<typeof useClub>;
   width: number;
   mirror?: boolean;
   className?: string;
@@ -72,7 +72,7 @@ function FramedAvatar({
       {/* Flag — top-left, plain rectangular chip */}
       {countryCode && (
         <div
-          className="absolute left-[11%] top-[12%] z-20 overflow-hidden rounded-[3px] shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+          className="absolute left-[11%] top-[12%] z-20 overflow-hidden rounded-[3px]"
           style={{ width: chipW, height: Math.round(chipW * 0.67) }}
         >
           <CountryFlag
@@ -88,7 +88,7 @@ function FramedAvatar({
           className="absolute right-[10%] top-[8%] z-20 flex items-center justify-center"
           style={{ width: Math.round(chipW * 1.25), height: Math.round(chipW * 1.25) }}
         >
-          <CrestDisc src={club.logo} alt={club.label} className="size-full shadow-[0_1px_3px_rgba(0,0,0,0.5)]" />
+          <CrestDisc src={club.logo} alt={club.label} className="size-full" />
         </div>
       )}
     </div>
@@ -150,8 +150,6 @@ interface ShowdownScreenProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -180,8 +178,8 @@ function PingPill({
       className={cn(
         // Brand blue label — matches the in-match blue pills (question counter /
         // timer) rather than the old dark glass chip.
-        'mt-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-blue font-poppins font-semibold uppercase tracking-wide tabular-nums text-white shadow-[0_2px_8px_rgba(22,69,255,0.3)]',
-        isVertical ? 'h-7 px-3 text-[11px]' : 'h-6 px-2.5 text-[10px] sm:h-7 sm:px-3.5 sm:text-xs',
+        'mt-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-blue font-poppins font-semibold tabular-nums text-white ',
+        isVertical ? 'h-7 px-3 text-xs' : 'h-6 px-2.5 text-xs sm:h-7 sm:px-3.5 sm:text-xs',
       )}
     >
       <Wifi className={isVertical ? 'size-3.5' : 'size-3 sm:size-3.5'} />
@@ -213,7 +211,7 @@ function PlayerSide({
 }) {
   const hideRank = useHideRank();
   const countryCode = normalizeCountryCode(info.countryCode ?? info.country);
-  const club = getClub(info.favoriteClub ?? null);
+  const club = useClub(info.favoriteClub);
   const tierAccent = info.tier ? getTierAccent(info.tier) : '#FFE500';
 
   // Opponent (right side) faces the player — flip horizontally per Figma.
@@ -312,8 +310,8 @@ function PlayerSide({
           transition={{ delay: 0.7 }}
           className={
             isVertical
-              ? "mt-1 flex h-8 w-[155px] items-center justify-center rounded-[12px] bg-brand-yellow text-[17px] uppercase text-surface-page"
-              : "mt-2 sm:mt-4 flex h-7 w-[100px] items-center justify-center rounded-[10px] bg-brand-yellow text-[12px] uppercase text-surface-page sm:h-12 sm:w-[220px] sm:rounded-[14px] sm:text-[22px] md:w-[260px] md:text-[24px]"
+              ? "mt-1 flex h-8 w-[155px] items-center justify-center rounded-xl bg-brand-yellow text-base text-surface-page"
+              : "mt-2 sm:mt-4 flex h-7 w-[100px] items-center justify-center rounded-lg bg-brand-yellow text-xs text-surface-page sm:h-12 sm:w-[220px] sm:rounded-xl sm:text-xl md:w-[260px] md:text-3xl"
           }
           style={poppins}
         >
@@ -328,8 +326,8 @@ function PlayerSide({
         transition={{ delay: 0.8 }}
         className={
           isVertical
-            ? "mt-1 max-w-[250px] truncate text-center text-[16px] uppercase text-white"
-            : "mt-2 sm:mt-4 max-w-[120px] truncate text-center text-sm uppercase text-white sm:max-w-[260px] sm:text-3xl"
+            ? "mt-1 max-w-[250px] truncate text-center text-base text-white"
+            : "mt-2 sm:mt-4 max-w-[120px] truncate text-center text-sm text-white sm:max-w-[260px] sm:text-3xl"
         }
         style={poppins}
       >
@@ -344,8 +342,8 @@ function PlayerSide({
           transition={{ delay: 0.95 }}
           className={
             isVertical
-              ? "mt-1 text-[13px] uppercase"
-              : "mt-1 text-[11px] uppercase sm:mt-1.5 sm:text-base"
+              ? "mt-1 text-sm "
+              : "mt-1 text-xs sm:mt-1.5 sm:text-base"
           }
           style={{ ...poppins, color: tierAccent }}
         >
@@ -364,16 +362,16 @@ function PlayerSide({
           {info.recentForm.slice(0, 3).map((result, idx) => (
             <span
               key={idx}
-              className={`flex items-center justify-center uppercase text-white ${
+              className={`flex items-center justify-center ${
                 isVertical
-                  ? 'size-7 rounded-md text-[12px]'
-                  : 'size-5 rounded text-[10px] sm:size-7 sm:rounded-md sm:text-[12px]'
+                  ? 'size-7 rounded-md text-xs'
+                  : 'size-5 rounded text-xs sm:size-7 sm:rounded-md sm:text-xs'
               } ${
                 result === 'W'
-                  ? 'bg-brand-green'
+                  ? 'bg-brand-green text-play-ink'
                   : result === 'L'
-                    ? 'bg-brand-red'
-                    : 'bg-brand-slate'
+                    ? 'bg-tictactoe text-white'
+                    : 'bg-brand-slate text-play-ink'
               }`}
               style={poppins}
               title={result === 'W' ? 'Win' : result === 'L' ? 'Loss' : 'Draw'}
@@ -444,7 +442,7 @@ function ShowdownView({
   const showdownOpponentData: ShowdownPlayerInfo = { ...opponentData, pingMs: opponentPingMs };
   const pingLabel = t('showdown.pingLabel');
   const isRanked = matchType === 'ranked';
-  const accentMatch = '#1645FF';
+  const accentMatch = '#0643FB';
   const isVertical = resolvedVariant === 'vertical';
 
   // ── Vertical variant — opponent on top with reversed content order
@@ -477,14 +475,14 @@ function ShowdownView({
             transition={{ delay: 0.6, type: 'spring', stiffness: 200, damping: 15 }}
             className="flex flex-col items-center text-center"
           >
-            <span className="text-4xl uppercase text-white" style={poppins}>
+            <span className="text-4xl text-white" style={poppins}>
               VS
             </span>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.0 }}
-              className="mt-1.5 text-[13px] uppercase text-white"
+              className="mt-1.5 text-sm text-white"
               style={poppins}
             >
               {isRanked ? t('showdown.ranked') : t('showdown.friendly')}{' '}
@@ -494,7 +492,7 @@ function ShowdownView({
               initial={{ opacity: 0 }}
               animate={{ opacity: [0.45, 1, 0.45] }}
               transition={{ delay: 1.2, duration: 2, repeat: Infinity }}
-              className="mt-1 text-[10px] uppercase tracking-[0.18em] text-white/55"
+              className="mt-1 text-xs text-white/70"
               style={poppins}
             >
               {t('showdown.getReadyForKickoff')}
@@ -536,7 +534,7 @@ function ShowdownView({
           className="flex flex-col items-center self-center text-center"
         >
           <span
-            className="text-3xl uppercase text-white sm:text-7xl md:text-8xl"
+            className="text-3xl text-white sm:text-7xl md:text-8xl"
             style={poppins}
           >
             VS
@@ -545,7 +543,7 @@ function ShowdownView({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.0 }}
-            className="mt-2 text-[10px] uppercase text-white sm:mt-5 sm:text-xl md:text-2xl"
+            className="mt-2 text-xs text-white sm:mt-5 sm:text-xl md:text-2xl"
             style={poppins}
           >
             {isRanked ? t('showdown.ranked') : t('showdown.friendly')}{' '}
@@ -555,7 +553,7 @@ function ShowdownView({
             initial={{ opacity: 0 }}
             animate={{ opacity: [0.45, 1, 0.45] }}
             transition={{ delay: 1.2, duration: 2, repeat: Infinity }}
-            className="mt-1 text-[9px] uppercase tracking-[0.12em] text-white/55 sm:mt-2 sm:text-xs sm:tracking-[0.16em]"
+            className="mt-1 text-xs text-white/70 sm:mt-2 sm:text-xs"
             style={poppins}
           >
             <span className="sm:hidden">{t('showdown.kickoff')}</span>

@@ -12,14 +12,14 @@ const wire = vi.hoisted(() => {
   };
 });
 vi.mock('@/lib/realtime/socket-client', () => ({ getSocket: () => wire }));
-const sale = vi.hoisted(() => ({ pack: false, singles: false }));
-vi.mock('@/features/store/toxic/onSale', () => ({ useToxicOnSale: () => sale }));
+const sale = vi.hoisted(() => ({ pack: false }));
+vi.mock('@/features/store/toxic/onSale', () => ({ useToxicOnSale: () => sale.pack }));
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (key: string) => key }) }));
 
 import { AUCTION2_REACTIONS } from '@/features/auction2/types';
 import { MatchEmotes } from '../MatchEmotes';
 import { EMOTES, EMOTE_LINES, EMOTE_FACES, EMOTE_TEXT } from '../emotes';
-import { emotePlaceOf } from '@/features/zone-match/emotePlace';
+import { emotePlaceOf, emoteSpot } from '@/features/zone-match/emotePlace';
 import { EMOTE_PLACES, GENERAL_EMOTES, SUGGESTED, emotesAt, type EmotePlace } from '../places';
 
 const say = (event: string, data: unknown) => act(() => { for (const handler of [...(wire.handlers.get(event) ?? [])]) handler(data); });
@@ -30,6 +30,14 @@ const shown = (side: string) => document.querySelector(`[data-emote-side="${side
 const button = () => document.querySelector<HTMLButtonElement>('[data-emote-button]');
 
 beforeEach(() => {
+  // The two players at the score: what is said comes out of them.
+  document.body.innerHTML = '';
+  for (const [side, left] of [['player', 200], ['opponent', 700]] as const) {
+    const figure = document.body.appendChild(document.createElement('div'));
+    figure.dataset.hudFigure = side;
+    figure.getBoundingClientRect = () => ({ left, right: left + 30, top: 20, bottom: 70, width: 30, height: 50 }) as DOMRect;
+  }
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => { run(0); return 0; });
   window.localStorage.clear();
   window.sessionStorage.clear();
   wire.handlers.clear();
@@ -44,6 +52,48 @@ describe('Dark Arts emotes in a match', () => {
     expect(button()).toBeNull();
     emote('rival', 'yawn');
     expect(shown('rival')).toBe('yawn');
+  });
+
+  it('what is being said stays while its player is out of the picture, and the button waits for him', () => {
+    vi.useFakeTimers();
+    try {
+      const stand = document.body.appendChild(document.createElement('div'));
+      stand.dataset.stageSeat = '0';
+      stand.style.opacity = '1';
+      stand.getBoundingClientRect = () => ({ left: 300, right: 340, top: 400, bottom: 470, width: 40, height: 70 }) as DOMRect;
+      mount();
+      owned(['robbed']);
+      emote('me', 'robbed');
+      stand.style.opacity = '0';
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(shown('me')).toBe('robbed');
+      act(() => { vi.advanceTimersByTime(4_000); });
+      expect(button()?.closest('.invisible') ?? null).not.toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('Kick Off: the button keeps its one place wherever the players are, and waits there while his words are up', () => {
+    vi.useFakeTimers();
+    try {
+      const spot = emoteSpot(true, false);
+      const view = render(<MatchEmotes source="room" matchId="m1" place="kickoffGoal" selfUserId="me" spot={spot} />);
+      owned(['robbed']);
+      const holder = () => document.querySelector<HTMLElement>('[data-emote-spot]')!;
+      const before = holder().className;
+      expect(before).toContain('right-2');
+      const figure = document.querySelector<HTMLElement>('[data-hud-figure="player"]')!;
+      figure.getBoundingClientRect = () => ({ left: 20, right: 50, top: 300, bottom: 350, width: 30, height: 50 }) as DOMRect;
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(holder().className).toBe(before);
+      expect(holder().getAttribute('style')).toBeNull();
+      emote('me', 'robbed');
+      expect(holder()).toContainElement(button());
+      expect(holder().className).toContain('pointer-events-none');
+      act(() => { vi.advanceTimersByTime(8_000); });
+      expect(holder().className).toBe(before);
+      view.rerender(<MatchEmotes source="room" matchId="m1" place="kickoffGoal" selfUserId="me" spot={spot} covered />);
+      expect(holder().className).toContain('invisible');
+    } finally { vi.useRealTimers(); }
   });
 
   it('asks the server which emotes he owns, and not at all when the match is not ranked', () => {
@@ -96,7 +146,7 @@ describe('Dark Arts emotes in a match', () => {
 describe('the free words and the Toxic Cards he does not have', () => {
   const open = () => { fireEvent.click(button()!); return document.querySelector('[data-emote-tray]')!; };
   const kinds = (sel: string) => [...document.querySelectorAll(`${sel} [data-emote]`)].map((el) => el.getAttribute('data-emote'));
-  beforeEach(() => { sale.pack = false; sale.singles = false; });
+  beforeEach(() => { sale.pack = false; });
 
   it('everybody has the two words, and may say one again', () => {
     vi.useFakeTimers();
@@ -188,20 +238,6 @@ describe('each place has its own emotes', () => {
     expect(at({ battleStep: 'outcome', outcome: goal('opponent') })).toBe('kickoffQuestion');
     expect(at({ stage: 'shootout' })).toBe('kickoffPenalties');
     expect(at({ stage: 'shootout', battleStep: 'outcome', outcome: goal('player') })).toBe('kickoffGoal');
-  });
-  it('tells a player three times that his line is read in another language', () => {
-    vi.useFakeTimers();
-    try {
-      mount();
-      for (let n = 0; n < 4; n += 1) {
-        emote('me', 'robbed', { at: `n${n}` });
-        const last = [...document.querySelectorAll('[data-emote-side="me"]')].at(-1)!;
-        expect(last.querySelector('[data-emote-language-note]') !== null, `line ${n + 1}`).toBe(n < 3);
-        act(() => { vi.advanceTimersByTime(3_500); });
-      }
-      emote('rival', 'robbed');
-      expect(document.querySelector('[data-emote-side="rival"] [data-emote-language-note]')).toBeNull();
-    } finally { vi.useRealTimers(); }
   });
 });
 

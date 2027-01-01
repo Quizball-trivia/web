@@ -13,6 +13,12 @@ import {
   cardBlocker,
   duelStakes,
   GLOVES_SAVE_NOTE,
+  hasSkipped,
+  MCQ_REVEAL_MS,
+  NUMERIC_MS,
+  NUMERIC_READ_MS,
+  NUMERIC_REVEAL_MS,
+  skippable,
   opponentPublicView,
   reactionBlocker,
   reducer,
@@ -23,6 +29,7 @@ import {
   type Content,
   type MatchState,
 } from '../zoneMatch.machine';
+import { seatView } from '../zoneMatch.view';
 
 const categories: Category[] = Array.from({ length: 24 }, (_, i) => ({ id: `c${i}`, name: `Category ${i}`, imageUrl: null, icon: null }));
 const questions: GameQuestion[] = Array.from({ length: 60 }, (_, i) => ({
@@ -112,7 +119,8 @@ function playMatch(windowMode: CardWindowMode, trace?: MatchTrace) {
       now = Math.max(now, s.advanceAt);
       s = reducer(s, { type: 'ADVANCE', content, now });
       note();
-      if (predicted) expect(s.outcome).toEqual(predicted);
+      // (Both wrong the first time: one more question, nothing is settled yet.)
+      if (predicted && s.battleStep === 'outcome') expect(s.outcome).toEqual(predicted);
     }
   }
   return s;
@@ -428,6 +436,10 @@ describe('Substitution', () => {
     const s = inPlay({ battleStep: 'mcq', mcq, hand: { player: ['substitution'], opponent: [] }, deck: { player: ['substitution'], opponent: [] } } as never);
     const swapped = reducer(s, { type: 'PLAY_LIVE', side: 'player', card: 'substitution', content, now: 500 });
     expect(swapped).not.toBe(s);
+    expect(swapped.mcq).not.toHaveProperty('extra');
+    // Swapped in for the extra question, it is the one extra question of the duel still.
+    const extra = reducer({ ...s, mcq: { ...s.mcq!, extra: true } }, { type: 'PLAY_LIVE', side: 'player', card: 'substitution', content, now: 500 });
+    expect(extra.mcq?.extra).toBe(true);
     expect(swapped.mcq!.deadline - swapped.mcq!.startedAt).toBe(MCQ_MS);
   });
 });
@@ -525,7 +537,6 @@ describe("the number question is about the round's category", () => {
     const opened = s.mcq!.startedAt;
     s = reducer(s, { type: 'ANSWER', side: 'player', index, now: opened + 100 });
     s = reducer(s, { type: 'ANSWER', side: 'opponent', index, now: opened + 200 });
-    s = reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
     return reducer(s, { type: 'ADVANCE', content: pack, now: s.advanceAt! });
   };
 
@@ -541,5 +552,72 @@ describe("the number question is about the round's category", () => {
 
   it('plays on with numbers that have no category, as older packs do', () => {
     expect(bothRight([stat(undefined, 1), stat(undefined, 2)], 'c0').numeric).not.toBeNull();
+  });
+});
+
+describe('no waiting', () => {
+  const opened = () => {
+    let s = reducer({ ...IDLE, stage: 'play', battleStep: 'category', categoryPool: categories, categories: { player: categories.slice(0, 5), opponent: categories.slice(5, 10) }, possession: { attacker: 'player', zone: 'centre' } } as MatchState, { type: 'PICK_CATEGORY', side: 'player', categoryId: categories[0].id, content, now: 0 });
+    s = reducer(s, { type: 'ADVANCE', content, now: s.advanceAt! });
+    return s;
+  };
+  const answered = (you: boolean, them: boolean) => {
+    const s = opened();
+    const { correctIndex: right } = s.mcq!.question;
+    const at = s.mcq!.startedAt + 1_000;
+    const pick = (ok: boolean) => (ok ? right : (right + 1) % 4);
+    return { at, s: reducer(reducer(s, { type: 'ANSWER', side: 'player', index: pick(you), now: at - 500 }), { type: 'ANSWER', side: 'opponent', index: pick(them), now: at }) };
+  };
+
+  it('shows what both tapped the moment the second answer is in', () => {
+    const { s, at } = answered(true, false);
+    expect(s.battleStep).toBe('mcqReveal');
+    expect(s.advanceAt).toBe(at + MCQ_REVEAL_MS);
+  });
+
+  it('gives a number question its reading time, and shows both guesses the moment the second is in', () => {
+    const { s } = answered(true, true);
+    const asked = s.advanceAt!;
+    let n = reducer(s, { type: 'ADVANCE', content, now: asked });
+    expect(n.battleStep).toBe('numeric');
+    expect(n.numeric!.startedAt).toBe(asked + NUMERIC_READ_MS);
+    expect(n.advanceAt).toBe(asked + NUMERIC_READ_MS + NUMERIC_MS);
+    // Nobody can answer while it is still being read.
+    expect(reducer(n, { type: 'GUESS', side: 'opponent', value: 1, now: asked + NUMERIC_READ_MS - 1 })).toBe(n);
+    n = reducer(n, { type: 'GUESS', side: 'opponent', value: 1, now: asked + 2_000 });
+    expect(n.battleStep).toBe('numeric');
+    n = reducer(n, { type: 'GUESS', side: 'player', value: 2, now: asked + 3_000 });
+    expect(n.battleStep).toBe('numericReveal');
+    expect(n.numeric!.result).not.toBeNull();
+    expect(n.advanceAt).toBe(asked + 3_000 + NUMERIC_REVEAL_MS);
+  });
+
+  it('moves on early only when both sides ask to, and never on an ask meant for an earlier screen', () => {
+    const { s, at } = answered(true, false);
+    const skip = (from: MatchState, side: 'player' | 'opponent', now: number, seq = from.seq) => reducer(from, { type: 'SKIP', side, seq, content, now });
+    const one = skip(s, 'player', at + 500);
+    expect(one.battleStep).toBe('mcqReveal');
+    expect(one.advanceAt).toBe(s.advanceAt);
+    expect([hasSkipped(one, 'player'), hasSkipped(one, 'opponent')]).toEqual([true, false]);
+    expect(skip(one, 'player', at + 600)).toBe(one);
+    const both = skip(one, 'opponent', at + 700);
+    expect(both.battleStep).toBe('outcome');
+    // The ask belonged to the reveal: nothing carries over to the result.
+    expect([hasSkipped(both, 'player'), hasSkipped(both, 'opponent')]).toEqual([false, false]);
+    expect(skip(both, 'opponent', at + 800, one.seq)).toBe(both);
+  });
+
+  it('has nothing to move on from while somebody is asked something', () => {
+    const s = opened();
+    expect(skippable(s)).toBe(false);
+    expect(reducer(s, { type: 'SKIP', side: 'player', seq: s.seq, content, now: 1 })).toBe(s);
+    expect(skippable({ ...s, battleStep: 'category' })).toBe(false);
+  });
+
+  it('turns the asks round with the rest of the state', () => {
+    const { s, at } = answered(true, false);
+    const one = reducer(s, { type: 'SKIP', side: 'player', seq: s.seq, content, now: at });
+    expect(hasSkipped(seatView(one, 'opponent').state, 'opponent')).toBe(true);
+    expect(hasSkipped(seatView(one, 'opponent').state, 'player')).toBe(false);
   });
 });

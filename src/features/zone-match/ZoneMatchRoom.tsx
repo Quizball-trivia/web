@@ -13,6 +13,7 @@ import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import type { AnswerResult } from './zoneMatch.view';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
@@ -34,11 +35,14 @@ import { ZoneMatchDraft } from './ZoneMatchDraft';
 import { KarmaVersus } from '@/features/karma/KarmaVersus';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
-import { MatchEmotes } from '@/features/emotes/MatchEmotes';
-import { emotePlaceOf } from './emotePlace';
+import { MatchEmotes, useSeatEmotes } from '@/features/emotes/MatchEmotes';
+import { useSideways } from '@/hooks/useSideways';
+import { useDesktop } from './ZoneMatchCards';
+import { emotePlaceOf, emoteSpot } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
 import { isToxicGoal } from '@/features/store/toxic/catalog';
 import { FullTime, ScreenFrame, fullTimeWinner, showdownFullBody } from './ZoneMatchPrototype';
 import { ZoneMatchShootout } from './ZoneMatchShootout';
@@ -49,19 +53,23 @@ import { preloadSceneKit } from './dark-arts/host/useSceneKit';
 import { hasMoment } from './dark-arts/moments';
 import { WinSceneGate } from './ZoneMatchWinScene';
 import { goalsOf, noteGoal } from './zoneMatch.replay';
+import { noteQuestion, questionsSeen } from './zoneMatch.seen';
+import { ReportFlag } from '@/features/report';
 import { Volume2, VolumeX } from 'lucide-react';
 import { MatchHudIconButton } from '@/features/possession/components/MatchHudPrimitives';
 import { getServerReach } from '@/lib/realtime/connection-health';
 import { setConnectionQualityInMatch } from '@/lib/realtime/socket-client';
-import { toggleMute } from '@/lib/sounds/gameSounds';
+import { playSfx, toggleMute } from '@/lib/sounds/gameSounds';
 import { useMuted } from '@/lib/sounds/useGameSounds';
 import { instantResult, type AnswerCheck } from './zoneMatch.instant';
 import { useWebGL } from './zoneMatch3d.webgl';
+import { useSoundOn } from './useZoneSounds';
 import { ZoneMatchReadyGate, ZoneMatchStadium, zoneStadiumShows } from './ZoneMatchReadyGate';
 import { canAnswer } from './zoneMatch.answer';
+import { useAnswerTrace } from './useAnswerTrace';
 import { createZoneClock, useClockValue, useZoneTime, ZoneClockContext, ZoneNow, type ZoneClock } from './zoneMatch.clock';
 import type { CardId } from './zoneMatch.cards';
-import { DRAFT_BANS, draftBans, roundOpening, type Category, type MatchState } from './zoneMatch.machine';
+import { DRAFT_BANS, draftBans, hasSkipped, roundOpening, skippable, type Category, type MatchState } from './zoneMatch.machine';
 import { MATCH_ROUNDS } from './zoneMatch.rules';
 
 /** The server's view of the match for this seat (backend zone-match.engine viewOf). */
@@ -73,6 +81,8 @@ export interface ZoneMatchServerView {
   loadoutIn: { you: boolean; them: boolean };
   match: MatchState;
   opponentAnswered: boolean;
+  /** Right or wrong and how long it took, while the question is open (absent on older servers: only that they answered). */
+  opponentResult?: AnswerResult | null;
   opponentGuessed: boolean;
   question: { prompt: string; options: string[] } | null;
   categories: Category[];
@@ -89,6 +99,16 @@ export interface ZoneMatchServerView {
   answerCheck?: AnswerCheck;
   /** Version 5: both seats' celebration, tifo (theirs from the coin toss on). */
   loadouts?: ZoneSeatLoadouts;
+  /** This server takes a `skip`. */
+  canSkip?: true;
+  /** Full time: the category each side did best in (null: none stood out). */
+  best?: { you: ZoneBestCategory | null; them: ZoneBestCategory | null };
+}
+
+export interface ZoneBestCategory {
+  categoryId: string;
+  answered: number;
+  correct: number;
 }
 
 export type ZoneMatchCommand =
@@ -101,8 +121,11 @@ export type ZoneMatchCommand =
   | { type: 'live'; duel: number; key: number; card: CardId }
   | { type: 'home'; duel: number; categoryId: string }
   | { type: 'answer'; key: number; index: number }
-  | { type: 'guess'; key: number; value: number };
+  | { type: 'guess'; key: number; value: number }
+  /** Seen enough of what is being shown (`seq`: the moment it is on). */
+  | { type: 'skip'; seq: number };
 
+const ANSWER_GIVE_UP_MS = 1_200;
 const answerSlot = (a: { key: number; index: number }) => `answer:${a.key}:${a.index}`;
 
 /**
@@ -127,10 +150,14 @@ export const zoneMatchRoomRules: RoomClientRules<ZoneMatchCommand> = {
         return `guess:${c.key}:${c.value}`;
       case 'live':
         return `live:${c.key}:${c.card}`;
+      case 'skip':
+        return `skip:${c.seq}`;
       default:
         return `${c.type}:${c.duel}`;
     }
   },
+  // A question is open for seven seconds: a lost answer must go out again well inside them.
+  giveUpMs: (c) => (c.type === 'answer' ? ANSWER_GIVE_UP_MS : undefined),
   settled: (raw, c) => {
     const v = raw as Partial<ZoneMatchServerView>;
     const m = v.match;
@@ -153,6 +180,8 @@ export const zoneMatchRoomRules: RoomClientRules<ZoneMatchCommand> = {
         return m.battleStep !== 'mcq' || !m.mcq || m.mcq.key !== c.key || m.mcq.answers.player !== null || m.mcq.firstMiss.player === c.index;
       case 'guess':
         return !m.numeric || m.numeric.key !== c.key || !!m.numeric.result || m.numeric.guesses.player.value !== null;
+      case 'skip':
+        return m.seq !== c.seq || !skippable(m) || hasSkipped(m, 'player');
     }
   },
 };
@@ -210,7 +239,7 @@ function IdleWarning({ at, text }: { at: number | null | undefined; text: string
   });
   if (left === null) return null;
   return (
-    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black uppercase text-white shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning>
+    <div className="rounded-full bg-brand-orange px-4 py-2 text-center text-sm font-black text-play-ink shadow-lg" style={{ fontFamily: "'Poppins', sans-serif" }} data-zm-idle-warning data-under-score>
       {fill(text, { s: left })}
     </div>
   );
@@ -224,6 +253,7 @@ function StadiumPreload() {
 }
 
 export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; room: RoomConnection<ZoneMatchCommand>; error: string | null }) {
+  const { locale } = useLocale();
   const { c } = useZoneCopy();
   const clock = useServerClock(room);
   // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
@@ -256,6 +286,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const [pendingPlay, setPendingPlay] = useState<{ duel: number; card: CardId; at: number } | null>(null);
   const [pendingHome, setPendingHome] = useState<{ duel: number; id: string; at: number } | null>(null);
   const [pendingBans, setPendingBans] = useState<Array<{ id: string; at: number }>>([]);
+  const [pendingSkip, setPendingSkip] = useState<{ seq: number; at: number } | null>(null);
   const [seenRefused, setSeenRefused] = useState(false);
   if (refused !== seenRefused) {
     setSeenRefused(refused);
@@ -265,17 +296,21 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     }
   }
   const [playAt, setPlayAt] = useState<number | null>(null);
+  const desktop = useDesktop();
+  const sideways = useSideways();
   // Every goal is noted as it plays, for the full-time replay of the winning one (the results screen reads them).
   useEffect(() => {
+    if (view.match.stage === 'play' || view.match.stage === 'shootout') watched.add(snapshot.matchId);
     noteGoal(snapshot.matchId, view.match);
-  }, [snapshot.matchId, view.match]);
+    noteQuestion(snapshot.matchId, view.match, locale);
+  }, [snapshot.matchId, view.match, locale]);
   // (The soundtrack is the room shell's; the board's speaker button mutes it with every other sound.)
   const muted = useMuted();
   const countdownHere = view.match.stage === 'deckReveal' || view.match.stage === 'categories';
   // What the board itself reads from the clock, re-rendering only when one of these changes (never on a bare tick):
   // whether each optimistic tap is still inside its window, the connection's slots (held in refs, so re-read with the
   // clock as before), and the countdown of the screens drawn right here.
-  const taps = [pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, ...pendingBans];
+  const taps = [pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, pendingSkip, ...pendingBans];
   const tick = useClockValue(clock, (now) => {
     return {
       // Your first tap stands for as long as the connection holds it: a second one would show another result for an
@@ -339,6 +374,10 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       const shown = [...mine, ...tick.bans.split('|').filter((id) => !mine.includes(id))].slice(0, DRAFT_BANS);
       if (shown.length > mine.length) m = { ...m, draft: { ...d, bans: { ...d.bans, player: shown } } };
     }
+    // Asked to move on.
+    if (pendingSkip?.seq === m.seq && open(pendingSkip) && skippable(m) && !hasSkipped(m, 'player')) {
+      m = { ...m, skips: { seq: m.seq, by: { player: true, opponent: hasSkipped(m, 'opponent') } } };
+    }
     // Home Advantage's category choice shows at once.
     if (m.battleStep === 'reveal' && pendingHome?.duel === m.duelNo && open(pendingHome) && m.homeCategoryId === null) {
       m = { ...m, homeCategoryId: pendingHome.id };
@@ -346,7 +385,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return m;
     // `tick.half` re-derives it on the half second while a tap's window can still close.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.match, view.tapCheck, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, answerPending, clock, tick.half, tick.bans]);
+  }, [view.match, view.tapCheck, view.answerCheck, pendingAnswer, pendingGuess, pendingCategory, pendingCard, pendingPlay, pendingHome, pendingSkip, answerPending, clock, tick.half, tick.bans]);
   const timeLeft = tick.timeLeft;
   const send = room.send;
   // The board stays on your first tap, so a lost one is sent again without waiting for another tap.
@@ -354,14 +393,16 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // resend would turn that into a loop.
   const { resendRetained } = room;
   const answerSentAt = useRef(0);
+  const trace = useAnswerTrace({ matchId: snapshot.matchId, match: view.match, nowMs: room.nowMs, error, refused: room.refused ?? null, resentOnConnect: room.resentOnConnect });
   const answersCloseAt = view.match.mcq && Math.max(view.match.mcq.deadline, view.match.advanceAt ?? 0);
   useEffect(() => {
     const left = (answersCloseAt ?? 0) - clock.now();
     if (tick.lost === null || !answerPending || left <= 0) return;
     if (performance.now() - answerSentAt.current < (left < LAST_TRIES_MS ? LAST_RETRY_MS : ANSWER_RETRY_MS)) return;
     answerSentAt.current = performance.now();
+    if (room.connected) trace.resent();
     resendRetained();
-  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained]);
+  }, [tick.lost, answerPending, answersCloseAt, clock, resendRetained, trace, room.connected]);
   const answer = (index: number, questionId: string) => {
     if (state.mcq?.question.id !== questionId) return;
     // A second tap while the first is in flight or locked is ignored (the server would refuse it).
@@ -373,8 +414,28 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     const instant = surelyInTime(deadline - (squeeze?.player ?? 0) - at, (state.advanceAt ?? deadline) - deadline);
     setPendingAnswer({ key, index, at, instant });
     answerSentAt.current = performance.now();
+    trace.sent();
     send({ type: 'answer', key, index });
   };
+  // What the rival is doing right now, ahead of the state that will say so (hints named after the open question).
+  const { rival, signal } = room;
+  const opponentAnswered = view.opponentAnswered || (!!view.match.mcq && rival.answered === view.match.mcq.key);
+  const opponentResult = view.opponentResult ?? (view.match.battleStep === 'mcq' && view.match.mcq && rival.result?.key === view.match.mcq.key ? rival.result : null);
+  const opponentGuessed = view.opponentGuessed || (!!view.match.numeric && rival.guessed === view.match.numeric.key);
+  const opponentTyping = !!view.match.numeric && rival.typing === view.match.numeric.key;
+  const opponentTouch = view.match.battleStep === 'category' && view.match.possession.attacker === 'opponent' && rival.touch?.key === view.match.round
+    ? rival.touch.categoryId
+    : null;
+  const { round } = view.match;
+  const numericKey = view.match.numeric?.key ?? null;
+  const touchCategory = useCallback((categoryId: string | null) => signal({ kind: 'touch', key: round, categoryId }), [signal, round]);
+  const typing = useCallback(() => { if (numericKey !== null) signal({ kind: 'typing', key: numericKey }); }, [signal, numericKey]);
+  const skipAhead = view.canSkip ? () => {
+    if (!skippable(state) || hasSkipped(state, 'player')) return;
+    if (room.isSlotPending(`skip:${state.seq}`)) { room.resendRetained(); return; }
+    setPendingSkip({ seq: state.seq, at: clock.now() });
+    send({ type: 'skip', seq: state.seq });
+  } : undefined;
   // The leave question belongs to the stage it was asked in, and goes once the match is decided: a yes to it then would
   // turn a finished match into a forfeit.
   const [leaveAsked, setLeaveAsked] = useState<MatchState['stage'] | null>(null);
@@ -400,6 +461,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     window.addEventListener(ZONE_3D_PAINTED, on);
     return () => window.removeEventListener(ZONE_3D_PAINTED, on);
   }, []);
+  // Kick-off: heard only when it happens here, not on a page opened in the middle of a match.
+  useSoundOn(tossSeen && state.stage === 'play' ? 'kick-off' : null, 'whistle');
   const webgl = useWebGL();
   const coverKickoff = tossSeen && webgl === true && state.stage === 'play' && state.round === 0 && roundOpening(state)
     && !scenePainted && playAt !== null && tick.cover;
@@ -437,7 +500,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     return (
       <ScreenFrame wide>
         <div className="flex min-h-[calc(100dvh-1.5rem)] flex-col items-center justify-center gap-2 text-center" data-zm-room="loadout">
-          <div className="text-2xl uppercase text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 800 }}>
+          <div className="text-2xl text-white" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700 }}>
             {view.loadoutIn.them ? c.room.kickOff : fill(c.room.waitingFor, { name: seats.opponent.name })}
           </div>
         </div>
@@ -478,6 +541,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       <ZoneNow>{(now) => (
         <ScreenFrame wide="full">
           <ZoneMatchDraft draft={draft} deadline={state.advanceAt} now={now} categories={view.categories} seats={seats}
+            skip={skipAhead && skippable(state) ? { you: hasSkipped(state, 'player'), them: hasSkipped(state, 'opponent'), onSkip: skipAhead } : null}
             onBan={(categoryId) => {
               if (draft.step !== 'ban') return;
               // The connection still holds this ban (retained after a drop): retry that one, as itself.
@@ -506,7 +570,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   } else if (state.stage === 'shootout') {
     body = (
       <ZoneMatchShootout
-        opponentAnswered={view.opponentAnswered}
+        opponentAnswered={opponentAnswered}
+        opponentResult={opponentResult}
+        onSkip={skipAhead}
         state={state}
         player={seats.player}
         opponent={seats.opponent}
@@ -518,8 +584,14 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     body = (
       <>
       <ZoneMatchStage
-        opponentAnswered={view.opponentAnswered}
-        opponentGuessed={view.opponentGuessed}
+        opponentAnswered={opponentAnswered}
+        opponentResult={opponentResult}
+        opponentGuessed={opponentGuessed}
+        opponentTyping={opponentTyping}
+        opponentTouch={opponentTouch}
+        onTouchCategory={touchCategory}
+        onTyping={typing}
+        onSkip={skipAhead}
         notice={noticeInStage ? notices : null}
         state={state}
         player={seats.player}
@@ -603,7 +675,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
           {notices}
         </div>
       )}
-      <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} />
+      {/* Only while the two players are on the pitch: not over the bans, the categories or the coin toss. */}
+      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} spot={emoteSpot(!desktop && !sideways, sideways)} />}
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
@@ -613,6 +686,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     </ZoneClockContext.Provider>
   );
 }
+
+/** Matches played out on this tab's board. */
+const watched = new Set<string>();
 
 function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; onRoom: () => void; onExit: () => void }) {
   const router = useRouter();
@@ -629,8 +705,18 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
   const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED);
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
+  const asked = useMemo(() => questionsSeen(snapshot.matchId).map((q) => ({ refId: q.id, label: q.prompt })), [snapshot.matchId]);
+  // Undefined until the server has said so.
+  const rated = !queued || rank?.state === 'unrated' ? false : rank ? true : undefined;
+  const emotes = useSeatEmotes({ source: 'room', matchId: snapshot.matchId, place: (verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost', selfUserId: snapshot.me.userId });
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
   const winner = verdict ? verdict.winner : fullTimeWinner(view.match);
+  const goals = goalsOf(snapshot.matchId);
+  const bestRow = view.best?.you;
+  const bestCategory = bestRow && [...view.match.categories.player, ...view.match.categories.opponent, ...view.categories].find((category) => category.id === bestRow.categoryId);
+  const best = bestRow && bestCategory ? { category: bestCategory, answered: bestRow.answered, correct: bestRow.correct } : null;
+  // The final whistle, once, for a match this tab was watching (not a result opened later).
+  useEffect(() => { if (watched.delete(snapshot.matchId)) playSfx('whistle'); }, [snapshot.matchId]);
   const replayGoal = useMemo(() => {
     const { player: mine, opponent: theirs } = view.match.score;
     const winner = verdict ? verdict.winner : mine === theirs ? null : mine > theirs ? ('player' as const) : ('opponent' as const);
@@ -644,15 +730,23 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
     <WinSceneGate winner={winner} player={seats.player} opponent={seats.opponent}>
     <FullTime
-      rankResult={rank && rank.state !== 'unrated' ? (
-        <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
-          <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
-        </div>
-      ) : null}
-      offer={<ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} />}
+      rankResult={<>
+        {rank && rank.state !== 'unrated' ? (
+          <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
+            <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
+          </div>
+        ) : null}
+        <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
+      </>}
+      shirt={<SaveForShirt ranked={rated} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
+      offer={<WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} rivalLook={seats.opponent.avatarCustomization} /></WithoutShirt>}
+      emotes={emotes}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}
+      goals={goals}
+      best={best}
+      rematchOf={queued && (verdict?.reason ?? 'score') === 'score' ? snapshot.matchId : null}
       onPlayAgain={queued ? toQueue : onRoom}
       playAgainLabel={queued ? 'findNew' : 'rematch'}
       onExit={onExit}
@@ -660,7 +754,6 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     />
     </WinSceneGate>
     </GoalReplayGate>
-    <MatchEmotes source="room" matchId={snapshot.matchId} place={(verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost'} selfUserId={snapshot.me.userId} />
     </ZoneMatchSeedContext.Provider>
     </ZoneLoadoutsContext.Provider>
   );

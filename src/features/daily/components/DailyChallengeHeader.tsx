@@ -21,8 +21,6 @@ interface DailyChallengeHeaderProps {
 
 const poppins = {
   fontFamily: "'Poppins', sans-serif",
-  fontWeight: 600,
-  letterSpacing: '0',
   lineHeight: 1,
 } as const;
 
@@ -55,19 +53,19 @@ export function DailyChallengeHeader({
           type="button"
           onClick={onQuit}
           aria-label={t("common.back")}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/75 transition-colors hover:bg-white/10 hover:text-white sm:size-[52px]"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line/30 text-white/70 transition-colors hover:bg-line/50 hover:text-white sm:size-[52px]"
         >
           <ArrowLeft aria-hidden className="size-5 sm:size-6" />
         </button>
         <div
-          className="flex flex-1 items-center justify-center rounded-[16px] bg-brand-blue px-5 text-white h-[40px] sm:h-[52px]"
+          className="flex flex-1 items-center justify-center rounded-xl bg-raised px-5 text-white h-[40px] sm:h-[52px]"
           style={{ ...poppins, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
         >
           {label}
         </div>
         {rightSlot ? (
           <div
-            className="flex min-w-[64px] items-center justify-center gap-1.5 rounded-[16px] bg-brand-blue px-3 text-white h-[40px] sm:h-[52px] sm:min-w-[92px] tabular-nums"
+            className="flex min-w-[64px] items-center justify-center gap-1.5 rounded-xl bg-raised px-3 text-white h-[40px] sm:h-[52px] sm:min-w-[92px] tabular-nums"
             style={{ ...poppins, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
           >
             {rightSlot}
@@ -75,7 +73,7 @@ export function DailyChallengeHeader({
         ) : null}
         {rightSlot === undefined && displayTimer !== null && (
           <div
-            className="flex w-[64px] items-center justify-center rounded-[16px] bg-brand-blue text-white h-[40px] sm:h-[52px] sm:w-[92px] tabular-nums"
+            className="flex w-[64px] items-center justify-center rounded-xl bg-brand-blue text-white h-[40px] sm:h-[52px] sm:w-[92px] tabular-nums"
             style={{ ...poppins, fontSize: 'clamp(14px, 2.2vw, 26px)' }}
           >
             {displayTimer}

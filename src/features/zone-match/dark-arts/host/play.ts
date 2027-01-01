@@ -22,6 +22,8 @@ export interface ScenePlay {
   /** Who does it, who gets it. */
   scorer: ScenePlayer;
   victim: ScenePlayer;
+  /** The score as this goal has made it, the scorer's first. Without one nothing in the scene names a score. */
+  score?: readonly [number, number];
   /** +1: the one who does it stands on the left. */
   dir: 1 | -1;
   /** From when (performance clock, s), for how long (s). */

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { partnerHostPattern } from "./src/features/partner/partnerHosts";
+import { OWN_PICTURE_HOSTS } from "./src/lib/images/pictureHosts";
 import { ADS_SITE_PREFIX, adsHostPattern } from "./src/features/ads-site/adsHosts";
 import { limitClientInitialRequests, startupRequestLimitEnabled } from "./scripts/lib/initial-request-limit";
 import { deferredShellChromeEnabled, optimizeWordShellStartup } from "./scripts/lib/deferred-shell-chrome";
@@ -40,7 +41,8 @@ const SECURITY_HEADERS = [
 // Partner hosts are embedded by the partner (CSP frame-ancestors, set in middleware from the same host list).
 // Every other host keeps DENY, so the two headers can never disagree about who may frame a page.
 // The game previews (/demos, /dev/games, /dev/studio) are left to the CSP alone: on staging the middleware lets HQ frame them,
-// everywhere else it answers 404 with frame-ancestors 'none'. X-Frame-Options has no way to name an allowed site.
+// everywhere else it answers 404 with frame-ancestors 'none'. So are the games on the Ads home page (/live-game), which
+// only that site itself may frame. X-Frame-Options has no way to name an allowed site.
 const QUIZBALL_HOST_RULE = {
   source: "/:path*",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
@@ -48,7 +50,7 @@ const QUIZBALL_HOST_RULE = {
 };
 const QUIZBALL_NO_FRAMING_RULE = {
   // Local development also leaves the Quiz Match storyboard (/dev/quiz-match) to the CSP, so it can frame its own pages.
-  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)).*)",
+  source: process.env.NODE_ENV === "development" ? "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|(?:ads-site/)?live-game/|dev/quiz-match(?:/|$)).*)" : "/((?!demos(?:/|$)|dev/(?:games|studio)(?:/|$)|(?:ads-site/)?live-game/).*)",
   missing: [{ type: "host" as const, value: partnerHostPattern() }],
   // Local development: our own dev pages (/dev/devices) may frame the app.
   headers: [{ key: "X-Frame-Options", value: process.env.NODE_ENV === "development" ? "SAMEORIGIN" : "DENY" }],
@@ -62,6 +64,9 @@ const PARTNER_HOST_RULE = {
 };
 
 const nextConfig: NextConfig = {
+  // `next dev` would write its own text into AGENTS.md (agentRules, agentUpgrade); in the Game Studio's read-only copy
+  // that ended the server.
+  agentRules: false,
   // Next inlines a NEXT_PUBLIC_ variable only when it is set. This one is inlined unset too, so the bundler can drop
   // the hidden game's page texts (src/lib/seo/season3-game-pages.ts).
   env: { NEXT_PUBLIC_S3_FOOTBALL_CHESS: process.env.NEXT_PUBLIC_S3_FOOTBALL_CHESS ?? "" },
@@ -71,9 +76,10 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // A custom webpack hook (the staging experiments below) turns Next's separate build worker off by default, so the
   // client, server and edge compiles share one heap: the Season 3 app no longer fits in it (staging OOM 2026-12-11).
-  ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env)
-    ? { experimental: { webpackBuildWorker: true } }
-    : {}),
+  experimental: {
+    agentUpgrade: false,
+    ...(startupRequestLimitEnabled(process.env) || deferredShellChromeEnabled(process.env) ? { webpackBuildWorker: true } : {}),
+  },
   // Staging-preview-only, explicit build-time opt-in. Roll back by unsetting the flag
   // and rebuilding staging, or by reverting this isolated change. Main is inert.
   ...(startupRequestLimitEnabled(process.env) ? {
@@ -88,9 +94,8 @@ const nextConfig: NextConfig = {
     // Local CMS previews read artwork from the local Supabase Storage service.
     // Keep private-IP image fetching disabled everywhere except development.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
-    // Serve AVIF where the browser supports it (smaller than webp at the
-    // same visual quality), webp otherwise.
-    formats: ["image/avif", "image/webp"],
+    // The CDN keeps one copy per picture, so every browser must be able to read it.
+    formats: ["image/webp"],
     // Local assets may carry a cache-busting query (e.g. /assets/coin-1.png?v=2
     // after an in-place asset regeneration). Omitting `search` allows any query.
     localPatterns: [{ pathname: "/**" }],
@@ -119,25 +124,28 @@ const nextConfig: NextConfig = {
             },
           ]
         : []),
-      {
-        // Own Supabase storage (question/category images) — lets the
-        // optimizer resize the stored 1440×1080 PNGs down to card size.
-        // Still needed: oversized sources bypass the transform endpoint and
-        // are fetched raw (see lib/images/remoteImage.ts).
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-      {
-        // Supabase's image-transform endpoint, which lib/images/remoteImage.ts
-        // rewrites public object URLs to: the optimizer fetches a resized WebP
-        // (6.9 MB original -> 53 KB, measured 2026-09-04) instead of the full
-        // stored PNG, and the response carries the object's real cache-control
-        // rather than the `no-cache` /object/public/ always returns.
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/storage/v1/render/image/public/**",
-      },
+      // Named projects, not *.supabase.co: anyone can open a project there and feed the optimizer their own files.
+      ...OWN_PICTURE_HOSTS.flatMap((hostname) => [
+        {
+          // Own Supabase storage (question/category images) — lets the
+          // optimizer resize the stored 1440×1080 PNGs down to card size.
+          // Still needed: oversized sources bypass the transform endpoint and
+          // are fetched raw (see lib/images/remoteImage.ts).
+          protocol: "https" as const,
+          hostname,
+          pathname: "/storage/v1/object/public/**",
+        },
+        {
+          // Supabase's image-transform endpoint, which lib/images/remoteImage.ts
+          // rewrites public object URLs to: the optimizer fetches a resized WebP
+          // (6.9 MB original -> 53 KB, measured 2026-09-04) instead of the full
+          // stored PNG, and the response carries the object's real cache-control
+          // rather than the `no-cache` /object/public/ always returns.
+          protocol: "https" as const,
+          hostname,
+          pathname: "/storage/v1/render/image/public/**",
+        },
+      ]),
       {
         protocol: "https",
         hostname: "api.dicebear.com",

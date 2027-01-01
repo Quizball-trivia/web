@@ -29,15 +29,15 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
   });
   afterEach(() => { vi.runOnlyPendingTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-  it('shows the pack, takes a fold, and plays on lot after lot', () => {
+  it('takes a fold, and plays on lot after lot', () => {
     // The lots before this one go to whoever the dice say: the same dice every run, so the lot on show is always one
     // the player can still bid on.
     let dice = 7;
     vi.spyOn(Math, 'random').mockImplementation(() => { dice = (dice * 16807) % 2147483647; return dice / 2147483647; });
     const { container } = render(<AuctionLocal start="bidding" onExit={vi.fn()} />);
-    // The market: players left per line; the lots to come are not shown.
+    // Neither the lots to come nor the players left in the pack are shown.
     expect(screen.queryByText('auction2.nextUp')).toBeNull();
-    expect(container.textContent).toContain('GK');
+    expect(container.textContent).not.toContain('auction2.marketLeft');
     // You fold: the lot is no longer yours to bid on, and you just watch.
     fireEvent.click(screen.getAllByText('auction2.fold')[0]);
     expect(screen.getAllByText('auction2.youFolded').length).toBeGreaterThan(0);
@@ -75,8 +75,8 @@ describe('the Game Studio auction plays by the live game\'s rules', () => {
     fireEvent.click(screen.getByText('3×'));
     expect(container.querySelector('[data-league-speed="3"]')).toBeTruthy();
     expect(container.textContent).toContain('auction2.matchday {"n":1}');
-    // Forty seconds of football in a third of the time.
-    pass(13_500);
+    // Forty-four seconds of football in a third of the time.
+    pass(14_800);
     expect(container.textContent).toContain('auction2.leagueTable');
   });
 });

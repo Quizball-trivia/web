@@ -65,21 +65,21 @@ export function DuetLab() {
     <div className="min-h-dvh bg-surface-page px-4 pb-16 pt-6 font-poppins text-white">
       <div className="mx-auto max-w-[980px]">
         <header className="mb-4">
-          <div className="text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">Showdown · dev</div>
-          <h1 className="text-2xl uppercase sm:text-3xl" style={poppins}>Playstyle duets</h1>
-          <p className="mt-1 max-w-[640px] text-sm text-white/60">
+          <div className="text-xs font-black text-brand-yellow">Showdown · dev</div>
+          <h1 className="text-2xl sm:text-3xl" style={poppins}>Playstyle duets</h1>
+          <p className="mt-1 max-w-[640px] text-sm text-white/70">
             When a playstyle lands, both avatars play it out. Drafts for all {CARDS.length} cards — compare with today&rsquo;s solo reaction.
           </p>
         </header>
 
         <div className="flex flex-col gap-6 lg:flex-row-reverse lg:items-start">
           <section className="min-w-0 flex-1">
-            <div ref={ref} className="flex justify-center overflow-hidden rounded-[24px] bg-black/30 px-1 pb-6 pt-16 ring-1 ring-white/10">
+            <div ref={ref} className="flex justify-center overflow-hidden rounded-xl bg-black/30 px-1 pb-6 pt-16 ring-1 ring-line">
               <DuetStage card={card} owner={owner} seats={SEATS} width={cardWidth} playKey={playKey} solo={solo} />
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => play({})} className="flex items-center gap-1.5 rounded-[12px] bg-brand-green px-4 py-2 text-sm uppercase transition-colors hover:bg-brand-green-deep" style={poppins}>
+              <button type="button" onClick={() => play({})} className="flex items-center gap-1.5 rounded-xl bg-brand-yellow px-4 py-2 text-sm transition-colors hover:bg-brand-yellow-deep" style={poppins}>
                 <RotateCcw className="size-4" /> Replay
               </button>
               <Toggle options={[['player', 'You play it'], ['opponent', 'They play it']]} value={owner} onChange={(v) => play({ owner: v })} />
@@ -87,40 +87,40 @@ export function DuetLab() {
               <button
                 type="button"
                 onClick={() => setAuto((a) => !a)}
-                className={cn('flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-sm uppercase ring-1 transition-colors', auto ? 'bg-white text-surface-page ring-white' : 'ring-white/20 hover:bg-white/10')}
+                className={cn('flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm ring-1 transition-colors', auto ? 'bg-white text-surface-page ring-white' : 'ring-line hover:bg-line/50')}
                 style={poppins}
               >
                 {auto ? <Pause className="size-4" /> : <Play className="size-4" />} All cards
               </button>
             </div>
 
-            <div className="mt-4 rounded-[20px] bg-white/[0.05] p-4 ring-1 ring-white/10">
+            <div className="mt-4 rounded-xl bg-line/30 p-4 ring-1 ring-line">
               <div className="flex items-center gap-3">
                 <div className="size-12 shrink-0">
                   <CardArt id={card} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg uppercase" style={poppins}>{CARD_BY_ID[card].name}</span>
-                    {NEW_CARDS.includes(card) && <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-black uppercase text-surface-page">New</span>}
+                    <span className="text-lg" style={poppins}>{CARD_BY_ID[card].name}</span>
+                    {NEW_CARDS.includes(card) && <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-xs font-black text-surface-page">New</span>}
                   </div>
-                  <div className="text-xs text-white/55">{EN.cards[card].effect}</div>
+                  <div className="text-xs text-white/70">{EN.cards[card].effect}</div>
                 </div>
               </div>
               <p className="mt-3 text-base text-white" style={poppins}>{solo ? 'Today: only the owner’s card reacts.' : duet.line}</p>
               {!solo && (
-                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-white/60">
-                  <dt className="font-black uppercase text-white/40">{owner === 'player' ? 'You' : 'Rival'}</dt>
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-white/70">
+                  <dt className="font-black text-white/50">{owner === 'player' ? 'You' : 'Rival'}</dt>
                   <dd>{actorLabel(duet.owner)} · at {duet.owner.at.toFixed(2)} s</dd>
-                  <dt className="font-black uppercase text-white/40">{owner === 'player' ? 'Rival' : 'You'}</dt>
+                  <dt className="font-black text-white/50">{owner === 'player' ? 'Rival' : 'You'}</dt>
                   <dd>{actorLabel(duet.rival)} · at {duet.rival.at.toFixed(2)} s</dd>
                   {duet.props.length > 0 && (
                     <>
-                      <dt className="font-black uppercase text-white/40">Props</dt>
+                      <dt className="font-black text-white/50">Props</dt>
                       <dd>{duet.props.map((p) => p.kind === 'icon' && p.card ? `${CARD_BY_ID[p.card].name} sticker` : p.kind).join(', ')}{duet.blackout ? ', blackout' : ''}</dd>
                     </>
                   )}
-                  <dt className="font-black uppercase text-white/40">Length</dt>
+                  <dt className="font-black text-white/50">Length</dt>
                   <dd>{length.toFixed(1)} s</dd>
                 </dl>
               )}
@@ -132,7 +132,7 @@ export function DuetLab() {
               const theme = CARD_TYPE_THEME[type];
               return (
                 <div key={type} className="mb-4">
-                  <div className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase tracking-wide" style={{ color: theme.color }}>
+                  <div className="mb-1.5 flex items-center gap-1.5 text-xs font-black" style={{ color: theme.color }}>
                     <theme.Icon className="size-3.5" /> {EN.cardTypes[type]}
                   </div>
                   <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-2">
@@ -141,12 +141,12 @@ export function DuetLab() {
                         key={c.id}
                         type="button"
                         onClick={() => play({ card: c.id })}
-                        className={cn('flex min-w-0 items-center gap-2 rounded-[12px] px-2 py-1.5 text-left ring-1 transition-colors', c.id === card ? 'bg-white/15 ring-white/60' : 'bg-white/[0.04] ring-white/10 hover:bg-white/10')}
+                        className={cn('flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 text-left ring-1 transition-colors', c.id === card ? 'bg-line/80 ring-white/60' : 'bg-line/30 ring-line hover:bg-line/50')}
                       >
                         <span className="size-8 shrink-0">
                           <CardArt id={c.id} />
                         </span>
-                        <span className="min-w-0 truncate text-xs uppercase" style={poppins}>{c.name}</span>
+                        <span className="min-w-0 truncate text-xs" style={poppins}>{c.name}</span>
                         {NEW_CARDS.includes(c.id) && <span className="ml-auto size-1.5 shrink-0 rounded-full bg-brand-yellow" aria-label="new" />}
                       </button>
                     ))}
@@ -163,13 +163,13 @@ export function DuetLab() {
 
 function Toggle<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="flex rounded-[12px] bg-white/[0.06] p-1 ring-1 ring-white/10">
+    <div className="flex rounded-xl bg-line/30 p-1 ring-1 ring-line">
       {options.map(([v, label]) => (
         <button
           key={v}
           type="button"
           onClick={() => onChange(v)}
-          className={cn('rounded-[9px] px-3 py-1.5 text-xs uppercase transition-colors', v === value ? 'bg-white text-surface-page' : 'text-white/70 hover:text-white')}
+          className={cn('rounded-lg px-3 py-1.5 text-xs transition-colors', v === value ? 'bg-white text-surface-page' : 'text-white/70 hover:text-white')}
           style={poppins}
         >
           {label}

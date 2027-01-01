@@ -60,10 +60,14 @@ function isPaniniData(v: unknown): v is PaniniData {
   return !!d && Array.isArray(d.pages) && d.pages.length > 0 && !!d.crest && !!d.demo && Array.isArray(d.compare);
 }
 
+const NATIVE = process.env.NEXT_PUBLIC_NATIVE_APP === "1";
+/** The website's build never has the local file, so it does not ask players' browsers to look for it. */
+const NO_LOCAL_FILE = process.env.NODE_ENV === "production" && !NATIVE;
+
 export function usePaniniData(): { source: PaniniSource; data: PaniniData } {
-  const [state, setState] = useState<{ source: PaniniSource; data: PaniniData }>({ source: "loading", data: FALLBACK });
+  const [state, setState] = useState<{ source: PaniniSource; data: PaniniData }>({ source: NO_LOCAL_FILE ? "fallback" : "loading", data: FALLBACK });
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_NATIVE_APP === "1") return;
+    if (NATIVE || NO_LOCAL_FILE) return;
     let live = true;
     fetch(PANINI_URL)
       .then((r) => (r.ok ? r.json() : null))

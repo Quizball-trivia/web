@@ -12,14 +12,18 @@ describe('analytics URL sanitization', () => {
     );
 
     expect(sanitized).toBe(
-      'https://quizball.io/auth/callback?next=%2Ffriend%2Froom%2FABC123&utm_source=messenger'
+      'https://quizball.io/auth/callback?next=%2Ffriend%2Froom%2F***&utm_source=messenger'
     );
   });
 
-  it('keeps relative invite URLs but removes token-like params', () => {
+  it('drops the checkout id from the page a payment returns to', () => {
+    expect(sanitizeAnalyticsUrl('https://quizball.io/store?purchase=success&session=cs_live_1')).toBe('https://quizball.io/store?purchase=success');
+  });
+
+  it('keeps the page of an invite but neither its room code nor token-like params', () => {
     expect(
       sanitizeAnalyticsUrl('/friend/room/ABC123?utm_source=messenger&reset_token=secret')
-    ).toBe('/friend/room/ABC123?utm_source=messenger');
+    ).toBe('/friend/room/***?utm_source=messenger');
   });
 
   it('sanitizes URL-like analytics properties', () => {
@@ -44,5 +48,13 @@ describe('analytics URL sanitization', () => {
     });
 
     expect(result?.properties.$current_url).toBe('https://quizball.io/auth/callback');
+  });
+
+  it('hides a room code in every property, and leaves the page for a new room alone', () => {
+    expect(sanitizeAnalyticsProperties({
+      $pathname: '/friend/room/AB1234', $current_url: 'https://quizball.io/friend/room/AB1234?source=share', fromPath: '/friend/room/new',
+    })).toEqual({
+      $pathname: '/friend/room/***', $current_url: 'https://quizball.io/friend/room/***?source=share', fromPath: '/friend/room/new',
+    });
   });
 });

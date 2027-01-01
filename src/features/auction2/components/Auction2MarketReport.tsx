@@ -20,12 +20,12 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
   const picks: Array<{ key: MessageKey; pick: MarketPick | null; tone: string; note: MessageKey }> = [
     { key: 'auction2.marketSteal', pick: report.steal, tone: 'border-brand-green/60 bg-brand-green/10', note: 'auction2.marketStealNote' },
     { key: 'auction2.marketFlop', pick: report.flop, tone: 'border-brand-red/60 bg-brand-red/10', note: 'auction2.marketFlopNote' },
-    { key: 'auction2.marketPriciest', pick: report.priciest, tone: 'border-brand-yellow/50 bg-brand-yellow/10', note: 'auction2.marketPriciestNote' },
-    { key: 'auction2.marketBest', pick: report.best, tone: 'border-white/15 bg-white/5', note: 'auction2.marketBestNote' },
+    { key: 'auction2.marketPriciest', pick: report.priciest, tone: 'border-white bg-raised', note: 'auction2.marketPriciestNote' },
+    { key: 'auction2.marketBest', pick: report.best, tone: 'border-line bg-line/30', note: 'auction2.marketBestNote' },
   ];
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {picks.map(({ key, pick, tone, note }, index) => pick && (
           <motion.div
             key={key}
@@ -37,9 +37,9 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
           >
             <FootballerPhoto footballer={pick.footballer} size={84} />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] uppercase tracking-wide text-white/70" style={poppins}>{t(key)}</p>
-              <p className="truncate text-lg text-white sm:text-xl" style={poppins}>{pick.footballer.name}</p>
-              <p className="truncate text-sm text-white/75" style={poppins}>
+              <p className="text-xs text-white/70" style={poppins}>{t(key)}</p>
+              <p className="truncate pb-[0.25em] -mb-[0.25em] text-lg text-white sm:text-xl" style={poppins}>{pick.footballer.name}</p>
+              <p className="truncate pb-[0.25em] -mb-[0.25em] text-sm text-white/70" style={poppins}>
                 {t(note, { price: formatMoney(pick.price), manager: name(pick.seatId) })}
               </p>
             </div>
@@ -47,7 +47,7 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
           </motion.div>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {report.spender && (
           <MoneyLine state={state} seatId={report.spender.seatId} label={t('auction2.marketSpender')} amount={formatMoney(report.spender.spent)} />
         )}
@@ -63,11 +63,11 @@ function MoneyLine({ state, seatId, label, amount }: { state: Auction2State; sea
   const seat = seatOf(state, seatId);
   if (!seat) return null;
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-3 py-2">
+    <div className="flex items-center gap-3 rounded-2xl bg-black/30 px-3 py-2">
       <SeatAvatar seat={seat} size={36} />
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-wide text-white/70" style={poppins}>{label}</p>
-        <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
+        <p className="text-xs text-white/70" style={poppins}>{label}</p>
+        <p className="truncate pb-[0.25em] -mb-[0.25em] text-sm text-white" style={poppins}>{seat.displayName}</p>
       </div>
       <p className="text-lg tabular-nums text-brand-yellow" style={poppins}>{amount}</p>
     </div>

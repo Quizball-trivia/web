@@ -43,6 +43,10 @@ export interface UseAuction2MatchResult {
   out: () => void;
   /** Before the first lot: the shape to buy for. */
   /** `ready` locks the choice in; the first lot opens once every manager has. */
+  /** Ranked: block a pack in his turn. */
+  /** The last deal: takes one of his two cards. */
+  takeDeal: (pick: 'named' | 'mystery') => void;
+  banPack: (slug: string) => void;
   setFormation: (formation: Auction2FormationName, ready?: boolean) => void;
   /** Before the league: `ready` locks the choice in. */
   setTactic: (tactic: Auction2Tactic, ready: boolean) => void;
@@ -92,9 +96,9 @@ function forgetActiveAuctionMatch(): void {
 }
 
 /**
- * Live Auction 2.0 match for this user. The server sends the whole public
- * state with every change, so there is nothing to reconcile here: keep the
- * newest version, drop anything older.
+ * Live Auction 2.0 match for this user. Every change arrives here as the whole
+ * public state (`lib/realtime/auction2-patches` rebuilds it), so there is
+ * nothing to reconcile: keep the newest version, drop anything older.
  */
 export function useAuction2Match(params: {
   enabled: boolean;
@@ -197,7 +201,7 @@ export function useAuction2Match(params: {
     // this screen existed, and it reconnects on its own after a drop: ask.
     const sync = () => {
       const matchId = stateRef.current?.matchId;
-      socket.emit('auction2:sync', matchId ? { matchId } : {});
+      socket.emit('auction2:sync', matchId ? { matchId, patches: true } : { patches: true });
     };
 
     const onReaction = (payload: Auction2ReactionPayload) => {
@@ -235,7 +239,7 @@ export function useAuction2Match(params: {
   const payAwaited = enabled && finished?.payoutPending ? finished.matchId : null;
   useEffect(() => {
     if (!payAwaited) return;
-    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited }); }, PAY_CHECK_MS);
+    const timer = window.setInterval(() => { if (socket.connected) socket.emit('auction2:sync', { matchId: payAwaited, patches: true }); }, PAY_CHECK_MS);
     return () => window.clearInterval(timer);
   }, [payAwaited, socket]);
 
@@ -254,6 +258,17 @@ export function useAuction2Match(params: {
     const current = stateRef.current;
     if (!current?.currentLot) return;
     socket.emit('auction2:out', { matchId: current.matchId, lotId: current.currentLot.lotId });
+  }, [socket]);
+
+  const takeDeal = useCallback((pick: 'named' | 'mystery') => {
+    const current = stateRef.current;
+    if (!current?.currentLot) return;
+    socket.emit('auction2:deal', { matchId: current.matchId, lotId: current.currentLot.lotId, pick });
+  }, [socket]);
+  const banPack = useCallback((slug: string) => {
+    const current = stateRef.current;
+    if (!current) return;
+    socket.emit('auction2:ban_pack', { matchId: current.matchId, slug });
   }, [socket]);
 
   const setFormation = useCallback((formation: Auction2FormationName, ready = false) => {
@@ -324,8 +339,8 @@ export function useAuction2Match(params: {
   );
 
   // Signed out while the screen stayed up: the match that was on it belongs to nobody here.
-  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
-  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, setFormation, setTactic, setTransfer, setLineup, forfeit, react, setSpeed, reactions, reset, own, lost };
+  if (!enabled) return { state: null, selfSeat: null, lastEvent: null, serverOffsetMs, finished: null, error: null, refusedAt: NOTHING_REFUSED, bid, out, takeDeal, banPack, setFormation, setTactic, setTransfer, setLineup, forfeit, reset, own: null, lost: null };
+  return { state, selfSeat, lastEvent, serverOffsetMs, finished, error, refusedAt, bid, out, takeDeal, banPack, setFormation, setTactic, setTransfer, setLineup, forfeit, react, setSpeed, reactions, reset, own, lost };
 }
 
 /** Re-renders on an interval and returns the server's current time; for countdowns and the league replay. */

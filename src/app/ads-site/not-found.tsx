@@ -8,8 +8,8 @@ export default function AdsNotFound() {
   return (
     <PublicShell>
       <section className="band page">
-        <h1 className="h2">This page is not here</h1>
-        <p className="muted">The address may be old or mistyped.</p>
+        <h1 className="h2">Page not found</h1>
+        <p className="muted">The address may be out of date or mistyped.</p>
         <div className="row"><A className="btn primary" to="/">Go to QuizBall Ads</A><A className="btn" to="/placements">Placements and prices</A></div>
       </section>
     </PublicShell>

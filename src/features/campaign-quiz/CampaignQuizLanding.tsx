@@ -508,7 +508,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 text-sm font-semibold text-white/55 md:flex">
+            <span className="hidden items-center gap-2 text-sm font-semibold text-white/70 md:flex">
               <Swords className="size-4 text-brand-yellow" aria-hidden />
               {copy.rankedTrivia}
             </span>
@@ -532,7 +532,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
       <main className="relative z-10">
         <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
           <Breadcrumb>
-            <BreadcrumbList className="text-xs font-semibold text-white/40 sm:text-sm">
+            <BreadcrumbList className="text-xs font-semibold text-white/50 sm:text-sm">
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <Link href={`/${locale}`} className="hover:text-brand-yellow">
@@ -540,15 +540,15 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
                   </Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              <BreadcrumbSeparator className="text-white/25" />
+              <BreadcrumbSeparator className="text-white/50" />
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link href={hubPath} className="text-white/50 hover:text-brand-yellow">
+                  <Link href={hubPath} className="text-white/70 hover:text-brand-yellow">
                     {copy.footballQuiz}
                   </Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              <BreadcrumbSeparator className="text-white/25" />
+              <BreadcrumbSeparator className="text-white/50" />
               <BreadcrumbItem>
                 <BreadcrumbPage className="font-semibold text-white">
                   {content.breadcrumbLabel}
@@ -561,34 +561,34 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
         <section>
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-yellow">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-brand-yellow">
                 <BadgeCheck className="size-4" aria-hidden />
                 {quiz.total_questions} {countLabel(locale, quiz.total_questions, 'verifiedQuestions')}
               </div>
-              <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">
+              <h1 className="mt-5 text-balance text-4xl font-bold leading-[1.04] text-white sm:text-5xl lg:text-6xl">
                 {localizedHeading.heroLead}{' '}
-                {localizedHeading.heroHighlight ? <span className="text-brand-yellow">{localizedHeading.heroHighlight}</span> : null}
+                {localizedHeading.heroHighlight ? <span>{localizedHeading.heroHighlight}</span> : null}
               </h1>
-              <p className="mt-5 max-w-2xl text-pretty text-base font-medium leading-relaxed text-white/68 sm:text-lg">
+              <p className="mt-5 max-w-2xl text-pretty text-base font-medium leading-relaxed text-white/70 sm:text-lg">
                 {localizedLede}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <a
                   href={`#${playId}`}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-blue px-5 font-semibold text-white transition-colors hover:bg-brand-blue/90"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-raised px-5 font-bold text-white transition-colors hover:bg-line"
                 >
                   {copy.startQuiz}
                   <ArrowRight className="size-5" aria-hidden />
                 </a>
-                <div className="flex min-h-12 items-center gap-2 px-1 text-sm font-medium text-white/55">
+                <div className="flex min-h-12 items-center gap-2 px-1 text-sm font-medium text-white/70">
                   <LockKeyhole className="size-4 text-brand-cyan" aria-hidden />
                   {copy.noLogin}
                 </div>
               </div>
 
               {hasDifficultyMix ? (
-                <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/55">
+                <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/70">
                   <span><strong className="font-semibold text-white">{difficultyCounts.easy}</strong> {countLabel(locale, difficultyCounts.easy, 'easy')}</span>
                   <span><strong className="font-semibold text-white">{difficultyCounts.medium}</strong> {countLabel(locale, difficultyCounts.medium, 'medium')}</span>
                   <span><strong className="font-semibold text-white">{difficultyCounts.hard}</strong> {countLabel(locale, difficultyCounts.hard, 'hard')}</span>
@@ -620,16 +620,16 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
         >
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="mb-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-cyan">
+              <p className="text-xs font-semibold text-white/70">
                 {copy.soloWarmup}
               </p>
               <h2
                 id={`${playId}-heading`}
-                className="mt-2 text-3xl font-semibold text-white sm:text-4xl"
+                className="mt-2 text-3xl font-bold text-white sm:text-4xl"
               >
                 {content.playHeading}
               </h2>
-              <p className="mt-2 font-medium text-white/50">
+              <p className="mt-2 font-medium text-white/70">
                 {copy.answerPrompt}
               </p>
             </div>
@@ -641,7 +641,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
               previewToken={previewToken}
               setVersion={quiz.set_version}
             />
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-white/40">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-white/50">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="size-4 text-brand-green-light" aria-hidden />
                 {copy.factChecked}
@@ -666,14 +666,14 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
 
         <section className="mx-auto grid max-w-7xl gap-7 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_320px] lg:px-8">
           <article className="py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-yellow">
+            <p className="text-xs font-semibold text-brand-yellow">
               {content.aboutEyebrow}
             </p>
-            <h2 className="mt-1 text-2xl font-semibold text-white sm:text-3xl">
+            <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
               {content.aboutHeading}
             </h2>
 
-            <div className="mt-6 space-y-4 text-[15px] font-medium leading-7 text-white/65 sm:text-base">
+            <div className="mt-6 space-y-4 text-base font-medium leading-7 text-white/70 sm:text-base">
               {aboutSections.map((section) => (
                 section.type === 'bullet_list'
                   ? (
@@ -686,17 +686,17 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
             </div>
 
             {guide ? (
-              <section className="mt-10 border-t border-white/10 pt-8" aria-labelledby={`${content.slug}-guide-heading`}>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-cyan">
+              <section className="mt-10 border-t border-line pt-8" aria-labelledby={`${content.slug}-guide-heading`}>
+                <p className="text-xs font-semibold text-white/70">
                   {guide.eyebrow}
                 </p>
-                <h3 id={`${content.slug}-guide-heading`} className="mt-2 text-xl font-semibold text-white sm:text-2xl">
+                <h3 id={`${content.slug}-guide-heading`} className="mt-2 text-xl font-bold text-white sm:text-2xl">
                   {guide.heading}
                 </h3>
-                <p className="mt-4 text-[15px] font-medium leading-7 text-white/65 sm:text-base">
+                <p className="mt-4 text-base font-medium leading-7 text-white/70 sm:text-base">
                   {guide.introduction}
                 </p>
-                <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] font-medium leading-7 text-white/65 marker:text-brand-yellow sm:text-base">
+                <ul className="mt-5 list-disc space-y-3 pl-5 text-base font-medium leading-7 text-white/70 marker:text-brand-yellow sm:text-base">
                   {guide.tips.map((tip) => (
                     <li key={tip} className="pl-2">{tip}</li>
                   ))}
@@ -704,6 +704,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
                 {isOpen(guide.practiceSlug) ? (
                   <Link
                     href={campaignQuizPath(guide.practiceSlug, locale)}
+                    prefetch={false}
                     className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-yellow transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow"
                   >
                     {guide.practiceLabel}
@@ -717,12 +718,12 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
           <div>
             <section
               id="ranked-quiz-cta"
-              className="scroll-mt-24 rounded-[24px] bg-brand-blue px-5 py-7 sm:px-6"
+              className="scroll-mt-24 rounded-xl bg-raised px-5 py-7 sm:px-6"
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-yellow">
+              <p className="text-xs font-semibold text-brand-yellow">
                 {copy.readyRanked}
               </p>
-              <h2 className="mt-2 text-balance text-xl font-semibold leading-snug text-white sm:text-2xl">
+              <h2 className="mt-2 text-balance text-xl font-bold leading-snug text-white sm:text-2xl">
                 {content.footerCta}
               </h2>
               <CampaignSignupLink
@@ -736,10 +737,10 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
               </CampaignSignupLink>
             </section>
             <div className="mt-5 px-1 pt-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.17em] text-brand-cyan">
+              <p className="text-xs font-semibold text-white/70">
                 {copy.fairPlay}
               </p>
-              <p className="mt-2 text-sm font-medium leading-relaxed text-white/60">
+              <p className="mt-2 text-sm font-medium leading-relaxed text-white/70">
                 {copy.publicOnly}
               </p>
             </div>
@@ -753,12 +754,12 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
         >
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-cyan">
+              <p className="text-xs font-semibold text-white/70">
                 {copy.keepPlaying}
               </p>
               <h2
                 id="related-football-quizzes-heading"
-                className="mt-1 text-2xl font-semibold text-white"
+                className="mt-1 text-2xl font-bold text-white"
               >
                 {copy.relatedQuizzes}
               </h2>
@@ -825,7 +826,7 @@ export function CampaignQuizLanding({ content, quiz, locale = 'en', previewToken
               className="h-10 w-auto object-contain"
             />
           </Link>
-          <p className="text-center text-xs font-medium text-white/35 sm:text-right">
+          <p className="text-center text-xs font-medium text-white/50 sm:text-right">
             {copy.footer}
           </p>
         </div>

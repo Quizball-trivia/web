@@ -116,29 +116,29 @@ function FeedbackForm({ game, locale, onSend, onClose }: {
       <fieldset disabled={busy} className="flex justify-center gap-1.5">
         <legend className="sr-only">{c.title(game)}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-white/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white">
+          <label key={n} className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-line/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white">
             <input type="radio" name={`game-feedback-${game}`} value={n} checked={rating === n} onChange={() => setRating(n)} aria-label={c.stars(n)} className="sr-only" />
-            <Star aria-hidden className={cn("size-8", n <= rating ? "fill-brand-yellow text-brand-yellow" : "text-white/35")} strokeWidth={1.75} />
+            <Star aria-hidden className={cn("size-8", n <= rating ? "fill-brand-yellow text-brand-yellow" : "text-white/50")} strokeWidth={1.75} />
           </label>
         ))}
       </fieldset>
-      <p className="mt-4 text-center text-sm font-semibold text-white/85">{c.online}</p>
+      <p className="mt-4 text-center text-sm font-semibold text-white">{c.online}</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {([true, false] as const).map((v) => (
           <button key={String(v)} type="button" disabled={busy} aria-pressed={wantsOnline === v} onClick={() => setWantsOnline(v)}
-            className={cn("h-11 rounded-full text-sm font-black uppercase tracking-wide", wantsOnline === v ? "bg-white text-brand-blue" : "bg-white/10 text-white/85 hover:bg-white/15")} style={poppins}>
+            className={cn("h-11 rounded-full text-sm font-black", wantsOnline === v ? "bg-white text-brand-blue" : "bg-line/50 text-white hover:bg-line/80")} style={poppins}>
             {v ? c.yes : c.no}
           </button>
         ))}
       </div>
       <textarea disabled={busy} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} rows={2} placeholder={c.comment}
-        className="mt-3 w-full resize-none rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-white/45 focus:border-white/40 focus:outline-none" />
+        className="mt-3 w-full resize-none rounded-2xl border border-line bg-raised px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-line focus:outline-none" />
       {status === "failed" && <p role="alert" className="mt-3 text-center text-sm font-semibold text-brand-red-light">{c.error}</p>}
       <button type="button" disabled={rating === 0 || busy} onClick={() => void submit()}
-        className="mt-3 h-12 w-full rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep disabled:bg-white/15 disabled:text-white/50" style={poppins}>
+        className="mt-3 h-12 w-full rounded-xl bg-brand-yellow text-sm font-black text-play-ink hover:bg-brand-yellow-deep disabled:bg-line/80 disabled:text-white/70" style={poppins}>
         {status === "sending" ? c.sending : c.send}
       </button>
-      <button type="button" onClick={onClose} className="mx-auto mt-2 block min-h-9 px-3 text-xs font-bold uppercase tracking-wide text-white/55 hover:text-white">{c.later}</button>
+      <button type="button" onClick={onClose} className="mx-auto mt-2 block min-h-9 px-3 text-xs font-bold text-white/70 hover:text-white">{c.later}</button>
     </>
   );
 }
@@ -149,8 +149,8 @@ export function GameFeedbackCard({ game, locale, className, onSend, onClose }: {
 }) {
   const c = copyFor(locale);
   return (
-    <section className={cn("relative rounded-3xl border border-white/10 bg-white/[0.06] px-5 pb-3 pt-4", className)}>
-      <button type="button" onClick={onClose} aria-label={c.close} className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-white/55 hover:bg-white/10 hover:text-white">
+    <section className={cn("relative rounded-3xl bg-line/30 px-5 pb-3 pt-4", className)}>
+      <button type="button" onClick={onClose} aria-label={c.close} className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full text-white/70 hover:bg-line/50 hover:text-white">
         <X className="size-4" />
       </button>
       <h2 className="mb-2 px-6 text-center text-base font-black" style={poppins}>{c.title(game)}</h2>

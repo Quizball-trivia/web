@@ -54,7 +54,7 @@ import { FULL_H, FULL_W } from './zoneMatch.fullBody';
 import { DUET_MOVE_S, duetMoveFrame, type DuetMove } from './zoneMatch.duetMoves';
 import { fill } from './zoneMatch.copy';
 import { useLocale } from '@/contexts/LocaleContext';
-import { getClub } from '@/lib/clubs';
+import { useClub } from '@/hooks/useClub';
 import { useZoneCopy } from './useZoneCopy';
 import type { Celebration } from './zoneMatch.celebrations';
 
@@ -141,7 +141,7 @@ const reactionLength = (r: FutReaction) => (r.celebration ? r.celebration.length
 
 const CELEBRATION_LIFT = 0.35;
 
-const CONFETTI_COLORS = ['#FFE500', '#1CB0F6', '#FF4B4B', '#58CC02', '#FFFFFF', '#FF9600'];
+const CONFETTI_COLORS = ['#FFE500', '#7FA4FF', '#FF6660', '#4BC81E', '#FFFFFF', '#FDB301'];
 /** How long each reaction plays (s). */
 const REACTION_S: Record<FutReaction['kind'], number> = { boost: 1.5, defense: 1.6, tactical: 1.4, sabotage: 1.3, complete: 1.7 };
 
@@ -463,7 +463,7 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
           ghost.current.style.width = `${((w / FULL_W) * ART_IN_AREA.width).toFixed(2)}%`;
           ghost.current.style.opacity = ((g.front ? 0.8 : 0.62) * g.opacity).toFixed(2);
           ghost.current.style.zIndex = g.front ? '2' : '';
-          ghost.current.style.filter = g.front ? 'saturate(0.9) brightness(0.95) drop-shadow(0 0 3px #FF4B4B)' : 'saturate(0.6) brightness(1.2) drop-shadow(0 0 3px #FF4B4B)';
+          ghost.current.style.filter = g.front ? 'saturate(0.9) brightness(0.95) drop-shadow(0 0 3px #FF6660)' : 'saturate(0.6) brightness(1.2) drop-shadow(0 0 3px #FF6660)';
           ghostFig.current.style.transform = `translateY(${(-(g.lift ?? 0)).toFixed(1)}%) rotate(${((g.tilt ?? 0) * facing).toFixed(1)}deg) rotateY(${(g.spin ?? 0).toFixed(0)}deg) scaleX(${facing})`;
           if (ghostEls) applyFullBodyPose(ghostEls, g.pose);
         }
@@ -532,7 +532,7 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
         <BusArt wheelTurn={busWheel} />
       </div>
       {/* A see-through opponent, behind him (a solo reaction's defender or attacker). */}
-      <div ref={ghost} className="pointer-events-none absolute" style={{ display: 'none', filter: 'saturate(0.6) brightness(1.2) drop-shadow(0 0 3px #FF4B4B)' }}>
+      <div ref={ghost} className="pointer-events-none absolute" style={{ display: 'none', filter: 'saturate(0.6) brightness(1.2) drop-shadow(0 0 3px #FF6660)' }}>
         <div ref={ghostFig} style={{ transformOrigin: '50% 98%' }}>
           <AvatarFullBody customization={GHOST_KIT} seed={7} onEls={setGhostEls} style={{ width: '100%' }} movingArms="auto" />
         </div>
@@ -540,7 +540,7 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
       <div ref={figure} className="absolute inset-x-0 bottom-0 flex h-[88%] justify-center" style={{ transformOrigin: '50% 98%' }}>
         <div className="relative" style={{ height: '100%', transform: mirror ? 'scaleX(-1)' : undefined, isolation: 'isolate' }}>
           {/* Tiki-Taka's team-mates, further back (behind him): see-through copies, the right one facing him. */}
-          <div ref={mates} className="pointer-events-none absolute inset-0" style={{ display: 'none', filter: 'saturate(0.55) brightness(1.25) drop-shadow(0 0 3px #1CB0F6)' }}>
+          <div ref={mates} className="pointer-events-none absolute inset-0" style={{ display: 'none', filter: 'saturate(0.55) brightness(1.25) drop-shadow(0 0 3px #7FA4FF)' }}>
             {(['a', 'b'] as const).map((key) => (
               <div
                 key={key}
@@ -554,7 +554,7 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
           {/* Muddy Pitch's puddle, under his feet. */}
           <div
             ref={puddle}
-            className="absolute rounded-[50%]"
+            className="absolute rounded-full"
             style={{
               opacity: 0,
               left: `${((PUDDLE.x - PUDDLE.w / 2) / FULL_W) * 100}%`,
@@ -562,7 +562,6 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
               width: `${(PUDDLE.w / FULL_W) * 100}%`,
               height: `${(PUDDLE.h / FULL_H) * 100}%`,
               background: 'radial-gradient(ellipse at 40% 35%, rgba(170,120,70,0.95), #5B3A1D 55%, #3B2511 100%)',
-              boxShadow: 'inset 0 -3px 0 rgba(0,0,0,0.25), inset 8px 4px 0 rgba(255,255,255,0.12)',
               transformOrigin: '50% 50%',
             }}
           />
@@ -673,7 +672,7 @@ function CardCutout({ ballId, customization, reaction, mirror, seed, gear, silho
           </div>
           <div ref={ball} className="absolute" style={{ display: 'none', width: `${((2 * REACTION_BALL_R) / FULL_W) * 100}%`, aspectRatio: '1' }}>
             {/* The touch killing the ball's pace: a soft ring. */}
-            <div ref={ring} className="absolute inset-[-30%] rounded-full border-2 border-white/90 shadow-[0_0_10px_rgba(255,255,255,0.8)]" style={{ opacity: 0 }} />
+            <div ref={ring} className="absolute inset-[-30%] rounded-full border-2 border-white/90" style={{ opacity: 0 }} />
             <div ref={ballSpin} className="size-full">
               {ballArt}
             </div>
@@ -824,13 +823,13 @@ export const FutCard = memo(function FutCard({
   };
 
   const showStats = !mystery && hasCardStats(seat);
-  const club = getClub(seat.clubId);
+  const club = useClub(seat.clubId);
   const s = (fraction: number) => Math.round(width * fraction);
   // Bare figures are drawn much bigger than a card: their name and RP stay at a card's reading size.
   const label = (fraction: number) => Math.round(Math.min(width, bare ? 190 : width) * fraction);
   const statsChip = showStats ? (
     <div className="flex items-center justify-center rounded-full bg-surface-card-deeper/90 font-black leading-none text-white shadow-sm [&>span]:mt-0"
-      style={{ ...poppins, gap: label(0.048), padding: label(0.031), fontSize: label(0.081), textShadow: 'none' }}>
+      style={{ ...poppins, gap: label(0.048), padding: label(0.031), fontSize: label(0.081), }}>
       {seat.rankPoints != null && (
         <span data-fut-rank title={tierName} className="flex items-center whitespace-nowrap tabular-nums" style={{ gap: label(0.02) }}>
           <RankIcon weight="fill" color={accent} size={label(0.108)} aria-label={tierName} />
@@ -851,7 +850,7 @@ export const FutCard = memo(function FutCard({
       >
         <motion.div className="relative size-full" style={bare ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}>
           {bare && (
-            <div className="absolute rounded-[50%]" style={{ left: '50%', top: s(0.065) + Math.round(height * 0.6) - s(0.05), width: s(0.62), height: s(0.1), translate: '-50% 0', background: 'radial-gradient(closest-side, rgba(0,0,0,0.55), transparent)' }} />
+            <div className="absolute rounded-full" style={{ left: '50%', top: s(0.065) + Math.round(height * 0.6) - s(0.05), width: s(0.62), height: s(0.1), translate: '-50% 0', background: 'radial-gradient(closest-side, rgba(0,0,0,0.55), transparent)' }} />
           )}
           {/* Soft contrast behind dark kits. */}
           <div className="absolute inset-[4%] rounded-[30%] blur-2xl" style={{ background: accent, opacity: 0.24 }} />
@@ -864,8 +863,8 @@ export const FutCard = memo(function FutCard({
 
           {!bare && !mystery && club && (
             <div
-              className="absolute grid place-items-center rounded-full bg-white shadow-md"
-              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: s(0.015) }}
+              className={cn('absolute grid place-items-center rounded-full', !club.shield && 'bg-white shadow-md')}
+              style={{ right: width * CORNER_X, top: height * CORNER_Y, transform: 'translate(50%, -50%) translateZ(22px)', width: s(0.18), height: s(0.18), padding: club.shield ? 0 : s(0.015) }}
               data-fut-club={seat.clubId}
               title={club.label}
             >
@@ -900,7 +899,7 @@ export const FutCard = memo(function FutCard({
                   </button>
                 ) : (
                   <div className={cn('size-full transition-opacity', emptyClosed && 'opacity-30')} style={{ clipPath: HEX, background: accent }}>
-                    <div className="absolute grid place-items-center" style={{ inset: 2, clipPath: HEX, background: 'rgba(8,14,22,0.55)', color: 'rgba(255,255,255,0.7)', fontSize: size * 0.32, ...poppins, fontWeight: 800 }}>
+                    <div className="absolute grid place-items-center" style={{ inset: 2, clipPath: HEX, background: 'rgba(8,14,22,0.55)', color: 'rgba(255,255,255,0.7)', fontSize: size * 0.32, ...poppins, fontWeight: 700 }}>
                       {emptyClosed ? '–' : index + 1}
                     </div>
                   </div>
@@ -915,20 +914,20 @@ export const FutCard = memo(function FutCard({
           {/* Name plate. */}
           <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: Math.round(height * (bare ? BARE_FOOTER : 0.76)), color: bare ? '#ffffff' : CARD_TEXT, textShadow: bare ? BARE_TEXT_SHADOW : CARD_TEXT_SHADOW, ...poppins }}>
             {/* A single name line leaves the same space for the title and ribbon on every frame. */}
-            <span title={seat.name} className="max-w-[80%] truncate text-center font-black uppercase leading-[1.05]" style={{ fontSize: bare ? label(0.13) : s(Math.max(0.056, Math.min(0.085, 0.85 / Math.max(10, seat.name.length)))) }}>
+            <span title={seat.name} className="max-w-[80%] truncate text-center font-black leading-[1.05]" style={{ fontSize: bare ? label(0.13) : s(Math.max(0.056, Math.min(0.085, 0.85 / Math.max(10, seat.name.length)))) }}>
               {seat.name}
             </span>
-            {!bare && <span className="my-px h-px w-[62%] rounded-full" style={{ background: accent, boxShadow: '0 1px 2px rgba(0,0,0,0.4)' }} />}
+            {!bare && <span className="my-px h-px w-[62%] rounded-full" style={{ background: accent, }} />}
             {/* With a title the tier stays in the RP block only: the line under the name is the title (and pin 1). */}
             {bare ? (
               statsChip && <div data-fut-stats className="mt-1">{statsChip}</div>
             ) : title || pin ? (
-              <span className="flex max-w-[76%] items-center justify-center gap-0.5 rounded-full px-1 py-[2px]" style={{ background: 'rgba(0,0,0,0.55)', textShadow: 'none' }} data-fut-title>
+              <span className="flex max-w-[76%] items-center justify-center gap-0.5 rounded-full px-1 py-[2px]" style={{ background: 'rgba(0,0,0,0.55)', }} data-fut-title>
                 {pin && <span data-fut-badge={pin.ref}><BadgeMedal art={pin.art} grade={pin.grade} size={s(0.085)} tiny label={pin.name} /></span>}
                 {title && <PlayerTitle title={title} fontSize={Math.max(8, s(0.046))} />}
               </span>
             ) : seat.rankPoints != null && !mystery ? (
-              <span className="rounded-full px-2 py-px font-extrabold uppercase tracking-wide" style={{ fontSize: s(0.042), background: 'rgba(0,0,0,0.32)' }}>
+              <span className="rounded-full px-2 py-px font-extrabold" style={{ fontSize: s(0.042), background: 'rgba(0,0,0,0.32)' }}>
                 {tierName}
               </span>
             ) : null}

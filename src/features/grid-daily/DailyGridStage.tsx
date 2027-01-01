@@ -50,8 +50,8 @@ export function HiddenBoard() {
         return (
           <div key={i} data-grid-anchor={cell === null ? undefined : `cell-${cell}`}
             className={cell === null
-              ? "grid min-h-[96px] w-full place-items-center rounded-[18px] bg-surface-card/80 font-poppins text-3xl font-black text-brand-yellow sm:min-h-[104px]"
-              : "aspect-square min-h-[96px] w-full rounded-[18px] border-2 border-white/10 sm:min-h-[104px] sm:rounded-[20px]"}>
+              ? "grid min-h-[96px] w-full place-items-center rounded-xl bg-surface-card/80 font-poppins text-3xl font-black text-brand-yellow sm:min-h-[104px]"
+              : "aspect-square min-h-[96px] w-full rounded-xl border-2 border-line sm:min-h-[104px] sm:rounded-xl"}>
             {cell === null ? "?" : null}
           </div>
         );

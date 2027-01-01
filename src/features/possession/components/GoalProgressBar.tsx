@@ -26,7 +26,7 @@ interface GoalProgressBarProps {
 
 const FILL_COLOR = '#FFE500';
 // Goal threshold (100) — green to read as the positive "score" target (brand-green).
-const GOAL_COLOR = '#38B60E';
+const GOAL_COLOR = '#4BC81E';
 
 /**
  * Single "race to 100" meter: shows the player's own points filling toward a
@@ -52,7 +52,7 @@ export function GoalProgressBar({
           <span className="text-2xl font-black tabular-nums" style={{ color: fillColor }}>{score}</span>
           <span className="text-base font-black tabular-nums" style={{ color: GOAL_COLOR }}>100</span>
         </div>
-        <div className="relative h-3 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="relative h-3 w-full overflow-hidden rounded-full bg-line/50">
           <motion.div
             className="absolute top-0 h-full rounded-full"
             style={{ backgroundColor: fillColor, ...(mirrored ? { right: 0 } : { left: 0 }) }}
@@ -75,7 +75,7 @@ export function GoalProgressBar({
           100
         </span>
       )}
-      <div className="relative w-3 flex-1 rounded-full bg-white/10">
+      <div className="relative w-3 flex-1 rounded-full bg-line/50">
         {/* white goal line at the goal end of the track */}
         <span
           className="absolute left-1/2 z-10 h-[3px] w-5 -translate-x-1/2 rounded-full bg-white"

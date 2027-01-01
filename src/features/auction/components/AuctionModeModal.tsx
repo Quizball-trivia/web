@@ -36,7 +36,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          'max-w-md w-[92vw] rounded-[24px] border-0',
+          'max-w-md w-[92vw] rounded-xl border-0',
           '!flex max-h-[90dvh] overflow-y-auto [&>*]:shrink-0 flex-col !gap-0 px-5 pt-5 pb-5 sm:px-6',
           '[&>button]:hidden',
         )}
@@ -54,16 +54,16 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
             alt=""
             width={320}
             height={320}
-            className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.35)]"
+            className="h-14 w-14 shrink-0 object-contain"
           />
           <div className="min-w-0">
             <DialogTitle
-              className="text-start text-2xl uppercase leading-tight [overflow-wrap:anywhere] text-brand-yellow sm:text-[28px]"
+              className="text-start text-2xl leading-tight [overflow-wrap:anywhere] text-brand-yellow sm:text-3xl"
               style={poppins}
             >
               {t('play.auctionTitle')}
             </DialogTitle>
-            <DialogDescription className="mt-1 text-start text-[12px] font-medium leading-snug text-white/80">
+            <DialogDescription className="mt-1 text-start text-xs font-medium leading-snug text-white/70">
               {t('play.auctionRulesDescription')}
             </DialogDescription>
           </div>
@@ -77,7 +77,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={onFindOnline}
-            className="flex min-h-12 w-full px-2 py-1.5 [overflow-wrap:anywhere] items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow uppercase text-black transition-colors hover:bg-brand-yellow-deep"
+            className="flex min-h-12 w-full px-2 py-1.5 [overflow-wrap:anywhere] items-center justify-center gap-2.5 rounded-2xl bg-brand-yellow text-black transition-colors hover:bg-brand-yellow-deep"
             style={{ fontSize: 'clamp(14px, 2.4vw, 17px)', ...poppins }}
           >
             <Swords className="size-5" strokeWidth={2.5} />
@@ -91,7 +91,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
                 <button
                   type="button"
                   onClick={onPlayWithFriend}
-                  className="flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15"
+                  className="flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-line/50 px-2 text-white transition-colors hover:bg-line/80"
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
                 >
                   <Users className="size-4 shrink-0" strokeWidth={2.5} />
@@ -104,7 +104,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
                   type="button"
                   onClick={onTraining}
                   className={cn(
-                    'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-2 uppercase text-white transition-colors hover:bg-white/15',
+                    'flex min-h-11 min-w-0 py-1.5 items-center justify-center gap-1.5 rounded-2xl bg-line/50 px-2 text-white transition-colors hover:bg-line/80',
                     !onPlayWithFriend && 'col-span-2',
                   )}
                   style={{ fontSize: 'clamp(11px, 2vw, 13px)', ...poppins }}
@@ -120,7 +120,7 @@ export function AuctionModeModal({ isOpen, onOpenChange, onFindOnline, onTrainin
           <button
             type="button"
             onClick={() => setRulesOpen(true)}
-            className="mx-auto mt-2 flex items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 font-poppins text-[13px] font-bold uppercase tracking-wide text-white/85 transition-colors hover:bg-black/20 hover:text-white"
+            className="mx-auto mt-2 flex items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 font-poppins text-sm font-bold text-white transition-colors hover:bg-black/20 hover:text-white"
           >
             <ScrollText className="size-4" strokeWidth={2.5} />
             {t('play.auctionRulesButton')}

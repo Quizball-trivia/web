@@ -6,7 +6,7 @@
  * The DOM players are laid out through a camera moved the other way round, so nothing of the scene knows it has moved.
  */
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NO_GLOVES, layoutFigure } from '../../ZoneMatch3DCutouts';
@@ -18,6 +18,7 @@ import type { CamHint, ScriptFx } from '../../zoneMatch3d.script';
 import { DarkArtProps } from '../DarkArtProps';
 import { layoutSprites } from '../DarkArtSprites';
 import { SPOT_X, SPOT_Z } from '../kit';
+import { scorerSide } from './play';
 import type { SceneHost } from './sceneHost';
 
 export interface ScenePlace {
@@ -91,6 +92,16 @@ export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { ho
   const eye = useMemo(() => { const c = new THREE.PerspectiveCamera(); c.matrixAutoUpdate = false; return c; }, []);
   const map = useMemo(() => new THREE.Matrix4(), []);
   const skin = useMemo(() => makeBallMaterial('classic'), []);
+  const play = useSyncExternalStore(host.subscribe, () => host.current, () => null);
+  const [words, colors] = useMemo(() => {
+    if (!play) return [null, KITS] as const;
+    const left = scorerSide(play) === 'player';
+    const [scored, conceded] = play.score ?? [];
+    return [
+      scored === undefined || conceded === undefined ? null : { score: left ? { player: scored, opponent: conceded } : { player: conceded, opponent: scored } },
+      left ? { player: play.scorer.color, opponent: play.victim.color } : { player: play.victim.color, opponent: play.scorer.color },
+    ] as const;
+  }, [play]);
   useFrame(({ camera: any, size }) => {
     const camera = any as THREE.PerspectiveCamera;
     const now = host.clock();
@@ -167,7 +178,7 @@ export function SceneDriver({ host, place, priority = -2, onFrame, onEnd }: { ho
   }, priority);
   return (
     <group ref={world} matrixAutoUpdate={false} visible={false}>
-      <DarkArtProps frame={() => fx.current?.scene ?? null} words={null} colors={KITS} />
+      <DarkArtProps frame={() => fx.current?.scene ?? null} words={words} colors={colors} />
       <WheelieBin frame={() => fx.current?.bin ?? null} />
       <mesh ref={ball} material={skin} castShadow visible={false}><sphereGeometry args={[BALL_R, 24, 18]} /></mesh>
     </group>

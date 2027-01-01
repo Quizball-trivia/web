@@ -90,7 +90,7 @@ export function Art({ item, customization }: { item: BrowseItem; customization: 
   switch (art.kind) {
     case "ball":
       // eslint-disable-next-line @next/next/no-img-element -- static webp render of the ball
-      return <img src={art.src} alt="" loading="lazy" decoding="async" className="aspect-square max-h-[72%] w-[64%] max-w-[120px] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]" />;
+      return <img src={art.src} alt="" loading="lazy" decoding="async" className="aspect-square max-h-[72%] w-[64%] max-w-[120px] object-contain" />;
     case "tifo":
       return <TifoThumb id={art.id} />;
     case "celebration":
@@ -103,7 +103,7 @@ export function Art({ item, customization }: { item: BrowseItem; customization: 
       );
     case "title":
       return (
-        <span className="flex w-[92%] items-center justify-center rounded-[8px] bg-black/35 px-1.5 py-2">
+        <span className="flex w-[92%] items-center justify-center rounded-lg bg-black/35 px-1.5 py-2">
           <PlayerTitle title={{ text: art.text, seal: art.seal }} size="sm" className="max-w-full" />
         </span>
       );
@@ -134,8 +134,8 @@ function TifoThumb({ id }: { id: string }) {
   const sig = useMemo(() => tifoSignature(id === "matchday-mix" ? "roaring-lion" : id, YOU.colors), [id]);
   return (
     <span className="relative flex size-full items-center justify-center">
-      <TifoPatch sig={sig} cols={sig.sprite ? 40 : 26} rows={sig.sprite ? 13 : 10} className="h-[62%] w-[92%] rounded-[4px] shadow-[0_4px_10px_rgba(0,0,0,0.45)]" />
-      {id === "matchday-mix" && <span className="absolute bottom-[10%] rounded-full bg-black/70 px-1.5 text-[9px] font-bold uppercase text-white">Mix</span>}
+      <TifoPatch sig={sig} cols={sig.sprite ? 40 : 26} rows={sig.sprite ? 13 : 10} className="h-[62%] w-[92%] rounded-[4px]" />
+      {id === "matchday-mix" && <span className="absolute bottom-[10%] rounded-full bg-black/70 px-1.5 text-xs font-bold text-white">Mix</span>}
     </span>
   );
 }

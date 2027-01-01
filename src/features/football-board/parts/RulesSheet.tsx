@@ -19,8 +19,8 @@ export function RulesSheet({ copy, targets, party, extras, onClose }: { copy: Bo
       className="fixed inset-0 z-50 overflow-y-auto bg-surface-page text-white">
       <div className="mx-auto max-w-md px-4 pb-10 pt-3">
         <div className="sticky top-0 z-10 -mx-4 mb-3 flex items-center justify-between bg-surface-page px-4 py-2">
-          <p className="text-sm font-black uppercase" style={poppins}>{copy.rulesTitle}</p>
-          <button type="button" onClick={onClose} aria-label={copy.close} className="flex size-9 items-center justify-center rounded-full bg-surface-page-alt hover:bg-white/5"><X className="size-4" /></button>
+          <p className="text-sm font-black" style={poppins}>{copy.rulesTitle}</p>
+          <button type="button" onClick={onClose} aria-label={copy.close} className="flex size-9 items-center justify-center rounded-full bg-surface-page-alt hover:bg-line/30"><X className="size-4" /></button>
         </div>
         <RulesCard copy={copy} party={party} extras={extras} targets={targets} />
       </div>

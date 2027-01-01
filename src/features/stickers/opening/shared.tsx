@@ -122,8 +122,8 @@ function Tag({ s, delay, still }: { s: PackSticker; delay: number; still: boolea
     <motion.span
       className={
         s.isNew
-          ? "absolute -right-2 -top-2.5 rounded-full bg-brand-yellow px-2 py-[3px] font-poppins text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-[#0B1220]"
-          : "absolute -right-2 -top-2.5 rounded-full border border-white/20 bg-[#0F1420] px-2 py-[3px] font-poppins text-[10px] font-bold uppercase leading-none tracking-[0.08em] text-white/75"
+          ? "absolute -right-2 -top-2.5 rounded-full bg-brand-yellow px-2 py-[3px] font-poppins text-xs font-extrabold leading-none text-[#0B1220]"
+          : "absolute -right-2 -top-2.5 rounded-full border border-line bg-[#0F1420] px-2 py-[3px] font-poppins text-xs font-bold leading-none text-white/70"
       }
       initial={still ? false : { scale: 0.4, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}

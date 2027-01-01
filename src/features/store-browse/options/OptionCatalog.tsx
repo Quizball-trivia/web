@@ -64,32 +64,32 @@ export function OptionCatalog({ b, initialSlot = "frames" }: { b: Browse; initia
             const unseen = b.unseenIn(items).length;
             return (
               <button key={s} type="button" onClick={() => pickSlot(s)} aria-current={slot === s}
-                className={cn("flex h-12 w-full items-center gap-2.5 rounded-[12px] px-3 text-left transition-colors", slot === s ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/[0.05]")}>
+                className={cn("flex h-12 w-full items-center gap-2.5 rounded-xl px-3 text-left transition-colors", slot === s ? "bg-line/50 text-white" : "text-white/70 hover:bg-line/30")}>
                 <Icon className="size-4 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-poppins text-[14px] font-semibold">{slotName(s)}</span>
-                  {s !== "coins" && <span className="block text-[11px] text-white/45">{fill(c.ownedCount, p)}</span>}
+                  <span className="block truncate font-poppins text-sm font-semibold">{slotName(s)}</span>
+                  {s !== "coins" && <span className="block text-xs text-white/50">{fill(c.ownedCount, p)}</span>}
                 </span>
-                {unseen > 0 && <span className="rounded-full bg-brand-yellow px-1.5 text-[10px] font-extrabold text-black">{newBadge(unseen)}</span>}
+                {unseen > 0 && <span className="rounded-full bg-brand-yellow px-1.5 text-xs font-extrabold text-black">{newBadge(unseen)}</span>}
               </button>
             );
           })}
         </nav>
         <div className="min-w-0 flex-1 space-y-3" onMouseLeave={leaveGrid}>
-          <h2 className="font-poppins text-[24px] font-bold text-white">{slotName(slot)} <span className="text-[15px] font-semibold text-white/45">{all.length}</span></h2>
-          {slot === "coins" && <p className="text-[13px] text-white/60">{c.coinsCashOff}</p>}
+          <h2 className="font-poppins text-3xl font-bold text-white">{slotName(slot)} <span className="text-base font-semibold text-white/50">{all.length}</span></h2>
+          {slot === "coins" && <p className="text-sm text-white/70">{c.coinsCashOff}</p>}
           <InlineFilters api={api} items={all} count={list.length} />
           <SubChips slot={slot} items={all} api={api} />
           <Grid items={list} customization={b.look.customization} selectedKey={shownKey} onSelect={(i) => setSelected(i.key)} onHover={onHover} isUnseen={b.seen.isUnseen} />
         </div>
-        <DetailHost desktop open={!!shown} onClose={() => setSelected(null)} empty={<p className="text-white/50">{c.noResults}</p>}>{detail}</DetailHost>
+        <DetailHost desktop open={!!shown} onClose={() => setSelected(null)} empty={<p className="text-white/70">{c.noResults}</p>}>{detail}</DetailHost>
       </div>
     );
   }
 
   return (
     <div>
-      <div className="sticky top-0 z-[40] -mx-4 space-y-2 bg-surface-page px-4 pb-2 pt-2 shadow-[0_8px_16px_-12px_rgba(0,0,0,0.8)]">
+      <div className="sticky top-0 z-[40] -mx-4 space-y-2 bg-surface-page px-4 pb-2 pt-2">
         <div className="flex items-center gap-2">
           <div className="-ml-4 flex min-w-0 flex-1 gap-1.5 overflow-x-auto pl-4 [scrollbar-width:none]" role="tablist">
             {slotList.map((s) => {
@@ -98,9 +98,9 @@ export function OptionCatalog({ b, initialSlot = "frames" }: { b: Browse; initia
               const active = slot === s;
               return (
                 <button key={s} type="button" role="tab" aria-selected={active} onClick={() => pickSlot(s)}
-                  className={cn("relative flex h-8 shrink-0 items-center gap-1.5 rounded-full border font-poppins text-[12px] font-semibold transition-all",
+                  className={cn("relative flex h-8 shrink-0 items-center gap-1.5 rounded-full border font-poppins text-xs font-semibold transition-all",
                     small && !active ? "w-8 justify-center px-0" : "px-3",
-                    active ? "border-white bg-white text-black" : "border-white/15 text-white/80")}
+                    active ? "border-white bg-white text-black" : "border-line text-white/70")}
                   aria-label={slotName(s)}>
                   <Icon className="size-3.5 shrink-0" />
                   {(!small || active) && slotName(s)}
@@ -115,10 +115,10 @@ export function OptionCatalog({ b, initialSlot = "frames" }: { b: Browse; initia
       </div>
       <div className="space-y-3 pt-2">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-poppins text-[20px] font-bold text-white">{slotName(slot)}</h2>
-          {slot !== "coins" && <span className="text-[12px] text-white/50">{fill(c.ownedCount, progress(all))}</span>}
+          <h2 className="font-poppins text-xl font-bold text-white">{slotName(slot)}</h2>
+          {slot !== "coins" && <span className="text-xs text-white/70">{fill(c.ownedCount, progress(all))}</span>}
         </div>
-        {slot === "coins" && <p className="text-[13px] text-white/60">{c.coinsCashOff}</p>}
+        {slot === "coins" && <p className="text-sm text-white/70">{c.coinsCashOff}</p>}
         <SubChips slot={slot} items={all} api={api} />
         <Grid items={list} customization={b.look.customization} selectedKey={selected} onSelect={(i) => setSelected(i.key)} isUnseen={b.seen.isUnseen} />
       </div>

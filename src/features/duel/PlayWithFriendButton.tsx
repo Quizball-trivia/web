@@ -13,7 +13,7 @@ import { duelCopy } from "./duel.copy";
 const ENABLED = (process.env.NEXT_PUBLIC_DUEL_GAMES ?? "").split(",").map((game) => game.trim()).filter(Boolean);
 
 /** The button's look: shared by the real button and the games playground (which passes its own click). */
-export const FRIEND_BUTTON_CLASS = "flex h-12 items-center justify-center gap-2 rounded-full bg-brand-blue text-sm font-black uppercase tracking-wide text-white hover:bg-brand-blue/85";
+export const FRIEND_BUTTON_CLASS = "flex h-12 items-center justify-center gap-2 rounded-full bg-raised text-sm font-black text-white hover:bg-line";
 
 export function PlayWithFriendContent({ game, locale }: { game: DuelGameId; locale: Locale }) {
   const c = duelCopy(locale);

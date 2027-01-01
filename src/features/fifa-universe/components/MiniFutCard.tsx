@@ -75,12 +75,12 @@ export function MiniFutCard({
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(116deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 62%, rgba(255,255,255,0.3) 80%, rgba(255,255,255,0) 100%)', mixBlendMode: 'soft-light' }} />
 
       {showEdition && (
-        <span className="absolute right-0 top-0 z-20 rounded-bl-md bg-fut-badge/85 px-1.5 py-0.5 font-poppins font-black uppercase tracking-wider text-fut-gold-light" style={{ fontSize: 8 * s + 2 }}>
+        <span className="absolute right-0 top-0 z-20 rounded-bl-md bg-fut-badge/85 px-1.5 py-0.5 font-poppins font-black text-fut-gold-light" style={{ fontSize: 8 * s + 2 }}>
           {editionLabel(card.edition)}
         </span>
       )}
       {badge && (
-        <span className="absolute left-1/2 top-1 z-20 -translate-x-1/2 rounded-full bg-brand-blue px-1.5 py-0.5 font-poppins font-black uppercase text-white" style={{ fontSize: 8 * s + 2 }}>
+        <span className="absolute left-1/2 top-1 z-20 -translate-x-1/2 rounded-full bg-brand-blue px-1.5 py-0.5 font-poppins font-black text-white" style={{ fontSize: 8 * s + 2 }}>
           {badge}
         </span>
       )}
@@ -93,7 +93,7 @@ export function MiniFutCard({
       {/* rating column */}
       <div className="absolute z-10 flex flex-col items-center text-fut-ink" style={{ left: 6 * s, top: 8 * s }}>
         <span className="font-poppins font-black leading-none" style={{ fontSize: 26 * s, opacity: hideOverall ? 0.45 : 1 }}>{hideOverall ? '?' : card.overall}</span>
-        <span className="font-poppins font-black uppercase leading-none" style={{ fontSize: 10 * s, marginTop: 2 * s }}>{card.position}</span>
+        <span className="font-poppins font-black leading-none" style={{ fontSize: 10 * s, marginTop: 2 * s }}>{card.position}</span>
         <span className="bg-fut-ink/40" style={{ width: 16 * s, height: 1, margin: `${4 * s}px 0` }} />
         {showIdentity && !masked ? (
           <>
@@ -113,7 +113,7 @@ export function MiniFutCard({
       {/* name plate */}
       <div className="absolute inset-x-0 z-10 flex items-center justify-center text-fut-ink-deep" style={{ bottom: showStats ? '20%' : '10%', height: 18 * s + 4 }}>
         <span aria-hidden className="absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-fut-ink/45 to-transparent" />
-        <span className="truncate px-1 font-poppins font-black uppercase tracking-wide" style={{ fontSize: showName && !masked ? 9.5 * s + 2 : 11 * s + 2, letterSpacing: showName && !masked ? undefined : '0.3em', opacity: showName && !masked ? 1 : 0.5 }}>
+        <span className="truncate px-1 font-poppins font-black" style={{ fontSize: showName && !masked ? 9.5 * s + 2 : 11 * s + 2, letterSpacing: showName && !masked ? undefined : '0.3em', opacity: showName && !masked ? 1 : 0.5 }}>
           {showName && !masked ? card.name : '???'}
         </span>
       </div>
@@ -141,7 +141,7 @@ function Face({ card, height }: { card: FifaCard; height: number }) {
   const src = faceUrl(card);
   if (!src || failed) return <Silhouette height={height * 0.9} />;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" onError={() => setFailed(true)} className="w-auto object-contain drop-shadow-[0_4px_6px_rgba(60,44,8,0.4)]" style={{ height }} />;
+  return <img src={src} alt="" onError={() => setFailed(true)} className="w-auto object-contain" style={{ height }} />;
 }
 
 
@@ -179,7 +179,7 @@ export function StatStrip({
             className="flex flex-col items-center rounded-xl px-2 py-2 transition-colors disabled:cursor-default"
             style={{ background: bg }}
           >
-            <span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/55">{STAT_SHORT[k]}</span>
+            <span className="font-poppins text-xs font-black text-white/70">{STAT_SHORT[k]}</span>
             <span className="font-poppins text-2xl font-black tabular-nums text-white">{isHidden ? '?' : values?.[k] ?? card.stats[k]}</span>
           </button>
         );

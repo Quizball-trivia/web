@@ -126,6 +126,14 @@ describe("Season 3 page copy", () => {
     }
   });
 
+  it("never says Football Treble needs no account: where guest rooms are off, both ways to play ask for one", async () => {
+    const texts = await loadTexts();
+    const claims = /without an account|no account|ანგარიში (საჭირო )?არ|sin cuenta|no hace falta cuenta|hesap (açmadan|gerekmez)|без аккаунта|аккаунт не нужен|sem conta|não precisa de conta|ohne konto|kein konto|tanpa akun|tidak perlu akun|دون حساب|لا حاجة إلى حساب|senza account|non serve un account|sans compte|pas besoin de compte|χωρίς λογαριασμό|δεν χρειάζεται λογαριασμός/i;
+    for (const locale of SEO_PAGE_LOCALES) {
+      expect([...Object.values(texts.copy["football-treble"][locale]).flat(), ...texts.details["football-treble"][locale]].join("\n"), locale).not.toMatch(claims);
+    }
+  });
+
   it("follows French typography", async () => {
     const texts = await loadTexts();
     for (const slug of SLUGS) {

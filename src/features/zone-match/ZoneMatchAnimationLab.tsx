@@ -281,13 +281,13 @@ function QuestionSheet({ question, clock, startAt, wall }: { question: NonNullab
   const state = question.state(Math.max(0, now - wall), wall);
   const noop = useCallback(() => {}, []);
   return (
-    <div className="pointer-events-auto mx-auto w-full max-w-[600px] rounded-[26px] border border-white/10 px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-md" style={{ background: STEP_CARD_BG }}>
+    <div className="pointer-events-auto mx-auto w-full max-w-[600px] rounded-xl border border-line px-4 py-3 backdrop-blur-md" style={{ background: STEP_CARD_BG }}>
       <div className="flex flex-col gap-2">
         <CardsInPlay state={state} now={now} opponentName={OPPONENT.name} />
         {state.mcq && (
           <McqPanel state={state} mcq={state.mcq} now={now} revealed={state.battleStep === 'mcqReveal'} timeLeft={state.battleStep === 'mcq' ? Math.max(0, Math.ceil((state.mcq.deadline - now) / 1000)) : null} onAnswer={noop} />
         )}
-        {state.numeric && <NumericPanel numeric={state.numeric} dark={numericLightsOut(state, now)} opponentName={OPPONENT.name} onGuess={noop} />}
+        {state.numeric && <NumericPanel numeric={state.numeric} now={now} dark={numericLightsOut(state, now)} seats={{ player: PLAYER, opponent: OPPONENT }} onGuess={noop} />}
       </div>
     </div>
   );
@@ -395,15 +395,15 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface-page font-poppins text-white md:flex-row">
-      {!bare && <aside className="order-2 flex min-h-0 flex-1 flex-col border-white/10 md:order-1 md:w-[320px] md:flex-none md:border-r">
-        <div className="flex flex-wrap gap-1 border-b border-white/10 p-2">
+      {!bare && <aside className="order-2 flex min-h-0 flex-1 flex-col border-line md:order-1 md:w-[320px] md:flex-none md:border-r">
+        <div className="flex flex-wrap gap-1 border-b border-line p-2">
           {LAB_GROUPS.map((g) => (
             <button
               key={g.id}
               type="button"
               data-lab-group={g.id}
               onClick={() => setGroup(g.id)}
-              className={cn('rounded-full px-3 py-1 text-xs font-bold uppercase', group === g.id ? 'bg-white text-black' : 'bg-white/10 text-white/70')}
+              className={cn('rounded-full px-3 py-1 text-xs font-bold ', group === g.id ? 'bg-white text-black' : 'bg-line/50 text-white/70')}
             >
               {g.label}
             </button>
@@ -416,7 +416,7 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
                 type="button"
                 data-lab-entry={e.id}
                 onClick={() => select(e.id)}
-                className={cn('w-full rounded-lg px-3 py-2 text-left text-sm', e.id === entryId ? 'bg-white/15 font-bold' : 'hover:bg-white/5')}
+                className={cn('w-full rounded-lg px-3 py-2 text-left text-sm', e.id === entryId ? 'bg-line/80 font-bold' : 'hover:bg-line/30')}
               >
                 {e.label}
               </button>
@@ -444,7 +444,7 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
                 stadium={home}
                 ready={kit !== undefined}
                 score={LAB_SCORE}
-                fallback={<div className="grid h-full place-items-center text-white/60">WebGL unavailable</div>}
+                fallback={<div className="grid h-full place-items-center text-white/70">WebGL unavailable</div>}
               />
             )
           )}
@@ -458,13 +458,13 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
           )}
           {!bare && <div className={cn('pointer-events-none absolute left-3 z-20 max-w-[70%] rounded-xl bg-black/55 px-3 py-2 backdrop-blur', entry.question || entry.body ? 'top-3' : 'bottom-3')}>
             <div className="text-sm font-bold">{entry.label}</div>
-            <div className="text-xs text-white/75">{entry.about}</div>
-            <div className="mt-1 font-mono text-[10px] text-white/45">{entry.source}</div>
+            <div className="text-xs text-white/70">{entry.about}</div>
+            <div className="mt-1 font-mono text-xs text-white/50">{entry.source}</div>
           </div>}
         </div>
 
-        {!bare && <div className="flex flex-wrap items-center gap-2 border-t border-white/10 bg-black/40 px-3 py-2">
-          <button type="button" onClick={replay} className="grid size-9 place-items-center rounded-full bg-white/10" aria-label="Replay (R)">
+        {!bare && <div className="flex flex-wrap items-center gap-2 border-t border-line bg-black/40 px-3 py-2">
+          <button type="button" onClick={replay} className="grid size-9 place-items-center rounded-full bg-line/50" aria-label="Replay (R)">
             <RotateCcw className="size-4" />
           </button>
           <button type="button" onClick={() => setPaused((p) => !p)} className="grid size-9 place-items-center rounded-full bg-white text-black" aria-label="Pause (space)">
@@ -473,7 +473,7 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
           <button
             type="button"
             onClick={() => setLoop((l) => !l)}
-            className={cn('grid size-9 place-items-center rounded-full', loop ? 'bg-white/25' : 'bg-white/5 text-white/40')}
+            className={cn('grid size-9 place-items-center rounded-full', loop ? 'bg-line/80' : 'bg-line/30 text-white/50')}
             aria-label="Loop"
           >
             <Repeat className="size-4" />
@@ -495,11 +495,11 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
           />
           <span ref={timeLabel} className="w-[104px] text-right font-mono text-xs text-white/70" />
           <div className="flex items-center gap-1">
-            <span className="text-[10px] uppercase text-white/50">Ball</span>
+            <span className="text-xs text-white/70">Ball</span>
             <select
               value={ballStyle}
               onChange={(e) => setBallStyle(e.target.value as BallStyle)}
-              className="rounded-full bg-white/10 px-2 py-1 text-[11px] font-bold text-white"
+              className="rounded-full bg-line/50 px-2 py-1 text-xs font-bold text-white"
               aria-label="Ball design"
             >
               {BALL_STYLES.map((b) => (
@@ -515,7 +515,7 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
                 key={s}
                 type="button"
                 onClick={() => setSpeed(s)}
-                className={cn('rounded-full px-2 py-1 font-mono text-xs', speed === s ? 'bg-white text-black' : 'bg-white/10')}
+                className={cn('rounded-full px-2 py-1 font-mono text-xs', speed === s ? 'bg-white text-black' : 'bg-line/50')}
               >
                 {s}×
               </button>
@@ -530,7 +530,7 @@ export function ZoneMatchAnimationLab({ initialEntry, bare = false }: { initialE
                   setAttacker(side);
                   replay();
                 }}
-                className={cn('rounded-full px-3 py-1 text-xs font-bold uppercase', attacker === side ? 'bg-white text-black' : 'bg-white/10')}
+                className={cn('rounded-full px-3 py-1 text-xs font-bold ', attacker === side ? 'bg-white text-black' : 'bg-line/50')}
               >
                 {entry.body ? (side === 'player' ? 'Faces right' : 'Faces left') : `${side === 'player' ? 'You' : 'Rival'} attack`}
               </button>

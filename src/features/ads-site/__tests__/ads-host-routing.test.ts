@@ -44,6 +44,14 @@ describe("QuizBall Ads host routing", () => {
     expect(staging.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
+  it("lets the site itself, and nobody else, show its live games in a frame", async () => {
+    const framing = async (host: string, path: string) => (await middleware(request(host, path))).headers.get("content-security-policy")!.match(/frame-ancestors [^;]*/)![0];
+    expect(await framing("adsmanager.quizball.io", "/live-game/kick-off")).toBe("frame-ancestors 'self'");
+    expect(await framing("localhost:3000", "/ads-site/live-game/kick-off")).toBe("frame-ancestors 'self'");
+    for (const path of ["/", "/app/billing", "/signin", "/live-gamex"]) expect(await framing("adsmanager.quizball.io", path)).toBe("frame-ancestors 'none'");
+    expect(await framing("quizball.io", "/live-game/kick-off")).toBe("frame-ancestors 'none'");
+  });
+
   it("serves staging-adsmanager.quizball.io without the staging password", async () => {
     vi.stubEnv("STAGING_ACCESS_SECRET", `${"a".repeat(64)}.${"b".repeat(64)}`);
     const response = await middleware(request("staging-adsmanager.quizball.io", "/placements"));

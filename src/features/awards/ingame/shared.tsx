@@ -17,7 +17,7 @@ export type Mode = 'with' | 'without' | 'both';
 export function Phone({ children, height, className, style }: { children: ReactNode; height: number; className?: string; style?: CSSProperties }) {
   return (
     <div
-      className={cn('relative mx-auto w-full max-w-[390px] shrink-0 overflow-hidden rounded-[30px] border border-white/15 bg-surface-page font-poppins text-white', className)}
+      className={cn('relative mx-auto w-full max-w-[390px] shrink-0 overflow-hidden rounded-xl bg-surface-page font-poppins text-white', className)}
       style={{ height, transform: 'translateZ(0)', ...style }}
       data-phone
     >
@@ -67,14 +67,14 @@ export function FramedFigure({ frame, look, width, feet = 0.82, top = 0.1, goldB
 
 export function Scene({ n, title, sub, items, children }: { n: number; title: string; sub: string; items: { on: string; off?: string }[]; children: ReactNode }) {
   return (
-    <section className="border-t border-white/10 py-8 first:border-t-0" data-scene={n}>
+    <section className="border-t border-line py-8 first:border-t-0" data-scene={n}>
       <div className="mx-auto mb-4 max-w-5xl">
-        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-brand-yellow">Scene {n}</p>
+        <p className="text-xs font-black text-brand-yellow">Scene {n}</p>
         <h2 className="mt-1 text-xl font-black leading-tight">{title}</h2>
-        <p className="mt-1 max-w-2xl text-sm text-white/65">{sub}</p>
+        <p className="mt-1 max-w-2xl text-sm text-white/70">{sub}</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {items.map((i) => (
-            <li key={i.on} className="rounded-full border border-[#D4AF37]/45 px-2.5 py-0.5 text-[11px] font-semibold text-[#F1D77A]">
+            <li key={i.on} className="rounded-full border border-[#D4AF37]/45 px-2.5 py-0.5 text-xs font-semibold text-[#F1D77A]">
               {i.on}
             </li>
           ))}
@@ -92,7 +92,7 @@ export function Compare({ mode, render }: { mode: Mode; render: (on: boolean) =>
     <div className="mx-auto grid max-w-[812px] gap-6 lg:grid-cols-2">
       {[false, true].map((on) => (
         <div key={String(on)}>
-          <p className={cn('mb-2 text-center text-[11px] font-black uppercase tracking-[0.16em]', on ? 'text-[#F1D77A]' : 'text-white/50')}>{on ? 'With honours' : 'Without'}</p>
+          <p className={cn('mb-2 text-center text-xs font-black ', on ? 'text-[#F1D77A]' : 'text-white/70')}>{on ? 'With honours' : 'Without'}</p>
           {render(on)}
         </div>
       ))}

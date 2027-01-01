@@ -192,19 +192,19 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
         }}
       />}
       {checkout.paying && typeof document !== "undefined" && createPortal(
-        <div role="status" data-pack-paying="" className="fixed inset-x-4 bottom-24 z-[85] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-surface-map-panel px-4 py-3 shadow-lg md:bottom-8">
+        <div role="status" data-pack-paying="" className="fixed inset-x-4 bottom-24 z-[85] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-surface-map-panel px-4 py-3 shadow-lg md:bottom-8">
           <Loader2 className="size-5 shrink-0 animate-spin text-brand-yellow" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <b className="block text-[13px] font-black text-white">{t(checkout.checkoutUrl ? "auctionPacks.popupBlocked" : "auctionPacks.paying")}</b>
-            {!checkout.checkoutUrl && <span className="block text-xs text-white/65">{t("auctionPacks.payingSub")}</span>}
+            <b className="block text-sm font-black text-white">{t(checkout.checkoutUrl ? "auctionPacks.popupBlocked" : "auctionPacks.paying")}</b>
+            {!checkout.checkoutUrl && <span className="block text-xs text-white/70">{t("auctionPacks.payingSub")}</span>}
           </span>
           {checkout.checkoutUrl && (
             <a href={checkout.checkoutUrl} target="_blank" rel="noopener noreferrer"
-              className="shrink-0 rounded-full bg-brand-yellow px-3 py-1.5 text-xs font-black text-black">
+              className="shrink-0 rounded-xl bg-brand-yellow px-3 py-1.5 text-xs font-black text-black">
               {t("auctionPacks.openPayment")}
             </a>
           )}
-          <button type="button" onClick={checkout.cancel} className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white">
+          <button type="button" onClick={checkout.cancel} className="shrink-0 rounded-full bg-line/50 px-3 py-1.5 text-xs font-bold text-white">
             {t("auctionPacks.cancelWait")}
           </button>
         </div>,

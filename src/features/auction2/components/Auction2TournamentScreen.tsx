@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { buildMatchScript, clockAt, scoreAt, type MatchScript } from '../matchSim';
 import { motion } from 'motion/react';
 import { Auction2TransferNews, Auction2TransferWindow } from './Auction2TransferWindow';
@@ -29,7 +29,10 @@ import {
 } from '../logic';
 import { paceServer } from '../pace';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
-import { CoinsNote, LeagueControls, StartsIn } from './Auction2LeagueControls';
+import { preloadSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
+import { hasMoment } from '@/features/zone-match/dark-arts/moments';
+import { SaveForShirt, WithoutShirt } from '@/features/store/shirts/SaveForShirt';
+import { CoinsNote, LEAGUE_BAR_ROOM, LeagueControls, StartsIn } from './Auction2LeagueControls';
 import type {
   Auction2ReactionKind,
   Auction2ReactionPayload,
@@ -44,12 +47,14 @@ import type {
 } from '../types';
 import { useServerNow } from '../useAuction2Match';
 import { FootballerPhoto, PositionBadge, RatingChip, SeatAvatar, SeatFigure } from './Auction2Bits';
-import { Auction2MatchView, colorOfSeat, teamOf } from './Auction2MatchView';
+import { Auction2MatchView, colorOfSeat, tacticsOf, teamOf } from './Auction2MatchView';
 import { Auction2GoalOfTournament } from './Auction2GoalOfTournament';
 import { Auction2MarketReport } from './Auction2MarketReport';
+import { ReportFlag } from '@/features/report';
 import { Auction2Podium } from './Auction2Podium';
 import { MatchPitch } from './MatchPitch';
 import { SquadOnPitch, TacticPicker, tacticLabel } from './Auction2SetupScreens';
+import { Auction2HalfTime } from './Auction2HalfTime';
 import { OpponentScout, RoundLine, RoundOverBanner, WatchFinalNote, WatchSemisNote } from './Auction2TeamTalk';
 
 interface Auction2TournamentScreenProps {
@@ -120,10 +125,10 @@ export function Auction2TournamentScreen({
   onReact,
   reactions,
 }: Auction2TournamentScreenProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   // What this manager picked here; until then, what the server says he picked (it can arrive after the screen does).
   // Kept per talk: a pick that reached the server too late must not show as the choice in the next talk.
-  const [localPick, setLocalPick] = useState<{ matchday: number; tactic: Auction2Tactic; at: number } | null>(null);
+  const [localPick, setLocalPick] = useState<{ talk: string; tactic: Auction2Tactic; at: number } | null>(null);
   const matchdays = leagueMatchdays(tournament);
   const startedAt = state.tournamentStartedAt ? Date.parse(state.tournamentStartedAt) : null;
   const replayOver = state.phase === 'finished';
@@ -139,6 +144,8 @@ export function Auction2TournamentScreen({
   const semiMs = hasSemis ? timeline.semiMs ?? timeline.matchdayMs : 0;
   // A semi-final level after ninety minutes has its shootout played out before the final.
   const semisOnPenalties = semis.some((fixture) => fixture.penalties);
+  // The break in the middle of every knockout: in real time, on top of its length.
+  const halfTimeMs = timeline.halfTimeMs ?? 0;
   const semiShootoutMs = semisOnPenalties ? timeline.shootoutMs ?? 0 : 0;
   const stage = replayOver || startedAt === null
     ? ({ kind: 'done' } as const)
@@ -154,7 +161,8 @@ export function Auction2TournamentScreen({
   // The change window pushes back everything that comes after it.
   const pausedBefore = (matchday: number) => Array.from({ length: Math.max(0, matchday - 1) }, (_, index) => changeMsAfter(timeline, index + 1, matchdays)).reduce((sum, ms) => sum + ms, 0);
   const leagueEndsAt = (startedAt ?? 0) + timeline.introMs + matchdays * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchdays + 1);
-  const finalStartsAt = leagueEndsAt + semiMs + semiShootoutMs;
+  const semiShootoutAt = leagueEndsAt + semiMs + halfTimeMs;
+  const finalStartsAt = hasSemis ? semiShootoutAt + semiShootoutMs : leagueEndsAt;
   const matchdayStartedAt = (matchday: number) => (startedAt ?? 0) + timeline.introMs + (matchday - 1) * (timeline.matchdayMs + timeline.tableMs) + pausedBefore(matchday);
   const quit = useMemo(() => new Set(state.seats.filter((seat) => seat.forfeited).map((seat) => seat.seatId)), [state.seats]);
   const table = tableAfter(tournament, completedMatchdays, [], quit);
@@ -164,18 +172,25 @@ export function Auction2TournamentScreen({
     const home = seatOf(state, fixture.homeSeatId);
     const away = seatOf(state, fixture.awaySeatId);
     return [fixture.fixtureId, buildMatchScript(
-      fixture,
+      { ...fixture, tactics: tacticsOf(fixture, home, away) },
       [teamOf(fixture, home, fixture.homeSeatId, home?.required ?? state.required), teamOf(fixture, away, fixture.awaySeatId, away?.required ?? state.required)],
-      (fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs) * speed
+      (fixture.stage === 'semi' ? timeline.semiMs ?? timeline.matchdayMs : timeline.matchdayMs) * speed,
+      { halfTime: fixture.stage === 'semi' && halfTimeMs > 0 }
     )] as const;
     // The squads are fixed once the league starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  })), [tournament, timeline.matchdayMs, timeline.semiMs, speed]);
+  })), [tournament, timeline.matchdayMs, timeline.semiMs, halfTimeMs, speed]);
   const [liveScore, setLiveScore] = useState<{ fixtureId: string; home: number; away: number } | null>(null);
   const finalId = tournament.final.fixtureId;
   const onFinalScore = useCallback((home: number, away: number) => setLiveScore((old) => (old && old.fixtureId === finalId && old.home === home && old.away === away ? old : { fixtureId: finalId, home, away })), [finalId]);
-  const changedTo = (stage.kind === 'change' && localPick?.matchday === stage.matchday && localPick.at > (tacticRefusedAt ?? 0) ? localPick.tactic : null) ?? pickedTactic;
+  const talk = stage.kind === 'change' ? `after-${stage.matchday}` : stage.kind === 'break' ? stage.round : null;
+  const changedTo = (talk !== null && localPick?.talk === talk && localPick.at > (tacticRefusedAt ?? 0) ? localPick.tactic : null) ?? pickedTactic;
   const self = selfSeat?.seatId ?? null;
+  const pick = (tactic: Auction2Tactic) => {
+    if (talk === null || !onTactic) return;
+    setLocalPick({ talk, tactic, at: Date.now() });
+    onTactic(tactic);
+  };
   // The talk after the league is for the sides that play on (the semi-finalists, or the two finalists); before a
   // league match, for every manager still in.
   const playsOn = (fixture: Auction2Fixture) => self !== null && (fixture.homeSeatId === self || fixture.awaySeatId === self);
@@ -200,21 +215,28 @@ export function Auction2TournamentScreen({
       ? stage.kind === 'table' && changeMsAfter(timeline, stage.matchday, matchdays) > 0
         ? { label: t(stage.matchday >= matchdays && !inFinal ? (hasSemis ? 'auction2.startsSemis' : 'auction2.startsFinal') : 'auction2.startsTalk'), ms: stage.remainingMs + (stage.matchday >= matchdays && !inFinal ? changeMsAfter(timeline, stage.matchday, matchdays) : 0), big: false }
         : { label: stage.matchday < matchdays ? t('auction2.startsMatchday', { n: stage.matchday + 1 }) : t(hasSemis ? 'auction2.startsSemis' : 'auction2.startsFinal'), ms: stage.remainingMs, big: true }
-      : null;
+      : stage.kind === 'break'
+        ? { label: t('auction2.startsSecondHalf'), ms: stage.remainingMs, big: true }
+        : null;
   // Only for a manager with a seat he is still in, while the league is being shown, on a server that knows how.
   const controls = state.phase === 'tournament' && selfSeat && !selfSeat.forfeited && paceServer(state) && stage.kind !== 'awards' && stage.kind !== 'done';
+  // The podium's own celebration is fetched ahead: it opens the screen after the final.
+  const titled = hasMoment(state.seats.map((seat) => seat.moments), 'auctionTitle');
+  useEffect(() => { if (titled) preloadSceneKit(); }, [titled]);
   // His league place once the league is over: final for anyone who is not playing on.
   const settledPlace = watchingFinal && self ? table.find((row) => row.seatId === self)?.position ?? null : null;
 
   return (
-    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col">
-      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pb-8 pt-14 sm:px-6 sm:pt-8 ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown ? 'max-w-5xl' : 'max-w-3xl'}`}>
-        <h1 className="text-center text-xl uppercase tracking-wide text-white sm:text-2xl" style={poppins}>
+    // (Clipped, not hidden, on a phone held sideways: the pitch of a matchday sticks while the page scrolls.)
+    <AuctionScreen glow={SCREEN_GLOW.win} className="flex flex-col sideways:overflow-clip">
+      <div className={`relative z-10 mx-auto flex w-full flex-1 flex-col gap-4 px-3 pt-14 sideways:gap-2 sideways:pt-3 sm:px-6 tall:sm:pt-8 ${controls && onReact ? LEAGUE_BAR_ROOM : 'pb-8'} ${stage.kind === 'matchday' || stage.kind === 'semis' || stage.kind === 'semiShootout' || (stage.kind === 'break' && stage.round === 'semi') || (stage.kind === 'intro' && bigTable && !marketShown) ? 'max-w-6xl' : stage.kind === 'awards' || stage.kind === 'done' ? (rankResult ? 'max-w-6xl' : 'max-w-5xl') : marketShown || stage.kind === 'break' ? 'max-w-5xl' : 'max-w-3xl'}`}>
+        <h1 className="text-center text-xl text-white sideways:text-base tall:sm:text-2xl" style={poppins}>
           {stage.kind === 'intro' && t(marketShown ? 'auction2.marketReport' : 'auction2.squadsReady')}
           {stage.kind === 'matchday' && t('auction2.matchday', { n: stage.matchday })}
           {stage.kind === 'table' && t('auction2.leagueTable')}
           {stage.kind === 'change' && (watchingFinal ? t(hasSemis ? 'auction2.watchSemisTitle' : 'auction2.watchFinalTitle') : t('auction2.changeTitle'))}
           {(stage.kind === 'semis' || stage.kind === 'semiShootout') && t('auction2.semiFinals')}
+          {stage.kind === 'break' && `${t(stage.round === 'semi' ? 'auction2.semiFinals' : 'auction2.final')} · ${t('auction2.halfTime')}`}
           {stage.kind === 'final' && t('auction2.final')}
           {stage.kind === 'shootout' && t('auction2.final')}
           {(stage.kind === 'awards' || stage.kind === 'done') && t('auction2.finalStandings')}
@@ -237,7 +259,7 @@ export function Auction2TournamentScreen({
 
         {marketShown && <Auction2MarketReport state={state} selfSeatId={self} />}
         {stage.kind === 'intro' && !marketShown && tournament.titleChances && (
-          <p className="-mt-2 text-center text-[11px] text-white/60" style={poppins}>{t('auction2.titleChanceHint')}</p>
+          <p className="-mt-2 text-center text-xs text-white/70" style={poppins}>{t('auction2.titleChanceHint')}</p>
         )}
         {stage.kind === 'intro' && !marketShown && (
           // Every manager's eleven, side by side, with the tactic they chose now revealed.
@@ -251,13 +273,13 @@ export function Auction2TournamentScreen({
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.15 }}
-                  className={`flex flex-col gap-2 rounded-3xl border p-3 ${seat.seatId === self ? 'border-brand-yellow bg-brand-yellow/10' : 'border-white/10 bg-black/30'}`}
+                  className={`flex flex-col gap-2 rounded-3xl border p-3 ${seat.seatId === self ? 'border-white bg-raised' : 'border-line bg-black/30'}`}
                 >
                   <div className="flex items-center gap-2">
                     <SeatAvatar seat={seat} size={36} selfCustomization={avatarFor(seat)} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
-                      <p className="truncate text-[11px] text-white/60" style={poppins}>
+                      <p className="truncate pb-[0.25em] -mb-[0.25em] text-sm text-white" style={poppins}>{seat.displayName}</p>
+                      <p className="truncate pb-[0.25em] -mb-[0.25em] text-xs text-white/70" style={poppins}>
                         {seat.formation ?? ''}{tactic ? ` · ${tacticLabel(t, tactic, seat.manager)}` : ''}{seat.manager ? ` · ${seat.manager.name}` : ''}
                       </p>
                     </div>
@@ -265,8 +287,8 @@ export function Auction2TournamentScreen({
                   </div>
                   {typeof tournament.titleChances?.[seat.seatId] === 'number' && (
                     // Simulated when the league started, never a result: how likely this squad is to lift the title.
-                    <div className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-2.5 py-1.5" title={t('auction2.titleChanceHint')}>
-                      <span className="text-[11px] uppercase text-white/70" style={poppins}>{t('auction2.titleChance')}</span>
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-line/30 px-2.5 py-1.5" title={t('auction2.titleChanceHint')}>
+                      <span className="text-xs text-white/70" style={poppins}>{t('auction2.titleChance')}</span>
                       <span className="text-base tabular-nums text-brand-yellow" style={poppins}>{tournament.titleChances[seat.seatId]}%</span>
                     </div>
                   )}
@@ -275,7 +297,7 @@ export function Auction2TournamentScreen({
                     ? <div className="hidden sm:block"><SquadOnPitch wide seat={seat} required={seat.required ?? state.required} /></div>
                     : <SquadOnPitch wide seat={seat} required={seat.required ?? state.required} />}
                   {team && (
-                    <p className="text-center text-[11px] tabular-nums text-white/60" style={poppins}>
+                    <p className="text-center text-xs tabular-nums text-white/70" style={poppins}>
                       GK {team.gk.toFixed(0)} · DEF {team.def.toFixed(0)} · MID {team.mid.toFixed(0)} · FWD {team.att.toFixed(0)}
                     </p>
                   )}
@@ -305,7 +327,7 @@ export function Auction2TournamentScreen({
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
               <div className="flex min-w-0 flex-col gap-4">
                 {resting && (
-                  <p className="rounded-2xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-2 text-center text-sm text-brand-yellow" style={poppins} role="status">
+                  <p className="rounded-2xl border border-raised bg-raised px-4 py-2 text-center text-sm text-white" style={poppins} role="status">
                     {t('auction2.restThisMatchday', { home: nameOf(mine.homeSeatId), away: nameOf(mine.awaySeatId) })}
                   </p>
                 )}
@@ -326,12 +348,12 @@ export function Auction2TournamentScreen({
               </div>
               {/* The league as it stands this minute, with both games counted at their current score. */}
               <aside className="flex flex-col gap-2 lg:sticky lg:top-4">
-                <p className="flex items-center gap-2 px-1 text-xs uppercase tracking-wide text-white/70" style={poppins}>
-                  <span className="size-2 animate-pulse rounded-full bg-brand-red" aria-hidden="true" />
+                <p className="flex items-center gap-2 px-1 text-xs text-white/70" style={poppins}>
+                  <span className="size-2 animate-pulse rounded-full bg-tictactoe" aria-hidden="true" />
                   {t('auction2.liveTable')}
                 </p>
                 <LeagueTable state={state} table={liveTable} selfSeatId={self} finalists form={formAfter(tournament, stage.matchday - 1)} />
-                <p className="px-1 text-[11px] text-white/50" style={poppins}>{t('auction2.finalists')}</p>
+                <p className="px-1 text-xs text-white/70" style={poppins}>{t('auction2.finalists')}</p>
                 {others.map((fixture) => (
                   <OtherMatch
                     key={fixture.fixtureId}
@@ -362,7 +384,7 @@ export function Auction2TournamentScreen({
         {stage.kind === 'table' && (() => {
           const resting = restingSeats(tournament.league.filter((fixture) => fixture.matchday === stage.matchday), seatIds);
           return resting.length > 0 && (
-            <p className="text-center text-xs text-white/60" style={poppins}>{t('auction2.restingManagers', { names: resting.map(nameOf).join(', ') })}</p>
+            <p className="text-center text-xs text-white/70" style={poppins}>{t('auction2.restingManagers', { names: resting.map(nameOf).join(', ') })}</p>
           );
         })()}
 
@@ -385,15 +407,15 @@ export function Auction2TournamentScreen({
             {state.transferWindow && stage.matchday === state.transferWindow.matchday + 1 && <Auction2TransferNews state={state} />}
             {watchingFinal && settledPlace !== null && (
               // Not in the final: his league is over and his place is known. Said outright.
-              <div className="flex flex-col items-center gap-3 rounded-3xl border border-brand-yellow/40 bg-brand-yellow/10 px-4 py-4 text-center" role="status" data-league-settled>
-                <p className="text-4xl tabular-nums text-brand-yellow" style={{ ...poppins, fontWeight: 900 }}>#{settledPlace}</p>
-                <p className="text-sm text-white/85" style={poppins}>{t('auction2.leagueSettled', { n: settledPlace })}</p>
+              <div className="flex flex-col items-center gap-3 rounded-3xl border border-raised bg-raised px-4 py-4 text-center" role="status" data-league-settled>
+                <p className="text-4xl tabular-nums text-brand-yellow" style={{ ...poppins, fontWeight: 700 }}>#{settledPlace}</p>
+                <p className="text-sm text-white" style={poppins}>{t('auction2.leagueSettled', { n: settledPlace })}</p>
               </div>
             )}
             {watchingFinal && (hasSemis ? <WatchSemisNote state={state} semis={semis} /> : <WatchFinalNote state={state} tournament={tournament} />)}
             <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-1.5">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-brand-red' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
+                <div className={`h-full rounded-full transition-[width] duration-200 ${stage.remainingMs < 3000 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${Math.min(100, (stage.remainingMs / Math.max(1, changeMsAfter(timeline, stage.matchday, matchdays))) * 100)}%` }} />
               </div>
             </div>
             <div className="grid items-start gap-4 md:grid-cols-2">
@@ -402,7 +424,7 @@ export function Auction2TournamentScreen({
                   <OpponentScout state={state} tournament={tournament} fixture={nextMatch} selfSeatId={self} completed={stage.matchday} selfCustomization={selfCustomization} />
                 )}
                 {canChange && !watchingFinal && selfSeat && onTactic && (
-                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { setLocalPick({ matchday: stage.matchday, tactic, at: Date.now() }); onTactic(tactic); }} />
+                  <TacticPicker value={changedTo ?? selfSeat.tactic ?? 'balanced'} manager={selfSeat.manager ?? null} onPick={(tactic) => { pick(tactic); }} />
                 )}
               </div>
               <LeagueTable state={state} table={table} selfSeatId={self} finalists={stage.matchday >= matchdays} through={hasSemis ? 4 : 2} form={formAfter(tournament, stage.matchday)} />
@@ -418,13 +440,15 @@ export function Auction2TournamentScreen({
             <div className="grid items-start gap-4 lg:grid-cols-2">
               {ordered.map((fixture, index) => (
                 <div key={fixture.fixtureId} className="flex min-w-0 flex-col gap-2">
-                  <p className="px-1 text-xs uppercase tracking-wide text-white/70" style={poppins}>
+                  <p className="px-1 text-xs text-white/70" style={poppins}>
                     {t('auction2.semiFinalN', { n: semis.indexOf(fixture) + 1 })}{mine === fixture ? ` · ${t('auction2.yourSemi')}` : ''}
                   </p>
                   <Auction2MatchView
                     state={state}
                     fixture={fixture}
                     stageMs={semiMs * speed}
+                    halfTimeMs={halfTimeMs}
+                    crowd={index === 0}
                     speed={speed}
                     stageStartedAt={leagueEndsAt}
                     now={now}
@@ -432,14 +456,29 @@ export function Auction2TournamentScreen({
                     selfSeatId={self}
                     selfCustomization={selfCustomization}
                     // Only a semi-final that ended level has a shootout; the other sits at full time meanwhile.
-                    shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: leagueEndsAt + semiMs, durationMs: semiShootoutMs } : null}
+                    shootout={stage.kind === 'semiShootout' && fixture.penalties ? { startedAt: semiShootoutAt, durationMs: semiShootoutMs } : null}
                     onScore={index === 0 ? (home, away) => setLiveScore((old) => (old && old.fixtureId === fixture.fixtureId && old.home === home && old.away === away ? old : { fixtureId: fixture.fixtureId, home, away })) : undefined}
                   />
                 </div>
               ))}
-              <p className="text-center text-[11px] text-white/50 lg:col-span-2" style={poppins}>{t('auction2.semiWinnersHint')}</p>
+              <p className="text-center text-xs text-white/70 lg:col-span-2" style={poppins}>{t('auction2.semiWinnersHint')}</p>
             </div>
           );
+        })()}
+
+        {stage.kind === 'break' && (() => {
+          // His own match first. Only a manager still in it has anything to choose.
+          const ties = stage.round === 'semi' ? [...semis].sort((a, b) => Number(playsOn(b)) - Number(playsOn(a))) : [tournament.final];
+          return ties.map((fixture) => (
+            <Auction2HalfTime
+              key={fixture.fixtureId}
+              state={state}
+              fixture={fixture}
+              selfSeatId={self}
+              tactic={playsOn(fixture) ? changedTo : null}
+              onTactic={playsOn(fixture) && selfSeat && !selfSeat.forfeited && onTactic ? pick : undefined}
+            />
+          ));
         })()}
 
         {(stage.kind === 'final' || stage.kind === 'shootout') && (
@@ -448,13 +487,14 @@ export function Auction2TournamentScreen({
             state={state}
             fixture={tournament.final}
             stageMs={timeline.finalMs * speed}
+            halfTimeMs={halfTimeMs}
             speed={speed}
             stageStartedAt={finalStartsAt}
             now={now}
             serverOffsetMs={serverOffsetMs}
             selfSeatId={self}
             selfCustomization={selfCustomization}
-            shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs, durationMs: timeline.shootoutMs ?? 0 } : null}
+            shootout={stage.kind === 'shootout' ? { startedAt: finalStartsAt + timeline.finalMs + halfTimeMs, durationMs: timeline.shootoutMs ?? 0 } : null}
             onScore={onFinalScore}
           />
         )}
@@ -463,13 +503,16 @@ export function Auction2TournamentScreen({
           // One closing screen: the podium, the final, the awards and the numbers. The buttons arrive when the match closes.
           <div className="flex flex-col gap-4">
             {/* A wide screen: his Elo and everybody's stand next to the podium, on screen at once. */}
-            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]' : 'grid gap-4'}>
+            <div className={rankResult ? 'grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start' : 'grid gap-4'}>
+              <div className="min-w-0">
               <Auction2Podium state={state} tournament={tournament} selfSeatId={self} selfCustomization={selfCustomization} eloDeltas={eloDeltas}
                 finished={rankResult && finished ? { ...finished, auctionPoints: null } : finished} />
-              {rankResult && <div className="flex min-w-0 flex-col gap-4 [&>*:first-child]:flex-1">{rankResult}</div>}
+              <SaveForShirt ranked={!state.friendly} paying={!finished || Boolean(finished.payoutPending)} className="mt-4" />
+              </div>
+              {rankResult && <div className="flex min-w-0 flex-col gap-4">{rankResult}</div>}
             </div>
             <CoinsNote finished={finished} friendly={Boolean(state.friendly)} />
-            <ResultOffer className="mx-auto w-full max-w-xl" />
+            <WithoutShirt ranked={!state.friendly}><ResultOffer className="mx-auto w-full max-w-xl" /></WithoutShirt>
             <FixtureCard state={state} fixture={tournament.final} minute={90} showPenalties selfSeatId={self} />
             {hasSemis && (
               <div className="grid gap-2 sm:grid-cols-2">
@@ -479,6 +522,10 @@ export function Auction2TournamentScreen({
             <Awards state={state} tournament={tournament} />
             <Auction2GoalOfTournament state={state} tournament={tournament} />
             <TournamentNumbers state={state} tournament={tournament} selfSeatId={self} />
+            {selfSeat && (
+              <ReportFlag target={{ game: 'auction', place: 'match', context: state.matchId }} locale={locale} className="mx-auto text-white"
+                items={Object.values(selfSeat.squad).flat().filter((footballer) => !footballer.academy).map((footballer) => ({ refId: footballer.id, label: footballer.name }))} />
+            )}
             {stage.kind === 'done' && (
               <div className="sticky bottom-3 z-20 flex flex-col gap-2 sm:flex-row">
                 <AuctionPrimaryButton disabled={rematchStatus === 'pending'} onClick={onPlayAgain}>
@@ -541,15 +588,15 @@ function OtherMatch({ state, fixture, score, script, pitch = true, elapsedMs, sp
     : undefined;
   const dot = (seatId: string) => <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, seatId) }} aria-hidden="true" />;
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white" style={poppins}>
-      <span className="flex w-full items-center justify-between text-[10px] uppercase text-white/50">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-black/30 px-3 py-2 text-xs text-white" style={poppins}>
+      <span className="flex w-full items-center justify-between text-xs text-white/70">
         <span>{t('auction2.otherMatch')}</span>
         {clock && <span className="tabular-nums">{clock.fullTime ? t('auction2.fullTime') : clock.extra ? `${Math.floor(clock.minute)}+${clock.extra}'` : `${Math.floor(clock.minute)}'`}</span>}
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5"><span className="truncate">{seatOf(state, fixture.homeSeatId)?.displayName}</span>{dot(fixture.homeSeatId)}</span>
-      <span className="scoreline shrink-0 rounded-md bg-white/10 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
+      <span className="scoreline shrink-0 rounded-md bg-line/50 px-2 py-0.5 tabular-nums">{score.home} – {score.away}</span>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{dot(fixture.awaySeatId)}<span className="truncate">{seatOf(state, fixture.awaySeatId)?.displayName}</span></span>
-      {last && <span className="w-full truncate text-center text-[10px] text-white/50">{last.minute}&apos; {last.scorerName}</span>}
+      {last && <span className="w-full truncate text-center text-xs text-white/70">{last.minute}&apos; {last.scorerName}</span>}
       {script && pitch && <MatchPitch script={script} colors={colors} getElapsedMs={getElapsedMs} className="mt-1 w-full" />}
     </div>
   );
@@ -564,11 +611,11 @@ function MatchNote({ state, tournament, fixture, quit }: { state: Auction2State;
   if (!first && !finalOnTheLine(tournament, fixture, quit)) return null;
   return (
     <>
-      {finalOnTheLine(tournament, fixture, quit) && <span className="block uppercase">{t('auction2.finalOnTheLine')}</span>}
+      {finalOnTheLine(tournament, fixture, quit) && <span className="block">{t('auction2.finalOnTheLine')}</span>}
       {first && (
         <span className="block">
           {loser ? t('auction2.rematchRevenge', { name: name(loser) }) : t('auction2.rematchDecider')}
-          <span className="text-white/50"> · {t('auction2.firstMeeting')}: {name(first.homeSeatId)} {first.homeGoals}–{first.awayGoals} {name(first.awaySeatId)}</span>
+          <span className="text-white/70"> · {t('auction2.firstMeeting')}: {name(first.homeSeatId)} {first.homeGoals}–{first.awayGoals} {name(first.awaySeatId)}</span>
         </span>
       )}
     </>
@@ -584,12 +631,12 @@ function TournamentNumbers({ state, tournament, selfSeatId }: { state: Auction2S
   const players = tournament.awards?.players ?? [];
   const top = (value: (row: Auction2AwardRow) => number) => [...players].filter((row) => value(row) > 0).sort((a, b) => value(b) - value(a) || b.averageRating - a.averageRating).slice(0, 5);
   const list = (title: string, rows: Auction2AwardRow[], value: (row: Auction2AwardRow) => string) => rows.length > 0 && (
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
-      <p className="mb-1.5 text-[10px] uppercase tracking-wide text-brand-yellow">{title}</p>
+    <div className="rounded-2xl bg-black/30 p-3">
+      <p className="mb-1.5 text-xs text-brand-yellow">{title}</p>
       <ol className="flex flex-col gap-1">
         {rows.map((row, index) => (
           <li key={row.footballerId} className="flex items-center gap-2 text-xs text-white">
-            <span className="w-4 shrink-0 tabular-nums text-white/50">{index + 1}</span>
+            <span className="w-4 shrink-0 tabular-nums text-white/70">{index + 1}</span>
             <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, row.seatId) }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{row.name}</span>
             <span className="shrink-0 tabular-nums">{value(row)}</span>
@@ -599,8 +646,8 @@ function TournamentNumbers({ state, tournament, selfSeatId }: { state: Auction2S
     </div>
   );
   const fact = (label: string, value: string) => (
-    <div className="rounded-2xl border border-white/10 bg-black/30 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wide text-white/50">{label}</p>
+    <div className="rounded-2xl bg-black/30 px-3 py-2">
+      <p className="text-xs text-white/70">{label}</p>
       <p className="truncate text-sm text-white">{value}</p>
     </div>
   );
@@ -617,24 +664,24 @@ function TournamentNumbers({ state, tournament, selfSeatId }: { state: Auction2S
   ];
   return (
     <section className="flex flex-col gap-2" style={poppins}>
-      <h2 className="text-center text-sm uppercase tracking-wide text-white">{t('auction2.tournamentStats')}</h2>
+      <h2 className="text-center text-sm text-white">{t('auction2.tournamentStats')}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {fact(t('auction2.statTotalGoals'), `${numbers.totalGoals}`)}
         {fact(t('auction2.statGoalsPerMatch'), (numbers.matches ? numbers.totalGoals / numbers.matches : 0).toFixed(1))}
         {fact(t('auction2.statBiggestWin'), scoreline(numbers.biggestWin))}
         {fact(t('auction2.statMostGoalsMatch'), scoreline(numbers.mostGoals))}
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/30">
+      <div className="overflow-x-auto rounded-2xl bg-black/30">
         <table className="w-full min-w-[520px] text-left text-xs text-white">
           <thead>
-            <tr className="text-[9px] uppercase text-white/50">
+            <tr className="text-xs text-white/70">
               <th scope="col" className="px-3 py-2 font-normal">{t('auction2.manager')}</th>
               {columns.map(([label]) => <th key={label} scope="col" className="px-1.5 py-2 text-right font-normal leading-tight">{label}</th>)}
             </tr>
           </thead>
           <tbody>
             {numbers.teams.map((row) => (
-              <tr key={row.seatId} className={`border-t border-white/5 ${row.seatId === selfSeatId ? 'bg-brand-yellow/10' : ''}`}>
+              <tr key={row.seatId} className={`border-t border-line ${row.seatId === selfSeatId ? 'bg-brand-yellow/10' : ''}`}>
                 <td className="max-w-28 truncate px-3 py-2">{nameOf(row.seatId)}</td>
                 {columns.map(([label, value]) => <td key={label} className="px-1.5 py-2 text-right tabular-nums">{value(row)}</td>)}
               </tr>
@@ -668,18 +715,18 @@ function Awards({ state, tournament }: { state: Auction2State; tournament: Aucti
         initial={{ opacity: 0, y: 18, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.9 + index * 0.3 }}
-        className="flex flex-col items-center gap-1.5 rounded-2xl border border-brand-yellow/30 bg-gradient-to-b from-brand-yellow/15 to-black/40 px-2 pb-3 pt-3 text-center"
+        className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface px-2 pb-3 pt-3 text-center"
         style={poppins}
       >
-        <p className="text-[10px] uppercase leading-tight tracking-wide text-brand-yellow">{label}</p>
+        <p className="text-xs leading-tight text-brand-yellow">{label}</p>
         <div className="relative">
           {player
             ? <FootballerPhoto footballer={player} size={72} className="ring-2 ring-brand-yellow/60" />
-            : <span className="block size-[72px] rounded-full bg-white/10" />}
+            : <span className="block size-[72px] rounded-full bg-line/50" />}
           <span className="absolute -bottom-1 -right-1"><PositionBadge position={row.positionGroup} small /></span>
         </div>
         <p className="max-w-full truncate text-sm text-white">{row.name}</p>
-        <p className="flex max-w-full items-center gap-1.5 text-[11px] text-white/60">
+        <p className="flex max-w-full items-center gap-1.5 text-xs text-white/70">
           <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colorOfSeat(state, row.seatId) }} aria-hidden="true" />
           <span className="truncate">{seatOf(state, row.seatId)?.displayName}</span>
         </p>
@@ -719,20 +766,20 @@ function FixtureCard({
   const fullTime = minute >= 90;
   const goals = fixture.goals.filter((goal) => goal.minute <= minute);
   const name = (seatId: string, fallback: string | undefined) => (
-    <span className={`min-w-0 flex-1 truncate ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'} ${big ? 'text-base sm:text-lg' : 'text-sm'}`} style={poppins}>
+    <span className={`min-w-0 flex-1 truncate pb-[0.25em] -mb-[0.25em] ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'} ${big ? 'text-base sm:text-lg' : 'text-sm'}`} style={poppins}>
       {fallback ?? ''}
     </span>
   );
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
+    <div className="rounded-2xl bg-black/40 p-4">
       <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 justify-end text-right">{name(fixture.homeSeatId, home?.displayName)}</span>
-        <span className={`scoreline shrink-0 rounded-xl bg-white/10 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
+        <span className={`scoreline shrink-0 rounded-xl bg-line/50 px-3 py-1 tabular-nums text-white ${big ? 'text-3xl' : 'text-xl'}`} style={poppins} aria-live="polite">
           {score.home} – {score.away}
         </span>
         <span className="flex min-w-0 flex-1">{name(fixture.awaySeatId, away?.displayName)}</span>
       </div>
-      <p className="mt-2 text-center text-[11px] uppercase tabular-nums text-white/50" style={poppins}>
+      <p className="mt-2 text-center text-xs tabular-nums text-white/70" style={poppins}>
         {fullTime ? t('auction2.fullTime') : `${minute}'`}
         {fullTime && showPenalties && fixture.penalties && (
           <span className="ml-2 text-brand-yellow">
@@ -744,7 +791,7 @@ function FixtureCard({
         {goals.map((goal) => (
           <li
             key={`${goal.minute}-${goal.seatId}`}
-            className={`flex text-[11px] text-white/70 ${goal.seatId === fixture.homeSeatId ? 'justify-start' : 'justify-end'}`}
+            className={`flex text-xs text-white/70 ${goal.seatId === fixture.homeSeatId ? 'justify-start' : 'justify-end'}`}
             style={poppins}
           >
             {goal.minute}&apos; {goal.scorerName}
@@ -778,43 +825,43 @@ function LeagueTable({
   const columns = 'grid grid-cols-[2.5rem_minmax(0,1fr)_1.75rem_2.25rem_2.5rem] items-center gap-2';
   return (
     <div role="table" style={poppins}>
-      <div role="row" className={`${columns} px-3 pb-2 text-[10px] font-black uppercase text-white/45`}>
+      <div role="row" className={`${columns} px-3 pb-2 text-xs font-black text-white/50`}>
         <span role="columnheader" className="text-center">#</span>
         <span role="columnheader">{t('auction2.manager')}{form ? ` · ${t('auction2.form')}` : ''}</span>
         <span role="columnheader" className="text-center">{t('auction2.played')}</span>
         <span role="columnheader" className="text-center">{t('auction2.goalDifference')}</span>
         <span role="columnheader" className="text-center">{t('auction2.points')}</span>
       </div>
-      <div className="overflow-hidden rounded-[10px] border-2 border-brand-green">
-        <div className="divide-y divide-brand-green/25">
+      <div className="overflow-hidden rounded-xl bg-surface">
+        <div className="divide-y divide-line">
           {table.map((row) => {
             const seat = seatOf(state, row.seatId);
             const difference = row.goalsFor - row.goalsAgainst;
             const mine = row.seatId === selfSeatId;
             const through = finalists && row.position <= places;
             const results = (form?.[row.seatId] ?? []).slice(-5);
-            const text = finalists && !through ? 'text-white/50' : 'text-white';
+            const text = finalists && !through ? 'text-white/70' : 'text-white';
             return (
               <motion.div
                 key={row.seatId}
                 role="row"
                 layout
                 transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-brand-green' : ''}`}
+                className={`relative ${columns} px-3 py-2 ${mine ? 'bg-raised' : ''}`}
               >
                 {/* Through to the final: a yellow bar on the left. The others' text fades; their figures and form stay clear. */}
                 {through && <span className="absolute inset-y-2 left-1 w-1 rounded-full bg-brand-yellow" aria-hidden="true" />}
-                <span role="cell" className={`text-center text-xl tabular-nums ${text}`} style={{ ...poppins, fontWeight: 900 }}>#{row.position}</span>
+                <span role="cell" className={`text-center text-xl tabular-nums ${text}`} style={{ ...poppins, fontWeight: 700 }}>#{row.position}</span>
                 <span role="cell" className="flex min-w-0 items-center gap-2.5">
                   {seat && <SeatFigure small seat={seat} />}
                   <span className="flex min-w-0 flex-col gap-1.5">
-                    <span className={`truncate text-sm uppercase ${text}`} style={{ ...poppins, fontWeight: 900 }}>{seat?.displayName ?? ''}</span>
+                    <span className={`truncate pb-[0.25em] -mb-[0.25em] text-sm ${text}`} style={{ ...poppins, fontWeight: 700 }}>{seat?.displayName ?? ''}</span>
                     {form && (
                       <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={results.join(' ') || undefined}>
                         {results.map((result, index) => (
                           <span
                             key={index}
-                            className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-brand-red'}`}
+                            className={`size-2.5 shrink-0 rounded-full ${result === 'W' ? 'bg-brand-green' : result === 'D' ? 'bg-white/45' : 'bg-tictactoe'}`}
                           />
                         ))}
                       </span>
@@ -823,7 +870,7 @@ function LeagueTable({
                 </span>
                 <span role="cell" className={`text-center text-sm tabular-nums ${text}`}>{row.played}</span>
                 <span role="cell" className={`text-center text-sm tabular-nums ${text}`}>{difference > 0 ? `+${difference}` : difference}</span>
-                <span role="cell" className={`text-center text-lg tabular-nums ${text}`} style={{ ...poppins, fontWeight: 900 }}>{row.points}</span>
+                <span role="cell" className={`text-center text-lg tabular-nums ${text}`} style={{ ...poppins, fontWeight: 700 }}>{row.points}</span>
               </motion.div>
             );
           })}

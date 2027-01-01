@@ -65,13 +65,13 @@ export function OptionBook() {
     <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 md:px-8 md:pt-8">
       <header className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <div className="font-poppins text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">My album · Season 3</div>
-          <div className="mt-1 font-poppins text-[30px] font-extrabold leading-none tabular-nums text-white md:text-[40px]">{countOwned(data.items)}<span className="text-white/30"> / {data.items.length}</span>
-            {albumC && <span className="mt-1.5 block font-poppins text-[12px] font-bold tabular-nums text-white/45 md:ml-3 md:mt-0 md:inline md:align-middle">+ stickers {albumC.have} / {albumC.total}</span>}</div>
+          <div className="font-poppins text-xs font-bold text-white/70">My album · Season 3</div>
+          <div className="mt-1 font-poppins text-3xl font-extrabold leading-none tabular-nums text-white md:text-4xl">{countOwned(data.items)}<span className="text-white/50"> / {data.items.length}</span>
+            {albumC && <span className="mt-1.5 block font-poppins text-xs font-bold tabular-nums text-white/50 md:ml-3 md:mt-0 md:inline md:align-middle">+ stickers {albumC.have} / {albumC.total}</span>}</div>
         </div>
         <div className="flex items-center gap-2">
           <Flip dir="left" disabled={first === 0} onClick={() => go(-1)} />
-          <span className="min-w-[48px] text-center font-poppins text-[12px] font-bold tabular-nums text-white/55">{first + 1}{step === 2 && first + 1 < chapters.length ? `–${first + 2}` : ""} / {chapters.length}</span>
+          <span className="min-w-[48px] text-center font-poppins text-xs font-bold tabular-nums text-white/70">{first + 1}{step === 2 && first + 1 < chapters.length ? `–${first + 2}` : ""} / {chapters.length}</span>
           <Flip dir="right" disabled={first + step >= chapters.length} onClick={() => go(1)} />
         </div>
       </header>
@@ -82,7 +82,7 @@ export function OptionBook() {
           const c = ch.kind === "items" ? { have: countOwned(ch.items), total: ch.items.length } : albumCount(data.album!, [ch.page]);
           return (
             <button key={ch.id} type="button" onClick={() => setAt(i)} aria-current={on || undefined}
-              className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 font-poppins text-[11.5px] font-bold transition-colors", on ? "text-white" : "text-white/55 hover:text-white")}
+              className={cn("flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 font-poppins text-xs font-bold transition-colors", on ? "text-white" : "text-white/70 hover:text-white")}
               style={{ background: on ? ch.color : "rgba(255,255,255,0.05)" }}>
               {ch.kind === "panini" && <span className="size-1.5 rounded-full" style={{ background: ch.color }} />}
               <span className="whitespace-nowrap">{ch.kind === "panini" ? ch.page.code : ch.name}</span>
@@ -92,7 +92,7 @@ export function OptionBook() {
         })}
       </nav>
 
-      <div className="relative grid overflow-hidden rounded-[14px] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] lg:grid-cols-2" data-book-spread>
+      <div className="relative grid overflow-hidden rounded-xl lg:grid-cols-2" data-book-spread>
         {showing.map((ch, i) => (
           <Page key={ch.id} ch={ch} no={first + i + 1} startNo={startNo.get(ch.id) ?? 1} side={i === 0 ? "left" : "right"} />
         ))}
@@ -105,7 +105,7 @@ export function OptionBook() {
 function Flip({ dir, disabled, onClick }: { dir: "left" | "right"; disabled: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={dir === "left" ? "Previous page" : "Next page"}
-      className="flex size-10 items-center justify-center rounded-full bg-white/[0.08] text-white transition-colors hover:bg-white/[0.14] disabled:opacity-30">
+      className="flex size-10 items-center justify-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 disabled:opacity-30">
       <ChevronIcon dir={dir} className="size-4" />
     </button>
   );
@@ -116,14 +116,14 @@ function Page({ ch, no, startNo, side }: { ch: Chapter; no: number; startNo: num
   const count = ch.kind === "items" ? { have: countOwned(ch.items), total: ch.items.length } : albumCount(data.album!, [ch.page]);
   return (
     <section className="relative min-h-[520px] px-4 pb-10 pt-5 md:px-7 md:pt-7" data-book-page={ch.id}
-      style={{ background: `${HALFTONE}, linear-gradient(170deg, ${ch.color} 0%, color-mix(in srgb, ${ch.color} 45%, #071013) 100%)` }}>
+      style={{ background: `${HALFTONE}, linear-gradient(170deg, ${ch.color} 0%, color-mix(in srgb, ${ch.color} 45%, #03101F) 100%)` }}>
       <header className="mb-5 flex items-center gap-3">
-        <span className="font-poppins text-[44px] font-extrabold leading-none text-transparent md:text-[56px]" style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.45)" }}>{String(no).padStart(2, "0")}</span>
+        <span className="font-poppins text-4xl font-extrabold leading-none text-transparent md:text-6xl" style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.45)" }}>{String(no).padStart(2, "0")}</span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-poppins text-[18px] font-extrabold uppercase leading-tight text-white md:text-[22px]">{ch.name}</h2>
+          <h2 className="truncate font-poppins text-xl font-extrabold leading-tight text-white md:text-xl">{ch.name}</h2>
           <div className="mt-1.5 flex items-center gap-2">
             <Bar value={count.have} target={count.total} color="#FFFFFF" track="rgba(0,0,0,0.25)" className="h-1 w-24" />
-            <span className="font-poppins text-[11px] font-bold tabular-nums text-white/70">{count.have} / {count.total}</span>
+            <span className="font-poppins text-xs font-bold tabular-nums text-white/70">{count.have} / {count.total}</span>
           </div>
         </div>
       </header>
@@ -136,12 +136,12 @@ function Page({ ch, no, startNo, side }: { ch: Chapter; no: number; startNo: num
           {ch.page.stickers.map((s, i) => (
             <div key={s.num} className="relative">
               <StickerTap page={ch.page} sticker={s} owned={data.album!.owned.has(s.num)} tilt={data.album!.owned.has(s.num) ? tiltOf(s.num) : 0} />
-              <span className="pointer-events-none absolute -bottom-4 left-0 font-poppins text-[9px] font-bold tabular-nums text-white/40">{startNo + i}</span>
+              <span className="pointer-events-none absolute -bottom-4 left-0 font-poppins text-xs font-bold tabular-nums text-white/50">{startNo + i}</span>
             </div>
           ))}
         </div>
       )}
-      <span className={cn("absolute bottom-3 font-poppins text-[11px] font-bold tabular-nums text-white/35", side === "left" ? "left-5" : "right-5")}>{no}</span>
+      <span className={cn("absolute bottom-3 font-poppins text-xs font-bold tabular-nums text-white/50", side === "left" ? "left-5" : "right-5")}>{no}</span>
     </section>
   );
 }
@@ -164,20 +164,20 @@ const STICKER_BG: Record<string, string> = {
 function Space({ c, no, wide }: { c: Collectible; no: number; wide?: boolean }) {
   const p = c.progress;
   return (
-    <Tap c={c} className={cn("relative rounded-[6px]", wide ? "aspect-[5/3]" : "aspect-[4/5]")}>
-      <span className="absolute inset-0 rounded-[6px] border-[1.5px] border-dashed border-white/20 bg-black/15" />
-      <span className="absolute left-1.5 top-1 z-[2] font-poppins text-[10px] font-bold tabular-nums text-white/45">{no}</span>
+    <Tap c={c} className={cn("relative rounded-lg", wide ? "aspect-[5/3]" : "aspect-[4/5]")}>
+      <span className="absolute inset-0 rounded-lg border-[1.5px] border-dashed border-line bg-black/15" />
+      <span className="absolute left-1.5 top-1 z-[2] font-poppins text-xs font-bold tabular-nums text-white/50">{no}</span>
       {c.owned ? (
-        <span className={cn("absolute -inset-[3px] overflow-hidden rounded-[6px] border-[3px] shadow-[0_6px_14px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-[1.04]", c.iconic ? "border-[#E9C85B]" : "border-white")}
+        <span className={cn("absolute -inset-[3px] overflow-hidden rounded-lg border-[3px] transition-transform duration-200 group-hover:scale-[1.04]", c.iconic ? "border-[#E9C85B]" : "border-white")}
           style={{ transform: `rotate(${tiltOf(c.key)}deg)`, background: STICKER_BG[c.entry.rarity ?? "common"] ?? STICKER_BG.common }}>
           <span className="absolute inset-[6%]"><Thing c={c} sealSize={40} /></span>
           {c.iconic && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,236,160,0.35)_45%,rgba(160,255,230,0.2)_52%,transparent_66%)] mix-blend-screen" />}
-          <span className="absolute bottom-1 right-1.5 font-poppins text-[9px] font-extrabold tabular-nums text-white/70">{no}</span>
+          <span className="absolute bottom-1 right-1.5 font-poppins text-xs font-extrabold tabular-nums text-white/70">{no}</span>
         </span>
       ) : (
         <>
           <span className="absolute inset-[12%]"><Thing c={c} lock="ghost" sealSize={36} /></span>
-          {c.iconic && <span className="absolute right-1.5 top-1 font-poppins text-[8.5px] font-extrabold uppercase tracking-wide text-[#E9C85B]/80">Iconic</span>}
+          {c.iconic && <span className="absolute right-1.5 top-1 font-poppins text-xs font-extrabold text-[#E9C85B]/80">Iconic</span>}
           {p && <Bar value={p.value} target={p.target} color="#FFFFFF" track="rgba(0,0,0,0.3)" className="absolute inset-x-2 bottom-2 h-1" />}
         </>
       )}
@@ -187,18 +187,18 @@ function Space({ c, no, wide }: { c: Collectible; no: number; wide?: boolean }) 
 
 function TitleSpace({ c, no }: { c: Collectible; no: number }) {
   return (
-    <Tap c={c} className="relative h-[62px] rounded-[6px]">
-      <span className="absolute inset-0 rounded-[6px] border-[1.5px] border-dashed border-white/20 bg-black/15" />
-      <span className="absolute left-1.5 top-1 font-poppins text-[9px] font-bold tabular-nums text-white/40">{no}</span>
+    <Tap c={c} className="relative h-[62px] rounded-lg">
+      <span className="absolute inset-0 rounded-lg border-[1.5px] border-dashed border-line bg-black/15" />
+      <span className="absolute left-1.5 top-1 font-poppins text-xs font-bold tabular-nums text-white/50">{no}</span>
       {c.owned ? (
-        <span className="absolute -inset-[3px] flex items-center gap-2 rounded-[6px] border-[3px] border-white bg-[linear-gradient(160deg,#4A3D10,#141208)] px-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.45)]" style={{ transform: `rotate(${tiltOf(c.key) / 2}deg)` }}>
+        <span className="absolute -inset-[3px] flex items-center gap-2 rounded-lg border-[3px] border-white bg-[linear-gradient(160deg,#4A3D10,#141208)] px-2.5" style={{ transform: `rotate(${tiltOf(c.key) / 2}deg)` }}>
           <Seal c={c} size={20} />
-          <span className="line-clamp-2 font-poppins text-[11px] font-extrabold uppercase leading-tight text-[#F6E7B4]">{c.name}</span>
+          <span className="line-clamp-2 font-poppins text-xs font-extrabold leading-tight text-[#F6E7B4]">{c.name}</span>
         </span>
       ) : (
         <span className="absolute inset-0 flex items-center gap-2 px-3 pt-1 opacity-50">
           <Seal c={c} size={16} />
-          <span className="line-clamp-2 font-poppins text-[10.5px] font-bold uppercase leading-tight text-white/45">{c.name}</span>
+          <span className="line-clamp-2 font-poppins text-xs font-bold leading-tight text-white/50">{c.name}</span>
         </span>
       )}
     </Tap>

@@ -20,6 +20,7 @@ import {
   type CosmeticKind,
 } from "@/features/play-redesign/cosmetics/locker";
 import { STADIUMS } from "@/features/stadiums/catalog";
+import { shirtName, STAR_PACKS, starName } from "@/features/star-packs/catalog";
 import { EMOTE_SETS, EMOTE_TEXT } from "@/features/emotes/emotes";
 import { darkArtName } from "@/features/zone-match/dark-arts/names";
 import { TOXIC_SHELF, TOXIC_SHELF_IDS } from "../toxic/catalog";
@@ -31,6 +32,7 @@ import type { ItemRarity } from "../rarity";
  */
 export const STORE_SECTION_TITLE = {
   coins: "store.coinsTitle",
+  "star-outfits": "starPacks.title",
   "toxic-celebrations": "cosmetics.celebrationsTitle",
   "toxic-emotes": "emotes.title",
   frames: "wlRewards.framesTab",
@@ -172,6 +174,16 @@ export function stadiumEntries(tr: StoreTranslators): StoreSearchEntry[] {
     key: `stadium:${s.id}`,
     terms: [s.name],
     attrs: [...both(tr, "store.stadiumsTitle"), ...rarityWords(tr, s.rarity)],
+  }));
+}
+
+/** The star outfits by the name on their card; their shirts ("Barcelona 10") and what they are find them too. */
+export function starOutfitEntries(tr: StoreTranslators, locale = "en"): StoreSearchEntry[] {
+  return STAR_PACKS.map((pack) => ({
+    section: "star-outfits" as const,
+    key: pack.id,
+    terms: [...new Set([starName(pack, locale), starName(pack, "en")])],
+    attrs: [...new Set([...both(tr, "starPacks.title"), ...pack.shirts.flatMap((_, i) => [shirtName(pack, i, locale), shirtName(pack, i, "en")])])],
   }));
 }
 

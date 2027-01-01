@@ -10,7 +10,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { Wifi } from 'lucide-react';
 import { motion } from 'motion/react';
-import backgroundAssets from '@/lib/app-background-assets.json';
 import { CountryFlag } from '@/components/CountryFlag';
 import type { ShowdownScreen } from '@/components/ShowdownScreen';
 import { useHideRank } from '@/contexts/HideRankContext';
@@ -27,7 +26,7 @@ import type { FrameRef } from '@/features/flair/FlairFrame';
 import { PlayerTitle } from '@/features/flair/PlayerTitle';
 import { METAL as FRAME_METAL } from '@/features/flair/art/flatFrames';
 import { TIERS, seasonMetal, type Tier } from '@/features/flair/catalog';
-import { clubOf } from '@/features/leaderboard/boards';
+import { useBoardClub } from '@/hooks/useClub';
 import { onlineCopy } from '@/features/online-kit/copy';
 import { BoardBadge } from '@/features/leaderboard/components/BoardBadge';
 import { HZ } from '@/features/stadiums/art/kit';
@@ -113,7 +112,7 @@ export interface Side {
   /** The rating's unit ("Elo"). */
   unit: string;
   flag: string | null;
-  club: ReturnType<typeof clubOf>;
+  club: ReturnType<typeof useBoardClub>;
   clubId: string | null;
   award: AwardDef | null;
   badges: NonNullable<ShowdownLoadout['badges']>;
@@ -187,6 +186,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
   // The game alone: "Quiz Match · Ranked" → "Quiz Match".
   const game = mode?.split(' · ')[0];
   const clubId = info.favoriteClub ?? null;
+  const club = useBoardClub(clubId);
   return {
     side,
     name: info.username,
@@ -199,7 +199,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
     ...(info.karma ? { karma: info.karma } : {}),
     unit: onlineCopy(locale).result.rp,
     flag: normalizeCountryCode(info.countryCode ?? info.country),
-    club: clubOf(clubId),
+    club,
     clubId,
     award: specialAward(loadout.special),
     badges: (loadout.badges ?? []).slice(0, 3),
@@ -219,7 +219,7 @@ export function useSide(info: PlayerInfo, loadout: ShowdownLoadout, side: 'you' 
 
 /* ── slots ───────────────────────────────────────────────────────────── */
 
-const pillCls = 'inline-flex shrink-0 items-center rounded-full font-poppins font-semibold uppercase tabular-nums leading-none whitespace-nowrap';
+const pillCls = 'inline-flex shrink-0 items-center rounded-full font-poppins font-semibold tabular-nums leading-none whitespace-nowrap';
 
 /**
  * Name and flag. With `min`, the name shrinks from `size` toward `min` to fit its row (a long name at full width)
@@ -246,9 +246,9 @@ export function NameSlot({ s, size, min, flag = true, ink, className }: { s: Sid
   const f = min === undefined ? size : Math.min(fit, size);
   return (
     <span ref={wrap} className={cn('relative flex min-w-0 max-w-full items-center', className)} style={{ gap: f * 0.32 }} data-showdown-name-slot>
-      {min !== undefined && <span className="pointer-events-none invisible absolute left-0 top-0 size-0 overflow-hidden" aria-hidden><span ref={probe} className="block w-max whitespace-nowrap font-poppins font-bold uppercase leading-none" style={{ fontSize: size }}>{s.name}</span></span>}
+      {min !== undefined && <span className="pointer-events-none invisible absolute left-0 top-0 size-0 overflow-hidden" aria-hidden><span ref={probe} className="block w-max whitespace-nowrap font-poppins font-bold leading-none" style={{ fontSize: size }}>{s.name}</span></span>}
       {flag && s.flag && <CountryFlag code={s.flag} className="shrink-0 overflow-hidden rounded-[3px]" style={{ fontSize: f * 0.72 }} />}
-      <span className="min-w-0 truncate font-poppins font-bold uppercase leading-none" style={{ fontSize: f, color: ink ?? '#FFFFFF' }} title={s.name} data-showdown-name>{s.name}</span>
+      <span className="min-w-0 truncate font-poppins font-bold leading-none" style={{ fontSize: f, color: ink ?? '#FFFFFF' }} title={s.name} data-showdown-name>{s.name}</span>
     </span>
   );
 }
@@ -265,7 +265,7 @@ export function ClubSlot({ s, size, crest = true }: { s: Side; size: number; cre
   return (
     <span className="flex min-w-0 items-center" style={{ gap: size * 0.45 }} data-showdown-club={s.club?.id ?? 'none'}>
       {crest && s.club && <span className="flex shrink-0 items-center justify-center" style={{ width: size * 1.4, height: size * 1.4 }}><BoardBadge kind="club" value={s.club?.id ?? ''} className="size-full" /></span>}
-      {s.club && <span className="min-w-0 truncate font-poppins font-semibold leading-none text-white/80" style={{ fontSize: size }}>{s.club.label}</span>}
+      {s.club && <span className="min-w-0 truncate font-poppins font-semibold leading-none text-white/70" style={{ fontSize: size }}>{s.club.label}</span>}
     </span>
   );
 }
@@ -282,12 +282,12 @@ export const WEAVE = 'repeating-linear-gradient(0deg, rgba(120,98,60,0.13) 0 1px
 
 /** One special award: completion as a stitched fabric tag (its family's woven tag), results as a metal plaque. */
 export function SpecialChip({ award, h, text }: { award: AwardDef; h: number; text: number }) {
-  const pill = 'inline-flex max-w-full items-center font-poppins font-extrabold uppercase leading-none tracking-wide whitespace-nowrap';
+  const pill = 'inline-flex max-w-full items-center font-poppins font-extrabold leading-none whitespace-nowrap';
   if (isCompletion(award)) {
     const t = h - 8;
     return (
-      <span className={cn(pill, 'relative gap-1.5 rounded-[3px] pl-1.5 pr-2.5 text-[#13234F]')} style={{ height: h, fontSize: text, background: '#F3EBD6', backgroundImage: WEAVE }} data-showdown-special={award.id} data-chip="fabric">
-        <span aria-hidden className="pointer-events-none absolute inset-[2.5px] rounded-[2px] border border-dashed border-[#13234F]/45" />
+      <span className={cn(pill, 'relative gap-1.5 rounded-[3px] pl-1.5 pr-2.5 text-[#0D2A4A]')} style={{ height: h, fontSize: text, background: '#F3EBD6', backgroundImage: WEAVE }} data-showdown-special={award.id} data-chip="fabric">
+        <span aria-hidden className="pointer-events-none absolute inset-[2.5px] rounded-[2px] border border-dashed border-[#0D2A4A]/45" />
         <span className="relative shrink-0" style={{ width: (t * 40) / 26, height: t }}><WovenTag family={tagFamily(award)} className="block size-full" /></span>
         <span className="relative min-w-0 truncate">{specialLabel(award)}</span>
       </span>
@@ -379,7 +379,7 @@ export function TierPill({ s, h, align = 'start' }: { s: Side; h: number; align?
         {steps.map((t, i) => <span key={i} className={pill} style={style}>{t}</span>)}
       </span>
       <span className={cn(pill, 'min-w-0 max-w-full')} style={shrink < 1 ? { ...style, fontSize: rankFont(h) * shrink } : style} data-showdown-rp data-rank-step={step}>{steps[step]}</span>
-      {split ? <span className={cn(pillCls, 'max-w-full border border-brand-yellow/70 bg-surface-page/80 px-2.5 text-brand-yellow')} style={style} data-showdown-elo>{rp}</span>
+      {split ? <span className={cn(pillCls, 'max-w-full border border-line bg-surface-page/80 px-2.5 text-brand-yellow')} style={style} data-showdown-elo>{rp}</span>
         : two && <span style={{ height: h }} aria-hidden />}
     </span>
   );
@@ -441,7 +441,7 @@ export function Fig({ s, mirror = false, className, style }: { s: Pick<Side, 'si
 
 /** The ground shadow under a standing figure. */
 export function Shadow({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('absolute rounded-[50%] bg-black/30', className)} />;
+  return <div aria-hidden className={cn('absolute rounded-full bg-black/30', className)} />;
 }
 
 const cardPct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
@@ -592,16 +592,9 @@ export function Grass({ night, className, style }: { night: boolean; className?:
 /** Phone layout below 720 px of the showdown's own width, or in a tall narrow box. */
 export const layoutFor = (w: number, h: number): Layout => (w < 720 || w / Math.max(1, h) < 0.75 ? 'vertical' : 'horizontal');
 
-/** The app's own background (AppShellPageChrome's two layers), inside the showdown's box rather than fixed. */
+/** The app's own background (AppShellPageChrome), inside the showdown's box rather than fixed. */
 export function AppBackground() {
-  return (
-    <>
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt bg-[url('/assets/bg-pattern.webp')] bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `image-set(url('${backgroundAssets.patternAvif}') type('image/avif'), url('/assets/bg-pattern.webp') type('image/webp'))` }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(circle at top center, rgba(28,176,246,0.08), transparent 32%), radial-gradient(circle at bottom left, rgba(88,204,2,0.06), transparent 28%)' }} />
-    </>
-  );
+  return <div aria-hidden className="pointer-events-none absolute inset-0 bg-surface-page-alt" />;
 }
 
 /** The match kind ("Ranked 1v1", or just "1v1" when the mode already says it) and the kickoff word. */
@@ -614,7 +607,7 @@ export function useKind(ranked: boolean, mode?: string) {
 /** The VS disc (flat, a ring in the page colour). */
 export function VsDisc({ size, ring = 0.06, className }: { size: number; ring?: number; className?: string }) {
   return (
-    <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-brand-blue font-poppins font-semibold uppercase leading-none text-white', className)}
+    <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-brand-blue font-poppins font-semibold leading-none text-white', className)}
       style={{ width: size, height: size, fontSize: size * 0.44, boxShadow: `0 0 0 ${Math.max(3, size * ring)}px hsl(var(--surface-page))` }} data-showdown-vs-disc>
       VS
     </span>

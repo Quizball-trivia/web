@@ -40,6 +40,7 @@ import {
   type GgtI18nText,
   type GgtSession,
 } from '@/lib/repositories/guessTheGoal.repo';
+import { ReportFlag } from '@/features/report';
 
 /** What a partner play adds to the shared payloads (backend partners/games/guess-the-goal). */
 export interface GgtPlayEnd {
@@ -159,9 +160,9 @@ const SKEW_PAD_MS = 400;
 
 /** watch?v=, youtu.be/, shorts/, embed/ → bare video id (null if unparseable). */
 const DIFF_META: Record<string, { label: Record<MiniLocale, string>; color: string }> = {
-  easy: { label: { en: 'Easy', ka: 'მარტივი', es: 'Fácil', tr: 'Kolay', ru: 'Легко', pt: 'Fácil', de: 'Leicht', id: "Mudah", ar: "سهل", it: "Facile", fr: 'Facile', el: 'Εύκολο' }, color: '#38B60E' },
+  easy: { label: { en: 'Easy', ka: 'მარტივი', es: 'Fácil', tr: 'Kolay', ru: 'Легко', pt: 'Fácil', de: 'Leicht', id: "Mudah", ar: "سهل", it: "Facile", fr: 'Facile', el: 'Εύκολο' }, color: '#4BC81E' },
   medium: { label: { en: 'Medium', ka: 'საშუალო', es: 'Medio', tr: 'Orta', ru: 'Средне', pt: 'Médio', de: 'Mittel', id: "Sedang", ar: "متوسط", it: "Medio", fr: 'Moyen', el: 'Μέτριο' }, color: '#FFE500' },
-  hard: { label: { en: 'Hard', ka: 'რთული', es: 'Difícil', tr: 'Zor', ru: 'Сложно', pt: 'Difícil', de: 'Schwer', id: "Sulit", ar: "صعب", it: "Difficile", fr: 'Difficile', el: 'Δύσκολο' }, color: '#FB3101' },
+  hard: { label: { en: 'Hard', ka: 'რთული', es: 'Difícil', tr: 'Zor', ru: 'Сложно', pt: 'Difícil', de: 'Schwer', id: "Sulit", ar: "صعب", it: "Difficile", fr: 'Difficile', el: 'Δύσκολο' }, color: '#FF6660' },
 };
 
 /** Looping board replay for the collection overlay — its own clock, nothing
@@ -255,27 +256,27 @@ function GgtGalleryPanel({
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex items-center justify-between gap-2 px-1">
-        <p className="font-poppins text-[12px] font-black uppercase tracking-wider text-white/60">
+        <p className="font-poppins text-xs font-black text-white/70">
           {t('Your collection')}
         </p>
         <div className="flex items-center gap-3">
-          <p className="font-poppins text-[12px] font-black uppercase tracking-wider text-white">
+          <p className="font-poppins text-xs font-black text-white">
             {gallery.solved}
-            <span className="text-white/40">/{gallery.total}</span>
+            <span className="text-white/50">/{gallery.total}</span>
           </p>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
               aria-label={t('Back')}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white transition-all hover:brightness-110 active:translate-y-[1px]"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised text-white transition-all hover:brightness-110 active:translate-y-[1px]"
             >
               <X className="size-5" />
             </button>
           )}
         </div>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-line/50">
         <div
           className="h-full rounded-full bg-brand-green-bright transition-[width] duration-500"
           style={{ width: `${pct}%` }}
@@ -283,10 +284,10 @@ function GgtGalleryPanel({
       </div>
       {earnings && (
         <div className="flex items-center gap-4 px-1">
-          <span className="flex items-center gap-1.5 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
+          <span className="flex items-center gap-1.5 font-poppins text-xs font-black text-brand-green-bright">
             <CoinIcon className="size-4" /> {gallery.coins_earned}
           </span>
-          <span className="font-poppins text-[12px] font-black uppercase text-white/70">
+          <span className="font-poppins text-xs font-black text-white/70">
             {gallery.xp_earned} XP
           </span>
         </div>
@@ -306,19 +307,19 @@ function GgtGalleryPanel({
                   mode: entry.goal.players && entry.goal.steps ? 'board' : 'video',
                 })
               }
-              className="flex min-h-[92px] flex-col items-center justify-between gap-2 rounded-xl bg-brand-green-bright p-3 text-center transition-all enabled:cursor-pointer enabled:hover:brightness-105 enabled:active:translate-y-[1px]"
+              className="flex min-h-[92px] flex-col items-center justify-between gap-2 rounded-xl bg-brand-yellow p-3 text-center transition-all enabled:cursor-pointer enabled:hover:brightness-105 enabled:active:translate-y-[1px]"
             >
-              <p className="font-poppins text-[11px] font-black uppercase leading-snug text-black">
+              <p className="font-poppins text-xs font-black leading-snug text-black">
                 {pick(entry.goal.title)}
               </p>
               <div className="flex w-full items-center justify-between gap-1">
-                <span className="font-poppins text-[10px] font-black uppercase text-black">
+                <span className="font-poppins text-xs font-black text-black">
                   +{entry.goal.points}
                 </span>
                 <span className="flex items-center gap-1.5">
                   {entry.goal.bonus_correct && <Star className="size-3 fill-black text-black" />}
                   {entry.goal.video_url && <Clapperboard className="size-3 text-black/60" />}
-                  <span className="font-poppins text-[10px] font-black text-black/60">
+                  <span className="font-poppins text-xs font-black text-black/60">
                     {entry.goal.year}
                   </span>
                 </span>
@@ -327,11 +328,11 @@ function GgtGalleryPanel({
           ) : (
             <div
               key={`u-${i}`}
-              className="flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/15 p-3"
+              className="flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line p-3"
             >
-              <span className="font-poppins text-lg font-black text-white/25">???</span>
+              <span className="font-poppins text-lg font-black text-white/50">???</span>
               <span
-                className="rounded-full px-2 py-0.5 font-poppins text-[9px] font-black uppercase tracking-wide"
+                className="rounded-full px-2 py-0.5 font-poppins text-xs font-black"
                 style={{
                   color: DIFF_META[entry.difficulty]?.color ?? '#ffffff',
                   backgroundColor: 'rgba(255,255,255,0.06)',
@@ -346,7 +347,7 @@ function GgtGalleryPanel({
       {watch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setWatch(null)}>
           <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <p className="mb-2 text-center font-poppins text-[12px] font-black uppercase text-white">{watch.title}</p>
+            <p className="mb-2 text-center font-poppins text-xs font-black text-white">{watch.title}</p>
             {watch.goal.players && watch.goal.steps && watch.goal.video_url && (
               <div className="mb-2 flex items-center justify-center gap-2">
                 {(['board', 'video'] as const).map((mode) => (
@@ -354,8 +355,8 @@ function GgtGalleryPanel({
                     key={mode}
                     type="button"
                     onClick={() => setWatch({ ...watch, mode })}
-                    className={`rounded-full px-4 py-1.5 font-poppins text-[11px] font-black uppercase tracking-wide transition-all ${
-                      mode === 'board' ? 'bg-brand-yellow text-black' : 'bg-brand-blue text-white'
+                    className={`rounded-full px-4 py-1.5 font-poppins text-xs font-black transition-all ${
+                      mode === 'board' ? 'bg-white text-black' : 'bg-brand-blue text-white'
                     } ${watch.mode === mode ? 'ring-2 ring-white' : 'opacity-55 hover:opacity-90'}`}
                   >
                     {mode === 'board' ? t('Board') : t('Video')}
@@ -378,7 +379,7 @@ function GgtGalleryPanel({
                 className="aspect-video w-full rounded-2xl bg-black"
               />
             )}
-            <button type="button" onClick={() => setWatch(null)} className="mx-auto mt-3 block rounded-full bg-white/15 px-5 py-2 font-poppins text-[12px] font-black uppercase text-white">
+            <button type="button" onClick={() => setWatch(null)} className="mx-auto mt-3 block rounded-full bg-line/80 px-5 py-2 font-poppins text-xs font-black text-white">
               ✕
             </button>
           </div>
@@ -968,7 +969,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
     <Link
       href={guest.signInHref}
       data-testid="ggt-guest-sign-in"
-      className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-yellow underline-offset-4 hover:underline"
+      className="flex items-center gap-2 px-1 font-poppins text-xs font-black text-brand-yellow underline-offset-4 hover:underline"
     >
       {t('Sign in to earn XP for every goal you solve')}
     </Link>
@@ -1061,18 +1062,18 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
   const pitchColumn = session && boardGoal && timeline && (
     <div className="flex flex-col gap-1.5 lg:flex-[3]">
       <div className="flex items-center justify-between gap-2 px-1">
-        <span className="shrink-0 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+        <span className="shrink-0 font-poppins text-xs font-black text-white/50">
           {partner
             ? ''
             : t('Solved {n}/{total}', { n: session.progress.solved, total: session.progress.total })}
         </span>
         {phase === 'watch' ? (
-          <span className="shrink-0 font-poppins text-[11px] font-black uppercase tracking-wider text-brand-yellow">
+          <span className="shrink-0 font-poppins text-xs font-black text-brand-yellow">
             {t('+{points} points', { points: potential })}
           </span>
         ) : outcome ? (
           <span
-            className={`font-poppins text-[11px] font-black uppercase tracking-wider ${outcome.correct ? 'text-brand-green-bright' : 'text-brand-red'}`}
+            className={`font-poppins text-xs font-black ${outcome.correct ? 'text-brand-green-bright' : 'text-brand-red'}`}
           >
             {outcome.correct
               ? t('+{points} points', { points: outcome.points })
@@ -1085,12 +1086,12 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
 
       {phase === 'watch' && (
         <div className="flex items-center gap-2 px-1">
-          <span className="shrink-0 rounded-full bg-white/[0.07] px-2.5 py-1 font-poppins text-[10px] font-black uppercase tracking-wide text-white/80">
+          <span className="shrink-0 rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-black text-white/70">
             {t('Move {n}/{total}', { n: revealedMoves, total: mainMoves })}
           </span>
           {activeKind && !goalFlash && (
             <span
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 font-poppins text-[10px] font-black uppercase tracking-wide"
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-line/50 px-2.5 py-1 font-poppins text-xs font-black"
               style={{ color: activeKind === 'shot' ? '#FFE500' : '#ffffff' }}
             >
               <GgtActionGlyph kind={activeKind} color={activeKind === 'shot' ? '#FFE500' : '#ffffff'} />
@@ -1139,7 +1140,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                 setVideoMuted(false);
                 setShowVideo((v) => !v);
               }}
-              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-yellow px-5 font-poppins text-[12px] font-black uppercase tracking-wide text-black transition-all hover:brightness-105 active:translate-y-[1px]"
+              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-yellow px-5 font-poppins text-xs font-black text-black transition-all hover:brightness-105 active:translate-y-[1px]"
             >
               <Clapperboard className="size-4" />
               {showVideo ? t('Back to the board') : t('Watch the real goal')}
@@ -1153,7 +1154,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                 setReplayT(0);
                 setBoardReplaying(true);
               }}
-              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-5 font-poppins text-[12px] font-black uppercase tracking-wide text-white transition-all hover:bg-white/20 active:translate-y-[1px] disabled:opacity-50"
+              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-line/50 px-5 font-poppins text-xs font-black text-white transition-all hover:bg-line/80 active:translate-y-[1px] disabled:opacity-50"
             >
               <RotateCcw className="size-4" />
               {t('Replay board')}
@@ -1163,7 +1164,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
             <button
               type="button"
               onClick={() => setShowGallery(true)}
-              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-blue px-5 font-poppins text-[12px] font-black uppercase tracking-wide text-white transition-all hover:brightness-110 active:translate-y-[1px]"
+              className="flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-raised px-5 font-poppins text-xs font-black text-white transition-all hover:brightness-110 active:translate-y-[1px]"
             >
               <LayoutGrid className="size-4" />
               {t('Your collection')}
@@ -1190,7 +1191,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                 type="button"
                 aria-label={t('Back')}
                 onClick={partner ? partner.onExit : guest!.onExit}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:size-11"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 md:size-11"
               >
                 <ArrowLeft className="size-5 md:size-6" />
               </button>
@@ -1198,7 +1199,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
               <Link
                 href={backHref ?? '/mini-games'}
                 aria-label={t('Back')}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:size-11"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 md:size-11"
               >
                 <ArrowLeft className="size-5 md:size-6" />
               </Link>
@@ -1236,16 +1237,16 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                   setPhase('idle');
                   api.gallery?.().then(setGallery).catch(() => {});
                 }}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:size-11"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 md:size-11"
               >
                 <ArrowLeft className="size-5 md:size-6" />
               </button>
             )}
-            <h1 className="font-poppins text-[20px] uppercase leading-[1.1] text-white md:text-[32px]">
+            <h1 className="font-poppins text-xl leading-[1.1] text-white md:text-3xl">
               {t('Guess the Goal')}
             </h1>
           </div>
-          <p className="mt-1.5 pl-12 text-[11px] font-black uppercase tracking-[0.04em] text-white/55 md:pl-[60px] md:text-sm md:tracking-[0.08em]">
+          <p className="mt-1.5 pl-12 text-xs font-black text-white/70 md:pl-[60px] md:text-sm">
             {partner
               ? partner.copy.subtitle
               : guest
@@ -1254,21 +1255,21 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
           </p>
         </div>
       {phase === 'loading' && (
-        <div className="flex flex-1 items-center justify-center font-poppins text-sm font-bold uppercase text-white/40">
+        <div className="flex flex-1 items-center justify-center font-poppins text-sm font-bold text-white/50">
           {t('Loading…')}
         </div>
       )}
 
       {phase === 'load_error' && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <WifiOff className="size-10 text-white/30" />
-          <p className="max-w-xs font-poppins text-sm font-bold uppercase leading-relaxed text-white/55">
+          <WifiOff className="size-10 text-white/50" />
+          <p className="max-w-xs font-poppins text-sm font-bold leading-relaxed text-white/70">
             {t("Couldn't load your game")}
           </p>
           <button
             type="button"
             onClick={retryLoad}
-            className="flex h-12 w-full max-w-[220px] items-center justify-center rounded-2xl bg-brand-green-bright font-poppins text-sm font-black uppercase tracking-wide text-black"
+            className="flex h-12 w-full max-w-[220px] items-center justify-center rounded-2xl bg-brand-yellow font-poppins text-sm font-black text-play-ink"
           >
             {t('Try again')}
           </button>
@@ -1277,14 +1278,14 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
 
       {phase === 'disabled' && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <WifiOff className="size-10 text-white/30" />
-          <p className="max-w-xs font-poppins text-sm font-bold uppercase leading-relaxed text-white/55">
+          <WifiOff className="size-10 text-white/50" />
+          <p className="max-w-xs font-poppins text-sm font-bold leading-relaxed text-white/70">
             {t('Guess the Goal is warming up — check back soon')}
           </p>
           <button
             type="button"
             onClick={retryLoad}
-            className="flex h-12 w-full max-w-[220px] items-center justify-center rounded-2xl bg-white/10 font-poppins text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-white/20"
+            className="flex h-12 w-full max-w-[220px] items-center justify-center rounded-2xl bg-line/50 font-poppins text-sm font-black text-white transition-colors hover:bg-line/80"
           >
             {t('Try again')}
           </button>
@@ -1296,13 +1297,12 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex w-full max-w-md flex-col items-center gap-4 rounded-[20px] p-8 text-center text-black md:p-10"
-            style={{ backgroundColor: '#FF9600' }}
+            className="flex w-full max-w-md flex-col items-center gap-4 rounded-xl bg-surface p-8 text-center text-white md:p-10"
           >
-            <h2 className="font-poppins text-2xl uppercase leading-[1.05] md:text-3xl">
+            <h2 className="font-poppins text-2xl leading-[1.05] md:text-3xl">
               {t('Guess the Goal')}
             </h2>
-            <p className="max-w-xs text-sm font-semibold leading-relaxed text-black/80">
+            <p className="max-w-xs text-sm font-semibold leading-relaxed text-white/70">
               {partner
                 ? partner.copy.intro
                 : guest
@@ -1321,8 +1321,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
             </p>
             {gallery && !poolExhausted && goalsLeftToday !== null && (
               <div
-                className="rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-black"
-                style={{ backgroundColor: 'rgba(0,0,0,0.14)' }}
+                className="rounded-full bg-raised px-4 py-1.5 text-xs font-black text-white"
               >
                 {dailyLimitReached
                   ? t('All {limit} goals played — come back tomorrow', { limit: dailyLimit ?? 0 })
@@ -1332,13 +1331,13 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                     })}
               </div>
             )}
-            {error && <p className="max-w-xs text-xs font-bold text-black">{error}</p>}
+            {error && <p className="max-w-xs text-xs font-bold text-brand-red">{error}</p>}
             <button
               type="button"
               onClick={start}
               disabled={busy || (dailyLimitReached && !resumableRef.current)}
               data-testid="ggt-kickoff"
-              className="font-poppins mt-2 inline-flex h-[50px] min-w-[200px] items-center justify-center gap-2 rounded-[20px] bg-black px-8 text-[20px] uppercase tracking-wide text-white transition-all hover:brightness-110 active:translate-y-[2px] disabled:opacity-60"
+              className="font-poppins mt-2 inline-flex h-[50px] min-w-[200px] items-center justify-center gap-2 rounded-xl bg-brand-yellow px-8 text-xl font-bold text-play-ink transition-all hover:bg-brand-yellow-deep active:translate-y-[2px] disabled:opacity-60"
             >
               <Play className="size-5 fill-current" />{' '}
               {resumableRef.current
@@ -1352,14 +1351,14 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                 <button
                   type="button"
                   onClick={devResetToday}
-                  className="font-poppins rounded-full bg-black/20 px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-black"
+                  className="font-poppins rounded-xl bg-raised px-4 py-1.5 text-xs font-black text-white"
                 >
                   DEV: reset today
                 </button>
                 <button
                   type="button"
                   onClick={devToggleAllGoals}
-                  className="font-poppins rounded-full bg-black/20 px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-black"
+                  className="font-poppins rounded-xl bg-raised px-4 py-1.5 text-xs font-black text-white"
                 >
                   {devAll ? 'DEV: hide all goals' : 'DEV: all goals'}
                 </button>
@@ -1369,7 +1368,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
           </motion.div>
           {devAll && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-3xl">
-              <p className="mb-2 px-1 font-poppins text-[12px] font-black uppercase tracking-wider text-brand-yellow">
+              <p className="mb-2 px-1 font-poppins text-xs font-black text-brand-yellow">
                 DEV: all {devAll.total} published goals
               </p>
               <GgtGalleryPanel gallery={devAll} locale={locale} t={t} pick={pick} />
@@ -1409,7 +1408,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="min-h-[52px] animate-pulse rounded-[16px] border-2 border-white/10 bg-white/[0.04] sm:min-h-[56px]"
+                  className="min-h-[52px] animate-pulse rounded-xl border-2 border-line bg-line/30 sm:min-h-[56px]"
                   style={{ animationDelay: `${i * 120}ms` }}
                 />
               ))}
@@ -1432,7 +1431,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                   exit={{ opacity: 0, y: -8 }}
                   className="flex flex-col gap-1.5"
                 >
-                  <p className="flex items-baseline px-1 font-poppins text-[11px] font-black uppercase tracking-wider text-white/45">
+                  <p className="flex items-baseline px-1 font-poppins text-xs font-black text-white/50">
                     {t('Which goal is this?')}
                   </p>
                   <div className="flex flex-col gap-2.5">
@@ -1478,26 +1477,26 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                   )}
                   {phase === 'reveal' && outcome && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1 flex flex-col gap-2">
-                      <p className="px-1 font-poppins text-sm font-black uppercase leading-snug text-white">
+                      <p className="px-1 font-poppins text-sm font-black leading-snug text-white">
                         {pick(outcome.title)}
                       </p>
                       {/* Held back while a bonus is pending — fun facts routinely
                           name the exact person/number the bonus asks about. */}
                       {outcome.fun_fact && !(outcome.session_state === 'guessed' && outcome.bonus) && (
-                        <p className="rounded-xl bg-white/[0.05] px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-white/65">
+                        <p className="rounded-xl bg-line/30 px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-white/70">
                           {pick(outcome.fun_fact)}
                         </p>
                       )}
                       {outcome.awards.first_solve && (
-                        <p className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
+                        <p className="flex items-center gap-2 px-1 font-poppins text-xs font-black text-brand-green-bright">
                           {outcome.awards.coins > 0 && <><CoinIcon className="size-4" /> +{outcome.awards.coins} ·</>} +{outcome.awards.xp} XP
                           {outcome.awards.daily_cap_reached && (
-                            <span className="text-white/40">{t('(daily cap)')}</span>
+                            <span className="text-white/50">{t('(daily cap)')}</span>
                           )}
                         </p>
                       )}
                       {!partner && !guest && outcome.correct && !outcome.awards.first_solve && (
-                        <p className="px-1 font-poppins text-[11px] font-bold uppercase text-white/40">
+                        <p className="px-1 font-poppins text-xs font-bold text-white/50">
                           {t('Already solved before — no repeat rewards')}
                         </p>
                       )}
@@ -1516,7 +1515,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                               : start()
                         }
                         data-testid="ggt-reveal-next"
-                        className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-green-bright font-poppins text-sm font-black uppercase tracking-wide text-black disabled:opacity-60"
+                        className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-sm font-black text-play-ink disabled:opacity-60"
                       >
                         {outcome.session_state === 'guessed'
                           ? t('Bonus question')
@@ -1525,6 +1524,8 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                             : t('Next goal')}
                         <ChevronRight className="size-4" />
                       </button>
+                      {/* A partner's site plays with sessions of its own, which these reports cannot be matched to. */}
+                      {!partner && session && <ReportFlag key={session.session_id} target={{ game: 'guess-the-goal', place: 'solo', context: session.session_id }} locale={locale} className="mx-auto" />}
                     </motion.div>
                   )}
                 </motion.div>
@@ -1538,13 +1539,13 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                   exit={{ opacity: 0, y: -8 }}
                   className="flex flex-col gap-1.5"
                 >
-                  <p className="flex items-baseline px-1 font-poppins text-[11px] font-black uppercase tracking-wider text-brand-yellow">
+                  <p className="flex items-baseline px-1 font-poppins text-xs font-black text-brand-yellow">
                     {t('Bonus question')}
                     {bonusLeft !== null && partner && (
                       <span className="ml-2 text-white/70" data-testid="ggt-bonus-timer">· {partner.copy.timeLeft(bonusLeft)}</span>
                     )}
                   </p>
-                  <p className="px-1 pb-1 font-poppins text-sm font-black uppercase leading-snug text-white">
+                  <p className="px-1 pb-1 font-poppins text-sm font-black leading-snug text-white">
                     {pick((outcome?.bonus ?? session.bonus)?.question)}
                   </p>
                   <div className="flex flex-col gap-2.5">
@@ -1581,16 +1582,16 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                   {phase === 'bonus_done' && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1 flex flex-col gap-2">
                       {outcome?.fun_fact && (
-                        <p className="rounded-xl bg-white/[0.05] px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-white/65">
+                        <p className="rounded-xl bg-line/30 px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-white/70">
                           {pick(outcome.fun_fact)}
                         </p>
                       )}
                       {guestSignIn}
                       {bonusOutcome && (bonusOutcome.awards.coins > 0 || bonusOutcome.awards.xp > 0) && (
-                        <p className="flex items-center gap-2 px-1 font-poppins text-[12px] font-black uppercase text-brand-green-bright">
+                        <p className="flex items-center gap-2 px-1 font-poppins text-xs font-black text-brand-green-bright">
                           {bonusOutcome.awards.coins > 0 && <><CoinIcon className="size-4" /> +{bonusOutcome.awards.coins} ·</>} +{bonusOutcome.awards.xp} XP
                           {bonusOutcome.awards.daily_cap_reached && (
-                            <span className="text-white/40">{t('(daily cap)')}</span>
+                            <span className="text-white/50">{t('(daily cap)')}</span>
                           )}
                         </p>
                       )}
@@ -1602,11 +1603,12 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
                         disabled={busy}
                         onClick={partner ? finishPartner : start}
                         data-testid="ggt-bonus-next"
-                        className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-green-bright font-poppins text-sm font-black uppercase tracking-wide text-black disabled:opacity-60"
+                        className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-brand-yellow font-poppins text-sm font-black text-play-ink disabled:opacity-60"
                       >
                         {partner ? partner.copy.seeResult : t('Next goal')}
                         {partner ? <ChevronRight className="size-4" /> : <RotateCcw className="size-4" />}
                       </button>
+                      {!partner && session && <ReportFlag key={session.session_id} target={{ game: 'guess-the-goal', place: 'solo', context: session.session_id }} locale={locale} className="mx-auto" />}
                     </motion.div>
                   )}
                   {error && phase === 'bonus' && bonusPicked && (

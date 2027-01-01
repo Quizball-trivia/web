@@ -117,7 +117,7 @@ export function StatBattle({ backHref }: { backHref?: string }) {
             rows={log.map((l, i) => ({ key: String(i), label: `${STAT_LABEL[l.stat]}: ${l.you.name} ${statValue(l.you, l.stat)} vs ${l.rival.name} ${statValue(l.rival, l.stat)}`, right: l.result === 'you' ? t('Won') : l.result === 'rival' ? t('Lost') : t('Tie'), ok: l.result === 'you' ? true : l.result === 'rival' ? false : null }))} />
         ) : game ? (
           <motion.div key="play" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col">
-            <RivalBar you={`${wins.you} ${t('won')}`} rival={`${wins.rival} ${t('won')}`} center={<span className="font-poppins text-[10px] font-black uppercase tracking-wider text-white/40">{editionLabel(game.edition)}</span>} />
+            <RivalBar you={`${wins.you} ${t('won')}`} rival={`${wins.rival} ${t('won')}`} center={<span className="font-poppins text-xs font-black text-white/50">{editionLabel(game.edition)}</span>} />
             <Callout k={`${round}-${stat}`}>⚡ {STAT_LABEL[stat]}</Callout>
             {phase === 'pick' && <div className="mt-2"><TimerBar progress={elapsed / PICK_MS} color={elapsed > PICK_MS * 0.7 ? RED : GOLD} /></div>}
 
@@ -136,12 +136,12 @@ export function StatBattle({ backHref }: { backHref?: string }) {
                   </>
                 )}
               </AnimatePresence>
-              {!play && <span className="font-poppins text-xs font-black uppercase tracking-[0.2em] text-white/30">{t('Play a card')}</span>}
+              {!play && <span className="font-poppins text-xs font-black text-white/50">{t('Play a card')}</span>}
             </div>
 
             {phase === 'reveal' && play ? (
               <div className="mb-3 text-center">
-                <span className="font-poppins text-sm font-black uppercase tracking-wider" style={{ color: log[log.length - 1]?.result === 'you' ? GREEN : log[log.length - 1]?.result === 'rival' ? RED : GOLD }}>
+                <span className="font-poppins text-sm font-black" style={{ color: log[log.length - 1]?.result === 'you' ? GREEN : log[log.length - 1]?.result === 'rival' ? RED : GOLD }}>
                   {log[log.length - 1]?.result === 'you' ? t('You win the round') : log[log.length - 1]?.result === 'rival' ? t('Rival wins the round') : t('Tie — no point')}
                 </span>
               </div>

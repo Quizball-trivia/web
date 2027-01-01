@@ -25,11 +25,11 @@ import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import { useZoneTime } from './zoneMatch.clock';
 
-const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 600 } as const;
+const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
 function EnergyCost({ value, className }: { value: number | string; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-0.5 rounded-full bg-brand-yellow px-1.5 py-0.5 text-[10px] font-black text-surface-page', className)}>
+    <span className={cn('inline-flex items-center gap-0.5 rounded-full bg-brand-yellow px-1.5 py-0.5 text-xs font-black text-surface-page', className)}>
       <Zap className="size-2.5 fill-current" />
       {value}
     </span>
@@ -40,11 +40,11 @@ function EnergyCost({ value, className }: { value: number | string; className?: 
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {
-      const media = window.matchMedia(query);
-      media.addEventListener('change', onChange);
-      return () => media.removeEventListener('change', onChange);
+      const media = window.matchMedia?.(query);
+      media?.addEventListener('change', onChange);
+      return () => media?.removeEventListener('change', onChange);
     },
-    () => window.matchMedia(query).matches,
+    () => window.matchMedia?.(query)?.matches ?? false,
     () => false,
   );
 }
@@ -137,9 +137,9 @@ export function DeckReveal({
   return (
     <div ref={rootRef} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-2 gap-y-2 pb-4 sm:gap-x-4">
       <header className="col-span-3 mb-1 text-center">
-        <div className="text-[11px] font-black uppercase tracking-[0.2em] text-brand-yellow">{c.common.showdown}</div>
-        <h1 className="text-2xl uppercase leading-tight text-white sm:text-3xl" style={poppins}>{c.reveal.playstyles}</h1>
-        <div className="mt-0.5 text-[11px] text-white/55 sm:text-xs">
+        <div className="text-xs font-black text-brand-yellow">{c.common.showdown}</div>
+        <h1 className="text-2xl leading-tight text-white sm:text-3xl" style={poppins}>{c.reveal.playstyles}</h1>
+        <div className="mt-0.5 text-xs text-white/70 sm:text-xs">
           {fill(c.reveal.upToEach, { n: DECK_SIZE })}<span className="max-sm:hidden"> · {c.reveal.tapTheirs}</span>
         </div>
       </header>
@@ -148,7 +148,7 @@ export function DeckReveal({
       <div ref={cellRef} className="flex justify-center" style={{ gridColumn: 1, gridRow: 2 }}>
         <RevealCard seat={seats.player} cards={decks.player} width={width} landAt={schedule.landAt.player} />
       </div>
-      <div className="self-center text-2xl font-black italic text-white/30 sm:text-4xl" style={{ ...poppins, gridColumn: 2, gridRow: 2 }}>
+      <div className="self-center text-2xl font-black italic text-white/50 sm:text-4xl" style={{ ...poppins, gridColumn: 2, gridRow: 2 }}>
         VS
       </div>
       <div className="flex justify-center" style={{ gridColumn: 3, gridRow: 2 }}>
@@ -161,7 +161,7 @@ export function DeckReveal({
           key={`panel-${side}`}
           aria-hidden
           data-reveal-panel={side}
-          className={cn('rounded-[24px] bg-surface-page/90 ring-1', side === 'player' ? 'ring-brand-blue/40' : 'ring-brand-red-soft/40')}
+          className={cn('rounded-xl bg-surface-page/90 ring-1', side === 'player' ? 'ring-brand-blue/40' : 'ring-brand-red-soft/40')}
           style={{ gridColumn: SIDE_COLUMN[side], gridRow: `3 / span ${rows + 1}` }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -194,7 +194,7 @@ export function DeckReveal({
               {id && (
                 <motion.div
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-1.5 inset-y-1 flex items-center justify-center rounded-2xl border border-dashed border-white/20 text-lg font-black text-white/25 sm:inset-x-3"
+                  className="pointer-events-none absolute inset-x-1.5 inset-y-1 flex items-center justify-center rounded-2xl border border-dashed border-line text-lg font-black text-white/50 sm:inset-x-3"
                   initial={{ opacity: 1 }}
                   animate={{ opacity: 0 }}
                   transition={{ delay: (schedule.landAt[side][i] ?? 0) / 1000, duration: 0.2 }}
@@ -205,7 +205,7 @@ export function DeckReveal({
               )}
               {!id && (
                 <div
-                  className="flex h-full min-h-[44px] items-center justify-center rounded-2xl border border-white/10 text-[11px] uppercase tracking-[0.1em] text-white/35"
+                  className="flex h-full min-h-[44px] items-center justify-center rounded-2xl border border-line text-xs text-white/50"
                   style={poppins}
                 >
                   {c.reveal.emptySlot}
@@ -230,7 +230,7 @@ export function DeckReveal({
 
       {/* What's happening, and once every card is in, the countdown to the categories (no Ready: it runs on time). */}
       <div className="col-span-3 mt-2 flex items-center justify-center gap-3" style={{ gridRow: 4 + rows }}>
-        <div className="rounded-full bg-white/[0.06] px-4 py-2 text-center text-xs font-black uppercase tracking-wide text-white/75" style={poppins}>
+        <div className="rounded-full bg-line/30 px-4 py-2 text-center text-xs font-black text-white/70" style={poppins}>
           {reading ? fill(c.reveal.remember, { s: timeLeft ?? 0 }) : c.reveal.revealing}
         </div>
       </div>
@@ -284,7 +284,7 @@ function PanelHeader({ side, seat, cards }: { side: DuelSide; seat: RevealSeat; 
         {types.map(({ type, count }) => {
           const theme = CARD_TYPE_THEME[type];
           return (
-            <span key={type} className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] uppercase" style={{ ...poppins, background: `${theme.color}26`, color: theme.color }}>
+            <span key={type} className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{ ...poppins, background: `${theme.color}26`, color: theme.color }}>
               <theme.Icon className="size-3" /> {count}
             </span>
           );
@@ -298,7 +298,7 @@ function PanelHeader({ side, seat, cards }: { side: DuelSide; seat: RevealSeat; 
 function SeatName({ seat, side }: { seat: RevealSeat; side: DuelSide }) {
   const { c } = useZoneCopy();
   return (
-    <span className={cn('min-w-0 truncate text-sm uppercase sm:text-lg', side === 'player' ? 'text-brand-blue' : 'text-brand-red-soft')} style={poppins}>
+    <span className={cn('min-w-0 truncate text-sm sm:text-lg', side === 'player' ? 'text-info' : 'text-brand-red-soft')} style={poppins}>
       {side === 'player' ? c.common.you : seat.name}
     </span>
   );
@@ -400,7 +400,7 @@ export function CardInspector({
           <PlaystyleBadge id={id} size={Math.min(140, width * 0.6)} showCost={false} playable={blocker === null} />
         </motion.div>
         <motion.p
-          className="pointer-events-auto max-w-[320px] text-center text-sm leading-snug text-white/85"
+          className="pointer-events-auto max-w-[320px] text-center text-sm leading-snug text-white"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { delay: 0.1 } }}
           exit={{ opacity: 0, transition: { duration: 0.1 } }}
@@ -413,11 +413,11 @@ export function CardInspector({
           animate={{ opacity: 1, y: 0, transition: { delay: 0.1 } }}
           exit={{ opacity: 0, y: 8, transition: { duration: 0.1 } }}
         >
-          <div className="grid grid-cols-2 gap-1.5 text-[10px] uppercase leading-tight text-white/75" style={poppins}>
-            <span className="flex items-center gap-1.5 rounded-xl bg-white/[0.08] px-2.5 py-2">
+          <div className="grid grid-cols-2 gap-1.5 text-xs leading-tight text-white/70" style={poppins}>
+            <span className="flex items-center gap-1.5 rounded-xl bg-line/50 px-2.5 py-2">
               <phase.Icon className="size-3.5 shrink-0 text-brand-yellow" /> {c.phases[card.phase].long}
             </span>
-            <span className="flex items-center gap-1.5 rounded-xl bg-white/[0.08] px-2.5 py-2">
+            <span className="flex items-center gap-1.5 rounded-xl bg-line/50 px-2.5 py-2">
               <role.Icon className="size-3.5 shrink-0" style={{ color: CARD_TYPE_THEME[card.type].color }} /> {c.roles[card.role].long}
             </span>
           </div>
@@ -425,17 +425,17 @@ export function CardInspector({
             <button
               type="button"
               onClick={onPlay}
-              className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-green text-lg uppercase text-white transition hover:bg-brand-green-deep"
+              className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-yellow text-lg text-play-ink transition hover:bg-brand-yellow-deep"
               style={poppins}
             >
               {fill(c.reveal.useCard, { card: c.cards[id].name })}
             </button>
           ) : (
-            <div className="rounded-2xl bg-white/[0.08] px-4 py-3 text-center text-xs uppercase text-white/60" style={poppins}>
+            <div className="rounded-2xl bg-line/50 px-4 py-3 text-center text-xs text-white/70" style={poppins}>
               {c.blockers[blocker]}
             </div>
           )}
-          <button type="button" onClick={onClose} className="h-11 rounded-2xl border-2 border-white/15 text-sm uppercase text-white/80 hover:border-white/30" style={poppins}>
+          <button type="button" onClick={onClose} className="h-11 rounded-2xl border-2 border-line text-sm text-white/70 hover:border-line" style={poppins}>
             {c.common.close}
           </button>
         </motion.div>
@@ -452,7 +452,7 @@ export function OpponentDeckSheet({ state, name, used, onClose }: { state: Match
       <motion.div key="backdrop" className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
       <motion.div
         key="sheet"
-        className="fixed inset-x-0 bottom-0 z-[81] max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-surface-page px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4"
+        className="fixed inset-x-0 bottom-0 z-[81] max-h-[88dvh] overflow-y-auto rounded-t-xl bg-surface-page px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -461,10 +461,10 @@ export function OpponentDeckSheet({ state, name, used, onClose }: { state: Match
         <div ref={trapRef} className="mx-auto max-w-[1000px]">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-lg uppercase text-brand-red-soft" style={poppins}>{fill(c.reveal.deckOf, { name })}</div>
-              <div className="text-[11px] uppercase tracking-wide text-white/45" style={poppins}>{c.reveal.deckSheetHint}</div>
+              <div className="text-lg text-brand-red-soft" style={poppins}>{fill(c.reveal.deckOf, { name })}</div>
+              <div className="text-xs text-white/50" style={poppins}>{c.reveal.deckSheetHint}</div>
             </div>
-            <button type="button" onClick={onClose} aria-label={c.common.close} className="grid size-9 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+            <button type="button" onClick={onClose} aria-label={c.common.close} className="grid size-9 place-items-center rounded-full bg-line/50 text-white hover:bg-line/80">
               <X className="size-4" />
             </button>
           </div>
@@ -558,7 +558,7 @@ export function CardClash({
   if (cancelledBy.opponent && theirSeen) {
     headline = theirBluffHit
       ? { title: cl.justBluff, tone: 'text-brand-red-soft' }
-      : { title: fill(cancelledBy.opponent === 'shin-pads' ? cl.youBlocked : cl.youCancelled, { card: c.cards[theirSeen].name }), tone: 'text-brand-blue' };
+      : { title: fill(cancelledBy.opponent === 'shin-pads' ? cl.youBlocked : cl.youCancelled, { card: c.cards[theirSeen].name }), tone: 'text-info' };
     subtitle = theirBluffHit
       ? fill(cl.bluffWasted, { bluff: c.cards[state.choice.opponent!].name, card: c.cards[cancelledBy.opponent].name })
       : fill(cl.withCard, { card: c.cards[cancelledBy.opponent].name });
@@ -585,7 +585,7 @@ export function CardClash({
   // Once face up: what each card does to you, in words (a card's name alone told testers nothing).
   const effects = revealed
     ? [
-        mineFace.kind === 'card' && !cancelledBy.player ? { key: 'mine', who: c.common.you, tone: 'text-brand-blue', id: mineFace.id, text: c.impact[mineFace.id].mine } : null,
+        mineFace.kind === 'card' && !cancelledBy.player ? { key: 'mine', who: c.common.you, tone: 'text-info', id: mineFace.id, text: c.impact[mineFace.id].mine } : null,
         theirFace.kind === 'card' && !cancelledBy.opponent ? { key: 'theirs', who: opponentName, tone: 'text-brand-red-soft', id: theirFace.id, text: c.impact[theirFace.id].theirs } : null,
       ].filter((effect) => effect !== null)
     : [];
@@ -594,9 +594,9 @@ export function CardClash({
 
   return (
     // A dark panel like the question's: nothing in the card step is written straight on the pitch.
-    <div ref={panelRef} className="rounded-[24px] bg-surface-page/85 p-3 ring-1 ring-white/10 backdrop-blur-sm sm:p-4" style={{ scrollMarginBottom: 'calc(var(--party-dock-height) + 12px)' }}>
+    <div ref={panelRef} className="rounded-xl bg-surface-page/85 p-3 ring-1 ring-line backdrop-blur-sm sm:p-4" style={{ scrollMarginBottom: 'calc(var(--party-dock-height) + 12px)' }}>
       {topicName && (
-        <div className="mb-2 flex items-center justify-center rounded-[14px] bg-brand-blue px-3 py-1.5">
+        <div className="mb-2 flex items-center justify-center rounded-xl bg-raised px-3 py-1.5">
           <CategoryBanner category={state.roundCategory} name={topicName} label={topicLabel} compact />
         </div>
       )}
@@ -604,7 +604,7 @@ export function CardClash({
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={headline.title}
-            className={cn('text-base uppercase sm:text-lg', headline.tone)}
+            className={cn('text-base sm:text-lg', headline.tone)}
             style={poppins}
             initial={{ y: 8, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -614,13 +614,13 @@ export function CardClash({
             {headline.title}
           </motion.div>
         </AnimatePresence>
-        <div className="mt-0.5 text-[10px] uppercase tracking-[0.1em] text-white/50 sm:text-[11px]" style={poppins}>{subtitle}</div>
+        <div className="mt-0.5 text-xs text-white/70 sm:text-xs" style={poppins}>{subtitle}</div>
       </div>
 
       <div className="mt-2.5 grid grid-cols-[1fr_auto_1fr] items-start gap-2">
         <ClashSlot
           label={c.common.you}
-          tone="text-brand-blue"
+          tone="text-info"
           face={mineFace}
           width={slotWidth}
           canceller={cancelledBy.player}
@@ -628,7 +628,7 @@ export function CardClash({
           bluff={!!mine && BLUFF_CARDS.includes(mine)}
           activated={activating && !cancelledBy.player}
         />
-        <div className="grid place-items-center self-center text-xl font-black italic text-white/25" style={poppins}>VS</div>
+        <div className="grid place-items-center self-center text-xl font-black italic text-white/50" style={poppins}>VS</div>
         <ClashSlot
           label={opponentName}
           tone="text-brand-red-soft"
@@ -644,11 +644,11 @@ export function CardClash({
       {effects.length > 0 && (
         <div className="mt-2.5 flex flex-col gap-1.5" data-zm-card-effects>
           {effects.map((effect) => (
-            <div key={effect.key} className="rounded-xl bg-white/[0.06] px-2.5 py-1.5 text-left" style={poppins}>
-              <div className={cn('truncate text-[10px] uppercase tracking-[0.08em]', effect.tone)}>
+            <div key={effect.key} className="rounded-xl bg-line/30 px-2.5 py-1.5 text-left" style={poppins}>
+              <div className={cn('truncate text-xs ', effect.tone)}>
                 {effect.who} · {c.cards[effect.id].name}
               </div>
-              <div className="text-[13px] leading-snug text-white">{effect.text}</div>
+              <div className="text-sm leading-snug text-white">{effect.text}</div>
             </div>
           ))}
         </div>
@@ -661,7 +661,7 @@ export function CardClash({
           <button
             type="button"
             onClick={onNoCard}
-            className="rounded-full px-4 py-2 text-xs uppercase tracking-[0.08em] text-white/60 underline-offset-4 transition hover:text-white hover:underline"
+            className="rounded-full px-4 py-2 text-xs text-white/70 underline-offset-4 transition hover:text-white hover:underline"
             style={poppins}
           >
             {cl.skipNoCard}{skipIn !== null ? ` · ${fill(cl.autoIn, { s: skipIn })}` : ''}
@@ -678,12 +678,12 @@ export function CardClash({
               onClick={() => onReaction(id)}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-brand-blue px-4 py-3 text-sm uppercase text-white hover:bg-brand-blue/90"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-raised px-4 py-3 text-sm text-white hover:bg-line"
               style={poppins}
             >
               <span className="text-lg"><CardGlyph id={id} /></span>
               {fill(cl.react, { card: c.cards[id].name })}
-              <span className="text-[11px] normal-case text-white/80">{id === 'shin-pads' ? cl.blockSabotage : cl.cancelTheirCard}</span>
+              <span className="text-xs text-white/70">{id === 'shin-pads' ? cl.blockSabotage : cl.cancelTheirCard}</span>
             </motion.button>
           ))}
         </div>
@@ -691,7 +691,7 @@ export function CardClash({
 
       {homePick && (
         <div className="mt-3 flex flex-col gap-1.5">
-          <div className="text-center text-xs font-black uppercase tracking-wide text-brand-yellow">{cl.homeAdvantage}</div>
+          <div className="text-center text-xs font-black text-brand-yellow">{cl.homeAdvantage}</div>
           <div className="grid grid-cols-2 gap-1.5">
             {unusedCategories(state, 'player').map((category) => (
               <button
@@ -699,8 +699,8 @@ export function CardClash({
                 type="button"
                 onClick={() => onHomeCategory(category.id)}
                 className={cn(
-                  'truncate rounded-xl px-3 py-2 text-left text-xs font-black uppercase',
-                  state.homeCategoryId === category.id ? 'bg-brand-yellow text-surface-page' : 'bg-white/[0.08] hover:bg-white/[0.14]',
+                  'truncate rounded-xl px-3 py-2 text-left text-xs font-black ',
+                  state.homeCategoryId === category.id ? 'bg-white text-black' : 'bg-line/50 hover:bg-line/80',
                 )}
               >
                 {category.icon ? `${category.icon} ` : ''}{category.name}
@@ -742,7 +742,7 @@ function ClashSlot({
   switch (face.kind) {
     case 'pick':
       body = (
-        <div className="grid h-full w-full place-items-center rounded-[18px] border-2 border-dashed border-brand-yellow/40 text-2xl font-black text-brand-yellow/50" style={poppins}>
+        <div className="grid h-full w-full place-items-center rounded-xl border-2 border-dashed border-line text-2xl font-black text-brand-yellow/50" style={poppins}>
           ?
         </div>
       );
@@ -761,14 +761,14 @@ function ClashSlot({
       break;
     case 'none':
       body = (
-        <div className="grid h-full w-full place-items-center rounded-[18px] border-2 border-dashed border-white/15 text-xs font-black uppercase text-white/35">
+        <div className="grid h-full w-full place-items-center rounded-xl border-2 border-dashed border-line text-xs font-black text-white/50">
           {c.clash.noCard}
         </div>
       );
       break;
     case 'card':
       body = <CardFace id={face.id} width={width} size="compact" showCost={false} />;
-      caption = activated ? null : <span className="font-semibold uppercase tracking-[0.04em] text-white/85">{c.cards[face.id].short}</span>;
+      caption = activated ? null : <span className="font-semibold text-white">{c.cards[face.id].short}</span>;
       break;
   }
   if (canceller) {
@@ -781,7 +781,7 @@ function ClashSlot({
 
   return (
     <div className="relative flex min-w-0 flex-col items-center text-center">
-      <div className={cn('mb-1.5 max-w-full truncate text-[11px] uppercase tracking-[0.08em]', tone)} style={poppins}>{label}</div>
+      <div className={cn('mb-1.5 max-w-full truncate text-xs ', tone)} style={poppins}>{label}</div>
       <div className="relative" style={{ width, height }}>
         {activated && card && !canceller && <Activation key="on" color={CARD_TYPE_THEME[card.type].color} />}
         {/* Shaken by the hit, then greyed out. */}
@@ -812,7 +812,7 @@ function ClashSlot({
         </motion.div>
         {canceller && <CancelHit key={canceller} canceller={canceller} from={cancellerFrom} width={width} height={height} bluff={bluff} />}
       </div>
-      {caption && <div className="mt-1.5 text-[10px] leading-snug text-white/60">{caption}</div>}
+      {caption && <div className="mt-1.5 text-xs leading-snug text-white/70">{caption}</div>}
     </div>
   );
 }
@@ -833,7 +833,7 @@ function CancelHit({ canceller, from, width, height, bluff }: { canceller: CardI
         <CardFace id={canceller} width={Math.round(width * 0.5)} size="mini" showCost={false} playable />
       </motion.div>
       <motion.div
-        className="pointer-events-none absolute inset-0 z-10 rounded-[18px] bg-white"
+        className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-white"
         initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0.85, 0] }}
         transition={{ delay: 0.36, duration: 0.4 }}
@@ -844,7 +844,7 @@ function CancelHit({ canceller, from, width, height, bluff }: { canceller: CardI
             key={d}
             d={d}
             fill="none"
-            stroke="#FF4B4B"
+            stroke="#FF6660"
             strokeWidth={i === 0 ? 3.5 : 2.5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -860,7 +860,7 @@ function CancelHit({ canceller, from, width, height, bluff }: { canceller: CardI
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.6, type: 'spring', stiffness: 420, damping: 16 }}
       >
-        <span className="-rotate-12 rounded-lg bg-brand-red-soft px-2.5 py-1 text-[11px] font-black uppercase text-white shadow-lg">
+        <span className="-rotate-12 rounded-lg bg-brand-red-soft px-2.5 py-1 text-xs font-black text-play-ink shadow-lg">
           {bluff ? c.clash.stampBluff : canceller === 'shin-pads' ? c.clash.stampBlocked : c.clash.stampCancelled}
         </span>
       </motion.div>
@@ -886,7 +886,7 @@ function Activation({ color }: { color: string }) {
         animate={{ y: 0, scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 15, delay: 0.12 }}
       >
-        <span className="flex items-center gap-1 rounded-full bg-brand-green px-2.5 py-1 text-[10px] font-black uppercase text-white shadow-lg">
+        <span className="flex items-center gap-1 rounded-full bg-brand-green px-2.5 py-1 text-xs font-black text-play-ink shadow-lg">
           <Check className="size-3" strokeWidth={4} /> {c.stage.activated}
         </span>
       </motion.div>

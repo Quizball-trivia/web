@@ -23,7 +23,7 @@ export function PlayRankedLink({ roomGame, locale, className }: { roomGame: stri
   if (!game || !open || (!GUEST_LOBBIES_ENABLED && authStatus !== "authenticated")) return null;
   return (
     <Link href={onlineQueuePath(game)} prefetch={false} onClick={() => storage.set(STORAGE_KEYS.LOCALE, locale)} data-play-ranked={roomGame}
-      className={cn("flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-yellow text-sm font-black uppercase tracking-wide text-black hover:bg-brand-yellow-deep", className)} style={poppins}>
+      className={cn("flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-raised text-sm font-black text-white hover:bg-line", className)} style={poppins}>
       <Trophy className="size-4" aria-hidden />{onlineCopy(locale).playRanked}
     </Link>
   );

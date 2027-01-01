@@ -88,7 +88,7 @@ describe('PartyQuizResultsScreen', () => {
     expect(secondPlace).toHaveClass('row-start-2', 'self-stretch', '-mt-4');
     expect(thirdPlace).toHaveClass('row-start-2', 'self-stretch');
     expect(thirdPlace.className).not.toMatch(/-mt-/);
-    expect(firstPlace).toHaveStyle({ backgroundColor: '#FFD700' }); // gold
+    expect(firstPlace).toHaveStyle({ backgroundColor: '#FDB301' }); // gold
     expect(secondPlace).toHaveStyle({ backgroundColor: '#C7CBD1' }); // silver
     expect(thirdPlace).toHaveStyle({ backgroundColor: '#CD7F32' }); // bronze
 

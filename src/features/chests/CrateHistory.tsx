@@ -49,41 +49,41 @@ export function CrateHistory({ account, open, onClose, crateName, nameOf, owner 
         <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 sm:items-center sm:p-4"
           initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }} onClick={onClose}>
           <motion.section role="dialog" aria-modal="true" aria-labelledby="crate-history-title"
-            className="relative flex max-h-[85vh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[24px] bg-store-card font-poppins text-white sm:rounded-[24px]"
+            className="relative flex max-h-[85vh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-xl bg-store-card font-poppins text-white sm:rounded-xl"
             initial={reduce ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? undefined : { y: 24, opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }} onClick={(e) => e.stopPropagation()} data-crate-history>
             <ModalCloseButton onClose={onClose} />
-            <h2 id="crate-history-title" className="px-6 pb-3 pr-16 pt-6 text-[20px] font-semibold leading-tight">{t("crates.history.title" as MessageKey)}</h2>
+            <h2 id="crate-history-title" className="px-6 pb-3 pr-16 pt-6 text-xl font-bold leading-tight">{t("crates.history.title" as MessageKey)}</h2>
             <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
               {history.isPending ? (
                 <div className="space-y-2 px-3 py-2" aria-hidden>
-                  {[0, 1, 2].map((i) => <div key={i} className="h-14 rounded-[12px] bg-white/[0.05]" />)}
+                  {[0, 1, 2].map((i) => <div key={i} className="h-14 rounded-xl bg-line/30" />)}
                 </div>
               ) : history.isError ? (
-                <p className="px-3 py-6 text-center text-[13px] font-semibold text-white/60">{t("crates.history.failed" as MessageKey)}</p>
+                <p className="px-3 py-6 text-center text-sm font-semibold text-white/70">{t("crates.history.failed" as MessageKey)}</p>
               ) : history.data.opens.length === 0 ? (
-                <p className="px-3 py-6 text-center text-[13px] font-semibold text-white/60">{t("crates.history.empty" as MessageKey)}</p>
+                <p className="px-3 py-6 text-center text-sm font-semibold text-white/70">{t("crates.history.empty" as MessageKey)}</p>
               ) : (
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-line">
                   {history.data.opens.map((o) => (
                     <li key={o.requestId} className="flex items-center gap-3 px-3 py-2.5" data-crate-history-row={o.requestId}>
-                      <span className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-white/[0.06]">
+                      <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-line/30">
                         <span className="absolute inset-1"><ItemThumb entry={o.prize} owner={owner} still /></span>
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="line-clamp-1 text-[14px] font-bold">{nameOf(o.prize)}</span>
-                        <span className="line-clamp-1 text-[11px] font-semibold text-white/50">
+                        <span className="line-clamp-1 text-sm font-bold">{nameOf(o.prize)}</span>
+                        <span className="line-clamp-1 text-xs font-semibold text-white/70">
                           <span style={{ color: RARITY_COLOR[o.prize.rarity] }}>{t(`store.rarity.${o.prize.rarity}` as MessageKey)}</span>
                           {" · "}{crateName(o.crateId)}{" · "}{when.format(new Date(o.openedAt))}
                         </span>
                         {o.duplicate && (
-                          <span className="block text-[11px] font-semibold text-white/60">
+                          <span className="block text-xs font-semibold text-white/70">
                             {t("crates.history.duplicateBack" as MessageKey, { back: coins(o.coinsBack) })}
                             {o.coinsToDebt > 0 && <>{" · "}{t("crates.history.toDebt" as MessageKey, { debt: coins(o.coinsToDebt) })}</>}
                           </span>
                         )}
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-bold tabular-nums text-white/80">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums text-white/70">
                         −{coins(o.coinsSpent)}<CoinIcon size={14} />
                       </span>
                     </li>

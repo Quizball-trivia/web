@@ -71,7 +71,7 @@ export function kitOf(customization: AvatarCustomization): Partial<FullBodyColor
     bootShade: shade(boots.main, 0.18),
     bootTrim: boots.trim,
     sole: boots.detail ?? shade(boots.main, 0.6),
-    laces: laceless(boots) ? shade(boots.main, 0.1) : laceColor(boots),
+    laces: laceless(boots) ? null : laceColor(boots),
   };
 }
 
@@ -166,8 +166,8 @@ export const CardRig = memo(function CardRig({
     <div className={`relative ${className ?? ""}`} style={{ aspectRatio: FIGURE_ASPECT, ...style }}>
       <div ref={stage} className="pointer-events-none absolute isolate" style={{ ...STAGE, visibility: "hidden" }}>
         <div className="absolute inset-x-0" style={{ top: pctY(GROUND_Y - 14), height: pctY(28) }} aria-hidden>
-          <div ref={shadow} className="absolute left-0 h-full w-[46%] rounded-[50%]" style={{ ...HIS_SHADE, transform: `translateX(${ownPct((248 / HIS_SHADOW_W) * 100 - 50)})` }} />
-          {withBall && <div ref={ballShadow} className="absolute left-0 h-[70%] rounded-[50%] bg-black" style={{ width: pctX(BALL_SHADOW_W), top: "15%", opacity: 0 }} />}
+          <div ref={shadow} className="absolute left-0 h-full w-[46%] rounded-full" style={{ ...HIS_SHADE, transform: `translateX(${ownPct((248 / HIS_SHADOW_W) * 100 - 50)})` }} />
+          {withBall && <div ref={ballShadow} className="absolute left-0 h-[70%] rounded-full bg-black" style={{ width: pctX(BALL_SHADOW_W), top: "15%", opacity: 0 }} />}
         </div>
         <div ref={figure} className="relative z-[1]" style={{ transformOrigin: `${pctX(PIVOT[0])} ${pctY(PIVOT[1])}` }}>
           <AvatarFullBody customization={customization} kit={kit} onEls={setEls} movingArms={frame !== PORTRAIT_POSE && frame !== POSTER} style={{ width: "100%" }} />

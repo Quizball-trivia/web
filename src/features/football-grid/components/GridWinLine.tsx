@@ -94,7 +94,7 @@ export function GridWinLine({ cells, tone }: { cells: readonly number[]; tone: k
       {boxes.map((box, cell) => cells.includes(cell) ? null : (
         <motion.span
           key={`dim-${cell}`}
-          className="absolute rounded-[18px] bg-surface-page sm:rounded-[20px]"
+          className="absolute rounded-xl bg-surface-page sm:rounded-xl"
           style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.6 }}
@@ -105,7 +105,7 @@ export function GridWinLine({ cells, tone }: { cells: readonly number[]; tone: k
       {line.map((box, index) => (
         <motion.span
           key={`win-${cells[index]}`}
-          className="absolute rounded-[18px] border-[3px] sm:rounded-[20px]"
+          className="absolute rounded-xl border-[3px] sm:rounded-xl"
           style={{ left: box.x, top: box.y, width: box.w, height: box.h, borderColor: colour, boxShadow: `0 0 22px ${colour}` }}
           initial={{ opacity: 0, scale: 1 }}
           animate={still ? { opacity: 1 } : { opacity: [0, 1, 1], scale: [1, 1.07, 1] }}

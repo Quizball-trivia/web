@@ -53,7 +53,7 @@ function baseState(overrides: Partial<Auction2State> = {}): Auction2State {
 function match(state: Auction2State, overrides: Partial<UseAuction2MatchResult> = {}): UseAuction2MatchResult {
   return {
     state, selfSeat: state.seats[0], lastEvent: null, serverOffsetMs: 0, finished: null, error: null, refusedAt: { tactic: null, transfer: null },
-    bid: vi.fn(), out: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: null,
+    bid: vi.fn(), out: vi.fn(), takeDeal: vi.fn(), banPack: vi.fn(), setFormation: vi.fn(), setTactic: vi.fn(), setTransfer: vi.fn(), setLineup: vi.fn(), forfeit: vi.fn(), reset: vi.fn(), own: null, lost: null,
     ...overrides,
   };
 }
@@ -80,7 +80,36 @@ function renderFlow(state: Auction2State, result = match(state)) {
   return result;
 }
 
+vi.mock('../components/Auction2PackDraft', () => ({
+  Auction2PackDraft: ({ onBan, onDone }: { onBan: (slug: string) => void; onDone: () => void }) => (
+    <><button type="button" onClick={() => onBan('p1')}>block p1</button><button type="button" onClick={onDone}>draft shown</button></>
+  ),
+}));
+
 describe('Auction2Flow', () => {
+  it('blocks packs first, shows the one left over, then opens the formations', () => {
+    const draft = (turnSeatId: string | null) => baseState({
+      phase: 'created', currentLot: null, firstLotAt: new Date(Date.now() + 40_000).toISOString(),
+      packDraft: { packs: [{ slug: 'p1', title: { en: 'Pack 1' } }], order: ['a'], bans: [], turnSeatId, turnStartsAt: new Date().toISOString(), turnEndsAt: new Date(Date.now() + 10_000).toISOString() },
+    });
+    const open = draft('a');
+    const result = match(open);
+    const view = renderFlowView(open, result);
+    fireEvent.click(screen.getByText('block p1'));
+    expect(result.banPack).toHaveBeenCalledWith('p1');
+    expect(screen.queryByRole('radio', { name: /3-5-2/ })).toBeNull();
+    // Settled: still on show until the reveal is over.
+    const settled = draft(null);
+    rerenderFlow(view, settled, match(settled));
+    expect(screen.queryByRole('radio', { name: /3-5-2/ })).toBeNull();
+    fireEvent.click(screen.getByText('draft shown'));
+    expect(screen.getByRole('radio', { name: /3-5-2/ })).toBeTruthy();
+    view.unmount();
+    // A page opened once it is settled starts at the formations.
+    renderFlow(settled);
+    expect(screen.getByRole('radio', { name: /3-5-2/ })).toBeTruthy();
+  });
+
   it('says the connection dropped, in every phase that is still being played', () => {
     vi.useFakeTimers();
     health.phase = 'reconnecting';

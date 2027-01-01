@@ -205,11 +205,11 @@ export function CompletionCard({ frame, look, tierLabel, rpLabel, figure, scene,
         {figure ?? <AvatarFullBody customization={look} className="w-full" />}
       </div>
       <div className="absolute inset-x-0 flex flex-col items-center text-center" style={{ top: `${((L.text / 320) * 100).toFixed(3)}%` }}>
-        <div className="max-w-[78%] whitespace-nowrap font-poppins font-semibold uppercase leading-none text-white [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: nameSize(tierLabel, L.name) }}>
+        <div className="max-w-[78%] whitespace-nowrap font-poppins font-semibold leading-none text-white [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: nameSize(tierLabel, L.name) }}>
           {tierLabel}
         </div>
         {rpLabel && (
-          <div className="mt-[1.6cqw] font-poppins font-semibold uppercase tabular-nums leading-none text-brand-yellow [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: `${L.rp}cqw` }}>
+          <div className="mt-[1.6cqw] font-poppins font-semibold tabular-nums leading-none text-brand-yellow [text-shadow:0_1.2cqw_0_rgba(0,0,0,0.3)]" style={{ fontSize: `${L.rp}cqw` }}>
             {rpLabel}
           </div>
         )}

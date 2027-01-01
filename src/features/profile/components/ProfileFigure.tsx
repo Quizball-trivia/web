@@ -14,7 +14,7 @@ export function ProfileFigure({ customization, onEdit, ballId }: { ballId?: stri
   if (!showKit) return null;
   const figure = (
     <div className="relative">
-      <div aria-hidden className="absolute inset-x-[8%] bottom-[-3%] h-[7%] rounded-[50%] bg-black/45 blur-[6px]" />
+      <div aria-hidden className="absolute inset-x-[8%] bottom-[-3%] h-[7%] rounded-full bg-black/45 blur-[6px]" />
       <CardRig frame={PORTRAIT_POSE} ballId={ballId ?? null} customization={customization} style={{ width: "100%" }} />
     </div>
   );
@@ -23,7 +23,7 @@ export function ProfileFigure({ customization, onEdit, ballId }: { ballId?: stri
   return (
     <button type="button" onClick={onEdit} aria-label={t("profileScreen.changeAvatar")} className={`group ${box}`} data-testid="profile-figure">
       {figure}
-      <span className="absolute -right-2 top-[58%] flex size-8 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white/80 transition-colors group-hover:bg-brand-green group-hover:text-white">
+      <span className="absolute -right-2 top-[58%] flex size-8 items-center justify-center rounded-full bg-black/60 text-white/70 transition-colors group-hover:bg-raised group-hover:text-white">
         <Pencil className="size-3.5" />
       </span>
     </button>

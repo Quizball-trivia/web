@@ -173,7 +173,7 @@ export function FriendMatchHubPage() {
         principal.kind === "member" ? (
           <RoomsNavigation />
         ) : (
-          <h1 className="py-4 font-poppins text-2xl font-bold uppercase text-white md:text-3xl">{t("navigation.rooms")}</h1>
+          <h1 className="py-4 font-poppins text-2xl font-bold text-white md:text-3xl">{t("navigation.rooms")}</h1>
         )
       }
     >

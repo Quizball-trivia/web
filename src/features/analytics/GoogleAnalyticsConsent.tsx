@@ -33,6 +33,15 @@ function useChoice() {
   return useSyncExternalStore(subscribeToGoogleAnalyticsChoice, googleAnalyticsChoice, () => undefined);
 }
 
+/** Searching for a match and playing one: the notice would cover their buttons on a phone, so it waits for the next page. */
+const PLAYING = new RegExp(`^/(${[
+  'online/', 'ranked2', 'orshabatoba', 'sala/', 'friend/room/', 'daily/challenges/', 'game', 'duelo',
+  'sky-shot', 'auction', 'tic-tac-toe', 'football-grid', 'football-chess',
+  'buscaminas', 'codenames', 'conexiones-futboleras', 'daily-grid', 'dato-falso-futbolero', 'football-darts-501',
+  'football-draft', 'football-tenable', 'guess-the-goal', 'horserace', 'minuto', 'missing-xi', 'ortak-futbolcu',
+  'pistas', 'son-harfle', 'ultimo', 'free-kicks', 'road-to-goal', 'squad-spin', 'trivia-mines',
+].map((path) => (path.endsWith('/') ? `${path}.+` : `${path}(/.*)?`)).join('|')})$`);
+
 export function GoogleAnalyticsConsent() {
   const pathname = usePathname() ?? '/';
   const choice = useChoice();
@@ -44,12 +53,12 @@ export function GoogleAnalyticsConsent() {
     trackGooglePageView();
   }, [pathname, choice]);
 
-  if (choice !== null || !isGoogleAnalyticsPath(pathname) || /^\/[a-z]{2}\/privacy\/?$/.test(pathname)) return null;
+  if (choice !== null || PLAYING.test(pathname) || !isGoogleAnalyticsPath(pathname) || /^\/[a-z]{2}\/privacy\/?$/.test(pathname)) return null;
 
   return (
     <section className={styles.notice} aria-labelledby={headingId}>
       <h2 id={headingId}>{heading}</h2>
-      <p>{body} <Link href={`/${locale}/privacy`}>{privacy}</Link></p>
+      <p>{body} <Link href={`/${locale}/privacy`} prefetch={false}>{privacy}</Link></p>
       <div className={styles.choices}>
         <button type="button" onClick={() => setGoogleAnalyticsChoice('denied')}>{decline}</button>
         <button type="button" onClick={() => setGoogleAnalyticsChoice('granted')}>{accept}</button>

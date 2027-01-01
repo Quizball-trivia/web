@@ -44,7 +44,7 @@ export function PassSheet({ open, road, price, busy, onClose, onConfirm }: { ope
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 30, opacity: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className={cn("relative flex max-h-[92vh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-[20px] [--stub:calc(88px+env(safe-area-inset-bottom))] sm:rounded-[20px] sm:[--stub:88px]", STUB_NOTCHES)}
+            className={cn("relative flex max-h-[92vh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-xl [--stub:calc(88px+env(safe-area-inset-bottom))] sm:rounded-xl sm:[--stub:88px]", STUB_NOTCHES)}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -84,29 +84,29 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
         type="button"
         onClick={onClose}
         aria-label={locale === "it" ? "Chiudi" : locale === "ar" ? "إغلاق" : locale === "id" ? "Tutup" : "Close"}
-        className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-line/50 text-white transition-colors hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <X className="size-4" strokeWidth={2.5} />
       </button>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto sm:flex-row" style={{ backgroundColor: NAVY, backgroundImage: TICKET_STRIPES }}>
-        <div className="flex shrink-0 flex-col px-5 pb-4 pt-5 sm:w-[44%] sm:border-r sm:border-white/10 sm:p-7">
-          <p className="font-poppins text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
+        <div className="flex shrink-0 flex-col px-5 pb-4 pt-5 sm:w-[44%] sm:border-r sm:border-line sm:p-7">
+          <p className="font-poppins text-xs font-bold text-white/70">
             <span className="text-brand-yellow">{copy.name}</span>
           </p>
           <div className="relative mx-auto mt-3 aspect-[4/3] w-full max-w-[240px] sm:my-auto sm:max-w-none" data-pass-spotlight={row.id}>
             <RewardFit key={row.id} reward={row.reward} playing={row.moves ? true : undefined} className="size-full" />
           </div>
           <div className="mt-3 flex items-end justify-between gap-3">
-            <p className="text-[18px] uppercase leading-tight text-white sm:text-[22px]" style={HEAD}>{row.name}</p>
-            <span className={cn("inline-flex shrink-0 items-center gap-1 pb-0.5 font-poppins text-[12px] font-semibold tabular-nums", row.owned ? "text-brand-yellow" : "text-white/60")}>
+            <p className="text-xl leading-tight text-white sm:text-xl" style={HEAD}>{row.name}</p>
+            <span className={cn("inline-flex shrink-0 items-center gap-1 pb-0.5 font-poppins text-xs font-semibold tabular-nums", row.owned ? "text-brand-yellow" : "text-white/70")}>
               {row.owned && <TickIcon className="size-2.5" />}
               {row.owned ? copy.owned : fill(copy.freeAt, { n: row.level })}
             </span>
           </div>
         </div>
         <div className="flex flex-col px-5 pb-5 pt-2 sm:min-w-0 sm:flex-1 sm:p-7">
-          <h2 className="pr-10 text-[18px] uppercase leading-tight text-white sm:text-[22px]" style={HEAD}>{fill(copy.sheetTitle, { n: rows.length })}</h2>
-          <p className="mt-1.5 font-poppins text-[12px] font-semibold text-white/55">
+          <h2 className="pr-10 text-xl leading-tight text-white sm:text-xl" style={HEAD}>{fill(copy.sheetTitle, { n: rows.length })}</h2>
+          <p className="mt-1.5 font-poppins text-xs font-semibold text-white/70">
             {ownedCount > 0 ? fill(copy.ownedSplit, { owned: ownedCount, left: rows.length - ownedCount }) : fill(copy.included, { n: rows.length })}
           </p>
           <ul className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-4" data-pass-sheet-items>
@@ -117,7 +117,7 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
                   onClick={() => setPick(r.id)}
                   aria-label={r.name}
                   aria-pressed={r.id === row.id}
-                  className={cn("relative block aspect-square w-full rounded-[12px] bg-white/[0.03] p-1 ring-inset transition-shadow", r.id === row.id ? "ring-2 ring-brand-yellow" : "ring-1 ring-white/10 hover:ring-white/30")}
+                  className={cn("relative block aspect-square w-full rounded-xl bg-line/30 p-1 ring-inset transition-shadow", r.id === row.id ? "ring-2 ring-brand-yellow" : "ring-1 ring-line hover:ring-line")}
                   data-pass-sheet-item={r.id}
                 >
                   <RewardFit reward={r.reward} className={cn("size-full", r.owned && r.id !== row.id && "opacity-60")} />
@@ -126,20 +126,20 @@ function SheetContent({ road, price, busy, onClose, onConfirm }: { road: RoadMod
               </li>
             ))}
           </ul>
-          <p className="mt-4 font-poppins text-[11px] font-medium text-white/45">{copy.keeps}</p>
+          <p className="mt-4 font-poppins text-xs font-medium text-white/50">{copy.keeps}</p>
         </div>
       </div>
       <div className="relative flex h-[var(--stub)] shrink-0 items-center justify-between gap-4 px-5 pb-[env(safe-area-inset-bottom)] sm:px-7 sm:pb-0" style={{ backgroundColor: CREAM, color: NAVY }}>
         <span className="absolute inset-x-4 top-0 border-t-2 border-dashed border-[#0E1B3D]/30" aria-hidden />
         <span className="flex flex-col">
-          <span className="font-poppins text-[9px] font-bold uppercase tracking-[0.2em] text-[#0E1B3D]/55">{copy.name}</span>
-          <span className="mt-1 inline-flex items-center gap-1 text-xl sm:text-[28px]" style={HEAD}><CoinIcon size={22} />{price}</span>
+          <span className="font-poppins text-[9px] font-bold text-[#0E1B3D]/55">{copy.name}</span>
+          <span className="mt-1 inline-flex items-center gap-1 text-xl sm:text-3xl" style={HEAD}><CoinIcon size={22} />{price}</span>
         </span>
         <button
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="inline-flex h-12 items-center gap-1 rounded-full px-3 font-poppins text-[12px] sm:px-6 sm:text-[13px] font-bold uppercase tracking-[0.08em] transition-colors hover:bg-brand-blue disabled:opacity-60"
+          className="inline-flex h-12 items-center gap-1 rounded-full px-3 font-poppins text-xs sm:px-6 sm:text-sm font-bold transition-colors hover:bg-brand-blue disabled:opacity-60"
           style={{ backgroundColor: NAVY, color: CREAM }}
           data-pass-buy
         >

@@ -96,8 +96,8 @@ function Outdated() {
   return (
     <AproximadoFrame wide={false}>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <p role="alert" className="text-white/80">{copy.errors.default}</p>
-        <button type="button" onClick={() => reloadGame()} className="flex h-11 items-center gap-2 rounded-full bg-white/10 px-6 text-sm font-bold uppercase" style={poppins}>
+        <p role="alert" className="text-white/70">{copy.errors.default}</p>
+        <button type="button" onClick={() => reloadGame()} className="flex h-11 items-center gap-2 rounded-full bg-line/50 px-6 text-sm font-bold" style={poppins}>
           <RotateCw className="size-4" aria-hidden />{copy.retry}
         </button>
       </div>

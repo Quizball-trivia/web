@@ -6,6 +6,7 @@
  * whose server clock the scene controls, and each seat sees exactly what the server's seat view (seatView) lets it see.
  */
 
+import { NO_SIGNALS } from '@/features/room/roomSignals';
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -26,9 +27,9 @@ import { handOffStadium } from '../search/stadiumHandoff';
 import type { FutSeat } from '../ZoneMatchFutCard';
 import { ZoneMatchAnimationLab } from '../ZoneMatchAnimationLab';
 import { API_BASE_URL } from '@/lib/config';
-import type { Category } from '../zoneMatch.machine';
+import type { Category, Content } from '../zoneMatch.machine';
 import { TifoOverride } from '../zoneMatch.tifos';
-import { CATEGORY_ENTRIES, SEATS, buildScene, categoryName, type MatchBuilder, type ZoneCategoryEntry } from './storyboard.fixtures';
+import { CATEGORY_ENTRIES, SEATS, buildScene, categoryName, type MatchBuilder, type StorySeat, type ZoneCategoryEntry } from './storyboard.fixtures';
 
 export type As = 'you' | 'opponent';
 
@@ -124,7 +125,7 @@ function FixtureNote({ show }: { show: boolean }) {
   // Game Studio always runs on invented categories.
   const inStudio = useInStudio();
   if (!show || inStudio) return null;
-  return <div className="pointer-events-none fixed left-2 top-2 z-[200] rounded-full bg-brand-red px-2 py-0.5 font-poppins text-[10px] font-bold uppercase text-white">Pool unavailable · invented categories</div>;
+  return <div className="pointer-events-none fixed left-2 top-2 z-[200] rounded-full bg-brand-red px-2 py-0.5 font-poppins text-xs font-bold text-play-ink">Pool unavailable · invented categories</div>;
 }
 
 /** A room scene played from the pool's categories (the reveals), once they are read. */
@@ -181,11 +182,21 @@ function StoryResults({ view }: { view: ZoneMatchServerView }) {
   const ctx = useContext(RoomCtx);
   const mine = ctx?.as === 'opponent' ? 'opponent' : 'player';
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
+  // The sample match has a score, not the goals behind it: the last of them, and a category that went well.
+  const { score } = view.match;
+  const scorer = (view.match.shootout ? score.player >= score.opponent : verdict?.winner !== 'opponent') ? ('player' as const) : ('opponent' as const);
+  const [strong, other] = [view.categories[0], view.categories[1] ?? view.categories[0]];
+  // (In a win over the pitch the goal that decided it is the one past the loser's last.)
+  const loser = scorer === 'player' ? 'opponent' : 'player';
+  const then = view.match.shootout ? score : { ...score, [scorer]: score[loser] + 1 };
+  const goal = { duelNo: 1, scorer, score: then, state: { ...view.match, roundCategory: other ?? null } };
+  // (The log ends on the final score, as a real one does.)
+  const goals = score[scorer] === 0 ? [] : then[scorer] === score[scorer] ? [goal] : [goal, { ...goal, duelNo: 2, score }];
   const [you, them] = [roomSeat(mine), roomSeat(mine === 'player' ? 'opponent' : 'player')];
   return (
     <ZoneLoadoutsContext.Provider value={view.loadouts ?? null}>
       <WinSceneGate winner={verdict ? verdict.winner : fullTimeWinner(view.match)} player={you} opponent={them}>
-        <FullTime state={view.match} player={you} opponent={them} onPlayAgain={noop} playAgainLabel="findNew" onExit={noop} verdict={verdict} />
+        <FullTime state={view.match} player={you} opponent={them} goals={goals} best={strong ? { category: strong, answered: 4, correct: 3 } : null} onPlayAgain={noop} playAgainLabel="findNew" onExit={noop} verdict={verdict} />
       </WinSceneGate>
     </ZoneLoadoutsContext.Provider>
   );
@@ -222,6 +233,10 @@ export interface RoomSceneProps {
   chosenCategories?: boolean;
   /** The categories the match is played from (default: the invented fixtures). */
   pool?: Category[];
+  /** The questions it is played with (default: the invented fixtures). */
+  content?: Content;
+  /** Who plays (default: the storyboard's two). */
+  cast?: Record<'player' | 'opponent', StorySeat>;
   /** Your equipped tifo for this scene (default: whatever this browser's locker has). */
   tifo?: string | null;
   /** A Season 3 items match (engine v5): each seat's own picks, no coin prices, both seats' loadouts in the view. */
@@ -237,8 +252,8 @@ function flipEnd(end: ZoneMatchServerView['end']): ZoneMatchServerView['end'] {
   return { ...end, winner: end.winner === 'you' ? 'them' : 'you' };
 }
 
-export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic', moments }: RoomSceneProps) {
-  const [scene] = useState(() => buildScene(build ?? ((b) => b.intro('player', 'showdown').start()), Date.now(), seed, pool));
+export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeitIn, status, connecting, gate, meLeft, end, chosenCategories, pool, tifo, items = false, celebration = 'classic', moments, content, cast = SEATS }: RoomSceneProps) {
+  const [scene] = useState(() => buildScene(build ?? ((b) => b.intro('player', 'showdown').start()), Date.now(), seed, pool, content));
   // Connecting straight from the search (Season 3): the room's stadium carries on from its first paint.
   useState(() => connecting && handOffStadium({ matchId: 'storyboard', self: { ...SEATS.player, rankPoints: null }, startedAt: Date.now() - 20_000, mystery: mysterySeat(null) }));
   const { nowMs, frame: frameIndex } = useSceneClock(scene.frames, scene.base, freezeAt);
@@ -256,10 +271,12 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       loadoutIn: { you: true, them: true },
       match: seen.state,
       opponentAnswered: seen.opponentAnswered,
+      opponentResult: seen.opponentResult,
       opponentGuessed: seen.opponentGuessed,
       question: null,
       categories: full.categoryPool,
       end: as === 'opponent' ? flipEnd(end ?? null) : end ?? null,
+      canSkip: true,
       idleForfeitAt: idleForfeitIn === undefined ? null : scene.base + idleForfeitIn * 1000,
       chosenCategories: chosenCategories ?? Boolean(full.draft),
       ...(items ? {
@@ -275,7 +292,7 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
   const snapshot = useMemo<RoomStatePayload | null>(() => {
     if (connecting) return null;
     const seats = ([0, 1] as const).map((seat) => {
-      const who = seat === 0 ? SEATS.player : SEATS.opponent;
+      const who = seat === 0 ? cast.player : cast.opponent;
       return {
         seat, slot: seat, userId: `story-${seat}`, username: who.name, avatarUrl: null, avatarCustomization: who.avatarCustomization,
         isGuest: false, ready: gate ? gate[seat] : true, connected: true, admitted: true, active: !(meLeft && seat === mySeat),
@@ -287,12 +304,12 @@ export function RoomScene({ as, build, seed, freezeAt, error = null, idleForfeit
       me: { userId: `story-${mySeat}`, admitted: true, active: !meLeft, left: meLeft, seat: mySeat, slot: mySeat, ready: true },
       seats, view, result: null,
     };
-  }, [connecting, gate, meLeft, mySeat, roomStatus, scene.base, view]);
+  }, [cast, connecting, gate, meLeft, mySeat, roomStatus, scene.base, view]);
 
   const room = useMemo(
     () => ({
       snapshot, error, fatal: null, clearError: noop, connected: true, inFlight: [], retained: [], send: noop, resendRetained: noop,
-      leave: noop, report: noop, nowMs, principal: { kind: 'member', userId: `story-${mySeat}` }, guestStatus: 'ok', resync: noop, isSlotPending: () => false, isSlotBusy: () => false,
+      leave: noop, report: noop, nowMs, principal: { kind: 'member', userId: `story-${mySeat}` }, guestStatus: 'ok', resync: noop, isSlotPending: () => false, isSlotBusy: () => false, rival: NO_SIGNALS, signal: noop,
     }) as unknown as RoomConnection<ZoneMatchCommand>,
     [snapshot, error, mySeat, nowMs],
   );

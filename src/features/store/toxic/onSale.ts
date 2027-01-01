@@ -12,16 +12,16 @@ export const TOXIC_SECTION_HREF = '/store#toxic';
 
 let spare: QueryClient | undefined;
 
+/** Whether a catalogue sells the Toxic Cards: the pack, for money, never in the phone app, whose shop does not have it. */
+export const sellsToxic = (products: readonly { slug: string }[] | undefined): boolean =>
+  process.env.NEXT_PUBLIC_NATIVE_APP !== '1' && products?.some((item) => item.slug === TOXIC_PACK_SLUG) === true;
+
 /**
- * What of the Toxic Cards the catalogue sells now: the pack (money, never in the phone app, whose shop does not have
- * it) and the single items (coins). Nothing until the catalogue is here, so a match never offers what cannot be had.
+ * Whether the Toxic Cards are on sale now. They come as the pack alone, none of them for coins (owner 12-30). False
+ * until the catalogue is here, so a match never offers what cannot be had.
  */
-export function useToxicOnSale(wanted = true): { pack: boolean; singles: boolean } {
+export function useToxicOnSale(wanted = true): boolean {
   const client = useContext(QueryClientContext);
   const { data } = useQuery({ ...getStoreProductsQuery(), enabled: wanted && SEASON_3_ENABLED && !!client }, client ?? (spare ??= new QueryClient()));
-  const has = (test: (slug: string) => boolean) => data?.items.some((item) => test(item.slug)) === true;
-  return {
-    pack: process.env.NEXT_PUBLIC_NATIVE_APP !== '1' && has((slug) => slug === TOXIC_PACK_SLUG),
-    singles: has((slug) => slug.startsWith('toxic_emotes_')),
-  };
+  return sellsToxic(data?.items);
 }

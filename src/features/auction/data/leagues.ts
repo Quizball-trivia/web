@@ -6,7 +6,7 @@
  * badge (see LeagueLogo) is the fallback for any future league added without
  * an asset.
  */
-import { getClub } from '@/lib/clubs';
+import { getRegistryClub } from '@/lib/clubs';
 
 export interface League {
   /** Canonical name, matched case-insensitively against a footballer's `league`. */
@@ -50,13 +50,13 @@ export function getLeague(name?: string | null): League | null {
 
 /**
  * Display fallback for players with no explicit `league`: derive the top league
- * from the club's country (via getClub → country → league). Approximate — a
+ * from the club's country (via getRegistryClub → country → league). Approximate — a
  * country can have several tiers — but it lets the league badge show for any
  * recognised club when the real league field isn't in the data yet. A real
  * `league` on the footballer always takes precedence over this.
  */
 export function getLeagueForClub(club?: string | null): League | null {
-  const resolved = getClub(club ?? null);
+  const resolved = getRegistryClub(club ?? null);
   if (!resolved) return null;
   return byCountry.get(resolved.country.toLowerCase()) ?? null;
 }

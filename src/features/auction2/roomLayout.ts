@@ -69,6 +69,17 @@ function wideSpots(count: number): RoomSpot[] {
   return line(count, step).map((x, index) => [x, index % 2 === 0 ? 2.3 : 0.2]);
 }
 
+/**
+ * The rows a table stands in on an upright phone, from the top of the screen down, as places in the table's order:
+ * the gallery first, then the floor.
+ */
+export function tallRows(count: number): number[][] {
+  const places = Array.from({ length: count }, (_, index) => index);
+  if (count <= 4) return [places];
+  const front = count - Math.ceil(count / 2);
+  return [places.slice(front), places.slice(0, front)];
+}
+
 /** A phone held upright: one row up to four, then a front row on the floor and a back row on the gallery. */
 function tallSeating(count: number): Pick<RoomSeating, 'spots' | 'gallery'> {
   if (count <= 4) return { spots: line(count, 1.6).map((x) => [x, 1.8]), gallery: null };
@@ -124,4 +135,35 @@ export function plateGap(spots: readonly RoomSpot[], feetX: readonly number[]): 
     }
   }
   return gap;
+}
+
+/** A room at least this much wider than it is tall seats its managers in one line across; under it, it is an upright one. */
+export const WIDE_ROOM = 1.05;
+
+/** The squad board as it is laid out, before it is scaled: its width, and its height without a manager on the bench. */
+export const WALL_SQUAD_W = 380;
+export const SQUAD_BOARD_H = 374;
+/** The space around the squad when it stands beside the room. */
+export const SQUAD_BESIDE_GAP = 12;
+
+/**
+ * The squad beside the room, for a screen too low to hang it on the wall: how tall it may be and how much of the
+ * room's right side it takes. Null where it would crowd the managers or be too small to read (a phone).
+ */
+export function squadBeside(width: number, above: number, seats: number): { height: number; inset: number } | null {
+  const height = above - SQUAD_BESIDE_GAP * 2;
+  // More than four managers need the whole width for their name plates.
+  if (seats > 4 || width < 1100 || height < 240) return null;
+  const inset = Math.round(WALL_SQUAD_W * Math.min(1, height / SQUAD_BOARD_H)) + SQUAD_BESIDE_GAP * 2;
+  // What is left must still be a wide room: were it upright, the board could never go back on the wall.
+  return width - inset < above * WIDE_ROOM ? null : { height, inset };
+}
+
+/**
+ * Whether the squad strip fits over the controls of an upright screen. Under this much space above the controls (the strip
+ * not counted) it would push the lot up behind the clock, and at a table of more than four the managers would stand too
+ * close for their names: such a screen keeps the button in the header.
+ */
+export function squadStripFits(above: number, seats: number): boolean {
+  return above >= (seats > 4 ? 472 : 256);
 }

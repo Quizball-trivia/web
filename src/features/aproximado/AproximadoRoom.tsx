@@ -21,6 +21,7 @@ import type { AproximadoRoomView, PublicQuestion, RoomSeatView } from "./aproxim
 import { scoreSourceAttr, toPartyStandings, useRoomScoreFlights } from "./AproximadoParty";
 import { PartyScoreFlights, PartyStandingsPill, PartyStandingsSidebar } from "@/features/party-kit";
 import { useLocale } from "@/contexts/LocaleContext";
+import { ReportFoot } from "@/features/report";
 
 const poppins = { fontFamily: "'Poppins', sans-serif" } as const;
 
@@ -36,7 +37,7 @@ export function AproximadoFrame({ children, wide = false, clear = false }: { cle
 }
 
 function Brand({ copy, className }: { copy: AproximadoCopy; className?: string }) {
-  return <p className={cn("font-black uppercase tracking-tight", className)} style={poppins}>{copy.brandA} <span className="text-brand-yellow">{copy.brandB}</span></p>;
+  return <p className={cn("font-black", className)} style={poppins}>{copy.brandA} {copy.brandB}</p>;
 }
 
 const statusOf = (s: RoomSeatView, copy: AproximadoCopy) =>
@@ -45,12 +46,12 @@ const statusOf = (s: RoomSeatView, copy: AproximadoCopy) =>
 /** Badge on a seat's avatar: answered ✓, thinking clock, disconnected, left, idle. */
 function SeatBadge({ s, revealed }: { s: RoomSeatView; revealed: boolean }) {
   const base = "absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full ring-2 ring-surface-page-alt";
-  if (s.status === "withdrawn") return <span className={cn(base, "bg-white/30")}><LogOut className="size-3" /></span>;
+  if (s.status === "withdrawn") return <span className={cn(base, "bg-line/80")}><LogOut className="size-3" /></span>;
   if (s.status === "away") return <span className={cn(base, "bg-brand-orange")}><WifiOff className="size-3" /></span>;
   if (s.answered) return <span className={cn(base, "bg-brand-green")}><Check className="size-3" strokeWidth={3} /></span>;
-  if (revealed) return <span className={cn(base, "bg-white/20 text-[11px] font-black")}>–</span>;
-  if (s.idle) return <span className={cn(base, "bg-white/25")}><Moon className="size-3" /></span>;
-  return <span className={cn(base, "bg-white/15")}><Clock3 className="size-3 text-white/70" /></span>;
+  if (revealed) return <span className={cn(base, "bg-line/80 text-xs font-black")}>–</span>;
+  if (s.idle) return <span className={cn(base, "bg-line/80")}><Moon className="size-3" /></span>;
+  return <span className={cn(base, "bg-line/80")}><Clock3 className="size-3 text-white/70" /></span>;
 }
 
 /** Seat boxes per row: 2 → duel panels, 3 → one row, 4 → 2×2, 5–6 → rows of three; one row on desktop. */
@@ -74,18 +75,18 @@ export function RosterStrip({ seats, mySeat, copy, gained }: { seats: RoomSeatVi
         return (
           <li key={s.seat} aria-label={`${me ? copy.you : s.name}: ${s.score}, ${statusOf(s, copy)}`}
             className={cn("relative flex min-w-0 flex-col gap-1 rounded-2xl border-2 py-2", duel ? "items-start px-3" : "items-center px-1.5 text-center",
-              me ? "border-brand-green bg-brand-green/15" : "border-white/10 bg-white/[0.05]", out && "opacity-45 grayscale", s.status === "away" && "opacity-70")}>
+              me ? "border-brand-green bg-brand-green/15" : "border-line bg-line/30", out && "opacity-45 grayscale", s.status === "away" && "opacity-70")}>
             {/* Avatar and total on top, the name below at the box's full width, so it never needs cutting. */}
             <span className={cn("flex items-center", duel ? "gap-2.5" : "flex-col gap-1")}>
               <span className="relative shrink-0"><DuelAvatar size={duel ? "sm" : "xs"} flair={s.flair} customization={s.avatar} /><SeatBadge s={s} revealed={gained !== undefined} /></span>
               {duel && <span className="text-3xl font-black tabular-nums leading-none" style={poppins}>{s.score}</span>}
             </span>
-            <span className={cn("block w-full font-black uppercase text-white/80 break-words [overflow-wrap:anywhere] leading-tight", duel ? "text-[11px] tracking-wide" : "text-[10px]")} style={poppins}>{me ? copy.you : s.name}</span>
+            <span className={cn("block w-full font-black text-white/70 break-words [overflow-wrap:anywhere] leading-tight", duel ? "text-xs" : "text-xs")} style={poppins}>{me ? copy.you : s.name}</span>
             {!duel && <span className="block text-xl font-black tabular-nums leading-none" style={poppins}>{s.score}</span>}
-            {duel && <span className="block w-full text-[11px] leading-tight text-white/60 break-words">{statusOf(s, copy)}</span>}
+            {duel && <span className="block w-full text-xs leading-tight text-white/70 break-words">{statusOf(s, copy)}</span>}
             {plus !== undefined && plus > 0 && (
               <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                className="absolute -top-2 right-1 rounded-full bg-brand-yellow px-1.5 py-0.5 text-[11px] font-black text-black" style={poppins}>{copy.pts(plus)}</motion.span>
+                className="absolute -top-2 right-1 rounded-full bg-brand-yellow px-1.5 py-0.5 text-xs font-black text-black" style={poppins}>{copy.pts(plus)}</motion.span>
             )}
           </li>
         );
@@ -99,11 +100,11 @@ export function QuestionCard({ question, copy }: { question: PublicQuestion; cop
   const { locale } = useLocale();
   return (
     <div className="rounded-3xl bg-white px-5 py-5 text-surface-page shadow-lg">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-brand-blue" style={poppins}>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-raised px-2.5 py-1 text-xs font-black text-white/70" style={poppins}>
         <Crosshair className="size-3.5" /> {copy.kinds[question.kind]}
       </span>
       <p id="aproximado-question" className="mt-3 text-xl font-black leading-snug lg:text-2xl" style={poppins}>{footballText(question.prompt)}</p>
-      {question.unit && <p id="aproximado-unit" className="mt-2 text-xs font-bold uppercase tracking-wide text-surface-page/50">{displayUnit(question.unit, locale)}</p>}
+      {question.unit && <p id="aproximado-unit" className="mt-2 text-xs font-bold text-surface-page/50">{displayUnit(question.unit, locale)}</p>}
     </div>
   );
 }
@@ -131,20 +132,20 @@ export function GuessInput({ question, copy, locale, busy, onSubmit, autoFocus =
   const hint = invalid ? copy.invalid : parsed !== null ? copy.willSend(formatValue(parsed, question.unit, question.precision, locale)) : copy.inputHint;
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <label htmlFor="aproximado-guess" className="text-center text-[11px] font-black uppercase tracking-[0.2em] text-white/70" style={poppins}>
+      <label htmlFor="aproximado-guess" className="text-center text-xs font-black text-white/70" style={poppins}>
         {copy.inputLabel}{question.unit ? ` · ${displayUnit(question.unit, locale)}` : ""}
       </label>
       <div className="flex flex-col gap-2 min-[400px]:flex-row">
         <div className={cn("flex h-16 min-w-0 flex-1 items-center rounded-2xl border-[3px] bg-brand-blue transition-colors", invalid ? "border-brand-red-soft" : "border-brand-blue focus-within:border-white/60")}>
           <input id="aproximado-guess" ref={ref} value={retry !== null ? formatValue(retry, "", question.precision, locale, question.unit !== "").trim() : text} onChange={(e) => { setText(e.target.value); setInvalid(false); }} inputMode="decimal" enterKeyHint="go"
             autoComplete="off" placeholder="?" disabled={busy} readOnly={retry !== null} aria-invalid={invalid} aria-describedby="aproximado-question aproximado-unit aproximado-hint"
-            className="h-full w-full bg-transparent px-4 text-center text-3xl font-black tabular-nums text-white placeholder:text-white/35 focus:outline-none disabled:opacity-60" style={poppins} />
+            className="h-full w-full bg-transparent px-4 text-center text-3xl font-black tabular-nums text-white placeholder:text-white/50 focus:outline-none disabled:opacity-60" style={poppins} />
         </div>
-        <button type="submit" disabled={busy || (retry === null && !text.trim())} aria-busy={busy} className="h-14 shrink-0 rounded-2xl bg-brand-green px-5 text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-45 min-[400px]:h-16" style={poppins}>
+        <button type="submit" disabled={busy || (retry === null && !text.trim())} aria-busy={busy} className="h-14 shrink-0 rounded-2xl bg-brand-yellow px-5 text-sm font-black text-play-ink hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-45 min-[400px]:h-16" style={poppins}>
           {busy ? <><span aria-hidden>…</span><span className="sr-only">{copy.sending}</span></> : retry !== null ? copy.retry : copy.confirm}
         </button>
       </div>
-      <p id="aproximado-hint" role={invalid ? "alert" : undefined} aria-live="polite" className={cn("text-center text-[11.5px]", invalid ? "font-bold text-brand-red-soft" : parsed !== null ? "font-bold text-white/80" : "text-white/55")}>{hint}</p>
+      <p id="aproximado-hint" role={invalid ? "alert" : undefined} aria-live="polite" className={cn("text-center text-xs", invalid ? "font-bold text-brand-red-soft" : parsed !== null ? "font-bold text-white/70" : "text-white/70")}>{hint}</p>
     </form>
   );
 }
@@ -162,12 +163,12 @@ function NumberLine({ result, kind, seats, mySeat }: { result: RoundResult; kind
   for (const e of placed) { const slot = Math.round(at(e.guess!) / 10); groups.set(slot, [...(groups.get(slot) ?? []), e]); }
   return (
     <div aria-hidden className="relative mt-4 h-24">
-      <div className="absolute inset-x-0 top-11 h-1 rounded-full bg-white/25" />
+      <div className="absolute inset-x-0 top-11 h-1 rounded-full bg-line/80" />
       <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.3 }} className="absolute top-4 h-15 w-1 -translate-x-1/2 rounded-full bg-brand-yellow" style={{ left: `${at(result.value)}%` }} />
       {placed.map((e) => {
         const outside = e.guess! < lo ? "←" : e.guess! > hi ? "→" : null;
         return (
-          <span key={`dot-${e.seat}`} className={cn("absolute top-[41px] -translate-x-1/2 text-[10px] font-black leading-none", outside ? "text-white/70" : cn("size-2.5 rounded-full", e.seat === mySeat ? "bg-brand-green" : "bg-white"))} style={{ left: `${at(e.guess!)}%` }}>
+          <span key={`dot-${e.seat}`} className={cn("absolute top-[41px] -translate-x-1/2 text-xs font-black leading-none", outside ? "text-white/70" : cn("size-2.5 rounded-full", e.seat === mySeat ? "bg-brand-green" : "bg-white"))} style={{ left: `${at(e.guess!)}%` }}>
             {outside}
           </span>
         );
@@ -176,7 +177,7 @@ function NumberLine({ result, kind, seats, mySeat }: { result: RoundResult; kind
         <motion.span key={slot} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * i }}
           className={cn("absolute flex -translate-x-1/2 -space-x-3", i % 2 ? "top-[52px]" : "top-0")} style={{ left: `${Math.min(92, Math.max(8, at(members[0].guess!)))}%` }}>
           {members.slice(0, 3).map((e) => <DuelAvatar key={e.seat} size="xs" customization={seats.find((s) => s.seat === e.seat)!.avatar} />)}
-          {members.length > 3 && <span className="ml-1 self-center text-[10px] font-black text-white/80">+{members.length - 3}</span>}
+          {members.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/70">+{members.length - 3}</span>}
         </motion.span>
       ))}
     </div>
@@ -192,11 +193,11 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
   const winnerNames = result.winners.map((w) => (w === mySeat ? copy.you : seats.find((s) => s.seat === w)?.name ?? ""));
   return (
     <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} role="status"
-      className="rounded-3xl border-[6px] border-brand-gold-deep bg-fut-pitch px-4 py-4 shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]">
+      className="rounded-3xl bg-fut-pitch px-4 py-4">
       <div className="text-center">
-        <p className="text-xs font-black uppercase tracking-[0.25em] text-white/60" style={poppins}>{copy.itWas}</p>
+        <p className="text-xs font-black text-white/70" style={poppins}>{copy.itWas}</p>
         <motion.p initial={{ scale: 0.6 }} animate={{ scale: 1 }} className="text-4xl font-black tabular-nums text-brand-yellow lg:text-5xl" style={poppins}>{fmt(result.value)}</motion.p>
-        <p className="mt-1 text-sm font-bold text-white/80">
+        <p className="mt-1 text-sm font-bold text-white/70">
           {result.winners.length === 0 ? copy.nobody : result.winners.length > 1 ? copy.roundTie : result.winners[0] === mySeat ? copy.youWonRound : copy.roundWinner(winnerNames[0])}
         </p>
       </div>
@@ -208,16 +209,16 @@ export function Chalkboard({ result, question, seats, mySeat, copy, locale }: {
           const me = e.seat === mySeat;
           return (
             <li key={e.seat} className={cn("flex items-center gap-2 rounded-xl px-2 py-1.5", me ? "bg-brand-green/25" : "bg-black/15")}>
-              <span className="w-5 text-center text-sm font-black text-white/60" style={poppins}>{e.rank ?? "–"}</span>
+              <span className="w-5 text-center text-sm font-black text-white/70" style={poppins}>{e.rank ?? "–"}</span>
               <DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>{me ? copy.you : seat.name}</span>
-                <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px] text-white/60">
-                  {e.guess !== null && <span className="text-[15px] font-black tabular-nums text-white" style={poppins}>{fmt(e.guess)}</span>}
+                <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-xs text-white/70">
+                  {e.guess !== null && <span className="text-base font-black tabular-nums text-white" style={poppins}>{fmt(e.guess)}</span>}
                   <span>{e.guess === null ? copy.noGuess : e.exact ? copy.exact : copy.off(fmt(e.diff!))}</span>
                 </span>
               </span>
-              <span {...scoreSourceAttr(e.seat)} className={cn("w-9 shrink-0 rounded-full py-0.5 text-center text-xs font-black", e.points > 0 ? "bg-brand-yellow text-black" : "bg-white/10 text-white/50")} style={poppins}>{copy.pts(e.points)}</span>
+              <span {...scoreSourceAttr(e.seat)} className={cn("w-9 shrink-0 rounded-full py-0.5 text-center text-xs font-black", e.points > 0 ? "bg-brand-yellow text-black" : "bg-line/50 text-white/70")} style={poppins}>{copy.pts(e.points)}</span>
             </li>
           );
         })}
@@ -233,7 +234,7 @@ function RoundDots({ view }: { view: AproximadoRoomView }) {
       {Array.from({ length: view.totalRounds }, (_, i) => {
         const r = view.results[i];
         const mine = r?.entries.find((e) => e.seat === view.mySeat);
-        const tone = !r ? "bg-white/15" : r.winners.includes(view.mySeat) ? "bg-brand-yellow" : (mine?.points ?? 0) > 0 ? "bg-brand-green" : "bg-white/35";
+        const tone = !r ? "bg-line/80" : r.winners.includes(view.mySeat) ? "bg-brand-yellow" : (mine?.points ?? 0) > 0 ? "bg-brand-green" : "bg-line/80";
         return <li key={i} className={cn("size-2.5 rounded-full", tone, i === view.round && !r && "ring-2 ring-white ring-offset-2 ring-offset-surface-page-alt")} />;
       })}
     </ol>
@@ -274,21 +275,21 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
     <div data-closest-guess={view.phase === "guess" ? "" : undefined} className={cn("flex flex-1 flex-col gap-3", party && "pb-[calc(var(--party-dock-height,6.5rem)+env(safe-area-inset-bottom,0px))] lg:pb-0")}>
       <header className="flex items-center gap-2">
         {onLeave && (
-          <button type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
+          <button type="button" onClick={() => setConfirmLeave(true)} aria-label={copy.leave} aria-haspopup="dialog" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"><X className="size-4" /></button>
         )}
         {/* Under 380 px the round and the clock need the row: the game's name only shows where it fits whole. */}
-        <Brand copy={copy} className="hidden min-w-0 flex-1 text-[15px] leading-tight min-[380px]:block min-[400px]:text-base" />
+        <Brand copy={copy} className="hidden min-w-0 flex-1 text-base leading-tight min-[380px]:block min-[400px]:text-base" />
         <span className="flex-1 min-[380px]:hidden" aria-hidden />
-        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
-        <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black uppercase tabular-nums" style={poppins}>{copy.round(view.round + 1, view.totalRounds)}</span>
+        <SoundButton className="flex size-9 shrink-0 items-center justify-center rounded-full bg-line/50 hover:bg-line/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70" />
+        <span className="rounded-full bg-surface-page px-3 py-1 text-xs font-black tabular-nums" style={poppins}>{copy.round(view.round + 1, view.totalRounds)}</span>
         {view.phase === "guess" && secondsLeft !== null && (
-          <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 5 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-white/10 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>
+          <span className={cn("rounded-full px-2.5 py-1 text-xs font-black tabular-nums", secondsLeft <= 5 ? "bg-brand-red-soft/25 text-brand-red-light" : "bg-line/50 text-white/70")} style={poppins}>{copy.seconds(secondsLeft)}</span>
         )}
       </header>
       <p className="sr-only" aria-live="polite">{view.phase === "guess" ? `${copy.round(view.round + 1, view.totalRounds)}. ${view.question.prompt}` : ""}</p>
       <p className="sr-only" aria-live="assertive">{view.phase === "guess" && secondsLeft !== null && secondsLeft <= 5 && secondsLeft > 0 ? copy.hurry : ""}</p>
       {view.phase === "guess" && <p className="sr-only" aria-live="polite">{copy.answeredOf(active.filter((s) => s.answered).length, active.length)}</p>}
-      {offline && <p role="status" className="rounded-xl bg-brand-orange/15 px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
+      {offline && <p role="status" className="rounded-xl bg-raised px-3 py-2 text-center text-xs font-semibold text-brand-orange-light">{copy.offline}</p>}
       {layout === "classic" && <RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} />}
       {/* The set keeps the score on its own plates; a device without it reads it here. */}
       {layout === "stage" && <OffSet><RosterStrip seats={view.seats} mySeat={view.mySeat} copy={copy} gained={gained} /></OffSet>}
@@ -300,7 +301,7 @@ export function AproximadoBoard({ view, locale, secondsLeft, busy, onGuess, conn
         {view.phase === "guess" && me && !me.answered && me.status !== "withdrawn" ? (
           <GuessInput key={view.round} question={view.question} copy={copy} locale={locale} busy={busy || !connected} autoFocus={!confirmLeave} onSubmit={onGuess} retry={retry} />
         ) : view.phase === "guess" ? (
-          <div role="status" className="rounded-2xl bg-white/[0.07] px-4 py-3 text-center">
+          <div role="status" className="rounded-2xl bg-line/50 px-4 py-3 text-center">
             {view.myGuess !== null && <p className="text-lg font-black tabular-nums" style={poppins}>{copy.yourGuess(fmt(view.myGuess))}</p>}
             <p className="text-sm font-bold text-white/70">{eligible === 0 ? copy.waitingClock : pending === 0 ? copy.revealing : copy.waiting(pending)}</p>
           </div>
@@ -333,7 +334,7 @@ export function AproximadoIntro({ seats, mySeat, scoring, locale, secondsLeft }:
     <div className="flex flex-1 flex-col justify-center gap-6">
       <div className="text-center">
         <Brand copy={copy} className="text-4xl leading-none" />
-        <p className="mt-2 text-sm font-black uppercase tracking-[0.2em] text-white/60" style={poppins}>{copy.introTitle(seats.length)}</p>
+        <p className="mt-2 text-sm font-black text-white/70" style={poppins}>{copy.introTitle(seats.length)}</p>
       </div>
       <ul className={cn("mx-auto grid w-full max-w-sm gap-3", seats.length === 2 || seats.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {seats.map((s, i) => (
@@ -343,9 +344,9 @@ export function AproximadoIntro({ seats, mySeat, scoring, locale, secondsLeft }:
           </motion.li>
         ))}
       </ul>
-      <ul className="space-y-2 rounded-2xl bg-white/[0.06] px-4 py-4">
+      <ul className="space-y-2 rounded-2xl bg-line/30 px-4 py-4">
         {copy.introRules(top).map((line) => (
-          <li key={line} className="flex gap-2.5 text-[14px] leading-snug text-white/85"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>
+          <li key={line} className="flex gap-2.5 text-sm leading-snug text-white"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-yellow" />{line}</li>
         ))}
       </ul>
       {secondsLeft !== null && <p className="text-center text-lg font-black text-brand-yellow" style={poppins} aria-live="polite">{copy.startsIn(secondsLeft)}</p>}
@@ -373,7 +374,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
   const groups = places.map((place, step) => ({ place, step, seats: stayed.filter((s) => s.place === place) }));
   const order = groups.length === 3 ? [groups[1], groups[0], groups[2]] : groups.length === 2 ? [groups[1], groups[0]] : groups;
   const height = ["h-28", "h-20", "h-14"];
-  const tone = ["bg-brand-yellow text-black", "bg-white/80 text-black", "bg-brand-orange text-white"];
+  const tone = ["bg-brand-yellow text-black", "bg-white/80 text-black", "bg-brand-orange text-play-ink"];
   const rounds = Math.max(1, view.results.length);
   return (
     <div className="flex flex-1 flex-col gap-5">
@@ -384,7 +385,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
       ) : (
         <>
           <div className="text-center">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-white/60" style={poppins}>{copy.finalTitle}</p>
+            <p className="text-xs font-black text-white/70" style={poppins}>{copy.finalTitle}</p>
             <p className="mt-1 text-3xl font-black text-brand-yellow" style={poppins}>{headline}</p>
           </div>
           <div className="flex items-end justify-center gap-3">
@@ -392,7 +393,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
               <motion.div key={g.place} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 * i }} className="flex min-w-0 max-w-[8rem] flex-1 flex-col items-center gap-1.5">
                 <span className="flex -space-x-3">
                   {g.seats.slice(0, 3).map((s) => <DuelAvatar key={s.seat} size={g.step === 0 ? "md" : "sm"} flair={seatOf(s.seat).flair} customization={seatOf(s.seat).avatar} />)}
-                  {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/80">+{g.seats.length - 3}</span>}
+                  {g.seats.length > 3 && <span className="ml-1 self-center text-xs font-black text-white/70">+{g.seats.length - 3}</span>}
                 </span>
                 <span className="w-full text-center text-xs font-black break-words [overflow-wrap:anywhere] leading-tight" style={poppins}>
                   {g.seats.map((s, k) => (
@@ -401,7 +402,7 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
                 </span>
                 <div className={cn("flex w-full flex-col items-center justify-start rounded-t-2xl pt-2", height[g.step], tone[g.step])}>
                   <span className="text-2xl font-black leading-none" style={poppins}>{g.place}</span>
-                  <span className="text-[11px] font-black tabular-nums">{g.seats[0].points} {copy.colPoints}</span>
+                  <span className="text-xs font-black tabular-nums">{g.seats[0].points} {copy.colPoints}</span>
                 </div>
               </motion.div>
             ))}
@@ -409,27 +410,28 @@ export function AproximadoPodium({ view, locale, onRoom, onExit, extra = null, r
         </>
       )}
       <table className="w-full text-sm">
-        <thead><tr className="text-[10px] uppercase tracking-wide text-white/50"><th className="w-7 py-1 text-left">#</th><th className="text-left"><span className="sr-only">{copy.colPlayer}</span></th><th className="w-12 pl-2 text-right">{copy.colPoints}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colWins}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colError}</th></tr></thead>
+        <thead><tr className="text-xs text-white/70"><th className="w-7 py-1 text-left">#</th><th className="text-left"><span className="sr-only">{copy.colPlayer}</span></th><th className="w-12 pl-2 text-right">{copy.colPoints}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colWins}</th><th className="w-16 pl-2 text-right leading-tight">{copy.colError}</th></tr></thead>
         <tbody>
           {table.map((s) => {
             const seat = seatOf(s.seat);
             return (
-              <tr key={s.seat} className={cn("border-t border-white/10", s.seat === view.mySeat && "bg-brand-green/15", seat.status === "withdrawn" && "opacity-50")}>
+              <tr key={s.seat} className={cn("border-t border-line", s.seat === view.mySeat && "bg-brand-green/15", seat.status === "withdrawn" && "opacity-50")}>
                 <td className="py-2 font-black" style={poppins}>{s.place}</td>
-                <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-[10px] uppercase text-white/50">{copy.withdrawn}</span>}</span></td>
+                <td className="py-2"><span className="flex items-center gap-2"><DuelAvatar size="xs" flair={seat.flair} customization={seat.avatar} /><span className="min-w-0 font-bold break-words [overflow-wrap:anywhere] leading-tight">{s.seat === view.mySeat ? copy.you : seat.name}</span>{seat.status === "withdrawn" && <span className="text-xs text-white/70">{copy.withdrawn}</span>}</span></td>
                 <td className="py-2 text-right font-black tabular-nums" style={poppins}>{s.points}</td>
-                <td className="py-2 text-right tabular-nums">{s.roundWins}{sharedWins(view.results, s.seat) > 0 && <span className="block text-[10px] font-semibold leading-tight text-white/55">{copy.winsShared(sharedWins(view.results, s.seat))}</span>}</td>
+                <td className="py-2 text-right tabular-nums">{s.roundWins}{sharedWins(view.results, s.seat) > 0 && <span className="block text-xs font-semibold leading-tight text-white/70">{copy.winsShared(sharedWins(view.results, s.seat))}</span>}</td>
                 <td className="py-2 text-right tabular-nums text-white/70">{Math.round((s.totalError / rounds) * 100)}%</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      {view.results.some((r) => r.winners.length > 1) && <p className="-mt-3 text-xs text-white/60">{copy.winsSharedNote}</p>}
+      {view.results.some((r) => r.winners.length > 1) && <p className="-mt-3 text-xs text-white/70">{copy.winsSharedNote}</p>}
       {extra}
       <div className="mt-auto flex flex-col gap-2">
-        <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
-        <button type="button" onClick={onExit} className="h-11 rounded-full bg-white/10 text-sm font-bold uppercase tracking-wide text-white/85 hover:bg-white/15" style={poppins}>{copy.exit}</button>
+        <button type="button" onClick={onRoom} className="h-12 rounded-full bg-brand-yellow text-sm font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
+        <button type="button" onClick={onExit} className="h-11 rounded-full bg-line/50 text-sm font-bold text-white hover:bg-line/80" style={poppins}>{copy.exit}</button>
+        <ReportFoot />
       </div>
     </div>
   );
@@ -448,7 +450,7 @@ export function AproximadoNotice({ kind, locale, onRoom, message, roomLabel }: {
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-black" style={poppins}>{title}</p>
       <p className="max-w-xs text-sm text-white/70">{text}</p>
-      <button type="button" onClick={onRoom} className="mt-4 h-12 w-full max-w-xs rounded-full bg-brand-green text-sm font-black uppercase tracking-wide text-white hover:bg-brand-green-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
+      <button type="button" onClick={onRoom} className="mt-4 h-12 w-full max-w-xs rounded-xl bg-brand-yellow text-sm font-black text-play-ink hover:bg-brand-yellow-deep" style={poppins}>{roomLabel ?? copy.backToRoom}</button>
     </div>
   );
 }

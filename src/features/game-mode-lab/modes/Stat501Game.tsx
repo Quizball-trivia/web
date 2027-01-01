@@ -219,8 +219,8 @@ function Round({
         oppValue={<ScoreNumber score={oppScore} />}
       />
 
-      <div className="mb-3 rounded-2xl border border-brand-green-bright/30 bg-brand-green-bright/10 px-4 py-3 text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-brand-green-bright">
+      <div className="mb-3 rounded-2xl bg-brand-green-bright/10 px-4 py-3 text-center">
+        <div className="text-xs font-semibold text-brand-green-bright">
           {category.title}
         </div>
         <div className="text-sm font-bold text-white">
@@ -247,7 +247,7 @@ function Round({
           >
             <span
               className={cn(
-                "mr-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold",
+                "mr-2 shrink-0 rounded px-1.5 py-0.5 text-xs font-bold",
                 entry.by === "you" ? "bg-brand-blue/30 text-brand-cyan" : "bg-brand-red-soft/20 text-brand-red-soft",
               )}
             >
@@ -313,7 +313,7 @@ function ScoreNumber({ score }: { score: number }) {
   return (
     <motion.span
       key={score}
-      initial={{ scale: 1.3, color: "#85E000" }}
+      initial={{ scale: 1.3, color: "#4BC81E" }}
       animate={{ scale: 1, color: "#FFFFFF" }}
       className="inline-block text-xl font-extrabold tabular-nums"
     >

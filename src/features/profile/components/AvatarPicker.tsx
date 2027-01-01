@@ -9,6 +9,8 @@ import { PlayerTitle } from "@/features/flair/PlayerTitle";
 import type { FrameRef } from "@/features/flair/FlairFrame";
 import { STORE_FRAME_BY_ID } from "@/features/flair/catalog";
 import Image from "next/image";
+import dynamic from "next/dynamic";
+import { trackCoinItemOpened, trackItemPurchased } from "@/lib/analytics/game-events";
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,6 +19,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { ModalCloseButton } from "@/components/shared/ModalCloseButton";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
+import { useAuthStore } from "@/stores/auth.store";
 import {
   customizationFromAvatarValue,
   encodeAvatarCustomization,
@@ -26,6 +29,7 @@ import {
 import {
   EXTRA_SLOTS,
   getPartsBySlot,
+  partOnSkin,
   type AvatarSlot,
   ALL_AVATAR_PARTS,
   HAIR_PARTS,
@@ -36,12 +40,13 @@ import {
   type AvatarPart,
   type SkinPart,
 } from "@/lib/avatars/parts";
-import { useStoreInventory, useStoreProducts } from "@/lib/queries/store.queries";
+import { useStoreInventory, useStoreProducts, useStoreWallet } from "@/lib/queries/store.queries";
 import { AvatarPreview } from "@/components/AvatarPreview";
 import { FigureItemIcon } from "@/components/AvatarFigure";
 import { useAvatarKit } from "@/lib/avatars/kitContext";
 import { DEFAULT_KIT, KIT_SLOTS, isKitSlot, kitColors } from "@/lib/avatars/kit";
 import { Check, Loader2, Lock, X } from "lucide-react";
+import { maybeOwned } from "@/features/store/maybeOwned";
 import { purchaseStoreWithCoins } from "@/lib/repositories/store.repo";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { ApiError } from "@/lib/api/api";
@@ -60,16 +65,25 @@ import { RankFrameCard } from "./RankFrameCard";
 import { AnimationTab, FramePreviewStatus, FrameTiles } from "./AvatarPickerCardTabs";
 import type { MomentTap } from "@/features/matchday-loadout/MomentPicker";
 import { MATCHDAY_TAB_LABEL_KEY, MatchdayPreview, MatchdayTabContent, isMatchdayTab, type MatchdayTab } from "@/features/matchday-loadout/MatchdayTabs";
+import { ToxicPreview, ToxicTabContent } from "@/features/matchday-loadout/ToxicTab";
+import { TOXIC, TOXIC_ITEMS } from "@/features/store/toxic/catalog";
+import { shirtName, starName } from "@/features/star-packs/catalog";
+import { StarPackHint } from "@/features/star-packs/StarStrip";
+import { STAR_PARTS, starPackOfPart } from "@/features/star-packs/parts";
+import { sellsToxic } from "@/features/store/toxic/onSale";
 
-export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab;
+// Its offers are only needed by a player short of coins.
+const CoinTopUp = dynamic(() => import("@/features/store/coins/CoinTopUp").then((m) => m.CoinTopUp), { ssr: false });
+
+export type AvatarPickerTab = "skin" | AvatarSlot | "frame" | "title" | "badges" | "animation" | MatchdayTab | "toxic";
 type SlotTab = AvatarPickerTab;
 
-/** The editor's tabs in four groups: the player, the kit, the card, and what plays in a match. */
+/** The editor's tabs in four groups: the player, the kit, the card, and what plays in a match (including Toxic Cards). */
 const TAB_GROUPS: { label: MessageKey; tabs: SlotTab[] }[] = [
   { label: "profile.avatarPicker.groupPlayer", tabs: ["skin", "hair", "facialHair", "glasses", ...EXTRA_SLOTS] },
   { label: "profile.avatarPicker.groupKit", tabs: ["jersey", ...KIT_SLOTS] },
   { label: "profile.avatarPicker.groupCard", tabs: ["frame", "title", "badges", "animation"] },
-  { label: "profile.avatarPicker.groupMatchday", tabs: ["ball", "celebration", "tifo"] },
+  { label: "profile.avatarPicker.groupMatchday", tabs: ["ball", "celebration", "tifo", "toxic"] },
 ];
 
 /** The player's card as the profile draws it (tier art + labels), for the frame and animation previews. */
@@ -79,7 +93,9 @@ export interface AvatarPickerCard {
   rpLabel?: string;
 }
 
-const PURPLE = "#BA02E8";
+const SELECTED = "var(--color-white)";
+/** Where a Star Pack is offered: the slots its look fills. */
+const STAR_TABS: ReadonlySet<SlotTab> = new Set<SlotTab>(["hair", "facialHair", "jersey", "boots"]);
 
 interface AvatarPickerProps {
   open: boolean;
@@ -107,16 +123,18 @@ export function AvatarPicker({
   const isMobile = useIsMobile();
   const ballId = useOwnedBall(open && !localPreview);
   const queryClient = useQueryClient();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { data: inventoryData } = useStoreInventory(!localPreview);
   // Until the inventory answers, nothing is claimed locked (a winner would see "Locked" on their own frame).
   const ownershipKnown = Boolean(localPreview) || inventoryData !== undefined;
   const { data: productsData } = useStoreProducts(!localPreview);
+  const { data: wallet } = useStoreWallet({ enabled: open && !localPreview });
   const [activeTab, setActiveTab] = useState<SlotTab>(initialTab ?? "skin");
   const [framePreview, setFramePreview] = useState<string | null>(null);
   const [matchdayReplay, setMatchdayReplay] = useState(0);
   // The Dark Art being played in the preview (none: the equipped goal celebration).
   const [momentTap, setMomentTap] = useState<MomentTap | null>(null);
+  const [toxicPreviewGoal, setToxicPreviewGoal] = useState<string | null>(null);
   const endMoment = useCallback(() => setMomentTap(null), []);
   const showKit = useAvatarKit() || Boolean(localPreview);
   const tierLabelOf = useTierLabel();
@@ -130,6 +148,8 @@ export function AvatarPicker({
   const { locker, failed: lockerFailed, signedIn } = useCardAnimationLocker(!localPreview);
   // Season 3, signed in, and not switched off on the server (shown while the locker loads).
   const animationTab = SEASON_3_ENABLED && !localPreview && signedIn && locker?.enabled !== false;
+  // The Toxic Cards while they are sold, and always for who has any of them.
+  const toxicTab = animationTab && (sellsToxic(productsData?.items) || (inventoryData?.items ?? []).some((item) => TOXIC_ITEMS.some((toxic) => toxic.slug === item.slug)));
   // Season 3 identity (server says so): frames through the loadout with stamps, earned titles, pinned badges.
   const { loadout: identity } = useIdentityLoadout(open && SEASON_3_ENABLED && !localPreview && signedIn);
   // Frames go through the loadout only while items are on (it refuses frame changes otherwise); else the WL tab as today.
@@ -138,7 +158,7 @@ export function AvatarPicker({
   const identityBadges = Boolean(identity?.badgesEnabled);
   const { copy: flairCopy, locale: flairLocale } = useFlairCopy();
   const tab: SlotTab =
-    ((activeTab === "animation" || isMatchdayTab(activeTab)) && !animationTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
+    ((activeTab === "animation" || isMatchdayTab(activeTab)) && !animationTab) || (activeTab === "toxic" && !toxicTab) || ((activeTab === "title" || activeTab === "badges") && !identityBadges) ? "skin" : activeTab;
 
   /**
    * Live coin price for a part. The backend catalogue is the source of truth
@@ -169,11 +189,14 @@ export function AvatarPicker({
     ball: t(MATCHDAY_TAB_LABEL_KEY.ball),
     celebration: t(MATCHDAY_TAB_LABEL_KEY.celebration),
     tifo: t(MATCHDAY_TAB_LABEL_KEY.tifo),
+    toxic: t("store.rm.toxicCards"),
   };
   const [pendingPurchase, setPendingPurchase] = useState<{
     type: "skin" | "part";
     skin?: SkinPart;
     part?: AvatarPart;
+    /** The account the window was opened on: its coins, nobody else's. */
+    owner?: string;
   } | null>(null);
 
   /** The committed customization (from props). Missing → default avatar. Resolved, so adding a key (a frame) to an
@@ -228,29 +251,54 @@ export function AvatarPicker({
     onSelect(encodeAvatarCustomization(draft));
   };
 
+  const wearBought = (slug: string, p: NonNullable<typeof pendingPurchase>) => {
+    // Its window was left meanwhile: bought, but the look chosen since stays.
+    if (pendingItem?.productSlug !== slug) {
+      toast.success(t('store.purchaseCompleted'));
+      return;
+    }
+    // Apply the freshly-bought item to the DRAFT (preview). It's saved when the
+    // user taps Save, like any other selection.
+    if (p.type === "skin" && p.skin) {
+      setDraft((d) => ({ ...d, skin: p.skin!.id }));
+      toast.success(t('profile.skinEquipped', { name: translatePartName(p.skin.name, t) }));
+    } else if (p.type === "part" && p.part) {
+      setDraft((d) => ({ ...d, [p.part!.slot]: p.part!.id }));
+      toast.success(t('profile.partEquipped', { name: translatePartName(p.part.name, t) }));
+    }
+    setPendingPurchase(null);
+  };
+
   const purchaseMutation = useMutation({
-    mutationFn: async (productSlug: string) => {
+    mutationFn: async ({ slug: productSlug, price, owner }: { slug: string; price: number; owner?: string; item: NonNullable<typeof pendingPurchase> }) => {
       if (localPreview) { localPreview.onPurchase(productSlug); return; }
-      return purchaseStoreWithCoins({ productSlug });
+      // Never more than the price on screen, and never from another account's coins.
+      return purchaseStoreWithCoins({ productSlug, maxPrice: price }, owner);
     },
-    onSuccess: () => {
+    onSuccess: (result, { slug, price, item: p }) => {
       if (!localPreview) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
         void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
       }
-      const p = pendingPurchase;
-      // Apply the freshly-bought item to the DRAFT (preview). It's saved when the
-      // user taps Save, like any other selection.
-      if (p?.type === "skin" && p.skin) {
-        setDraft((d) => ({ ...d, skin: p.skin!.id }));
-        toast.success(t('profile.skinEquipped', { name: translatePartName(p.skin.name, t) }));
-      } else if (p?.type === "part" && p.part) {
-        setDraft((d) => ({ ...d, [p.part!.slot]: p.part!.id }));
-        toast.success(t('profile.partEquipped', { name: translatePartName(p.part.name, t) }));
-      }
-      setPendingPurchase(null);
+      if (!localPreview) trackItemPurchased(slug, slug, result?.receipt?.coinsSpent ?? price);
+      wearBought(slug, p);
     },
-    onError: (error) => {
+    onError: (error, { slug, item: p }) => {
+      const code = error instanceof ApiError ? (error.data as { code?: unknown } | null)?.code : null;
+      if (!localPreview && (code === "already_owned" || maybeOwned(slug))) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.inventory() });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.wallet() });
+      }
+      // An earlier try went through after all, its answer lost on the way.
+      if (code === "already_owned") {
+        wearBought(slug, p);
+        return;
+      }
+      if (code === "price_changed") {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.store.products() });
+        toast.error(t('store.priceChanged'));
+        return;
+      }
       if (error instanceof ApiError && error.status === 400) {
         toast.error(t('profile.notEnoughCoins'));
         return;
@@ -259,6 +307,23 @@ export function AvatarPicker({
     },
   });
 
+  const pendingItem = pendingPurchase?.type === "skin" ? pendingPurchase.skin : pendingPurchase?.part;
+  const pendingPrice = partPriceCoins(pendingItem);
+  // Unknown while the balance loads: the server has the last word then.
+  const coins = wallet?.coins ?? null;
+  const short = coins !== null && pendingPrice ? Math.max(0, pendingPrice - coins) : 0;
+
+  // On its way, or gone through unheard: the balance may already be the one after it, and the server says.
+  const unsure = purchaseMutation.isPending || maybeOwned(pendingItem?.productSlug);
+  // Opened before the owned list had loaded: theirs already, nothing to buy.
+  const alreadyTheirs = !purchaseMutation.isPending && Boolean(pendingItem && ownedPartIds.has(pendingItem.id));
+
+  const openBuy = (next: NonNullable<typeof pendingPurchase>) => {
+    const item = next.type === "skin" ? next.skin : next.part;
+    if (!localPreview && item?.productSlug) trackCoinItemOpened(item.productSlug, partPriceCoins(item), coins, "customise");
+    setPendingPurchase({ ...next, owner: useAuthStore.getState().user?.id });
+  };
+
   const handleSelectSkin = (skin: SkinPart) => {
     // Owned/free → preview in the draft (saved on Save). Locked → buy first.
     if (skin.free || ownedPartIds.has(skin.id)) {
@@ -266,7 +331,7 @@ export function AvatarPicker({
       return;
     }
     if (skin.productSlug) {
-      setPendingPurchase({ type: "skin", skin });
+      openBuy({ type: "skin", skin });
     }
   };
 
@@ -287,7 +352,7 @@ export function AvatarPicker({
       return;
     }
     if (part.productSlug) {
-      setPendingPurchase({ type: "part", part });
+      openBuy({ type: "part", part });
     }
   };
 
@@ -295,19 +360,21 @@ export function AvatarPicker({
     (!(EXTRA_SLOTS as readonly string[]).includes(item) || getPartsBySlot(item as AvatarSlot).length > 0)
     && (!isKitSlot(item) || showKit)
     && ((item !== "animation" && !isMatchdayTab(item)) || animationTab)
+    && (item !== "toxic" || toxicTab)
     && ((item !== "title" && item !== "badges") || identityBadges);
 
   const TabBar = (
-    <div className="space-y-2.5 border-b border-white/10 pb-3" data-avatar-tab-groups>
+    <div className="space-y-1.5 border-b border-line pb-2.5" data-avatar-tab-groups>
       {TAB_GROUPS.map((group) => {
         const tabs = group.tabs.filter(shownTab);
         if (tabs.length === 0) return null;
         return (
-          <div key={group.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3" data-avatar-tab-group={group.label}>
-            <span className="w-[84px] shrink-0 font-poppins text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">{t(group.label)}</span>
-            <div className="flex flex-wrap gap-2">
+          <div key={group.label} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5" data-avatar-tab-group={group.label}>
+            <span className="w-[76px] shrink-0 font-poppins text-xs font-bold text-white/50">{t(group.label)}</span>
+            <div className="flex flex-wrap gap-1.5">
               {tabs.map((item) => {
                 const isActive = tab === item;
+                const isToxic = item === "toxic";
                 return (
                   <button
                     key={item}
@@ -317,14 +384,15 @@ export function AvatarPicker({
                     onClick={() => {
                       setActiveTab(item);
                       setFramePreview(null);
+                      setMomentTap(null);
                     }}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.04em] transition-colors",
-                      isActive ? "text-white" : "text-white/55 hover:text-white/80",
+                      "rounded-full px-3 py-1 text-xs font-black transition-colors",
+                      isActive ? "text-black" : "text-white/70 hover:text-white",
                     )}
                     style={{
-                      backgroundColor: isActive ? PURPLE : "transparent",
-                      border: `1.5px solid ${isActive ? PURPLE : "rgba(255,255,255,0.1)"}`,
+                      backgroundColor: isActive ? SELECTED : "var(--color-raised)",
+                      border: `1.5px solid transparent`,
                     }}
                   >
                     {TAB_LABELS[item]}
@@ -353,23 +421,23 @@ export function AvatarPicker({
             onClick={() => handleSelectSkin(skin)}
             className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
             style={{
-              border: `2px solid ${selected ? PURPLE : "rgba(255,255,255,0.1)"}`,
+              border: `2px solid ${selected ? SELECTED : "rgba(255,255,255,0.1)"}`,
             }}
           >
             <div className="relative flex h-32 sm:h-36 items-center justify-center">
               <AvatarPreview customization={previewCustomization} width={isMobile ? 100 : 120} />
               {!owned && (
                 <div className="absolute inset-0 rounded-2xl bg-black/25 flex items-center justify-center">
-                  <Lock className="size-5 text-white/80" />
+                  <Lock className="size-5 text-white/70" />
                 </div>
               )}
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/70">
+              <span className="text-xs font-black text-white/70">
                 {translatePartName(skin.name, t)}
               </span>
               {!owned && partPriceCoins(skin) && (
-                <span className="text-[9px] font-black uppercase tracking-wider text-brand-yellow">
+                <span className="text-xs font-black text-brand-yellow">
                   {partPriceCoins(skin)}
                 </span>
               )}
@@ -377,9 +445,9 @@ export function AvatarPicker({
             {selected && (
               <div
                 className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: SELECTED }}
               >
-                <Check className="size-3 text-white" strokeWidth={3} />
+                <Check className="size-3 text-black" strokeWidth={3} />
               </div>
             )}
           </button>
@@ -442,13 +510,22 @@ export function AvatarPicker({
     </div>
   );
 
-  /** What a slot's grid lists: earned (never sold) parts only once owned, and
+  const withPacks = (slot: AvatarSlot, parts: readonly AvatarPart[]) => [...parts, ...STAR_PARTS.filter((part) => part.slot === slot)];
+  const partLabel = (part: AvatarPart) => {
+    const star = part.packOnly ? starPackOfPart(part.id) : null;
+    if (!star) return translatePartName(part.name, t);
+    const shirt = star.shirts.findIndex(({ id }) => id === part.id);
+    return shirt < 0 ? starName(star, locale) : `${starName(star, locale)} · ${shirtName(star, shirt, locale)}`;
+  };
+
+  /** What a slot's grid lists: earned (never sold) and Star Pack parts only once owned, and
    *  those first, so a Weekend League jersey is not buried under sixty kits. */
   const visibleParts = (parts: AvatarPart[]) => {
-    const listed = parts.filter((part) => (localPreview || !part.localOnly) && (!part.rewardOnly || ownedPartIds.has(part.id))
+    const listed = parts.filter((part) => (localPreview || !part.localOnly) && (!(part.rewardOnly || part.packOnly) || ownedPartIds.has(part.id))
       // Paid kit is listed once its catalogue product is on sale (seeded inactive).
       && (!part.kit || part.free || localPreview || ownedPartIds.has(part.id) || (productsData?.items ?? []).some((item) => item.slug === part.productSlug)));
-    return [...listed.filter((part) => part.rewardOnly), ...listed.filter((part) => !part.rewardOnly)];
+    const first = (part: AvatarPart) => Boolean(part.rewardOnly || part.packOnly);
+    return [...listed.filter(first), ...listed.filter((part) => !first(part))];
   };
 
   /** Generic owned-parts grid for jersey/hair/glasses/facialHair. */
@@ -470,21 +547,21 @@ export function AvatarPicker({
             onClick={() => handleSelectPart(slot, null)}
             className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
             style={{
-              border: `2px solid ${!currentValue ? PURPLE : "rgba(255,255,255,0.1)"}`,
+              border: `2px solid ${!currentValue ? SELECTED : "rgba(255,255,255,0.1)"}`,
             }}
           >
-            <div className="flex size-20 sm:size-24 items-center justify-center rounded-full border-2 border-dashed border-white/20">
-              <X className="size-8 text-white/40" strokeWidth={2.5} />
+            <div className="flex size-20 sm:size-24 items-center justify-center rounded-full border-2 border-dashed border-line">
+              <X className="size-8 text-white/50" strokeWidth={2.5} />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-white/70">
+            <span className="text-xs font-black text-white/70">
               {t('profile.avatarPicker.none')}
             </span>
             {!currentValue && (
               <div
                 className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: SELECTED }}
               >
-                <Check className="size-3 text-white" strokeWidth={3} />
+                <Check className="size-3 text-black" strokeWidth={3} />
               </div>
             )}
           </button>}
@@ -499,13 +576,14 @@ export function AvatarPicker({
                 type="button"
                 disabled={isSaving}
                 onClick={() => handleSelectPart(slot, part)}
+                aria-pressed={selected}
                 className="group relative flex flex-col items-center gap-2 rounded-2xl bg-surface-card py-3 transition-all active:translate-y-[1px]"
                 style={{
-                  border: `2px solid ${selected ? PURPLE : earned ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.1)"}`,
+                  border: `2px solid ${selected ? SELECTED : earned ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.1)"}`,
                 }}
               >
                 {earned && (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-black">
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-gold px-2 py-0.5 text-xs font-black text-black">
                     {t("wlRewards.eyebrow")}
                   </span>
                 )}
@@ -514,8 +592,8 @@ export function AvatarPicker({
                     <FigureItemIcon garment={kitSlot} colors={kitColors(kitSlot, part.id, draft.jersey)} art={part.art} className="w-full" />
                   ) : (
                     <Image
-                      src={part.asset}
-                      alt={translatePartName(part.name, t)}
+                      src={partOnSkin(part, draft.skin)?.asset ?? part.asset}
+                      alt={partLabel(part)}
                       width={96}
                       height={96}
                       unoptimized
@@ -524,16 +602,16 @@ export function AvatarPicker({
                   )}
                   {!owned && (
                     <div className="absolute inset-0 rounded-2xl bg-black/25 flex items-center justify-center">
-                      <Lock className="size-4 text-white/80" />
+                      <Lock className="size-4 text-white/70" />
                     </div>
                   )}
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className={`max-w-[96px] text-center text-[10px] font-black uppercase tracking-wider leading-tight ${earned ? "text-brand-gold" : "text-white/70 line-clamp-2"}`}>
-                    {translatePartName(part.name, t)}
+                  <span className={`max-w-[96px] text-center text-xs font-black leading-tight ${earned ? "text-brand-gold" : "text-white/70 line-clamp-2"}`}>
+                    {partLabel(part)}
                   </span>
                   {!owned && partPriceCoins(part) && (
-                    <span className="text-[9px] font-black uppercase tracking-wider text-brand-yellow">
+                    <span className="text-xs font-black text-brand-yellow">
                       {partPriceCoins(part)}
                     </span>
                   )}
@@ -541,9 +619,9 @@ export function AvatarPicker({
                 {selected && (
                   <div
                     className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: PURPLE }}
+                    style={{ backgroundColor: SELECTED }}
                   >
-                    <Check className="size-3 text-white" strokeWidth={3} />
+                    <Check className="size-3 text-black" strokeWidth={3} />
                   </div>
                 )}
               </button>
@@ -558,7 +636,7 @@ export function AvatarPicker({
     <div className="space-y-4">
       {/* Live preview of the avatar — solid panel, lifted above the store-card
           modal bg so dark assets (black hair etc.) stay visible. */}
-      <div className="flex justify-center rounded-2xl border border-white/10 bg-surface-card pt-1 pb-2">
+      <div className="flex justify-center rounded-2xl bg-surface-card pt-1 pb-2">
         {tab === "frame" && identityFrames ? (
           <div className="py-3" data-avatar-frame-preview={framePreview ?? identity?.frame.equipped?.item ?? "none"}>
             {cardPreview(draft, null, identityPreviewFrame)}
@@ -581,6 +659,8 @@ export function AvatarPicker({
               />
             )}
           </div>
+        ) : tab === "toxic" ? (
+          <ToxicPreview customization={draft} moment={momentTap} previewGoal={toxicPreviewGoal} onMomentDone={endMoment} />
         ) : isMatchdayTab(tab) ? (
           <MatchdayPreview kind={tab} customization={draft} replay={matchdayReplay} moment={momentTap} onMomentDone={endMoment} />
         ) : tab === "animation" ? (
@@ -592,12 +672,13 @@ export function AvatarPicker({
         )}
       </div>
 
+      {STAR_TABS.has(tab) && !localPreview && <StarPackHint enabled={open} />}
       {TabBar}
       {tab === 'hair' && <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm text-white/70">{t("store.hairColour")}</legend>
         {HAIR_COLORS.map(color => <button key={color} type="button" aria-pressed={(draft.hairColor ?? 'natural') === color}
           onClick={() => setDraft(d => ({ ...d, hairColor: color }))}
-          className="rounded-full border border-white/20 px-3 py-2 text-xs aria-pressed:border-fuchsia-400 aria-pressed:bg-fuchsia-950">
+          className="rounded-full border border-line px-3 py-2 text-xs aria-pressed:border-fuchsia-400 aria-pressed:bg-fuchsia-950">
           {t(`store.${color}`)}
         </button>)}
       </fieldset>}
@@ -605,7 +686,7 @@ export function AvatarPicker({
       <div className="pt-1 pb-20">
         {(EXTRA_SLOTS as readonly string[]).includes(tab) && renderSlotGrid(tab as AvatarSlot, getPartsBySlot(tab as AvatarSlot))}
         {tab === "skin" && SkinTab}
-        {tab === "jersey" && renderSlotGrid("jersey", JERSEY_PARTS)}
+        {tab === "jersey" && renderSlotGrid("jersey", withPacks("jersey", JERSEY_PARTS))}
         {showKit && isKitSlot(tab) && renderSlotGrid(tab, getPartsBySlot(tab))}
         {tab === "frame" && (identityFrames
           ? <IdentityFramesTab ballId={ballId} customization={draft} previewing={framePreview} onPreview={setFramePreview}
@@ -613,25 +694,27 @@ export function AvatarPicker({
           : FramesTab)}
         {tab === "title" && <IdentityTitleTab />}
         {tab === "badges" && <IdentityBadgesTab />}
+        {tab === "toxic" && <ToxicTabContent onPicked={(id) => { setMomentTap(null); setToxicPreviewGoal(id); }}
+          onMoment={(moment, art) => setMomentTap((tap) => ({ moment, art, n: (tap?.n ?? 0) + 1 }))} />}
         {isMatchdayTab(tab) && <MatchdayTabContent kind={tab} customization={draft} onPicked={() => { setMomentTap(null); setMatchdayReplay((n) => n + 1); }}
           onMoment={(moment, art) => setMomentTap((tap) => ({ moment, art, n: (tap?.n ?? 0) + 1 }))} />}
         {tab === "animation" && <AnimationTab locker={locker} failed={lockerFailed} customization={draft} />}
-        {tab === "hair" && renderSlotGrid("hair", HAIR_PARTS)}
+        {tab === "hair" && renderSlotGrid("hair", withPacks("hair", HAIR_PARTS))}
         {tab === "glasses" && renderSlotGrid("glasses", GLASSES_PARTS)}
-        {tab === "facialHair" && renderSlotGrid("facialHair", FACIAL_HAIR_PARTS)}
+        {tab === "facialHair" && renderSlotGrid("facialHair", withPacks("facialHair", FACIAL_HAIR_PARTS))}
       </div>
 
       {/* In-picker buy confirmation for locked items — brand-styled like the
           mode-confirm modal: red square close, green confirm, red-outline cancel. */}
-      {pendingPurchase && (
+      {pendingPurchase && !alreadyTheirs && (
         <Dialog open onOpenChange={() => setPendingPurchase(null)}>
-          <DialogContent className="sm:max-w-md rounded-[24px] border-[3px] border-store-accent bg-store-card [&>button:last-child]:hidden">
+          <DialogContent className="sm:max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-store-card [&>button:last-child]:hidden">
             <ModalCloseButton onClose={() => setPendingPurchase(null)} />
             <DialogHeader>
-              <DialogTitle className="pr-12 text-lg font-black uppercase tracking-wide text-white">
+              <DialogTitle className="pr-12 text-lg font-black text-white">
                 {t('profile.purchase.confirmTitle')}
               </DialogTitle>
-              <DialogDescription className="text-white/60">
+              <DialogDescription className="text-white/70">
                 {pendingPurchase.type === "skin"
                   ? t('profile.purchase.unlockSkin', { name: translatePartName(pendingPurchase.skin?.name ?? '', t) })
                   : t('profile.purchase.unlockPart', { name: translatePartName(pendingPurchase.part?.name ?? '', t) })}
@@ -648,34 +731,38 @@ export function AvatarPicker({
                 fullBody={showKit && pendingPurchase.type === "part" && (isKitSlot(pendingPurchase.part!.slot) || pendingPurchase.part!.slot === "jersey")}
               />
               <div className="flex items-baseline gap-2">
-                <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.price')}</span>
-                <span className="text-[24px]" style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 600, color: PURPLE }}>
+                <span className="text-xs text-white/70">{t('profile.purchase.price')}</span>
+                <span className="text-3xl" style={{ fontFamily: "'Poppins', sans-serif", color: SELECTED }}>
                   {pendingPurchase.type === "skin"
                     ? partPriceCoins(pendingPurchase.skin)
                     : partPriceCoins(pendingPurchase.part)}
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.04em] text-white/50">{t('profile.purchase.coinsLabel')}</span>
+                <span className="text-xs text-white/70">{t('profile.purchase.coinsLabel')}</span>
               </div>
+              {SEASON_3_ENABLED && short > 0 && coins !== null && !unsure ? (
+                <CoinTopUp short={short} coins={coins} itemSlug={pendingItem?.productSlug} place="customise"
+                  onLeave={() => { setPendingPurchase(null); onOpenChange(false); }} />
+              ) : (
               <div className="flex w-full gap-3">
                 <button
                   type="button"
                   onClick={() => setPendingPurchase(null)}
                   disabled={purchaseMutation.isPending}
-                  className="h-12 flex-1 rounded-[28px] border-2 border-brand-red-soft/70 bg-transparent font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-red-soft/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-12 flex-1 rounded-xl border-2 border-brand-red-soft/70 bg-transparent font-poppins text-sm font-semibold text-white transition-colors hover:bg-brand-red-soft/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="button"
-                  disabled={purchaseMutation.isPending}
+                  disabled={purchaseMutation.isPending || (!localPreview && !pendingPrice)}
                   onClick={() => {
                     const slug =
                       pendingPurchase.type === "skin"
                         ? pendingPurchase.skin?.productSlug
                         : pendingPurchase.part?.productSlug;
-                    if (slug) purchaseMutation.mutate(slug);
+                    if (slug) purchaseMutation.mutate({ slug, price: pendingPrice ?? 0, owner: pendingPurchase.owner, item: pendingPurchase });
                   }}
-                  className="h-12 flex-1 rounded-[28px] bg-brand-green font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-12 flex-1 rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {purchaseMutation.isPending ? (
                     <span className="inline-flex items-center justify-center gap-2">
@@ -687,6 +774,7 @@ export function AvatarPicker({
                   )}
                 </button>
               </div>
+              )}
             </div>
           </DialogContent>
         </Dialog>
@@ -694,12 +782,12 @@ export function AvatarPicker({
 
       {/* Save — commits the whole previewed look at once. Sticks to the bottom so
           it's reachable after trying several parts. Disabled until something changed. */}
-      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-white/10 bg-store-card px-5 py-3 sm:-mx-8 sm:px-8">
+      <div className="sticky bottom-0 -mx-5 mt-2 border-t border-line bg-store-card px-5 py-3 after:absolute after:inset-x-0 after:top-full after:h-5 after:bg-store-card sm:-mx-8 sm:px-8 md:after:h-8">
         <button
           type="button"
           onClick={handleSave}
           disabled={!isDirty || isSaving || identityBusy}
-          className="h-12 w-full rounded-[28px] bg-brand-green font-poppins text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-brand-green-deep disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-12 w-full rounded-xl bg-brand-yellow font-poppins text-sm font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving ? (
             <span className="inline-flex items-center justify-center gap-2">
@@ -719,7 +807,7 @@ export function AvatarPicker({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
-          className="max-h-[92dvh] overflow-y-auto scroll-pb-24 rounded-t-3xl border-t-[3px] border-store-accent bg-store-card p-5 [&>button:last-child]:hidden"
+          className="max-h-[92dvh] overflow-y-auto scroll-pb-24 rounded-t-3xl bg-store-card p-5 [&>button:last-child]:hidden"
         >
           <ModalCloseButton onClose={() => onOpenChange(false)} />
           <SheetHeader className="mb-3 text-left">
@@ -733,11 +821,11 @@ export function AvatarPicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90dvh] overflow-y-auto scroll-pb-24 rounded-[24px] border-[3px] border-store-accent bg-store-card p-6 sm:p-8 [&>button:last-child]:hidden">
+      <DialogContent className="sm:max-w-3xl max-h-[90dvh] overflow-y-auto scroll-pb-24 rounded-xl bg-store-card p-6 sm:p-8 [&>button:last-child]:hidden">
         <ModalCloseButton onClose={() => onOpenChange(false)} />
         <DialogHeader>
-          <DialogTitle className="pr-14 font-poppins text-[22px] font-semibold text-white sm:text-[26px]">{t('profile.avatarPicker.title')}</DialogTitle>
-          <DialogDescription className="font-poppins text-[13px] font-medium leading-snug text-white/80 sm:text-[14px]">
+          <DialogTitle className="pr-14 font-poppins text-xl font-bold text-white sm:text-3xl">{t('profile.avatarPicker.title')}</DialogTitle>
+          <DialogDescription className="font-poppins text-sm font-medium leading-snug text-white/70 sm:text-sm">
             {t('profile.avatarPicker.description')}
           </DialogDescription>
         </DialogHeader>
