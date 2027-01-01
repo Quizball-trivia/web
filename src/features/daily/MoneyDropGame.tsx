@@ -27,6 +27,7 @@ import { trackLifelineUsed } from "@/lib/analytics/game-events";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import { labelColon } from "@/lib/i18n/typography";
 import { upperText } from "@/lib/i18n/typography";
+import type { DailyAttemptView } from "./verified/attemptApi";
 import { useDailyAttempt } from "./verified/useDailyAttempt";
 
 type MoneyDropQuestion = MoneyDropSession["questions"][number];
@@ -235,7 +236,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   // Season 3: a server-verified attempt — bets and lifelines are judged on the server; the right answer arrives with
   // the result. null = legacy session.
-  const verified = useDailyAttempt(session);
+  const verified = useDailyAttempt(session, { followsServer: true });
   // Verified: the right option and the clue of each question as the server revealed them.
   const [revealedCorrect, setRevealedCorrect] = useState<Record<number, number>>({});
   const [clueText, setClueText] = useState<Record<number, string>>({});
@@ -291,9 +292,24 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   // otherwise the stale callback fires on the next screen and skips a question.
   const autoAdvanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  /** Verified, after a step without a verdict: the run goes on from here, whatever this screen had placed. */
+  const movedOnRef = useRef<{ bank: number; next: number } | null>(null);
+  /** The next question is on its way: a second press must not judge this one again. */
+  const advancingRef = useRef(false);
+  /** The question a refused hand-in was already repeated for. */
+  const resubmittedRef = useRef(-1);
+  /** This question was over before the bet got there, and the run goes on after it. */
+  const [goesOn, setGoesOn] = useState(false);
+  const onScreenRef = useRef(currentQuestionIndex);
+  useEffect(() => { onScreenRef.current = currentQuestionIndex; }, [currentQuestionIndex]);
+
   const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex >= questions.length - 1;
   const currentView = verified ? verified.item<MoneyDropView>(currentQuestionIndex) : null;
+  /** The question is on the screen: the clock starts with it, not while it is on its way. */
+  const here = !verified || currentView !== null;
+  /** The run is over: played to its end, or its time ran out before the next question got here. */
+  const ended = finalMoney !== null || (verified?.attempt.state === "finished" && (!here || !(hasConfirmed || isAnimating || showResult)));
   const hasClue = verified
     ? Boolean(currentView?.hasClue)
     : typeof currentQuestion.clue === "string" && currentQuestion.clue.trim().length > 0;
@@ -343,6 +359,19 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     }, wrongAnswers.length * 1000 + 2000);
   }, [currentQuestion]);
 
+  /** Where the server has the run, after a step it gave no verdict on (another tab may have played on). */
+  const standing = useCallback(({ state, index: at, resolved, run: raw }: DailyAttemptView) => {
+    const run = (raw ?? {}) as { bank?: number; manual?: boolean; fiftyUsed?: boolean; clueUsed?: boolean; changeUsed?: boolean };
+    if (run.manual) {
+      anyManualConfirmRef.current = true;
+      setHasEngaged(true);
+    }
+    if (run.fiftyUsed) setFiftyFiftyUsed(true);
+    if (run.clueUsed) setClueUsed(true);
+    if (run.changeUsed) setChangeQuestionUsed(true);
+    return { bank: run.bank ?? 0, next: state === "finished" ? Infinity : resolved[at] ? at + 1 : at };
+  }, []);
+
   const handleConfirmBets = useCallback(() => {
     // Guard against a double manual press, but NOT against the timer-initiated
     // call: the timeout sets timeoutHandledRef before invoking this, and that
@@ -363,27 +392,57 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       }).then((step) => {
         const correctIndex = step.feedback?.correctAnswerIndex ?? step.reveal?.correctAnswerIndex;
         if (correctIndex === undefined || step.feedback?.rejected) {
-          // Not accepted (should not happen from this screen): let the player bet again.
+          // Not accepted (another tab took a step first) or lost: let the player bet again, and the clock hand in once
+          // more right away, then every few seconds until the server has the question over.
+          const now = step.attempt.items[index] as MoneyDropView | null;
+          if (autoAdvanceRef.current) {
+            const again = resubmittedRef.current === index;
+            resubmittedRef.current = index;
+            autoAdvanceRef.current = false;
+            setTimeout(() => { if (onScreenRef.current === index) timeoutHandledRef.current = false; }, again ? 4_000 : 0);
+          }
+          const hidden = now?.hiddenAnswers ?? [];
+          setHiddenAnswers(hidden);
+          setBets((prev) => prev.map((bet, i) => (hidden.includes(i) ? 0 : bet)));
           setHasConfirmed(false);
           setIsAnimating(false);
           return;
         }
-        // A step that arrived after the server's own timeout carries no bet: nothing was placed.
-        const effective = step.stale ? [0, 0, 0, 0] : placed;
+        // No verdict on this very step: the question was over before it (the server's own time-out, another tab), or its
+        // answer got lost on the way. The bank the server has says which; only its word ends the run.
+        let effective = placed;
         if (step.stale) {
+          const { bank, next } = standing(step.attempt);
+          // (All of it on the right one leaves the same bank as a bet that came too late: with the run over, taken for that.)
+          const own = placed.some((bet) => bet > 0) && (placed[correctIndex] ?? 0) === bank && (next !== Infinity || placed.reduce((sum, bet) => sum + bet, 0) !== bank);
+          if (!own) {
+            effective = [0, 0, 0, 0];
+            if (bank > 0) setCurrentMoney(bank);
+          }
           setBets(effective);
-          autoAdvanceRef.current = true;
+          setGoesOn(bank > 0 && next < questions.length);
+          // A tab nobody plays in does not open the next question: that would start its clock for the one who plays.
+          autoAdvanceRef.current = next === Infinity || placed.some((bet) => bet > 0);
+          movedOnRef.current = { bank, next };
         }
         setRevealedCorrect((prev) => ({ ...prev, [index]: correctIndex }));
         revealBets(effective, correctIndex);
       }).catch(() => {
+        // Nothing got through. The clock hands in again, at first while the server still takes it; a player's own press
+        // is theirs to repeat.
+        if (autoAdvanceRef.current) {
+          const again = resubmittedRef.current === index;
+          resubmittedRef.current = index;
+          autoAdvanceRef.current = false;
+          setTimeout(() => { if (onScreenRef.current === index) timeoutHandledRef.current = false; }, again ? 4_000 : 500);
+        }
         setHasConfirmed(false);
         setIsAnimating(false);
       });
       return;
     }
     revealBets(bets, currentQuestion.correctAnswerIndex);
-  }, [bets, currentQuestion, hasConfirmed, verified, currentQuestionIndex, revealBets]);
+  }, [bets, currentQuestion, hasConfirmed, verified, currentQuestionIndex, revealBets, standing, questions.length]);
 
   useEffect(() => {
     totalAllocatedRef.current = totalAllocated;
@@ -405,17 +464,19 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     handleConfirmBetsRef.current = handleConfirmBets;
   }, [handleConfirmBets]);
 
+  const msLeft = verified?.msLeft;
   useEffect(() => {
     timeoutHandledRef.current = false;
-    const seconds = secondsFor(currentQuestionIndex);
+    // One whose answer was slow, or got lost and was asked for again, has less than the full time left.
+    const seconds = Math.min(secondsFor(currentQuestionIndex), (msLeft?.(currentQuestionIndex) ?? Infinity) / 1000);
     deadlineRef.current = Date.now() + seconds * 1000;
     queueMicrotask(() => {
       setTimeLeft(Math.ceil(seconds));
     });
-  }, [secondsFor, currentQuestionIndex]);
+  }, [secondsFor, currentQuestionIndex, here, msLeft]);
 
   useEffect(() => {
-    if (showResult || isAnimating || hasConfirmed) return;
+    if (showResult || isAnimating || hasConfirmed || !here || ended) return;
     if (deadlineRef.current === null) {
       deadlineRef.current = Date.now() + secondsFor(currentQuestionIndex) * 1000;
     }
@@ -428,7 +489,6 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       }
 
       timeoutHandledRef.current = true;
-      clearInterval(timer);
 
       // Time's up: auto-submit whatever's allocated (even nothing) and advance
       // to the next question automatically — never strand the player on a result
@@ -446,9 +506,12 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     isAnimating,
     onComplete,
     showResult,
+    here,
+    ended,
   ]);
 
   const handleNextQuestion = () => {
+    if (advancingRef.current) return;
     // Cancel any pending auto-advance so it can't fire on the next screen after
     // a manual press (which would skip a question or end the run early).
     if (autoAdvanceTimeoutRef.current) {
@@ -467,38 +530,51 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     // bank they earned. Deliberately path-independent: pressing "View Results"
     // during the auto-advance window must not change the outcome.
     const nothingAllocated = bets.every((b) => b === 0);
+    const movedOn = movedOnRef.current;
     const row = { prompt: currentQuestion.prompt, answer: currentQuestion.options[currentQuestion.correctAnswerIndex] ?? "", before: currentMoney };
-    setRecap((prev) => [...prev, { ...row, after: nothingAllocated ? currentMoney : bets[currentQuestion.correctAnswerIndex], bet: !nothingAllocated }]);
-    if (nothingAllocated) {
+    const record = () => setRecap((prev) => [...prev, { ...row, after: movedOn?.bank ?? (nothingAllocated ? currentMoney : bets[currentQuestion.correctAnswerIndex]), bet: !nothingAllocated }]);
+    if (nothingAllocated && !movedOn) {
+      record();
       finishRun(currentMoney);
       return;
     }
-    const correctBet = bets[currentQuestion.correctAnswerIndex];
-    const newMoney = correctBet;
+    const newMoney = movedOn?.bank ?? bets[currentQuestion.correctAnswerIndex];
     // Busting on a placed bet ends the run immediately, auto or manual —
     // MoneyDrop's core rule. There are no playable rounds with 0 coins.
-    const isLast = currentQuestionIndex >= questions.length - 1;
-    if (isLast || newMoney === 0) {
+    const next = movedOn?.next ?? currentQuestionIndex + 1;
+    if (next >= questions.length || newMoney === 0) {
+      record();
       // The bank on screen stays as it was bet: this question's result is still showing behind the summary.
       finishRun(newMoney);
       return;
     }
-    setCurrentMoney(newMoney);
-    const go = () => {
-      setCurrentQuestionIndex((prev) => prev + 1);
+    const go = (served?: DailyAttemptView) => {
+      // Opened in another tab already: with the lifelines used on it there.
+      const view = (served?.items[next] ?? null) as MoneyDropView | null;
+      record();
+      movedOnRef.current = null;
+      setGoesOn(false);
+      advancingRef.current = false;
+      setCurrentMoney(newMoney);
+      setCurrentQuestionIndex(next);
       setBets([0, 0, 0, 0]);
       setShowResult(false);
       setHasConfirmed(false);
       setIsAnimating(false);
       setDroppedAnswers([]);
-      setHiddenAnswers([]);
-      setShowClue(false);
+      setHiddenAnswers(view?.hiddenAnswers ?? []);
+      setShowClue(Boolean(view?.clue));
       setTimeLeft(QUESTION_TIME);
       timeoutHandledRef.current = false;
     };
     // Verified: the next question is served (and its clock started) only now.
-    if (verified) void verified.open(currentQuestionIndex + 1).then(go, go);
-    else go();
+    if (!verified) { go(); return; }
+    advancingRef.current = true;
+    // Not served: this result stays, and its button asks again.
+    void verified.open(next).then((served) => {
+      // Its time ran out before it got here.
+      if (served.state === "finished") { record(); finishRun(newMoney); } else go(served);
+    }, () => { advancingRef.current = false; });
   };
   // Keep the ref pointing at the latest handler so the timer's auto-advance
   // (fired from a stale closure) always calls the current logic.
@@ -522,8 +598,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     trackLifelineUsed(undefined, '5050');
     if (verified) {
       // The server picks the two wrong options (the browser does not know the right one).
-      void verified.act<{ hidden: number[] }>(currentQuestionIndex, { type: "fiftyFifty" }).then((step) => {
-        const toHide = step.feedback?.hidden ?? [];
+      const index = currentQuestionIndex;
+      void verified.act<{ hidden: number[] }>(index, { type: "fiftyFifty" }).then((step) => {
+        // Skipped meanwhile: these are not the options on the screen any more.
+        if (onScreenRef.current !== index) return;
+        const toHide = step.feedback?.hidden ?? (step.attempt.items[index] as MoneyDropView | null)?.hiddenAnswers ?? [];
         setHiddenAnswers(toHide);
         setBets((prev) => prev.map((bet, idx) => (toHide.includes(idx) ? 0 : bet)));
       }).catch(() => undefined);
@@ -566,7 +645,25 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     if (verified) {
       // The server closes this question unscored and serves the next one.
       const index = currentQuestionIndex;
-      void verified.act(index, { type: "change" }).then(() => verified.open(index + 1)).catch(() => undefined);
+      const placed = bets;
+      void verified.act(index, { type: "change" }).then((step) => (step.stale ? step.attempt : null), () => verified.recover()).then((now) => {
+        // No verdict on it: on from where the server has the run, with the bank it has (another tab may have played on).
+        const { bank, next } = now ? standing(now) : { bank: currentMoney, next: index + 1 };
+        if (next === Infinity) return;
+        setCurrentMoney(bank);
+        setCurrentQuestionIndex(next);
+        if (now && next === index) {
+          // It never got there: the same question again, as it was.
+          setChangeQuestionUsed(Boolean((now.run as { changeUsed?: boolean } | null)?.changeUsed));
+          const same = now.items[index] as MoneyDropView | null;
+          const hidden = same?.hiddenAnswers ?? [];
+          setHiddenAnswers(hidden);
+          setShowClue(Boolean(same?.clue));
+          setBets(placed.map((bet, i) => (hidden.includes(i) ? 0 : bet)));
+          return;
+        }
+        return verified.bring(next);
+      }).catch(() => undefined);
     }
     setCurrentQuestionIndex((prev) => prev + 1);
     setBets([0, 0, 0, 0]);
@@ -598,15 +695,15 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     }
   };
 
+  const bankGone = (verified?.attempt.run as { bank?: number } | null | undefined)?.bank === 0;
   // The server's result counts when there is one.
   const finalScore = verified?.attempt.result?.score ?? finalMoney ?? 0;
 
   // Verified: the question is on its way from the server (served only when it opens).
-  if (verified && !currentView && finalMoney === null) {
-    const done = verified.attempt.state === "finished";
+  if (!here && !ended) {
     return (
       <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-surface-page-alt p-6 text-center font-poppins text-white">
-        <p role="status">{t(done ? "dailyGames.hubUnavailable" : "dailyGames.loadingQuestions")}</p>
+        <p role="status">{t("dailyGames.loadingQuestions")}</p>
         <button type="button" onClick={onBack} className="min-h-12 rounded-full bg-line/50 px-6 py-2 text-sm font-bold">
           {t("dailyGames.unavailableBack")}
         </button>
@@ -933,7 +1030,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
               </div>
 
               {/* Result summary */}
-              {bets.every((b) => b === 0) && hasEngaged ? (
+              {bets.every((b) => b === 0) && hasEngaged && !bankGone ? (
                 <motion.div
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -983,7 +1080,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                 onClick={() => handleNextQuestion()}
                 className="w-full py-4 lg:py-5 rounded-xl bg-brand-yellow hover:bg-brand-yellow-deep font-poppins font-bold text-play-ink text-base lg:text-lg transition-colors flex items-center justify-center gap-2"
               >
-                {bets[currentQuestion.correctAnswerIndex] === 0 || currentQuestionIndex >= questions.length - 1
+                {(bets[currentQuestion.correctAnswerIndex] === 0 && !goesOn) || currentQuestionIndex >= questions.length - 1
                   ? t('dailyGames.viewResults')
                   : t('dailyGames.nextQuestion')}
                 <ArrowRight className="size-4 lg:size-5" />
@@ -1003,7 +1100,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       <DailyChallengeCompleteModal
         attempt={verified?.attempt}
         practice={practice}
-        open={finalMoney !== null}
+        open={ended}
         title={session.title}
         correct={0}
         total={0}

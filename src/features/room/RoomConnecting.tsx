@@ -1,5 +1,6 @@
 "use client";
 
+import { connectSocket } from "@/lib/realtime/socket-client";
 import { reloadGame } from "@/lib/reloadGame";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -53,6 +54,8 @@ export function RoomConnecting({ error, fatal, connected, resync, principal, gue
     setTries((n) => n + 1);
     if (connected) resync();
     else if (identifying) void useAuthStore.getState().bootstrap({ force: true });
+    // (A partner's page cannot be reloaded: its sign-in works once.)
+    else if (principal.kind === "partner") connectSocket();
     else reloadGame();
   };
   // The internet is back: try again by itself. A guest whose sign-in failed offline has nothing else that would retry it;

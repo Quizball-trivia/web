@@ -53,8 +53,9 @@ export interface AttemptResponse {
 }
 
 export interface AttemptTransport {
-  get(id: string): Promise<AttemptResponse>;
-  open(id: string, index: number): Promise<AttemptResponse>;
+  /** `onSent`: the request itself goes out now (looking up the session before it is not the question's time). */
+  get(id: string, onSent?: () => void): Promise<AttemptResponse>;
+  open(id: string, index: number, onSent?: () => void): Promise<AttemptResponse>;
   act(id: string, body: { index: number; version: number; action: { type: string } & Record<string, unknown> }): Promise<AttemptResponse>;
 }
 
@@ -65,9 +66,10 @@ export class AttemptApiError extends Error {
   }
 }
 
-async function memberCall<T>(path: string, method: "GET" | "POST", body?: unknown): Promise<T> {
+async function memberCall<T>(path: string, method: "GET" | "POST", body?: unknown, onSent?: () => void): Promise<T> {
   const token = await getSupabaseAccessToken().catch(() => null);
   if (!token) throw new AttemptApiError("session_unavailable", 401);
+  onSent?.();
   const response = await fetch(`${API_BASE_URL}/api/v1/daily-challenges${path}`, {
     method,
     headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${token}` },
@@ -80,8 +82,8 @@ async function memberCall<T>(path: string, method: "GET" | "POST", body?: unknow
 }
 
 export const memberAttemptTransport: AttemptTransport = {
-  get: (id) => memberCall(`/attempts/${id}`, "GET"),
-  open: (id, index) => memberCall(`/attempts/${id}/open`, "POST", { index }),
+  get: (id, onSent) => memberCall(`/attempts/${id}`, "GET", undefined, onSent),
+  open: (id, index, onSent) => memberCall(`/attempts/${id}/open`, "POST", { index }, onSent),
   act: (id, body) => memberCall(`/attempts/${id}/act`, "POST", body),
 };
 
@@ -89,8 +91,8 @@ export const memberAttemptTransport: AttemptTransport = {
 export function guestAttemptTransport(locale: string): AttemptTransport {
   const base = "/api/v1/guest/daily-challenges/attempts";
   return {
-    get: (id) => guestFetch(`${base}/${id}`, { locale }),
-    open: (id, index) => guestFetch(`${base}/${id}/open`, { method: "POST", body: { index }, locale }),
+    get: (id, onSent) => guestFetch(`${base}/${id}`, { locale, onSent }),
+    open: (id, index, onSent) => guestFetch(`${base}/${id}/open`, { method: "POST", body: { index }, locale, onSent }),
     act: (id, body) => guestFetch(`${base}/${id}/act`, { method: "POST", body, locale }),
   };
 }
@@ -105,9 +107,10 @@ const arrivals = new WeakMap<DailyAttemptView, number>();
 
 export function noteAttemptArrival<T>(session: T): T {
   const attempt = attemptOf(session);
-  if (attempt) arrivals.set(attempt, Date.now());
+  if (attempt) noteArrival(attempt);
   return session;
 }
+export const noteArrival = (attempt: DailyAttemptView, at = Date.now()): void => { arrivals.set(attempt, at); };
 
 /** Time left on the question the player had open, or null when none is open. */
 export function openItemMsLeft(attempt: DailyAttemptView | null): number | null {

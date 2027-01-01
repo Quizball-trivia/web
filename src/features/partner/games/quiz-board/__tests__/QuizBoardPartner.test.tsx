@@ -51,7 +51,7 @@ describe("Quiz Board partner screen (solo)", () => {
     fireEvent.click(await screen.findByTestId("quiz-board-tile-2"));
     expect(api.post).toHaveBeenCalledWith("pick", { playId: "play-1", turn: 0, tile: 2 });
     await screen.findByText("Who won the 2005 final?");
-    expect(screen.getByTestId("quiz-board-timer")).toBeTruthy();
+    expect(screen.getByTestId("play-clock")).toBeTruthy();
     // act flushes the answer response, so the 1.4 s reveal is checked before its timer can end it.
     await act(async () => {
       fireEvent.click(screen.getByTestId("quiz-board-option-1"));
@@ -64,6 +64,26 @@ describe("Quiz Board partner screen (solo)", () => {
     expect(screen.getByTestId("quiz-board-tile-2").textContent).toBe("+150");
     expect(screen.getByTestId("quiz-board-score").textContent).toBe("150");
     expect((screen.getByTestId("quiz-board-tile-0") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("takes one answer only, also in the moment before its reveal starts", async () => {
+    const open = board({ phase: "answer", turn: 1, activeTile: 2, question, events: [ev(1, { tile: 2 })] });
+    const answered = board({
+      turn: 2, playerScore: 150, tiles: tiles({ 2: "player" }),
+      events: [ev(1, { tile: 2 }), ev(2, { kind: "answer", tile: 2, correct: true, choice: 1, correctIndex: 1, points: 150 })],
+    });
+    const { api } = renderWith(open, { answer: answered });
+    const option = (await screen.findByTestId("quiz-board-option-1")) as HTMLButtonElement;
+    // Closed once by the tap and never opened again on the way to the reveal.
+    let switched = 0;
+    const watch = new MutationObserver((changes) => { switched += changes.length; });
+    watch.observe(option, { attributeFilter: ["disabled"] });
+    await act(async () => { fireEvent.click(option); });
+    watch.disconnect();
+    expect(option.dataset.state).toBe("correct");
+    expect(switched).toBe(1);
+    fireEvent.click(screen.getByTestId("quiz-board-option-0"));
+    expect(api.post).toHaveBeenCalledTimes(1);
   });
 
   it("a finished board shows the points and reports them to the host", async () => {
@@ -79,7 +99,7 @@ describe("Quiz Board partner screen (solo)", () => {
   it("leaving from the dialog ends the play with the points earned so far", async () => {
     const left = board({ phase: "finished", turn: 5, deadlineAt: null, playerScore: 300, result: { score: 300, endReason: "left" } });
     const { api, onFinished } = renderWith(board({ playerScore: 300, tiles: tiles({ 2: "player" }) }), { leave: left });
-    fireEvent.click(await screen.findByRole("button", { name: "common.back" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
     fireEvent.click(await screen.findByRole("button", { name: "dailyQuit.quitGame" }));
     await waitFor(() => expect(onFinished).toHaveBeenCalledWith({ playId: "play-1", score: 300 }));
     expect(api.post).toHaveBeenCalledWith("leave", { playId: "play-1" });

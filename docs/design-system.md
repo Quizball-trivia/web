@@ -38,4 +38,5 @@ node scripts/design-system.mjs --fix   # rewrites them
 Run `--fix` on a branch started before the system, before merging staging into it.
 
 Left alone on purpose: 3D scenes, kits, cards, trophies and other art, the animated game previews, the ads site,
-the developer pages, and `zone-match-legacy` (a frozen copy with its own test).
+the developer pages, the partner games (`src/features/partner`: their own look, `PAPER` in `PlayFrame.tsx`), and
+`zone-match-legacy` (a frozen copy with its own test).

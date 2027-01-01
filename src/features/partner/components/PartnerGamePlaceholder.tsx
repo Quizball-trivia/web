@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
-import { DemoModeArt } from "@/features/demos/DemoModeArt";
+import { PartnerGameArt } from "./PartnerGameArt";
 import type { PartnerGameId } from "../api/partnerApi.types";
 import { partnerCopy, toPartnerLocale } from "../partnerCopy";
-import { FREECROCO_HOME_PATH, PARTNER_GAME_DEMO_SLUG, partnerGameTitle } from "../partnerGames";
+import { FREECROCO_HOME_PATH, partnerGameTitle } from "../partnerGames";
 
 /** Stand-in until each game ships its partner flow. */
 export function PartnerGamePlaceholder({ gameId }: { gameId: PartnerGameId }) {
@@ -23,9 +23,9 @@ export function PartnerGamePlaceholder({ gameId }: { gameId: PartnerGameId }) {
         <ArrowLeft className="size-4" aria-hidden />
         {copy.backToGames}
       </Link>
-      <div className="overflow-hidden rounded-2xl bg-brand-blue">
+      <div className="overflow-hidden rounded-2xl bg-[var(--navy-soft)]">
         <div className="aspect-video w-full overflow-hidden">
-          <DemoModeArt slug={PARTNER_GAME_DEMO_SLUG[gameId]} className="size-full" />
+          <PartnerGameArt gameId={gameId} className="size-full" />
         </div>
         <div className="p-4">
           <h1 className="font-poppins text-lg font-semibold text-white">{partnerGameTitle(gameId, partnerLocale)}</h1>
