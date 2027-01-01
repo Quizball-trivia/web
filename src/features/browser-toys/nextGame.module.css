@@ -1,0 +1,5 @@
+.next { margin-top: 10px; padding: 12px 14px 11px; border-radius: 16px; background: #38b60e; color: #03101f; text-align: center; font-family: Poppins, system-ui, sans-serif; }
+.next p { font-size: 1.0625rem; font-weight: 800; line-height: 1.2; }
+.button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin: 9px 0 7px; border-radius: 12px; background: #03101f; color: #fff; font-size: 1.125rem; font-weight: 800; }
+.button svg { flex: none; fill: #ffe500; color: #ffe500; }
+.next small { display: block; font-size: 0.8125rem; font-weight: 600; }
