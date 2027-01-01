@@ -17,7 +17,7 @@ export function kickOffScript(b: MatchBuilder): MatchBuilder {
     if (b.state.battleStep === "category") inFrontOfGoal().wait(1_600).pick(0, true).snap();
     else if (b.state.battleStep === "mcq") {
       const [you, rival] = ANSWERS[b.state.round % ANSWERS.length];
-      b.wait(3_400).answer("player", you).snap().wait(700).answer("opponent", rival).snap().wait(600).advance().snap();
+      b.wait(3_400).answer("player", you).snap().wait(700).answer("opponent", rival).snap();
     } else onward();
   }
   return b;
