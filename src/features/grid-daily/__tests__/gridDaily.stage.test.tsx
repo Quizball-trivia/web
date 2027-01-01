@@ -75,6 +75,15 @@ describe("the daily grid on the goal wall", () => {
     expect(screen.queryByText("Zorq 1")).toBeNull();
   });
 
+  it("a guest is offered to sign in on the result too, and for today's board, not for the friend's one they have played", async () => {
+    await finished({ players: 4, top: [], me: null }, "tr");
+    fireEvent.click(document.querySelector("[data-daily-grid='done']")!.querySelector("button.bg-brand-yellow:not([data-daily-action])")!);
+    expect(consumePostAuthRedirect()).toBe("/daily-grid");
+    useAuthStore.setState({ status: "authenticated", user: { id: "u1" } as never });
+    await tick(50);
+    expect(document.querySelector("[data-daily-grid='done'] button.bg-brand-yellow:not([data-daily-action])")).toBeNull();
+  });
+
   it("with enough people it is a table as ever, with the country's name on it", async () => {
     await finished({ players: 12, small: false, top: [row(1), row(2)] as never });
     expect(document.querySelector("[data-daily-small]")).toBeNull();
@@ -109,6 +118,17 @@ describe("the daily grid on the goal wall", () => {
     await tick(50);
     expect(calls.mock.calls.slice(1)).toEqual([["2026-12-31", "en"]]);
     expect(document.querySelector("[data-daily-action='kickoff']")).not.toBeNull();
+  });
+
+  it("who signs in from a friend's day that is over gets today's own board on the same page", async () => {
+    const { calls } = await opened({ initialDay: "2026-12-30", initialCountry: "tr" }, async () => undefined);
+    expect(calls.mock.calls).toEqual([["2026-12-30", "en", "tr"]]);
+    fireEvent.click(screen.getByText("Sign in"));
+    await tick(50);
+    expect(calls).toHaveBeenCalledTimes(1);
+    act(() => { useAuthStore.setState({ status: "authenticated", user: { id: "u1" } as never }); });
+    await tick(50);
+    expect(calls.mock.calls.slice(1)).toEqual([["2026-12-31", "en"]]);
   });
 
   it("without a shared board everything is as before: the newest day, an older one for a guest, also with only a day in the address", async () => {

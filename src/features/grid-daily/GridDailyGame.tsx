@@ -135,8 +135,11 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
 
   /** What a shared link names, until the player asks for today's own instead. */
   const [ownDay, setOwnDay] = useState(false);
-  const named = ownDay ? null : initialDay;
-  const exact = useMemo(() => (!ownDay && initialDay && initialCountry ? { day: initialDay, country: initialCountry } : null), [ownDay, initialDay, initialCountry]);
+  /** They signed in to play today's: the page stays the same one, and the friend's day it was opened with is no longer asked for. */
+  const [forToday, setForToday] = useState(false);
+  const plain = ownDay || (forToday && member);
+  const named = plain ? null : initialDay;
+  const exact = useMemo(() => (!plain && initialDay && initialCountry ? { day: initialDay, country: initialCountry } : null), [plain, initialDay, initialCountry]);
 
   const open = useCallback(async () => {
     const mine = ++generation.current;
@@ -400,10 +403,11 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
 
   // The pieces both looks share: the plain page, and the goal wall with them under it.
   const missingNote = load.kind === "ready" && load.todayMissing ? <TodayMissingNote locale={locale} day={day} className="mt-4" /> : null;
+  // A guest is on a day that is over, a friend's too: signing in is for today's.
   const guestNote = member ? null : (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
       <p className="min-w-0 flex-1 text-sm font-semibold text-white">{copy.guestNote}</p>
-      <button type="button" onClick={() => { rememberPostAuthRedirect(exact ? linkTo(exact.day, exact.country) : "/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
+      <button type="button" onClick={() => { setForToday(true); rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
     </div>
   );
   const kickOffPanel = (
@@ -419,8 +423,8 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
   const stageHeader = (n: number, under: ReactNode) => (
     <div className="mx-auto w-full max-w-[28rem] px-3 pt-2">
       <div className="relative flex min-h-10 items-center justify-center px-12 text-center">
-        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/70 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
-        <h1 className="font-poppins text-lg font-black leading-tight">{copy.title} <span className="text-white/70">#{n}</span></h1>
+        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute start-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/70 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
+        <h1 className="font-poppins text-lg font-black leading-tight">{copy.title} <span dir="ltr" className="inline-block text-white/70">#{n}</span></h1>
       </div>
       {under}
     </div>
@@ -433,7 +437,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
         <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
           <header className="text-center">
             <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
-            <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span className="text-white/50">#{puzzleNumber(day)}</span></h1>
+            <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span dir="ltr" className="inline-block text-white/50">#{puzzleNumber(day)}</span></h1>
             <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/70">{copy.subtitle}</p>
           </header>
           {missingNote}
@@ -628,7 +632,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
         foot={
           <div className="font-poppins" data-daily-grid={intro ? "intro" : done ? "done" : "play"}>
             {intro ? <><p className="text-center text-sm text-white/70">{copy.subtitle}</p>{missingNote}{guestNote}{kickOffPanel}</>
-              : done ? !settling && <>{missingNote}{result}{reportRow}{rankings}<GridRulesPanel board={state.board} locale={locale} /></>
+              : done ? !settling && <>{missingNote}{result}{guestNote}{reportRow}{rankings}<GridRulesPanel board={state.board} locale={locale} /></>
               : <>{play}<GridRulesPanel board={state.board} locale={locale} /></>}
           </div>
         }
@@ -640,7 +644,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
       <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
         <header className="text-center">
           <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
-          <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span className="text-white/50">#{puzzleNumber(day)}</span></h1>
+          <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span dir="ltr" className="inline-block text-white/50">#{puzzleNumber(day)}</span></h1>
           {!done && <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/70">{copy.subtitle}</p>}
         </header>
         {missingNote}
