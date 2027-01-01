@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import { setPagePreview, whenPreviewShown } from "@/features/ads/sponsors/pagePreview";
+import { initialTier } from "@/features/stage/stageTier";
 import { ownStorage } from "@/features/studio/answerCalls";
 import { useSupports3D } from "@/lib/graphics/support3d";
 import { setMuted } from "@/lib/sounds/gameSounds";
@@ -45,7 +46,9 @@ export function LiveGame({ id }: { id: LiveGameId }) {
     setReady(true);
     return () => { window.removeEventListener("message", hear); window.clearTimeout(fade); stop(); };
   }, []);
-  const flat = useSupports3D() === false;
+  // A weak device (or one saving data) gets painted stands without boards in some games: there is no brand to show on them.
+  const weak = ready && initialTier() === "low";
+  const flat = useSupports3D() === false || weak;
   useEffect(() => { if (flat) toPage("flat"); }, [flat]);
   return (
     <QueryClientProvider client={client}>
@@ -53,7 +56,7 @@ export function LiveGame({ id }: { id: LiveGameId }) {
         <PlayerProvider>
           {/* Nobody plays here: the buttons for sound, leaving and saying something would only be in the way. */}
           <style>{"nextjs-portal, button:has(> .lucide-x), button:has(> .lucide-volume-x), [data-emote-button] { display: none !important } body { overflow: hidden }"}</style>
-          <div className="min-h-dvh w-full bg-surface-page-alt" data-live-game={id}>{ready ? <Game id={id} /> : null}</div>
+          <div className="min-h-dvh w-full bg-surface-page-alt" data-live-game={id}>{ready && !weak ? <Game id={id} /> : null}</div>
         </PlayerProvider>
       </FixedLocaleProvider>
     </QueryClientProvider>

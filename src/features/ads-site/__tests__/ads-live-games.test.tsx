@@ -141,6 +141,16 @@ describe("the board colour field", () => {
     fireEvent.change(field, { target: { value: "#ffe500" } });
     expect(onChange).toHaveBeenCalledWith({ ...LUMO, bg: "#FFE500", fg: "#0B1430" });
   });
+  it("keeps a short code when the visitor clicks outside", () => {
+    const onChange = open(LUMO);
+    const field = screen.getByLabelText("Hex code");
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: "#14f" } });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.pointerDown(document.body);
+    expect(onChange).toHaveBeenCalledWith({ ...LUMO, bg: "#1144FF", fg: "#FFFFFF" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   it("offers named colours and closes on Escape", () => {
     const onChange = open(LUMO);
     fireEvent.click(screen.getByRole("button", { name: "Navy" }));

@@ -135,7 +135,13 @@ export function ColourField({ creative, onChange, dark }: { creative: CreativeDr
   const trigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (!open) return;
-    const away = (event: Event) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    const away = (event: Event) => {
+      if (root.current?.contains(event.target as Node)) return;
+      // Leaving the code field is what takes a short code (#14f): it has to happen before the panel is gone.
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement && root.current?.contains(field)) field.blur();
+      setOpen(false);
+    };
     document.addEventListener("pointerdown", away);
     document.addEventListener("focusin", away);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("focusin", away); };
