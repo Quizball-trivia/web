@@ -10,7 +10,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { drawFigure, type Body } from '@/features/auction2/figure';
 import { clamp, CONTACT, drawStrike, ease, meeting } from '@/features/auction2/strike';
-import { sampleTimeline, type TacticsGoalDef, type TacticsSample, type Timeline } from '../lib/tacticsEngine';
+import { easeInOut, sampleTimeline, type TacticsGoalDef, type TacticsSample, type Timeline } from '../lib/tacticsEngine';
 
 const L = 105;
 const W = 68;
@@ -32,10 +32,10 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
   const shot = timeline.steps.findLast((step) => step.kind === 'shot');
   // Everything here is along the pitch first: the board lies on its side.
   const strike = shot?.strike ?? 'foot';
-  // He comes to the ball in the second before, and stays there; the ball comes to him only at the last moment, and its flight begins there.
+  // He comes to the ball in the second before, and stays there; the ball comes to him only at the last moment, and flies straight on from there.
   const spot = shot ? sampleTimeline(goal, timeline, shot.start).players[shot.player] : null;
   const met = shot && spot ? meeting(strike, Math.atan2(W / 2 - spot[0], L - spot[1]), SIZE * STRIKE_SIZE, { x: shot.from[1] - spot[1], y: shot.from[0] - spot[0] },
-    ease(clamp(t - shot.start + 1)), t < shot.start ? ease(clamp((t - shot.start) / 0.3 + 1)) : 1 - ease(clamp((t - shot.start) / 0.35))) : null;
+    ease(clamp(t - shot.start + 1)), t < shot.start ? ease(clamp((t - shot.start) / 0.3 + 1)) : 1 - easeInOut(clamp((t - shot.start) / (shot.end - shot.start)))) : null;
   const ballX = sample.ball[1] + (met?.ball.x ?? 0), ballY = sample.ball[0] + (met?.ball.y ?? 0);
   const k = shot ? (t - shot.start) / STRIKE_S + CONTACT : -1;
   const striking = k >= 0 && k <= 1;
@@ -66,7 +66,7 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
     const pass = timeline.steps.find((step) => step.kind === 'pass' && step.player === player.id && t > step.start - 0.1 && t < step.start + 0.2);
     const grow = his ? 1 + (STRIKE_SIZE - 1) * Math.min(1, Math.sin(k * Math.PI) * 1.6) : 1;
     // The wall goes up as the free kick is hit.
-    const wall = strike === 'freekick' && shot && player.team === 'defense' && Math.hypot(x - shot.from[1], y - shot.from[0]) < 13 && x > shot.from[1] ? Math.max(0, Math.sin(((t - shot.start) / 0.75) * Math.PI)) : 0;
+    const wall = strike === 'freekick' && shot && player.team === 'defense' && Math.hypot(x - shot.from[1], y - shot.from[0]) < 13 && x > shot.from[1] ? Math.sin(clamp((t - shot.start) / 0.75) * Math.PI) : 0;
     ctx.save();
     ctx.translate(x, y); ctx.scale(SIZE * grow, SIZE * grow); ctx.translate(-x, -y);
     if (his) drawStrike(ctx, x, y, { move: strike, k, angle: atGoal, kit: KIT[player.team], outline: 'rgba(255,255,255,0.95)' });

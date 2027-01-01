@@ -89,7 +89,7 @@ function lerp(a: number, b: number, p: number): number {
   return a + (b - a) * p;
 }
 
-function easeInOut(p: number): number {
+export function easeInOut(p: number): number {
   return p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
 }
 
