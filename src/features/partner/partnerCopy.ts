@@ -44,12 +44,19 @@ interface PartnerCopy {
   backToGames: string;
   gameSoonBody: string;
   pointsLabel: string;
+  /** Result headline: nothing, some, or most of the points on offer. */
+  resultHeadline: { zero: string; some: string; great: string };
+  nextGame: string;
+  gamesDoneToday: (done: string, total: string) => string;
   gameTitles: Partial<Record<PartnerGameId, string>>;
 }
 
 export const PARTNER_COPY: Record<PartnerLocale, PartnerCopy> = {
   en: {
     pointsLabel: "points earned",
+    resultHeadline: { zero: "Not this time", some: "Nice one!", great: "Brilliant!" },
+    nextGame: "Next game",
+    gamesDoneToday: (done, total) => `${done} of ${total} games played today`,
     language: "Language",
     rankedTitle: "Ranked match",
     rankedSubtitle: "1v1 live football quiz",
@@ -95,6 +102,9 @@ export const PARTNER_COPY: Record<PartnerLocale, PartnerCopy> = {
   },
   ka: {
     pointsLabel: "მოპოვებული ქულა",
+    resultHeadline: { zero: "ამჯერად არ გამოვიდა", some: "კარგია!", great: "ბრწყინვალეა!" },
+    nextGame: "შემდეგი თამაში",
+    gamesDoneToday: (done, total) => `დღეს ნათამაშებია: ${done}/${total}`,
     language: "ენა",
     rankedTitle: "რეიტინგული მატჩი",
     rankedSubtitle: "1v1 ონლაინ საფეხბურთო ქვიზი",
@@ -139,6 +149,9 @@ export const PARTNER_COPY: Record<PartnerLocale, PartnerCopy> = {
   },
   ru: {
     pointsLabel: "Набрано очков",
+    resultHeadline: { zero: "В этот раз не вышло", some: "Хорошо!", great: "Блестяще!" },
+    nextGame: "Следующая игра",
+    gamesDoneToday: (done, total) => `Сыграно сегодня: ${done} из ${total}`,
     language: "Язык",
     rankedTitle: "Рейтинговый матч",
     rankedSubtitle: "Футбольный квиз 1 на 1 в реальном времени",

@@ -151,9 +151,11 @@ export function useRealtimePrincipal(): RealtimePrincipal {
 export function useEnsureGuestPrincipal(locale: string): GuestStatus {
   const authStatus = useAuthStore((state) => state.status);
   const status = useGuestPrincipalStore((state) => state.status);
+  // (A partner's player plays as that, never as a guest.)
+  const partner = usePartnerRealtimeStore((state) => state.userId !== null);
   useEffect(() => {
-    if (!GUEST_LOBBIES_ENABLED || authStatus !== "anonymous") return;
+    if (!GUEST_LOBBIES_ENABLED || authStatus !== "anonymous" || partner) return;
     void ensureGuestPrincipal(locale);
-  }, [authStatus, locale]);
+  }, [authStatus, locale, partner]);
   return status;
 }

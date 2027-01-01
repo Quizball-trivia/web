@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { QuitMatchModal } from "@/components/match/QuitMatchModal";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { MatchKarma } from "@/features/karma/useMatchKarma";
+import { useRoomHost } from "@/features/wordgames/roomHost";
 import { useAuthStore } from "@/stores/auth.store";
 
 /**
@@ -13,6 +14,7 @@ import { useAuthStore } from "@/stores/auth.store";
 export function LeaveMatchModal({ open, onStay, onForfeit, karma }: { karma?: MatchKarma | null; open: boolean; onStay: () => void; onForfeit: () => void }) {
   const { t } = useLocale();
   const router = useRouter();
+  const host = useRoomHost();
   const club = useAuthStore((state) => state.user?.favorite_club ?? null);
   // The window stays clickable while it fades out: a tap after it closed (the match may just have ended) does nothing.
   const act = (run: () => void) => () => {
@@ -24,9 +26,10 @@ export function LeaveMatchModal({ open, onStay, onForfeit, karma }: { karma?: Ma
     <QuitMatchModal
       open={open}
       onOpenChange={(next) => { if (!next) onStay(); }}
-      onSecondaryConfirm={act(() => router.push("/play"))}
+      // (Nothing on a partner's pages leads back into a match that goes on.)
+      onSecondaryConfirm={host ? undefined : act(() => router.push("/play"))}
       onConfirm={act(onForfeit)}
-      description={t("quitMatch.onlineDescription")}
+      description={host?.leaveText ?? t("quitMatch.onlineDescription")}
       playerClubId={club}
       karma={karma}
     />
