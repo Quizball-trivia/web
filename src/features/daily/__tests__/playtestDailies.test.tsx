@@ -103,7 +103,7 @@ describe("Countdown", () => {
     await tick(2_000);
     expect(transport.open).toHaveBeenCalledTimes(1);
     await tick(600);
-    expect(transport.open).toHaveBeenLastCalledWith("att-1", 1);
+    expect(transport.open).toHaveBeenLastCalledWith("att-1", 1, expect.any(Function));
     expect(screen.queryByTestId("countdown-next-list")).toBeNull();
     expect(screen.getByText("List 2")).toBeInTheDocument();
     expect(screen.getByTestId("daily-countdown-skip")).toHaveTextContent("Finish and see all answers");
