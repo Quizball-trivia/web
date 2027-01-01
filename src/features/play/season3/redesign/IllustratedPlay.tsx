@@ -284,8 +284,9 @@ function Tile({
 }
 
 /** The games with a card of their own above the list: a search finds them too. (The server keeps no star for Longshot.) */
+const LIST_IMAGE: Record<string, string> = { match: "kick-off.webp", "mini-football-grid": "tic-tac-toe.webp", auction: "auction.webp" };
 const ABOVE_LIST: GameArt[] = [
-  ...ranked.map((game) => ({ ...game, image: { match: "kick-off.webp", "mini-football-grid": "tic-tac-toe.webp", auction: "auction.webp" }[game.slug]! })),
+  ...ranked.map((game) => ({ ...game, image: LIST_IMAGE[game.slug] ?? game.image })),
   { slug: "sky-shot", title: "Longshot", image: "longshot.webp", color: "#1645FF" },
 ];
 /** Board games: played across a board with friends or online, listed under the main list (owner 12-20). */

@@ -171,6 +171,8 @@ export function useFavourites(knownSlugs?: readonly string[]) {
       .then((saved) => {
         markImportedBy(owner);
         queueOf(queryClient, owner).served = saved;
+        // A read that left before the import would bring the empty list back.
+        void queryClient.cancelQueries({ queryKey: favouritesQueryKey(owner) });
         queryClient.setQueryData(favouritesQueryKey(owner), saved);
       })
       .catch((error: unknown) => {
