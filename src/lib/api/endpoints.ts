@@ -79,6 +79,39 @@ export interface OrshabatobaLeaderboardResponse {
 export function getOrshabatobaLeaderboard(episode: number): Promise<OrshabatobaLeaderboardResponse> {
   return apiFetch("get", `/api/v1/weekend-league/orshabatoba/history/${episode}` as never) as Promise<OrshabatobaLeaderboardResponse>;
 }
+/** A solo quiz about the podcast: one attempt, questions handed out one at a time on the server's clock. */
+export interface PodcastQuizOverview {
+  slug: string; title: string; total: number; seconds: number; players: number;
+  you: { answered: number; correct: number; time_ms: number; done: boolean; results: boolean[]; rank: number | null } | null;
+}
+export interface PodcastQuizQuestion {
+  index: number; total: number; kind: "choice" | "true_false" | "typed" | "number" | "order"; prompt: string;
+  options: string[] | null; clues: string[] | null; unit: string | null; left_ms: number;
+}
+export type PodcastQuizAnswer = number | boolean | string | number[] | null;
+export interface PodcastQuizClip { youtube?: string; url?: string; start: number; end: number }
+export interface PodcastQuizResult {
+  index: number; correct: boolean; timed_out: boolean; answer: PodcastQuizAnswer;
+  solution: { text: string; right: number | boolean | null; order: number[] | null; episode: number; clip: PodcastQuizClip | null };
+  right_share: number | null;
+  you: NonNullable<PodcastQuizOverview["you"]>;
+}
+export interface PodcastQuizBoardRow { rank: number; nickname: string | null; avatar_url: string | null; correct: number; time_ms: number; is_you: boolean }
+export interface PodcastQuizBoard { players: number; rows: PodcastQuizBoardRow[]; me: PodcastQuizBoardRow | null }
+export function getPodcastQuiz(slug: string): Promise<PodcastQuizOverview> {
+  // Paths not yet in api.generated.ts (regenerate on the next openapi pass).
+  return apiFetch("get", `/api/v1/podcast-quiz/${slug}` as never) as Promise<PodcastQuizOverview>;
+}
+export function getPodcastQuizBoard(slug: string): Promise<PodcastQuizBoard> {
+  return apiFetch("get", `/api/v1/podcast-quiz/${slug}/leaderboard` as never) as Promise<PodcastQuizBoard>;
+}
+export function openPodcastQuizQuestion(slug: string, index: number): Promise<PodcastQuizQuestion> {
+  return apiFetch("post", `/api/v1/podcast-quiz/${slug}/question` as never, { body: { index } } as never) as Promise<PodcastQuizQuestion>;
+}
+/** Sent again after a lost reply, it returns the first result and changes nothing. */
+export function answerPodcastQuiz(slug: string, index: number, answer: PodcastQuizAnswer): Promise<PodcastQuizResult> {
+  return apiFetch("post", `/api/v1/podcast-quiz/${slug}/answer` as never, { body: { index, answer } } as never) as Promise<PodcastQuizResult>;
+}
 export function getWeekendLeagueHallOfFame(): Promise<WlHallOfFameResponse> {
   // Path not yet in api.generated.ts (regenerate on the next openapi pass).
   return apiFetch("get", "/api/v1/weekend-league/hall-of-fame" as never) as Promise<WlHallOfFameResponse>;

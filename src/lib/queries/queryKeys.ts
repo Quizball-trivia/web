@@ -114,6 +114,11 @@ export const queryKeys = {
     all: ["announcements"] as const,
     active: () => [...queryKeys.announcements.all, "active"] as const,
   },
+  podcastQuiz: {
+    all: ["podcastQuiz"] as const,
+    overview: (slug: string, userId: string | null) => [...queryKeys.podcastQuiz.all, "overview", slug, userId] as const,
+    board: (slug: string, userId: string | null) => [...queryKeys.podcastQuiz.all, "board", slug, userId] as const,
+  },
   weekendLeague: {
     all: ["weekendLeague"] as const,
     current: () => [...queryKeys.weekendLeague.all, "current"] as const,

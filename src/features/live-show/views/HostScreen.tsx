@@ -185,6 +185,21 @@ export interface HostScreenLive {
   bare?: boolean;
 }
 
+/** The studio and the hosts alone, filling their box: none of the host screen's own text. Keep `cue` the same object while it has not changed. */
+export function StudioBackdrop({ cue }: { cue: StudioCue }) {
+  const tatoAnchor = useRef<HTMLDivElement>(null);
+  const kalaAnchor = useRef<HTMLDivElement>(null);
+  const anchors = useMemo<Anchors>(() => ({ tato: tatoAnchor, kala: kalaAnchor }), []);
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-black">
+      <StudioLayer cue={cue} anchors={anchors} />
+      {(['tato', 'kala'] as HostId[]).map((host) => (
+        <div key={host} ref={anchors[host]} className="pointer-events-none absolute left-0 top-0" style={{ visibility: 'hidden' }} />
+      ))}
+    </div>
+  );
+}
+
 export function HostScreen({ state, locale, moodOverride, live }: { state: ShowState; locale: ShowLocale; moodOverride?: CrowdMood | null; live?: HostScreenLive }) {
   const copy = SHOW_COPY[locale];
   const { screen } = state;
@@ -213,16 +228,7 @@ export function HostScreen({ state, locale, moodOverride, live }: { state: ShowS
   // The smash plays in the left half of the frame; the panel steps aside for it.
   const docked = cue.shot === 'tato-smash';
 
-  if (live?.bare) {
-    return (
-      <div ref={frame} className="relative h-full w-full overflow-hidden bg-black">
-        <StudioLayer cue={cue} anchors={anchors} />
-        {(['tato', 'kala'] as HostId[]).map((host) => (
-          <div key={host} ref={anchors[host]} className="pointer-events-none absolute left-0 top-0" style={{ visibility: 'hidden' }} />
-        ))}
-      </div>
-    );
-  }
+  if (live?.bare) return <StudioBackdrop cue={cue} />;
 
   return (
     <div ref={frame} className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black font-fun text-white">
