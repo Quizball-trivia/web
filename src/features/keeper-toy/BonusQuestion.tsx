@@ -20,11 +20,11 @@ export function BonusQuestion({ ask, source, copy, doubled, calm, onDone }: { as
   const pick = (id: string) => {
     if (picked) return;
     setPicked(id);
-    playSfx("gameTap");
+    playSfx("kickoffLock");
     source.check(ask, id).then((result) => {
       if (!live.current) return;
       setAnswer(result);
-      playSfx(result.right ? "draftCoins" : "playWrong");
+      playSfx(result.right ? "draftCoins" : "wrongAnswer");
     }, () => { if (live.current) setAnswer("lost"); });
   };
   const right = answer !== null && answer !== "lost" && answer.right;

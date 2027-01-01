@@ -25,7 +25,7 @@ export interface KeeperCopy {
 }
 interface Shout { id: number; text: string; won: string | null; tone: "good" | "bad" | "calm"; x: number; y: number }
 
-const SOUND: Record<Outcome, Parameters<typeof playSfx>[0]> = { save: "kickoffSave", goal: "kickoffConceded", scratch: "playWrong", home: "playPop" };
+const SOUND: Record<Outcome, Parameters<typeof playSfx>[0]> = { save: "kickoffSave", goal: "kickoffConceded", scratch: "wrongAnswer", home: "pass" };
 
 /** `next`: the way on to our real games, under the result. `shots`: a fixed round, for a test. */
 export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCopy; next: ReactNode; shots?: Shot[]; bonus?: BonusSource }) {
@@ -100,7 +100,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
       scene!.follow(step, target.current);
       const air = shots.filter((shot) => shot.at - 260 <= at && !settled.has(shot.id));
       for (const shot of air) {
-        if (at >= shot.at && !heard.has(shot.id)) { heard.add(shot.id); playSfx("kick", { rate: shot.kind === "ball" ? 1 : 0.8 }); }
+        if (at >= shot.at && !heard.has(shot.id)) { heard.add(shot.id); playSfx("kick"); }
         if (at < shot.at + shot.flight) continue;
         settled.add(shot.id);
         const caught = caughtAt(scene!.gloves, shot, scene!.aspect);
@@ -109,7 +109,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
         if (caught) scene!.save(shot, now);
         else if (shot.kind !== "cat") scene!.concede(shot, now);
         playSfx(result.outcome === "save" && shot.kind === "gold" ? "draftCoins" : SOUND[result.outcome]);
-        if (result.outcome === "save" && times > timesAt(now_.streak)) playSfx("playPerfect");
+        if (result.outcome === "save" && times > timesAt(now_.streak)) playSfx("correctRanked");
         navigator.vibrate?.(caught ? 18 : shot.kind === "cat" ? 0 : [40, 30, 40]);
         now_ = result.score;
         setScore(now_);
@@ -118,7 +118,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
       // The shooters' last kicks stay known to the drawing, so a kick is played to its end.
       scene!.draw(now, step, at, shots.filter((shot) => shot.at - 260 <= at && (!settled.has(shot.id) || at - shot.at < 300)).map((shot) => (settled.has(shot.id) ? { ...shot, flight: 1 } : shot)), target.current);
       const seconds = Math.max(0, Math.ceil((ROUND_MS - at) / 1000));
-      if (seconds !== shown) { shown = seconds; setLeft(seconds); if (seconds <= 5 && seconds > 0) playSfx("gameTick"); }
+      if (seconds !== shown) { shown = seconds; setLeft(seconds); if (seconds <= 5 && seconds > 0) playSfx("kickoffTick"); }
       if (at >= ROUND_MS + 500) { playSfx("whistle"); setOver(now_); return; }
       frame = requestAnimationFrame(run);
     };
