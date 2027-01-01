@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LoaderCircle, Play } from "lucide-react";
 import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
@@ -31,6 +31,9 @@ export function PlayNowLink({ modeId, locale, guestHref, memberHref, guestSessio
   // Until auth has hydrated a returning member would be mistaken for a guest.
   const authPending = authStatus === "loading";
   const [busy, setBusy] = useState(false);
+  /** Gone (the page or window was closed) while the guest session was on its way: nobody is sent into a match. */
+  const here = useRef(false);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
 
   const start = async () => {
     if (busy || authPending) return;
@@ -48,6 +51,7 @@ export function PlayNowLink({ modeId, locale, guestHref, memberHref, guestSessio
     setBusy(true);
     try {
       const guest = guestSession ? await ensureGuestPrincipal(locale) : true;
+      if (!here.current) return;
       if (!guest) {
         rememberPostAuthRedirect(pathname);
         trackPlayNowClick({ modeId, access: "guest", destination: SIGN_IN_PATH });
