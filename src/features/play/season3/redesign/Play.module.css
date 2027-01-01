@@ -711,7 +711,7 @@
   flex: 1 1 220px;
   max-width: 384px;
   background: #0643FB;
-  padding-right: 5px;
+  padding-inline-end: 0;
 }
 .search:focus-within {
   outline: 2px solid white;
@@ -723,7 +723,11 @@
   background: transparent;
   font-size: 1rem;
   font-weight: 500;
+}
+/* The whole field shows the focus. */
+.frame .search input:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 .search input::placeholder {
   color: #fffd;
@@ -735,8 +739,8 @@
 .star {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 }
 .filter {
   background: var(--color-play-panel);
@@ -882,28 +886,48 @@
   pointer-events: none;
 }
 
+/* On the picture's corner, opposite the daily label; the round is smaller than what a thumb can hit. */
 .star {
   position: absolute;
-  right: 1px;
-  bottom: 3px;
+  top: 0;
+  inset-inline-end: 0;
+  color: #fff4da;
+}
+.star > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  color: #b9c3d3;
+  background: #081931d9;
 }
 @container play (max-width:620px) {
+  .filters {
+    flex-wrap: nowrap;
+  }
   .search {
     max-width: none;
-    flex-basis: 100%;
+    flex-basis: 0;
+    min-width: 0;
   }
+  /* One row on a phone: the star and how many there are. */
   .filter {
-    flex: 1;
-    justify-content: center;
-    padding-inline: 8px;
-    gap: 5px;
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
-  }
-  .filter svg {
     flex: none;
+    min-width: 52px;
+    justify-content: center;
+    padding-inline: 14px;
+    gap: 6px;
+  }
+  .filterName {
+    display: none;
+  }
+  .star {
+    width: 40px;
+    height: 40px;
+  }
+  .star > span {
+    width: 27px;
+    height: 27px;
   }
 }
 

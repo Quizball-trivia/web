@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, Check, Clock3, Flame, Play } from "lucide-react";
+import { ArrowDown, Check, Clock3, Flame, Play, Star } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { GAME_DURATIONS } from "../gameDurations";
 import { GameplayPreview } from "../GameplayPreview";
@@ -249,11 +249,19 @@ export function GameTile({
   description,
   badge,
   done,
+  favourite = false,
+  onFavourite,
+  favouriteReady = true,
   onClick,
 }: {
   game: GameArt; primary?: boolean; label: ReactNode; footer?: ReactNode; description?: string; badge?: string | null; done?: boolean;
+  favourite?: boolean; onFavourite?: () => void;
+  /** Whether the player's list is here: a star pressed before would be lost. */
+  favouriteReady?: boolean;
 } & Action) {
-  const { show, handlers } = usePreview(game.slug);
+  const { t } = useLocale();
+  // A ranked game can be in the search results as well as in its own card: each has its own preview.
+  const { show, handlers } = usePreview(primary ? game.slug : `list:${game.slug}`);
   if (primary) {
     return (
       <div className={s.rankSlot}>
@@ -307,6 +315,20 @@ export function GameTile({
         {description && <span className={s.desc}>{description}</span>}
         {label && <small>{label}</small>}
       </button>
+      {onFavourite && (
+        <button
+          type="button"
+          className={s.star}
+          data-star={game.slug}
+          disabled={!favouriteReady}
+          aria-pressed={favourite}
+          aria-label={t("playSeason3.pin", { title: game.title })}
+          title={t(favourite ? "playSeason3.unpin" : "playSeason3.pin", { title: game.title })}
+          onClick={onFavourite}
+        >
+          <span><Star size={17} strokeWidth={2.4} aria-hidden fill={favourite ? "currentColor" : "none"} /></span>
+        </button>
+      )}
     </div>
   );
 }
