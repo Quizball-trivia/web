@@ -509,6 +509,8 @@ export const de: ZoneMatchCopy = {
     skipReady: '{name} ist bereit. Weiter',
     bothRight: 'Beide richtig!',
     closestWins: 'Wer näher dran ist, gewinnt',
+    nobodyRight: 'Keiner lag richtig!',
+    oneMore: 'Noch eine Frage',
     rivalBanned: '{name} hat gesperrt',
     rivalBansDone: '{name} ist mit den Sperren fertig',
     keyMoment: 'Schlüsselmoment',

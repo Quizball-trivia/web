@@ -498,6 +498,8 @@ export const el: ZoneMatchCopy = {
     skipReady: '{name}: έτοιμος παίκτης. Συνέχεια',
     bothRight: 'Και οι δύο σωστά!',
     closestWins: 'Κερδίζει ο πιο κοντινός αριθμός',
+    nobodyRight: 'Κανείς δεν το βρήκε!',
+    oneMore: 'Άλλη μία ερώτηση',
     rivalBanned: '{name}: έγινε ένας αποκλεισμός',
     rivalBansDone: '{name}: τέλος οι αποκλεισμοί',
     keyMoment: 'Κρίσιμη στιγμή',

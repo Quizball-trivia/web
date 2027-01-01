@@ -13,6 +13,7 @@ import { RankResultPanel } from '@/features/online-kit/RankResultPanel';
 import { useRankResult } from '@/features/online-kit/useRankResult';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import type { AnswerResult } from './zoneMatch.view';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
@@ -35,7 +36,9 @@ import { KarmaVersus } from '@/features/karma/KarmaVersus';
 import { KarmaVoteNotice } from '@/features/karma/KarmaParts';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { MatchEmotes, useSeatEmotes } from '@/features/emotes/MatchEmotes';
-import { emotePlaceOf } from './emotePlace';
+import { useSideways } from '@/hooks/useSideways';
+import { useDesktop } from './ZoneMatchCards';
+import { emotePlaceOf, emoteSpot } from './emotePlace';
 import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 import { isZoneQueuedMatch } from './queuedMatch';
 import { ResultOffer } from '@/features/store/coins/ResultOffer';
@@ -78,6 +81,8 @@ export interface ZoneMatchServerView {
   loadoutIn: { you: boolean; them: boolean };
   match: MatchState;
   opponentAnswered: boolean;
+  /** Right or wrong and how long it took, while the question is open (absent on older servers: only that they answered). */
+  opponentResult?: AnswerResult | null;
   opponentGuessed: boolean;
   question: { prompt: string; options: string[] } | null;
   categories: Category[];
@@ -291,6 +296,8 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     }
   }
   const [playAt, setPlayAt] = useState<number | null>(null);
+  const desktop = useDesktop();
+  const sideways = useSideways();
   // Every goal is noted as it plays, for the full-time replay of the winning one (the results screen reads them).
   useEffect(() => {
     if (view.match.stage === 'play' || view.match.stage === 'shootout') watched.add(snapshot.matchId);
@@ -413,6 +420,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   // What the rival is doing right now, ahead of the state that will say so (hints named after the open question).
   const { rival, signal } = room;
   const opponentAnswered = view.opponentAnswered || (!!view.match.mcq && rival.answered === view.match.mcq.key);
+  const opponentResult = view.opponentResult ?? (view.match.battleStep === 'mcq' && view.match.mcq && rival.result?.key === view.match.mcq.key ? rival.result : null);
   const opponentGuessed = view.opponentGuessed || (!!view.match.numeric && rival.guessed === view.match.numeric.key);
   const opponentTyping = !!view.match.numeric && rival.typing === view.match.numeric.key;
   const opponentTouch = view.match.battleStep === 'category' && view.match.possession.attacker === 'opponent' && rival.touch?.key === view.match.round
@@ -563,6 +571,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
     body = (
       <ZoneMatchShootout
         opponentAnswered={opponentAnswered}
+        opponentResult={opponentResult}
         onSkip={skipAhead}
         state={state}
         player={seats.player}
@@ -576,6 +585,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
       <>
       <ZoneMatchStage
         opponentAnswered={opponentAnswered}
+        opponentResult={opponentResult}
         opponentGuessed={opponentGuessed}
         opponentTyping={opponentTyping}
         opponentTouch={opponentTouch}
@@ -666,7 +676,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         </div>
       )}
       {/* Only while the two players are on the pitch: not over the bans, the categories or the coin toss. */}
-      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} />}
+      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} spot={emoteSpot(!desktop && !sideways, sideways)} />}
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}

@@ -2,7 +2,8 @@
 
 /**
  * The emotes of a two-player ranked match (Kickoff, Tic Tac Toe), one rule for both: whatever is said comes out of the
- * head of the player who says it, and the yellow button stands beside this player. On the result they come out of the two
+ * head of the player who says it. The yellow button stands beside this player, or at one fixed place on the screen (`spot`:
+ * Kick Off, where the camera moves him about). On the result they come out of the two
  * figures there (`useSeatEmotes`). Everybody has the game's two free words, so the button is there in every ranked match.
  */
 
@@ -14,13 +15,19 @@ import { EmoteSay } from './EmoteSay';
 import { isEmote, type MatchEmote } from './emotes';
 import { noteToxicInterest } from '@/features/store/toxic/interest';
 import type { EmotePlace } from './places';
+import { cn } from '@/lib/utils';
 import { emotesMuted } from './mute';
 import { useMatchEmotes, type EmoteSource, type ShownEmote } from './useEmotes';
 
 interface Placing {
   /** Something is open over the board (an answer box, a challenge): hide the button until it closes. */
   covered?: boolean;
+  /** One place for the button for the whole match, instead of beside its player. */
+  spot?: EmoteSpot;
 }
+
+/** `className` places it on the screen; `words`: there is room to say what it is for. */
+export interface EmoteSpot { className: string; words: boolean }
 
 interface MatchProps extends Placing {
   source: EmoteSource;
@@ -33,7 +40,7 @@ interface MatchProps extends Placing {
   enabled?: boolean;
 }
 
-interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId' | 'covered'> {
+interface LayerProps extends Pick<MatchProps, 'matchId' | 'contest' | 'place' | 'selfUserId' | 'covered' | 'spot'> {
   owned: readonly MatchEmote[];
   shown: readonly ShownEmote[];
   onSend: (kind: MatchEmote) => boolean | void;
@@ -47,9 +54,9 @@ function useRivalInterest(shown: readonly ShownEmote[], owned: readonly MatchEmo
   useEffect(() => { if (hit && !emotesMuted()) noteToxicInterest('rival'); }, [hit]);
 }
 
-export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true, covered }: MatchProps) {
+export function MatchEmotes({ source, matchId, contest, place, selfUserId, enabled = true, covered, spot }: MatchProps) {
   const { owned, shown, send } = useMatchEmotes(source, matchId, selfUserId, enabled);
-  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} covered={covered} />;
+  return <EmoteLayer matchId={matchId} contest={contest} place={place} selfUserId={selfUserId} owned={owned} shown={shown} onSend={send} covered={covered} spot={spot} />;
 }
 
 interface Stage { me: Speaker | null; rival: Speaker | null; /** This player is out of sight for a moment: `me` is where he was last. */ away: boolean; button: { width: number; height: number }; screen: Screen }
@@ -105,7 +112,7 @@ function useStage(button: RefObject<HTMLDivElement | null>): Stage {
   return stage;
 }
 
-export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, covered = false }: LayerProps) {
+export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, onSend, covered = false, spot }: LayerProps) {
   useRivalInterest(shown, owned, selfUserId);
   const button = useRef<HTMLDivElement>(null);
   const { me, rival, away, button: size, screen } = useStage(button);
@@ -118,9 +125,16 @@ export function EmoteLayer({ matchId, contest, place, selfUserId, owned, shown, 
     <>
       <SpeechBubble entry={mine} side="me" speaker={me} other={rival} screen={screen} />
       <SpeechBubble entry={saidBy(shown, selfUserId, 'rival')} side="rival" speaker={rival} other={me} screen={screen} />
+      {spot ? (
+        // Waits in its place, faded, while his last words are still up: the next ones would not be sent yet.
+        <div className={cn('fixed z-[44] w-max transition-opacity duration-200', spot.className, covered ? 'invisible pointer-events-none' : mine && 'pointer-events-none opacity-40')} data-emote-spot>
+          <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail="mouth" hidden={covered} up fold={spot.words ? false : 'now'} />
+        </div>
+      ) : (
       <div ref={button} className={`fixed z-[75] w-max transition-[left,top] duration-200 ease-linear ${hidden || !at ? 'invisible pointer-events-none' : ''}`} style={at ? { left: at.left, top: at.top } : { left: 0, top: 0 }}>
         <EmoteSay owned={owned} place={place} matchId={contest ?? matchId} onSend={onSend} tail={at?.tail ?? 'right'} hidden={hidden} small={me?.from === 'figure'} fold={!room || room.tail === 'up' || me?.from === 'figure' || (me?.from === 'stage' && (screen.width < 640 || screen.height < 480)) ? 'now' : 'soon'} />
       </div>
+      )}
     </>
   );
 }

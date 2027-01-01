@@ -514,6 +514,8 @@ export const en = {
     skipReady: '{name} is ready. Continue',
     bothRight: 'Both right!',
     closestWins: 'Closest number wins',
+    nobodyRight: 'Nobody got it!',
+    oneMore: 'One more question',
     rivalBanned: '{name} made a ban',
     rivalBansDone: '{name} is done banning',
     keyMoment: 'Key moment',

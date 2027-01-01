@@ -48,6 +48,7 @@ import {
   unusedCategories,
 } from './zoneMatch.machine';
 import { useSideways } from '@/hooks/useSideways';
+import { phoneCardMax } from './emotePlace';
 import { CardClash, useDesktop } from './ZoneMatchCards';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { drawEveryFrame } from './zoneMatch.motion';
@@ -60,7 +61,9 @@ import { CategoryBanner, CategoryTile } from './ZoneMatchCategories';
 import { SkyShot, skyWinnerAt } from './ZoneMatchSkyShot';
 import { FogWipe } from './ZoneMatchFogWipe';
 import { SHOOTOUT_KICKS_EACH } from './zoneMatch.shootout';
-import { HIDDEN_ANSWER } from './zoneMatch.view';
+import { answerResult, HIDDEN_ANSWER, type AnswerResult } from './zoneMatch.view';
+import { answerSeconds } from './zoneMatch.points';
+import { RivalResultPop } from './RivalResultPop';
 import { canAnswer, revealedPicks } from './zoneMatch.answer';
 import { cardEventLine, fill, type ZoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
@@ -142,6 +145,7 @@ export function ZoneMatchStage({
   onHomeCategory,
   onPickCategory,
   opponentAnswered = false,
+  opponentResult = null,
   opponentGuessed = false,
   opponentTyping = false,
   opponentTouch = null,
@@ -168,6 +172,8 @@ export function ZoneMatchStage({
   onPickCategory: (categoryId: string) => void;
   /** Online: the other side has answered the open question (their answer itself stays hidden). */
   opponentAnswered?: boolean;
+  /** How that answer went, before the reveal (never which option). */
+  opponentResult?: AnswerResult | null;
   /** Online: the other side has locked their guess in the number question (the guess itself stays hidden). */
   opponentGuessed?: boolean;
   /** They have begun to type their number. */
@@ -213,7 +219,7 @@ export function ZoneMatchStage({
   const seats: StatusSeats = useMemo(() => ({ player, opponent }), [player, opponent]);
   const skip: SkipState | null = onSkip && skippable(state) ? { you: hasSkipped(state, 'player'), them: hasSkipped(state, 'opponent'), onSkip } : null;
   const { onCue } = useZoneSounds(state, { now, opponentAnswered, opponentGuessed, opponentTouch });
-  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentGuessed });
+  const { moods, said } = useDuelLife(state, { now, opponentAnswered, opponentResult, opponentGuessed });
   const mcqOpen = state.battleStep === 'mcq' && state.mcq !== null;
 
   const hudModel = useCallback(
@@ -317,7 +323,7 @@ export function ZoneMatchStage({
   const [titleRef, titleHeight] = useBoxHeight<HTMLDivElement>();
   const [resultRef, resultHeight, resultWidth] = useBoxSize<HTMLDivElement>();
   const [verdictRef, verdictHeight] = useBoxHeight<HTMLDivElement>();
-  const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
+  const [areaRef, areaHeight, areaWidth] = useBoxSize<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
   // The camera, from the real card: desktop keeps the players either side of it; phone frames them above it; at the
   // result, between the title and the bottom panel.
@@ -335,8 +341,9 @@ export function ZoneMatchStage({
           : { top: hudHeight, bottom: cardHeight ? cardHeight + 16 : 0, left: 0, right: 0, both: true },
     [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, resultWidth, desktop, sideways, cardWidth, cardHeight],
   );
-  // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band.
-  const cardMax = Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND));
+  // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band,
+  // and never up to the emote button.
+  const cardMax = Math.max(0, desktop || sideways ? areaHeight - 16 : Math.min(areaHeight - 16 - PHONE_PLAYER_BAND, phoneCardMax(areaWidth, 10)));
 
   const clearStep = state.battleStep === 'cards' || state.battleStep === 'reveal';
   const overlayStyle: CSSProperties & { '--party-dock-height': string } = {
@@ -454,6 +461,7 @@ export function ZoneMatchStage({
                               onAnswer={onAnswer}
                               opponentName={opponent.name}
                               opponentAnswered={opponentAnswered}
+                              opponentResult={opponentResult}
                               seats={seats}
                               skip={skip}
                             />
@@ -473,6 +481,8 @@ export function ZoneMatchStage({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <RivalResultPop result={opponentResult} questionKey={state.mcq?.key ?? null} />
 
       {skyShot?.result && (
         <SkyShot
@@ -976,9 +986,9 @@ export function McqPanel({
   onAnswer,
   opponentName: opponentNameProp,
   opponentAnswered = false,
+  opponentResult = null,
   seats: seatsProp,
   skip = null,
-  showTimes = false,
 }: {
   state: MatchState;
   mcq: Mcq;
@@ -989,12 +999,12 @@ export function McqPanel({
   opponentName?: string;
   /** Online the other side's answer stays hidden until the reveal: only that they have answered. */
   opponentAnswered?: boolean;
+  /** How that answer went, before the reveal (never which option). */
+  opponentResult?: AnswerResult | null;
   /** Both players' faces, on the answers they tapped and beside where each of them is. */
   seats?: StatusSeats;
   /** At the reveal: moving on early. */
   skip?: SkipState | null;
-  /** At the reveal: how long each took (penalties, where speed decides). */
-  showTimes?: boolean;
 }) {
   const { c } = useZoneCopy();
   const sideways = useSideways();
@@ -1095,14 +1105,14 @@ export function McqPanel({
       {index === theirMissView && index !== theirView && <PickMark seat={seats.opponent} side="opponent" result="wrong" faded />}
     </>
   );
-  // Where each side is with it: theirs says only that they have answered until the answers show.
+  // Where each side is with it: theirs turns right or wrong the moment they answer; which option waits for the reveal.
   const status: Record<DuelSide, SideStatus> = {
     player: myResult === 'correct' ? 'right' : myResult === 'wrong' ? 'wrong' : mine !== null ? 'in' : revealed ? 'none' : 'thinking',
-    opponent: revealed ? (resultOf(theirShown) ?? 'none') : theirs !== null || opponentAnswered ? 'in' : 'thinking',
+    opponent: revealed ? (resultOf(theirShown) ?? 'none') : opponentResult ? (opponentResult.right ? 'right' : 'wrong') : theirs !== null || opponentAnswered ? 'in' : 'thinking',
   };
   const took = (side: DuelSide) => {
-    const at = mcq.answeredAt[side];
-    return !showTimes || !revealed || at === null || mcq.answers[side] === null ? null : fill(c.common.secondsShort, { s: (Math.max(0, at - mcq.startedAt) / 1000).toFixed(1) });
+    const ms = revealed ? (answerResult({ mcq }, side)?.ms ?? null) : side === 'opponent' ? (opponentResult?.ms ?? null) : null;
+    return ms === null ? null : fill(c.common.secondsShort, { s: answerSeconds(ms) });
   };
   // The moment your result lands (a lock, or a Second Ball miss): the answer pops or shakes, with a sound and a buzz.
   const missView = mine === null && !revealed ? toView(mcq.firstMiss.player) : null;
@@ -1154,7 +1164,7 @@ export function McqPanel({
                   wrap
                   category={mcq.offCategory ? null : questionCategory}
                   name={mcq.offCategory ? c.banner.general : mcq.categoryName}
-                  label={mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : c.banner.theirAttack}
+                  label={mcq.extra ? c.live.oneMore : mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : c.banner.theirAttack}
                 />
               )
             }
@@ -1186,6 +1196,7 @@ export function McqPanel({
           ⏳ {fill(c.stage.squeeze, { card: c.cards['time-wasting'].name, s: Math.round((mcq.squeeze?.player ?? 0) / 1000) })}
         </div>
       )}
+      <AnimatePresence>{reading && mcq.extra && <OneMore key={`one-more-${mcq.key}`} />}</AnimatePresence>
       {/* Season 3 notes float over the top of the sheet: appearing or going mid-question they never move the answers. */}
       {mcq.firstMiss.player !== null && mine === null && !revealed && (
         <div className="mt-2 text-center text-xs text-brand-yellow" style={poppins}>
@@ -1193,12 +1204,34 @@ export function McqPanel({
         </div>
       )}
       <div className="mt-2 px-3 sm:px-4" data-zm-answer-status data-zm-own-result={mine === null ? undefined : (ownResult ?? 'pending')}>
-        <StatusRow seats={seats} status={status} times={showTimes ? { player: took('player'), opponent: took('opponent') } : undefined} />
+        <StatusRow seats={seats} status={status} times={{ player: took('player'), opponent: took('opponent') }} />
       </div>
       <AnimatePresence>{fogged && <FogWipe key={`fog-${mcq.key}-${mcq.question.id}`} panelRef={panelRef} seed={mcq.key * 97 + 13} />}</AnimatePresence>
       <AnimatePresence>{splashing && <MudSplash key={shuffle?.at} top={shuffle?.top ?? 0} />}</AnimatePresence>
       {dark && <Blackout />}
     </div>
+  );
+}
+
+/** Nobody was right: said over the empty place of the answers while the extra question is read. */
+function OneMore() {
+  const { c } = useZoneCopy();
+  return (
+    <motion.div
+      className="pointer-events-none absolute inset-x-0 bottom-[52px] z-10 flex h-[38%] items-center justify-center px-4 text-center"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+      data-zm-one-more
+    >
+      <div className="flex flex-col items-center gap-1 rounded-xl bg-surface-page/95 px-5 py-3">
+        <motion.div className="text-2xl leading-tight text-brand-yellow sm:text-3xl" style={poppins} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: [0.5, 1.12, 1], opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+          {c.live.nobodyRight}
+        </motion.div>
+        <motion.div className="text-base leading-tight text-white sm:text-lg" style={poppins} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.25 }}>
+          {c.live.oneMore}
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
 
