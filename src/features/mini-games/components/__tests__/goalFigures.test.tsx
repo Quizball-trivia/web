@@ -4,8 +4,8 @@ import { buildTimeline, type TacticsGoalDef, type TacticsStrike } from '../../li
 import { GGT_STRIKE_WORDS } from '../guessTheGoalUi';
 import { TacticsBoard2D } from '../TacticsBoard2D';
 
-const screen = vi.hoisted(() => ({ large: false }));
-vi.mock('@/hooks/useIsDesktop', () => ({ useIsDesktop: () => screen.large }));
+const screen = { large: false };
+vi.stubGlobal('matchMedia', () => ({ matches: !screen.large, addEventListener: () => undefined, removeEventListener: () => undefined }));
 vi.mock('@/contexts/LocaleContext', () => ({ useLocale: () => ({ locale: 'ka' }) }));
 
 const goal = (strike?: TacticsStrike): TacticsGoalDef => ({

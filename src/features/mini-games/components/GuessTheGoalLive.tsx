@@ -22,7 +22,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronRight, Clapperboard, LayoutGrid, Play, RotateCcw, Star, WifiOff, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { aspectOf, WHOLE } from '../lib/boardView';
+import { aspectOf } from '../lib/boardView';
 import { useBoardView } from '../lib/useBoardView';
 import { TacticsBoard2D } from './TacticsBoard2D';
 import { GgtActionGlyph, GgtLegend, GGT_ACTION_META, GGT_OPTION_CLASS, ggtOptionStyle, type GgtOptionState } from './guessTheGoalUi';
@@ -1404,7 +1404,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
             <div className="h-[26px]" />
             <div
               className="w-full animate-pulse rounded-2xl bg-[#4a9c53]/40"
-              style={{ aspectRatio: aspectOf(WHOLE) }}
+              style={{ aspectRatio: boardAspect }}
             />
             <GgtLegend />
           </div>

@@ -113,14 +113,17 @@ export function TacticsBoard2D({
   const translate = useMiniT();
   const locale = useMiniLocale();
   const sample = useMemo(() => sampleTimeline(goal, timeline, t), [goal, timeline, t]);
+  // How he hit it is said only once the ball is on its way: before, it would be a hint.
+  const shot = timeline.steps.findLast((step) => step.kind === 'shot');
+  const said = shot?.strike && shot.strike !== 'foot' && t > shot.start + 0.25 ? GGT_STRIKE_WORDS[shot.strike][locale] : null;
+
   const view = useBoardView(goal, timeline);
   const box = `${view.x} ${view.y} ${view.w} ${view.h}`;
   /** Words stay as large as on the whole pitch. */
   const zoom = view.w / WHOLE.w;
-
-  // How he hit it is said only once the ball is on its way: before, it would be a hint.
-  const shot = timeline.steps.findLast((step) => step.kind === 'shot');
-  const said = shot?.strike && shot.strike !== 'foot' && t > shot.start + 0.25 ? GGT_STRIKE_WORDS[shot.strike][locale] : null;
+  // They stand where the man who scored does not.
+  const scorer = shot ? sample.players[shot.player] : null;
+  const wordsY = scorer && scorer[0] < view.y + view.h * 0.45 ? view.y + view.h - (said ? 26 : 16) * zoom : view.y + 9 * zoom;
 
   return (
     <div className="relative h-full w-full">
@@ -131,7 +134,7 @@ export function TacticsBoard2D({
       aria-label={translate('Tactics board replay')}
     >
       {/* Pitch */}
-      <rect x={WHOLE.x} y={WHOLE.y} width={WHOLE.w} height={WHOLE.h} fill="#5da95b" />
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="#5da95b" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <rect key={i} x={(L / 6) * i} y={0} width={L / 12} height={W} fill="rgba(255,255,255,0.045)" />
       ))}
@@ -160,7 +163,7 @@ export function TacticsBoard2D({
     {(goalFlash || said) && (
     <svg viewBox={box} className="pointer-events-none absolute inset-0 h-full w-full">
       {goalFlash && (
-        <g transform={`translate(${view.x + view.w / 2} ${view.y + 9 * zoom}) scale(${zoom}) translate(${-L / 2 - 26} -6)`}>
+        <g transform={`translate(${view.x + view.w / 2} ${wordsY}) scale(${zoom}) translate(${-L / 2 - 26} -6)`}>
           <rect x={L / 2 + 10} y={6} width={32} height={10} rx={2.4} fill="rgba(10,16,12,0.78)" />
           <text
             x={L / 2 + 26}
@@ -176,7 +179,7 @@ export function TacticsBoard2D({
         </g>
       )}
       {said && (
-        <text transform={`translate(${view.x + view.w / 2} ${view.y + 9 * zoom}) scale(${zoom}) translate(${-L / 2 - 26} -6)`} x={L / 2 + 26} y={22.4} textAnchor="middle" fontSize={4.2} fontWeight={800} fill="#FFFFFF" stroke="rgba(10,16,12,0.78)" strokeWidth={1.1} paintOrder="stroke" style={{ fontFamily: 'Poppins, sans-serif' }}>
+        <text transform={`translate(${view.x + view.w / 2} ${wordsY}) scale(${zoom}) translate(${-L / 2 - 26} -6)`} x={L / 2 + 26} y={22.4} textAnchor="middle" fontSize={4.2} fontWeight={800} fill="#FFFFFF" stroke="rgba(10,16,12,0.78)" strokeWidth={1.1} paintOrder="stroke" style={{ fontFamily: 'Poppins, sans-serif' }}>
           {said}
         </text>
       )}
