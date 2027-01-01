@@ -59,6 +59,8 @@ interface TrainingMatchProviderProps {
   banCategoriesFallback?: CategorySummary[];
   /** Replace the built-in training questions (offline/demo). Must match the 6-per-half structure. */
   questionsOverride?: GameQuestion[];
+  /** With `questionsOverride`: the six of the penalties. */
+  penaltyQuestionsOverride?: GameQuestion[];
   /** Overrides the results-screen message + CTA (offline/demo). */
   resultsCopy?: TrainingResultsCopy;
 }
@@ -69,6 +71,7 @@ export function TrainingMatchProvider({
   banCategoriesOverride,
   banCategoriesFallback,
   questionsOverride,
+  penaltyQuestionsOverride,
   resultsCopy,
 }: TrainingMatchProviderProps) {
   const tooltips = useTrainingTooltips();
@@ -149,7 +152,7 @@ export function TrainingMatchProvider({
     ? questionsOverride.length >= QUESTIONS_PER_HALF * 2
     : usingCategoryQuestions;
   const matchQuestions = questionsOverride ?? categoryQuestionPool?.matchQuestions;
-  const penaltyQuestions = categoryQuestionPool?.penaltyQuestions ?? TRAINING_PENALTY_QUESTIONS;
+  const penaltyQuestions = penaltyQuestionsOverride ?? categoryQuestionPool?.penaltyQuestions ?? TRAINING_PENALTY_QUESTIONS;
 
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadingTimedOut, setLoadingTimedOut] = useState(false);

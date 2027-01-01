@@ -22,7 +22,7 @@ const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider 
 describe("Squad Spin relaxed practice", () => {
   it("plays on practice coins with no answer clock and never calls the live API", async () => {
     render(<SquadSpinPractice onExit={vi.fn()} />, { wrapper });
-    expect(screen.getByText("Relaxed practice · no timer")).toBeTruthy();
+    expect(await screen.findByText("Relaxed practice · no timer", {}, { timeout: 10_000 })).toBeTruthy();
     expect(screen.queryByText("Relaxed practice")).toBeNull(); // no nested practice entry inside practice
     const stakeButton = screen.getByText(/Stake 100/i).closest("button") as HTMLButtonElement;
     await waitFor(() => expect(stakeButton.disabled).toBe(false)); // the resume check has settled

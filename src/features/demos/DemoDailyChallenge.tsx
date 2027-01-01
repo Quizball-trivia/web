@@ -15,11 +15,11 @@ import { CardDetectiveDailyGame } from "@/features/daily/CardDetectiveDailyGame"
 import { MissingXiSoloGame } from "@/features/missing-xi/MissingXiSoloGame";
 import { PassChainGame } from "@/features/daily/PassChainGame";
 import { StatSniperGame } from "@/features/daily/StatSniperGame";
-import { resolveDemoPassChainLink } from "@/features/demos/data/demoDailySessions";
 import { DailyChallengeIntro } from "@/features/daily/components/DailyChallengeIntro";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { DailyChallengeSession, DailyChallengeType, StatSniperLeaderboard } from "@/lib/domain/dailyChallenge";
-import { buildDemoDailySession, toSneakPeekSession } from "./data/demoDailySessions";
+import { toSneakPeekSession } from "./data/sneakPeek";
+import { PracticeSet } from "./PracticeSet";
 import { DemoResultScreen } from "./DemoResultScreen";
 import { DemoBackButton } from "./DemoBackButton";
 import { attemptOf, type AttemptTransport } from "@/features/daily/verified/attemptApi";
@@ -54,25 +54,29 @@ interface DemoDailyChallengeProps {
 }
 type ResolveLink = NonNullable<Parameters<typeof PassChainGame>[0]["resolveLink"]>;
 
-export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent, session: sessionOverride, onRemoteComplete, resolveLink, leaderboardFetcher, boardSlot, confirmQuit, peek = false, resultCta, resultExtra, attemptTransport }: DemoDailyChallengeProps) {
+export function DemoDailyChallenge(props: DemoDailyChallengeProps) {
+  const { type, backHref = "/demos", onExit, session } = props;
   const router = useRouter();
+  const { locale } = useLocale();
+  const handleBack = useCallback(() => {
+    if (onExit) onExit();
+    else router.push(backHref);
+  }, [backHref, onExit, router]);
+  if (session) return <DailyRound {...props} session={session} handleBack={handleBack} />;
+  return (
+    <PracticeSet id={`${type}:${locale}`} load={() => import("./data/demoDailySessions").then((m) => m.loadDemoDailySession(type, locale))} onExit={handleBack}>
+      {(sample) => <DailyRound {...props} session={sample} handleBack={handleBack} />}
+    </PracticeSet>
+  );
+}
+
+function DailyRound({ type, onExit, onEvent, session: whole, onRemoteComplete, resolveLink, leaderboardFetcher, boardSlot, confirmQuit, peek = false, resultCta, resultExtra, attemptTransport, handleBack }: DemoDailyChallengeProps & { session: DailyChallengeSession; handleBack: () => void }) {
   const { locale } = useLocale();
   const [attempt, setAttempt] = useState(0);
   const [introDone, setIntroDone] = useState(false);
   const [finalScore, setFinalScore] = useState<number | null>(null);
 
-  const session = useMemo(
-    () => {
-      const built = sessionOverride ?? buildDemoDailySession(type, locale);
-      return peek ? toSneakPeekSession(built) : built;
-    },
-    [sessionOverride, type, locale, peek],
-  );
-
-  const handleBack = useCallback(() => {
-    if (onExit) onExit();
-    else router.push(backHref);
-  }, [backHref, onExit, router]);
+  const session = useMemo(() => (peek ? toSneakPeekSession(whole) : whole), [whole, peek]);
 
   // A finished round is submitted once per attempt, at the terminal state when the engine offers one
   // (Stat Sniper's save hook) and otherwise when the results modal is dismissed.
@@ -149,7 +153,7 @@ export function DemoDailyChallenge({ type, backHref = "/demos", onExit, onEvent,
     case "missingXi":
       return <MissingXiSoloGame key={attempt} session={session} {...gameProps} />;
     case "passChain":
-      return <PassChainGame key={attempt} session={session} resolveLink={resolveLink ?? ((from, text, target) => resolveDemoPassChainLink(from, text, target, locale))} {...gameProps} />;
+      return <PassChainGame key={attempt} session={session} resolveLink={resolveLink ?? (async (from, text, target) => (await import("./data/demoDailySessions")).resolveDemoPassChainLink(from, text, target, locale))} {...gameProps} />;
     case "statSniper":
       return <StatSniperGame key={attempt} session={session} attemptTransport={attemptTransport} demo={!leaderboardFetcher} leaderboardFetcher={leaderboardFetcher} boardSlot={boardSlot} confirmQuit={confirmQuit} onSaveResult={onRemoteComplete ? submitOnce : undefined} {...gameProps} />;
   }

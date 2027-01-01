@@ -21,7 +21,7 @@ The public game pages (`/{locale}/{games}/{slug}`) let signed-out visitors play.
 
 ## v2 — as built (2026-09-14), after Codex's review of v1
 Owner decision: frontend-only. The public daily pages never call the backend; they run the bundled sample session
-(`buildDemoDailySession` → `toSneakPeekSession`) with the real engines and screens. Same questions for everyone, every day.
+(`loadDemoDailySession` → `toSneakPeekSession`, downloaded by the round that plays it) with the real engines and screens. Same questions for everyone, every day.
 
 - Lengths: 5 questions for Money Drop / True or False / Imposter / Football Logic, all 10 Stat Sniper numbers (the page copy
   promises ten), 2 Who Am I clue chains, 3 Career Paths, 1 round of Countdown / Higher or Lower / Put in Order, 1 Missing XI

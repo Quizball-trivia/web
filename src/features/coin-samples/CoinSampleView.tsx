@@ -9,17 +9,22 @@ import { RoadToGoal } from "@/features/mini-games/components/RoadToGoal";
 import { TriviaMinesLive } from "@/features/trivia-mines/TriviaMinesLive";
 import { SquadSpinLive } from "@/features/squad-spin/SquadSpinLive";
 import { useMiniLocale } from "@/features/mini-games/lib/i18n";
-import { SAMPLE_QUESTIONS } from "./data/sampleQuestions";
-import { SAMPLE_SQUAD_SPIN_COMBOS } from "./data/sampleSquadSpin";
 import { createTriviaMinesSample } from "./engines/triviaMines";
 import { createSquadSpinSample } from "./engines/squadSpin";
+import { PracticeSet } from "@/features/demos/PracticeSet";
+import { loadPracticeQuestions, loadPracticeSpins } from "./practiceSets";
 import { sampleTriviaQuestions } from "./questionBank";
+import type { SampleQuestion, SampleSquadSpinCombo } from "./types";
 import { PRACTICE_BANKROLL, usePracticeBankroll, type PracticeWallet } from "./practiceBankroll";
 import { randomSeed, seededRandom } from "./rng";
 
 export type CoinSampleGame = "trivia_mines" | "free_kicks" | "road_to_goal" | "squad_spin";
 const MIN_STAKE: Record<CoinSampleGame, number> = { trivia_mines: 5, free_kicks: 5, road_to_goal: 10, squad_spin: 5 };
 const TITLE_KEY = { trivia_mines: "triviaMines.title", free_kicks: "play.freeKicksTitle", road_to_goal: "play.roadToGoalTitle", squad_spin: "squadSpin.title" } as const;
+
+/** What the game of this page plays with: questions or Squad Spin combinations, never both. */
+interface Sets { questions: SampleQuestion[]; combos: SampleSquadSpinCombo[] }
+const load = async (game: CoinSampleGame): Promise<Sets> => (game === "squad_spin" ? { questions: [], combos: await loadPracticeSpins() } : { questions: await loadPracticeQuestions(), combos: [] });
 
 interface Settled { stake: number; payout: number; status: "cashed" | "lost" }
 
@@ -28,7 +33,7 @@ interface Settled { stake: number; payout: number; status: "cashed" | "lost" }
  * with the live rules (frozen snapshot), 1,000 practice coins per visit in
  * memory, and the brand result card after every settlement. No requests.
  */
-export function CoinSampleView({ game, modeId, title, backHref, playPath, onExit, onEvent, onLeaveToRealGame }: {
+interface CoinSampleProps {
   game: CoinSampleGame;
   modeId: string;
   /** The public page's localized game title, so the result card matches the page it sits on. */
@@ -38,7 +43,13 @@ export function CoinSampleView({ game, modeId, title, backHref, playPath, onExit
   onExit: () => void;
   onEvent: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void;
   onLeaveToRealGame: () => void;
-}) {
+}
+
+export function CoinSampleView(props: CoinSampleProps) {
+  return <PracticeSet id={props.game} load={() => load(props.game)} onExit={props.onExit}>{(sets) => <CoinSampleRound {...props} {...sets} />}</PracticeSet>;
+}
+
+function CoinSampleRound({ game, modeId, title, backHref, playPath, onExit, onEvent, onLeaveToRealGame, questions: bank, combos }: CoinSampleProps & Sets) {
   const { t } = useLocale();
   const miniLocale = useMiniLocale();
   const wallet = usePracticeBankroll(PRACTICE_BANKROLL);
@@ -73,13 +84,13 @@ export function CoinSampleView({ game, modeId, title, backHref, playPath, onExit
   const makeEngines = useCallback(() => {
     const seed = randomSeed();
     return {
-      mines: createTriviaMinesSample({ questions: SAMPLE_QUESTIONS, wallet: port, seed, onSettled }),
-      spin: createSquadSpinSample({ combos: SAMPLE_SQUAD_SPIN_COMBOS, wallet: port, seed, onSettled }),
+      mines: createTriviaMinesSample({ questions: bank, wallet: port, seed, onSettled }),
+      spin: createSquadSpinSample({ combos, wallet: port, seed, onSettled }),
       random: seededRandom(seed),
     };
-  }, [port, onSettled]);
+  }, [port, onSettled, bank, combos]);
   const [engines, setEngines] = useState(makeEngines);
-  const questions = useMemo(() => sampleTriviaQuestions(miniLocale), [miniLocale]);
+  const questions = useMemo(() => sampleTriviaQuestions(bank, miniLocale), [bank, miniLocale]);
   const sampleMode = useMemo(() => ({ questions, wallet: port, random: engines.random, onSettled, onExit }), [questions, port, engines.random, onSettled, onExit]);
 
   // Stable per balance so the live screens' effects do not re-run on unrelated renders.
