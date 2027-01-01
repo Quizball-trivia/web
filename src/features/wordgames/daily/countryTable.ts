@@ -24,9 +24,27 @@ const LINES: Record<Locale, { more: string; first: string }> = {
   el: { more: "{country}: εσύ και ακόμα {n}", first: "{country}: προς το παρόν μόνο εσύ" },
 };
 
-/** The country a table is of, in the player's language; empty for the world's. */
+/** Players of many countries who share their days: no country's code, so the browser has no name for them. */
+const GROUPS: Record<string, Record<Locale, string>> = {
+  arab: {
+    en: "Arab countries", ka: "არაბული ქვეყნები", es: "Países árabes", tr: "Arap ülkeleri", ru: "Арабские страны", pt: "Países árabes",
+    de: "Arabische Länder", id: "Negara-negara Arab", ar: "الدول العربية", it: "Paesi arabi", fr: "Pays arabes", el: "Αραβικές χώρες",
+  },
+  latam: {
+    en: "Latin America", ka: "ლათინური ამერიკა", es: "Latinoamérica", tr: "Latin Amerika", ru: "Латинская Америка", pt: "América Latina",
+    de: "Lateinamerika", id: "Amerika Latin", ar: "أمريكا اللاتينية", it: "America Latina", fr: "Amérique latine", el: "Λατινική Αμερική",
+  },
+  nord: {
+    en: "Nordic countries", ka: "ჩრდილოეთის ქვეყნები", es: "Países nórdicos", tr: "Kuzey ülkeleri", ru: "Страны Северной Европы", pt: "Países nórdicos",
+    de: "Nordische Länder", id: "Negara-negara Nordik", ar: "دول الشمال الأوروبي", it: "Paesi nordici", fr: "Pays nordiques", el: "Σκανδιναβικές χώρες",
+  },
+};
+
+/** The country a table is of, in the player's language; empty for the world's, and for one this page does not know. */
 export function tableCountry({ country }: CountryTable, locale: Locale): string {
-  return country && country !== "world" ? countryLabel(country === "uk" ? "GB" : country, locale) : "";
+  if (!country || country === "world") return "";
+  if (Object.hasOwn(GROUPS, country)) return GROUPS[country]![locale];
+  return /^[a-z]{2}$/.test(country) ? countryLabel(country === "uk" ? "GB" : country, locale) : "";
 }
 
 /** The one line of a small table; null when the table is shown as ever. `count`: "12 players" in the game's own words. */

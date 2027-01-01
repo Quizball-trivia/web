@@ -21,6 +21,14 @@ describe("a daily's table with a country", () => {
     expect(tableCountry({ country: "uk" }, "en")).toBe("United Kingdom");
   });
 
+  it("names the groups of countries that share their days in every language, and breaks over no code it does not know", () => {
+    const languages = ["en", "ka", "es", "tr", "ru", "pt", "de", "id", "ar", "it", "fr", "el"] as const;
+    for (const country of ["arab", "latam", "nord"]) expect(new Set(languages.map((l) => tableCountry({ country }, l))).size, country).toBeGreaterThan(9);
+    expect(tableCountry({ country: "nord" }, "de")).toBe("Nordische Länder");
+    for (const country of ["zorq", "constructor", "x"]) expect(tableCountry({ country }, "en")).toBe("");
+    expect(smallTableLine({ country: "arab", small: true, players: 3, me: {} }, "en", words)).toBe("Arab countries: you and 2 more");
+  });
+
   it("is one line while few have played: alone, with others, and for who is not in it", () => {
     const board = { country: "tr", small: true, me: {} as unknown };
     expect(smallTableLine({ ...board, players: 1 }, "en", words)).toBe("Türkiye: only you so far");
