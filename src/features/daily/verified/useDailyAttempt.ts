@@ -50,7 +50,7 @@ export interface DailyAttempt {
  * The browser side of a server-verified daily attempt. Returns null for a legacy session (no `attempt`), so a game
  * reads `const verified = useDailyAttempt(session)` and keeps its old path when it is null.
  */
-export function useDailyAttempt(session: unknown, options: { transport?: AttemptTransport; autoOpenFirst?: boolean } = {}): DailyAttempt | null {
+export function useDailyAttempt(session: unknown, options: { transport?: AttemptTransport; autoOpenFirst?: boolean; /** The game's clock waits for its first item: that one is asked for until it is here. */ waitsForFirst?: boolean } = {}): DailyAttempt | null {
   const initial = attemptOf(session);
   const [attempt, setAttempt] = useState<DailyAttemptView | null>(initial);
   const latest = useRef<DailyAttemptView | null>(initial);
@@ -88,7 +88,9 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
   const refresh = useCallback(() => enqueue(async () => {
     const id = latest.current?.id;
     if (!id) throw new Error("no_attempt");
-    return accept((await transport.get(id)).attempt);
+    let asked: number | undefined;
+    const { attempt: now } = await transport.get(id, () => { asked = Date.now(); });
+    return accept(now, asked);
   }), [accept, enqueue, transport]);
 
   const open = useCallback((index: number) => enqueue(async () => {
@@ -101,11 +103,23 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       if (left.current) throw new Error("left");
       // The server starts the clock before its answer gets here: counted from when it was asked, never late.
       let asked: number | undefined;
+      const sent = () => {
+        if (left.current) throw new Error("left");
+        asked = Date.now();
+      };
       try {
-        const { attempt: served } = await transport.open(current.id, index, () => { asked = Date.now(); });
-        // Asked again: what it says is left already counts from the first time; which way was the slow one is not known.
-        if (wait && asked !== undefined) asked += (Date.now() - asked) / 2;
-        return accept(served, asked);
+        const { attempt: served } = await transport.open(current.id, index, sent);
+        if (asked === undefined || Date.now() - asked < 1_000) return accept(served, asked);
+        // A slow answer: which way was the slow one is not known. A quick second look says how much time there really is.
+        let lookedAt = 0;
+        const now = await Promise.race([
+          transport.get(current.id, () => { lookedAt = Date.now(); }).then((response) => response.attempt, () => null),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 1_500)),
+        ]);
+        if (!now || !lookedAt || now.version < served.version) return accept(served, asked);
+        // Both are never late, so the later end is the truer one.
+        const end = now.index === served.index ? asked + (served.remainingMs ?? 0) : 0;
+        return accept(now, now.remainingMs === null ? undefined : Math.max(lookedAt, end - now.remainingMs));
       } catch (error) {
         lastError = error;
       }
@@ -182,7 +196,8 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
 
   useEffect(() => {
     if (!initial || options.autoOpenFirst === false || initial.state !== "playing") return;
-    void bring(startIndex);
+    if (options.waitsForFirst) void bring(startIndex);
+    else void open(startIndex).catch(() => undefined);
     // Once, at mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

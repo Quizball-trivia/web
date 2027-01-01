@@ -236,7 +236,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   // Season 3: a server-verified attempt — bets and lifelines are judged on the server; the right answer arrives with
   // the result. null = legacy session.
-  const verified = useDailyAttempt(session);
+  const verified = useDailyAttempt(session, { waitsForFirst: true });
   // Verified: the right option and the clue of each question as the server revealed them.
   const [revealedCorrect, setRevealedCorrect] = useState<Record<number, number>>({});
   const [clueText, setClueText] = useState<Record<number, string>>({});
@@ -298,6 +298,10 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
   const advancingRef = useRef(false);
   /** The question a refused hand-in was already repeated for. */
   const resubmittedRef = useRef(-1);
+  /** This question was over before the bet got there, and the run goes on after it. */
+  const [goesOn, setGoesOn] = useState(false);
+  const onScreenRef = useRef(currentQuestionIndex);
+  useEffect(() => { onScreenRef.current = currentQuestionIndex; }, [currentQuestionIndex]);
 
   const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex >= questions.length - 1;
@@ -357,7 +361,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
 
   /** Where the server has the run, after a step it gave no verdict on (another tab may have played on). */
   const standing = useCallback(({ state, index: at, resolved, run: raw }: DailyAttemptView) => {
-    const run = (raw ?? {}) as { bank?: number; fiftyUsed?: boolean; clueUsed?: boolean; changeUsed?: boolean };
+    const run = (raw ?? {}) as { bank?: number; manual?: boolean; fiftyUsed?: boolean; clueUsed?: boolean; changeUsed?: boolean };
+    if (run.manual) {
+      anyManualConfirmRef.current = true;
+      setHasEngaged(true);
+    }
     if (run.fiftyUsed) setFiftyFiftyUsed(true);
     if (run.clueUsed) setClueUsed(true);
     if (run.changeUsed) setChangeQuestionUsed(true);
@@ -384,12 +392,13 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       }).then((step) => {
         const correctIndex = step.feedback?.correctAnswerIndex ?? step.reveal?.correctAnswerIndex;
         if (correctIndex === undefined || step.feedback?.rejected) {
-          // Not accepted (another tab took a step first): let the player bet again, and the clock hand in once more, once.
+          // Not accepted (another tab took a step first) or lost: let the player bet again, and the clock hand in once
+          // more right away, then every few seconds until the server has the question over.
           const now = step.attempt.items[index] as MoneyDropView | null;
-          if (now && resubmittedRef.current !== index) {
-            resubmittedRef.current = index;
-            timeoutHandledRef.current = false;
-          }
+          const again = resubmittedRef.current === index;
+          resubmittedRef.current = index;
+          autoAdvanceRef.current = false;
+          setTimeout(() => { if (onScreenRef.current === index) timeoutHandledRef.current = false; }, again ? 4_000 : 0);
           const hidden = now?.hiddenAnswers ?? [];
           setHiddenAnswers(hidden);
           setBets((prev) => prev.map((bet, i) => (hidden.includes(i) ? 0 : bet)));
@@ -404,8 +413,12 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
           const { bank, next } = standing(step.attempt);
           // (All of it on the right one leaves the same bank as a bet that came too late: with the run over, taken for that.)
           const own = placed.some((bet) => bet > 0) && (placed[correctIndex] ?? 0) === bank && (next !== Infinity || placed.reduce((sum, bet) => sum + bet, 0) !== bank);
-          if (!own) effective = [0, 0, 0, 0];
+          if (!own) {
+            effective = [0, 0, 0, 0];
+            if (bank > 0) setCurrentMoney(bank);
+          }
           setBets(effective);
+          setGoesOn(bank > 0 && next < questions.length);
           autoAdvanceRef.current = true;
           movedOnRef.current = { bank, next };
         }
@@ -423,7 +436,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
       return;
     }
     revealBets(bets, currentQuestion.correctAnswerIndex);
-  }, [bets, currentQuestion, hasConfirmed, verified, currentQuestionIndex, revealBets, standing]);
+  }, [bets, currentQuestion, hasConfirmed, verified, currentQuestionIndex, revealBets, standing, questions.length]);
 
   useEffect(() => {
     totalAllocatedRef.current = totalAllocated;
@@ -532,6 +545,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     const go = () => {
       record();
       movedOnRef.current = null;
+      setGoesOn(false);
       advancingRef.current = false;
       setCurrentMoney(newMoney);
       setCurrentQuestionIndex(next);
@@ -576,8 +590,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     trackLifelineUsed(undefined, '5050');
     if (verified) {
       // The server picks the two wrong options (the browser does not know the right one).
-      void verified.act<{ hidden: number[] }>(currentQuestionIndex, { type: "fiftyFifty" }).then((step) => {
-        const toHide = step.feedback?.hidden ?? [];
+      const index = currentQuestionIndex;
+      void verified.act<{ hidden: number[] }>(index, { type: "fiftyFifty" }).then((step) => {
+        // Skipped meanwhile: these are not the options on the screen any more.
+        if (onScreenRef.current !== index) return;
+        const toHide = step.feedback?.hidden ?? (step.attempt.items[index] as MoneyDropView | null)?.hiddenAnswers ?? [];
         setHiddenAnswers(toHide);
         setBets((prev) => prev.map((bet, idx) => (toHide.includes(idx) ? 0 : bet)));
       }).catch(() => undefined);
@@ -620,6 +637,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     if (verified) {
       // The server closes this question unscored and serves the next one.
       const index = currentQuestionIndex;
+      const placed = bets;
       void verified.act(index, { type: "change" }).then((step) => (step.stale ? step.attempt : null), () => verified.recover()).then((now) => {
         // No verdict on it: on from where the server has the run, with the bank it has (another tab may have played on).
         const { bank, next } = now ? standing(now) : { bank: currentMoney, next: index + 1 };
@@ -629,7 +647,11 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
         if (now && next === index) {
           // It never got there: the same question again, as it was.
           setChangeQuestionUsed(Boolean((now.run as { changeUsed?: boolean } | null)?.changeUsed));
-          setHiddenAnswers((now.items[index] as MoneyDropView | null)?.hiddenAnswers ?? []);
+          const same = now.items[index] as MoneyDropView | null;
+          const hidden = same?.hiddenAnswers ?? [];
+          setHiddenAnswers(hidden);
+          setShowClue(Boolean(same?.clue));
+          setBets(placed.map((bet, i) => (hidden.includes(i) ? 0 : bet)));
           return;
         }
         return verified.bring(next);
@@ -665,6 +687,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
     }
   };
 
+  const bankGone = (verified?.attempt.run as { bank?: number } | null | undefined)?.bank === 0;
   // The server's result counts when there is one.
   const finalScore = verified?.attempt.result?.score ?? finalMoney ?? 0;
 
@@ -999,7 +1022,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
               </div>
 
               {/* Result summary */}
-              {bets.every((b) => b === 0) && hasEngaged ? (
+              {bets.every((b) => b === 0) && hasEngaged && !bankGone ? (
                 <motion.div
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -1049,7 +1072,7 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
                 onClick={() => handleNextQuestion()}
                 className="w-full py-4 lg:py-5 rounded-xl bg-brand-yellow hover:bg-brand-yellow-deep font-poppins font-bold text-play-ink text-base lg:text-lg transition-colors flex items-center justify-center gap-2"
               >
-                {bets[currentQuestion.correctAnswerIndex] === 0 || currentQuestionIndex >= questions.length - 1
+                {(bets[currentQuestion.correctAnswerIndex] === 0 && !goesOn) || currentQuestionIndex >= questions.length - 1
                   ? t('dailyGames.viewResults')
                   : t('dailyGames.nextQuestion')}
                 <ArrowRight className="size-4 lg:size-5" />

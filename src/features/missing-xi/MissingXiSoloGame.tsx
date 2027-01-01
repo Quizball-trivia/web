@@ -55,7 +55,7 @@ export function MissingXiSoloGame({
   const { t } = useLocale();
   // Season 3: a server-verified attempt — names are judged on the server; a shirt's name and face arrive once it is
   // named (or the squad is over). null = legacy session.
-  const verified = useDailyAttempt(session);
+  const verified = useDailyAttempt(session, { waitsForFirst: true });
   const squads: Array<XiSquad | null> = verified
     ? Array.from({ length: verified.attempt.itemCount }, (_, i) => {
       const view = verified.item<XiSquad>(i);
@@ -248,6 +248,7 @@ export function MissingXiSoloGame({
             if (names.length > named) {
               setClaimed(Object.fromEntries(names.map((id) => [id, true as const])));
               setTotalNamed((n) => n + names.length - named);
+              if (names.includes(slot.id)) setSelected(nextOpenSlotId(squad.slots, (s) => !names.includes(s.id), slot.id));
             }
             setMisses((n) => Math.max(n, has.misses ?? 0));
             if (step.resolved) finishSquad(names.length === squad.slots.length ? "complete" : (has.misses ?? 0) >= MAX_MISSES ? "misses" : "time", true);

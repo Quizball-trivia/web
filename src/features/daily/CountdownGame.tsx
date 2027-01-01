@@ -64,7 +64,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   const { t, locale } = useLocale();
   const TIME_PER_ROUND = session.secondsPerRound;
   // Season 3: a server-verified attempt — guesses are judged on the server, a round's answers arrive once it is over.
-  const verified = useDailyAttempt(session);
+  const verified = useDailyAttempt(session, { waitsForFirst: true });
   // Daily Countdown is exactly 2 rounds — cap here so it stays consistent even
   // if the backend config ever returns more.
   const [legacyQuestions] = useState<CountdownQuestion[]>(() =>
@@ -159,7 +159,14 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
           return;
         }
         // What counts is what the server has, another tab's answers too.
-        (last || over.state === "finished" ? finish : nextRound)((over.items[round] as { found?: string[] } | null)?.found ?? foundAnswers);
+        const foundIn = (i: number) => (over.items[i] as { found?: string[] } | null)?.found;
+        if (!last && over.state === "finished") {
+          // The lists after this one were played elsewhere.
+          setAllRoundAnswers((prev) => [...prev, ...over.items.slice(round).map((_, i) => foundIn(round + i) ?? [])]);
+          setFinished(true);
+          return;
+        }
+        (last ? finish : nextRound)(foundIn(round) ?? foundAnswers);
       });
       return;
     }
@@ -221,10 +228,13 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   }, [currentRound]);
   useEffect(() => {
     if (finished || upNext !== null || timeRemaining > 0 || questions.length === 0 || roundEndedRef.current) return;
-    roundEndedRef.current = true;
     // Defer out of the effect body so the round-advance state updates don't
-    // cascade synchronously during this render pass.
-    const id = setTimeout(() => handleRoundEnd(), 0);
+    // cascade synchronously during this render pass. Marked only when it runs:
+    // a letter typed in between draws again and would cancel it for good.
+    const id = setTimeout(() => {
+      roundEndedRef.current = true;
+      handleRoundEnd();
+    }, 0);
     return () => clearTimeout(id);
   }, [timeRemaining, finished, upNext, questions.length, handleRoundEnd]);
 

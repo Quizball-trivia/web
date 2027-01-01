@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AttemptTransport, DailyAttemptView } from "../verified/attemptApi";
 
@@ -12,6 +12,7 @@ vi.mock("../components/DailyChallengeCompleteModal", () => ({
 vi.mock("@/components/ui/slider", () => ({ Slider: () => null }));
 const { CountdownGame } = await import("../CountdownGame");
 const { MoneyDropGame } = await import("../MoneyDropGame");
+const { useDailyAttempt } = await import("../verified/useDailyAttempt");
 const { MissingXiSoloGame } = await import("@/features/missing-xi/MissingXiSoloGame");
 
 const view = (over: Partial<DailyAttemptView>): DailyAttemptView => ({
@@ -21,7 +22,7 @@ const view = (over: Partial<DailyAttemptView>): DailyAttemptView => ({
 const result = (score: number) => ({ score, perfect: false, played: true, completion: null, rewards: null });
 const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 
-beforeEach(() => { vi.useFakeTimers(); for (const fn of Object.values(transport)) fn.mockReset(); Element.prototype.scrollIntoView = vi.fn(); });
+beforeEach(() => { vi.useFakeTimers(); for (const fn of Object.values(transport)) fn.mockReset(); transport.get.mockRejectedValue(new Error("lost")); Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const question = (i: number) => ({ id: `q${i}`, category: "Invented", difficulty: "easy", prompt: `Robot question ${i}?`, options: ["Bolt FC", "Gear United", "Nut City", "Cog Rovers"], hasClue: false, clue: null });
@@ -121,13 +122,17 @@ it("a game that was left opens nothing more", async () => {
   expect(transport.open).not.toHaveBeenCalled();
 });
 
-it("Money Drop: a hand-in the server keeps refusing is not repeated for ever", async () => {
+it("Money Drop: a hand-in that keeps getting lost is repeated calmly until the server has the question over", async () => {
   const open = view({ challengeType: "moneyDrop", itemCount: 2, items: [question(0), null], remainingMs: 2_000, run: { bank: 1000 } });
-  transport.act.mockImplementation(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); return { attempt: { ...open, version: 2 }, feedback: null, stale: true }; });
+  const lost = async () => { await new Promise((resolve) => setTimeout(resolve, 100)); return { attempt: { ...open, version: 2 }, feedback: null, stale: true }; };
+  transport.act.mockImplementation(lost);
   money(open);
   // In small steps: the screen has to draw between the hand-in and its refusal, as in a browser.
   for (let i = 0; i < 200; i += 1) await wait(40);
-  expect(transport.act).toHaveBeenCalledTimes(2);
+  expect(transport.act).toHaveBeenCalledTimes(3);
+  transport.act.mockResolvedValue({ attempt: { ...open, version: 3, state: "finished", resolved: [true, false], reveals: [{ correctAnswerIndex: 1 }, null], result: result(0) }, feedback: null, stale: true });
+  for (let i = 0; i < 250; i += 1) await wait(40);
+  expect(screen.getByText(/^over/)).toBeInTheDocument();
 });
 
 const squadOf = (id: string, team: string, claimed: string[] = []) => ({ id, team, formation: "1-1", slots: [{ id: `${id}a`, row: 0, col: 0, position: "GK", nationality: null, imageUrl: null, name: "" }, { id: `${id}b`, row: 1, col: 0, position: "ST", nationality: null, imageUrl: null, name: "" }], claimed, misses: 0 });
@@ -329,12 +334,90 @@ it("Money Drop: a Skip whose answer got lost goes on to the next question", asyn
   expect(document.body).toHaveTextContent("1,000");
 });
 
-it("asked again over a slow line, the question keeps time to be answered in", async () => {
+/** The first asking is lost after it reached the server; the second one's answer takes `slow` ms to come back. */
+const slowSecondAnswer = (open: DailyAttemptView, limit: number, slow: number) => {
+  let started = 0;
+  const served = () => ({ attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: Math.max(0, limit - (Date.now() - started)) } });
+  transport.open
+    .mockImplementationOnce(async (_id: string, _index: number, onSent: () => void) => { onSent(); started = Date.now(); throw new Error("lost"); })
+    .mockImplementation(async (_id: string, _index: number, onSent: () => void) => { onSent(); const answer = served(); await new Promise((resolve) => setTimeout(resolve, slow)); return answer; });
+  return { served, left: () => limit - (Date.now() - started) };
+};
+
+it("asked again over a slow line, a second look gives the question the time it really has", async () => {
   const open = view({ challengeType: "moneyDrop", index: -1, remainingMs: null, run: { bank: 1000 } });
-  transport.open.mockRejectedValueOnce(new Error("lost")).mockImplementation(async (_id: string, _index: number, onSent: () => void) => { onSent(); await new Promise((resolve) => setTimeout(resolve, 9_000)); return { attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: 8_000 } }; });
+  // The way there is the slow one: counted from the asking alone, two seconds would be all that is left.
+  transport.open.mockImplementation(async (_id: string, _index: number, onSent: () => void) => { onSent(); await new Promise((resolve) => setTimeout(resolve, 5_000)); return { attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: 7_000 } }; });
+  transport.get.mockImplementation(async (_id: string, onSent: () => void) => { onSent(); return { attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: 7_000 } }; });
   transport.act.mockReturnValue(new Promise(() => {}));
   money(open);
-  for (let i = 0; i < 125; i += 1) await wait(100);
+  for (let i = 0; i < 115; i += 1) await wait(100);
   expect(screen.getByText("Robot question 0?")).toBeInTheDocument();
   expect(transport.act).not.toHaveBeenCalled();
+  for (let i = 0; i < 10; i += 1) await wait(100);
+  expect(transport.act).toHaveBeenCalledTimes(1);
+});
+
+it("a slow answer never lets the clock hand in too late, second look or not", async () => {
+  const open = view({ challengeType: "moneyDrop", index: -1, remainingMs: null, run: { bank: 1000 } });
+  const { left } = slowSecondAnswer(open, 30_000, 10_000);
+  let leftAtHandIn = NaN;
+  transport.act.mockImplementation(() => { leftAtHandIn = left(); return new Promise(() => {}); });
+  money(open);
+  for (let i = 0; i < 400; i += 1) await wait(100);
+  expect(transport.act).toHaveBeenCalledTimes(1);
+  expect(leftAtHandIn).toBeGreaterThanOrEqual(-300);
+});
+
+it("Money Drop: a 50/50 that answers after Skip hides nothing on the next question", async () => {
+  const open = view({ challengeType: "moneyDrop", itemCount: 3, items: [question(0), null, null], resolved: [false, false, false], reveals: [null, null, null], points: [null, null, null], run: { bank: 1000 } });
+  const halved = { ...open, version: 2, items: [{ ...question(0), hiddenAnswers: [0, 1] }, null, null], run: { bank: 1000, fiftyUsed: true } };
+  let answer: (value: unknown) => void = () => {};
+  transport.act
+    .mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }))
+    .mockResolvedValue({ attempt: { ...halved, version: 3, resolved: [true, false, false], run: { bank: 1000, fiftyUsed: true, changeUsed: true } }, feedback: null, stale: true });
+  transport.open.mockResolvedValue({ attempt: { ...halved, version: 4, index: 1, items: [halved.items[0], question(1), null], resolved: [true, false, false] } });
+  money(open);
+  fireEvent.click(screen.getByRole("button", { name: /50/ }));
+  fireEvent.click(screen.getByRole("button", { name: /skip/i }));
+  await wait(50);
+  answer({ attempt: halved, feedback: { hidden: [0, 1] } });
+  await wait(200);
+  expect(screen.getByText("Robot question 1?")).toBeInTheDocument();
+  // (A used lifeline is struck through too.)
+  expect([...document.querySelectorAll(".line-through")].filter((el) => question(1).options.includes(el.textContent ?? ""))).toHaveLength(0);
+});
+
+it("the other dailies stop asking for the first item after a few tries, as they always did", async () => {
+  const open = view({ challengeType: "trueFalse", index: -1, remainingMs: null });
+  transport.open.mockRejectedValue(new Error("offline"));
+  renderHook(() => useDailyAttempt({ attempt: open }));
+  for (let i = 0; i < 60; i += 1) await wait(1_000);
+  expect(transport.open).toHaveBeenCalledTimes(4);
+});
+
+it("Countdown: lists finished in another tab all count in the review", async () => {
+  const list = (id: string, prompt: string, found: string[] = []) => ({ id, category: "Invented", prompt, found });
+  const open = view({ challengeType: "countdown", items: [list("r1", "Robot clubs"), null] });
+  const over = { ...open, version: 5, state: "finished" as const, index: 1, items: [list("r1", "Robot clubs", ["Bolt FC"]), list("r2", "Robot cities", ["Cogville"])], resolved: [true, true], reveals: [{ answerGroups: [{ display: "Bolt FC" }] }, { answerGroups: [{ display: "Cogville" }] }], result: null };
+  transport.act.mockResolvedValue({ attempt: over, feedback: null, stale: true });
+  render(<CountdownGame session={{ challengeType: "countdown", title: "Countdown", secondsPerRound: 60, roundCount: 2, rounds: [], attempt: open } as never} onBack={vi.fn()} onComplete={vi.fn()} practice />);
+  fireEvent.click(screen.getByTestId("daily-countdown-skip"));
+  await wait(50);
+  expect(screen.getByText("over 2")).toBeInTheDocument();
+});
+
+it("Missing XI: after a right name whose verdict got lost, the cursor goes on to the next empty shirt", async () => {
+  const first = squadOf("s", "Bolt FC");
+  const open = view({ challengeType: "missingXi", items: [first, null] });
+  transport.act.mockResolvedValueOnce({ attempt: { ...open, version: 2, items: [{ ...first, claimed: ["sb"] }, null] }, feedback: null, stale: true }).mockReturnValue(new Promise(() => {}));
+  xi(open);
+  nameLast();
+  await wait(50);
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "Gear" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  if (transport.act.mock.calls.length === 1) fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+  await wait(20);
+  expect(transport.act).toHaveBeenLastCalledWith("a", expect.objectContaining({ action: { type: "name", slotId: "sa", text: "Gear" } }));
 });

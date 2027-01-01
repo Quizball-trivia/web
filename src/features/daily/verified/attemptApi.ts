@@ -53,8 +53,8 @@ export interface AttemptResponse {
 }
 
 export interface AttemptTransport {
-  get(id: string): Promise<AttemptResponse>;
   /** `onSent`: the request itself goes out now (looking up the session before it is not the question's time). */
+  get(id: string, onSent?: () => void): Promise<AttemptResponse>;
   open(id: string, index: number, onSent?: () => void): Promise<AttemptResponse>;
   act(id: string, body: { index: number; version: number; action: { type: string } & Record<string, unknown> }): Promise<AttemptResponse>;
 }
@@ -82,7 +82,7 @@ async function memberCall<T>(path: string, method: "GET" | "POST", body?: unknow
 }
 
 export const memberAttemptTransport: AttemptTransport = {
-  get: (id) => memberCall(`/attempts/${id}`, "GET"),
+  get: (id, onSent) => memberCall(`/attempts/${id}`, "GET", undefined, onSent),
   open: (id, index, onSent) => memberCall(`/attempts/${id}/open`, "POST", { index }, onSent),
   act: (id, body) => memberCall(`/attempts/${id}/act`, "POST", body),
 };
@@ -91,8 +91,8 @@ export const memberAttemptTransport: AttemptTransport = {
 export function guestAttemptTransport(locale: string): AttemptTransport {
   const base = "/api/v1/guest/daily-challenges/attempts";
   return {
-    get: (id) => guestFetch(`${base}/${id}`, { locale }),
-    open: (id, index, onSent) => { onSent?.(); return guestFetch(`${base}/${id}/open`, { method: "POST", body: { index }, locale }); },
+    get: (id, onSent) => guestFetch(`${base}/${id}`, { locale, onSent }),
+    open: (id, index, onSent) => guestFetch(`${base}/${id}/open`, { method: "POST", body: { index }, locale, onSent }),
     act: (id, body) => guestFetch(`${base}/${id}/act`, { method: "POST", body, locale }),
   };
 }
