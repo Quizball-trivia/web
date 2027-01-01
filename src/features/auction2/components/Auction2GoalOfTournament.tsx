@@ -63,7 +63,8 @@ export function Auction2GoalOfTournament({ state, tournament }: { state: Auction
           {home?.displayName} {fixture.homeGoals}–{fixture.awayGoals} {away?.displayName}
           {fixture.stage === 'final' ? ` · ${t('auction2.final')}` : fixture.stage === 'semi' ? ` · ${t('auction2.semiFinals')}` : ` · ${t('auction2.matchday', { n: fixture.matchday })}`}
         </p>
-        <GoalVideo make={(type, onProgress, signal) => recordGoalVideo({
+        {/* (A video belongs to one goal: the card naming another one, or the same match played again, starts afresh.) */}
+        <GoalVideo key={[state.tournamentRevisions ?? 0, fixture.fixtureId, goal.playerId, goal.minute, goal.extra ?? 0, fixture.homeGoals, fixture.awayGoals].join('|')} make={(type, onProgress, signal) => recordGoalVideo({
           script, highlight, colors, type, onProgress, signal,
           text: {
             title: t('auction2.goalOfTournament'), player: goal.playerName, kind: tag,
