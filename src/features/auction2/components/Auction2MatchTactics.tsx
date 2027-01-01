@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { ChevronUp, ClipboardList, Scale, Shield, Swords } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronUp, ClipboardList, Equal, Scale, Shield, Swords } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { poppins } from '@/features/auction/constants/auction.constants';
 import { tacticEdge } from '../logic';
@@ -79,7 +79,7 @@ export function KickoffTactics({ sides, quick = false, secondHalf = false }: {
               initial={{ x: index === 0 ? -60 : 60, opacity: 0 }}
               animate={{ x: 0, opacity: 1, scale: wins ? [1, 1, 1.07, 1.03] : 1 }}
               transition={{ duration: quick ? 0.22 : 0.35, scale: { times: [0, 0.55, 0.8, 1], duration: quick ? 0.7 : 1.3 } }}
-              className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl border-[3px] bg-black px-2 py-2.5 text-center sm:gap-1.5 sm:py-4 ${wins ? 'border-brand-green' : 'border-line'}`}
+              className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl border-[3px] bg-black px-2 pb-2.5 pt-5 text-center sm:gap-1.5 sm:pb-4 sm:pt-6 ${wins ? 'border-brand-green' : 'border-line'}`}
             >
               <span className="flex max-w-full items-center gap-1.5 text-xs text-white/70 sm:text-sm">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: side.color }} aria-hidden="true" />
@@ -111,28 +111,38 @@ export function KickoffTactics({ sides, quick = false, secondHalf = false }: {
   );
 }
 
-/** The same thing, small, under the score for the rest of the match. */
+/**
+ * The same thing under the score for the rest of the match: one bar, each manager's half under his own name, and a mark
+ * in the middle that points at the better choice. (Names wrap rather than being cut: a cut line also loses its descenders.)
+ */
 export function TacticsStrip({ sides }: { sides: MatchTactics }) {
   const { t } = useLocale();
   const { edge, title, why } = edgeLines(t, sides);
+  const Mark = edge === null ? Equal : edge === 0 ? ChevronLeft : ChevronRight;
   return (
-    <div className="mt-1.5 text-xs" style={poppins}>
-      <div className="flex items-center justify-center gap-2">
+    <div className="@container mx-auto mt-2.5 w-full max-w-2xl" style={poppins} data-tactics-bar={edge === null ? 'level' : edge === 0 ? 'home' : 'away'}>
+      <div className="relative grid grid-cols-2 gap-1">
         {sides.map((side, index) => {
-          const Icon = ICON[side.tactic];
-          const wins = edge === index;
+          const Icon = ICON[side.tactic] ?? Scale;
+          const label = tacticLabel(t, side.tactic, side.seat?.manager);
+          // (One long word has nowhere to wrap: it is set smaller, so it is never broken in two.)
+          const long = label.split(/[\s-]/).some((word) => word.length > 11);
           return (
-            <span key={side.seat?.seatId ?? index} className={`flex min-w-0 flex-1 ${index === 0 ? 'justify-end' : 'justify-start'}`}>
-              <span className={`flex min-w-0 items-center gap-1 rounded-lg px-2 py-0.5 ${wins ? 'bg-brand-green text-black' : 'bg-line/50 text-white/70'}`}>
-                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tacticLabel(t, side.tactic, side.seat?.manager)}</span>
-                {wins && <ChevronUp className="size-3.5 shrink-0" strokeWidth={4} aria-hidden="true" />}
-              </span>
+            <span
+              key={side.seat?.seatId ?? index}
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-x-2 gap-y-0.5 py-1.5 @xs:flex-row @xl:min-h-12 @xl:gap-x-2.5 ${index === 0 ? 'rounded-s-xl pe-5 ps-2' : 'rounded-e-xl pe-2 ps-5'} ${edge === index ? 'bg-brand-green text-black' : 'bg-line/50 text-white'}`}
+            >
+              <Icon className="size-5 shrink-0 @xl:size-6" aria-hidden="true" />
+              <span className={`max-w-full min-w-0 text-balance break-words text-center leading-tight @xl:text-base @xl:leading-tight ${long ? 'text-xs' : 'text-sm'}`}>{label}</span>
             </span>
           );
         })}
+        <span className={`absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-black ${edge === null ? 'bg-line text-white' : 'bg-white text-black'}`} aria-hidden="true">
+          {/* (The site mirrors chevrons by itself where the page runs right to left.) */}
+          <Mark className="size-4" strokeWidth={3.5} />
+        </span>
       </div>
-      <p className="mt-0.5 truncate text-center text-white/70">{edge === null ? title : why}</p>
+      <p className="mt-1.5 text-balance text-center text-xs leading-normal text-white/70 sm:text-sm sm:leading-normal">{edge === null ? title : why}</p>
     </div>
   );
 }

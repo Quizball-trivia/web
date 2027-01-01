@@ -150,7 +150,7 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
       )}
 
       <div ref={header} className="absolute inset-x-0 top-0 z-40 flex flex-col items-center gap-2 px-14 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-center sideways:pb-1 sideways:pt-2">
-        <h1 className="w-full truncate text-lg leading-tight @2xl:text-3xl sideways:text-base" style={heavy} role="status" aria-live="polite">
+        <h1 className="w-full truncate pb-[0.25em] -mb-[0.25em] text-lg leading-tight @2xl:text-3xl sideways:text-base" style={heavy} role="status" aria-live="polite">
           {last ? t('auction2.packLabel') : mine ? <span className="text-brand-yellow">{t('auction2.draftYourTurn')}</span> : t('auction2.draftTheirTurn', { name: turnSeat?.displayName ?? '' })}
         </h1>
         {settled ? (
