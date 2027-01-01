@@ -22,7 +22,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronRight, Clapperboard, LayoutGrid, Play, RotateCcw, Star, WifiOff, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { TacticsBoard2D, BOARD_VIEW_W, BOARD_VIEW_H } from './TacticsBoard2D';
+import { aspectOf, boardView, WHOLE } from '../lib/boardView';
+import { TacticsBoard2D } from './TacticsBoard2D';
 import { GgtActionGlyph, GgtLegend, GGT_ACTION_META, GGT_OPTION_CLASS, ggtOptionStyle, type GgtOptionState } from './guessTheGoalUi';
 import { buildTimeline, type TacticsGoalDef, type TacticsStepKind } from '../lib/tacticsEngine';
 import { type MiniLocale, useMiniLocale, useMiniT } from '../lib/i18n';
@@ -204,7 +205,7 @@ function GgtBoardReplay({
   return (
     <div
       className="w-full overflow-hidden rounded-2xl bg-black"
-      style={{ aspectRatio: `${BOARD_VIEW_W} / ${BOARD_VIEW_H}` }}
+      style={{ aspectRatio: aspectOf(boardView(goal, timeline)) }}
     >
       <TacticsBoard2D
         goal={goal}
@@ -879,6 +880,8 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
 
   const mainMoves = session?.goal.main_moves ?? 1;
   const duration = timeline?.duration ?? 0;
+  /** The clip afterwards keeps the board's frame, so nothing below it moves. */
+  const boardAspect = useMemo(() => aspectOf(boardGoal && timeline ? boardView(boardGoal, timeline) : WHOLE), [boardGoal, timeline]);
 
   /** Display-only replay position ("Move 2/5") — scoring no longer derives
    *  from it, so a fast guess on a short goal isn't punished for the author's
@@ -1104,7 +1107,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
 
       <motion.div
         className="relative w-full overflow-hidden rounded-2xl bg-black"
-        style={{ aspectRatio: `${BOARD_VIEW_W} / ${BOARD_VIEW_H}`, transformStyle: 'preserve-3d', perspective: 1200 }}
+        style={{ aspectRatio: boardAspect, transformStyle: 'preserve-3d', perspective: 1200 }}
         animate={{ rotateY: showVideo ? 360 : 0 }}
         transition={{ duration: 0.55, ease: 'easeInOut' }}
       >
@@ -1399,7 +1402,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
             <div className="h-[26px]" />
             <div
               className="w-full animate-pulse rounded-2xl bg-[#4a9c53]/40"
-              style={{ aspectRatio: `${BOARD_VIEW_W} / ${BOARD_VIEW_H}` }}
+              style={{ aspectRatio: aspectOf(WHOLE) }}
             />
             <GgtLegend />
           </div>

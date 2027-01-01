@@ -12,6 +12,7 @@
 
 import { useMemo } from 'react';
 import { useMiniLocale, useMiniT } from '../lib/i18n';
+import { boardView, WHOLE } from '../lib/boardView';
 import { GoalFigures } from './GoalFigures';
 import { GGT_STRIKE_WORDS } from './guessTheGoalUi';
 import {
@@ -23,9 +24,6 @@ import {
 
 const L = 105;
 const W = 68;
-const PAD = 3;
-export const BOARD_VIEW_W = L + PAD * 2 + 2.6;
-export const BOARD_VIEW_H = W + PAD * 2;
 
 function sx(y: number): number {
   return y;
@@ -114,6 +112,10 @@ export function TacticsBoard2D({
   const translate = useMiniT();
   const locale = useMiniLocale();
   const sample = useMemo(() => sampleTimeline(goal, timeline, t), [goal, timeline, t]);
+  const view = useMemo(() => boardView(goal, timeline), [goal, timeline]);
+  const box = `${view.x} ${view.y} ${view.w} ${view.h}`;
+  /** Words stay as large as on the whole pitch. */
+  const zoom = view.w / WHOLE.w;
 
   // How he hit it is said only once the ball is on its way: before, it would be a hint.
   const shot = timeline.steps.findLast((step) => step.kind === 'shot');
@@ -122,13 +124,13 @@ export function TacticsBoard2D({
   return (
     <div className="relative h-full w-full">
     <svg
-      viewBox={`${-PAD} ${-PAD} ${BOARD_VIEW_W} ${BOARD_VIEW_H}`}
+      viewBox={box}
       className="h-full w-full"
       role="img"
       aria-label={translate('Tactics board replay')}
     >
       {/* Pitch */}
-      <rect x={-PAD} y={-PAD} width={BOARD_VIEW_W} height={BOARD_VIEW_H} rx={2} fill="#5da95b" />
+      <rect x={WHOLE.x} y={WHOLE.y} width={WHOLE.w} height={WHOLE.h} fill="#5da95b" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <rect key={i} x={(L / 6) * i} y={0} width={L / 12} height={W} fill="rgba(255,255,255,0.045)" />
       ))}
@@ -153,11 +155,11 @@ export function TacticsBoard2D({
       ))}
 
     </svg>
-    <GoalFigures goal={goal} timeline={timeline} t={t} view={{ pad: PAD, width: BOARD_VIEW_W }} />
+    <GoalFigures goal={goal} timeline={timeline} t={t} view={view} />
     {(goalFlash || said) && (
-    <svg viewBox={`${-PAD} ${-PAD} ${BOARD_VIEW_W} ${BOARD_VIEW_H}`} className="pointer-events-none absolute inset-0 h-full w-full">
+    <svg viewBox={box} className="pointer-events-none absolute inset-0 h-full w-full">
       {goalFlash && (
-        <g>
+        <g transform={`translate(${view.x + view.w / 2} ${view.y + 9 * zoom}) scale(${zoom}) translate(${-L / 2 - 26} -6)`}>
           <rect x={L / 2 + 10} y={6} width={32} height={10} rx={2.4} fill="rgba(10,16,12,0.78)" />
           <text
             x={L / 2 + 26}
@@ -173,7 +175,7 @@ export function TacticsBoard2D({
         </g>
       )}
       {said && (
-        <text x={L / 2 + 26} y={22.4} textAnchor="middle" fontSize={4.2} fontWeight={800} fill="#FFFFFF" stroke="rgba(10,16,12,0.78)" strokeWidth={1.1} paintOrder="stroke" style={{ fontFamily: 'Poppins, sans-serif' }}>
+        <text transform={`translate(${view.x + view.w / 2} ${view.y + 9 * zoom}) scale(${zoom}) translate(${-L / 2 - 26} -6)`} x={L / 2 + 26} y={22.4} textAnchor="middle" fontSize={4.2} fontWeight={800} fill="#FFFFFF" stroke="rgba(10,16,12,0.78)" strokeWidth={1.1} paintOrder="stroke" style={{ fontFamily: 'Poppins, sans-serif' }}>
           {said}
         </text>
       )}
