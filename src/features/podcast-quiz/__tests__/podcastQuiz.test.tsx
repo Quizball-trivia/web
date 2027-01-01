@@ -79,6 +79,37 @@ describe('podcast quiz', () => {
     expect(screen.getByText('#3 ადგილი ·')).toBeTruthy();
   });
 
+  it('keeps one player for the whole quiz, and asks for a tap only when a clip does not start', async () => {
+    setup();
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ა');
+    const clip = screen.getByTitle<HTMLIFrameElement>(/ორშაბათობა #12/);
+    const post = vi.spyOn(clip.contentWindow!, 'postMessage').mockImplementation(() => {});
+    const sent = () => post.mock.calls.map(([m]) => JSON.parse(String(m)) as { func?: string; args?: unknown[] });
+    expect(screen.queryByRole('note')).toBeNull();
+    await pass(3_100);
+    expect(screen.getByRole('note')).toBeTruthy();
+    const says = (info: unknown) => act(async () => {
+      window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: clip.contentWindow, data: JSON.stringify({ event: 'onStateChange', info }) }));
+    });
+    await says(1);
+    expect(screen.queryByRole('note')).toBeNull();
+    await tap('პასუხის ნახვა');
+    await tap('შემდეგი კითხვა');
+    expect(sent().at(-1)?.func).toBe('pauseVideo');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'პასუხი' } });
+    await tap('პასუხი');
+    expect(screen.getByTitle(/ორშაბათობა #12/)).toBe(clip);
+    expect(sent().find((m) => m.func === 'loadVideoById')?.args).toEqual([{ videoId: 'aaaaaaaaaaa', startSeconds: 61, endSeconds: 70 }]);
+    // The end of the clip before is not the end of this one.
+    await says(0);
+    expect(screen.queryByRole('status')).toBeNull();
+    await says(1);
+    await says(0);
+    expect(screen.getByRole('status')).toBeTruthy();
+  });
+
   it('sends one answer when the time runs out: what is typed, or nothing', async () => {
     const { api } = setup();
     await pass(10);
