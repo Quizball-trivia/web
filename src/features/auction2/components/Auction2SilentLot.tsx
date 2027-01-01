@@ -215,7 +215,7 @@ export function SilentReveal({ state, lot, selfSeatId }: { state: Auction2State;
                       <SeatAvatar seat={seat} size={52} />
                       {winner && <motion.span initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.7 }} className="absolute -top-4 left-1/2 -translate-x-1/2"><Crown className="size-6 text-brand-yellow" aria-hidden="true" /></motion.span>}
                     </span>
-                    <span className={`max-w-full truncate text-xs sm:text-sm ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>{seat.displayName}</span>
+                    <span className={`max-w-full truncate pb-[0.25em] -mb-[0.25em] text-xs sm:text-sm ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>{seat.displayName}</span>
                     <span className="grid h-12 w-full place-items-center [perspective:400px]">
                       <motion.span className="absolute grid h-10 w-20 place-items-center rounded-xl bg-line/80 text-2xl text-white/70" style={{ ...heavy, backfaceVisibility: 'hidden' }} initial={{ rotateX: 0 }} animate={{ rotateX: 180, opacity: 0 }} transition={{ delay: 0.6, duration: still ? 0 : 0.35 }} aria-hidden="true">?</motion.span>
                       <motion.span className={`${written ? 'text-2xl sm:text-3xl' : 'text-sm text-white/70'} ${winner ? 'text-brand-yellow' : 'text-white'} tabular-nums`} style={{ ...heavy, backfaceVisibility: 'hidden' }} initial={{ rotateX: -180, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ delay: 0.75, duration: still ? 0 : 0.35 }}>
