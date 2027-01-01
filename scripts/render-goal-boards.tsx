@@ -12,7 +12,8 @@ import { join } from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { execFileSync } from 'node:child_process';
-import { TacticsBoard2D, BOARD_VIEW_W, BOARD_VIEW_H } from '../src/features/mini-games/components/TacticsBoard2D';
+import { TacticsBoard2D } from '../src/features/mini-games/components/TacticsBoard2D';
+import { boardView } from '../src/features/mini-games/lib/boardView';
 import { buildTimeline, type TacticsGoalDef } from '../src/features/mini-games/lib/tacticsEngine';
 
 const [outDir, ...onlySlugs] = process.argv.slice(2);
@@ -47,6 +48,7 @@ for (const row of rows) {
     bonus: { question: '', options: [], answerIndex: -1 },
   };
   const timeline = buildTimeline(goal);
+  const view = boardView(goal, timeline);
   const svg = renderToStaticMarkup(
     React.createElement(TacticsBoard2D, {
       goal,
@@ -56,7 +58,7 @@ for (const row of rows) {
     })
   );
   // Give the SVG explicit pixel dimensions so Chrome rasterizes it large.
-  const sized = svg.replace('<svg', `<svg width="${BOARD_VIEW_W * 8}" height="${BOARD_VIEW_H * 8}"`);
+  const sized = svg.replace('<svg', `<svg width="${view.w * 8}" height="${view.h * 8}"`);
   writeFileSync(join(outDir, `${row.slug}.svg`), sized);
   console.log(`✓ ${row.slug}`);
 }
