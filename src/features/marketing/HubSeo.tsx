@@ -4,6 +4,8 @@ import { campaignPublicSlug } from "@/features/campaign-quiz/campaignQuiz.routes
 import type { Locale } from "@/lib/i18n/locale";
 import { HOME_COPY } from "@/lib/seo/home-copy";
 import { campaignLocaleOf, dailyCollectionPath, quizHubHref } from "@/lib/seo/public-games";
+import { ToyCards } from "@/features/browser-toys/ToyCards";
+import { BROWSER_TOYS } from "@/lib/seo/browser-toys";
 import { isSeoPageLocale } from "@/lib/seo/game-pages";
 import { SignInLink } from "./public/PublicLinks";
 import { DOWNLOAD_COPY, GOOGLE_PLAY_URL, downloadPath } from "@/lib/seo/app-download";
@@ -27,6 +29,7 @@ export function HubIntro({ locale }: { locale: Locale }) {
 export function HubBody({ locale }: { locale: Locale }) {
   const copy = HOME_COPY[locale];
   const quizLocale = campaignLocaleOf(locale);
+  const toys = BROWSER_TOYS.filter((toy) => toy.locale === locale);
   return (
     <div className="max-w-3xl space-y-8 pt-8 text-left font-poppins text-white md:space-y-10 md:pt-10">
       <section>
@@ -34,6 +37,13 @@ export function HubBody({ locale }: { locale: Locale }) {
         <p className="mt-1 text-pretty text-sm text-white/70">{copy.sections.dailyHint}</p>
         <Link href={dailyCollectionPath(isSeoPageLocale(locale) ? locale : "en")} prefetch={false} className="mt-2 inline-block text-sm font-bold text-brand-yellow hover:underline">{copy.sections.dailyAll}</Link>
       </section>
+
+      {toys.length > 0 && (
+        <section>
+          <h2 className={`${h2} mb-3`}>Kısa oyunlar</h2>
+          <ToyCards toys={toys} />
+        </section>
+      )}
 
       <section>
         <h2 className={h2}>{copy.sections.whyAccount}</h2>

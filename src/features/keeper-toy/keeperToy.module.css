@@ -1,0 +1,66 @@
+.game { width: 100%; max-width: 480px; margin: 0 auto; color: var(--color-white); font-family: Poppins, system-ui, sans-serif; }
+.field { position: relative; isolation: isolate; overflow: hidden; height: 100dvh; max-height: 980px; outline: none; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: #03101f; }
+.canvas { display: block; width: 100%; height: 100%; }
+.field:focus-visible::after { content: ""; position: absolute; inset: 0; border: 3px solid #ffe500; pointer-events: none; }
+
+/* The top of the screen stays light: a player who films themselves puts their face there. */
+.top { position: absolute; inset: max(12px, env(safe-area-inset-top)) 12px auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; pointer-events: none; }
+.money { justify-self: start; }
+.money strong { display: block; padding: 7px 12px; border-radius: 12px; background: #03101fd9; color: #ffe500; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.clock { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fdeec2; color: #051a32; }
+.clock b { font-size: 1.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.clock[data-late] { background: #dc3e41; color: #fff; }
+.row { justify-self: end; display: grid; gap: 5px; min-width: 62px; padding: 7px 11px; border-radius: 12px; background: #03101fd9; text-align: center; }
+.row b { font-size: 1.125rem; font-weight: 800; line-height: 1.1; }
+.row[data-times="2"] b { color: #ffe500; }
+.row[data-times="3"] b { color: #7dff52; }
+.row i { overflow: hidden; height: 5px; border-radius: 9px; background: #ffffff30; }
+.row u { display: block; height: 100%; border-radius: inherit; background: #ffe500; transition: width 0.15s; }
+
+.shout { position: absolute; display: grid; justify-items: center; width: max-content; max-width: 70%; translate: -50% 0; text-align: center; pointer-events: none; }
+.shout b { font-size: 1.625rem; font-weight: 900; font-style: italic; line-height: 1.02; paint-order: stroke; -webkit-text-stroke: 7px #03101f; }
+.shout span { margin-top: 3px; font-size: 1.25rem; font-weight: 800; color: #ffe500; paint-order: stroke; -webkit-text-stroke: 6px #03101f; }
+.shout[data-tone="bad"] b { color: #ff8285; }
+.shout[data-tone="bad"] span { color: #ff8285; }
+
+.hint { position: absolute; inset: auto 16px 9%; padding: 15px 16px; border-radius: 16px; background: #03101fe6; text-align: center; pointer-events: none; }
+.hint h1 { text-wrap: balance; font-size: 1.5rem; font-weight: 900; font-style: italic; line-height: 1.05; }
+.hint p { text-wrap: balance; margin-top: 6px; font-size: 1rem; font-weight: 600; line-height: 1.3; }
+
+.end { display: flex; flex-direction: column; min-height: 100dvh; padding: 14px 14px max(18px, env(safe-area-inset-bottom)); }
+.card { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; flex: 1; align-content: center; gap: 4px; padding: 22px 18px; border: 4px solid #fdeec2; border-radius: 22px; background: #0c3b2a; text-align: center; }
+.card::before { content: ""; position: absolute; z-index: -2; inset: 0; background: url("/assets/keeper-toy/pitch.webp") center / cover; }
+.card::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#03101fb8, #03101fe8 70%); }
+.card > small { font-size: 1.0625rem; font-weight: 600; }
+.card > strong { font-size: clamp(3rem, 15vw, 4.5rem); font-weight: 900; font-style: italic; line-height: 1; color: #ffe500; font-variant-numeric: tabular-nums; }
+.card h2 { margin-top: 4px; font-size: 1.75rem; font-weight: 900; font-style: italic; line-height: 1.05; }
+.silly { display: grid; justify-items: center; margin-top: 8px; }
+.silly img { width: min(200px, 21dvh); height: min(200px, 21dvh); }
+.silly p { max-width: 300px; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 14px 0 0; }
+.facts div { padding: 9px 4px; border-radius: 12px; background: #03101fd9; }
+.facts dd { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+.facts dt { font-size: 0.8125rem; font-weight: 500; }
+.card footer { margin-top: 12px; font-size: 0.9375rem; font-weight: 700; }
+.after { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding-top: 12px; }
+.after button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 13px; font-size: 1rem; font-weight: 700; }
+.after svg { width: 19px; height: 19px; }
+.share { background: #ffe500; color: #0c1421; }
+.again { background: var(--color-raised); }
+@media (max-height: 700px) { .silly img { width: 13dvh; height: 13dvh; } .card { padding-block: 12px; } .card h2 { font-size: 1.5rem; } }
+
+.bonus { display: grid; align-content: center; min-height: 100dvh; padding: 20px 16px; text-align: center; }
+.bonusTag { display: inline-block; padding: 6px 16px; border-radius: 99px; background: #ffe500; color: #0c1421; font-size: 1rem; font-weight: 800; }
+.bonusLine { margin-top: 10px; font-size: 1.0625rem; font-weight: 600; }
+.topic { margin-top: 26px; color: #ffe500; font-size: 1rem; font-weight: 700; }
+.bonus h1 { margin: 4px 0 20px; text-wrap: balance; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.options { display: grid; gap: 10px; }
+.options button { min-height: 58px; padding: 10px 14px; border-radius: 14px; background: var(--color-raised); font-size: 1.0625rem; font-weight: 700; line-height: 1.2; }
+.options [data-state="picked"] { background: #1645ff; }
+.options [data-state="right"] { background: #38b60e; color: #03101f; }
+.options [data-state="wrong"] { background: #dc3e41; }
+.options [data-state="rest"] { opacity: 0.45; }
+.verdict { min-height: 58px; display: grid; place-items: center; font-size: 1.125rem; font-weight: 700; }
+.verdict[data-right] { color: #ffe500; font-size: 1.25rem; font-weight: 800; }
+.go { width: 100%; min-height: 56px; border-radius: 14px; background: #ffe500; color: #0c1421; font-size: 1.125rem; font-weight: 800; }
+.skip { min-height: 48px; padding: 0 28px; font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
