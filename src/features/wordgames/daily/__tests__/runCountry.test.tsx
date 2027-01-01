@@ -114,8 +114,8 @@ describe("Played for Both: a run knows whose day it is", () => {
     for (const country of ["tr", undefined]) {
       server("world");
       const base = call.getMockImplementation()!;
-      call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : base(path, ...rest)));
-      // As a page opens: it is not known yet who it is.
+      call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : path.startsWith("/start") ? new Promise(() => {}) : base(path, ...rest)));
+      // (The round itself is not looked at here, so it never begins.) As a page opens: it is not known yet who it is.
       useAuthStore.setState({ status: "loading", user: null } as never);
       const onDay = vi.fn();
       const { unmount } = render(<QueryClientProvider client={new QueryClient()}><Game locale="en" initialDay={TODAY} initialCountry={country} onDay={onDay} /></QueryClientProvider>);
