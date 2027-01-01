@@ -76,6 +76,7 @@ function partnerTokenSource(api: PartnerGameApi, onRefused: () => void): Realtim
 export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScreenProps) {
   const [identity, setIdentity] = useState<{ userId: string; resumeMatchId: string | null; kickOff: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [opening, setOpening] = useState(0);
   const { locale } = useLocale();
   const copy = rankedCopy(toPartnerLocale(locale));
 
@@ -132,13 +133,21 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
       useGameSessionStore.getState().reset();
       setRealtimeTokenSource(null);
     };
-  }, [api, probeSession]);
+  }, [api, probeSession, opening]);
 
   useEffect(() => {
     if (!identity) return;
     const socket = getSocket();
     const onEnded = () => probeSession();
     socket.on("partner:session_ended", onEnded);
+    // The partner's ranked game changed after this page asked which one it is: ask again, once.
+    const onRefused = (error: { code?: string; meta?: { partnerCode?: unknown } }) => {
+      if (identity.kickOff || error?.code !== "PARTNER_PLAY_UNAVAILABLE" || error.meta?.partnerCode !== "game_not_available") return;
+      if (opening > 0) { exitRef.current(); return; }
+      setIdentity(null);
+      setOpening(1);
+    };
+    socket.on("error", onRefused);
     // Rejoin explicitly (within the reconnect window the server still holds the seat); on every (re)connect until
     // the match shows up locally.
     const matchId = identity.kickOff ? null : identity.resumeMatchId;
@@ -150,9 +159,10 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
     if (socket.connected) rejoin();
     return () => {
       socket.off("partner:session_ended", onEnded);
+      socket.off("error", onRefused);
       socket.off("connect", rejoin);
     };
-  }, [identity, probeSession]);
+  }, [identity, opening, probeSession]);
 
   // A cancelled match clears the store's match; the result screen still needs its id.
   const lastMatchIdRef = useRef<string | null>(null);
