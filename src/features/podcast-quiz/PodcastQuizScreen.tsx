@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * The ორშაბათობა quiz in the podcast's own studio: how well do you know the show? One attempt, every answer judged at
- * once with the real moment from the episode under it, then the leaderboard. The clock is the server's: leaving the
+ * The ორშაბათობა quiz in the podcast's own studio: how well do you know the show? One attempt, after every answer
+ * the real moment from the episode tells whether it was right, then the verdict; at the end the leaderboard. The clock is the server's: leaving the
  * page does not stop it. Georgian only, like the podcast.
  */
 
@@ -44,6 +44,8 @@ const wait = (ms: number) => new Promise((resolve) => { window.setTimeout(resolv
 /** The server looked at it and said no: asking again changes nothing. */
 const refused = (e: unknown) => e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429 && e.status !== 408;
 
+const isMissing = (e: unknown) => e instanceof ApiError && e.status === 404;
+
 /** The clock runs on the server while a reply is lost, so a failed call is repeated by itself before it asks the player. */
 async function stubborn<T>(call: () => Promise<T>): Promise<T> {
   for (const ms of RETRIES_MS) {
@@ -52,7 +54,7 @@ async function stubborn<T>(call: () => Promise<T>): Promise<T> {
   return call();
 }
 
-type Play = { q: PodcastQuizQuestion; deadline: number; sent: PodcastQuizAnswer | undefined; result: PodcastQuizResult | null };
+type Play = { q: PodcastQuizQuestion; deadline: number; sent: PodcastQuizAnswer | undefined; result: PodcastQuizResult | null; shown: boolean; before: PodcastQuizOverview['you'] };
 
 const CARD = 'mx-auto w-full max-w-2xl rounded-2xl bg-surface-page-alt/90 p-4 ring-1 ring-line backdrop-blur-md sm:p-5';
 const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow px-5 font-poppins text-base font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-60';
@@ -69,12 +71,13 @@ function Dots({ total, results, current }: { total: number; results: boolean[]; 
 
 /** What the hosts do: read the question, cheer a right answer, and smash the laptop over a second miss in a row. */
 function useStudioCue(play: Play | null, done: boolean) {
-  const results = play?.result?.you.results;
+  const result = play?.shown ? play.result : null;
+  const results = result?.you.results;
   const index = play?.q.index ?? 0;
-  const mood: CrowdMood | null = !play?.result ? null
-    : play.result.correct ? 'great'
+  const mood: CrowdMood | null = !result ? null
+    : result.correct ? 'great'
       : results && index > 0 && results[index - 1] === false ? 'disaster' : 'bad';
-  const phase = !play ? (done ? 'champion' : 'lobby') : play.result ? 'reveal' : 'question';
+  const phase = !play ? (done ? 'champion' : 'lobby') : result ? 'reveal' : 'question';
   return useMemo(() => {
     const screen: ShowScreen = phase === 'champion' ? { kind: 'champion', board: [] }
       : phase === 'lobby' ? { kind: 'lobby', openedAt: 0, closesAt: 0 }
@@ -99,6 +102,8 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
   });
   const quiz = overview.data;
   const you = quiz?.you ?? null;
+  // Closed since this page last saw it: what is remembered of it no longer counts.
+  const closed = isMissing(overview.error);
 
   const [play, setPlay] = useState<Play | null>(null);
   const [opening, setOpening] = useState(false);
@@ -127,7 +132,7 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
       const q = await stubborn(() => api.question(index));
       const at = Date.now();
       setNow(at);
-      setPlay({ q, deadline: at + q.left_ms, sent: undefined, result: null });
+      setPlay({ q, deadline: at + q.left_ms, sent: undefined, result: null, shown: false, before: you });
       scroll.current?.scrollTo({ top: 0 });
     } catch (e) {
       // Another tab or phone has moved this attempt on: start again from where it is now.
@@ -143,14 +148,13 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
     setPlay((p) => (p && p.q.index === index && !p.result ? { ...p, sent: answer } : p));
     try {
       const result = await stubborn(() => api.answer(index, answer));
-      setPlay((p) => (p && p.q.index === index ? { ...p, result } : p));
-      queryClient.setQueryData<PodcastQuizOverview>(queryKeys.podcastQuiz.overview(slug, userId), (o) => (o ? { ...o, you: result.you } : o));
-      if (result.you.done) void queryClient.invalidateQueries({ queryKey: queryKeys.podcastQuiz.board(slug, userId) });
+      // The clip says it first; without one there is nothing to wait for.
+      setPlay((p) => (p && p.q.index === index ? { ...p, result, shown: !result.solution.clip } : p));
     } catch (e) {
       if (refused(e)) { setPlay(null); void overview.refetch(); }
       setError('პასუხი ვერ გაიგზავნა. შეამოწმე ინტერნეტი და სცადე თავიდან.');
     }
-  }, [api, overview, queryClient, slug, userId]);
+  }, [api, overview]);
 
   // The clock running out and a tap can land in the same moment: the first one counts.
   const answered = useRef<PodcastQuizQuestion | null>(null);
@@ -163,15 +167,27 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
   const timeUp = running && leftMs === 0;
   useEffect(() => { if (timeUp) onAnswer(null); }, [timeUp, onAnswer]);
 
-  const settled = play?.result ? play.q.index : null;
+  const verdictOf = play?.shown ? play.result : null;
+  useEffect(() => {
+    if (!verdictOf) return;
+    const key = queryKeys.podcastQuiz.overview(slug, userId);
+    // A reply still on its way from before this answer must not put the old score back.
+    void queryClient.cancelQueries({ queryKey: key }).then(() => queryClient.setQueryData<PodcastQuizOverview>(key, (o) => (o ? { ...o, you: verdictOf.you } : o)));
+    if (verdictOf.you.done) void queryClient.invalidateQueries({ queryKey: queryKeys.podcastQuiz.board(slug, userId) });
+  }, [verdictOf, queryClient, slug, userId]);
+  const showVerdict = useCallback(() => setPlay((p) => (p?.result && !p.shown ? { ...p, shown: true } : p)), []);
+
+  const settled = play?.result ? `${play.q.index}:${play.shown}` : null;
   useEffect(() => { if (settled !== null) verdict.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [settled]);
 
+  // While the clip plays, a reply in the background may already know the verdict: the page does not.
+  const score = play ? (play.shown && play.result ? play.result.you : play.before) : you;
   const cue = useStudioCue(play, !!you?.done);
 
   const errorLine = error && <p role="alert" className="mt-3 text-center font-poppins text-sm font-bold text-brand-yellow">{error}</p>;
   let panel;
   if (play) {
-    const { q, result, sent } = play;
+    const { q, result, sent, shown } = play;
     const seconds = Math.ceil(leftMs / 1000);
     const share = result?.right_share == null ? null : Math.round(result.right_share * 100);
     panel = (
@@ -184,25 +200,31 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
             </span>
           )}
         </div>
-        <Dots total={q.total} results={you?.results ?? []} current={q.index} />
+        <Dots total={q.total} results={score?.results ?? []} current={q.index} />
         <div className="mt-4">
-          <QuizQuestion key={q.index} q={q} leftMs={leftMs} sent={sent} result={result} onAnswer={onAnswer} />
+          <QuizQuestion key={q.index} q={q} leftMs={leftMs} sent={sent} result={shown ? result : null} watching={!!result && !shown} onAnswer={onAnswer} />
         </div>
         {result && (
           <div ref={verdict} className="mt-4 flex scroll-mb-4 flex-col gap-4">
-            <div role="status" className={cn('flex items-start gap-3 rounded-2xl border-2 px-4 py-3 font-poppins text-white', result.correct ? 'border-brand-green bg-brand-green/25' : 'border-brand-red bg-brand-red/15')}>
-              {result.correct ? <Check className="mt-0.5 size-6 shrink-0 text-brand-green" aria-hidden /> : <X className="mt-0.5 size-6 shrink-0 text-brand-red" aria-hidden />}
-              <div className="min-w-0 flex-1">
-                <p className="text-base font-bold">{result.correct ? 'სწორია!' : result.timed_out ? 'დრო ამოიწურა' : 'არასწორია'}</p>
-                <p className="mt-0.5 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{result.correct ? result.solution.text : `სწორი პასუხი: ${result.solution.text}`}</p>
-                {share !== null && <p className="mt-1 text-sm text-white/70">სწორად უპასუხა მოთამაშეების <span className="whitespace-nowrap">{share}%-მა</span></p>}
+            {shown && (
+              <div role="status" className={cn('flex items-start gap-3 rounded-2xl border-2 px-4 py-3 font-poppins text-white', result.correct ? 'border-brand-green bg-brand-green/25' : 'border-brand-red bg-brand-red/15')}>
+                {result.correct ? <Check className="mt-0.5 size-6 shrink-0 text-brand-green" aria-hidden /> : <X className="mt-0.5 size-6 shrink-0 text-brand-red" aria-hidden />}
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-bold">{result.correct ? 'სწორია!' : result.timed_out ? 'დრო ამოიწურა' : 'არასწორია'}</p>
+                  <p className="mt-0.5 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{result.correct ? result.solution.text : `სწორი პასუხი: ${result.solution.text}`}</p>
+                  {share !== null && <p className="mt-1 text-sm text-white/70">სწორად უპასუხა მოთამაშეების <span className="whitespace-nowrap">{share}%-მა</span></p>}
+                </div>
               </div>
-            </div>
-            {result.solution.clip && <ClipPlayer clip={result.solution.clip} episode={result.solution.episode} />}
-            <button type="button" disabled={opening} className={PRIMARY} onClick={() => { if (result.you.done) { setPlay(null); scroll.current?.scrollTo({ top: 0 }); } else void open(q.index + 1); }}>
-              {opening && <Loader2 className="size-5 animate-spin" aria-hidden />}
-              {result.you.done ? 'შედეგის ნახვა' : 'შემდეგი კითხვა'}
-            </button>
+            )}
+            {result.solution.clip && <ClipPlayer clip={result.solution.clip} episode={result.solution.episode} onEnd={showVerdict} />}
+            {shown ? (
+              <button type="button" disabled={opening} className={PRIMARY} onClick={() => { if (result.you.done) { setPlay(null); scroll.current?.scrollTo({ top: 0 }); } else void open(q.index + 1); }}>
+                {opening && <Loader2 className="size-5 animate-spin" aria-hidden />}
+                {result.you.done ? 'შედეგის ნახვა' : 'შემდეგი კითხვა'}
+              </button>
+            ) : (
+              <button type="button" className={PRIMARY} onClick={showVerdict}>პასუხის ნახვა</button>
+            )}
           </div>
         )}
         {errorLine}
@@ -211,14 +233,13 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
         )}
       </div>
     );
-  } else if (!quiz) {
-    const missing = overview.error instanceof ApiError && overview.error.status === 404;
+  } else if (!quiz || closed) {
     panel = (
       <div className={cn(CARD, 'max-w-md text-center')}>
         {overview.isError ? (
           <>
-            <p className="font-poppins text-lg font-bold text-white">{missing ? 'ქვიზი ახლა დახურულია.' : 'ქვიზი ვერ ჩაიტვირთა.'}</p>
-            <button type="button" className={cn(PRIMARY, 'mt-4')} onClick={() => (missing ? onExit() : void overview.refetch())}>{missing ? 'უკან' : 'თავიდან ცდა'}</button>
+            <p className="font-poppins text-lg font-bold text-white">{closed ? 'ქვიზი ახლა დახურულია.' : 'ქვიზი ვერ ჩაიტვირთა.'}</p>
+            <button type="button" className={cn(PRIMARY, 'mt-4')} onClick={() => (closed ? onExit() : void overview.refetch())}>{closed ? 'უკან' : 'თავიდან ცდა'}</button>
           </>
         ) : <Loader2 className="mx-auto size-8 animate-spin text-white" aria-label="იტვირთება" />}
       </div>
@@ -269,7 +290,7 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
           <div className="min-w-0 flex-1 truncate font-poppins text-xl font-bold text-white drop-shadow">ორშაბათობა</div>
           {play && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 font-poppins text-sm font-bold tabular-nums text-white ring-1 ring-line backdrop-blur-md">
-              <Check className="size-4 text-brand-green" aria-hidden /> {you?.correct ?? 0}
+              <Check className="size-4 text-brand-green" aria-hidden /> {score?.correct ?? 0}
             </span>
           )}
         </header>
@@ -279,7 +300,7 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
           ) : (
             <main className="mx-auto flex min-h-full w-full max-w-5xl flex-col items-stretch gap-4 px-3 pb-6 pt-[34dvh] sm:px-5 lg:flex-row lg:items-end lg:justify-center lg:pt-0">
               <div className="w-full lg:max-w-md">{panel}</div>
-              {quiz && <div className="mx-auto w-full max-w-md lg:mx-0"><QuizBoard board={board.data} total={quiz.total} failed={board.isError} onRetry={() => void board.refetch()} /></div>}
+              {quiz && !closed && <div className="mx-auto w-full max-w-md lg:mx-0"><QuizBoard board={board.data} total={quiz.total} failed={board.isError} onRetry={() => void board.refetch()} /></div>}
             </main>
           )}
         </div>

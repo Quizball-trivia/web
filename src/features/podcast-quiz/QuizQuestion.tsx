@@ -1,6 +1,9 @@
 'use client';
 
-/** One question with its answer buttons or box. The same view stays up for the verdict, with the right answer in green. */
+/**
+ * One question with its answer buttons or box. While the clip tells the answer only your own answer stays up; then the
+ * same view comes back for the verdict, with the right answer in green.
+ */
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
@@ -18,13 +21,27 @@ interface Props {
   leftMs: number;
   /** Your answer is on its way, or settled. */
   sent: PodcastQuizAnswer | undefined;
+  /** Null until the verdict may show. */
   result: PodcastQuizResult | null;
+  /** The clip is on: it says what was right, this view does not. */
+  watching: boolean;
   onAnswer: (answer: PodcastQuizAnswer) => void;
+}
+
+const TRUE = 'მართალია';
+const FALSE = 'ტყუილია';
+
+function yourAnswer(q: PodcastQuizQuestion, sent: PodcastQuizAnswer | undefined): string | null {
+  if (sent == null) return 'დრო ამოიწურა';
+  if (typeof sent === 'boolean') return `შენი პასუხი: ${sent ? TRUE : FALSE}`;
+  if (Array.isArray(sent)) return null;
+  const text = q.kind === 'choice' ? q.options?.[Number(sent)] : q.unit ? `${sent} ${q.unit}` : String(sent);
+  return `შენი პასუხი: ${text}`;
 }
 
 function Taps({ q, sent, result, onAnswer }: Props) {
   const values: Array<{ value: number | boolean; label: string }> = q.kind === 'true_false'
-    ? [{ value: true, label: 'მართალია' }, { value: false, label: 'ტყუილია' }]
+    ? [{ value: true, label: TRUE }, { value: false, label: FALSE }]
     : (q.options ?? []).map((label, value) => ({ value, label }));
   return (
     <div className={q.kind === 'true_false' ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-2.5'}>
@@ -134,11 +151,16 @@ function Order({ q, leftMs, sent, result, onAnswer }: Props) {
 }
 
 export function QuizQuestion(props: Props) {
-  const { q } = props;
+  const { q, watching } = props;
+  const mine = watching ? yourAnswer(q, props.sent) : null;
   return (
     <div className="flex flex-col gap-4">
       <h2 className="rounded-3xl bg-line/30 px-5 py-5 text-center font-poppins text-lg font-bold leading-snug text-white [overflow-wrap:anywhere] sm:text-xl">{q.prompt}</h2>
-      {q.kind === 'order' ? <Order {...props} /> : q.kind === 'typed' || q.kind === 'number' ? <Typed {...props} /> : <Taps {...props} />}
+      {mine && <p className="text-center font-poppins text-base font-bold text-white [overflow-wrap:anywhere]">{mine}</p>}
+      {/* Kept mounted: what was typed is still there when the verdict comes. */}
+      <div className={watching ? 'hidden' : undefined}>
+        {q.kind === 'order' ? <Order {...props} /> : q.kind === 'typed' || q.kind === 'number' ? <Typed {...props} /> : <Taps {...props} />}
+      </div>
     </div>
   );
 }

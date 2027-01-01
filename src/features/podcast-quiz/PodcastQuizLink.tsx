@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Brain } from 'lucide-react';
+import { ApiError } from '@/lib/api/api';
 import { getPodcastQuiz } from '@/lib/api/endpoints';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { useAuthStore } from '@/stores/auth.store';
@@ -15,10 +16,10 @@ export const PODCAST_QUIZ_PATH = '/orshabatoba/quiz';
 /** The way into the podcast quiz, with where you stand in it. Renders nothing while there is no quiz. */
 export function PodcastQuizLink({ className }: { className?: string }) {
   const userId = useAuthStore((s) => s.user?.id ?? null);
-  const { data: quiz } = useQuery({
+  const { data: quiz, error } = useQuery({
     queryKey: queryKeys.podcastQuiz.overview(PODCAST_QUIZ_SLUG, userId), queryFn: () => getPodcastQuiz(PODCAST_QUIZ_SLUG), staleTime: 60_000, retry: false,
   });
-  if (!quiz) return null;
+  if (!quiz || (error instanceof ApiError && error.status === 404)) return null;
   const { you } = quiz;
   return (
     <Link

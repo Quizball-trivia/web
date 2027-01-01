@@ -19,7 +19,7 @@ const result = (index: number, correct: boolean): PodcastQuizResult => ({
   solution: { text: 'სწორი ტექსტი', right: index ? null : 1, order: null, episode: 12, clip: { youtube: 'aaaaaaaaaaa', start: 61.5, end: 70 } },
 });
 
-function setup(over: Partial<QuizApi> = {}, signedOut = false) {
+function setup(over: Partial<QuizApi> = {}, signedOut = false, client = new QueryClient()) {
   const api = {
     overview: vi.fn(async (): Promise<PodcastQuizOverview> => ({ slug: 's', title: 'ქვიზი', total: 2, seconds: 30, players: 1, you: null })),
     question: vi.fn(async (i: number) => (i === 0 ? choice : typed)),
@@ -29,7 +29,7 @@ function setup(over: Partial<QuizApi> = {}, signedOut = false) {
   };
   const onSignIn = vi.fn();
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <PodcastQuizScreen slug="s" api={api} userId="u" signedOut={signedOut} onSignIn={onSignIn} onExit={() => {}} />
     </QueryClientProvider>,
   );
@@ -47,19 +47,33 @@ describe('podcast quiz', () => {
   });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-  it('judges an answer at once, shows the clip from its moment, and ends on the place', async () => {
+  it('lets the clip tell the answer, then shows the verdict, and ends on the place', async () => {
     const { api } = setup();
     await pass(10);
     await tap('დაწყება');
     await tap('ა');
     expect(api.answer).toHaveBeenCalledExactlyOnceWith(0, 0);
+    // The clip is on: nothing on the page says yet how it went.
+    const clip = screen.getByTitle<HTMLIFrameElement>(/ორშაბათობა #12/);
+    expect(clip.getAttribute('src')).toMatch(/embed\/aaaaaaaaaaa\?.*start=61&end=70/);
+    expect(screen.getByText('შენი პასუხი: ა')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/სწორი ტექსტი/)).toBeNull();
+    const says = (info: unknown) => act(async () => {
+      window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: clip.contentWindow, data: JSON.stringify({ event: 'onStateChange', info }) }));
+    });
+    await says(0);
+    expect(screen.queryByRole('status')).toBeNull();
+    await says(1);
+    await says(0);
+    expect(screen.getByTitle(/ორშაბათობა #12/)).toBe(clip);
     expect(screen.getByRole('status').textContent).toContain('სწორი პასუხი: სწორი ტექსტი');
     expect(screen.getByText('25%-მა')).toBeTruthy();
-    expect(screen.getByTitle(/ორშაბათობა #12/).getAttribute('src')).toMatch(/embed\/aaaaaaaaaaa\?.*start=61&end=70/);
     await tap('შემდეგი კითხვა');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' პასუხი ' } });
     await tap('პასუხი');
     expect(api.answer).toHaveBeenLastCalledWith(1, 'პასუხი');
+    await tap('პასუხის ნახვა');
     await tap('შედეგის ნახვა');
     expect(screen.getByText('#3 ადგილი ·')).toBeTruthy();
   });
@@ -70,6 +84,7 @@ describe('podcast quiz', () => {
     await tap('დაწყება');
     await pass(31_000);
     expect(api.answer).toHaveBeenCalledExactlyOnceWith(0, null);
+    await tap('პასუხის ნახვა');
     await tap('შემდეგი კითხვა');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'ნახევარი' } });
     await pass(31_000);
@@ -89,6 +104,7 @@ describe('podcast quiz', () => {
     up = true;
     await tap('თავიდან გაგზავნა');
     expect(answer).toHaveBeenLastCalledWith(0, 1);
+    await tap('პასუხის ნახვა');
     expect(screen.getByRole('status').textContent).toContain('სწორია!');
   });
 
@@ -100,6 +116,43 @@ describe('podcast quiz', () => {
     expect(question).toHaveBeenCalledTimes(1);
     expect(api.overview).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  it('keeps the new score when an older reply arrives late', async () => {
+    const client = new QueryClient();
+    const old: PodcastQuizOverview = { slug: 's', title: 'ქვიზი', total: 1, seconds: 30, players: 1, you: null };
+    client.setQueryData(['podcastQuiz', 'overview', 's', 'u'], old);
+    const overview = vi.fn(() => new Promise<PodcastQuizOverview>((resolve) => { setTimeout(() => resolve(old), 5_000); }));
+    setup({ overview, answer: vi.fn(async () => ({ ...result(0, true), you: you([true], 1) })) }, false, client);
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ბ');
+    await tap('პასუხის ნახვა');
+    await pass(6_000);
+    await tap('შედეგის ნახვა');
+    expect(screen.getByText('შენი შედეგი')).toBeTruthy();
+  });
+
+  it('does not let a background refresh give the answer away under the clip', async () => {
+    const client = new QueryClient();
+    setup({ answer: vi.fn(async () => result(0, true)) }, false, client);
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ბ');
+    await act(async () => { client.setQueryData(['podcastQuiz', 'overview', 's', 'u'], { slug: 's', title: 'ქვიზი', total: 2, seconds: 30, players: 1, you: you([true], 2) }); });
+    const header = () => screen.getByRole('banner').textContent;
+    expect(header()).toContain('0');
+    await tap('პასუხის ნახვა');
+    expect(header()).toContain('1');
+  });
+
+  it('says so when a quiz it remembers has been closed', async () => {
+    const client = new QueryClient();
+    client.setQueryData(['podcastQuiz', 'overview', 's', 'u'], { slug: 's', title: 'ქვიზი', total: 1, seconds: 30, players: 1, you: null });
+    setup({ overview: vi.fn(async () => { throw new ApiError('no', 404, null); }) }, false, client);
+    await pass(10);
+    expect(screen.getByText('ქვიზი ახლა დახურულია.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'დაწყება' })).toBeNull();
   });
 
   it('asks a visitor to sign in instead of starting', async () => {
