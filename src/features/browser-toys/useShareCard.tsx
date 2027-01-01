@@ -28,7 +28,15 @@ export function useShareCard({ make, text, name, copy }: { make: () => Promise<S
     }).catch(() => undefined);
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
   }, [name]);
-  useEffect(() => { if (open) close.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    close.current?.focus();
+    // Back closes the picture, not the game under it.
+    window.history.pushState({ ...window.history.state, sheet: true }, "");
+    const back = () => { if (!window.history.state?.sheet) setOpen(false); };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [open]);
 
   const share = useCallback(() => {
     if (busy.current) return;
@@ -42,8 +50,8 @@ export function useShareCard({ make, text, name, copy }: { make: () => Promise<S
   }, [picture, text]);
 
   const sheet = open && (
-    <div className={s.sheet} role="dialog" aria-modal="true" aria-label={copy.hold} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
-      <button ref={close} type="button" className={s.close} aria-label={copy.close} onClick={() => setOpen(false)}><X aria-hidden /></button>
+    <div className={s.sheet} role="dialog" aria-modal="true" aria-label={copy.hold}>
+      <button ref={close} type="button" className={s.close} aria-label={copy.close} onClick={() => window.history.back()}><X aria-hidden /></button>
       {/* eslint-disable-next-line @next/next/no-img-element -- Made in this browser a moment ago. */}
       {picture && <img src={picture.url} alt={text} />}
       <p>{picture ? copy.hold : text}</p>

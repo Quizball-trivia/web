@@ -119,7 +119,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
       scene!.draw(now, step, at, shots.filter((shot) => shot.at - 260 <= at && (!settled.has(shot.id) || at - shot.at < 300)).map((shot) => (settled.has(shot.id) ? { ...shot, flight: 1 } : shot)), target.current);
       const seconds = Math.max(0, Math.ceil((ROUND_MS - at) / 1000));
       if (seconds !== shown) { shown = seconds; setLeft(seconds); if (seconds <= 5 && seconds > 0) playSfx("gameTick"); }
-      if (at >= ROUND_MS + 500) { playSfx("whistle"); tell.current({ type: "over", score: now_.money }); setOver(now_); return; }
+      if (at >= ROUND_MS + 500) { playSfx("whistle"); setOver(now_); return; }
       frame = requestAnimationFrame(run);
     };
     const resize = () => scene?.resize();
@@ -133,6 +133,11 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
     });
     return () => { live = false; cancelAnimationFrame(frame); window.removeEventListener("resize", resize); };
   }, [round, over]);
+
+  // The round counts as played with its result, the doubled tea included.
+  const bonusOpen = over !== null && over.money > 0 && ask !== null && asked !== ask && bonus !== undefined;
+  const final = over && !bonusOpen ? over.money / 10 : null;
+  useEffect(() => { if (final !== null) tell.current({ type: "over", score: final }); }, [final]);
 
   const begin = useCallback(() => { if (!begun.current) { begun.current = true; setStarted(true); tell.current({ type: "start" }); } }, []);
   const follow = (event: PointerEvent<HTMLDivElement>) => {
@@ -157,7 +162,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
   const letGo = (event: PointerEvent) => { if (finger.current === event.pointerId) finger.current = null; };
   const again = () => { begun.current = false; finger.current = null; keys.current.clear(); target.current = { x: 0.5, y: 0.66 }; setStarted(false); setScore(NOTHING); setShouts([]); setLeft(ROUND_MS / 1000); setOver(null); setAsk(null); setRound((n) => n + 1); };
 
-  if (over && over.money > 0 && ask && asked !== ask && bonus) {
+  if (bonusOpen && over && ask && bonus) {
     return <BonusQuestion ask={ask} source={bonus} copy={copy.bonus} doubled={copy.money(over.money * 2)} calm={calm} onDone={(right) => { setAsked(ask); if (right) setOver({ ...over, money: over.money * 2 }); }} />;
   }
   if (over) return <KeeperResult copy={copy} score={over} calm={calm} onAgain={again} next={next} />;

@@ -1,8 +1,0 @@
-.scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(112deg, #e30a17 54%, #b00813 54.3%); text-align: start; }
-.figure { position: absolute; top: 3%; left: 50%; translate: -50% 0; zoom: 0.78; }
-/* Drawn at its own size and made smaller as a whole, or the pointer would cover the words. */
-.wheel { position: absolute; top: 45%; left: calc(50% - 300px); display: block; width: 600px; scale: 0.68; transform-origin: 50% 0; }
-@media (min-width: 768px) {
-  .figure { zoom: 1; }
-  .wheel { scale: 0.86; }
-}

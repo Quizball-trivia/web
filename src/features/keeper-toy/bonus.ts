@@ -43,7 +43,8 @@ export function quizBonus(topics: Readonly<Record<string, string>>, spare: Reado
       const first = Math.floor(Math.random() * slugs.length);
       for (const slug of [...slugs.slice(first), ...slugs.slice(0, first), ...Object.keys(spare)]) {
         const quiz = await api.quiz(slug).catch(() => null);
-        const one = quiz && nextAsk(quiz.questions.filter((q) => q.type === "mcq_single" && !q.image_url && q.options.length > 1), seen(), Math.random);
+        // Without an edition in this language the server answers in English.
+        const one = quiz && (quiz.editions as Partial<Record<Locale, boolean>> | undefined)?.[locale] !== false && nextAsk(quiz.questions.filter((q) => q.type === "mcq_single" && !q.image_url && q.options.length > 1), seen(), Math.random);
         if (!one) continue;
         remember(one.id);
         from.set(one.id, slug);

@@ -28,7 +28,7 @@ export function ToyPage({ toy, text, game, next, related }: { toy: BrowserToy; t
   const others = BROWSER_TOYS.filter((one) => one !== toy && one.locale === toy.locale);
   return (
     <PublicPageFrame>
-      <JsonLd data={buildPublicGameStructuredData({ locale: toy.locale, path: toy.path, name: text.h1, description: text.description, homeLabel: "Futbol Oyunları", free: true })} />
+      <JsonLd data={buildPublicGameStructuredData({ locale: toy.locale, path: toy.path, name: text.h1, description: text.description, homeLabel: "Futbol Oyunları", free: true, genre: ["Arcade", "Sports"] })} />
       <nav aria-label="Sayfa yolu" className="text-xs font-semibold text-white/70">
         <ol className="flex items-center gap-1">
           <li><Link href={`/${toy.locale}`} className="hover:text-white">Futbol Oyunları</Link></li>

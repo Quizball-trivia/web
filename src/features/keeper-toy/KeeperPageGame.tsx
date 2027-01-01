@@ -7,7 +7,6 @@ import { ToyPoster } from "@/features/browser-toys/ToyPoster";
 import { KEEPER_TOY } from "@/lib/seo/browser-toys";
 import { quizBonus } from "./bonus";
 import { KEEPER_TR } from "./keeperCopy";
-import { KeeperPoster } from "./KeeperPoster";
 
 /** Fetched only when somebody presses Play. */
 const KeeperToy = dynamic(() => import("./KeeperToy").then((m) => m.KeeperToy), { ssr: false });
@@ -19,11 +18,11 @@ export interface MatchLink { guest: string | null; member: string }
 export function KeeperPageGame({ match }: { match: MatchLink }) {
   const [bonus] = useState(() => quizBonus(TOPICS, SPARE, KEEPER_TOY.locale));
   return (
-    <ToyPoster modeId={KEEPER_TOY.modeId} locale={KEEPER_TOY.locale} art={<KeeperPoster />} play="Oyna" note="45 saniye · Ücretsiz · Hesap gerekmez" close="Oyundan çık">
+    <ToyPoster modeId={KEEPER_TOY.modeId} locale={KEEPER_TOY.locale} art="/assets/keeper-toy/poster.webp" play="Oyna" note="45 saniye · Ücretsiz · Hesap gerekmez" close="Oyundan çık">
       <KeeperToy copy={KEEPER_TR} bonus={bonus} next={<KeeperNext match={match} />} />
     </ToyPoster>
   );
 }
 export function KeeperNext({ match }: { match: MatchLink }) {
-  return <NextGame line="Peki futbol bilgin nasıl?" button="1v1 maça çık" note="Hesap gerekmez, hemen başlar" modeId={KEEPER_TOY.modeId} locale={KEEPER_TOY.locale} to={{ match }} />;
+  return <NextGame line="Peki futbol bilgin nasıl?" button="1v1 maça çık" note={match.guest ? "Hesap gerekmez, hemen başlar" : "Ücretsiz hesapla oyna"} modeId={KEEPER_TOY.modeId} locale={KEEPER_TOY.locale} to={{ match }} />;
 }
