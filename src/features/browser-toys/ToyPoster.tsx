@@ -65,6 +65,13 @@ export function ToyPoster({ modeId, locale, art, play, note, close, bar, childre
     stepped.current = true;
     if (window.history.state?.toy) window.history.back();
   }, []);
+  // Forward to it while the game is closed: the same.
+  useEffect(() => {
+    if (open) return;
+    const forward = () => { if (window.history.state?.toy) window.history.back(); };
+    window.addEventListener("popstate", forward);
+    return () => window.removeEventListener("popstate", forward);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const opener = button.current;

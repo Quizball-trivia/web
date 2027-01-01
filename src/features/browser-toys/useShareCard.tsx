@@ -30,12 +30,13 @@ export function useShareCard({ make, text, name, copy }: { make: () => Promise<S
   }, [name]);
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
     close.current?.focus();
     // Back closes the picture, not the game under it.
     window.history.pushState({ ...window.history.state, sheet: true }, "");
     const back = () => { if (!window.history.state?.sheet) setOpen(false); };
     window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
+    return () => { window.removeEventListener("popstate", back); opener?.focus(); };
   }, [open]);
 
   const share = useCallback(() => {
