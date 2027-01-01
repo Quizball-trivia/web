@@ -1162,7 +1162,7 @@ export function McqPanel({
                   wrap
                   category={mcq.offCategory ? null : questionCategory}
                   name={mcq.offCategory ? c.banner.general : mcq.categoryName}
-                  label={mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : c.banner.theirAttack}
+                  label={mcq.extra ? c.live.oneMore : mcq.offCategory ? fill(c.banner.noneLeft, { category: shortName(mcq.categoryName) }) : state.possession.attacker === 'player' ? c.banner.yourAttack : c.banner.theirAttack}
                 />
               )
             }
@@ -1194,6 +1194,7 @@ export function McqPanel({
           ⏳ {fill(c.stage.squeeze, { card: c.cards['time-wasting'].name, s: Math.round((mcq.squeeze?.player ?? 0) / 1000) })}
         </div>
       )}
+      <AnimatePresence>{reading && mcq.extra && <OneMore key={`one-more-${mcq.key}`} />}</AnimatePresence>
       {/* Season 3 notes float over the top of the sheet: appearing or going mid-question they never move the answers. */}
       {mcq.firstMiss.player !== null && mine === null && !revealed && (
         <div className="mt-2 text-center text-xs text-brand-yellow" style={poppins}>
@@ -1207,6 +1208,28 @@ export function McqPanel({
       <AnimatePresence>{splashing && <MudSplash key={shuffle?.at} top={shuffle?.top ?? 0} />}</AnimatePresence>
       {dark && <Blackout />}
     </div>
+  );
+}
+
+/** Nobody was right: said over the empty place of the answers while the extra question is read. */
+function OneMore() {
+  const { c } = useZoneCopy();
+  return (
+    <motion.div
+      className="pointer-events-none absolute inset-x-0 bottom-[52px] z-10 flex h-[38%] items-center justify-center px-4 text-center"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+      data-zm-one-more
+    >
+      <div className="flex flex-col items-center gap-1 rounded-xl bg-surface-page/95 px-5 py-3">
+        <motion.div className="text-2xl leading-tight text-brand-yellow sm:text-3xl" style={poppins} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: [0.5, 1.12, 1], opacity: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+          {c.live.nobodyRight}
+        </motion.div>
+        <motion.div className="text-base leading-tight text-white sm:text-lg" style={poppins} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.25 }}>
+          {c.live.oneMore}
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
 

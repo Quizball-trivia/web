@@ -119,7 +119,8 @@ function playMatch(windowMode: CardWindowMode, trace?: MatchTrace) {
       now = Math.max(now, s.advanceAt);
       s = reducer(s, { type: 'ADVANCE', content, now });
       note();
-      if (predicted) expect(s.outcome).toEqual(predicted);
+      // (Both wrong the first time: one more question, nothing is settled yet.)
+      if (predicted && s.battleStep === 'outcome') expect(s.outcome).toEqual(predicted);
     }
   }
   return s;
