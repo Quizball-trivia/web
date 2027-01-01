@@ -96,7 +96,7 @@ export function OpponentScout({ state, tournament, fixture, selfSeatId, complete
       <div className="flex items-center gap-3">
         <SeatAvatar seat={opponent} size={44} selfCustomization={opponent.seatId === selfSeatId ? selfCustomization : null} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-base text-white" style={heavy}>{opponent.displayName}</span>
+          <span className="truncate pb-[0.25em] -mb-[0.25em] text-base text-white" style={heavy}>{opponent.displayName}</span>
           {form.length > 0 && <FormDots results={form} />}
         </div>
       </div>

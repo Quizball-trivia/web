@@ -311,8 +311,8 @@ function BiddingRoom({
         <div inert={sheetOpen} style={beside || insets.side ? { right: beside?.inset ?? insets.side } : undefined} className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/70 to-transparent px-14 pb-10 sideways:pl-28 sideways:pr-3 @3xl:pl-28 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white/70">
           <div className="flex items-center justify-between gap-2">
             <div className="hidden min-w-0 @xl:block">
-              <p className="truncate text-xs @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
-              <p className="truncate text-xs tabular-nums text-white/70 @2xl:text-xs" style={poppins}>
+              <p className="truncate pb-[0.25em] -mb-[0.25em] text-xs @2xl:text-sm" style={poppins}>{categoryTitle ?? t('auction2.title')}</p>
+              <p className="truncate pb-[0.25em] -mb-[0.25em] text-xs tabular-nums text-white/70 @2xl:text-xs" style={poppins}>
                 {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
               </p>
             </div>
@@ -335,7 +335,7 @@ function BiddingRoom({
               <ChevronDown className="hidden size-4 shrink-0 @xl:block" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-1.5 truncate text-xs tabular-nums text-white/70 @xl:hidden" style={poppins}>
+          <p className="mt-1.5 truncate pb-[0.25em] -mb-[0.25em] text-xs tabular-nums text-white/70 @xl:hidden" style={poppins}>
             {categoryTitle ?? t('auction2.title')} · {t('auction2.lotProgress', { current: Math.max(1, state.lotsPlayed), remaining: state.lotsRemaining })}
           </p>
         </div>
@@ -469,7 +469,7 @@ function BiddingRoom({
     <AuctionScreen glow={SCREEN_GLOW.bidding} className="flex flex-col">
       <div className="@container relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 px-3 pb-6 pt-14 sm:px-6 sm:pt-6">
         <header className="flex items-center justify-between gap-3 pl-12 text-white/70 sm:pl-0">
-          <span className="truncate text-xs sm:text-sm" style={poppins}>
+          <span className="truncate pb-[0.25em] -mb-[0.25em] text-xs sm:text-sm" style={poppins}>
             {categoryTitle ?? t('auction2.title')}
           </span>
           <span className="shrink-0 text-xs tabular-nums sm:text-sm" style={poppins}>
@@ -587,7 +587,7 @@ function RoomDock({
               <VersionTag version={footballer.version} size="sm" />
               {!lot.manager && <PlayerTypeTag type={footballer.playerType} />}
             </p>
-            {details.length > 0 && <p className={`${lot.manager ? 'line-clamp-2 leading-tight' : 'truncate'} text-xs text-white/70 @2xl:text-xs`} style={poppins}>{details.join(' · ')}</p>}
+            {details.length > 0 && <p className={`${lot.manager ? 'line-clamp-2 leading-tight' : 'truncate'} pb-[0.25em] -mb-[0.25em] text-xs text-white/70 @2xl:text-xs`} style={poppins}>{details.join(' · ')}</p>}
           </div>
         </div>
         <div className="shrink-0 text-right" role="status" aria-live="polite">
@@ -1147,7 +1147,7 @@ export function SquadPanel({
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
           )}
-          <h3 className="min-w-0 truncate text-sm text-white" style={heavy}>
+          <h3 className="min-w-0 truncate pb-[0.25em] -mb-[0.25em] text-sm text-white" style={heavy}>
             {isSelf ? t('auction2.mySquad') : seat.displayName}
           </h3>
           {onStep && (
