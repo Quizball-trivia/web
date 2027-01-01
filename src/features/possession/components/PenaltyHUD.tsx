@@ -33,7 +33,8 @@ interface PenaltyHUDProps {
   opponentAvatarCustomization?: AvatarCustomization | null;
   playerRankPoints?: number | null;
   opponentRankPoints?: number | null;
-  timeRemaining: number;
+  /** Null: the clock is somewhere else on the screen. */
+  timeRemaining: number | null;
   phase: Phase;
   onQuit?: () => void;
   /** Replaces each side's tier-shield avatar (e.g. Quiz Match's full-body seat cards). */
@@ -169,6 +170,7 @@ export function PenaltyHUD({
           <div className="mb-1 hidden text-xs font-black text-white/70 sm:block">
             {isPenaltySuddenDeath ? t('possession.suddenDeath') : t('possession.penaltyRound', { round: penaltyRound, max: MAX_PENALTY_ROUNDS })}
           </div>
+          {timeRemaining !== null && (
           <motion.div
             animate={timeRemaining <= 2 && phase === 'penalty-playing' ? { scale: [1, 1.1, 1] } : {}}
             transition={timeRemaining <= 2 ? { repeat: Infinity, duration: 0.6 } : {}}
@@ -182,6 +184,7 @@ export function PenaltyHUD({
           >
             {phase === 'penalty-playing' ? timeRemaining : '\u2014'}
           </motion.div>
+          )}
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-3">
           <div className="min-w-0 text-right">

@@ -63,10 +63,14 @@ describe('seat views', () => {
     expect(seatView(s, 'opponent').state.mcq!.mine).toBe('wrong');
     expect(seatView(s, 'player').state.mcq!.mine).toBeUndefined();
     expect(seatView(s, 'player').opponentAnswered).toBe(true);
-    // The other seat's view is the same whether that answer was right or wrong: only "they answered".
+    // The seat still thinking hears how it went and how long it took; the state it is sent says nothing more.
+    expect(seatView(s, 'player').opponentResult).toEqual({ right: false, ms: 300 });
     const ifRight = reducer(play(9, (x) => x.stage === 'play' && x.battleStep === 'mcq'), { type: 'ANSWER', side: 'opponent', index: right, now: s.mcq!.startedAt + 300 });
     expect(seatView(ifRight, 'opponent').state.mcq!.mine).toBe('correct');
-    expect(JSON.stringify(seatView(ifRight, 'player'))).toBe(JSON.stringify(seatView(s, 'player')));
+    expect(seatView(ifRight, 'player').opponentResult).toEqual({ right: true, ms: 300 });
+    expect(JSON.stringify(seatView(ifRight, 'player').state)).toBe(JSON.stringify(seatView(s, 'player').state));
+    // Nobody has anything to tell before the other has answered.
+    expect(seatView(s, 'opponent').opponentResult).toBeNull();
   });
 
   it('shows the answer once the question is over', () => {

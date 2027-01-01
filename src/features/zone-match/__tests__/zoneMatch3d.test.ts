@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { pitchColumn, resolveBattle, type AttackZone, type Possession, type ZoneSide } from '../zoneMatch.rules';
 import { GOAL_X, columnAt, duelSpots } from '../zoneMatch3d.layout';
-import { GOAL_OUTCOME_MS, OUTCOME_MS, REASON_MS, SHOOTOUT_KICK_MS, STOLEN_GOAL_OUTCOME_MS } from '../zoneMatch.machine';
-import { CELEBRATIONS, DRIBBLE_STYLES, DuelDirector, GOAL_STYLES, LOOSE_STYLES, MOVE_S, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, turn } from '../zoneMatch3d.director';
+import { GOAL_OUTCOME_MS, OUTCOME_MS, REASON_MS, SHOOTOUT_KICK_MS, SHOT_OUTCOME_MS, STOLEN_GOAL_OUTCOME_MS } from '../zoneMatch.machine';
+import { CELEBRATIONS, DRIBBLE_STYLES, DuelDirector, GOAL_STYLES, LOOSE_STYLES, SHOT_S, SAVE_STYLES, TACKLE_STYLES, buildScript, realTime, turn } from '../zoneMatch3d.director';
 import { BOX_MISSES } from '../zoneMatch3d.shots';
 import { NO_CARDS } from '../zoneMatch3d.fx';
 import { scriptTime } from '../zoneMatch3d.script';
@@ -233,8 +233,9 @@ describe('outcome variety', () => {
           // Short, with a beat to read the result; a goal leaves time to celebrate.
           if (script.beats) expect(realTime(script, script.beats.celebrate) + 2).toBeLessThan((GOAL_OUTCOME_MS + REASON_MS) / 1000);
           else {
-            expect(realTime(script, script.end)).toBeLessThanOrEqual(MOVE_S + 0.001);
-            expect(realTime(script, script.end) * 1000).toBeLessThan(OUTCOME_MS + REASON_MS - 400);
+            const shot = from.zone === 'opponent';
+            if (shot) expect(realTime(script, script.end)).toBeLessThanOrEqual(SHOT_S + 0.001);
+            expect(realTime(script, script.end) * 1000).toBeLessThan((shot ? SHOT_OUTCOME_MS : OUTCOME_MS) + REASON_MS - 300);
           }
         }
       }

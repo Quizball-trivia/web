@@ -82,6 +82,15 @@ interface PossessionQuestionPanelProps {
    */
   answersOpen?: boolean;
 
+  /** The counter pill in the other side's colour. */
+  counterTone?: 'blue' | 'red';
+  /** Stands where the clock stands, in its size (a mode with something else to show there for a moment). */
+  timerSlot?: ReactNode;
+  /** Along the lower edge of the question's box. */
+  questionFoot?: ReactNode;
+  /** Drawn on each answer's corners, over its edge: who picked it. Given: every answer is wrapped to carry them. */
+  optionMark?: (index: number) => ReactNode;
+
   /** Little height, whatever the width (a phone held sideways): the sizes of a small phone. */
   compact?: boolean;
 
@@ -179,6 +188,10 @@ export function PossessionQuestionPanel({
   onOpponentSplashComplete,
   onAnswer,
   answersOpen,
+  counterTone = 'blue',
+  timerSlot,
+  questionFoot,
+  optionMark,
   compact = false,
   partyMatchHeader,
 }: PossessionQuestionPanelProps) {
@@ -272,7 +285,7 @@ export function PossessionQuestionPanel({
   const stackedAnswers = isLongAnswerSet(question.options);
 
   const questionPillClass =
-    'flex items-center justify-center rounded-xl bg-brand-blue text-white';
+    `flex items-center justify-center rounded-xl text-white transition-colors ${counterTone === 'red' ? 'bg-tictactoe' : 'bg-brand-blue'}`;
   const timerPillClass = `flex shrink-0 items-center justify-center rounded-xl tabular-nums ${
     timerUrgent ? 'bg-brand-red text-play-ink' : 'bg-brand-blue text-white'
   }`;
@@ -294,7 +307,7 @@ export function PossessionQuestionPanel({
   const questionPill = (
     <div
       className={`${questionPillClass} py-1 text-center [overflow-wrap:anywhere] min-w-0 flex-1 px-3 ${compact ? 'min-h-[36px]' : 'min-h-[40px] sm:min-h-[52px] sm:px-5 md:min-h-[62px] lg:min-h-[72px]'} ${
-        partyMatchHeader || (counterContent && timeRemaining !== null) ? '' : 'px-5'
+        partyMatchHeader || (counterContent && (timeRemaining !== null || timerSlot)) ? '' : 'px-5'
       }`}
       style={{
         ...poppins,
@@ -308,10 +321,11 @@ export function PossessionQuestionPanel({
 
   // A null timeRemaining means "this mode has no clock" (training, promo) —
   // render no pill at all rather than a frozen 00.
-  const timerPill = timeRemaining === null ? null : (
+  // Beside a category (two lines) the clock is as tall as it, narrower on a phone, with large digits.
+  const timerSize = counterContent ? `self-stretch font-bold ${compact ? 'w-[64px]' : 'w-[56px] sm:w-[92px] md:w-[116px] lg:w-[136px]'}` : compact ? 'h-[36px] w-[64px]' : 'h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]';
+  const timerPill = timerSlot ? <div className={`grid shrink-0 ${timerSize}`}>{timerSlot}</div> : timeRemaining === null ? null : (
     <div
-      // Beside a category (two lines) the clock is as tall as it, narrower on a phone, with large digits.
-      className={`${timerPillClass} ${counterContent ? `self-stretch font-bold ${compact ? 'w-[64px]' : 'w-[56px] sm:w-[92px] md:w-[116px] lg:w-[136px]'}` : compact ? 'h-[36px] w-[64px]' : 'h-[40px] w-[64px] sm:h-[52px] sm:w-[92px] md:h-[62px] md:w-[116px] lg:h-[72px] lg:w-[136px]'}`}
+      className={`${timerPillClass} ${timerSize}`}
       style={{ ...poppins, fontSize: counterContent ? 'clamp(24px, 2.4vw, 32px)' : compact ? '14px' : 'clamp(14px, 2.2vw, 26px)' }}
       data-question-timer={timerUrgent ? 'urgent' : 'running'}
     >
@@ -411,6 +425,7 @@ export function PossessionQuestionPanel({
           >
             <p className="min-w-0 leading-snug [overflow-wrap:anywhere]">{footballText(question.prompt)}</p>
           </div>
+          {questionFoot}
 
           {/* +points floating splash — player on left, opponent on right.
               The data-splash-anchor attribute lets `usePossessionBarBattleFlights`
@@ -486,7 +501,7 @@ export function PossessionQuestionPanel({
             ? partyPicks.filter((pick) => pick.selectedIndex === i)
             : [];
 
-          return (
+          const button = (
             <motion.button
               key={`${question.id}-${i}`}
               type="button"
@@ -611,6 +626,14 @@ export function PossessionQuestionPanel({
                 </span>
               </motion.span>
             </motion.button>
+          );
+          if (!optionMark) return button;
+          // The marks sit on the answer's corners, half outside it: they never cover its text.
+          return (
+            <div key={`${question.id}-${i}`} className="relative grid min-w-0">
+              {button}
+              {optionMark(i)}
+            </div>
           );
         })}
       </div>

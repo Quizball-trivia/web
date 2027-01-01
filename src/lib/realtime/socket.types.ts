@@ -1326,6 +1326,16 @@ export interface RankResultPayload {
 }
 
 /** Zone match (Ranked 2.0 beta) queue: searching -> matched (the match itself arrives as room:found). */
+/**
+ * A rematch after `matchId`, from this player's seat: `open` (nobody has asked), `asked` (the rival has), `waiting` (this
+ * player has), `closed` (not any more, whatever the reason), `matched` (both did: `nextMatchId`).
+ */
+export interface ZoneMatchRematchPayload {
+  matchId: string;
+  state: 'open' | 'asked' | 'waiting' | 'closed' | 'matched';
+  nextMatchId?: string;
+}
+
 export interface ZoneMatchSearchStatePayload {
   state: 'idle' | 'searching' | 'matched';
   searchId: string | null;
@@ -2034,6 +2044,10 @@ export interface RoomFoundPayload {
   startedAt?: number;
 }
 
+/** `key`: the round of the category pick, or the question. An answer comes as right or wrong and its time (absent from older servers), never which option; a guess only as made. */
+export type RoomSignalSent = { kind: 'touch'; key: number; categoryId: string | null } | { kind: 'typing'; key: number };
+export type RoomSignal = RoomSignalSent | { kind: 'answered'; key: number; right?: boolean; ms?: number } | { kind: 'guessed'; key: number };
+
 /** Database time of the read behind a room:active / room:sitting_out answer (absent from older servers). */
 export interface RoomPointerMeta {
   asOf: number;
@@ -2138,6 +2152,8 @@ export interface ClientToServerEvents {
   'room:ready': (data: { matchId: string; locale?: string; games?: readonly string[] }) => void;
   'room:command': (data: { matchId: string; commandId: string; command: unknown }) => void;
   'room:resync': (data: { matchId: string; locale?: string; games?: readonly string[] }) => void;
+  /** What this player is doing right now, for the rival's screen (a 1v1 match): nothing is kept. */
+  'room:signal': (data: { matchId: string; signal: RoomSignalSent }) => void;
   'room:leave': (data: { matchId: string; commandId: string }) => void;
   /** A refused answer the player says was right (word games); stored for review, never answered. */
   'room:report': (data: { matchId: string; round: number; text: string }) => void;
@@ -2164,6 +2180,8 @@ export interface ClientToServerEvents {
   'zone:search_cancel': (data: { searchId: string; attemptId?: string }) => void;
   /** A searching screen that reconnected: where its search stands (answered with one zone:search_state). */
   'zone:search_sync': (data: { searchId?: string | null; attemptId?: string }) => void;
+  /** Full time of a queue match: can the same two play again (`look`), I want to (`ask`), I'm off (`leave`). */
+  'zone:rematch': (data: { matchId: string; action: 'look' | 'ask' | 'leave' }) => void;
   /** Guest "Play now" (public Tic Tac Toe page): immediate bot pairing, no queue, no rewards. */
   'grid:practice_bot_start': (data?: FootballGridSearchStartPayload) => void;
   'grid:search_cancel': (data: { searchId: string }) => void;
@@ -2525,6 +2543,7 @@ export interface ServerToClientEvents {
   'grid:search_state': (data: FootballGridSearchStatePayload) => void;
   'zone:search_state': (data: ZoneMatchSearchStatePayload) => void;
   'zone:queue_info': (data: { versions: number[] }) => void;
+  'zone:rematch': (data: ZoneMatchRematchPayload) => void;
   'duel:found': (data: DuelFoundPayload) => void;
   /** Sent on every connect: the player's live duel, or null (a remembered duel has ended). */
   'duel:active': (data: DuelFoundPayload | null) => void;
@@ -2537,6 +2556,8 @@ export interface ServerToClientEvents {
   /** Sent on every connect: the live match of this player's room that they no longer play in, or null. */
   'room:sitting_out': (data: RoomSittingOutPayload | null, meta?: RoomPointerMeta) => void;
   'room:state': (data: RoomStatePayload) => void;
+  /** What the rival is doing right now, ahead of the state (older servers send none). */
+  'room:signal': (data: { matchId: string; signal: RoomSignal }) => void;
   'room:search_state': (data: RoomSearchStatePayload) => void;
   'rank:preview': (data: RankPreviewPayload) => void;
   'rank:result': (data: RankResultPayload) => void;

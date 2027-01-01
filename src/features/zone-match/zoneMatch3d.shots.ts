@@ -372,6 +372,7 @@ export function boxShot(from: Possession, next: Possession, style: BoxShotStyle,
     end,
     ...(goal ? { beats: { contact: p.contact, arrival, celebrate: celebrateAt } } : {}),
     ...(isSave(style) ? { savedAt: decided } : {}),
+    cues: [[p.contact, 'kick'], [decided, goal ? 'goal' : isSave(style) ? 'save' : 'miss']],
     actor(side, t) {
       if (side === D) return t < end || goal ? p.keeper(t) : { kind: 'settle' };
       const run = p.runUp?.(t);

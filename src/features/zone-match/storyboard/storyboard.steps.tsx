@@ -11,7 +11,7 @@ import { DARK_ARTS } from '../dark-arts/scenes';
 import { MOMENTS } from '../dark-arts/moments';
 import { BIN_DAY } from '../zoneMatch3d.bin';
 import { LAB_ENTRIES } from '../zoneMatch.lab';
-import { DRAFT_BAN_MS, DRAFT_DEAL_MS, MCQ_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
+import { DRAFT_BAN_MS, DRAFT_DEAL_MS, MCQ_REVEAL_MS, NUMERIC_REVEAL_MS, OUTCOME_MS, SHOOTOUT_INTRO_MS, type MatchState } from '../zoneMatch.machine';
 import { MATCHDAY_MIX } from '../zoneMatch.tifos';
 import { MATCH_ROUNDS } from '../zoneMatch.rules';
 import type { MatchBuilder } from './storyboard.fixtures';
@@ -80,12 +80,15 @@ type Build = (b: MatchBuilder) => MatchBuilder;
 const openQuestion = (zone: 'own' | 'centre' | 'opponent' = 'centre', kickoff: 'player' | 'opponent' = 'player'): Build => (b) =>
   b.intro(kickoff).patch((s) => ({ possession: { attacker: s.possession.attacker, zone } })).pick();
 
-/** Both answer, the reveal (frame 0), then the result (frame at 3 s). */
+/** Nobody right: the extra question is up. */
+const oneMore: Build = (b) => b.wait(2500).answer('player', false).wait(800).answer('opponent', false).wait(MCQ_REVEAL_MS).advance();
+
+/** Both answer, the reveal (frame 0), then the result (frame at 3 s). Both wrong: about the extra question. */
 const outcome = (you: boolean, them: boolean, zone: 'own' | 'centre' | 'opponent' = 'centre', kickoff: 'player' | 'opponent' = 'player'): Build => (b) =>
-  openQuestion(zone, kickoff)(b).wait(2500).answer('player', you).wait(800).answer('opponent', them).wait(600).advance().start().wait(MCQ_REVEAL_MS).advance().snap();
+  (you || them ? openQuestion(zone, kickoff)(b) : oneMore(openQuestion(zone, kickoff)(b))).wait(2500).answer('player', you).wait(800).answer('opponent', them).start().wait(MCQ_REVEAL_MS).advance().snap();
 
 /** Both right → the number question. */
-const toNumber: Build = (b) => b.intro('player').patch({ deck: { player: [], opponent: [] } }).pick().wait(2500).answer('player', true).wait(800).answer('opponent', true).wait(600).advance().wait(MCQ_REVEAL_MS).advance();
+const toNumber: Build = (b) => b.intro('player').patch({ deck: { player: [], opponent: [] } }).pick().wait(2500).answer('player', true).wait(800).answer('opponent', true).wait(MCQ_REVEAL_MS).advance();
 
 /** Late in the match: round 9 of 10, your last attack, 1–2 down. */
 const lateMatch: Build = (b) => {
@@ -101,7 +104,7 @@ function kick(b: MatchBuilder, shooterRight: boolean, keeperRight: boolean, keep
   const keeper = shooter === 'player' ? 'opponent' : 'player';
   const [first, firstRight, second, secondRight] = keeperFirst ? [keeper, keeperRight, shooter, shooterRight] as const : [shooter, shooterRight, keeper, keeperRight] as const;
   // (After the reading time: an answer before it does not count.)
-  b.wait(2500).answer(first, firstRight).wait(1500).answer(second, secondRight).wait(600).advance();
+  b.wait(2500).answer(first, firstRight).wait(1500).answer(second, secondRight);
   if (frames) b.snap();
   b.wait(4200).advance();
   if (frames) b.snap();
@@ -173,7 +176,7 @@ const DRAFT: StoryStep[] = [
     caption: 'The clock runs out (at 2.5 s here) with you on one ban and the rival on none: nothing is banned for anybody by the clock — only the bans actually made are shown, and more categories go into the shuffle (the deal still hands out five each; the extra ones are left out).',
     render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').wait(1500).ban('player', 2).wait(DRAFT_BAN_MS - 4000).start().wait(2500).advance().snap()} />, loop: 6000 },
   { id: 'draft-deal', chapter: '4', title: 'Draft · shuffle and deal', status: 'live', file: F.draft, dual: true,
-    caption: 'The banned cards drop to a row of grey chips; the ten left gather into one deck (0.7 s), the deck riffles twice (1.3 s), then a card leaves it every 0.26 s — yours, theirs, yours… — and flies into the next slot of its hand with a yellow burst. 5.2 s in all (DRAFT_DEAL_MS), timed on the server\'s clock, so both players see the same card land at the same moment. With fewer than four different bans the cards the deal has no room for stay in the middle, greyed, "Left out".',
+    caption: 'The banned cards drop to a row of grey chips; the ten left gather into one deck (0.5 s), the deck riffles twice (0.8 s), then a card leaves it every 0.26 s — yours, theirs, yours… — and flies into the next slot of its hand with a yellow burst. 5.2 s in all (DRAFT_DEAL_MS), timed on the server\'s clock, so both players see the same card land at the same moment. With fewer than four different bans the cards the deal has no room for stay in the middle, greyed, "Left out".',
     render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().start()} />, loop: 6500 },
   { id: 'draft-done', chapter: '4', title: 'Draft · dealt', status: 'live', file: F.draft, dual: true,
     caption: 'The tenth card has landed: both rows full, "Categories dealt"; the categories reveal follows.',
@@ -191,9 +194,6 @@ const INTRO: StoryStep[] = [
     caption: 'Season 3: the showdown is 5 s (SHOWDOWN_MS, owner 2026-12-21) and the gate\'s own scene plays it — one mounted 3D stadium from the first paint to here: floodlights flare, the camera swoops, the "???" flips into the opponent (name, avatar, rank points, form), then at 1.1 s both figures move in big, side by side on desktop and phone, with the VS burst. The draft then fades in under it (0.5 s). Flag off: the old ShowdownScreen for the same 5 s.',
     render: room({ build: (b) => b.intro('player', 'showdown').start() }), loop: 6500 },
   ...DRAFT,
-  { id: 'categories-chosen', chapter: '4', title: 'Categories reveal · chosen by each player', status: 'live', file: F.categories, dual: true,
-    caption: 'After the draft: each side\'s dealt five flip in under "5 each · one per attack"; then the coin toss. Each seat sees its five on the left.',
-    render: (as) => <PoolRoomScene as={as} build={(b) => b.draftIntro('player').bans().drafted().start()} />, loop: 7000 },
   { id: 'categories', chapter: '4', title: 'Categories reveal · random deal (small pool)', status: 'live', file: F.categories, dual: true,
     caption: 'Only when the pool has fewer than 12 draftable categories (30+ questions each), or a version-2 match: five random categories each flip in (5 s), "Dealing…".',
     render: (as) => <PoolRoomScene as={as} build={(b) => b.intro('player', 'categories').start()} />, loop: 7000 },
@@ -202,10 +202,10 @@ const INTRO: StoryStep[] = [
     render: room({ build: (b) => b.intro('player', 'lineup').start() }), loop: 9500 },
   { id: 'coin-you', chapter: '4', title: 'Coin toss · you kick off', status: 'live', file: F.coin, dual: true,
     caption: 'Both seats tap Flip at 1 s. Both coins land heads (your side): "You kick off" here, "Tano Nube kicks off" on theirs — the same face on both screens.',
-    render: room({ build: (b) => b.intro('player', 'lineup').start() }), loop: 9500, clicks: [{ at: 1000, target: '[data-zm-coin-flip]' }] },
+    render: room({ build: (b) => b.intro('player', 'lineup').start() }), loop: 9500 },
   { id: 'coin-them', chapter: '4', title: 'Coin toss · they kick off', status: 'live', file: F.coin, dual: true,
     caption: 'The other result: both coins land tails (the rival\'s side) and the rival kicks off (Flip tapped at 1 s).',
-    render: room({ build: (b) => b.intro('opponent', 'lineup').start() }), loop: 9500, clicks: [{ at: 1000, target: '[data-zm-coin-flip]' }] },
+    render: room({ build: (b) => b.intro('opponent', 'lineup').start() }), loop: 9500 },
 ];
 
 /** Every Dark Art on the real match screen: a shot goes in, and the scorer has this one equipped. */
@@ -254,9 +254,12 @@ const FLOW: StoryStep[] = [
   { id: 'second-ball-room', chapter: '5', title: 'Second Ball · wrong at once → retry', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
     caption: 'With Second Ball in play the first wrong tap shakes red at once ("Second Ball · wrong · one more try") and stays struck; the retry (right here, at 2.6 s) locks with its own ✓. The rival\'s view does not change. Second Ball is only available in the legacy playstyle mode.',
     render: room({ build: (b) => openQuestion()(b).patch((s) => ({ played: { ...s.played, player: ['second-ball'] } })).wait(1500).start().wait(1000).answer('player', false).snap().wait(1600).answer('player', true).snap() }), loop: 7000 },
-  { id: 'they-answered', chapter: '5', title: 'Opponent answered first', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
-    caption: 'They lock first: you see "answered" by their name, the rival\'s side sees their own locked pick.',
-    render: room({ build: (b) => openQuestion()(b).wait(2000).answer('opponent', false).start(), freezeAt: 0 }) },
+  { id: 'they-answered', chapter: '5', title: 'Opponent answered first · wrong', status: 'live', file: `${F.stage} (McqPanel) + RivalResultPop.tsx`, dual: true,
+    caption: 'While you think, their answer shows the moment they tap (owner 2027-01-01): a red ✗ and their time pop over their player and settle on their name and their chip. Which option they tapped waits for the reveal.',
+    render: room({ build: (b) => openQuestion()(b).wait(3000).start().wait(1200).answer('opponent', false).snap() }), loop: 6000 },
+  { id: 'they-answered-right', chapter: '5', title: 'Opponent answered first · right', status: 'live', file: `${F.stage} (McqPanel) + RivalResultPop.tsx`, dual: true,
+    caption: 'The same with a green ✓: you need a right answer now.',
+    render: room({ build: (b) => openQuestion()(b).wait(3000).start().wait(1200).answer('opponent', true).snap() }), loop: 6000 },
   { id: 'out-advance', chapter: '5', title: 'Reveal → you right, they wrong · advance', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
     caption: 'Reveal (3 s: both picks shown), then the result: the attacker dribbles past and moves one zone forward; the reason arrow along the pitch.',
     render: room({ build: outcome(true, false) }), loop: 9000 },
@@ -276,8 +279,11 @@ const FLOW: StoryStep[] = [
   { id: 'out-stolen-goal', chapter: '5', title: 'Steal near your goal · stolen goal', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'Attacking from your own half, you miss and they are right: they steal it and score at once (6 s).',
     render: room({ build: outcome(false, true, 'own') }), loop: 12000 },
-  { id: 'out-both-wrong', chapter: '5', title: 'Both wrong · loose ball', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
-    caption: 'Nobody right: the ball squirts loose and changes hands where it was lost.',
+  { id: 'one-more', chapter: '5', title: 'Both wrong → one more question', status: 'live', file: `${F.stage} (McqPanel)`, dual: true,
+    caption: 'Nobody right (owner 2027-01-01): "Nobody got it! One more question", a new one from the same category with the ball where it was. Here you get it.',
+    render: room({ build: (b) => openQuestion()(b).wait(2500).answer('player', false).start().wait(800).answer('opponent', false).snap().wait(MCQ_REVEAL_MS).advance().snap().wait(3500).answer('opponent', false).snap().wait(900).answer('player', true).snap().wait(MCQ_REVEAL_MS).advance().snap() }), loop: 13000 },
+  { id: 'out-both-wrong', chapter: '5', title: 'Both wrong twice · loose ball', status: 'live', file: `${F.stage} (ResultOverlay)`, dual: true,
+    caption: 'Nobody right about the extra question either: the ball squirts loose and changes hands where it was lost.',
     render: room({ build: outcome(false, false) }), loop: 9000 },
   { id: 'out-shot-stopped', chapter: '5', title: 'Shot · you wrong, they right · stopped', status: 'live', file: `${F.stage} · ZoneMatch3D`, dual: true,
     caption: 'Your shot, but the keeper is right and you are not: they win it and break.',
@@ -288,9 +294,12 @@ const FLOW: StoryStep[] = [
   { id: 'number-open', chapter: '5', title: 'Both right → number question', status: 'live', file: `${F.stage} (NumericPanel)`, dual: true,
     caption: 'Both right: bullet time, a number question (15 s), closest guess wins. You type 85 at 2.5 s, they 70 at 4 s.',
     render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).snap(), freezeAt: 2000 }) },
+  { id: 'number-none', chapter: '5', title: 'Number reveal · nobody answered', status: 'live', file: F.sky, dual: true,
+    caption: 'No ball for either: the plates say so, whole in every language on a narrow phone.',
+    render: room({ build: (b) => toNumber(b).wait(20_000).advance().start().wait(NUMERIC_REVEAL_MS) }), loop: 9000 },
   { id: 'number-sky', chapter: '5', title: 'Number reveal · sky shot', status: 'live', file: F.sky, dual: true,
     caption: 'Both kick a ball up the number scale; the closer one wins the duel, then the result (here you were closer: advance).',
-    render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).wait(600).advance().snap().wait(6000).advance().snap() }), loop: 17000 },
+    render: room({ build: (b) => toNumber(b).start().wait(2500).guess('player', 85).snap().wait(1500).guess('opponent', 70).snap().wait(NUMERIC_REVEAL_MS).advance().snap() }), loop: 17000 },
   { id: 'hud-late', chapter: '5', title: 'HUD · score, round, attacks left', status: 'live', file: `${F.hand} (AttackCounter) · PossessionMatchViewport`, dual: true,
     caption: 'Round 9 of 10, 1–2: balls under each score count the attacks left; yours says "Last attack". No half-time — one continuous 10-round match.',
     render: room({ build: (b) => lateMatch(b).start(), freezeAt: 1500 }) },
@@ -364,7 +373,7 @@ const CROWD: StoryStep[] = [
     render: crowd({ build: (b) => openQuestion('opponent')(b).start(), freezeAt: 9000 }), loop: 12000 },
   { id: 'crowd-streak', chapter: '5c', title: '3 right in a row · thunderclap', status: 'prototype', file: CROWD_FILE, dual: true,
     caption: "Your third right answer in a row (6th, 9th…): at the reveal your end does the Viking thunderclap (arms up on the beat, 3.4 s). Same for the rival's end on their streak.",
-    render: crowd({ build: (b) => b.intro('player').patch({ answerLog: { player: ['correct', 'correct'], opponent: ['wrong', 'correct'] } }).patch((s) => ({ possession: { attacker: s.possession.attacker, zone: 'centre' } })).pick().wait(2500).start().wait(1500).answer('player', true).wait(800).answer('opponent', false).wait(600).advance().snap().wait(MCQ_REVEAL_MS).advance().snap() }), loop: 12000 },
+    render: crowd({ build: (b) => b.intro('player').patch({ answerLog: { player: ['correct', 'correct'], opponent: ['wrong', 'correct'] } }).patch((s) => ({ possession: { attacker: s.possession.attacker, zone: 'centre' } })).pick().wait(2500).start().wait(1500).answer('player', true).wait(800).answer('opponent', false).snap().wait(MCQ_REVEAL_MS).advance().snap() }), loop: 12000 },
   { id: 'crowd-jeer', chapter: '5c', title: 'Card against you · whistles', status: 'prototype', file: CROWD_FILE, dual: true,
     caption: "The rival plays a card (50/50 here, at 1.5 s): your end whistles — fingers in mouths, fists shaken (2.6 s). Visual only, no sound yet.",
     render: crowd({ build: (b) => openQuestion()(b).wait(1500).start().wait(1500).live('opponent', 'fifty-fifty').snap(), freezeAt: 6000 }), loop: 8000 },

@@ -30,11 +30,11 @@ describe("the step clock", () => {
 
 it("the number question says the other side has locked in while their guess stays hidden", () => {
   const numeric = { key: 1, startedAt: 0, deadline: 15_000, result: null, question: { id: "n", prompt: { en: "How many?" }, unit: { en: "" }, value: 0, step: 1, precision: 0 }, guesses: { player: { value: null, lockedAtMs: null }, opponent: { value: null, lockedAtMs: 900 } } } as never;
-  const panel = (guessed: boolean) => <NumericPanel numeric={numeric} dark={false} opponentName="Rival" opponentGuessed={guessed} onGuess={vi.fn()} />;
+  const panel = (guessed: boolean) => <NumericPanel numeric={numeric} dark={false} seats={{ player: { name: "Me", avatarCustomization: null }, opponent: { name: "Rival", avatarCustomization: null } }} opponentGuessed={guessed} onGuess={vi.fn()} />;
   const { rerender } = render(panel(false));
-  expect(screen.getByText(/thinking/i)).toBeTruthy();
+  expect(screen.getAllByText(/thinking/i)).toHaveLength(2);
   rerender(panel(true));
-  expect(screen.queryByText(/thinking/i)).toBeNull();
+  expect(screen.getAllByText(/thinking/i)).toHaveLength(1);
 });
 
 describe("the penalties' countdown", () => {

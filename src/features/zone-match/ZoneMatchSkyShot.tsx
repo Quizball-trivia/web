@@ -29,18 +29,20 @@ const INK = '#0E1E27';
 const WIN_GREEN = '#4BC81E';
 /** Room kept at the screen edge for a value pill. */
 const PILL_ROOM = 104;
+/** The widest "no answer" plate; a longer one takes two lines. */
+const NO_ANSWER_ROOM = 148;
 /** The pill's own padding and border, both sides together. */
 const PILL_EDGES = 24;
 /** A winner's line longer than this is set smaller on a phone, so it wraps as little as possible. */
 const LONG_LINE = 26;
 
 /** Seconds: the slowest ball's climb (the highest guess); lower guesses take less, as if kicked softer. */
-const CLIMB_S = 2.3;
-const CLIMB_MIN_S = 0.7;
+const CLIMB_S = 1.45;
+const CLIMB_MIN_S = 0.5;
 /** After the last ball stops: the distances, then the winner's burst, then the verdict. */
-const GAPS_AFTER = 0.25;
-const WINNER_AFTER = 0.75;
-const VERDICT_AFTER = 1.15;
+const GAPS_AFTER = 0.15;
+const WINNER_AFTER = 0.45;
+const VERDICT_AFTER = 0.7;
 
 const REASON_KEY = {
   closer: 'numericDraft.reasonCloser',
@@ -57,9 +59,26 @@ interface Lanes {
   launch: number;
 }
 
+/** How many times further out than the rest a guess is drawn at the most. */
+const FAR_OUT = 5;
+
+/**
+ * Where a guess is drawn: a wildly wrong one stops at the edge of a scale the other values can still be read on (its
+ * label keeps the real number).
+ */
+export function shownGuess(result: Pick<Result, 'answer' | 'guesses'>, side: DuelSide, precision: number): number | null {
+  const guess = result.guesses[side];
+  if (guess === null) return null;
+  const { answer } = result;
+  const theirs = result.guesses[side === 'player' ? 'opponent' : 'player'];
+  const rest = Math.max(theirs === null ? Math.abs(answer) * 0.25 : Math.abs(theirs - answer), Math.abs(answer) * 0.04, 10 ** -precision * 4);
+  const far = rest * FAR_OUT;
+  return Math.min(answer + far, Math.max(answer - far, guess));
+}
+
 /** The scale: the value at the launch height and at the top of the sky, and its tick step. */
 export function skyScale(result: Pick<Result, 'answer' | 'guesses'>, precision: number): { bottom: number; top: number; step: number } {
-  const values = [result.answer, ...SIDES.map((side) => result.guesses[side]).filter((v): v is number => v !== null)];
+  const values = [result.answer, ...SIDES.map((side) => shownGuess(result, side, precision)).filter((v): v is number => v !== null)];
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const span = Math.max(hi - lo, Math.abs(result.answer) * 0.04, 10 ** -precision * 4, 1e-9);
@@ -79,7 +98,7 @@ function niceStep(raw: number): number {
 /** Seconds each ball climbs: the higher it goes, the longer (and harder) the kick; no guess, no ball. */
 function climbSeconds(result: Pick<Result, 'answer' | 'guesses'>, precision: number): Record<DuelSide, number> {
   const { bottom } = skyScale(result, precision);
-  const height = (side: DuelSide) => (result.guesses[side] ?? bottom) - bottom;
+  const height = (side: DuelSide) => (shownGuess(result, side, precision) ?? bottom) - bottom;
   const highest = Math.max(...SIDES.map(height), 1e-9);
   const climb = (side: DuelSide) => (result.guesses[side] === null ? 0 : CLIMB_MIN_S + (CLIMB_S - CLIMB_MIN_S) * Math.sqrt(height(side) / highest));
   return { player: climb('player'), opponent: climb('opponent') };
@@ -172,10 +191,12 @@ export function SkyShot({
       const guess = result.guesses[side];
       const duration = climbs[side];
       const k = guess === null ? 0 : clamp01((t - SKY_KICK_AT) / duration);
-      const value = guess === null ? scale.bottom : scale.bottom + (guess - scale.bottom) * decelerate(k);
-      return [side, { guess, k, value, landed: guess !== null && k >= 1 }];
+      const drawn = shownGuess(result, side, precision);
+      const value = drawn === null ? scale.bottom : scale.bottom + (drawn - scale.bottom) * decelerate(k);
+      const counted = guess === null ? scale.bottom : scale.bottom + (guess - scale.bottom) * decelerate(k);
+      return [side, { guess, k, value, counted, far: guess !== drawn, landed: guess !== null && k >= 1 }];
     }),
-  ) as Record<DuelSide, { guess: number | null; k: number; value: number; landed: boolean }>;
+  ) as Record<DuelSide, { guess: number | null; k: number; /** Where the ball is on the scale. */ value: number; /** The number on its label. */ counted: number; /** Off the scale. */ far: boolean; landed: boolean }>;
   const allLanded = landedAt(climbs);
   const showGaps = t >= allLanded + GAPS_AFTER;
   const showWinner = t >= allLanded + WINNER_AFTER;
@@ -183,7 +204,7 @@ export function SkyShot({
   // The answer line flares as a ball flies through it.
   const flare = SIDES.some((side) => {
     const f = flights[side];
-    return f.guess !== null && f.guess > result.answer && Math.abs(f.value - result.answer) < (scale.top - scale.bottom) * 0.05 && f.k < 1;
+    return f.guess !== null && f.guess > result.answer && !f.landed && Math.abs(f.value - result.answer) < (scale.top - scale.bottom) * 0.05 && f.k < 1;
   });
 
   const left = Math.min(lanes.x.player, lanes.x.opponent);
@@ -277,7 +298,11 @@ export function SkyShot({
           const diff = result.diffs[side];
           // The pills sit beside the ball, on the outside, kept on screen (PILL_ROOM for the widest number).
           const nameRoom = Math.max(PILL_ROOM, side === 'player' ? x - 26 : window.innerWidth - x - 26) - PILL_EDGES - 8;
-          const pillStyle = side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
+          // Without a guess there is no ball to stand beside: over the player, each on their own half of the screen.
+          const half = window.innerWidth / 2;
+          const plate = Math.min(half - 9, NO_ANSWER_ROOM);
+          const plateX = side === 'player' ? Math.min(x, half - 3 - plate / 2) : Math.max(x, half + 3 + plate / 2);
+          const pillStyle = f.guess === null ? { left: plateX, width: 'max-content', maxWidth: plate, transform: 'translate(-50%, -50%)' } : side === 'player' ? { right: Math.min(window.innerWidth - x + 26, window.innerWidth - PILL_ROOM) } : { left: Math.min(x + 26, window.innerWidth - PILL_ROOM) };
           return (
             <div key={side} data-zm-sky-ball={side} data-zm-sky-value={f.landed ? f.guess : undefined}>
               {/* Launch puff at the boot. */}
@@ -308,6 +333,10 @@ export function SkyShot({
                     filter: 'blur(1px)',
                   }}
                 />
+              )}
+              {/* Further out than the scale goes: a break across the trail. */}
+              {f.far && f.landed && (
+                <span className="absolute h-[14px] w-7 -translate-x-1/2 -skew-y-12 border-y-[3px] border-white bg-surface-page" style={{ left: x, top: f.guess !== null && f.guess < result.answer ? y - 44 : y + 30 }} data-zm-sky-far={side} />
               )}
               {/* The gap to the answer, once both have landed. */}
               {showGaps && f.guess !== null && diff !== null && (
@@ -370,7 +399,7 @@ export function SkyShot({
               {/* Who, and the number running up as it flies (nothing before the kick: no spoilers). */}
               {(launched || f.guess === null) && (
                 <div
-                  className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums"
+                  className={cn('absolute rounded-full border-2 px-2.5 py-0.5 text-center tabular-nums', f.guess !== null && '-translate-y-1/2 whitespace-nowrap')}
                   style={{
                     ...poppins,
                     ...pillStyle,
@@ -382,7 +411,7 @@ export function SkyShot({
                   }}
                 >
                   <div className="mx-auto truncate text-xs leading-tight opacity-80" style={{ maxWidth: nameRoom }} dir="auto" data-zm-sky-name>{side === 'player' ? c.common.you : opponentName}</div>
-                  <div className="text-base leading-tight sm:text-lg">{f.guess === null ? c.sky.noAnswer : fmt(f.value)}</div>
+                  <div className={cn('leading-tight sm:text-lg', f.guess === null ? 'text-sm' : 'text-base')}>{f.guess === null ? c.sky.noAnswer : fmt(f.counted)}</div>
                 </div>
               )}
               {won && (
@@ -390,8 +419,9 @@ export function SkyShot({
                   className="absolute whitespace-nowrap rounded-lg px-2.5 py-1 text-sm text-white"
                   style={{
                     ...poppins,
-                    left: x,
-                    top: y - 58,
+                    left: f.guess === null ? plateX : x,
+                    // (Clear of the plate, which stands over the player when there is no ball.)
+                    top: f.guess === null ? lanes.launch - 86 : y - 58,
                     background: WIN_GREEN,
                     transform: `translateX(-50%) rotate(-8deg) scale(${Math.min(1, 0.4 + (t - allLanded - WINNER_AFTER) * 4)})`,
                   }}
