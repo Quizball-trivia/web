@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { ShowLocale } from '../show.types';
-import { clipRunMs, type ShowClip } from './showLive.adapter';
+import { CLIP_LOAD_MS, clipRunMs, type ShowClip } from './showLive.adapter';
 
 const PLAYER_ORIGIN = 'https://www.youtube-nocookie.com';
 const ENDED = 0;
@@ -17,7 +17,9 @@ const POLL_MS = 250;
 /** A ready player that has not started with sound by now was refused it. */
 const SOUND_REFUSED_MS = 1_000;
 /** A clip that has not moved by now will not: show the answer rather than a black box. */
-const GIVE_UP_MS = 7_000;
+const GIVE_UP_MS = 5_000;
+/** A clip that started late still gets to its last word; the answer's own time (5 s on the server) covers it. */
+const LATE_MS = GIVE_UP_MS - CLIP_LOAD_MS;
 
 /** `onDone` runs once: when the clip ends, cannot be played, or its time is up. */
 export function ClipReveal({ clip, locale, soundOn, onSound, onDone }: {
@@ -43,7 +45,8 @@ export function ClipReveal({ clip, locale, soundOn, onSound, onDone }: {
     return () => window.clearTimeout(id);
   }, []);
 
-  const runMs = clipRunMs(clip);
+  // The clip's own end closes it; this is for a player that never says so.
+  const runMs = clipRunMs(clip) + LATE_MS;
   useEffect(() => {
     const id = window.setTimeout(() => done.current(), runMs);
     return () => window.clearTimeout(id);

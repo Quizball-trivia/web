@@ -25,7 +25,7 @@ export const WL_SHOW_KINDS: ReadonlySet<string> = new Set<WlShowKind>(['put_in_o
 export interface ShowClip { youtube?: string; url?: string; start: number; end: number }
 
 /** Server: WL_CLIP_LOAD_MS. The next question waits for the clip, this, and the answer's own time. */
-const CLIP_LOAD_MS = 2_500;
+export const CLIP_LOAD_MS = 2_500;
 export const clipRunMs = (clip: ShowClip) => (clip.end - clip.start) * 1000 + CLIP_LOAD_MS;
 
 /** The clip a reveal opens with. */

@@ -57,7 +57,7 @@ describe('a reveal that opens with a clip from the show', () => {
     expect(page.queryByText('მეორე')).toBeNull();
 
     play(view.container);
-    act(() => { vi.advanceTimersByTime(12_600); });
+    act(() => { vi.advanceTimersByTime(15_100); });
     expect(view.container.querySelector('iframe')).toBeNull();
     expect(green(page.getByText('მეორე'))).toBe(true);
     expect(view.container.textContent).toContain('190');
@@ -79,16 +79,27 @@ describe('a reveal that opens with a clip from the show', () => {
     view.rerender(stage(reveal, T + 20_500, 0, []));
     expect(view.container.textContent).not.toContain('12 კლუბი');
     play(view.container);
-    act(() => { vi.advanceTimersByTime(12_600); });
+    act(() => { vi.advanceTimersByTime(15_100); });
     expect(view.container.textContent).toContain('12 კლუბი');
   });
 
   it('does not leave a black box up when the clip never starts', () => {
     const reveal = { kind: 'reveal', attempt: mcq, reveal: revealOf(mcq, { correct_id: 'b', clip }), answer: null } as WlLiveScreen;
     const view = render(stage(reveal, T + 20_500, 100, [row(100)]));
-    act(() => { vi.advanceTimersByTime(6_900); });
+    act(() => { vi.advanceTimersByTime(4_900); });
     expect(view.container.querySelector('iframe')).not.toBeNull();
     act(() => { vi.advanceTimersByTime(200); });
+    expect(green(page.getByText('მეორე'))).toBe(true);
+  });
+
+  it('lets a clip that started late reach its end', () => {
+    const reveal = { kind: 'reveal', attempt: mcq, reveal: revealOf(mcq, { correct_id: 'b', clip }), answer: null } as WlLiveScreen;
+    const view = render(stage(reveal, T + 20_500, 100, [row(100)]));
+    act(() => { vi.advanceTimersByTime(4_000); });
+    play(view.container);
+    act(() => { vi.advanceTimersByTime(9_900); });
+    const source = view.container.querySelector('iframe')!.contentWindow;
+    act(() => { window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source, data: JSON.stringify({ event: 'onStateChange', info: 0 }) })); });
     expect(green(page.getByText('მეორე'))).toBe(true);
   });
 
@@ -99,7 +110,7 @@ describe('a reveal that opens with a clip from the show', () => {
     view.rerender(stage(reveal, T + 20_500, 90, []));
     play(view.container);
     expect(view.container.textContent).not.toContain('12 კლუბი');
-    act(() => { vi.advanceTimersByTime(12_600); });
+    act(() => { vi.advanceTimersByTime(15_100); });
     expect(view.container.textContent).toContain('12 კლუბი');
   });
 
@@ -109,7 +120,7 @@ describe('a reveal that opens with a clip from the show', () => {
     expect(view.container.querySelector('iframe')).not.toBeNull();
     expect(view.container.textContent).not.toContain('190');
     play(view.container);
-    act(() => { vi.advanceTimersByTime(12_600); });
+    act(() => { vi.advanceTimersByTime(15_100); });
     expect(view.container.textContent).toContain('190');
   });
 
