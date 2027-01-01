@@ -8,14 +8,14 @@ import { findDemoMode } from "@/features/demos/demoModes";
 import { isFifaSlug } from "@/features/fifa-universe/registry";
 
 // Each engine is a file of its own: a visitor who plays one round downloads that one, without the other games or their questions.
-const wait = { ssr: false, loading: () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" /> };
-const CoinSampleView = dynamic(() => import("@/features/coin-samples/CoinSampleView").then((m) => m.CoinSampleView), wait);
-const DemoDailyChallenge = dynamic(() => import("@/features/demos/DemoDailyChallenge").then((m) => m.DemoDailyChallenge), wait);
-const DemoTraining = dynamic(() => import("@/features/demos/DemoTraining").then((m) => m.DemoTraining), wait);
-const DemoAuctionTraining = dynamic(() => import("@/features/demos/DemoAuctionTraining").then((m) => m.DemoAuctionTraining), wait);
-const DemoGridTraining = dynamic(() => import("@/features/demos/DemoGridTraining").then((m) => m.DemoGridTraining), wait);
-const FifaUniverseMode = dynamic(() => import("@/features/fifa-universe/FifaUniverseMode").then((m) => m.FifaUniverseMode), wait);
-const DemoPrototypes = dynamic(() => import("@/features/demos/DemoPrototypes").then((m) => m.DemoPrototypes), wait);
+const Wait = () => <div className="m-6 h-40 animate-pulse rounded-2xl bg-line/30" />;
+const CoinSampleView = dynamic(() => import("@/features/coin-samples/CoinSampleView").then((m) => m.CoinSampleView), { ssr: false, loading: Wait });
+const DemoDailyChallenge = dynamic(() => import("@/features/demos/DemoDailyChallenge").then((m) => m.DemoDailyChallenge), { ssr: false, loading: Wait });
+const DemoTraining = dynamic(() => import("@/features/demos/DemoTraining").then((m) => m.DemoTraining), { ssr: false, loading: Wait });
+const DemoAuctionTraining = dynamic(() => import("@/features/demos/DemoAuctionTraining").then((m) => m.DemoAuctionTraining), { ssr: false, loading: Wait });
+const DemoGridTraining = dynamic(() => import("@/features/demos/DemoGridTraining").then((m) => m.DemoGridTraining), { ssr: false, loading: Wait });
+const FifaUniverseMode = dynamic(() => import("@/features/fifa-universe/FifaUniverseMode").then((m) => m.FifaUniverseMode), { ssr: false, loading: Wait });
+const DemoPrototypes = dynamic(() => import("@/features/demos/DemoPrototypes").then((m) => m.DemoPrototypes), { ssr: false, loading: Wait });
 
 const COIN_SAMPLE_SLUGS: Record<string, CoinSampleGame> = { "mini-trivia-mines": "trivia_mines", "mini-final-third": "free_kicks", "mini-road-to-goal": "road_to_goal", "mini-squad-spin": "squad_spin" };
 

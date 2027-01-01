@@ -12,6 +12,7 @@ vi.mock("@/features/mini-games/lib/crowdAudio", async (importOriginal) => {
 });
 
 const { CoinSampleView } = await import("../CoinSampleView");
+await import("../data/sampleQuestions");
 
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
 
