@@ -199,7 +199,8 @@ function GgtBoardReplay({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [timeline]);
-  const anim = Math.min(t, timeline.duration);
+  // On past the end: they celebrate until it begins again.
+  const anim = t;
   return (
     <div
       className="w-full overflow-hidden rounded-2xl bg-black"
@@ -906,7 +907,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
     let raf = 0;
     const tick = () => {
       const elapsed = (performance.now() - startedAt) / 1000;
-      if (elapsed >= duration) {
+      if (elapsed >= duration + LOOP_HOLD) {
         setBoardReplaying(false);
         return;
       }
@@ -921,13 +922,13 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
   }, [session?.session_id, showVideo]);
 
   /** Animation position: loop the replay while watching; freeze at full when
-   *  revealed. The score clock (time) is monotonic — only the drawing loops. */
+   *  revealed, with everybody celebrating. The score clock (time) is monotonic — only the drawing loops. */
   const animTime =
     phase === 'watch' && duration > 0
-      ? Math.min(time % (duration + LOOP_HOLD), duration)
+      ? time % (duration + LOOP_HOLD)
       : boardReplaying
-        ? Math.min(replayT, duration)
-        : duration;
+        ? replayT
+        : duration + LOOP_HOLD / 2;
   const goalFlash = boardReplaying
     ? duration > 0 && animTime >= duration - 0.05
     : phase !== 'watch' || (duration > 0 && animTime >= duration - 0.05);

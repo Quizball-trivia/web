@@ -255,7 +255,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-1.5 font-poppins text-xs font-bold">
-        {(['carry', 'run', 'pass', 'shot'] as const).map((kind) => (
+        {(['carry', 'pass', 'shot'] as const).map((kind) => (
           <span
             key={kind}
             className="flex items-center gap-1.5 rounded-full px-2.5 py-1"

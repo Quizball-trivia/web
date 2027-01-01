@@ -1,4 +1,5 @@
 import { useLocale } from "@/contexts/LocaleContext";
+import type { ClueNames } from "./DetectivePaper";
 import { toPartnerLocale, type PartnerLocale } from "../../partnerCopy";
 
 interface CardDetectiveCopy {
@@ -10,14 +11,14 @@ interface CardDetectiveCopy {
   quitBody: string;
   send: string;
   tryAgain: string;
-  dealHint: string;
   somethingWrong: string;
   noPlaysLeft: string;
   pointsTotal: (n: number) => string;
   cardPoints: (n: number) => string;
-  correctNow: (n: number) => string;
-  solvedFor: (n: number) => string;
   wrongGuess: (name: string, cost: number) => string;
+  namePlayer: string;
+  giveUp: string;
+  clues: ClueNames;
 }
 
 // Rules text mirrors contract v1.2 §7.3.
@@ -36,14 +37,14 @@ const COPY: Record<PartnerLocale, CardDetectiveCopy> = {
     quitBody: "The game ends now with the points you have earned so far.",
     send: "Send",
     tryAgain: "Try again",
-    dealHint: "Open clues on the card and name the player: fewer clues, more points",
     somethingWrong: "Something went wrong — try again",
     noPlaysLeft: "No plays left today",
     pointsTotal: (n) => `${n} pts`,
     cardPoints: (n) => `Card: ${n} pts`,
-    correctNow: (n) => `Correct now = ${n} pts`,
-    solvedFor: (n) => `Solved · +${n}`,
     wrongGuess: (name, cost) => `Not ${name} · −${cost} pts`,
+    namePlayer: "Name the player",
+    giveUp: "Skip this card",
+    clues: { rating: "OVR", position: "Position", nation: "Nation", league: "League", club: "Club", buy: (clue, cost) => `Open ${clue} for ${cost} points` },
   },
   ka: {
     title: "FIFA ბარათის დეტექტივი",
@@ -59,14 +60,14 @@ const COPY: Record<PartnerLocale, CardDetectiveCopy> = {
     quitBody: "თამაში ახლა დასრულდება იმ ქულებით, რაც უკვე დააგროვე.",
     send: "გაგზავნა",
     tryAgain: "თავიდან ცდა",
-    dealHint: "გახსენი მინიშნებები ბარათზე და გამოიცანი მოთამაშე: რაც ნაკლები მინიშნება, მით მეტი ქულა",
     somethingWrong: "რაღაც შეცდომა მოხდა — სცადე თავიდან",
     noPlaysLeft: "დღეს თამაშები აღარ დაგრჩა",
     pointsTotal: (n) => `${n} ქულა`,
     cardPoints: (n) => `ბარათი: ${n} ქულა`,
-    correctNow: (n) => `ახლა სწორი = ${n} ქულა`,
-    solvedFor: (n) => `გამოცნობილია · +${n}`,
     wrongGuess: (name, cost) => `არა ${name} · −${cost} ქულა`,
+    namePlayer: "დაასახელე მოთამაშე",
+    giveUp: "ბარათის გამოტოვება",
+    clues: { rating: "რეიტინგი", position: "პოზიცია", nation: "ქვეყანა", league: "ლიგა", club: "კლუბი", buy: (clue, cost) => `გახსენი ${clue}: ${cost} ქულა` },
   },
   ru: {
     title: "Детектив карточек FIFA",
@@ -82,14 +83,14 @@ const COPY: Record<PartnerLocale, CardDetectiveCopy> = {
     quitBody: "Игра закончится сейчас с уже набранными очками.",
     send: "Отправить",
     tryAgain: "Попробовать ещё раз",
-    dealHint: "Открывай подсказки на карточке и называй игрока: чем меньше подсказок, тем больше очков",
     somethingWrong: "Что-то пошло не так — попробуй ещё раз",
     noPlaysLeft: "На сегодня игры закончились",
     pointsTotal: (n) => `Очки: ${n}`,
     cardPoints: (n) => `Карточка: ${n}`,
-    correctNow: (n) => `Угадаешь сейчас: +${n}`,
-    solvedFor: (n) => `Угадано · +${n}`,
     wrongGuess: (name, cost) => `Не ${name} · −${cost}`,
+    namePlayer: "Назови игрока",
+    giveUp: "Пропустить карточку",
+    clues: { rating: "Рейтинг", position: "Позиция", nation: "Сборная", league: "Лига", club: "Клуб", buy: (clue, cost) => `Открыть: ${clue}, ${cost} очков` },
   },
 };
 

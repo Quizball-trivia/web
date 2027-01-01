@@ -22,6 +22,7 @@ vi.mock("@/lib/analytics/game-events", () => ({ markRankedQueueIntent: vi.fn() }
 vi.mock("@/lib/realtime/socket-client", () => ({
   getSocket: () => ({ on: vi.fn(), off: vi.fn(), emit: vi.fn(), connected: false }),
   setRealtimeTokenSource: vi.fn(),
+  disconnectSocket: vi.fn(),
 }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({
   usePartnerRealtimeStore: { getState: () => ({ setUserId: vi.fn() }) },
@@ -29,6 +30,8 @@ vi.mock("@/lib/realtime/realtime-principal", () => ({
 vi.mock("../../../PartnerSessionProvider", () => ({
   usePartnerSession: () => ({ state: { status: "ready", player: { displayName: "fc_player" } } }),
 }));
+
+vi.mock("next/dynamic", () => ({ default: () => ({ resumeMatchId }: { resumeMatchId: string | null }) => <div data-testid="kick-off" data-match={resumeMatchId ?? ""} /> }));
 
 import { PartnerRankedScreen } from "../PartnerRankedScreen";
 
@@ -127,5 +130,47 @@ describe("Partner ranked result", () => {
     expect(screen.getByTestId("partner-ranked-cancelled").textContent).toContain("Your play was returned.");
     expect(screen.queryByTestId("partner-result-points")).toBeNull();
     expect(onFinished).not.toHaveBeenCalled();
+  });
+});
+
+describe("Which game Freecroco's ranked card opens", () => {
+  const open = async (state: object) => {
+    const api = {
+      post: vi.fn().mockResolvedValue({ accessToken: "t", expiresAt: new Date(Date.now() + 300_000).toISOString(), userId: "u-self" }),
+      get: vi.fn().mockImplementation((path: string) => Promise.resolve(path === "state" ? { userId: "u-self", activePlay: null, ...state } : { playId: "p", matchId: "m-1", state: "playing", score: null })),
+    };
+    render(<PartnerRankedScreen gameId="ranked" api={api} onFinished={vi.fn()} onExit={vi.fn()} />);
+    await advance(0);
+    return screen.queryByTestId("kick-off")?.dataset.match ?? null;
+  };
+  const playing = { playId: "p", state: "playing" };
+
+  it("the old quiz from a server without Kick Off, and until the switch is on", async () => {
+    expect(await open({})).toBeNull();
+    cleanup();
+    expect(await open({ engine: "quiz" })).toBeNull();
+  });
+
+  it("Kick Off once it is on, back in the match that is going on", async () => {
+    expect(await open({ engine: "kick_off" })).toBe("");
+    cleanup();
+    expect(await open({ engine: "kick_off", activePlay: { ...playing, matchId: null, roomMatchId: "r-1" } })).toBe("r-1");
+  });
+
+  it("Resume of a match that has ended goes home instead of starting another", async () => {
+    window.history.pushState({}, "", "?resume=1");
+    const onExit = vi.fn();
+    const api = { post: vi.fn().mockResolvedValue({ accessToken: "t", expiresAt: new Date(Date.now() + 300_000).toISOString(), userId: "u-self" }), get: vi.fn().mockResolvedValue({ userId: "u-self", engine: "kick_off", activePlay: null }) };
+    render(<PartnerRankedScreen gameId="ranked" api={api} onFinished={vi.fn()} onExit={onExit} />);
+    await advance(0);
+    window.history.pushState({}, "", "?");
+    expect(onExit).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("kick-off")).toBeNull();
+  });
+
+  it("a match already going on is finished as what it began as, whatever the switch says now", async () => {
+    expect(await open({ engine: "kick_off", activePlay: { ...playing, matchId: "m-1", roomMatchId: null } })).toBeNull();
+    cleanup();
+    expect(await open({ engine: "quiz", activePlay: { ...playing, matchId: null, roomMatchId: "r-1" } })).toBe("r-1");
   });
 });
