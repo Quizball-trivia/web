@@ -1,14 +1,19 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { TrainingMatchScreen } from "@/features/training/TrainingMatchScreen";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { CategorySummary } from "@/lib/domain";
-import { getDemoGameQuestions } from "./data/demoQuestions";
+import { loadPracticeQuestions } from "@/features/coin-samples/practiceSets";
+import { sampleGameQuestions, takeFromBank } from "@/features/coin-samples/questionBank";
+import type { SampleQuestion } from "@/features/coin-samples/types";
+import { PracticeSet } from "./PracticeSet";
 import type { Locale } from "@/lib/i18n/messages";
 
-const TRAINING_QUESTION_COUNT = 12;
+/** Twelve questions of the match, then six penalties, none of them asked twice. */
+const MATCH = { easy: 6, medium: 4, hard: 2 };
+const PENALTIES = { easy: 4, medium: 2, hard: 0 };
 
 function demoBanCategories(locale: Locale): CategorySummary[] {
   const name = (en: string, ka: string) => (locale === "ka" ? ka : en);
@@ -25,10 +30,6 @@ export function DemoTraining({ backHref = "/demos", onExit }: { backHref?: strin
   const { locale, t } = useLocale();
   const embedded = Boolean(onExit);
 
-  const questions = useMemo(
-    () => getDemoGameQuestions(locale).slice(0, TRAINING_QUESTION_COUNT),
-    [locale],
-  );
   const banCategories = useMemo(() => demoBanCategories(locale), [locale]);
 
   const handleComplete = useCallback(() => {
@@ -45,11 +46,15 @@ export function DemoTraining({ backHref = "/demos", onExit }: { backHref?: strin
   );
 
   return (
-    <TrainingMatchScreen
-      onComplete={handleComplete}
-      banCategoriesFallback={banCategories}
-      questionsOverride={questions}
-      resultsCopy={resultsCopy}
-    />
+    <PracticeSet id="questions" load={loadPracticeQuestions} onExit={handleComplete}>
+      {(bank) => <PracticeMatch bank={bank} onComplete={handleComplete} banCategoriesFallback={banCategories} resultsCopy={resultsCopy} />}
+    </PracticeSet>
   );
+}
+
+function PracticeMatch({ bank, ...props }: { bank: readonly SampleQuestion[] } & Pick<ComponentProps<typeof TrainingMatchScreen>, "onComplete" | "banCategoriesFallback" | "resultsCopy">) {
+  const { locale } = useLocale();
+  const match = useMemo(() => sampleGameQuestions(takeFromBank(bank, MATCH), locale), [bank, locale]);
+  const penalties = useMemo(() => sampleGameQuestions(takeFromBank(bank, PENALTIES, MATCH), locale), [bank, locale]);
+  return <TrainingMatchScreen {...props} questionsOverride={match} penaltyQuestionsOverride={penalties} />;
 }

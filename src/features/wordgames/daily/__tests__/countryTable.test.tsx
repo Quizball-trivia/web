@@ -1,0 +1,49 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/stores/auth.store";
+import { smallTableLine, tableCountry } from "../countryTable";
+import { WordDailyLeaderboard } from "../WordDailyLeaderboard";
+import { sharedPlayerDailyGame } from "../wordDaily.games";
+import type { WordBoard } from "../wordDaily.api";
+
+vi.mock("../WordDailyLeaderboardRows", () => ({ WordDailyLeaderboardRows: ({ entries }: { entries: unknown[] }) => <p>rows {entries.length}</p> }));
+const row = (n: number) => ({ rank: n, userId: `u${n}`, username: `Zorq ${n}`, avatarUrl: null, avatarCustomization: null, country: null, tier: null, score: 10 - n });
+const words = { count: (n: number) => `${n} players`, empty: "nobody" };
+
+describe("a daily's table with a country", () => {
+  beforeEach(() => { useAuthStore.setState({ status: "authenticated", user: { id: "u2" } as never }); });
+
+  it("says nothing while the server names no country, nor for the world's day", () => {
+    for (const board of [{ players: 3, me: {} }, { players: 3, me: {}, country: "world", small: false }]) {
+      expect(tableCountry(board, "en")).toBe("");
+      expect(smallTableLine(board, "en", words)).toBeNull();
+    }
+    expect(tableCountry({ country: "uk" }, "en")).toBe("United Kingdom");
+  });
+
+  it("breaks over no code it does not know, and shows that table as ever", () => {
+    for (const country of ["arab", "nord", "zorq", "constructor", "x"]) {
+      expect(tableCountry({ country }, "en")).toBe("");
+      expect(smallTableLine({ country, small: true, players: 3, me: {} }, "en", words)).toBeNull();
+    }
+  });
+
+  it("is one line while few have played: alone, with others, and for who is not in it", () => {
+    const board = { country: "tr", small: true, me: {} as unknown };
+    expect(smallTableLine({ ...board, players: 1 }, "en", words)).toBe("Türkiye: only you so far");
+    expect(smallTableLine({ ...board, players: 5 }, "tr", words)).toBe("Türkiye: sen ve 4 kişi daha");
+    expect(smallTableLine({ ...board, players: 5, me: null }, "en", words)).toBe("Türkiye · 5 players");
+    expect(smallTableLine({ ...board, players: 0, me: null }, "en", words)).toBe("nobody");
+  });
+
+  it("Played for Both shows the line instead of rows, and the country on a full table", async () => {
+    const show = (board: Partial<WordBoard>) => render(<WordDailyLeaderboard game={sharedPlayerDailyGame("en")} locale="en" day="2026-12-31" load={async () => ({ day: "2026-12-31", players: 3, top: [row(1), row(2)] as never, me: row(2) as never, ...board })} />);
+    const small = show({ country: "tr", small: true });
+    await waitFor(() => expect(small.container.querySelector("[data-daily-small]")?.textContent).toBe("Türkiye: you and 2 more"));
+    expect(screen.queryByText(/^rows/)).toBeNull();
+    small.unmount();
+    show({ country: "tr", small: false, players: 30 });
+    await waitFor(() => expect(screen.getByText("rows 2")).toBeTruthy());
+    expect(screen.getByText("Türkiye · 30 players")).toBeTruthy();
+  });
+});

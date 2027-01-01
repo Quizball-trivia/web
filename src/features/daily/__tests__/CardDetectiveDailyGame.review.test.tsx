@@ -12,11 +12,11 @@ vi.mock("motion/react", async (importOriginal) => ({
 }));
 
 import { LocaleProvider } from "@/contexts/LocaleContext";
-import { buildDemoDailySession } from "@/features/demos/data/demoDailySessions";
+import { loadDemoDailySession } from "@/features/demos/data/demoDailySessions";
 import type { CardDetectiveSession } from "@/lib/domain/dailyChallenge";
 import { CardDetectiveDailyGame } from "../CardDetectiveDailyGame";
 
-const full = buildDemoDailySession("cardDetective", "en") as CardDetectiveSession;
+const full = await loadDemoDailySession("cardDetective", "en") as CardDetectiveSession;
 const session: CardDetectiveSession = { ...full, cards: full.cards.slice(0, 2), cardCount: 2 };
 
 async function dealt() {

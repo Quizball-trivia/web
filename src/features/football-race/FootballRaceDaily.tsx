@@ -7,6 +7,7 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { DuelAvatar, seatAvatar } from "@/features/duel/DuelAvatar";
 import { wordDailyCopy } from "@/features/wordgames/copy";
 import { useWordDaily } from "@/features/wordgames/daily/useWordDaily";
+import { useLinkedGame, useRunTable } from "@/features/wordgames/daily/useCountryDay";
 import { isLiveDay, puzzleNumber } from "@/features/wordgames/daily/wordDaily.logic";
 import { DailyEnd, WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/daily/WordDailyShell";
 import { poppins } from "@/features/wordgames/ui";
@@ -16,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { raceCopy } from "./race.copy";
 import { asNation, dailyShareLine, FOOTBALL_RACE_CALENDAR, footballRaceDailyApi, footballRaceDailyGame, loadRaceBoard, toDailyView, toDailyWording, type RaceDailyState, type RaceMove } from "./race.daily";
+import { tableCountry } from "@/features/wordgames/daily/countryTable";
+import type { Locale } from "@/lib/i18n/messages";
 import { l10n } from "./race.rules";
 import type { RaceView, RaceWording } from "./race.views";
 import { NationFlag } from "./RaceRoom";
@@ -44,7 +47,7 @@ function ResultCard({ state, view, wording, locale, number }: { state: RaceDaily
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · #{number}</p>
+        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · {`\u2066#${number}\u2069`}</p>
         <span className="relative">
           {view.seats[0].avatar && <DuelAvatar size="lg" customization={view.seats[0].avatar} />}
           <NationFlag nation={view.seats[0].nation} round className="absolute -bottom-1 -right-2 size-9 ring-2 ring-surface-page-alt" />
@@ -83,7 +86,7 @@ function BareResult({ state, locale, number }: { state: RaceDailyState; locale: 
   const line = dailyShareLine(state);
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · #{number}</p>
+      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · {`\u2066#${number}\u2069`}</p>
       <p className={cn("text-3xl font-black leading-tight", state.result === "won" ? "text-brand-yellow" : "text-white")} style={poppins} data-daily-final>
         {state.result === "won" ? copy.soloWon(state.picks) : copy.soloLostPlain}
       </p>
@@ -93,14 +96,15 @@ function BareResult({ state, locale, number }: { state: RaceDailyState; locale: 
 }
 
 /** Football Horserace's daily race on the shared daily screens (intro, archive, end, ranking). */
-export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, onDay }: {
-  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; onDay?: (day: string, newest: boolean) => void;
+export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
+  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean) => void;
 }) {
-  const game = footballRaceDailyGame(locale);
+  const game = useLinkedGame(useMemo(() => footballRaceDailyGame(locale), [locale]), initialDay, initialCountry);
   const copy = raceCopy(locale);
   const d = wordDailyCopy(locale);
-  const daily = useWordDaily<RaceDailyState, RaceMove>({ api: footballRaceDailyApi, calendar: FOOTBALL_RACE_CALENDAR, locale, initialDay, onDay, onEvent, resendLostAnswers: true });
+  const daily = useWordDaily<RaceDailyState, RaceMove>({ api: footballRaceDailyApi, calendar: FOOTBALL_RACE_CALENDAR, locale, initialDay, initialCountry, onDay, onEvent, resendLostAnswers: true });
   const { state, day, run } = daily;
+  const loadBoard = useRunTable(loadRaceBoard, run?.country, day);
   const avatar = usePlayerAvatar();
   // Picks already seen on this run; the one after them is on its reveal card until "Next". A run opened (or
   // reopened) shows no reveal: only a pick made here does.
@@ -133,7 +137,7 @@ export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, onDay }
 
   const exit = () => (onExit ? onExit() : daily.setView("intro"));
   const play = view && wording && day && state ? (choosing ? (
-    <ChooseNation view={view} nations={dayOrder} chosen={chosen} locale={locale} rivalTarget={state.rivalTarget} busy={busy}
+    <ChooseNation view={view} nations={dayOrder} chosen={chosen} locale={locale} rivalTarget={state.rivalTarget} hint={run?.country ? tableCountry(run, locale as Locale) : undefined} busy={busy}
       notice={daily.notice ? d.notices[daily.notice] : null} onExit={exit}
       onChoose={(nation) => run && setTapped({ run: run.run.id, nation })}
       onStart={() => { if (chosen && !busy) void daily.answer(chosen, { move: "choose" }); }} />
@@ -142,9 +146,9 @@ export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, onDay }
   )) : null;
   const number = day ? puzzleNumber(FOOTBALL_RACE_CALENDAR, day) : 0;
   const end = state?.done && day ? (
-    <DailyEnd report="football-race" game={game} locale={locale} day={day} shareText={`${copy.shareTitle(number)}\n${dailyShareLine(state)}`} guestOnPastBoard={daily.guestOnPastBoard}
+    <DailyEnd report="football-race" game={game} locale={locale} day={day} country={run?.country} shareText={`${copy.shareTitle(number)}\n${dailyShareLine(state)}`} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} lost={state.result !== "won"} onArchive={() => daily.setView("archive")} onExit={onExit}
-      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadRaceBoard} pointsLabel={copy.picksLabel} day={isLiveDay(FOOTBALL_RACE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
+      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} pointsLabel={copy.picksLabel} day={isLiveDay(FOOTBALL_RACE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       {view && wording ? <ResultCard state={state} view={{ ...view, phase: "over", reveal: null }} wording={wording} locale={locale} number={number} />
         : <BareResult state={state} locale={locale} number={number} />}
     </DailyEnd>

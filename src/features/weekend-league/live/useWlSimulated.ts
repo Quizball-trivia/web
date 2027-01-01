@@ -110,7 +110,7 @@ const QUESTIONS: SimQuestion[] = [
     },
     evaluation: {
       display_answer: i18n('Iker Montañés', 'იკერ მონტანიესი'),
-      accepted_answers: ['montañés', 'iker montañés', 'montanes', 'iker montanes', 'მონტანიესი'],
+      accepted_answers: ['montañés', 'iker montañés', 'montanes', 'iker montanes', 'მონტანიესი', 'იკერ მონტანიესი'],
     },
     points: 100,
   },
@@ -127,7 +127,7 @@ const QUESTIONS: SimQuestion[] = [
     },
     evaluation: {
       display_answer: i18n('Dante Ferrolo', 'დანტე ფეროლო'),
-      accepted_answers: ['ferrolo', 'dante ferrolo', 'ფეროლო'],
+      accepted_answers: ['ferrolo', 'dante ferrolo', 'ფეროლო', 'დანტე ფეროლო'],
     },
     points: 100,
   },

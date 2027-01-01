@@ -68,7 +68,7 @@ function TrainingMatchContent() {
 
 type TrainingMatchScreenProps = Pick<
   ComponentProps<typeof TrainingMatchProvider>,
-  "onComplete" | "banCategoriesOverride" | "banCategoriesFallback" | "questionsOverride" | "resultsCopy"
+  "onComplete" | "banCategoriesOverride" | "banCategoriesFallback" | "questionsOverride" | "penaltyQuestionsOverride" | "resultsCopy"
 >;
 
 export function TrainingMatchScreen({
@@ -76,6 +76,7 @@ export function TrainingMatchScreen({
   banCategoriesOverride,
   banCategoriesFallback,
   questionsOverride,
+  penaltyQuestionsOverride,
   resultsCopy,
 }: TrainingMatchScreenProps) {
   return (
@@ -84,6 +85,7 @@ export function TrainingMatchScreen({
       banCategoriesOverride={banCategoriesOverride}
       banCategoriesFallback={banCategoriesFallback}
       questionsOverride={questionsOverride}
+      penaltyQuestionsOverride={penaltyQuestionsOverride}
       resultsCopy={resultsCopy}
     >
       <TrainingMatchContent />
