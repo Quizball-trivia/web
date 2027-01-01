@@ -44,7 +44,7 @@ function ResultCard({ state, view, wording, locale, number }: { state: RaceDaily
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · #{number}</p>
+        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · {`\u2066#${number}\u2069`}</p>
         <span className="relative">
           {view.seats[0].avatar && <DuelAvatar size="lg" customization={view.seats[0].avatar} />}
           <NationFlag nation={view.seats[0].nation} round className="absolute -bottom-1 -right-2 size-9 ring-2 ring-surface-page-alt" />
@@ -83,7 +83,7 @@ function BareResult({ state, locale, number }: { state: RaceDailyState; locale: 
   const line = dailyShareLine(state);
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · #{number}</p>
+      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · {`\u2066#${number}\u2069`}</p>
       <p className={cn("text-3xl font-black leading-tight", state.result === "won" ? "text-brand-yellow" : "text-white")} style={poppins} data-daily-final>
         {state.result === "won" ? copy.soloWon(state.picks) : copy.soloLostPlain}
       </p>
