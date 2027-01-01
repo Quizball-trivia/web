@@ -205,29 +205,28 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
         <div className="mt-4">
           <QuizQuestion key={q.index} q={q} leftMs={leftMs} sent={sent} result={shown ? result : null} watching={!!result && !shown} onAnswer={onAnswer} />
         </div>
-        {result && (
-          <div ref={verdict} className="mt-4 flex scroll-mb-4 flex-col gap-4">
-            {shown && (
-              <div role="status" className={cn('flex items-start gap-3 rounded-2xl border-2 px-4 py-3 font-poppins text-white', result.correct ? 'border-brand-green bg-brand-green/25' : 'border-brand-red bg-brand-red/15')}>
-                {result.correct ? <Check className="mt-0.5 size-6 shrink-0 text-brand-green" aria-hidden /> : <X className="mt-0.5 size-6 shrink-0 text-brand-red" aria-hidden />}
-                <div className="min-w-0 flex-1">
-                  <p className="text-base font-bold">{result.correct ? 'სწორია!' : result.timed_out ? 'დრო ამოიწურა' : 'არასწორია'}</p>
-                  <p className="mt-0.5 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{result.correct ? result.solution.text : `სწორი პასუხი: ${result.solution.text}`}</p>
-                  {share !== null && <p className="mt-1 text-sm text-white/70">სწორად უპასუხა მოთამაშეების <span className="whitespace-nowrap">{share}%-მა</span></p>}
-                </div>
+        {/* Always there: the clip's player has to outlive the question (see ClipPlayer). */}
+        <div ref={verdict} className={result ? 'mt-4 flex scroll-mb-4 flex-col gap-4' : 'hidden'}>
+          {result && shown && (
+            <div role="status" className={cn('flex items-start gap-3 rounded-2xl border-2 px-4 py-3 font-poppins text-white', result.correct ? 'border-brand-green bg-brand-green/25' : 'border-brand-red bg-brand-red/15')}>
+              {result.correct ? <Check className="mt-0.5 size-6 shrink-0 text-brand-green" aria-hidden /> : <X className="mt-0.5 size-6 shrink-0 text-brand-red" aria-hidden />}
+              <div className="min-w-0 flex-1">
+                <p className="text-base font-bold">{result.correct ? 'სწორია!' : result.timed_out ? 'დრო ამოიწურა' : 'არასწორია'}</p>
+                <p className="mt-0.5 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{result.correct ? result.solution.text : `სწორი პასუხი: ${result.solution.text}`}</p>
+                {share !== null && <p className="mt-1 text-sm text-white/70">სწორად უპასუხა მოთამაშეების <span className="whitespace-nowrap">{share}%-მა</span></p>}
               </div>
-            )}
-            {result.solution.clip && <ClipPlayer clip={result.solution.clip} episode={result.solution.episode} onEnd={showVerdict} />}
-            {shown ? (
-              <button type="button" disabled={opening} className={PRIMARY} onClick={() => { if (result.you.done) { setPlay(null); scroll.current?.scrollTo({ top: 0 }); } else void open(q.index + 1); }}>
-                {opening && <Loader2 className="size-5 animate-spin" aria-hidden />}
-                {result.you.done ? 'შედეგის ნახვა' : 'შემდეგი კითხვა'}
-              </button>
-            ) : (
-              <button type="button" className={PRIMARY} onClick={showVerdict}>პასუხის ნახვა</button>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+          <ClipPlayer clip={result?.solution.clip ?? null} episode={result?.solution.episode ?? null} onEnd={showVerdict} />
+          {!result ? null : shown ? (
+            <button type="button" disabled={opening} className={PRIMARY} onClick={() => { if (result.you.done) { setPlay(null); scroll.current?.scrollTo({ top: 0 }); } else void open(q.index + 1); }}>
+              {opening && <Loader2 className="size-5 animate-spin" aria-hidden />}
+              {result.you.done ? 'შედეგის ნახვა' : 'შემდეგი კითხვა'}
+            </button>
+          ) : (
+            <button type="button" className={PRIMARY} onClick={showVerdict}>პასუხის ნახვა</button>
+          )}
+        </div>
         {errorLine}
         {error && !result && sent !== undefined && (
           <button type="button" className={cn(PRIMARY, 'mt-3')} onClick={() => void send(q.index, sent)}>თავიდან გაგზავნა</button>
