@@ -258,7 +258,7 @@ function PitchCard({ footballer, slot, delay, pending, fresh, price }: {
           </motion.div>
         )}
       </div>
-      <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-xs text-white" style={poppins}>{short || '\u00a0'}</span>
+      <span className="mt-1 w-full truncate pb-[0.25em] -mb-[0.25em] rounded bg-black/55 px-1 text-center text-xs text-white" style={poppins}>{short || '\u00a0'}</span>
       {misplaced && shown && (
         <span className="mt-0.5 rounded bg-[#FF6660]/90 px-1 text-xs leading-3 text-white" style={poppins}>
           <span className="sr-only">{t('auction2.outOfPosition', { slot: shown.slot ?? slot ?? '', position: shown.position ?? '' })}</span>
@@ -345,7 +345,7 @@ export function TacticPicker({ value, disabled = false, manager = null, onPick }
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm text-white sm:text-base" style={poppins}>{styleName(manager.style)}</span>
-            <span className="block text-xs leading-snug text-white/70 sm:text-xs" style={poppins}>{manager.name} · {styleEffect(manager.style)}</span>
+            <span className="mt-1 block text-xs text-white/70 sm:text-xs" style={{ ...poppins, lineHeight: 1.35 }}>{manager.name} · {styleEffect(manager.style)}</span>
           </span>
           {value === 'manager' && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
         </button>
@@ -368,7 +368,7 @@ export function TacticPicker({ value, disabled = false, manager = null, onPick }
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-white sm:text-base" style={poppins}>{t(entry.title)}</span>
-              <span className="block text-xs leading-snug text-white/70 sm:text-xs" style={poppins}>{t(entry.body)}</span>
+              <span className="mt-1 block text-xs text-white/70 sm:text-xs" style={{ ...poppins, lineHeight: 1.35 }}>{t(entry.body)}</span>
             </span>
             {active && <Check className="size-5 shrink-0 text-brand-yellow" aria-hidden="true" />}
           </button>

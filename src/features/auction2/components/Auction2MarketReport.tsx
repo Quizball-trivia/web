@@ -38,8 +38,8 @@ export function Auction2MarketReport({ state, selfSeatId }: { state: Auction2Sta
             <FootballerPhoto footballer={pick.footballer} size={84} />
             <div className="min-w-0 flex-1">
               <p className="text-xs text-white/70" style={poppins}>{t(key)}</p>
-              <p className="truncate text-lg text-white sm:text-xl" style={poppins}>{pick.footballer.name}</p>
-              <p className="truncate text-sm text-white/70" style={poppins}>
+              <p className="truncate pb-[0.25em] -mb-[0.25em] text-lg text-white sm:text-xl" style={poppins}>{pick.footballer.name}</p>
+              <p className="truncate pb-[0.25em] -mb-[0.25em] text-sm text-white/70" style={poppins}>
                 {t(note, { price: formatMoney(pick.price), manager: name(pick.seatId) })}
               </p>
             </div>
@@ -67,7 +67,7 @@ function MoneyLine({ state, seatId, label, amount }: { state: Auction2State; sea
       <SeatAvatar seat={seat} size={36} />
       <div className="min-w-0 flex-1">
         <p className="text-xs text-white/70" style={poppins}>{label}</p>
-        <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
+        <p className="truncate pb-[0.25em] -mb-[0.25em] text-sm text-white" style={poppins}>{seat.displayName}</p>
       </div>
       <p className="text-lg tabular-nums text-brand-yellow" style={poppins}>{amount}</p>
     </div>
