@@ -1,0 +1,81 @@
+.game { display: flex; flex-direction: column; width: 100%; max-width: 480px; min-height: var(--toy-height, 100dvh); margin: 0 auto; overflow: hidden; color: var(--color-white); font-family: Poppins, system-ui, sans-serif; }
+.stage { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 132px 1fr; gap: 14px; height: 232px; margin: 12px 12px 0; padding: 26px 14px 0; border-radius: 18px; background: linear-gradient(112deg, var(--a) 58%, var(--b) 58.3%); transition: background 0.3s; }
+.stage::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.1) 30%, rgb(3 16 31 / 0.62)); }
+.dots { position: absolute; inset: 11px 14px auto; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.dots li { flex: 1; height: 5px; border-radius: 9px; background: rgb(255 255 255 / 0.28); }
+.dots [data-on] { background: #ffe500; }
+.figure { transform-origin: 50% 100%; }
+.story { min-width: 0; align-self: center; padding-bottom: 14px; color: #fff; }
+.story h1 { font-size: 1.75rem; font-weight: 900; font-style: italic; line-height: 1.02; }
+.story p { margin-top: 8px; font-size: 0.875rem; font-weight: 500; line-height: 1.35; }
+.story ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.story li { padding: 5px 10px; border-radius: 9px; background: rgb(3 16 31 / 0.72); }
+.story small, .card li small { display: block; font-size: 0.75rem; font-weight: 500; line-height: 1.2; opacity: 0.75; }
+.story li b { display: block; overflow: hidden; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+
+.ask { display: grid; place-items: center; align-content: center; min-height: 104px; padding: 8px 16px 0; text-align: center; }
+.ask small { font-size: 0.8125rem; font-weight: 600; opacity: 0.7; }
+.ask h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+.ask h2[data-news] { font-weight: 900; font-style: italic; }
+.ask h2[data-news="great"] { color: #ffe500; }
+
+/* The wheel is wider than the phone and rises from below: only the half that matters is on screen. */
+.bay { position: relative; flex: 1; min-height: 380px; width: 100%; cursor: pointer; }
+.bay:disabled { cursor: default; }
+.lift { position: absolute; top: 14px; left: 50%; width: 600px; margin-left: -300px; }
+.wheel { position: relative; }
+.wheel svg { display: block; width: 100%; filter: drop-shadow(0 -6px 26px rgb(0 0 0 / 0.5)); }
+.label { font-family: Poppins, system-ui, sans-serif; paint-order: stroke; stroke: rgb(3 16 31 / 0.55); stroke-width: 5px; stroke-linejoin: round; }
+.pointer { position: absolute; z-index: 2; top: -14px; left: calc(50% - 21px); width: 42px; height: 50px; background: #ffe500; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
+.pointer::after { content: ""; position: absolute; inset: 7px 11px 18px; background: #03101f; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.spin { position: absolute; inset: auto 16px max(18px, env(safe-area-inset-bottom)); display: grid; place-items: center; min-height: 60px; border-radius: 14px; background: #ffe500; color: #0c1421; font-size: 1.25rem; font-weight: 800; transition: opacity 0.2s, transform 0.2s; }
+.bay:active .spin { transform: scale(0.98); }
+.spin[data-off] { opacity: 0; transform: translateY(20px); }
+
+.card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; margin: 14px 14px 0; padding: 18px; border-radius: 22px; border: 4px solid #fdeec2; background: linear-gradient(160deg, var(--a) 52%, var(--b) 52.3%); color: #fff; transform-origin: 50% 50%; }
+.card::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(3 16 31 / 0.2), rgb(3 16 31 / 0.72) 62%); }
+.card header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+.card header span { display: grid; text-align: center; }
+.card strong { font-size: 4.25rem; font-weight: 900; font-style: italic; line-height: 0.95; color: #ffe500; font-variant-numeric: tabular-nums; }
+.card header small { font-size: 0.8125rem; font-weight: 600; }
+.card h2 { font-size: 1.875rem; font-weight: 900; font-style: italic; line-height: 1.02; }
+.cardFigure { grid-column: 1 / -1; display: grid; justify-items: center; height: 236px; margin-top: -8px; overflow: hidden; }
+.card ul { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.card li { min-width: 0; padding: 7px 10px; border-radius: 10px; background: rgb(3 16 31 / 0.78); }
+.card li b { display: block; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.card footer { grid-column: 1 / -1; margin-top: 10px; font-size: 0.875rem; font-weight: 700; text-align: center; }
+.bit { position: absolute; z-index: 1; top: 0; border-radius: 2px; }
+.after { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding: 14px 14px 0; }
+.after button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 13px; font-size: 1rem; font-weight: 700; }
+.after svg { width: 19px; height: 19px; }
+.share { background: #ffe500; color: #0c1421; }
+.again { background: var(--color-raised); }
+.next { margin: 0 14px max(20px, env(safe-area-inset-bottom)); }
+
+/* The button under the card belongs on the first screen of a phone. */
+@media (max-height: 900px) {
+  .card { margin-top: 4px; padding: 12px 14px; }
+  .cardFigure { height: 150px; margin-top: -14px; }
+  .cardFigure > * { zoom: 0.72; }
+  .card strong { font-size: 3.5rem; }
+  .card footer { margin-top: 6px; }
+  .after { padding-top: 10px; }
+}
+@media (max-height: 740px) {
+  .cardFigure { height: 104px; }
+  .cardFigure > * { zoom: 0.56; }
+  .card li { padding: 4px 9px; }
+  .card li b { font-size: 0.875rem; }
+  .stage { height: 176px; padding-top: 22px; grid-template-columns: 104px 1fr; }
+  .figure { zoom: 0.79; }
+  .story h1 { font-size: 1.5rem; }
+  .story li { padding: 3px 9px; }
+  .story li:nth-last-child(n + 3) { display: none; }
+  .ask { min-height: 80px; }
+  .ask h2 { font-size: 1.5rem; }
+  .bay { min-height: 300px; }
+}
+@media (min-width: 640px) {
+  .game { max-width: 640px; }
+  .stage, .card, .after, .next { width: 480px; margin-inline: auto; }
+}
