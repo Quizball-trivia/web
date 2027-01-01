@@ -87,10 +87,10 @@ const MUD_SPLASH_MS = 1200;
 /** When the mud hits: [earliest, spread] in ms from the question opening. */
 const MUD_FIRST_MS = [1800, 1000] as const;
 const MUD_SECOND_MS = [5500, 1500] as const;
-const BLUE = '#0643FB';
-const RED = '#DC3E41';
+const BLUE = 'var(--color-friends)';
+const RED = 'var(--color-tictactoe)';
 const WHITE = '#FFFFFF';
-const GOAL_YELLOW = '#FFE500';
+const GOAL_YELLOW = 'var(--color-action)';
 const GOAL_INK = '#0E1E27';
 const HELD_BG = 'rgba(40,52,64,0.92)';
 const BOTH_WRONG_BG = '#0E1E27';

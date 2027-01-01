@@ -629,6 +629,7 @@ export function FullTime({
   opponent,
   onPlayAgain,
   playAgainLabel = 'findNew',
+  nextLabel,
   onExit,
   verdict,
   goals,
@@ -648,6 +649,8 @@ export function FullTime({
   emotes?: (side: 'me' | 'rival') => React.ReactNode;
   /** What "Play again" does: a new search, or back to the friends room for a rematch. */
   playAgainLabel?: 'findNew' | 'rematch';
+  /** Other words on that button (a partner's page, where it leads back to the games). */
+  nextLabel?: string;
   onExit?: () => void;
   /** The server's result, when it decided the match (a side that leaves loses whatever the score). */
   verdict?: { winner: DuelSide | null; reason: 'score' | 'left' | 'idle' };
@@ -753,7 +756,7 @@ export function FullTime({
             t={t}
           />
         </div>
-        <FullTimeActions rematchOf={rematchOf} opponentName={opponent.name} label={playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew} onPlayAgain={onPlayAgain} />
+        <FullTimeActions rematchOf={rematchOf} opponentName={opponent.name} label={nextLabel ?? (playAgainLabel === 'rematch' ? c.fullTime.rematch : c.fullTime.findNew)} onPlayAgain={onPlayAgain} />
         <div className="mx-auto flex w-full max-w-[498px] flex-col items-stretch gap-3 md:gap-4">
           {/* Under the button: the next match always comes before a purchase. */}
           {offer}

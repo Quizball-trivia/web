@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { TriviaMinesLive, type TriviaMinesPartnerMode } from "@/features/trivia-mines/TriviaMinesLive";
 import { useLocale } from "@/contexts/LocaleContext";
 import { partnerCopy, toPartnerLocale, type PartnerLocale } from "../../partnerCopy";
@@ -9,6 +9,7 @@ import { PartnerGameIntro } from "../../game-kit/PartnerGameIntro";
 import { dailyCopy } from "../dailies/dailyCopy";
 import type { PartnerGameScreenProps } from "../../game-kit/types";
 import { createPartnerTriviaMinesClient } from "./partnerTriviaMinesClient";
+import { PartnerMinesView, playMinesEvent } from "./PartnerMinesView";
 
 /** Freecroco wording: points, no stake (contract §7.6). */
 const LABELS: Record<PartnerLocale, TriviaMinesPartnerMode["labels"]> = {
@@ -56,6 +57,27 @@ export function TriviaMinesPartner({ api, onFinished, onExit }: PartnerGameScree
   // A play cancelled by a block has no result: leave for the home, which shows the account state.
   useEffect(() => client.onCancelled(onExit), [client, onExit]);
 
+  // An answer may still arrive after the player has left, even when the game is open again.
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
+
+  const finish = () => {
+    const run = client.last();
+    // Only a scored run has a score event; a returned or cancelled one is never reported as points.
+    if (run && (run.status === "cashed" || run.status === "lost") && run.score !== null) {
+      onFinished({ playId: run.play_id, score: run.score });
+    } else {
+      onExit();
+    }
+  };
+
+  const leave = () => {
+    const run = client.last();
+    // Leaving settles at once: cash-out after a safe tile, 0 after a scout only, the play returned if untouched.
+    if (run?.status === "active") void client.leave(run.run_id).catch(() => undefined).finally(onExit);
+    else onExit();
+  };
+
   return (
     <TriviaMinesLive
       client={client}
@@ -77,21 +99,10 @@ export function TriviaMinesPartner({ api, onFinished, onExit }: PartnerGameScree
             startTestId="trivia-mines-play"
           />
         ),
-        onFinished: () => {
-          const run = client.last();
-          // Only a scored run has a score event; a returned or cancelled one is never reported as points.
-          if (run && (run.status === "cashed" || run.status === "lost") && run.score !== null) {
-            onFinished({ playId: run.play_id, score: run.score });
-          } else {
-            onExit();
-          }
-        },
-        onExit: () => {
-          const run = client.last();
-          // Leaving settles at once: cash-out after a safe tile, 0 after a scout only, the play returned if untouched.
-          if (run?.status === "active") void client.leave(run.run_id).catch(() => undefined).finally(onExit);
-          else onExit();
-        },
+        renderBoard: (view) => <PartnerMinesView view={view} labels={labels} onFinished={finish} onExit={onExit} onLeave={leave} />,
+        onEvent: (event) => { if (!gone.current) playMinesEvent(event); },
+        onFinished: finish,
+        onExit: leave,
       }}
     />
   );

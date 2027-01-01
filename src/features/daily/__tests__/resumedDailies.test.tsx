@@ -88,6 +88,7 @@ describe("Money Drop after a reload", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /skip/i })); await vi.advanceTimersByTimeAsync(300); });
     expect(screen.getByText("Who captains Castrel?")).toBeInTheDocument();
     transport.act.mockClear();
+    transport.act.mockReturnValue(new Promise(() => {}));
     await act(async () => { await vi.advanceTimersByTimeAsync(28_000); });
     expect(transport.act).not.toHaveBeenCalled();
     await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });

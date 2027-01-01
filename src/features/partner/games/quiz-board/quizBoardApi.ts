@@ -47,15 +47,16 @@ export interface QuizBoardResponse {
 /** Server grace after a deadline before it applies the timeout; the view asks again just after it. */
 export const QUIZ_BOARD_GRACE_MS = 1_000;
 
-/** A tile shows its owner once the event that decided it has played on screen. */
+/** A tile shows its owner once the event that decided it has played on screen; in the order they were answered. */
 export function shownOwners(view: QuizBoardView, shownSeq: number): Map<number, QuizBoardOwner> {
   const decidedAt = new Map<number, number>();
   for (const e of view.events) {
     if (e.tile === null || e.kind === "pick" || e.kind === "end") continue;
     decidedAt.set(e.tile, e.seq);
   }
+  const answered = [...view.tiles].sort((a, b) => (decidedAt.get(a.tile) ?? 0) - (decidedAt.get(b.tile) ?? 0));
   return new Map(
-    view.tiles.map((t) => {
+    answered.map((t) => {
       const seq = decidedAt.get(t.tile);
       return [t.tile, t.owner !== null && seq !== undefined && seq <= shownSeq ? t.owner : null];
     }),

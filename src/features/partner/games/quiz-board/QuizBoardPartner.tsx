@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { QuitGameDialog } from "@/features/daily/QuitGameDialog";
-import { DailyChallengeHeader } from "@/features/daily/components/DailyChallengeHeader";
-import { DailyGameStage } from "@/features/daily/components/DailyGameStage";
-import { QuizBoardBanner, QuizBoardGrid, QuizBoardQuestionCard } from "@/features/mini-games/components/quizBoardUi";
 import { createRealtimeCommandId } from "@/lib/realtime/command-id";
 import { money } from "@/features/mini-games/lib/odds";
+import { playSfx } from "@/lib/sounds/gameSounds";
 import { PartnerGameIntro } from "../../game-kit/PartnerGameIntro";
+import { playCopy } from "../../game-kit/play/playCopy";
+import { PlayFrame, VerdictSticker, type StepMark } from "../../game-kit/play/PlayFrame";
 import { PartnerApiError } from "../../api/partnerApiClient";
 import { partnerGameTitle } from "../../partnerGames";
 import { partnerCopy, toPartnerLocale } from "../../partnerCopy";
@@ -27,9 +27,12 @@ import {
 } from "./quizBoardApi";
 import { dailyCopy } from "../dailies/dailyCopy";
 import { quizBoardCopy } from "./quizBoardCopy";
+import { PaperBoard, PaperQuestion } from "./QuizBoardPaper";
 
 /** How long an answered question stays on screen showing right / wrong before the board takes picks again. */
-const REVEAL_MS = 1_400;
+const REVEAL_MS = 1_700;
+/** Seconds the server gives for a question. */
+const QUESTION_SECONDS = 20;
 
 type Reveal = { question: QuizBoardQuestion; choice: number | null; correctIndex: number };
 
@@ -51,7 +54,10 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [shownSeq, setShownSeq] = useState(0);
   const shownSeqRef = useRef(0);
+  const soundedSeqRef = useRef(-1);
+  const streakRef = useRef(0);
   const lastQuestionRef = useRef<QuizBoardQuestion | null>(null);
+  const [lastQuestion, setLastQuestion] = useState<QuizBoardQuestion | null>(null);
   const [pendingChoice, setPendingChoice] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +78,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
     clockOffsetRef.current = serverOffset(clockOffsetRef.current, next.serverNow, opts.sentAt ?? receivedAt, receivedAt);
     if (opts.resume) markShown(next.events.at(-1)?.seq ?? 0);
     setPendingChoice(null);
+    if (next.question) setLastQuestion(next.question);
     setView(next);
     setScreen("board");
   }, []);
@@ -140,6 +147,14 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
       return;
     }
     setReveal({ question: answered, choice: shown.choice, correctIndex: shown.correctIndex ?? -1 });
+    // A refresh during the reveal runs this again for the same answer.
+    if (soundedSeqRef.current !== shown.seq) {
+      soundedSeqRef.current = shown.seq;
+      const right = shown.choice != null && shown.choice === shown.correctIndex;
+      streakRef.current = right ? streakRef.current + 1 : 0;
+      if (right) playSfx("playRight", { rate: 1 + Math.min(6, streakRef.current - 1) * 0.06 });
+      else playSfx(shown.choice == null ? "playTimeup" : "playWrong");
+    }
     const id = window.setTimeout(() => {
       markShown(fresh[fresh.length - 1].seq);
       setReveal(null);
@@ -180,12 +195,14 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
 
   const pick = (tile: number) => {
     if (!view || busy) return;
+    playSfx("playOpen");
     void request(() => api.post<QuizBoardResponse>("pick", { playId: view.playId, turn: view.turn, tile }));
   };
 
   const answer = (choice: number) => {
     if (!view || busy || pendingChoice !== null) return;
     setPendingChoice(choice);
+    playSfx("gameTap");
     void request(() => api.post<QuizBoardResponse>("answer", { playId: view.playId, turn: view.turn, choice })).then(
       (board) => {
         if (!board) setPendingChoice(null);
@@ -207,10 +224,12 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
   const title = partnerGameTitle(gameId, partnerLocale);
   const score = view ? shownScore(view, shownSeq) : 0;
   const owners = view ? shownOwners(view, shownSeq) : new Map();
-  const activeTile = reveal ? reveal.question.tile : (view?.activeTile ?? null);
   const canPick = !!view && !reveal && !busy && view.phase === "pick";
   const secondsLeft =
     deadline !== null && view?.phase === "answer" ? Math.max(0, Math.ceil((deadline - serverNow) / 1000)) : null;
+
+  const hurry = secondsLeft !== null && !reveal && pendingChoice === null && secondsLeft > 0 && secondsLeft <= 5 ? secondsLeft : null;
+  useEffect(() => { if (hurry !== null) playSfx("gameTick"); }, [hurry]);
 
   const errorRow = error ? (
     <div className="flex items-center justify-center gap-3 font-poppins text-xs text-brand-red-soft" role="alert">
@@ -228,139 +247,58 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
   ) : null;
 
   if (screen === "board" && view) {
+    const texts = playCopy(partnerLocale);
+    const max = view.tiles.reduce((sum, tile) => sum + tile.value, 0);
+    const marks: StepMark[] = [...owners.values()].filter((owner) => owner !== null).map((owner) => (owner === "player" ? "right" : "wrong"));
+    const right = reveal !== null && reveal.choice !== null && reveal.choice === reveal.correctIndex;
+    // Answered, but its reveal has not started yet: the sheet must not leave for that moment.
+    const settling = reveal || !lastQuestion ? undefined : view.events.find((e) => e.seq > shownSeq && (e.kind === "answer" || e.kind === "timeout") && e.tile === lastQuestion.tile);
+    const question = reveal?.question ?? (settling ? lastQuestion : view.phase === "answer" ? view.question : null);
     return (
-      <div
-        className="fixed inset-0 z-40 flex flex-col bg-surface-page-alt font-poppins text-white"
-        data-testid="quiz-board-partner"
-        data-screen="board"
-      >
-        <DailyGameStage
-          contentClassName="max-w-[560px]"
-          header={
-            <DailyChallengeHeader
-              onQuit={onBack}
-              currentIndex={0}
-              total={view.tiles.length}
-              centerLabel={title}
-              rightSlot={
-                <span className="text-brand-yellow" data-testid="quiz-board-score" aria-label={`${copy.pointsLabel}: ${money(score)}`}>
-                  {money(score)}
-                </span>
-              }
-              className="px-0 pt-0"
-            />
-          }
+      <>
+        <PlayFrame
+          data-testid="quiz-board-partner"
+          data-screen="board"
+          onBack={onBack}
+          backLabel={copy.back}
+          locale={partnerLocale}
+          score={score}
+          scoreTestId="quiz-board-score"
+          scoreLabel={copy.pointsLabel}
+          steps={{ index: marks.length, marks: view.tiles.map((_, i) => marks[i] ?? null) }}
+          clock={question ? { left: Math.min(QUESTION_SECONDS, secondsLeft ?? 0), total: QUESTION_SECONDS, stopped: reveal !== null || settling !== undefined, key: question.tile } : null}
         >
-          {/* A phone hands the screen to the open question: under the board its answers would be below the fold. */}
-          <div className={reveal || view.phase === "answer" ? "max-lg:hidden" : undefined}>
-            <QuizBoardGrid
-              variant="partner"
-              categories={view.categories}
-              tiles={view.tiles.map((tile) => ({ tile: tile.tile, value: tile.value, owner: owners.get(tile.tile) ?? null }))}
-              activeTile={activeTile}
-              canPick={canPick}
-              onPick={pick}
-            />
-          </div>
-          <AnimatePresence mode="wait">
-            {reveal ? (
-              <motion.div key={`question-${reveal.question.tile}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <QuizBoardQuestionCard
-                  variant="partner"
-                  value={reveal.question.value}
-                  steal={false}
-                  prompt={reveal.question.prompt}
-                  image={reveal.question.image}
-                  options={reveal.question.options}
-                  selected={reveal.choice}
-                  correctIndex={reveal.correctIndex}
-                  onAnswer={() => undefined}
-                  footer={
-                    reveal.choice === null ? (
-                      <p className="mt-3 text-center font-poppins text-xs font-semibold text-brand-orange">{copy.timesUp}</p>
-                    ) : null
-                  }
-                />
-              </motion.div>
-            ) : view.phase === "pick" ? (
-              <motion.div key="pick" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <QuizBoardBanner variant="partner" tone="player">
-                  {copy.pickTile}
-                </QuizBoardBanner>
-              </motion.div>
-            ) : view.phase === "answer" && view.question ? (
-              // Same key as the reveal: the card stays put while it turns right / wrong.
-              <motion.div key={`question-${view.question.tile}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <QuizBoardQuestionCard
-                  variant="partner"
-                  value={view.question.value}
-                  steal={false}
-                  prompt={view.question.prompt}
-                  image={view.question.image}
-                  options={view.question.options}
-                  selected={pendingChoice}
-                  correctIndex={null}
-                  onAnswer={answer}
-                  footer={
-                    secondsLeft !== null ? (
-                      <div className="mt-2.5 flex items-center gap-2" data-testid="quiz-board-timer">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/50">
-                          <div
-                            className={`h-full rounded-full transition-[width] duration-200 ${secondsLeft <= 5 ? "bg-tictactoe" : "bg-brand-yellow"}`}
-                            style={{ width: `${Math.min(100, (secondsLeft / 20) * 100)}%` }}
-                          />
-                        </div>
-                        <span className="w-8 text-right font-poppins text-xs font-semibold tabular-nums text-white/70">
-                          {copy.timeLeft(secondsLeft)}
-                        </span>
-                      </div>
-                    ) : null
-                  }
-                />
-              </motion.div>
-            ) : view.result?.endReason === "cancelled" ? (
-              <div
-                key="cancelled"
-                className="flex flex-col items-center gap-2 rounded-xl bg-line/30 p-5 text-center"
-                data-testid="quiz-board-cancelled"
-              >
-                <p className="font-poppins text-base font-semibold text-white">{copy.cancelledTitle}</p>
-                <p className="font-poppins text-sm text-white/70">{copy.cancelledBody}</p>
-                <button
-                  type="button"
-                  onClick={onExit}
-                  className="mt-2 h-11 rounded-full bg-white px-6 font-poppins text-sm font-semibold text-black transition-colors hover:bg-white/90"
-                >
-                  {copy.back}
-                </button>
+          <div className="relative flex min-h-0 flex-1 flex-col justify-center gap-4">
+            <div className={question ? "hidden" : "flex min-h-0 flex-1 flex-col justify-center gap-4"}>
+              <PaperBoard
+                categories={view.categories}
+                tiles={view.tiles.map((tile) => ({ tile: tile.tile, value: tile.value, owner: owners.get(tile.tile) ?? null }))}
+                canPick={canPick}
+                onPick={pick}
+              />
+              {view.phase === "pick" && <p className="shrink-0 text-center text-lg font-black text-[var(--cream)]">{copy.pickTile}</p>}
+            </div>
+            {question && (
+              // The same sheet before and after the answer: it stays put while it turns right / wrong.
+              <PaperQuestion key={question.tile} question={question} selected={reveal ? reveal.choice : settling ? settling.choice : pendingChoice} correctIndex={reveal ? reveal.correctIndex : null} locked={busy || settling !== undefined} onAnswer={answer} />
+            )}
+            {!question && view.phase === "finished" && view.result && (view.result.endReason === "cancelled" ? (
+              <div className="flex flex-col items-center gap-2 rounded-[28px] bg-white/10 p-5 text-center" data-testid="quiz-board-cancelled">
+                <p className="text-lg font-black">{copy.cancelledTitle}</p>
+                <p className="text-sm text-white/75">{copy.cancelledBody}</p>
+                <button type="button" onClick={onExit} className="mt-2 h-12 rounded-[16px] bg-[var(--cream)] px-6 text-base font-black text-[var(--navy)]">{copy.back}</button>
               </div>
-            ) : view.phase === "finished" && view.result ? (
-              <motion.div
-                key="over"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center gap-2 rounded-xl bg-line/30 p-5 text-center"
-                data-testid="quiz-board-over"
-              >
-                <p className="font-poppins text-xl font-bold text-white">
-                  {view.result.endReason === "completed" ? copy.completedTitle : copy.endedTitle}
-                </p>
-                <p className="font-poppins text-sm font-semibold text-brand-yellow" data-testid="quiz-board-final-score">
-                  {copy.finalScore(money(view.result.score), money(view.tiles.reduce((sum, tile) => sum + tile.value, 0)))}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onFinished({ playId: view.playId, score: view.result!.score })}
-                  data-testid="quiz-board-see-points"
-                  className="mt-2 h-12 rounded-xl bg-brand-yellow px-6 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow/90"
-                >
-                  {copy.seePoints}
-                </button>
+            ) : (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex shrink-0 flex-col items-center gap-1 rounded-[28px] bg-[var(--cream)] p-5 text-center text-[var(--navy)]" data-testid="quiz-board-over">
+                <p className="text-2xl font-black">{view.result.endReason === "completed" ? copy.completedTitle : copy.endedTitle}</p>
+                <p className="text-base font-bold" data-testid="quiz-board-final-score">{copy.finalScore(money(view.result.score), money(max))}</p>
+                <button type="button" onClick={() => onFinished({ playId: view.playId, score: view.result!.score })} data-testid="quiz-board-see-points" className="mt-3 h-14 w-full max-w-[360px] rounded-[18px] bg-[var(--sun)] text-lg font-black transition-[filter] hover:brightness-105">{copy.seePoints}</button>
               </motion.div>
-            ) : null}
-          </AnimatePresence>
-          {errorRow}
-        </DailyGameStage>
+            ))}
+            {errorRow}
+            <VerdictSticker rays={reveal?.question.tile} verdict={reveal ? { right, text: right ? `+${reveal.question.value}` : reveal.choice === null ? copy.timesUp : texts.wrong } : null} />
+          </div>
+        </PlayFrame>
 
         <QuitGameDialog
           open={confirmLeave && inPlay}
@@ -369,7 +307,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
           description={quitCopy.quitBody}
           onQuit={leave}
         />
-      </div>
+      </>
     );
   }
 
@@ -404,7 +342,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
         </div>
       ) : (
         <div className="mt-12 flex flex-col items-center gap-3 text-white/70">
-          <Loader2 className="size-8 animate-spin text-brand-yellow" aria-hidden />
+          <Loader2 className="size-8 animate-spin text-[var(--sun)]" aria-hidden />
           {screen === "starting" ? <p className="font-poppins text-sm">{copy.starting}</p> : null}
         </div>
       )}
