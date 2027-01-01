@@ -138,7 +138,8 @@ export function TacticsStrip({ sides }: { sides: MatchTactics }) {
           );
         })}
         <span className={`absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-black ${edge === null ? 'bg-line text-white' : 'bg-white text-black'}`} aria-hidden="true">
-          <Mark className="size-4 rtl:rotate-180" strokeWidth={3.5} />
+          {/* (The site mirrors chevrons by itself where the page runs right to left.) */}
+          <Mark className="size-4" strokeWidth={3.5} />
         </span>
       </div>
       <p className="mt-1.5 text-balance text-center text-xs leading-normal text-white/70 sm:text-sm sm:leading-normal">{edge === null ? title : why}</p>
