@@ -32,7 +32,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: routerPushMock, replace: routerReplaceMock }),
 }));
 
-vi.mock('@/features/live-event/useEventToday', () => ({ useEventToday: () => true }));
+vi.mock('@/features/live-event/useShowsEventsTab', () => ({ useShowsEventsTab: () => true }));
 
 // next/link
 vi.mock('next/link', () => ({
