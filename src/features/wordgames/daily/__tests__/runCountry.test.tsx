@@ -86,6 +86,23 @@ describe("Played for Both: a run knows whose day it is", () => {
     expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`\\?dia=${BEFORE}&c=tr$`)) });
   });
 
+  it("Top 10 for a guest: signing in from the result of yesterday's list still leads to the one the friend sent", async () => {
+    server("tr", { state: { ...state(BEFORE), ranked: false, rank: undefined, list: { title: { en: "Invented ten" }, note: null, asOf: null, kind: "player", release: "zorq" }, slots: [], lives: 0, maxLives: 3, misses: [], end: "lives", disclosed: true } });
+    const base = call.getMockImplementation()!;
+    call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : base(path, ...rest)));
+    useAuthStore.setState({ status: "anonymous", user: null } as never);
+    render(<QueryClientProvider client={new QueryClient()}><TenableDaily locale="en" initialDay={TODAY} initialCountry="tr" /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: /play|result/i }));
+    const result = screen.queryByRole("button", { name: /result/i });
+    if (result) fireEvent.click(result);
+    await screen.findByRole("button", { name: /share/i });
+    for (const link of screen.getAllByRole("link").filter((a) => /login|sign/.test(a.getAttribute("href") ?? ""))) {
+      link.addEventListener("click", (e) => e.preventDefault());
+      fireEvent.click(link);
+      expect(consumePostAuthRedirect()).toBe(`/football-tenable?dia=${TODAY}&c=tr`);
+    }
+  });
+
   it("who has to sign in for the day a friend sent comes back to it", async () => {
     server("tr");
     useAuthStore.setState({ status: "anonymous", user: null } as never);
