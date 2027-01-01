@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { drawFigure, type Body } from '@/features/auction2/figure';
 import { CONTACT, drawStrike, type StrikeMove } from '@/features/auction2/strike';
-import { BOARD_VIEW_H, BOARD_VIEW_W, TacticsBoard2D } from '@/features/mini-games/components/TacticsBoard2D';
+import { aspectOf } from '@/features/mini-games/lib/boardView';
+import { useBoardView } from '@/features/mini-games/lib/useBoardView';
+import { TacticsBoard2D } from '@/features/mini-games/components/TacticsBoard2D';
 import { buildTimeline, type TacticsGoalDef, type TacticsPlayerDef, type TacticsStepDef } from '@/features/mini-games/lib/tacticsEngine';
 
 export interface LabGoal { slug: string; title: string; players: TacticsPlayerDef[]; steps: TacticsStepDef[] }
@@ -51,6 +53,7 @@ function Move({ move, name, speed }: { move: StrikeMove; name: string; speed: nu
 function Replay({ goal, speed }: { goal: LabGoal; speed: number }) {
   const def = useMemo(() => ({ ...goal, id: goal.slug, options: [], answerIndex: 0, funFact: '', bonus: { question: '', options: [], answerIndex: 0 } }) as TacticsGoalDef, [goal]);
   const timeline = useMemo(() => buildTimeline(def), [def]);
+  const view = useBoardView(def, timeline);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
   useEffect(() => {
@@ -62,7 +65,7 @@ function Replay({ goal, speed }: { goal: LabGoal; speed: number }) {
   }, [playing, speed, timeline]);
   return (
     <div>
-      <div className="w-full overflow-hidden rounded-2xl" style={{ aspectRatio: `${BOARD_VIEW_W} / ${BOARD_VIEW_H}` }}><TacticsBoard2D goal={def} timeline={timeline} t={t} goalFlash={t >= timeline.duration - 0.05} /></div>
+      <div className="w-full overflow-hidden rounded-2xl" style={{ aspectRatio: aspectOf(view) }}><TacticsBoard2D goal={def} timeline={timeline} t={t} goalFlash={t >= timeline.duration - 0.05} /></div>
       <div className="mt-3 flex items-center gap-3">
         <button type="button" onClick={() => setPlaying((was) => !was)} className="h-11 w-24 shrink-0 rounded-xl bg-brand-yellow text-sm font-bold text-black">{playing ? 'Pause' : 'Play'}</button>
         <input aria-label="Time" type="range" min={0} max={timeline.duration + 1.6} step={0.01} value={t} onChange={(event) => { setPlaying(false); setT(Number(event.target.value)); }} className="w-full" />
