@@ -143,6 +143,8 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
     // The partner's ranked game changed after this page asked which one it is: ask again, once.
     const onRefused = (error: { code?: string; meta?: { partnerCode?: unknown } }) => {
       if (identity.kickOff || error?.code !== "PARTNER_PLAY_UNAVAILABLE" || error.meta?.partnerCode !== "game_not_available") return;
+      // Only while it searches: a draft or match already on is played to its end.
+      if (useGameSessionStore.getState().stage !== "matchmaking") return;
       if (opening > 0) { exitRef.current(); return; }
       setIdentity(null);
       setOpening(1);

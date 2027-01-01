@@ -39,6 +39,7 @@ vi.mock("../../../PartnerSessionProvider", () => ({
 
 vi.mock("next/dynamic", () => ({ default: () => ({ resumeMatchId }: { resumeMatchId: string | null }) => <div data-testid="kick-off" data-match={resumeMatchId ?? ""} /> }));
 
+import { useGameSessionStore } from "@/stores/gameSession.store";
 import { PartnerRankedScreen } from "../PartnerRankedScreen";
 
 const summary: MatchResultSummary = {
@@ -165,6 +166,7 @@ describe("Which game Freecroco's ranked card opens", () => {
 
   it("a search refused because the game has just changed opens the new one; refused again it goes home", async () => {
     const refused = { code: "PARTNER_PLAY_UNAVAILABLE", message: "", meta: { partnerCode: "game_not_available" } };
+    routerResult.value = null;
     for (const now of ["kick_off", "quiz"]) {
       const onExit = vi.fn();
       const get = vi.fn().mockResolvedValueOnce({ userId: "u-self", engine: "quiz", activePlay: null }).mockResolvedValue({ userId: "u-self", engine: now, activePlay: null });
@@ -174,6 +176,10 @@ describe("Which game Freecroco's ranked card opens", () => {
       expect(screen.getByTestId("partner-ranked")).toBeTruthy();
       await act(async () => { listeners.get("error")!({ code: "PARTNER_PLAY_UNAVAILABLE", meta: { partnerCode: "session_ended" } }); });
       expect(get).toHaveBeenCalledTimes(1);
+      act(() => useGameSessionStore.getState().setStage("playing"));
+      await act(async () => { listeners.get("error")!(refused); });
+      expect(get).toHaveBeenCalledTimes(1);
+      act(() => useGameSessionStore.getState().setStage("matchmaking"));
       await act(async () => { listeners.get("error")!(refused); });
       await advance(0);
       expect(get).toHaveBeenCalledTimes(2);
