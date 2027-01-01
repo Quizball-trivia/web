@@ -75,7 +75,7 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
   return (
     <section aria-label={heading} className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">{heading} {shownDay && <span className="text-white/70">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
+        <h2 className="text-lg font-bold">{heading} {shownDay && <span dir="ltr" className="inline-block text-white/70">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
         {board && board.players > 0 && !small && <span className="text-xs text-white/70">{country && `${country} · `}{c.players(board.players)}</span>}
       </div>
       {board === undefined ? (

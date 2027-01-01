@@ -81,7 +81,8 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
   const tight = view.seats.length > 4;
   return (
     <section aria-label={copy.theme} className="rounded-3xl bg-fut-pitch p-2">
-      <div className="overflow-hidden rounded-2xl border-2 border-white/70" style={PITCH_STRIPES}>
+      {/* A picture, not text: start, goals and runners stand where they stand in every language, Arabic too. */}
+      <div dir="ltr" className="overflow-hidden rounded-2xl border-2 border-white/70" style={PITCH_STRIPES}>
         <div aria-hidden className="flex border-b-2 border-white/70 text-xs font-black text-white/70" style={poppins}>
           <span className="w-[5.25rem] shrink-0 border-r-2 border-white/70 lg:w-36" />
           <span className="grid flex-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>

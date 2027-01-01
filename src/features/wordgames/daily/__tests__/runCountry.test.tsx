@@ -99,6 +99,18 @@ describe("Played for Both: a run knows whose day it is", () => {
     expect(share).toHaveBeenCalledWith({ text: expect.stringMatching(new RegExp(`\\?dia=${BEFORE}&c=tr$`)) });
   });
 
+  it.each([["tr", "Türkiye"], ["world", null], [undefined, "Same four nations for everyone today"]])("Horserace, before the first pick, of %s: says whose race it is, and not that everybody has these four", async (country, says) => {
+    const racers = ["AAA", "BBB", "CCC", "DDD"].map((id) => ({ id, code: id, flag: "xx", name: { en: `Nation ${id}`, es: id } }));
+    server(country, { state: { ...state(TODAY), done: false, release: "t", cutoff: "2027-01-01", source: { en: "x", es: "x" }, tournament: { id: "TT", label: { en: "Test Cup", es: "x" } }, racers, nation: null, target: 5, rivalTarget: 3, positions: [0, 2, 2, 2], eras: [], families: [], metrics: [], stats: [], results: [], result: null, picks: 0 } });
+    render(<FootballRaceDaily locale="en" />);
+    await screen.findByText("Nation AAA");
+    expect(screen.queryByText("Same four nations for everyone today") !== null).toBe(country === undefined);
+    if (says) expect(screen.getByText(says)).toBeTruthy();
+    // The pitch runs from left to right in every language: the runners are placed from its left.
+    fireEvent.click(screen.getByText("Nation AAA"));
+    expect((await screen.findByLabelText(/Nation AAA/)).closest("[dir]")?.getAttribute("dir")).toBe("ltr");
+  });
+
   it("Top 10 for a guest: signing in from the result of yesterday's list still leads to the one the friend sent", async () => {
     server("tr", { state: { ...state(BEFORE), ranked: false, rank: undefined, list: { title: { en: "Invented ten" }, note: null, asOf: null, kind: "player", release: "zorq" }, slots: [], lives: 0, maxLives: 3, misses: [], end: "lives", disclosed: true } });
     const base = call.getMockImplementation()!;
@@ -114,6 +126,16 @@ describe("Played for Both: a run knows whose day it is", () => {
       fireEvent.click(link);
       expect(consumePostAuthRedirect()).toBe(`/football-tenable?dia=${TODAY}&c=tr`);
     }
+  });
+
+  it("a guest who has played a friend's day that is over signs in to play today, not that day again", async () => {
+    server("tr");
+    useAuthStore.setState({ status: "anonymous", user: null } as never);
+    render(<SharedPlayerDaily locale="en" initialDay={BEFORE} initialCountry="tr" />);
+    const link = (await screen.findAllByRole("link")).find((a) => /login|sign/.test(a.getAttribute("href") ?? ""))!;
+    link.addEventListener("click", (e) => e.preventDefault());
+    fireEvent.click(link);
+    expect(consumePostAuthRedirect()).toBe("/ortak-futbolcu");
   });
 
   it("who has to sign in for the day a friend sent comes back to it", async () => {

@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { raceCopy } from "./race.copy";
 import { asNation, dailyShareLine, FOOTBALL_RACE_CALENDAR, footballRaceDailyApi, footballRaceDailyGame, loadRaceBoard, toDailyView, toDailyWording, type RaceDailyState, type RaceMove } from "./race.daily";
+import { tableCountry } from "@/features/wordgames/daily/countryTable";
+import type { Locale } from "@/lib/i18n/messages";
 import { l10n } from "./race.rules";
 import type { RaceView, RaceWording } from "./race.views";
 import { NationFlag } from "./RaceRoom";
@@ -45,7 +47,7 @@ function ResultCard({ state, view, wording, locale, number }: { state: RaceDaily
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · #{number}</p>
+        <p className="text-xs font-black text-white/70" style={poppins}>{view.tournament ? l10n(view.tournament, locale) : copy.dailyTitle} · <bdi dir="ltr">#{number}</bdi></p>
         <span className="relative">
           {view.seats[0].avatar && <DuelAvatar size="lg" customization={view.seats[0].avatar} />}
           <NationFlag nation={view.seats[0].nation} round className="absolute -bottom-1 -right-2 size-9 ring-2 ring-surface-page-alt" />
@@ -84,7 +86,7 @@ function BareResult({ state, locale, number }: { state: RaceDailyState; locale: 
   const line = dailyShareLine(state);
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · #{number}</p>
+      <p className="text-xs font-black text-white/70" style={poppins}>{copy.dailyTitle} · <bdi dir="ltr">#{number}</bdi></p>
       <p className={cn("text-3xl font-black leading-tight", state.result === "won" ? "text-brand-yellow" : "text-white")} style={poppins} data-daily-final>
         {state.result === "won" ? copy.soloWon(state.picks) : copy.soloLostPlain}
       </p>
@@ -135,7 +137,7 @@ export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, initial
 
   const exit = () => (onExit ? onExit() : daily.setView("intro"));
   const play = view && wording && day && state ? (choosing ? (
-    <ChooseNation view={view} nations={dayOrder} chosen={chosen} locale={locale} rivalTarget={state.rivalTarget} busy={busy}
+    <ChooseNation view={view} nations={dayOrder} chosen={chosen} locale={locale} rivalTarget={state.rivalTarget} hint={run?.country ? tableCountry(run, locale as Locale) : undefined} busy={busy}
       notice={daily.notice ? d.notices[daily.notice] : null} onExit={exit}
       onChoose={(nation) => run && setTapped({ run: run.run.id, nation })}
       onStart={() => { if (chosen && !busy) void daily.answer(chosen, { move: "choose" }); }} />

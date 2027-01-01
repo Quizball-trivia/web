@@ -161,7 +161,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initial
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
       leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(SHARED_PLAYER_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
-        <p className="text-xs font-black text-white/70">{gd.endTitle} · #{puzzleNumber(SHARED_PLAYER_CALENDAR, day)}</p>
+        <p className="text-xs font-black text-white/70">{gd.endTitle} · <bdi dir="ltr">#{puzzleNumber(SHARED_PLAYER_CALENDAR, day)}</bdi></p>
         <p className="mt-2 text-6xl font-black leading-none tabular-nums" style={poppins} data-daily-final>{state.score}<span className="text-2xl text-white/70"> / {state.totalPairs}</span></p>
         <p className="mt-1 text-sm font-bold text-white/70">{gd.result(state.score, state.totalPairs)}</p>
       </div>

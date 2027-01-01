@@ -118,7 +118,7 @@ export function TenableEndView({ locale, game, number, state, country, guestOnPa
     <DailyEnd report="tenable" game={game ?? tenableDailyGame(locale)} locale={locale} day={state.day} country={country} shareText={c.shareText(number, found, towerEmoji(state.slots)).trimEnd()}
       guestOnPastBoard={guestOnPastBoard} ranked={state.ranked} rank={state.rank} lost={state.endReason !== "complete"} leaderboard={leaderboard} friends={friends} onArchive={onArchive} onExit={onExit}>
       <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
-        <p className="text-xs font-black text-white/70">{c.title} #{number}</p>
+        <p className="text-xs font-black text-white/70">{c.title} <bdi dir="ltr">#{number}</bdi></p>
         <p className="mt-2 text-6xl font-black tabular-nums" style={poppins}>{c.score(found)}</p>
         <p className="mt-1 text-sm font-bold text-white">{state.endReason === "complete" ? c.endComplete : state.endReason === "gaveUp" ? c.endGaveUp : c.endLives}</p>
         {corrected ? (
