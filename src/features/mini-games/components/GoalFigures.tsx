@@ -26,6 +26,9 @@ const STRIKE_SIZE = 1.35;
 /** A body, and how fast it was at the last picture: drawn again at the same moment, nobody stops running. */
 type Man = Body & { speed: number };
 
+/** Whoever runs out over the line is drawn on it: the board ends just behind, and he would be cut in two. */
+const inside = (at: number, end: number) => Math.max(0, Math.min(end, at));
+
 const turnTo = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Timeline, sample: TacticsSample, t: number, dt: number, bodies: Map<string, Man>) {
@@ -46,7 +49,8 @@ function paint(ctx: CanvasRenderingContext2D, goal: TacticsGoalDef, timeline: Ti
   const order = [...goal.players].sort((a, b) => over(a.id) - over(b.id) || sample.players[a.id][0] - sample.players[b.id][0]);
   for (const player of order) {
     const scorer = player.id === shot?.player;
-    const [drawnY, drawnX] = sample.players[player.id];
+    const [spotY, spotX] = sample.players[player.id];
+    const drawnY = inside(spotY, W), drawnX = inside(spotX, L);
     const x = drawnX + (scorer && met ? met.man.x : 0), y = drawnY + (scorer && met ? met.man.y : 0);
     const known = bodies.get(player.id);
     const body = known ?? { x, y, heading: Math.atan2(ballY - y, ballX - x), stride: 0, kickAt: 0, kickAngle: 0, speed: 0 };
