@@ -26,6 +26,8 @@ export function boardView(goal: TacticsGoalDef, timeline: Timeline): BoardView {
     const { players, ball } = sampleTimeline(goal, timeline, (timeline.duration * i) / SAMPLES);
     for (const [y, x] of [...Object.values(players), ball]) hold(x, y, ROOM);
   }
+  // Who turns back between two of these moments is in it too.
+  for (const { from, to } of timeline.steps) for (const [y, x] of [from, to]) hold(x, y, ROOM);
   const shot = timeline.steps.findLast((step) => step.kind === 'shot');
   if (shot) hold(shot.from[1], shot.from[0], STRIKER_ROOM);
   const right = WHOLE.x + WHOLE.w;
