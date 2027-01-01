@@ -28,3 +28,11 @@ it('says how the ball was struck only after it was, and nothing of a plain shot'
 it('every way to strike has a word in every language', () => {
   for (const words of Object.values(GGT_STRIKE_WORDS)) expect(Object.values(words).filter(Boolean)).toHaveLength(12);
 });
+
+it('a phone sees the move close up, a large screen the whole pitch', () => {
+  const box = () => { const it = goal(); const { container, unmount } = render(<TacticsBoard2D goal={it} timeline={buildTimeline(it)} t={1} goalFlash={false} />); const said = container.querySelector('svg')!.getAttribute('viewBox')!.split(' ').map(Number); unmount(); return said[2]!; };
+  const screen = (large: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: large, addEventListener: () => undefined, removeEventListener: () => undefined }));
+  screen(false); expect(box()).toBeLessThan(80);
+  screen(true); expect(box()).toBeCloseTo(113.6);
+  vi.unstubAllGlobals();
+});

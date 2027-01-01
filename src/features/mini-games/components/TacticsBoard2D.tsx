@@ -12,7 +12,8 @@
 
 import { useMemo } from 'react';
 import { useMiniLocale, useMiniT } from '../lib/i18n';
-import { boardView, WHOLE } from '../lib/boardView';
+import { WHOLE } from '../lib/boardView';
+import { useBoardView } from '../lib/useBoardView';
 import { GoalFigures } from './GoalFigures';
 import { GGT_STRIKE_WORDS } from './guessTheGoalUi';
 import {
@@ -112,7 +113,7 @@ export function TacticsBoard2D({
   const translate = useMiniT();
   const locale = useMiniLocale();
   const sample = useMemo(() => sampleTimeline(goal, timeline, t), [goal, timeline, t]);
-  const view = useMemo(() => boardView(goal, timeline), [goal, timeline]);
+  const view = useBoardView(goal, timeline);
   const box = `${view.x} ${view.y} ${view.w} ${view.h}`;
   /** Words stay as large as on the whole pitch. */
   const zoom = view.w / WHOLE.w;

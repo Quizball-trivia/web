@@ -22,7 +22,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronRight, Clapperboard, LayoutGrid, Play, RotateCcw, Star, WifiOff, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { aspectOf, boardView, WHOLE } from '../lib/boardView';
+import { aspectOf, WHOLE } from '../lib/boardView';
+import { useBoardView } from '../lib/useBoardView';
 import { TacticsBoard2D } from './TacticsBoard2D';
 import { GgtActionGlyph, GgtLegend, GGT_ACTION_META, GGT_OPTION_CLASS, ggtOptionStyle, type GgtOptionState } from './guessTheGoalUi';
 import { buildTimeline, type TacticsGoalDef, type TacticsStepKind } from '../lib/tacticsEngine';
@@ -189,6 +190,7 @@ function GgtBoardReplay({
     [players, steps]
   );
   const timeline = useMemo(() => buildTimeline(goal), [goal]);
+  const view = useBoardView(goal, timeline);
   const [t, setT] = useState(0);
   useEffect(() => {
     const startedAt = performance.now();
@@ -205,7 +207,7 @@ function GgtBoardReplay({
   return (
     <div
       className="w-full overflow-hidden rounded-2xl bg-black"
-      style={{ aspectRatio: aspectOf(boardView(goal, timeline)) }}
+      style={{ aspectRatio: aspectOf(view) }}
     >
       <TacticsBoard2D
         goal={goal}
@@ -881,7 +883,7 @@ export function GuessTheGoalScreen({ backHref, deps }: { backHref?: string; deps
   const mainMoves = session?.goal.main_moves ?? 1;
   const duration = timeline?.duration ?? 0;
   /** The clip afterwards keeps the board's frame, so nothing below it moves. */
-  const boardAspect = useMemo(() => aspectOf(boardGoal && timeline ? boardView(boardGoal, timeline) : WHOLE), [boardGoal, timeline]);
+  const boardAspect = aspectOf(useBoardView(boardGoal, timeline));
 
   /** Display-only replay position ("Move 2/5") — scoring no longer derives
    *  from it, so a fast guess on a short goal isn't punished for the author's
