@@ -79,14 +79,16 @@ export const GOAL_NET = {
 export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCopy; locale: string }) {
   const cols = view.target + 1;
   const tight = view.seats.length > 4;
+  // In Arabic the names stand on the right, so the race runs from there to the left.
+  const rtl = locale === "ar";
   return (
     <section aria-label={copy.theme} className="rounded-3xl bg-fut-pitch p-2">
       <div className="overflow-hidden rounded-2xl border-2 border-white/70" style={PITCH_STRIPES}>
         <div aria-hidden className="flex border-b-2 border-white/70 text-xs font-black text-white/70" style={poppins}>
-          <span className="w-[5.25rem] shrink-0 border-r-2 border-white/70 lg:w-36" />
+          <span className="w-[5.25rem] shrink-0 border-e-2 border-white/70 lg:w-36" />
           <span className="grid flex-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
             {Array.from({ length: cols }, (_, i) => (
-              <span key={i} className="flex h-5 items-center justify-center">{i === 0 ? "" : i === view.target ? <Flag className="size-3" /> : i}</span>
+              <span key={i} className="flex h-5 items-center justify-center">{i === 0 ? "" : i === view.target ? <Flag className={cn("size-3", rtl && "-scale-x-100")} /> : i}</span>
             ))}
           </span>
         </div>
@@ -98,7 +100,7 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
             return (
               <li key={s.seat} aria-label={`${name}, ${me ? copy.you : s.name}${s.status ? ` (${s.status === "left" ? copy.seatLeft : copy.seatAway})` : ""}: ${copy.position(s.position, view.target)}`}
                 className={cn("flex items-stretch border-b border-line last:border-b-0", me && "bg-brand-green/30", s.status === "left" && "opacity-50")}>
-                <div className="flex w-[5.25rem] shrink-0 items-center gap-1.5 border-r-2 border-white/70 px-1.5 py-1 lg:w-36">
+                <div className="flex w-[5.25rem] shrink-0 items-center gap-1.5 border-e-2 border-white/70 px-1.5 py-1 lg:w-36">
                   <span className="relative shrink-0">
                     {s.avatar && <DuelAvatar size="xs" flair={s.flair} customization={s.avatar} />}
                     {view.phase === "pick" && s.picked && (
@@ -116,16 +118,16 @@ export function RaceTrack({ view, copy, locale }: { view: RaceView; copy: RaceCo
                 <div className={cn("relative flex-1", tight ? "h-10" : "h-12")}>
                   <div aria-hidden className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                     {Array.from({ length: cols }, (_, i) => (
-                      <span key={i} className={cn("border-r border-line last:border-r-0", i === view.target && "border-l-2 border-l-white/70")} style={i === view.target ? GOAL_NET : undefined} />
+                      <span key={i} className={cn("border-e border-line last:border-e-0", i === view.target && "border-s-2 border-s-white/70")} style={i === view.target ? GOAL_NET : undefined} />
                     ))}
                   </div>
                   {/* The flag travels inside an inset box, so on a narrow lane it never leaves the pitch at either end. */}
                   <div className={cn("absolute inset-y-0", tight ? "inset-x-3.5" : "inset-x-[1.125rem]")}>
-                    <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: "-50%", y: "-50%" }}
-                      animate={{ left: `${(at / view.target) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
+                    <motion.span className="absolute top-1/2 z-10 flex" initial={false} style={{ x: rtl ? "50%" : "-50%", y: "-50%" }}
+                      animate={{ [rtl ? "right" : "left"]: `${(at / view.target) * 100}%` }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>
                       <NationFlag nation={s.nation} round className={cn("ring-2", tight ? "size-6" : "size-8", me ? "ring-brand-yellow" : "ring-white")} />
                       {s.position > view.target && (
-                        <span className="absolute -left-2 -top-1.5 rounded-full bg-brand-yellow px-1 text-xs font-black text-black" style={poppins}>+{s.position - view.target}</span>
+                        <span dir="ltr" className="absolute -start-2 -top-1.5 rounded-full bg-brand-yellow px-1 text-xs font-black text-black" style={poppins}>+{s.position - view.target}</span>
                       )}
                     </motion.span>
                   </div>
@@ -310,7 +312,7 @@ export function RevealCard({ view, wording, copy, locale }: { view: RaceView; wo
   const leaderNames = item.leaders.map((seat) => l10n(view.seats[seat].nation.name, locale));
   const verdict = !open ? null
     : item.leaders.length === 0 ? { tone: "bg-surface-page/[0.06] text-surface-page/80", text: copy.nobodyMoves }
-    : item.leaders.length > 1 ? { tone: "bg-brand-yellow/25 text-surface-page", text: copy.tie(leaderNames.join(" · ")) }
+    : item.leaders.length > 1 ? { tone: "bg-brand-yellow/25 text-surface-page", text: copy.tie(leaderNames.join(locale === "ar" ? " و" : " · ")) }
       : item.leaders[0] === item.seat ? { tone: "bg-brand-green/20 text-brand-green-deep", text: copy.goodCall }
         : { tone: "bg-brand-red-soft/20 text-brand-red-deep", text: mine ? copy.backfired(leaderNames[0]) : copy.helps(leaderNames[0]) };
   return (
