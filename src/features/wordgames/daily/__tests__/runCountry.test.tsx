@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { consumePostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthStore } from "@/stores/auth.store";
@@ -115,9 +115,12 @@ describe("Played for Both: a run knows whose day it is", () => {
       server("world");
       const base = call.getMockImplementation()!;
       call.mockImplementation(async (path: string, ...rest: unknown[]) => (path === "/practice" ? { days: [] } : base(path, ...rest)));
-      useAuthStore.setState({ status: "anonymous", user: null } as never);
+      // As a page opens: it is not known yet who it is.
+      useAuthStore.setState({ status: "loading", user: null } as never);
       const onDay = vi.fn();
       const { unmount } = render(<QueryClientProvider client={new QueryClient()}><Game locale="en" initialDay={TODAY} initialCountry={country} onDay={onDay} /></QueryClientProvider>);
+      await waitFor(() => expect(asked("/boards").length).toBeGreaterThan(0));
+      await act(async () => { useAuthStore.setState({ status: "anonymous", user: null } as never); });
       expect(await screen.findByText("Today's game needs an account. As a guest you can play past days.")).toBeTruthy();
       await new Promise((done) => setTimeout(done, 30));
       expect(asked("/start")).toHaveLength(0);

@@ -115,8 +115,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   /** Today has no stored board: the screens say so, and nobody is invited to sign in "to play today". */
   const todayMissing = isTodayMissing(versions, indexDay, today, calendar.contentStart);
   const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
-  /** A guest came by a link to the day that is still open: they are told so and asked to sign in, and no older day opens in its place unless they choose one. */
-  const linkLocked = authReady && pastOnly && chosenDay !== null && chosenDay === initialDay && days.includes(chosenDay) && !isClosedDay(chosenDay, today);
+  /** A guest came by a link to the day that is still open: they are told so and asked to sign in, and no older day opens in its place unless they choose one. Also while it is not known yet who it is. */
+  const linkLocked = pastOnly && chosenDay !== null && chosenDay === initialDay && days.includes(chosenDay) && !isClosedDay(chosenDay, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
