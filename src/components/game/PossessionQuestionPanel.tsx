@@ -543,7 +543,7 @@ export function PossessionQuestionPanel({
                   ? 'none'
                   : isWrongPick
                     ? '2px solid #FF6660'
-                    : '2px solid #FFE500',
+                    : '2px solid var(--color-action)',
                 boxShadow: isWinningAnswer
                   ? '0 1.76px 6.334px 1.32px rgba(56,182,14,0.25)'
                   : isWrongPick

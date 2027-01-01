@@ -47,7 +47,7 @@ import { TifoOverride } from './zoneMatch.tifos';
 
 // Raw colours live in style objects: the brand-colour audit forbids hex Tailwind classes.
 const MUD_BROWN = '#4a2e17';
-const YOU_INK = '#0643FB';
+const YOU_INK = 'var(--color-friends)';
 /** Behind the canvas until its first frame (WebGL check, scene build): dark stands over the pitch, not a dark field. */
 const FRAME_BG = 'linear-gradient(180deg, #07111d 0%, #142036 20%, #1d5c45 30%, #2c7f5c 100%)';
 const MARK_RIGHT = '#4BC81E';

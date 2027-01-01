@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { GameStageRouter, type GameStageRouterPartnerMode } from "@/features/game/GameStageRouter";
 import { GameConnectionIndicator } from "@/features/game/GameConnectionIndicator";
@@ -9,7 +10,7 @@ import { HideRankProvider } from "@/contexts/HideRankContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { QUESTION_COUNT } from "@/lib/constants/game";
 import { markRankedQueueIntent } from "@/lib/analytics/game-events";
-import { getSocket, setRealtimeTokenSource, type RealtimeTokenSource } from "@/lib/realtime/socket-client";
+import { disconnectSocket, getSocket, setRealtimeTokenSource, type RealtimeTokenSource } from "@/lib/realtime/socket-client";
 import { usePartnerRealtimeStore } from "@/lib/realtime/realtime-principal";
 import { useGameSessionStore } from "@/stores/gameSession.store";
 import { useRealtimeMatchStore } from "@/stores/realtimeMatch.store";
@@ -20,6 +21,7 @@ import { toPartnerLocale } from "../../partnerCopy";
 import { usePartnerSession } from "../../PartnerSessionProvider";
 import { PartnerRankedMatchResult, type PartnerRankedPoints } from "./PartnerRankedMatchResult";
 import { rankedCopy } from "./rankedCopy";
+import { useRankedPlayResult } from "./useRankedPlayResult";
 
 interface SocketTokenResponse {
   accessToken: string;
@@ -29,31 +31,29 @@ interface SocketTokenResponse {
 
 export interface PartnerRankedState {
   userId: string;
-  activePlay: { playId: string; state: "searching" | "playing"; matchId: string | null } | null;
-}
-
-export interface PartnerRankedResult {
-  playId: string;
-  matchId: string | null;
-  state: "searching" | "playing" | "settled" | "cancelled";
-  score: number | null;
-  outcome: "win" | "loss" | "draw" | null;
-  terminalCause: string | null;
-  refunded: boolean;
+  /** What the next play is played as (absent on a server from before Kick Off: the old quiz). */
+  engine?: "quiz" | "kick_off";
+  activePlay: { playId: string; state: "searching" | "playing"; matchId: string | null; /** Its Kick Off match. */ roomMatchId?: string | null } | null;
 }
 
 /** Refetch the handshake token this long before it expires (it lives 5 minutes). */
 const TOKEN_REFRESH_LEAD_MS = 60_000;
-const RESULT_POLL_MS = 1_500;
-const RESULT_POLL_ATTEMPTS = 40;
+
+// (Loaded only when it is played: it brings the 3D pitch.)
+const PartnerKickOffScreen = dynamic(() => import("./PartnerKickOffScreen").then((m) => m.PartnerKickOffScreen), { ssr: false });
 
 /**
  * The partner socket authenticates with a short-lived partner access token from the game endpoint (the session's
  * own token never leaves the partner session core). Cached until shortly before it expires.
  */
-function partnerTokenSource(api: PartnerGameApi, onRefused: () => void): RealtimeTokenSource {
+function partnerTokenSource(api: PartnerGameApi, onRefused: () => void): RealtimeTokenSource & { first: () => Promise<SocketTokenResponse> } {
   let cached: SocketTokenResponse | null = null;
   return {
+    /** The one the page opens with (it also says who plays); the socket connects with it too. */
+    async first() {
+      cached = await api.post<SocketTokenResponse>("socket-token");
+      return cached;
+    },
     async getToken() {
       if (cached && Date.parse(cached.expiresAt) - Date.now() > TOKEN_REFRESH_LEAD_MS) return cached.accessToken;
       try {
@@ -74,10 +74,13 @@ function partnerTokenSource(api: PartnerGameApi, onRefused: () => void): Realtim
 
 /** Freecroco's Ranked card: the Quizball ranked flow (queue → draft → match) on a partner socket. */
 export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScreenProps) {
-  const [identity, setIdentity] = useState<{ userId: string; resumeMatchId: string | null } | null>(null);
+  const [identity, setIdentity] = useState<{ userId: string; resumeMatchId: string | null; kickOff: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const { locale } = useLocale();
   const copy = rankedCopy(toPartnerLocale(locale));
+
+  const exitRef = useRef(onExit);
+  useEffect(() => { exitRef.current = onExit; }, [onExit]);
 
   // A session that ended shows up as a 401 on any partner call: the session provider then shows "open again".
   const probeSession = useCallback(() => {
@@ -91,26 +94,40 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
     void (async () => {
       try {
         const [token, ranked] = await Promise.all([
-          api.post<SocketTokenResponse>("socket-token"),
+          source.first(),
           api.get<PartnerRankedState>("state"),
         ]);
         if (!active) return;
+        // "Resume" of a match that has ended meanwhile goes home, where its result is; it never starts another play.
+        if (new URLSearchParams(window.location.search).has("resume") && !ranked.activePlay) {
+          exitRef.current();
+          return;
+        }
+        const playing = ranked.activePlay?.state === "playing" ? ranked.activePlay : null;
+        // A match already running is finished as what it began as; anything else is played as the partner's ranked game now.
+        if (playing ? Boolean(playing.roomMatchId) : ranked.engine === "kick_off") {
+          usePartnerRealtimeStore.getState().setUserId(token.userId);
+          setIdentity({ userId: token.userId, resumeMatchId: playing?.roomMatchId ?? null, kickOff: true });
+          return;
+        }
         useRealtimeMatchStore.getState().reset();
         useRankedMatchmakingStore.getState().clearRankedMatchmaking();
         const session = useGameSessionStore.getState();
         session.startSession({ mode: "ranked", matchType: "ranked", questionCount: QUESTION_COUNT });
         // A match already running (a relaunch, a reload) is rejoined, never queued again: its play is already taken.
-        const resumeMatchId = ranked.activePlay?.state === "playing" ? ranked.activePlay.matchId : null;
+        const resumeMatchId = playing?.matchId ?? null;
         if (resumeMatchId) session.setStage("playing");
         else markRankedQueueIntent("mode_select");
         usePartnerRealtimeStore.getState().setUserId(token.userId);
-        setIdentity({ userId: token.userId, resumeMatchId });
+        setIdentity({ userId: token.userId, resumeMatchId, kickOff: false });
       } catch {
         if (active) setFailed(true);
       }
     })();
     return () => {
       active = false;
+      // First: what still runs on the socket must not open it again as somebody else.
+      disconnectSocket();
       usePartnerRealtimeStore.getState().setUserId(null);
       useGameSessionStore.getState().reset();
       setRealtimeTokenSource(null);
@@ -124,7 +141,7 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
     socket.on("partner:session_ended", onEnded);
     // Rejoin explicitly (within the reconnect window the server still holds the seat); on every (re)connect until
     // the match shows up locally.
-    const matchId = identity.resumeMatchId;
+    const matchId = identity.kickOff ? null : identity.resumeMatchId;
     const rejoin = () => {
       if (!matchId || useRealtimeMatchStore.getState().match?.matchId === matchId) return;
       socket.emit("match:rejoin", { matchId });
@@ -181,9 +198,17 @@ export function PartnerRankedScreen({ api, onFinished, onExit }: PartnerGameScre
     );
   }
 
+  if (identity.kickOff) {
+    return (
+      <HideRankProvider>
+        <PartnerKickOffScreen api={api} resumeMatchId={identity.resumeMatchId} onFinished={onFinished} onExit={onExit} />
+      </HideRankProvider>
+    );
+  }
+
   // The match screens are full-screen: they cover the partner header while a game is on.
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-surface-page" data-testid="partner-ranked">
+    <div data-play-frame className="fixed inset-0 z-40 overflow-y-auto bg-surface-page" data-testid="partner-ranked">
       <HideRankProvider>
         <PlayerProvider namedByHost>
           <PartnerPlayerName />
@@ -241,41 +266,7 @@ function PartnerRankedResultView({
   const { locale } = useLocale();
   const copy = rankedCopy(toPartnerLocale(locale));
   const { player } = usePlayer();
-  const [result, setResult] = useState<PartnerRankedResult | null>(null);
-  const [gaveUp, setGaveUp] = useState(false);
-  const finishedRef = useRef(false);
-
-  useEffect(() => {
-    if (!matchId) return;
-    let active = true;
-    let attempts = 0;
-    let timer: number | undefined;
-    const poll = async () => {
-      attempts += 1;
-      try {
-        const next = await api.get<PartnerRankedResult>(`matches/${matchId}/result`);
-        if (!active) return;
-        setResult(next);
-        if (next.state === "settled" || next.state === "cancelled") return;
-      } catch {
-        // Not settled yet or a transient failure: poll again.
-      }
-      if (!active) return;
-      if (attempts >= RESULT_POLL_ATTEMPTS) setGaveUp(true);
-      else timer = window.setTimeout(() => void poll(), RESULT_POLL_MS);
-    };
-    void poll();
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [api, matchId]);
-
-  useEffect(() => {
-    if (result?.state !== "settled" || result.score === null || finishedRef.current) return;
-    finishedRef.current = true;
-    onFinished({ playId: result.playId, score: result.score }, { ownResultScreen: true });
-  }, [onFinished, result]);
+  const { result, gaveUp } = useRankedPlayResult(api, matchId, onFinished);
 
   const stopped = gaveUp || !matchId;
   const cancelled = result?.state === "cancelled" || (stopped && cancelledHint);

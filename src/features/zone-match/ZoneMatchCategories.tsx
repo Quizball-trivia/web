@@ -27,8 +27,8 @@ import { withBreaks } from './zoneMatch.words';
 const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 // Raw colours live in style objects (the brand-colour audit forbids hex Tailwind classes).
 const SIDE_GRADIENT: Record<DuelSide, string> = {
-  player: '#0643FB',
-  opponent: '#DC3E41',
+  player: 'var(--color-friends)',
+  opponent: 'var(--color-tictactoe)',
 };
 const CARD_BACK = 'repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 6px, transparent 6px 12px)';
 

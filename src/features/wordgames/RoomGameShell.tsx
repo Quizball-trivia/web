@@ -28,6 +28,7 @@ import type { WordSeat } from "./party";
 import { ROOM_STAGE_MAX_SEATS, RoomStage, type RoomStageSpec } from "./RoomStage";
 import { useRoomShowdown } from "@/features/room/roomShowdown";
 import { RoomShowdown } from "@/features/showdown/RoomShowdown";
+import { useRoomHost } from "./roomHost";
 import { Brand, Frame, poppins } from "./ui";
 import { ReportScope, reportGameOf, roundsPlayed } from "@/features/report";
 
@@ -164,7 +165,8 @@ export function RoomGameShell<V, C>({ room, screens, matchId = null, music = tru
   }
   const toRoom = () => router.push(roomPath);
   const roomLabel = online ? onlineCopy(locale).result[online.table ? "findTable" : "findNew"] : fallbackPath === "/ranked2" ? onlineCopy(locale).result.findNew : undefined;
-  const exit = () => router.push("/play");
+  const host = useRoomHost();
+  const exit = () => (host ? host.onExit() : router.push("/play"));
   const quiet = "h-11 rounded-full bg-line/50 px-6 text-sm font-bold ";
 
   // Season 3: a 1v1 opens on the showdown while the gate is open (the seat says ready after it: see roomShowdown).

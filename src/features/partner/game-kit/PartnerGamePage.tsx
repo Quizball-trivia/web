@@ -30,11 +30,12 @@ function useFitFrameHeight(enabled: boolean) {
         if (!root) return;
         let zoom = 1;
         for (let attempt = 0; attempt < 6 && zoom > MIN_FIT_ZOOM; attempt += 1) {
-          // Full-screen games scroll inside their own box, not the page: count that overflow too.
+          // Full-screen games scroll inside their own box, not the page: count that overflow too, but not a list
+          // made to scroll by itself.
           let overflow = root.scrollHeight - window.innerHeight;
           for (const box of el.querySelectorAll<HTMLElement>("*")) {
             const y = getComputedStyle(box).overflowY;
-            if ((y === "auto" || y === "scroll") && box.clientHeight > 80) overflow = Math.max(overflow, box.scrollHeight - box.clientHeight);
+            if ((y === "auto" || y === "scroll") && box.clientHeight > 80 && !("ownScroll" in box.dataset)) overflow = Math.max(overflow, box.scrollHeight - box.clientHeight);
           }
           if (overflow <= 0) break;
           const shown = el.getBoundingClientRect().height;
@@ -68,7 +69,7 @@ export function PartnerGamePage({ gameId }: { gameId: PartnerGameId }) {
   // Wide frames: start screens use up to 1024 px; each game's board keeps the width it was designed for.
   return (
     <div ref={fitRef} className="mx-auto flex w-full max-w-3xl flex-1 flex-col lg:max-w-5xl">
-      <PartnerGameHost gameId={gameId} registry={partnerGameRegistry} />
+      <PartnerGameHost key={gameId} gameId={gameId} registry={partnerGameRegistry} />
     </div>
   );
 }

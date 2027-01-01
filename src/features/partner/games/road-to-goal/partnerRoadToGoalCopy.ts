@@ -51,3 +51,56 @@ export const PARTNER_ROAD_TO_GOAL_COPY: Record<PartnerLocale, Copy> = {
     },
   },
 };
+
+interface RoadPaperCopy {
+  start: string;
+  usesPlay: string;
+  take: string;
+  goFor: string;
+  risk: string;
+  tackled: string;
+  saved: string;
+  goal: string;
+  banked: string;
+  rightWas: (answer: string) => string;
+}
+
+/** Words of Freecroco's own Road to Goal screen. */
+export const ROAD_PAPER_COPY: Record<PartnerLocale, RoadPaperCopy> = {
+  en: {
+    start: "Start",
+    usesPlay: "Starting uses one of today's plays.",
+    take: "Take",
+    goFor: "Go for",
+    risk: "One wrong answer and it's all gone.",
+    tackled: "Tackled!",
+    saved: "Saved!",
+    goal: "GOAL!",
+    banked: "Points taken!",
+    rightWas: (answer) => `Right answer: ${answer}`,
+  },
+  ka: {
+    start: "დაწყება",
+    usesPlay: "დაწყებისას დღევანდელი ერთი თამაში გამოიყენება.",
+    take: "აიღე",
+    goFor: "გარისკე",
+    risk: "ერთი არასწორი პასუხი და ყველაფერს კარგავ.",
+    tackled: "ბურთი წაგართვეს!",
+    saved: "მეკარემ აიღო!",
+    goal: "გოლი!",
+    banked: "ქულები შენია!",
+    rightWas: (answer) => `სწორი პასუხი: ${answer}`,
+  },
+  ru: {
+    start: "Начать",
+    usesPlay: "Старт тратит одну из сегодняшних игр.",
+    take: "Забрать",
+    goFor: "Рискнуть за",
+    risk: "Одна ошибка — и всё сгорит.",
+    tackled: "Мяч отобрали!",
+    saved: "Вратарь спас!",
+    goal: "ГОЛ!",
+    banked: "Очки твои!",
+    rightWas: (answer) => `Правильный ответ: ${answer}`,
+  },
+};
