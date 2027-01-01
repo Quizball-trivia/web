@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { orshabatobaDisplay } from '@/features/orshabatoba/fonts';
 import type { liveEventCopy } from './liveEvent.copy';
 import { OrshabatobaNextLine, OrshabatobaPastNights } from './OrshabatobaHistory';
+import { PodcastQuizLink } from '@/features/podcast-quiz/PodcastQuizLink';
 import { useOrshabatobaHistory } from './useOrshabatobaHistory';
 
 type Copy = ReturnType<typeof liveEventCopy>;
@@ -168,6 +169,8 @@ export function EventLobby({
         )}
       </section>
 
+      {!live && <PodcastQuizLink className="bg-[#1A35A1] hover:bg-[#1A35A1]/90" />}
+
       {host && (
         <section className="rounded-xl border-2 border-line bg-[#1A35A1] p-5 text-center">
           <div className="font-poppins text-xs font-black text-brand-yellow">{copy.hostTitle}</div>
@@ -250,6 +253,7 @@ export function OrshabatobaEntryCard({ live }: { live: boolean }) {
           >
             <Tv className="size-5" aria-hidden /> სტუდიაში შესვლა
           </Link>
+          <PodcastQuizLink className="mt-3" />
         </div>
       </section>
       {history && <OrshabatobaPastNights editions={history.editions} />}
