@@ -96,6 +96,18 @@ describe("PartnerFakeFactGame", () => {
 });
 
 describe("PartnerFakeFactGame recovery", () => {
+  it("offers the way out when the bonus card was settled while the player was away", async () => {
+    const between = base({ step: "between", card: null, score: 100, results: [settled("a", 2, 100)] });
+    const { onFinished } = setup({
+      "GET current": { play: between },
+      // Opened and timed out in another tab.
+      "POST next": base({ step: "done", card: null, deadline: null, score: 100, results: [settled("a", 2, 100), settled("b", 0, 0)], finished: { playId: "play-1", score: 100, sent: true } }),
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /Bonus card/ }));
+    fireEvent.click(await screen.findByText("See result"));
+    await waitFor(() => expect(onFinished).toHaveBeenCalledWith({ playId: "play-1", score: 100 }));
+  });
+
   it("shows today's last result when a start finds no plays left (the sweeper ended it first)", async () => {
     const { PartnerApiError } = await import("../../../api/partnerApiClient");
     const last = base({ step: "done", card: null, deadline: null, score: 100, results: [settled("a", 2, 100)], finished: { playId: "play-1", score: 100, sent: true } });

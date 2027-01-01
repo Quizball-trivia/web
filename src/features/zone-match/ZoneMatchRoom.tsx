@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import type { AnswerResult } from './zoneMatch.view';
 import { fill, zoneMatchCopy } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
+import { useRoomHost } from '@/features/wordgames/roomHost';
 import type { RoomClientRules } from '@/features/room/useRoomConnection';
 import type { RoomConnection, RoomGameScreens } from '@/features/wordgames/RoomGameShell';
 import { GameConnectionIndicator } from '@/features/game/GameConnectionIndicator';
@@ -257,8 +258,9 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
   const { c } = useZoneCopy();
   const clock = useServerClock(room);
   // (Always asked: a match reopened in another tab is as rated as before, and the server says when nothing is at stake.)
-  const stakes = useRankStakes('room', snapshot.matchId);
-  const karma = useMatchKarma('room', snapshot.matchId);
+  const host = useRoomHost();
+  const stakes = useRankStakes('room', snapshot.matchId, !host);
+  const karma = useMatchKarma('room', snapshot.matchId, !host);
   const seats = useMemo(() => seatsOf(snapshot, view.you, stakes), [snapshot, view.you, stakes]);
   const refused = error === 'rejected';
   useEffect(() => {
@@ -676,7 +678,7 @@ export function ZoneMatchBoard({ view, snapshot, room, error }: { view: ZoneMatc
         </div>
       )}
       {/* Only while the two players are on the pitch: not over the bans, the categories or the coin toss. */}
-      {(state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} spot={emoteSpot(!desktop && !sideways, sideways)} />}
+      {!host && (state.stage === 'play' || state.stage === 'shootout') && !tossLayer && <MatchEmotes source="room" matchId={snapshot.matchId} place={emotePlaceOf(state)} selfUserId={snapshot.me.userId} covered={state.stage === 'shootout' && state.shootout?.step === 'intro'} spot={emoteSpot(!desktop && !sideways, sideways)} />}
       <LeaveMatchModal open={leaving} onStay={() => setLeaveAsked(null)} onForfeit={room.leave} karma={karma} />
       {(state.stage === 'showdown' || state.stage === 'idle') && <KarmaVersus karma={karma} you={seats.player.name} rival={seats.opponent.name} />}
       {state.stage !== 'fulltime' && <KarmaVoteNotice karma={karma} />}
@@ -693,22 +695,23 @@ const watched = new Set<string>();
 function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView; snapshot: RoomStatePayload; onRoom: () => void; onExit: () => void }) {
   const router = useRouter();
   const [marked] = useState(() => isZoneQueuedMatch(snapshot.matchId));
-  const stakes = useRankStakes('room', snapshot.matchId);
+  const host = useRoomHost();
+  const stakes = useRankStakes('room', snapshot.matchId, !host);
   const seats = seatsOf(snapshot, view.you, stakes);
-  const friendId = seatFriendId(snapshot.seats.find((s) => s.seat === (view.you === 0 ? 1 : 0)), snapshot.me.userId);
+  const friendId = host ? undefined : seatFriendId(snapshot.seats.find((s) => s.seat === (view.you === 0 ? 1 : 0)), snapshot.me.userId);
   const verdict = view.end ? { winner: view.end.winner === 'you' ? ('player' as const) : view.end.winner === 'them' ? ('opponent' as const) : null, reason: view.end.reason } : undefined;
   // A queued match goes back into the queue; a friends room goes back to its room for a rematch.
   const toQueue = () => router.push('/ranked2');
   // Season 3: a queue match that was rated shows what it did to the player's Quiz Match rank. Nothing is drawn for an
   // unrated match (a friends room, or Quiz Match's ranked switch off: the server answers "unrated").
   const { locale } = useLocale();
-  const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED);
+  const rank = useRankResult(snapshot.matchId, SEASON_3_ENABLED && !host);
   // A friends room has its lobby to go back to; a queue match has none (also when reopened in another tab, with no mark there).
   const queued = snapshot.lobbyId === null || marked || !!stakes || (!!rank && rank.state !== 'unrated');
   const asked = useMemo(() => questionsSeen(snapshot.matchId).map((q) => ({ refId: q.id, label: q.prompt })), [snapshot.matchId]);
   // Undefined until the server has said so.
   const rated = !queued || rank?.state === 'unrated' ? false : rank ? true : undefined;
-  const emotes = useSeatEmotes({ source: 'room', matchId: snapshot.matchId, place: (verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost', selfUserId: snapshot.me.userId });
+  const emotes = useSeatEmotes({ source: 'room', matchId: snapshot.matchId, place: (verdict ? verdict.winner === 'player' : view.match.score.player > view.match.score.opponent) ? 'won' : 'lost', selfUserId: snapshot.me.userId, enabled: !host });
   // Full time opens on the winning goal, replayed (a match decided on the score, whose goal was seen here).
   const winner = verdict ? verdict.winner : fullTimeWinner(view.match);
   const goals = goalsOf(snapshot.matchId);
@@ -730,7 +733,7 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
     <GoalReplayGate moment={replayGoal} player={seats.player} opponent={seats.opponent}>
     <WinSceneGate winner={winner} player={seats.player} opponent={seats.opponent}>
     <FullTime
-      rankResult={<>
+      rankResult={host ? host.result : <>
         {rank && rank.state !== 'unrated' ? (
           <div className="flex justify-center px-4" data-zm-rank-result={rank.state}>
             <RankResultPanel animateRank className="w-full max-w-md" result={rank} locale={locale} returnTo="/ranked2" />
@@ -738,18 +741,19 @@ function Results({ view, snapshot, onRoom, onExit }: { view: ZoneMatchServerView
         ) : null}
         <ReportFlag target={{ game: 'zone-match', place: 'room', context: snapshot.matchId }} locale={locale} items={asked} className="mx-auto" />
       </>}
-      shirt={<SaveForShirt ranked={rated} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
-      offer={<WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} rivalLook={seats.opponent.avatarCustomization} /></WithoutShirt>}
-      emotes={emotes}
+      shirt={host ? null : <SaveForShirt ranked={rated} paying={!rank || rank.state === 'pending'} className="mx-auto max-w-[498px]" />}
+      offer={host ? null : <WithoutShirt ranked={rated}><ResultOffer rivalToxic={view.match.score.opponent > 0 && isToxicGoal(view.loadouts?.them?.celebration ?? '')} rivalLook={seats.opponent.avatarCustomization} /></WithoutShirt>}
+      emotes={host ? undefined : emotes}
       state={view.match}
       player={seats.player}
       opponent={{ ...seats.opponent, friendId }}
       goals={goals}
       best={best}
-      rematchOf={queued && (verdict?.reason ?? 'score') === 'score' ? snapshot.matchId : null}
-      onPlayAgain={queued ? toQueue : onRoom}
-      playAgainLabel={queued ? 'findNew' : 'rematch'}
-      onExit={onExit}
+      rematchOf={!host && queued && (verdict?.reason ?? 'score') === 'score' ? snapshot.matchId : null}
+      onPlayAgain={host ? onExit : queued ? toQueue : onRoom}
+      playAgainLabel={queued && !host ? 'findNew' : 'rematch'}
+      nextLabel={host?.exitLabel}
+      onExit={host ? undefined : onExit}
       verdict={verdict}
     />
     </WinSceneGate>

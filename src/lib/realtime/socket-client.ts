@@ -319,7 +319,7 @@ async function connectWithFreshAuth(
   }
 
   const attemptId = ++connectAttemptId;
-  connectInFlight = (async () => {
+  const attempt: Promise<void> = (async () => {
     const token = await ensureValidAccessToken();
     if (attemptId !== connectAttemptId) {
       return;
@@ -347,10 +347,11 @@ async function connectWithFreshAuth(
     markRealtimeConnecting();
     socket.connect();
   })().finally(() => {
-    connectInFlight = null;
+    if (connectInFlight === attempt) connectInFlight = null;
   });
+  connectInFlight = attempt;
 
-  return connectInFlight;
+  return attempt;
 }
 
 function createSocket(): Socket<ServerToClientEvents, ClientToServerEvents> {
@@ -551,6 +552,8 @@ export function disconnectSocket(): void {
     ...(socketInstance ? socketSnapshot(socketInstance) : {}),
   });
   connectAttemptId += 1;
+  // (An attempt still on its way is void now: the next connect starts its own, instead of waiting for that one.)
+  connectInFlight = null;
   cancelAuthRecovery('manual-disconnect-cleanup');
   stopConnectionQualityMonitor();
   if (socketInstance && (socketInstance.connected || socketInstance.active)) {

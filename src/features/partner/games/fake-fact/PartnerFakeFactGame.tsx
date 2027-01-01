@@ -2,17 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { motion } from "motion/react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { datoFalsoCopy } from "@/features/dato-falso/datoFalso.copy";
 import { localCard } from "@/features/dato-falso/datoFalso.daily";
-import { DfClaim, DfOptions, DfVerdict } from "@/features/dato-falso/DatoFalsoCard";
-import { GreenButton, TopBar, poppins } from "@/features/wordgames/ui";
+import { playSfx } from "@/lib/sounds/gameSounds";
 import { PartnerApiError } from "../../api/partnerApiClient";
 import { PartnerGameIntro } from "../../game-kit/PartnerGameIntro";
+import { PaperButton } from "../../game-kit/play/PaperButton";
+import { PlayFrame } from "../../game-kit/play/PlayFrame";
+import { partnerCopy, toPartnerLocale } from "../../partnerCopy";
 import { serverOffset } from "../quiz-board/quizBoardApi";
 import type { PartnerGameScreenProps } from "../../game-kit/types";
 import type { FakeFactState } from "./fakeFactPartner.types";
 import { useFakeFactCopy } from "./fakeFactPartnerCopy";
+import { FakeFactPaper } from "./FakeFactPaper";
 
 type Phase = "loading" | "intro" | "play" | "error";
 
@@ -57,6 +61,10 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
   const [selection, setSelection] = useState<{ card: string; option: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Verdicts already shown in full; a new one is told fact by fact first. */
+  const [told, setTold] = useState(0);
+  /** The last card played on this screen (its clock stays up, stopped, during the verdict). */
+  const [opened, setOpened] = useState<string | null>(null);
   const nonceRef = useRef<string | null>(null);
   const reportedRef = useRef(false);
   const playRef = useRef<FakeFactState | null>(null);
@@ -71,6 +79,10 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
     const shown = playRef.current;
     // A slow response from before a newer one (e.g. an expiry read overtaken by opening the bonus) is dropped.
     if (shown && shown.playId === state.playId && progress(state) < progress(shown)) return;
+    // A verdict on a card this screen never had open (settled while away) is not told fact by fact.
+    const missed = shown !== null && state.results.length > shown.results.length && state.results[state.results.length - 1].card.id !== shown.card?.id;
+    if (shown?.playId !== state.playId || missed) setTold(state.results.length);
+    if (state.card) setOpened(state.card.id);
     playRef.current = state;
     setOffset(offsetRef.current);
     setPlay(state);
@@ -169,6 +181,11 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
     return () => window.clearTimeout(id);
   }, [deadline, misses, playId, reconcile, seconds]);
 
+  const hurry = play?.card && seconds !== null && seconds > 0 && seconds <= 5 ? seconds : null;
+  useEffect(() => {
+    if (hurry !== null) playSfx("gameTick");
+  }, [hurry]);
+
   if (phase === "loading") {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
@@ -214,84 +231,93 @@ export function PartnerFakeFactGame({ api, onFinished, onExit }: PartnerGameScre
   const reveal = !onCard && settled ? { fake: String(settled.fake), explain: settled.explain[locale as keyof typeof settled.explain] ?? settled.explain.en } : null;
   const pick = settled?.pick == null ? null : String(settled.pick);
   const fakeLabel = reveal && card ? card.options.find((o) => o.id === reveal.fake)?.label ?? "" : "";
-  const verdictCopy = { ...df, right: copy.right };
+  const isTold = told >= play.results.length;
+  const right = settled?.right ?? false;
+  const tell = () => {
+    setTold(play.results.length);
+    if (right) playSfx(play.results.length === 2 ? "playPerfect" : "playBusted");
+    else playSfx(settled?.timedOut ? "playTimeup" : "playWrong");
+  };
+  const marks = [0, 1].map((i) => (i < Math.min(told, play.results.length) ? (play.results[i].right ? ("right" as const) : ("wrong" as const)) : null));
 
   return (
-    // A short wide frame scales the card and its verdict down together, so the way on is never below the fold.
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col pb-6 pt-2 lg:max-w-4xl [&_ul_span.min-w-0]:hyphens-auto [@media(max-width:1023px)_and_(max-height:720px)]:[&_ul]:gap-1 [@media(max-width:1023px)_and_(max-height:720px)]:[&_ul_button]:py-1 [@media(max-width:1023px)_and_(max-height:720px)]:[&_ul_span.size-12]:size-8 [@media(max-width:1023px)_and_(max-height:720px)]:pb-1 [&_ul_span.min-w-0]:[overflow-wrap:anywhere] [@media(min-width:1024px)_and_(min-height:621px)_and_(max-height:720px)]:[zoom:0.92] [@media(min-width:1024px)_and_(max-height:620px)]:max-w-[640px] [@media(min-width:1024px)_and_(max-height:620px)]:pb-0 [@media(min-width:1024px)_and_(max-height:620px)]:[zoom:0.82]">
-      <TopBar
-        sound={false}
-        wrap
-        brand={df.brand}
-        seconds={onCard ? seconds : null}
-        exitLabel={copy.back}
-        onExit={onExit}
-        right={
-          <span className="shrink-0 rounded-full bg-line/50 px-2.5 py-1 text-xs font-black tabular-nums text-white" style={poppins} data-testid="ff-score">
-            {copy.pointsTotal(play.score)}
-          </span>
-        }
-      />
-      <p className="mt-3 text-xs font-black text-brand-yellow" style={poppins}>
-        {cardIndex === 0 ? copy.mainCard : copy.bonusCard}
-      </p>
-      {card && (
-        <>
-          <DfClaim card={card} copy={df} className="mt-3" />
-          <DfOptions
+    <PlayFrame
+      onBack={onExit}
+      backLabel={copy.back}
+      steps={{ index: cardIndex, marks }}
+      score={isTold ? play.score : play.score - (settled?.points ?? 0)}
+      scoreTestId="ff-score"
+      scoreLabel={partnerCopy(toPartnerLocale(locale)).pointsLabel}
+      locale={toPartnerLocale(locale)}
+      clock={card && opened === card.id ? { left: onCard ? seconds ?? play.cardSeconds : 0, total: play.cardSeconds, stopped: !onCard, key: cardIndex } : null}
+      data-testid="ff-play"
+    >
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-clip px-1.5 pt-1 lg:justify-center">
+        <p className="mb-2.5 shrink-0 text-sm font-extrabold text-[var(--lilac)] max-[359px]:hidden lg:text-center">{cardIndex === 0 ? copy.mainCard : copy.bonusCard}</p>
+        {card && (
+          <FakeFactPaper
+            key={card.id}
             card={card}
             copy={df}
-            removed={[]}
-            selected={onCard ? selected : null}
+            selected={selected}
             reveal={reveal}
-            myPick={reveal ? pick : null}
+            pick={pick}
             disabled={busy || !onCard}
             onSelect={(option) => play.card && setSelection({ card: play.card.id, option })}
+            onTold={tell}
           />
-        </>
-      )}
-      {onCard ? (
-        <>
-          <div className="flex-1" />
-          <div className="sticky bottom-0 mt-5 bg-surface-page/95 pb-1 pt-2">
-            {error && <p className="mb-2 font-poppins text-xs text-brand-red-soft">{error}</p>}
+        )}
+        {onCard ? (
+          <div className="mt-auto shrink-0 pt-4 lg:mx-auto lg:mt-0 lg:w-full lg:pt-6 lg:max-w-[420px]">
+            {error && <p className="mb-2 text-sm font-semibold text-[var(--coral)]">{error}</p>}
             {seconds === 0 && misses >= 6 && (
-              <button
-                type="button"
-                onClick={() => setExpiryMisses({ deadline: deadline ?? null, n: 0 })}
-                className="mb-2 h-10 w-full rounded-full bg-line/50 font-poppins text-sm font-semibold text-white hover:bg-line/80"
-              >
+              <button type="button" onClick={() => setExpiryMisses({ deadline: deadline ?? null, n: 0 })} className="mb-2 h-11 w-full rounded-full bg-white/10 text-sm font-semibold text-white hover:bg-white/20">
                 {copy.tryAgain}
               </button>
             )}
-            <GreenButton
+            <PaperButton
               disabled={!selected || busy || seconds === 0}
-              onClick={() => selected && void send("answer", { card: cardIndex, option: Number(selected) })}
+              onClick={() => {
+                if (!selected) return;
+                playSfx("playLock");
+                void send("answer", { card: cardIndex, option: Number(selected) });
+              }}
             >
               {busy ? df.sending : selected ? df.lockIn : df.pickHint}
-            </GreenButton>
+            </PaperButton>
           </div>
-        </>
-      ) : settled && reveal ? (
-        <DfVerdict copy={verdictCopy} fakeLabel={fakeLabel} points={settled.points} pick={pick} explain={reveal.explain}>
-          {play.step === "between" ? (
-            <>
-              <GreenButton className="mt-3 h-12 text-sm" disabled={busy} onClick={() => void send("next")}>
-                {copy.openBonus} · +40
-              </GreenButton>
-              {seconds !== null && <p className="mt-2 text-center text-xs text-white/70">{copy.bonusWaits(seconds)}</p>}
-            </>
-          ) : (
-            <GreenButton className="mt-3 h-12 text-sm" onClick={report}>
-              {copy.seeResult}
-            </GreenButton>
-          )}
-        </DfVerdict>
-      ) : (
-        <GreenButton className="mt-6" onClick={report}>
-          {copy.seeResult}
-        </GreenButton>
-      )}
-    </div>
+        ) : settled && reveal ? (
+          isTold && (
+            <motion.section
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+              aria-live="polite"
+              data-df-verdict={right ? "right" : "wrong"}
+              className="mt-3 shrink-0 rounded-[22px] max-lg:mt-auto bg-[var(--cream)] p-4 text-[var(--navy)] max-[359px]:p-3 lg:mt-5 lg:flex lg:items-center lg:gap-6 lg:p-5"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-lg font-black leading-tight">{right ? copy.right(settled.points) : pick === null ? df.timeUp(fakeLabel) : df.wrong(fakeLabel, settled.points)}</p>
+                <p className="mt-1 text-[15px] font-medium leading-snug max-[359px]:text-[13px]">{reveal.explain}</p>
+              </div>
+              <div className="mt-3 lg:mt-0 lg:w-[300px]">
+                {play.step === "between" ? (
+                  <>
+                    <PaperButton className="h-14" disabled={busy} onClick={() => { playSfx("playSwipe"); void send("next"); }}>
+                      {copy.openBonus} · +40
+                    </PaperButton>
+                    {seconds !== null && <p className="mt-1.5 text-center text-[13px] font-semibold tabular-nums opacity-80">{copy.bonusWaits(seconds)}</p>}
+                  </>
+                ) : (
+                  <PaperButton className="h-14" onClick={report}>{copy.seeResult}</PaperButton>
+                )}
+              </div>
+            </motion.section>
+          )
+        ) : (
+          <PaperButton className="mt-6" onClick={report}>{copy.seeResult}</PaperButton>
+        )}
+      </div>
+    </PlayFrame>
   );
 }

@@ -36,7 +36,7 @@ export function PartnerPointsCount({
       data-testid="partner-result-points"
       data-points={score}
       data-counting={landed ? "false" : "true"}
-      className={cn("font-poppins font-bold tabular-nums text-brand-yellow", className)}
+      className={cn("font-poppins font-bold tabular-nums text-[var(--sun)]", className)}
       animate={landed && score > 0 && !reduced ? { scale: [1, 1.15, 1] } : undefined}
       transition={{ duration: 0.45, ease: "easeOut" }}
     >
