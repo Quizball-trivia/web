@@ -105,12 +105,13 @@ export function getPodcastQuiz(slug: string): Promise<PodcastQuizOverview> {
 export function getPodcastQuizBoard(slug: string): Promise<PodcastQuizBoard> {
   return apiFetch("get", `/api/v1/podcast-quiz/${slug}/leaderboard` as never) as Promise<PodcastQuizBoard>;
 }
-export function openPodcastQuizQuestion(slug: string, index: number): Promise<PodcastQuizQuestion> {
-  return apiFetch("post", `/api/v1/podcast-quiz/${slug}/question` as never, { body: { index } } as never) as Promise<PodcastQuizQuestion>;
+/** Opening and answering name their player: the server refuses them from any other account (a repeat sent after the sign-in changed). */
+export function openPodcastQuizQuestion(slug: string, ownerId: string | null, index: number): Promise<PodcastQuizQuestion> {
+  return apiFetch("post", `/api/v1/podcast-quiz/${slug}/question` as never, { body: { index }, headers: expectedUserHeaders(ownerId) } as never) as Promise<PodcastQuizQuestion>;
 }
 /** Sent again after a lost reply, it returns the first result and changes nothing. */
-export function answerPodcastQuiz(slug: string, index: number, answer: PodcastQuizAnswer): Promise<PodcastQuizResult> {
-  return apiFetch("post", `/api/v1/podcast-quiz/${slug}/answer` as never, { body: { index, answer } } as never) as Promise<PodcastQuizResult>;
+export function answerPodcastQuiz(slug: string, ownerId: string | null, index: number, answer: PodcastQuizAnswer): Promise<PodcastQuizResult> {
+  return apiFetch("post", `/api/v1/podcast-quiz/${slug}/answer` as never, { body: { index, answer }, headers: expectedUserHeaders(ownerId) } as never) as Promise<PodcastQuizResult>;
 }
 export function getWeekendLeagueHallOfFame(): Promise<WlHallOfFameResponse> {
   // Path not yet in api.generated.ts (regenerate on the next openapi pass).

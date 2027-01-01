@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/api';
 import type { PodcastQuizOverview, PodcastQuizQuestion, PodcastQuizResult } from '@/lib/api/endpoints';
 import { typedNumber } from '../quizFormat';
-import { PodcastQuizScreen, type QuizApi } from '../PodcastQuizScreen';
+import { PodcastQuizScreen, quizApi, type QuizApi } from '../PodcastQuizScreen';
 
 vi.mock('@/features/live-show/views/HostScreen', () => ({ StudioBackdrop: () => null }));
+vi.mock('@/lib/auth/supabase', () => ({ getSupabaseAccessToken: async () => 'token' }));
 vi.mock('@/features/orshabatoba/fonts', () => ({ orshabatobaDisplay: { className: '' } }));
 
 const you = (results: boolean[], total: number): NonNullable<PodcastQuizOverview['you']> => ({
@@ -90,6 +91,34 @@ describe('podcast quiz', () => {
     await pass(31_000);
     expect(api.answer).toHaveBeenCalledTimes(2);
     expect(api.answer).toHaveBeenLastCalledWith(1, 'ნახევარი');
+  });
+
+  it('sends true or false, a number, and an order the way the server reads them', async () => {
+    const ask = async (q: Partial<PodcastQuizQuestion>) => {
+      cleanup();
+      const { api } = setup({ question: vi.fn(async () => ({ ...choice, ...q })) });
+      await pass(10);
+      await tap('დაწყება');
+      return api.answer;
+    };
+    const truth = await ask({ kind: 'true_false', options: null });
+    await tap('ტყუილია');
+    expect(truth).toHaveBeenCalledExactlyOnceWith(0, false);
+    const number = await ask({ kind: 'number', options: null, unit: 'ლარი' });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '1 500' } });
+    await tap('პასუხი');
+    expect(number).toHaveBeenCalledExactlyOnceWith(0, 1500);
+    const order = await ask({ kind: 'order', options: ['ა', 'ბ', 'გ'] });
+    await pass(31_000);
+    expect(order).toHaveBeenCalledExactlyOnceWith(0, [0, 1, 2]);
+  });
+
+  it('names its player with every question and answer', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
+    await quizApi('s', 'a').question(0);
+    await quizApi('s', 'a').answer(0, 1);
+    expect(fetched.mock.calls.map(([, init]) => new Headers(init?.headers).get('X-Expected-User'))).toEqual(['a', 'a']);
+    fetched.mockRestore();
   });
 
   it('repeats a lost answer by itself, then offers to send the same one again', async () => {

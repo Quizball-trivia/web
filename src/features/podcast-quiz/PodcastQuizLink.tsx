@@ -18,6 +18,8 @@ export function PodcastQuizLink({ className }: { className?: string }) {
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const { data: quiz, error } = useQuery({
     queryKey: queryKeys.podcastQuiz.overview(PODCAST_QUIZ_SLUG, userId), queryFn: () => getPodcastQuiz(PODCAST_QUIZ_SLUG), staleTime: 60_000, retry: false,
+    // It opens and closes while the page stays up.
+    refetchInterval: 120_000, refetchOnWindowFocus: true,
   });
   if (!quiz || (error instanceof ApiError && error.status === 404)) return null;
   const { you } = quiz;

@@ -32,10 +32,10 @@ export interface QuizApi {
   answer: (index: number, answer: PodcastQuizAnswer) => Promise<PodcastQuizResult>;
   board: () => Promise<PodcastQuizBoard>;
 }
-export const quizApi = (slug: string): QuizApi => ({
+export const quizApi = (slug: string, userId: string | null): QuizApi => ({
   overview: () => getPodcastQuiz(slug),
-  question: (index) => openPodcastQuizQuestion(slug, index),
-  answer: (index, answer) => answerPodcastQuiz(slug, index, answer),
+  question: (index) => openPodcastQuizQuestion(slug, userId, index),
+  answer: (index, answer) => answerPodcastQuiz(slug, userId, index, answer),
   board: () => getPodcastQuizBoard(slug),
 });
 
@@ -130,6 +130,7 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
     setError(null);
     try {
       const q = await stubborn(() => api.question(index));
+      // Counted from the reply: the server allows a few seconds more for the way back.
       const at = Date.now();
       setNow(at);
       setPlay({ q, deadline: at + q.left_ms, sent: undefined, result: null, shown: false, before: you });
@@ -296,7 +297,8 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
         </header>
         <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {play ? (
-            <main className="flex min-h-full items-end px-3 pb-4 pt-[22dvh] sm:px-5 lg:items-center lg:pt-0">{panel}</main>
+            // The studio shows above a short question; a long one covers it rather than push an answer off the screen.
+            <main className="flex min-h-full items-end px-3 pb-3 pt-1 sm:px-5 lg:items-center lg:pt-0">{panel}</main>
           ) : (
             <main className="mx-auto flex min-h-full w-full max-w-5xl flex-col items-stretch gap-4 px-3 pb-6 pt-[34dvh] sm:px-5 lg:flex-row lg:items-end lg:justify-center lg:pt-0">
               <div className="w-full lg:max-w-md">{panel}</div>

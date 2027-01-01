@@ -16,7 +16,7 @@ export default function OrshabatobaQuizPage() {
   const status = useAuthStore((s) => s.status);
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const openAuthPrompt = useAuthPromptStore((s) => s.open);
-  const api = useMemo(() => quizApi(PODCAST_QUIZ_SLUG), []);
+  const api = useMemo(() => quizApi(PODCAST_QUIZ_SLUG, userId), [userId]);
   // For the people the podcast is for, like the live show; anyone else has nothing to see here.
   useEffect(() => { if (audience === false) router.replace('/events'); }, [audience, router]);
   if (audience !== true || status === 'loading') return <div className="min-h-dvh bg-surface-page-alt" />;

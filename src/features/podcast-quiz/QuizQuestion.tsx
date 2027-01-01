@@ -154,8 +154,8 @@ export function QuizQuestion(props: Props) {
   const { q, watching } = props;
   const mine = watching ? yourAnswer(q, props.sent) : null;
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="rounded-3xl bg-line/30 px-5 py-5 text-center font-poppins text-lg font-bold leading-snug text-white [overflow-wrap:anywhere] sm:text-xl">{q.prompt}</h2>
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <h2 className="rounded-2xl bg-line/30 px-4 py-3.5 text-center font-poppins text-base font-bold sm:px-5 sm:py-5 sm:text-xl leading-snug text-white [overflow-wrap:anywhere]">{q.prompt}</h2>
       {mine && <p className="text-center font-poppins text-base font-bold text-white [overflow-wrap:anywhere]">{mine}</p>}
       {/* Kept mounted: what was typed is still there when the verdict comes. */}
       <div className={watching ? 'hidden' : undefined}>
