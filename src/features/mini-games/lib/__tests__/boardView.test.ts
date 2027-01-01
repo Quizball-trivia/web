@@ -35,6 +35,6 @@ it('shows the whole pitch when the move begins in the own half', () => {
 });
 
 it('keeps somebody in it who runs back before the next look at him', () => {
-  const back = goal([{ id: 'a', team: 'attack', at: [34, 90] }], [{ player: 'a', kind: 'carry', to: [34, 90], duration: 28 }, { player: 'a', kind: 'carry', to: [34, 62], duration: 0.1 }, { player: 'a', kind: 'carry', to: [34, 92], duration: 0.1 }, { player: 'a', kind: 'shot', to: [34, 105], duration: 1 }]);
-  expect(boardView(back, buildTimeline(back)).x).toBeLessThan(58);
+  const back = goal([{ id: 'a', team: 'attack', at: [34, 90] }], [{ player: 'a', kind: 'carry', to: [34, 90], duration: 28 }, { player: 'a', kind: 'carry', to: [34, 30], duration: 0.1 }, { player: 'a', kind: 'carry', to: [34, 92], duration: 0.1 }, { player: 'a', kind: 'shot', to: [34, 105], duration: 1 }]);
+  expect(boardView(back, buildTimeline(back)).x).toBeLessThanOrEqual(25);
 });
