@@ -5,8 +5,8 @@ import { LOCALES } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
 import { AppShellMobileBottomNav } from "../AppShellMobileBottomNav";
 
-const today = vi.hoisted(() => ({ event: true }));
-vi.mock("@/features/live-event/useEventToday", () => ({ useEventToday: () => today.event }));
+const audience = vi.hoisted(() => ({ shown: true }));
+vi.mock("@/features/live-event/useShowsEventsTab", () => ({ useShowsEventsTab: () => audience.shown }));
 const unlocks = vi.hoisted(() => ({ fresh: false }));
 vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => unlocks.fresh, openOwnCollection: vi.fn() }));
 
@@ -14,7 +14,7 @@ vi.mock("@/features/unlock/newUnlocks", () => ({ useHasNewUnlocks: () => unlocks
 const MAX_LABEL_CHARS = 12;
 
 describe("AppShellMobileBottomNav labels", () => {
-  beforeEach(() => { today.event = true; unlocks.fresh = false; });
+  beforeEach(() => { audience.shown = true; unlocks.fresh = false; });
 
   it.each(LOCALES)("%s: every tab label is short enough for one line", (locale) => {
     const nav = messages[locale].navigation;
@@ -49,8 +49,8 @@ describe("AppShellMobileBottomNav labels", () => {
     }
   });
 
-  it("has no Events tab on a day without an event", () => {
-    today.event = false;
+  it("has no Events tab for people the show is not for", () => {
+    audience.shown = false;
     render(
       <FixedLocaleProvider locale="en">
         <AppShellMobileBottomNav isPathActive={() => false} socialBadgeCount={0} />
