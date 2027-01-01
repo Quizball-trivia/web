@@ -395,10 +395,12 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
           // Not accepted (another tab took a step first) or lost: let the player bet again, and the clock hand in once
           // more right away, then every few seconds until the server has the question over.
           const now = step.attempt.items[index] as MoneyDropView | null;
-          const again = resubmittedRef.current === index;
-          resubmittedRef.current = index;
-          autoAdvanceRef.current = false;
-          setTimeout(() => { if (onScreenRef.current === index) timeoutHandledRef.current = false; }, again ? 4_000 : 0);
+          if (autoAdvanceRef.current) {
+            const again = resubmittedRef.current === index;
+            resubmittedRef.current = index;
+            autoAdvanceRef.current = false;
+            setTimeout(() => { if (onScreenRef.current === index) timeoutHandledRef.current = false; }, again ? 4_000 : 0);
+          }
           const hidden = now?.hiddenAnswers ?? [];
           setHiddenAnswers(hidden);
           setBets((prev) => prev.map((bet, i) => (hidden.includes(i) ? 0 : bet)));
@@ -419,7 +421,8 @@ export function MoneyDropGame({ session, onBack, onComplete, practice = false }:
           }
           setBets(effective);
           setGoesOn(bank > 0 && next < questions.length);
-          autoAdvanceRef.current = true;
+          // A tab nobody plays in does not open the next question: that would start its clock for the one who plays.
+          autoAdvanceRef.current = next === Infinity || placed.some((bet) => bet > 0);
           movedOnRef.current = { bank, next };
         }
         setRevealedCorrect((prev) => ({ ...prev, [index]: correctIndex }));

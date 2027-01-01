@@ -112,10 +112,12 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
         const { attempt: served } = await transport.open(current.id, index, sent);
         if (!followsServer || asked === undefined || Date.now() - asked < 1_000) return accept(served, asked);
         // A slow answer: which way was the slow one is not known. A quick second look says how much time there really is.
+        // (Never for long: the question's time runs meanwhile.)
+        const patience = Math.min(3_000, Math.max(0, (asked + (served.remainingMs ?? 0) - Date.now()) / 4));
         let lookedAt = 0;
         const now = await Promise.race([
           transport.get(current.id, () => { lookedAt = Date.now(); }).then((response) => response.attempt, () => null),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_000)),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), patience)),
         ]);
         if (!now || !lookedAt || now.version < served.version) return accept(served, asked);
         // Both are never late, so the later end is the truer one.

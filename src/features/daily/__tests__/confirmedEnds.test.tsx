@@ -397,6 +397,26 @@ it("the other dailies stop asking for the first item after a few tries, as they 
   expect(transport.open).toHaveBeenCalledTimes(4);
 });
 
+it("Money Drop: an idle second tab does not open the next question for the one who plays", async () => {
+  const open = view({ challengeType: "moneyDrop", itemCount: 3, items: [question(0), null, null], resolved: [false, false, false], reveals: [null, null, null], points: [null, null, null], remainingMs: 2_000, run: { bank: 1000 } });
+  transport.act.mockResolvedValue({ attempt: { ...open, version: 3, resolved: [true, false, false], reveals: [{ correctAnswerIndex: 0 }, null, null], run: { bank: 1000, manual: true } }, feedback: null, stale: true });
+  money(open);
+  for (let i = 0; i < 200; i += 1) await wait(100);
+  expect(transport.open).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: /next question/i })).toBeInTheDocument();
+});
+
+it("Money Drop: a failed press of the player's leaves the clock its own quick second try", async () => {
+  const open = view({ challengeType: "moneyDrop", itemCount: 2, items: [question(0), null], remainingMs: 3_000, run: { bank: 1000 } });
+  transport.act.mockRejectedValue(new Error("lost"));
+  transport.get.mockResolvedValueOnce({ attempt: { ...open, version: 2 } }).mockRejectedValue(new Error("lost"));
+  money(open);
+  await betAllOn(0);
+  expect(transport.act).toHaveBeenCalledTimes(1);
+  for (let i = 0; i < 42; i += 1) await wait(100);
+  expect(transport.act).toHaveBeenCalledTimes(3);
+});
+
 it("the other dailies get a slow item at once, without a second look", async () => {
   const open = view({ challengeType: "statSniper", index: -1, remainingMs: null });
   transport.open.mockImplementation(async (_id: string, _index: number, onSent: () => void) => { onSent(); await new Promise((resolve) => setTimeout(resolve, 1_100)); return { attempt: { ...open, version: 2, index: 0, items: [question(0), null], remainingMs: 8_900 } }; });
