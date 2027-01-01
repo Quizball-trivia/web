@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { MatchResultSummary } from "@/features/game/results/results.types";
 import type { GameStageRouterPartnerMode } from "@/features/game/GameStageRouter";
 
+const listeners = vi.hoisted(() => new Map<string, (payload: unknown) => void>());
 const routerResult = vi.hoisted(() => ({ value: null as null | Parameters<GameStageRouterPartnerMode["renderResult"]>[0] }));
 
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (key: string) => key }) }));
@@ -20,7 +21,12 @@ vi.mock("@/contexts/PlayerContext", () => ({
 vi.mock("@/components/AvatarDisplay", () => ({ AvatarDisplay: () => <div data-testid="avatar" /> }));
 vi.mock("@/lib/analytics/game-events", () => ({ markRankedQueueIntent: vi.fn() }));
 vi.mock("@/lib/realtime/socket-client", () => ({
-  getSocket: () => ({ on: vi.fn(), off: vi.fn(), emit: vi.fn(), connected: false }),
+  getSocket: () => ({
+    on: (event: string, handler: (payload: unknown) => void) => { listeners.set(event, handler); },
+    off: (event: string, handler: (payload: unknown) => void) => { if (listeners.get(event) === handler) listeners.delete(event); },
+    emit: vi.fn(),
+    connected: false,
+  }),
   setRealtimeTokenSource: vi.fn(),
   disconnectSocket: vi.fn(),
 }));
@@ -155,6 +161,30 @@ describe("Which game Freecroco's ranked card opens", () => {
     expect(await open({ engine: "kick_off" })).toBe("");
     cleanup();
     expect(await open({ engine: "kick_off", activePlay: { ...playing, matchId: null, roomMatchId: "r-1" } })).toBe("r-1");
+  });
+
+  it("a search refused because the game has just changed opens the new one; refused again it goes home", async () => {
+    const refused = { code: "PARTNER_PLAY_UNAVAILABLE", message: "", meta: { partnerCode: "game_not_available" } };
+    for (const now of ["kick_off", "quiz"]) {
+      const onExit = vi.fn();
+      const get = vi.fn().mockResolvedValueOnce({ userId: "u-self", engine: "quiz", activePlay: null }).mockResolvedValue({ userId: "u-self", engine: now, activePlay: null });
+      const api = { get, post: vi.fn().mockResolvedValue({ accessToken: "t", expiresAt: new Date(Date.now() + 300_000).toISOString(), userId: "u-self" }) };
+      render(<PartnerRankedScreen gameId="ranked" api={api} onFinished={vi.fn()} onExit={onExit} />);
+      await advance(0);
+      expect(screen.getByTestId("partner-ranked")).toBeTruthy();
+      await act(async () => { listeners.get("error")!({ code: "PARTNER_PLAY_UNAVAILABLE", meta: { partnerCode: "session_ended" } }); });
+      expect(get).toHaveBeenCalledTimes(1);
+      await act(async () => { listeners.get("error")!(refused); });
+      await advance(0);
+      expect(get).toHaveBeenCalledTimes(2);
+      if (now === "kick_off") {
+        expect(screen.getByTestId("kick-off")).toBeTruthy();
+      } else {
+        await act(async () => { listeners.get("error")!(refused); });
+        expect(onExit).toHaveBeenCalledTimes(1);
+      }
+      cleanup();
+    }
   });
 
   it("Resume of a match that has ended goes home instead of starting another", async () => {
