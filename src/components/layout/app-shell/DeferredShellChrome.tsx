@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type KeyboardEvent } from "react";
-import { FaFacebookF, FaInstagram } from "react-icons/fa";
+import { FaDiscord, FaFacebookF, FaInstagram } from "react-icons/fa";
 import { LanguageFlag } from "@/components/i18n/LanguageFlag";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_3_ENABLED } from "@/lib/config";
@@ -111,6 +111,8 @@ function DeferredSocial(props: SocialProps) {
   return <div className={cn("flex items-center justify-center gap-2.5", props.className)}>
     <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className={tileClass}
       style={{ background: "linear-gradient(135deg, #FEDA75 0%, #FA7E1E 25%, #D62976 50%, #962FBF 75%, #4F5BD5 100%)" }}><FaInstagram className={s.icon} /></a>
+    <a href={SOCIAL_LINKS.discord} target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord" className={tileClass}
+      style={{ background: "#5865F2" }}><FaDiscord className={s.icon} /></a>
     <button type="button" aria-label="Facebook" title="Facebook" aria-haspopup="dialog" aria-expanded={false} aria-busy={intent.pending || undefined}
       className={tileClass} style={{ background: "#1877F2" }} onFocus={intent.preload} onPointerEnter={intent.preload}
       onClick={event => intent.activate(event.currentTarget)}><FaFacebookF className={s.icon} /></button>

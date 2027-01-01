@@ -2,6 +2,8 @@
 export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/quizball.io/',
   facebook: 'https://www.facebook.com/profile.php?id=61590358770655',
+  // Public invite, never expires. quizball.io/discord leads here too (src/middleware.ts).
+  discord: 'https://discord.gg/EFQQYqg2GY',
 } as const;
 
 export type SocialPlatform = keyof typeof SOCIAL_LINKS;
