@@ -342,7 +342,7 @@ export function QuizBoardPartner({ gameId, api, onFinished, onExit }: PartnerGam
         </div>
       ) : (
         <div className="mt-12 flex flex-col items-center gap-3 text-white/70">
-          <Loader2 className="size-8 animate-spin text-brand-yellow" aria-hidden />
+          <Loader2 className="size-8 animate-spin text-[var(--sun)]" aria-hidden />
           {screen === "starting" ? <p className="font-poppins text-sm">{copy.starting}</p> : null}
         </div>
       )}

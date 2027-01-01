@@ -70,7 +70,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<True
         {/* The faces lie on top of each other; this copy gives the card the height of its text. */}
         <p aria-hidden data-text={item.prompt} className={cn("invisible min-h-[190px] px-7 py-6 text-center after:content-[attr(data-text)]", text)} />
         {Array.from({ length: Math.min(3, play.itemCount - play.index - 1) }, (_, i) => (
-          <span key={i} aria-hidden className={cn("absolute inset-0 rounded-[28px]", i % 2 ? "bg-[var(--cream-shade)]" : "bg-[var(--coral)]")} style={{ transform: `rotate(${i % 2 ? 4.5 + i : -4 - i}deg) scale(0.96)`, zIndex: -i }} />
+          <span key={i} aria-hidden className={cn("absolute inset-0 rounded-[28px]", i % 2 ? "bg-[var(--leaf)]" : "bg-[var(--violet)]")} style={{ transform: `rotate(${i % 2 ? 4.5 + i : -4 - i}deg) scale(0.96)`, zIndex: -i }} />
         ))}
         <motion.div
           className={cn("absolute inset-0 z-10 touch-pan-y", !locked && "cursor-grab active:cursor-grabbing")}

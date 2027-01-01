@@ -27,7 +27,7 @@ export function CountdownPartner(props: PartnerGameScreenProps) {
 /** Empty places shown for the next answers, each worth this much (the rules line on the start screen says it too). */
 const EMPTY_PLACES = 6;
 const ANSWER_POINTS = 25;
-const TILES = ["bg-[var(--sun)]", "bg-[var(--cream)]", "bg-[var(--sky)]", "bg-[var(--lilac)]"];
+const TILES = ["bg-[var(--sun)]", "bg-[var(--cream)]", "bg-[var(--leaf)]", "bg-[var(--lilac)]"];
 
 /** Sand runs out while the found names pile up as paper tiles. */
 function Board({ play, item, controller, settle }: PartnerDailyBoardContext<CountdownItem>) {
@@ -117,11 +117,11 @@ function Hourglass({ left, total, running }: { left: number; total: number; runn
       <clipPath id={`${id}t`}><path d={GLASS_TOP} /></clipPath>
       <clipPath id={`${id}b`}><path d={GLASS_BOTTOM} /></clipPath>
       <path d={GLASS_TOP} fill="#0c2c50" /><path d={GLASS_BOTTOM} fill="#0c2c50" />
-      <g clipPath={`url(#${id}t)`}><rect x="16" y="16" width="68" height="42" fill="var(--coral)" style={{ transform: `translateY(${(1 - share) * 40}px)`, transition: "transform 1s linear" }} /></g>
-      <g clipPath={`url(#${id}b)`}><rect x="16" y="56" width="68" height="42" fill="var(--coral)" style={{ transform: `translateY(${share * 40}px)`, transition: "transform 1s linear" }} /></g>
-      {running && <path d="M50 52v44" stroke="var(--coral)" strokeWidth="3" />}
+      <g clipPath={`url(#${id}t)`}><rect x="16" y="16" width="68" height="42" fill="var(--lilac)" style={{ transform: `translateY(${(1 - share) * 40}px)`, transition: "transform 1s linear" }} /></g>
+      <g clipPath={`url(#${id}b)`}><rect x="16" y="56" width="68" height="42" fill="var(--lilac)" style={{ transform: `translateY(${share * 40}px)`, transition: "transform 1s linear" }} /></g>
+      {running && <path d="M50 52v44" stroke="var(--lilac)" strokeWidth="3" />}
       <path d="M22 16c0 20 10 28 22 40-12 12-22 20-22 40M78 16c0 20-10 28-22 40 12 12 22 20 22 40" fill="none" stroke="var(--cream)" strokeWidth="5" />
-      <rect x="12" y="4" width="76" height="13" rx="3" fill="var(--coral)" /><rect x="12" y="95" width="76" height="13" rx="3" fill="var(--coral)" />
+      <rect x="12" y="4" width="76" height="13" rx="3" fill="var(--lilac)" /><rect x="12" y="95" width="76" height="13" rx="3" fill="var(--lilac)" />
     </motion.svg>
   );
 }

@@ -13,7 +13,7 @@ export function PartnerHeader() {
 
   return (
     // Behind a full-screen game it must not take the keyboard.
-    <header className="[body:has([data-play-frame])_&]:hidden sticky top-0 z-30 border-b border-line bg-surface-page/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="[body:has([data-play-frame])_&]:hidden sticky top-0 z-30 border-b border-line bg-[var(--navy)]/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] lg:max-w-none lg:px-6">
         <Image src="/assets/brand/quizball-logo.webp" alt="Quizball" width={160} height={40} priority className="mr-auto h-9 w-auto object-contain" />
 

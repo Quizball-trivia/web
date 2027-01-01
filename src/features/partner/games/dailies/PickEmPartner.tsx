@@ -125,7 +125,7 @@ function Board({ play, item, controller, settle }: PartnerDailyBoardContext<Pick
           playSfx("playLock");
           void controller.answer({ optionIds: selected });
         }}
-        className="h-16 w-full shrink-0 rounded-[20px] bg-[var(--sun)] text-lg font-black text-[var(--navy)] transition-[filter,opacity] hover:brightness-105 disabled:bg-white/10 disabled:text-white/60 lg:mx-auto lg:max-w-[420px]"
+        className="h-16 w-full shrink-0 rounded-[20px] bg-[var(--action)] text-lg font-black text-white transition-[filter,opacity] hover:brightness-105 disabled:bg-white/10 disabled:text-white/60 lg:mx-auto lg:max-w-[420px]"
       >
         {texts.confirm(picks.length)}
       </button>

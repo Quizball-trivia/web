@@ -1,7 +1,7 @@
 /** Flat poster art of a match, painted on a canvas: players, ball, stadium and pitch. Shared by the Freecroco games. */
 
-export const NAVY = "#041a33", CREAM = "#ffeec6", CORAL = "#ff6a60", YELLOW = "#ffcf26", SKY = "#8fcbff", GREENS = ["#37a34f", "#309647"], SKIN = "#b5714a", SKIN_BACK = "#8d5535";
-const SKY_STOPS: [number, number, number][] = [[6, 28, 58], [38, 34, 104], [112, 32, 104], [188, 44, 72]];
+export const NAVY = "#00141e", CREAM = "#f4fbf7", CORAL = "#a866ee", YELLOW = "#fbae34", SKY = "#5cc6ff", GREENS = ["#1fa24a", "#1a9341"], SKIN = "#b5714a", SKIN_BACK = "#8d5535";
+const SKY_STOPS: [number, number, number][] = [[2, 38, 48], [44, 28, 92], [112, 32, 104], [188, 44, 72]];
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -45,8 +45,8 @@ export function player(c: CanvasRenderingContext2D, x: number, y: number, h: num
     const elbow = at(shoulder[0], shoulder[1], pose.arm[side], upper), hand = at(elbow[0], elbow[1], pose.arm[side] + pose.elbow[side], fore);
     limb(shoulder, elbow, h * 0.055, skin); limb(elbow, hand, h * 0.05, skin); limb(shoulder, [mix(shoulder[0], elbow[0], 0.62), mix(shoulder[1], elbow[1], 0.62)], h * 0.078, sleeve);
   };
-  const dark = (color: string) => { c.fillStyle = color; return color === CREAM ? "#d9c498" : color === YELLOW ? "#d6a90f" : color === CORAL ? "#c9473f" : color; };
-  arm(1, SKIN_BACK, dark(kit.shirt)); leg(1, SKIN_BACK, dark(kit.socks), "#03142a");
+  const dark = (color: string) => { c.fillStyle = color; return color === CREAM ? "#b9d2c6" : color === YELLOW ? "#cf8a1c" : color === CORAL ? "#7f45bd" : color; };
+  arm(1, SKIN_BACK, dark(kit.shirt)); leg(1, SKIN_BACK, dark(kit.socks), "#000f17");
   leg(0, SKIN, kit.socks, kit.shorts);
   limb([hip[0], hip[1] - h * 0.02], [mix(hip[0], neck[0], 0.84), mix(hip[1], neck[1], 0.84)], h * 0.165, kit.shirt);
   if (kit.number) {
@@ -60,7 +60,7 @@ export function player(c: CanvasRenderingContext2D, x: number, y: number, h: num
 }
 
 export function ball(c: CanvasRenderingContext2D, x: number, y: number, r: number, turn: number) {
-  c.save(); c.translate(x, y); c.rotate(turn); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = "#fff6df"; c.fill(); c.clip(); c.fillStyle = NAVY;
+  c.save(); c.translate(x, y); c.rotate(turn); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = "#ffffff"; c.fill(); c.clip(); c.fillStyle = NAVY;
   for (let i = -1; i < 5; i++) {
     const a = (i * Math.PI * 2) / 5, cx = i < 0 ? 0 : Math.cos(a) * r * 0.98, cy = i < 0 ? 0 : Math.sin(a) * r * 0.98;
     c.beginPath(); for (let k = 0; k < 5; k++) c.lineTo(cx + Math.cos(k * 1.2566 + a) * r * 0.38, cy + Math.sin(k * 1.2566 + a) * r * 0.38); c.fill();
@@ -76,7 +76,7 @@ export function stadium(c: CanvasRenderingContext2D, w: number, h: number, horiz
   const towers = w * 0.75, far = camera * 0.05;
   for (let i = Math.floor(far / towers) - 1; i * towers - far < w + 80; i++) {
     const x = i * towers - far + w * 0.2, top = horizon - h * 0.36;
-    c.fillStyle = "rgba(255,238,198,.07)"; c.beginPath(); c.moveTo(x - 24, top); c.lineTo(x + 24, top); c.lineTo(x + w * 0.42, horizon); c.lineTo(x - w * 0.42, horizon); c.fill();
+    c.fillStyle = "rgba(244,251,247,.07)"; c.beginPath(); c.moveTo(x - 24, top); c.lineTo(x + 24, top); c.lineTo(x + w * 0.42, horizon); c.lineTo(x - w * 0.42, horizon); c.fill();
     c.fillStyle = skyAt(heat, 0.55); c.fillRect(x - 3, top, 6, horizon - top); c.fillRect(x - 32, top - 13, 64, 28);
     c.fillStyle = CREAM; for (let k = 0; k < 8; k++) c.fillRect(x - 28 + (k % 4) * 15, top - 9 + (k > 3 ? 12 : 0), 10, 8);
   }
@@ -87,14 +87,14 @@ export function stadium(c: CanvasRenderingContext2D, w: number, h: number, horiz
   for (let row = 0; row * seat < h * 0.17 - 30; row++) for (let i = first; (i - first) * seat < w + 40; i++) {
     const r = noise(i * 7.3 + row * 31.7); if (r < 0.26) continue;
     const jump = still ? 0 : Math.max(0, Math.sin(time * (0.007 + r * 0.006) + r * 40)) * (2 + 6 * (cheering ? 1 : heat));
-    c.fillStyle = r > 0.93 ? YELLOW : r > 0.86 ? CORAL : r > 0.8 ? SKY : `rgba(255,238,198,${0.16 + r * 0.24})`;
+    c.fillStyle = r > 0.93 ? YELLOW : r > 0.86 ? CORAL : r > 0.8 ? SKY : `rgba(244,251,247,${0.16 + r * 0.24})`;
     c.beginPath(); c.arc(i * seat - crowd + (row % 2) * 7, stand + 12 + row * seat - jump, 4.6, 0, 7); c.fill();
   }
 
   // Ad boards run along the far touchline.
   const board = 250, boards = camera * 0.7, bh = Math.max(20, h * 0.036);
   for (let i = Math.floor(boards / board) - 1; i * board - boards < w; i++) {
-    const x = i * board - boards; c.fillStyle = i % 2 ? "#1645ff" : NAVY; c.fillRect(x, horizon - bh, board + 1, bh);
+    const x = i * board - boards; c.fillStyle = i % 2 ? "#662d91" : NAVY; c.fillRect(x, horizon - bh, board + 1, bh);
     c.fillStyle = i % 2 ? CREAM : YELLOW; c.font = `900 ${bh * 0.62}px Poppins, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("QUIZBALL", x + board / 2, horizon - bh / 2 + 1);
   }
 }
@@ -107,11 +107,11 @@ export function pitch(c: CanvasRenderingContext2D, w: number, h: number, horizon
   for (let i = Math.floor((camera - w) / mow) - 1; i * mow - camera < w * 1.6; i++) if (i % 2 === 0) {
     const x = i * mow - camera + home; c.beginPath(); c.moveTo(x + skew(horizon), horizon); c.lineTo(x + mow + skew(horizon), horizon); c.lineTo(x + mow + skew(h), h + 20); c.lineTo(x + skew(h), h + 20); c.fill();
   }
-  c.fillStyle = "rgba(255,238,198,.85)"; c.fillRect(-20, horizon + 5, w + 40, 4);
+  c.fillStyle = "rgba(244,251,247,.85)"; c.fillRect(-20, horizon + 5, w + 40, 4);
 }
 
 export function shadow(c: CanvasRenderingContext2D, x: number, y: number, tall: number) {
-  c.fillStyle = "rgba(4,26,51,.3)"; c.beginPath(); c.ellipse(x, y + 3, tall * 0.27, tall * 0.04, 0, 0, 7); c.fill();
+  c.fillStyle = "rgba(0,20,30,.3)"; c.beginPath(); c.ellipse(x, y + 3, tall * 0.27, tall * 0.04, 0, 0, 7); c.fill();
 }
 
 export function confetti(c: CanvasRenderingContext2D, w: number, top: number, since: number) {

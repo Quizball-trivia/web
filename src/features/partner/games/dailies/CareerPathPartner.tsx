@@ -118,7 +118,7 @@ function Route({ clubs, matchNames, outcome }: { clubs: string[]; matchNames: st
             <path d={`M12 ${box!.h / 2}H${box!.w - 12}`} /><circle cx={box!.w / 2} cy={box!.h / 2} r={Math.min(box!.h, box!.w) * 0.17} />
           </g>
           <mask id={mask}><motion.path d={route.path} stroke="#fff" strokeWidth="12" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: travel, ease: "linear" }} /></mask>
-          <path d={route.path} mask={`url(#${mask})`} stroke="var(--coral)" strokeWidth="5" strokeLinecap="round" strokeDasharray="3 13" />
+          <path d={route.path} mask={`url(#${mask})`} stroke="var(--leaf)" strokeWidth="5" strokeLinecap="round" strokeDasharray="3 13" />
         </svg>
       )}
       <ol>

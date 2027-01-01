@@ -66,7 +66,7 @@ export function PaperQuestion({ question, selected, correctIndex, locked, onAnsw
   const still = useReducedMotion() ?? false;
   return (
     <motion.div initial={still ? false : { scale: 0.5, rotate: -7, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 21 }} className="flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:max-h-[440px] lg:grid-cols-2 lg:gap-5">
-      <div className="relative flex min-h-[130px] flex-1 flex-col items-center justify-center gap-3 rounded-[28px] bg-[var(--sun)] px-6 py-5 text-center text-[var(--navy)]">
+      <div className="relative flex min-h-[130px] flex-1 flex-col items-center justify-center gap-3 rounded-[28px] bg-[var(--violet)] px-6 py-5 text-center text-white">
         <span className={cn("rounded-full bg-[var(--navy)] px-4 py-1 text-lg font-black tabular-nums text-[var(--sun)]", correctIndex !== null && "opacity-0")}>{question.value}</span>
         {question.image && (
           // eslint-disable-next-line @next/next/no-img-element

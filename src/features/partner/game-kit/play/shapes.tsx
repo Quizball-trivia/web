@@ -2,10 +2,10 @@
 export function PaperBall({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" aria-hidden className={className}>
-      <circle cx="20" cy="20" r="19" fill="#ffefc9" />
-      <path d="m20 12.4 7.2 5.3-2.7 8.5h-9l-2.7-8.5z" fill="#031a32" />
-      <path d="M20 12.4V4M27.2 17.7l8-2.6M24.5 26.2l5 6.8M15.5 26.2l-5 6.8M12.8 17.7l-8-2.6" stroke="#031a32" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M15.4 2h9.2L20 5.4zM36.7 11.4l1.9 8.8-4.6-4zM31.4 35l-7.7 3.2 1.7-5.6zM8.6 35l7.7 3.2-1.7-5.6zM3.3 11.4 1.4 20.2l4.6-4z" fill="#031a32" />
+      <circle cx="20" cy="20" r="19" fill="var(--cream)" />
+      <path d="m20 12.4 7.2 5.3-2.7 8.5h-9l-2.7-8.5z" fill="var(--navy)" />
+      <path d="M20 12.4V4M27.2 17.7l8-2.6M24.5 26.2l5 6.8M15.5 26.2l-5 6.8M12.8 17.7l-8-2.6" stroke="var(--navy)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M15.4 2h9.2L20 5.4zM36.7 11.4l1.9 8.8-4.6-4zM31.4 35l-7.7 3.2 1.7-5.6zM8.6 35l7.7 3.2-1.7-5.6zM3.3 11.4 1.4 20.2l4.6-4z" fill="var(--navy)" />
     </svg>
   );
 }

@@ -63,7 +63,8 @@ export function PartnerGameHost({ gameId, registry }: { gameId: PartnerGameId; r
       }}
       onExit={() => {
         void queryClient.invalidateQueries({ queryKey: partnerGamesQueryKey });
-        router.push(FREECROCO_HOME_PATH);
+        // (Not left behind in the history: going back to it would start another play.)
+        router.replace(FREECROCO_HOME_PATH);
       }}
     />
   );

@@ -107,7 +107,7 @@ export function PartnerDailyShell<Item>({ gameId, api, onFinished, onExit, revea
   if (status === "loading" || status === "starting" || (play && ended && !lastReveal)) {
     return (
       <div className="mt-16 flex justify-center" data-testid="partner-daily-loading">
-        <Loader2 className="size-8 animate-spin text-brand-yellow" aria-hidden />
+        <Loader2 className="size-8 animate-spin text-[var(--sun)]" aria-hidden />
       </div>
     );
   }

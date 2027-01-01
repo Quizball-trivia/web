@@ -7,7 +7,7 @@ const tomorrow = () => new Date(Date.now() + 3_600_000).toISOString();
 const games = vi.hoisted(() => ({ value: {} as Games }));
 vi.mock("../hooks/usePartnerGames", () => ({ partnerGamesQueryKey: ["partner", "me", "games"], usePartnerGames: () => ({ dataUpdatedAt: Date.now(), ...games.value }) }));
 vi.mock("../PartnerSessionProvider", () => ({ usePartnerSession: () => ({ api: { game: vi.fn() } }) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 vi.mock("@/contexts/LocaleContext", () => ({ useLocale: () => ({ locale: "en" }) }));
 

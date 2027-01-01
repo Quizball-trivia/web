@@ -7,22 +7,24 @@ import { SoundButton } from "@/features/auction/components/shared/AuctionAudioCo
 import { cn } from "@/lib/utils";
 import type { PartnerLocale } from "../../partnerCopy";
 
-/** The colours of the game pictures (paper shapes on navy), used by every Freecroco game screen. */
+/** Freecroco's own colours (from freecroco.com and its logo), used by every Freecroco screen. "navy" is their dark teal. */
 export const PAPER = {
-  "--navy": "#031a32",
-  "--cream": "#ffefc9",
-  "--coral": "#ff6b5e",
-  "--sun": "#ffcf26",
-  "--leaf": "#44c26a",
-  "--sky": "#93cbff",
-  "--lilac": "#cfa6ec",
-  "--navy-soft": "#0a2a4a",
-  "--leaf-ink": "#2b9b57",
-  "--cream-shade": "#d9c79a",
-  "--pitch": "#1f7a41",
-  "--pitch-dark": "#14532c",
-  "--pitch-stripe": "#38b05d",
-  "--pitch-open": "#a9e58d",
+  "--navy": "#00141e",
+  "--cream": "#f4fbf7",
+  "--coral": "#ff5f6d",
+  "--sun": "#fbae34",
+  "--leaf": "#27b654",
+  "--sky": "#5cc6ff",
+  "--lilac": "#b98af2",
+  "--violet": "#662d91",
+  "--action": "#0f7a33",
+  "--navy-soft": "#002c3a",
+  "--leaf-ink": "#0f7a33",
+  "--cream-shade": "#b9d2c6",
+  "--pitch": "#0b5a2a",
+  "--pitch-dark": "#063c1c",
+  "--pitch-stripe": "#1fa24a",
+  "--pitch-open": "#9be8a8",
 } as CSSProperties;
 
 export type StepMark = "right" | "wrong" | "done" | null;
@@ -42,7 +44,7 @@ export function PlayFrame({ onBack, backLabel, steps, score, scoreTestId, scoreL
   className?: string;
 } & { [key: `data-${string}`]: string | number | boolean | undefined }) {
   return (
-    <div data-play-frame style={PAPER} className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[var(--navy)] font-poppins text-white" {...rest}>
+    <div data-play-frame style={PAPER} className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[var(--navy)] bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--action)_55%,var(--navy)),var(--navy)_260px)] font-poppins text-white" {...rest}>
       <div className={cn("mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:max-w-[1040px] lg:px-8 lg:pb-6", className)}>
         <header className="flex shrink-0 items-center gap-2.5">
           <button type="button" onClick={onBack} aria-label={backLabel} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">

@@ -52,13 +52,13 @@ export function drawRoad(c: CanvasRenderingContext2D, w: number, h: number, s: R
   for (let zone = Math.max(0, Math.floor(at) - 1); zone < zones && spot(zone) < w; zone++) {
     const x = spot(zone) + gap * 0.62 + (ground - labelY) * 0.34;
     c.save(); c.translate(x, labelY); c.transform(1, 0, -0.34, 1, 0, 0); c.font = `900 ${size}px Poppins, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillStyle = zone < s.progress || (zone === s.progress && passing > 0.6) ? YELLOW : zone === s.progress ? CREAM : "rgba(255,238,198,.5)"; c.fillText(String(s.points[zone]), 0, 0); c.restore();
+    c.fillStyle = zone < s.progress || (zone === s.progress && passing > 0.6) ? YELLOW : zone === s.progress ? CREAM : "rgba(244,251,247,.5)"; c.fillText(String(s.points[zone]), 0, 0); c.restore();
   }
 
   // The goal stands behind the last defender's place.
   const goal = spot(zones - 1) + gap * 0.5, goalW = tall * 0.95, goalH = tall * 1.12, goalY = ground - tall * 0.12;
   if (goal < w + goalW) {
-    c.strokeStyle = "rgba(255,238,198,.4)"; c.lineWidth = 1.5; c.beginPath();
+    c.strokeStyle = "rgba(244,251,247,.4)"; c.lineWidth = 1.5; c.beginPath();
     for (let i = 1; i < 7; i++) { c.moveTo(goal + (goalW * i) / 7, goalY - goalH); c.lineTo(goal + (goalW * i) / 7, goalY); }
     for (let i = 1; i < 7; i++) { c.moveTo(goal, goalY - (goalH * i) / 7); c.lineTo(goal + goalW, goalY - (goalH * i) / 7); }
     c.stroke(); c.strokeStyle = CREAM; c.lineWidth = Math.max(4, tall * 0.045); c.lineJoin = "round"; c.beginPath(); c.moveTo(goal, goalY); c.lineTo(goal, goalY - goalH); c.lineTo(goal + goalW, goalY - goalH); c.lineTo(goal + goalW, goalY); c.stroke();

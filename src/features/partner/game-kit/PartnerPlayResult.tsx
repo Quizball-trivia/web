@@ -80,7 +80,7 @@ export function PartnerPlayResult({ gameId, play, games, listedAt }: { gameId: P
             <span className="relative block h-28 w-full overflow-hidden lg:h-auto lg:min-h-28 lg:flex-1"><PartnerGameArt gameId={next.gameId} className="absolute inset-0 size-full transition-transform duration-300 group-hover:scale-105" /></span>
             <span className="flex items-center gap-3 p-3">
               <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-white/70">{copy.nextGame}</span><span className="block truncate text-base font-black text-white">{partnerGameTitle(next.gameId, partnerLocale)}</span></span>
-              <span className="flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-[var(--sun)] px-5 text-sm font-black text-[var(--navy)]"><Play className="size-4 fill-current" aria-hidden />{copy.play}</span>
+              <span className="flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-[var(--action)] px-5 text-sm font-black text-white"><Play className="size-4 fill-current" aria-hidden />{copy.play}</span>
             </span>
           </Link>
         )}

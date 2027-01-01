@@ -58,7 +58,7 @@ export function PartnerGameIntro({
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="overflow-hidden rounded-2xl bg-brand-blue lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+        className="overflow-hidden rounded-2xl bg-[var(--navy-soft)] lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
       >
         {/* Capped on short phones so Start stays near the top of the screen. */}
         <div className="relative aspect-video max-h-[32dvh] w-full overflow-hidden lg:aspect-auto lg:h-full lg:max-h-none lg:min-h-[320px]">
@@ -69,7 +69,7 @@ export function PartnerGameIntro({
           <h1 className="font-poppins text-lg font-semibold text-white max-lg:order-first lg:text-2xl">{title}</h1>
           {description && <p className="font-poppins text-sm text-white/70 max-lg:order-3 lg:text-base">{description}</p>}
           {typeof rules === "string" ? (
-            <p className="font-poppins text-sm font-semibold text-brand-yellow max-lg:order-4 lg:text-base">{rules}</p>
+            <p className="font-poppins text-sm font-semibold text-[var(--sun)] max-lg:order-4 lg:text-base">{rules}</p>
           ) : (
             <ul className="space-y-1.5 font-poppins text-sm text-white max-lg:order-4 lg:text-base">
               {rules.map((line) => (
@@ -88,7 +88,7 @@ export function PartnerGameIntro({
             onClick={onStart}
             disabled={busy}
             data-testid={startTestId}
-            className="mt-2 inline-flex h-12 w-fit min-w-32 max-lg:order-2 max-lg:mb-1 max-lg:mt-1 items-center justify-center gap-1.5 rounded-xl bg-brand-yellow px-6 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow/90 disabled:opacity-60 lg:h-12 lg:px-8 lg:text-base"
+            className="mt-2 inline-flex h-11 w-fit min-w-32 max-lg:order-2 max-lg:mb-1 max-lg:mt-1 items-center justify-center gap-1.5 rounded-full bg-[var(--action)] px-6 font-poppins text-sm font-semibold text-white transition-[filter] hover:brightness-110 disabled:opacity-60 lg:h-12 lg:px-8 lg:text-base"
           >
             {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Play className="size-4" aria-hidden />}
             {startLabel}

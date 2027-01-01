@@ -41,13 +41,13 @@ export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile
         {state !== "playable" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-center">
             {state === "done" ? (
-              <CheckCircle2 className="size-6 text-brand-green-light" aria-hidden />
+              <CheckCircle2 className="size-6 text-[var(--leaf)]" aria-hidden />
             ) : (
               <Lock className="size-5 text-white/70" aria-hidden />
             )}
             <span className="font-poppins text-xs font-bold text-white">{statusLabel}</span>
             {state === "done" && tile.lastResult && (
-              <span data-testid="partner-game-earned" className="font-poppins text-xl font-bold tabular-nums leading-tight text-brand-yellow">
+              <span data-testid="partner-game-earned" className="font-poppins text-xl font-bold tabular-nums leading-tight text-[var(--sun)]">
                 {copy.earnedPoints(formatPartnerPoints(tile.lastResult.score, locale))}
               </span>
             )}
@@ -59,18 +59,18 @@ export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile
           {title}
         </h3>
         {state === "done" ? (
-          <p className="mt-auto flex items-center gap-1 pt-2 font-poppins text-xs text-brand-yellow">
+          <p className="mt-auto flex items-center gap-1 pt-2 font-poppins text-xs text-[var(--sun)]">
             <Clock3 className="size-3" aria-hidden /> {copy.comeBackTomorrow}
           </p>
         ) : (
           // The line stays without a cap so every card in a row keeps the same height.
           <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-            <p className="min-w-0 font-poppins text-xs leading-snug text-white/75">
-              {state === "playable" && <span className="block font-semibold text-brand-yellow">{statusLabel}</span>}
+            <p className="min-w-0 font-poppins text-xs leading-snug text-white/70">
+              {state === "playable" && <span className="block font-semibold text-[var(--sun)]">{statusLabel}</span>}
               {tile.maxScore !== null ? copy.upToPoints(formatPartnerPoints(tile.maxScore, locale)) : "\u00a0"}
             </p>
             {state === "playable" && (
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-yellow text-black transition-colors group-hover:bg-brand-yellow-deep" aria-hidden>
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--action)] text-white transition-[filter] group-hover:brightness-110" aria-hidden>
                 <Play className="ml-0.5 size-3.5 fill-current" />
               </span>
             )}
@@ -87,7 +87,7 @@ export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile
         data-game-id={tile.gameId}
         data-state={state}
         aria-label={`${title}: ${statusLabel}`}
-        className={cn("relative flex flex-col overflow-hidden rounded-xl bg-brand-blue/50")}
+        className={cn("relative flex flex-col overflow-hidden rounded-xl bg-[var(--navy-soft)]/50")}
       >
         {body}
       </div>
@@ -102,7 +102,7 @@ export function PartnerGameCard({ tile, locale, index }: { tile: PartnerGameTile
       data-state={state}
       aria-label={`${title}: ${statusLabel}`}
       className={cn(
-        "group relative flex animate-in fade-in slide-in-from-bottom-2 flex-col overflow-hidden rounded-xl bg-brand-blue duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+        "group relative flex animate-in fade-in slide-in-from-bottom-2 flex-col overflow-hidden rounded-xl bg-[var(--navy-soft)] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
       )}
       style={{ animationDelay: `${Math.min(index * 30, 300)}ms`, animationFillMode: "backwards" }}
     >

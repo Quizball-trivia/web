@@ -123,8 +123,8 @@ function Half({ side, name, values, picked, disabled, onPick }: {
       animate={{ flexGrow: values ? (wins ? 1.7 : 1) : mine ? 1.12 : 1 }}
       transition={{ type: "spring", stiffness: 210, damping: 22, delay: values ? ROLL_MS / 1000 * 0.7 : 0 }}
       className={cn(
-        "relative flex min-h-0 basis-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-[28px] px-5 text-center text-[var(--navy)] transition-[opacity,filter] duration-300 enabled:hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70",
-        side === "left" ? "bg-[var(--sky)]" : "bg-[var(--coral)]",
+        "relative flex min-h-0 basis-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-[28px] px-5 text-center text-white transition-[opacity,filter] duration-300 enabled:hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70",
+        side === "left" ? "bg-[var(--violet)]" : "bg-[var(--action)]",
         values && !wins && "opacity-45",
         !values && picked && !mine && "opacity-60",
       )}

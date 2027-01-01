@@ -23,7 +23,7 @@ export function PartnerGamePlaceholder({ gameId }: { gameId: PartnerGameId }) {
         <ArrowLeft className="size-4" aria-hidden />
         {copy.backToGames}
       </Link>
-      <div className="overflow-hidden rounded-2xl bg-brand-blue">
+      <div className="overflow-hidden rounded-2xl bg-[var(--navy-soft)]">
         <div className="aspect-video w-full overflow-hidden">
           <PartnerGameArt gameId={gameId} className="size-full" />
         </div>

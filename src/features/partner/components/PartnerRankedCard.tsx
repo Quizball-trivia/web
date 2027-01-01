@@ -34,16 +34,16 @@ export function PartnerRankedCard({
   const action =
     resume || state === "playable" ? (
       <Link
-        href={partnerGamePath("ranked")}
+        href={resume ? `${partnerGamePath("ranked")}?resume=1` : partnerGamePath("ranked")}
         data-testid={resume ? "partner-ranked-resume" : undefined}
-        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-yellow px-6 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--action)] px-6 font-poppins text-sm font-bold text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <Play className="size-4 fill-current" aria-hidden />
         {resume ? rankedCopy(locale).resume : copy.play}
       </Link>
     ) : (
-      <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-line/50 px-4 font-poppins text-xs font-semibold text-white/70">
-        {state === "done" ? <CheckCircle2 className="size-4 text-brand-green-light" aria-hidden /> : <Lock className="size-4" aria-hidden />}
+      <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-line/50 px-4 font-poppins text-xs font-semibold text-white/70">
+        {state === "done" ? <CheckCircle2 className="size-4 text-[var(--leaf)]" aria-hidden /> : <Lock className="size-4" aria-hidden />}
         {state === "done" ? copy.comeBackTomorrow : copy.comingSoon}
       </span>
     );
@@ -61,7 +61,7 @@ export function PartnerRankedCard({
   );
 
   const reset = resetLabel ? (
-    <p className="flex min-w-0 items-center gap-1 font-poppins text-xs text-brand-yellow">
+    <p className="flex min-w-0 items-center gap-1 font-poppins text-xs text-[var(--sun)]">
       <Clock3 className="size-3.5 shrink-0" aria-hidden />
       <span className="truncate">{copy.resetsIn(resetLabel)}</span>
     </p>
@@ -70,7 +70,7 @@ export function PartnerRankedCard({
   );
 
   const lastMatch = tile.lastResult ? (
-    <p className="mt-1 font-poppins text-xs font-semibold text-brand-yellow" data-testid="partner-ranked-last">
+    <p className="mt-1 font-poppins text-xs font-semibold text-[var(--sun)]" data-testid="partner-ranked-last">
       {copy.lastMatchPoints(formatPartnerPoints(tile.lastResult.score, locale))}
     </p>
   ) : null;
@@ -83,7 +83,7 @@ export function PartnerRankedCard({
 
   if (variant === "tile") {
     return (
-      <section {...sectionProps} className="col-span-2 row-span-2 flex min-h-[360px] flex-col overflow-hidden rounded-xl bg-brand-blue">
+      <section {...sectionProps} className="col-span-2 row-span-2 flex min-h-[360px] flex-col overflow-hidden rounded-xl bg-[var(--violet)]">
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <div className="absolute inset-0">
             <PartnerGameArt gameId="ranked" className={cn("size-full", dimmed && "opacity-40")} />
@@ -109,7 +109,7 @@ export function PartnerRankedCard({
   }
 
   return (
-    <section {...sectionProps} className="overflow-hidden rounded-2xl bg-brand-blue">
+    <section {...sectionProps} className="overflow-hidden rounded-2xl bg-[var(--violet)]">
       <div className="relative aspect-[21/9] w-full overflow-hidden">
         <PartnerGameArt gameId="ranked" className={cn("size-full", dimmed && "opacity-40")} />
       </div>

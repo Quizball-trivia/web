@@ -11,7 +11,7 @@ const SHIRT = "M34 5 17 12Q13 14 11 18L2 38l15 8 2-3v41q0 4 4 4h54q4 0 4-4V43l2 
 export function DefenderShirt({ className, faded = false }: { className?: string; faded?: boolean }) {
   return (
     <svg viewBox="0 0 100 92" aria-hidden className={cn(faded && "opacity-30", className)}>
-      <path d={SHIRT} fill="var(--coral)" />
+      <path d={SHIRT} fill="var(--lilac)" />
       <path d="M43 20q7 1 14 0v67H43z" fill="var(--cream)" />
     </svg>
   );

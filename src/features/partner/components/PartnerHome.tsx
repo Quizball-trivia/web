@@ -55,7 +55,7 @@ export function PartnerHome() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand-yellow px-5 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="mt-6 inline-flex h-11 items-center rounded-xl bg-[var(--action)] px-5 font-poppins text-sm font-bold text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           {copy.tryAgain}
         </button>

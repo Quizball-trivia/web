@@ -57,7 +57,7 @@ export function RoadToGoalPaper({ view, locale, onExit }: { view: RoadToGoalPart
   useEffect(() => { if (hurry !== null) playSfx("gameTick"); }, [hurry]);
 
   if (phase === "idle") {
-    if (!view.ready) return <div className="mt-16 flex justify-center"><Loader2 className="size-8 animate-spin text-brand-yellow" aria-hidden /></div>;
+    if (!view.ready) return <div className="mt-16 flex justify-center"><Loader2 className="size-8 animate-spin text-[var(--sun)]" aria-hidden /></div>;
     return (
       <PartnerGameIntro
         gameId="road-to-goal"

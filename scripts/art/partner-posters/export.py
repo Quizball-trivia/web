@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# The site shows these in Freecroco's colours: public/assets/partner-croco (recoloured from this export by hand).
 """Writes public/assets/partner/<game>.webp (936x520): <folder of PNGs drawn from the SVGs here> plus sharper copies of the
 Play page's 468-wide posters, enlarged and put back on their own few flat colours.
 Usage: python3 scripts/art/partner-posters/export.py <png folder>"""

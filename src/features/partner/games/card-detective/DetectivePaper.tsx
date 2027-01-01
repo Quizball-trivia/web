@@ -106,8 +106,8 @@ function CardShape({ edge }: { edge: string }) {
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-[7px] h-[calc(100%-14px)] w-[calc(100%-14px)]">
         <defs><clipPath id={id}><path d={OUTLINE} /></clipPath></defs>
         <g clipPath={`url(#${id})`}>
-          <path d="M0 0h100v100H0z" fill="#ffcf26" />
-          <g fill="#ffdf6e">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0-13-140H13z" transform={`translate(64 34) scale(1 .7) rotate(${i * 30 + 15})`} />)}</g>
+          <path d="M0 0h100v100H0z" fill="var(--sun)" />
+          <g fill="#fdc566">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0-13-140H13z" transform={`translate(64 34) scale(1 .7) rotate(${i * 30 + 15})`} />)}</g>
         </g>
       </svg>
     </span>
@@ -186,11 +186,11 @@ function Player({ card, outcome, still }: { card: DetectiveCardData; outcome: "s
       <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" aria-hidden className="absolute inset-0 size-full overflow-visible">
         <AnimatePresence initial={false}>
           {!ready && (
-            <motion.g key="shadow" exit={{ opacity: 0 }} fill="#031a32">
+            <motion.g key="shadow" exit={{ opacity: 0 }} fill="var(--navy)">
               <path d="M8 200c0-36 24-50 64-56v-22h56v22c40 6 64 20 64 56z" />
               <path d="M100 26c30 0 45 20 44 48-1 32-20 57-44 57S57 106 56 74c-1-28 14-48 44-48Z" />
               <path d="M58 88C38 74 42 48 56 42c-2-14 14-24 26-20 8-12 30-12 38-2 16-2 28 10 25 24 14 8 14 32-3 44z" />
-              <text x="100" y="104" textAnchor="middle" fill="#ffcf26" style={{ font: "900 68px Poppins, sans-serif" }}>?</text>
+              <text x="100" y="104" textAnchor="middle" fill="var(--sun)" style={{ font: "900 68px Poppins, sans-serif" }}>?</text>
             </motion.g>
           )}
         </AnimatePresence>

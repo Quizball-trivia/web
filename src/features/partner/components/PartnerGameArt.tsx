@@ -6,9 +6,9 @@ import type { PartnerGameId } from "../api/partnerApi.types";
 export function PartnerGameArt({ gameId, className, sizes = "(min-width: 1024px) 50vw, 100vw", priority = false }: { gameId: PartnerGameId; className?: string; sizes?: string; priority?: boolean }) {
   const ranked = gameId === "ranked";
   return (
-    <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: ranked ? "#37b209" : "#041a33" }} aria-hidden>
+    <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: ranked ? "#15af44" : "#002c3a" }} aria-hidden>
       <Image
-        src={ranked ? "/assets/play-redesign/matchday/flat/kick-off.webp" : `/assets/partner/${gameId}.webp`}
+        src={ranked ? "/assets/partner-croco/ranked.webp" : `/assets/partner-croco/${gameId}.webp`}
         alt=""
         fill
         sizes={sizes}
