@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notifyFinish } from "@/features/rewards/finishEvents";
-import { attemptOf, finishedAttempts, memberAttemptTransport, openItemMsLeft, type AttemptTransport, type DailyAttemptView } from "./attemptApi";
+import { attemptOf, finishedAttempts, memberAttemptTransport, noteArrival, openItemMsLeft, type AttemptTransport, type DailyAttemptView } from "./attemptApi";
 
 export interface AttemptStep<F = unknown, R = unknown> {
   /** The server's judgement of this step; null for a stale step (a retry, a timeout that got there first). */
@@ -27,10 +27,21 @@ export interface DailyAttempt {
   startMs(): number | null;
   /** Server points of the resolved items before `index` (a resumed game's running score). */
   pointsBefore(index: number): number;
+  /** The server's time left on item `index` as it was last heard, when that is the open one: its clock may have started before it got here. 0: it is over there. */
+  msLeft(index: number): number | null;
   /** Opens item `index` (idempotent) and resolves once its view is here. */
   open(index: number): Promise<DailyAttemptView>;
+  /** Opens item `index` however long it takes, for a screen that has nothing else to show; gives up only when refused. */
+  bring(index: number): Promise<void>;
   /** One judged step on item `index`. Steps run one at a time, in order. */
   act<F = unknown, R = unknown>(index: number, action: { type: string } & Record<string, unknown>): Promise<AttemptStep<F, R>>;
+  /**
+   * Ends item `index` for the player (skip, time up), tried a few times until the server has it over. Null: it could
+   * not be confirmed, and nothing may be shown as final yet.
+   */
+  end(index: number): Promise<DailyAttemptView | null>;
+  /** After a step that got no answer at all: where the run stands, asked until the server says. */
+  recover(): Promise<DailyAttemptView>;
   /** Re-reads the attempt (the server applies a passed deadline, or opens a clue its clock reached). */
   refresh(): Promise<DailyAttemptView>;
 }
@@ -46,11 +57,15 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const transport = options.transport ?? memberAttemptTransport;
   const notified = useRef(false);
+  /** Whoever has left the game starts no more clocks and ends no more items from here. */
+  const left = useRef(false);
+  useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
 
-  const accept = useCallback((next: DailyAttemptView) => {
+  const accept = useCallback((next: DailyAttemptView, asked?: number) => {
     const current = latest.current;
     // Responses can only move forward: an older view (a slow request) never replaces a newer one.
     if (current && current.id === next.id && next.version < current.version) return current;
+    noteArrival(next, asked);
     latest.current = next;
     setAttempt(next);
     if (next.state === "finished") {
@@ -83,8 +98,14 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
     let lastError: unknown;
     for (const wait of [0, 600, 1500, 3000]) {
       if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      if (left.current) throw new Error("left");
+      // The server starts the clock before its answer gets here: counted from when it was asked, never late.
+      let asked: number | undefined;
       try {
-        return accept((await transport.open(current.id, index)).attempt);
+        const { attempt: served } = await transport.open(current.id, index, () => { asked = Date.now(); });
+        // Asked again: what it says is left already counts from the first time; which way was the slow one is not known.
+        if (wait && asked !== undefined) asked += (Date.now() - asked) / 2;
+        return accept(served, asked);
       } catch (error) {
         lastError = error;
       }
@@ -92,8 +113,34 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
     throw lastError;
   }), [accept, enqueue, transport]);
 
+  const msLeft = useCallback((index: number) => (latest.current?.resolved[index] ? 0 : latest.current?.index === index ? openItemMsLeft(latest.current) : null), []);
+
+  const recover = useCallback(async () => {
+    for (;;) {
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      if (left.current) throw new Error("left");
+      const now = await refresh().catch(() => null);
+      if (now) return now;
+    }
+  }, [refresh]);
+
+  const bring = useCallback(async (index: number) => {
+    while (!left.current) {
+      try {
+        await open(index);
+        return;
+      } catch (error) {
+        const status = (error as { status?: number } | null)?.status ?? 0;
+        if (status >= 400 && status < 500 && status !== 401 && status !== 429) return;
+        await new Promise((resolve) => setTimeout(resolve, 5_000));
+      }
+    }
+  }, [open]);
+
   const act = useCallback(<F, R>(index: number, action: { type: string } & Record<string, unknown>) => enqueue(async (): Promise<AttemptStep<F, R>> => {
     const current = latest.current!;
+    // It waited behind another step, and the player has left meanwhile: the item stays open for their return.
+    if (left.current && action.type === "skip") throw new Error("left");
     let response: { attempt: DailyAttemptView; feedback?: unknown; stale?: boolean };
     try {
       response = await transport.act(current.id, { index, version: current.version, action });
@@ -115,6 +162,17 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
     };
   }), [accept, enqueue, transport]);
 
+  const end = useCallback(async (index: number): Promise<DailyAttemptView | null> => {
+    for (const wait of [0, 600, 1500, 3000]) {
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      if (left.current) return null;
+      if (latest.current?.resolved[index]) return latest.current;
+      const step = await act(index, { type: "skip" }).catch(() => null);
+      if (step?.resolved) return step.attempt;
+    }
+    return null;
+  }, [act]);
+
   const startIndex = useMemo(() => {
     if (!initial || initial.index < 0) return 0;
     return initial.resolved[initial.index] ? Math.min(initial.index + 1, initial.itemCount - 1) : initial.index;
@@ -124,7 +182,7 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
 
   useEffect(() => {
     if (!initial || options.autoOpenFirst === false || initial.state !== "playing") return;
-    void open(startIndex).catch(() => undefined);
+    void bring(startIndex);
     // Once, at mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -142,11 +200,15 @@ export function useDailyAttempt(session: unknown, options: { transport?: Attempt
       item: <T,>(index: number) => (attempt.items[index] ?? null) as T | null,
       reveal: <T,>(index: number) => (attempt.reveals[index] ?? null) as T | null,
       pointsBefore: (index: number) => attempt.points.slice(0, index).reduce<number>((sum, p) => sum + (p ?? 0), 0),
+      msLeft,
       open,
+      bring,
       act,
+      end,
+      recover,
       refresh,
     };
     // `initial` is the mount-time attempt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [act, attempt, open, refresh, startIndex]);
+  }, [act, attempt, bring, end, msLeft, recover, open, refresh, startIndex]);
 }

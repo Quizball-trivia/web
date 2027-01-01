@@ -50,6 +50,16 @@ interface CountdownGameProps {
 /** The beat between two lists: the last one is over, the next one (and its clock) has not started. */
 const NEXT_LIST_BEAT_MS = 2_500;
 
+function Retry({ onRetry }: { onRetry: () => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="mt-4 flex flex-col items-center gap-2">
+      <p className="text-sm text-white/70">{t("common.tryAgainHint")}</p>
+      <button type="button" onClick={onRetry} className="h-10 rounded-xl bg-brand-yellow px-5 text-sm font-black text-black">{t("common.tryAgain")}</button>
+    </div>
+  );
+}
+
 export function CountdownGame({ session, onBack, onComplete, practice = false }: CountdownGameProps) {
   const { t, locale } = useLocale();
   const TIME_PER_ROUND = session.secondsPerRound;
@@ -85,13 +95,16 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   const [foundAnswers, setFoundAnswers] = useState<string[]>(() => (verified ? verified.item<{ found: string[] }>(verified.startIndex)?.found ?? [] : []));
   const [recentAnswer, setRecentAnswer] = useState<string | null>(null);
   const [showQuitDialog, setShowQuitDialog] = useState(false);
-  const [finished, setFinished] = useState(false);
+  const [played, setFinished] = useState(false);
   /** The list coming up, during the beat before it; null while a list is being played. */
   const [upNext, setUpNext] = useState<number | null>(null);
   /** The next list could not be served: the beat waits for a retry instead of starting a round with no list. */
   const [openFailed, setOpenFailed] = useState(false);
   const [openTry, setOpenTry] = useState(0);
-  const [allRoundAnswers, setAllRoundAnswers] = useState<string[][]>([]);
+  /** The end of this round could not be confirmed: it waits for a retry instead of showing a result nobody has. */
+  const [endFailed, setEndFailed] = useState(false);
+  // A resumed run brings the lists that were over before it.
+  const [allRoundAnswers, setAllRoundAnswers] = useState<string[][]>(() => Array.from({ length: verified?.startIndex ?? 0 }, (_, i) => verified!.item<{ found?: string[] }>(i)?.found ?? []));
   const inputRef = useRef<HTMLInputElement>(null);
   // Guards round advancement against double-fire: handleRoundEnd is reachable
   // both from the timer hitting 0 AND a manual "next" press. Without this, two
@@ -101,8 +114,10 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
 
   // Verified: a round is playable once the server has served it.
   const currentQuestion = verified && !verified.item(currentRound) ? undefined : questions[currentRound];
+  // Over on the server while the list was still on its way: there is nothing left to play.
+  const finished = played || (verified?.attempt.state === "finished" && !currentQuestion);
   const isGameActive =
-    !finished && upNext === null && questions.length > 0 && currentRound < questions.length && timeRemaining > 0;
+    !finished && currentQuestion !== undefined && upNext === null && questions.length > 0 && currentRound < questions.length && timeRemaining > 0;
   const totalRounds = questions.length;
   // Final tally for the result screen: answers the player found across all
   // rounds vs the total findable across every round.
@@ -117,31 +132,38 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     if (advancedFromRoundRef.current === currentRound) return;
     advancedFromRoundRef.current = currentRound;
 
-    const nextRound = () => {
+    const nextRound = (found: string[]) => {
       // A short beat first: the next list is asked for (which starts its clock) only once the beat is over.
-      setAllRoundAnswers((prev) => [...prev, foundAnswers]);
+      setAllRoundAnswers((prev) => [...prev, found]);
       setFoundAnswers([]);
       setComposing(false);
       setInputValue("");
       setRecentAnswer(null);
       setUpNext(currentRound + 1);
     };
-    const finish = () => {
+    const finish = (found: string[]) => {
       // Last round done — record the final tally and show the result screen
       // (like the other daily challenges) instead of leaving immediately.
-      setAllRoundAnswers((prev) => [...prev, foundAnswers]);
+      setAllRoundAnswers((prev) => [...prev, found]);
       setFinished(true);
     };
     const last = currentRound >= questions.length - 1;
     if (verified) {
-      // The round ends on the server too (its answers come back with it).
+      // The round ends on the server too (its answers come back with it), and is over only once the server says so.
       const round = currentRound;
-      void verified.act(round, { type: "skip" }).catch(() => undefined)
-        .finally(() => (last ? finish() : nextRound()));
+      setEndFailed(false);
+      void verified.end(round).then((over) => {
+        if (!over) {
+          advancedFromRoundRef.current = -1;
+          setEndFailed(true);
+          return;
+        }
+        // What counts is what the server has, another tab's answers too.
+        (last || over.state === "finished" ? finish : nextRound)((over.items[round] as { found?: string[] } | null)?.found ?? foundAnswers);
+      });
       return;
     }
-    if (!last) nextRound();
-    else finish();
+    (last ? finish : nextRound)(foundAnswers);
   }, [currentRound, foundAnswers, questions, verified]);
 
   // The end of the beat: the next list is served, its clock starts with it.
@@ -150,8 +172,15 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
   useEffect(() => {
     if (upNext === null) return;
     let live = true;
-    const start = () => {
+    const start = (served?: { state: string; items: unknown[] }) => {
       if (!live) return;
+      // Its time ran out before it got here.
+      if (served?.state === "finished") {
+        setAllRoundAnswers((prev) => [...prev, (served.items[upNext] as { found?: string[] } | null)?.found ?? []]);
+        setUpNext(null);
+        setFinished(true);
+        return;
+      }
       setCurrentRound(upNext);
       setTimeRemaining(TIME_PER_ROUND);
       setUpNext(null);
@@ -164,6 +193,15 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
     }, openTry === 0 ? NEXT_LIST_BEAT_MS : 0);
     return () => { live = false; clearTimeout(timer); };
   }, [TIME_PER_ROUND, upNext, openTry]);
+
+  // A list whose answer was slow, or got lost and was asked for again, has less time left than a full round.
+  const msLeft = verified?.msLeft;
+  const served = currentQuestion !== undefined;
+  useEffect(() => {
+    if (!served || upNext !== null) return;
+    const left = msLeft?.(currentRound) ?? null;
+    if (left !== null) queueMicrotask(() => setTimeRemaining((prev) => Math.min(prev, Math.ceil(left / 1000))));
+  }, [served, upNext, currentRound, msLeft]);
 
   // Tick down once per second while the round is live.
   useEffect(() => {
@@ -205,7 +243,15 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
       const step = await verified.act<{ accepted: boolean; display?: string }>(currentRound, { type: "guess", text: answer.trim().slice(0, 80) })
         .catch(() => null);
       const display = step?.feedback?.accepted ? step.feedback.display : undefined;
-      if (!display) return false;
+      if (!display) {
+        // The verdict got lost on the way: what the server has found by now, and whether the list is over.
+        // (Not once this list is over here: the next one starts empty.)
+        if (advancedFromRoundRef.current === currentRound) return false;
+        const has = step?.stale ? (step.attempt.items[currentRound] as { found?: string[] } | null)?.found : undefined;
+        if (has) setFoundAnswers((prev) => (has.length > prev.length ? has : prev));
+        if (step?.resolved) handleRoundEndRef.current();
+        return false;
+      }
       setFoundAnswers((prev) => (prev.includes(display) ? prev : [...prev, display]));
       setRecentAnswer(display);
       setTimeout(() => setRecentAnswer(null), 1500);
@@ -314,7 +360,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
         challengeType={session.challengeType}
           open
           title={session.title}
-          correct={totalFound}
+          correct={verified?.attempt.result?.score ?? totalFound}
           total={totalAnswerSlots}
           details={
             <CountdownReview
@@ -361,13 +407,10 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
             <p className="text-sm font-semibold text-brand-green-light">{t("dailyGames.countdownListFound", { n: allRoundAnswers.at(-1)?.length ?? 0 })}</p>
             <p className="mt-2 text-2xl font-black text-white">{t("dailyGames.countdownNext", { n: upNext + 1, total: totalRounds })}</p>
             <p className="mt-2 text-sm font-medium text-white/70">{t("dailyGames.countdownNextNote")}</p>
-            {openFailed && (
-              <div className="mt-4 flex flex-col items-center gap-2">
-                <p className="text-sm text-white/70">{t("common.tryAgainHint")}</p>
-                <button type="button" onClick={() => { setOpenFailed(false); setOpenTry((n) => n + 1); }} className="h-10 rounded-xl bg-brand-yellow px-5 text-sm font-black text-black">{t("common.tryAgain")}</button>
-              </div>
-            )}
+            {openFailed && <Retry onRetry={() => { setOpenFailed(false); setOpenTry((n) => n + 1); }} />}
           </div>
+        ) : endFailed ? (
+          <div role="alert" className="w-full rounded-xl bg-surface-card/40 px-5 py-8 text-center"><Retry onRetry={handleRoundEnd} /></div>
         ) : <CountdownBoard
           category={currentQuestion.category}
           prompt={currentQuestion.prompt}
