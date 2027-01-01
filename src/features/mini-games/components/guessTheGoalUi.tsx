@@ -7,7 +7,7 @@
  */
 
 import type { CSSProperties } from 'react';
-import type { TacticsStepKind } from '../lib/tacticsEngine';
+import type { TacticsStepKind, TacticsStrike } from '../lib/tacticsEngine';
 import { useMiniLocale } from '../lib/i18n';
 import type { MiniLocale } from '../lib/i18n';
 
@@ -52,6 +52,15 @@ export const GGT_ACTION_META: Record<
   shot: { label: { en: 'Shot!', ka: 'დარტყმა!', es: '¡Tiro!', tr: 'Şut!', ru: 'Удар!', pt: 'Chute!', de: 'Schuss!', id: "Tembakan!", ar: "تسديدة!", it: "Tiro!", fr: 'Tir !', el: 'Σουτ!' }, color: '#FFE500' },
 };
 
+/** How the ball was struck, said after the shot. */
+export const GGT_STRIKE_WORDS: Record<Exclude<TacticsStrike, 'foot'>, Record<MiniLocale | 'pt' | 'de' | 'fr' | 'el' | 'it' | 'id' | 'ar', string>> = {
+  volley: { en: 'Volley', ka: 'ჰაერიდან დარტყმა', es: 'Volea', tr: 'Vole', ru: 'Удар с лёта', pt: 'Voleio', de: 'Volley', fr: 'Volée', el: 'Βολέ', it: 'Tiro al volo', id: 'Tendangan voli', ar: 'تسديدة طائرة' },
+  header: { en: 'Header', ka: 'თავით დარტყმა', es: 'Cabezazo', tr: 'Kafa', ru: 'Удар головой', pt: 'Cabeceio', de: 'Kopfball', fr: 'Tête', el: 'Κεφαλιά', it: 'Colpo di testa', id: 'Sundulan', ar: 'ضربة رأسية' },
+  bicycle: { en: 'Bicycle kick', ka: 'მაკრატელა', es: 'Chilena', tr: 'Rövaşata', ru: 'Удар через себя', pt: 'Bicicleta', de: 'Fallrückzieher', fr: 'Retourné', el: 'Ανάποδο ψαλίδι', it: 'Rovesciata', id: 'Tendangan salto', ar: 'ضربة مقصية' },
+  freekick: { en: 'Free kick', ka: 'საჯარიმო დარტყმა', es: 'Tiro libre', tr: 'Frikik', ru: 'Штрафной удар', pt: 'Cobrança de falta', de: 'Freistoß', fr: 'Coup franc', el: 'Χτύπημα φάουλ', it: 'Calcio di punizione', id: 'Tendangan bebas', ar: 'ركلة حرة' },
+  chip: { en: 'Chip', ka: 'პარაშუტი', es: 'Vaselina', tr: 'Aşırtma', ru: 'Парашют', pt: 'Cavadinha', de: 'Lupfer', fr: 'Ballon piqué', el: 'Σκαφτό', it: 'Pallonetto', id: 'Cungkilan', ar: 'تسديدة ساقطة' },
+};
+
 export function GgtActionGlyph({ kind, color }: { kind: TacticsStepKind; color: string }) {
   if (kind === 'pass') {
     return (
@@ -81,17 +90,17 @@ export function GgtLegend() {
   const locale = useMiniLocale();
   return (
     <div className="flex flex-wrap items-center justify-center gap-1.5 font-poppins text-xs font-bold">
-      {(['carry', 'run', 'pass', 'shot'] as const).map((kind) => (
+      {(['carry', 'pass', 'shot'] as const).map((kind) => (
         <span
           key={kind}
           className="flex items-center gap-1.5 rounded-full px-2.5 py-1"
           style={{ backgroundColor: 'rgba(0,0,0,0.22)', color: '#FFFFFF' }}
         >
-          {/* Board-accurate glyph colors, except the near-black carry/run
-              arrows which vanish on the translucent chip. */}
+          {/* Board-accurate glyph colors, except the near-black carry
+              arrow which vanishes on the translucent chip. */}
           <GgtActionGlyph
             kind={kind}
-            color={kind === 'carry' || kind === 'run' ? '#FFFFFF' : GGT_ACTION_META[kind].color}
+            color={kind === 'carry' ? '#FFFFFF' : GGT_ACTION_META[kind].color}
           />
           {GGT_ACTION_META[kind].label[locale].replace('!', '')}
         </span>

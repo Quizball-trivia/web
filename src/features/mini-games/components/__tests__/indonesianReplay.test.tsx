@@ -18,7 +18,7 @@ it("shows Indonesian replay labels and goal celebration, with actions described 
     <TacticsBoard2D goal={goal} timeline={buildTimeline(goal)} t={1} goalFlash />
   </>);
   expect(screen.getByRole("img", { name: "Tayangan ulang di papan taktik" })).toBeTruthy();
-  for (const label of ["Giring bola", "Lari", "Operan", "Tembakan", "GOL!"]) {
+  for (const label of ["Giring bola", "Operan", "Tembakan", "GOL!"]) {
     expect(screen.getByText(label)).toBeTruthy();
   }
 });
