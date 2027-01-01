@@ -119,7 +119,8 @@ function playMatch(windowMode: CardWindowMode, trace?: MatchTrace) {
       now = Math.max(now, s.advanceAt);
       s = reducer(s, { type: 'ADVANCE', content, now });
       note();
-      if (predicted) expect(s.outcome).toEqual(predicted);
+      // (Both wrong the first time: one more question, nothing is settled yet.)
+      if (predicted && s.battleStep === 'outcome') expect(s.outcome).toEqual(predicted);
     }
   }
   return s;
@@ -435,6 +436,10 @@ describe('Substitution', () => {
     const s = inPlay({ battleStep: 'mcq', mcq, hand: { player: ['substitution'], opponent: [] }, deck: { player: ['substitution'], opponent: [] } } as never);
     const swapped = reducer(s, { type: 'PLAY_LIVE', side: 'player', card: 'substitution', content, now: 500 });
     expect(swapped).not.toBe(s);
+    expect(swapped.mcq).not.toHaveProperty('extra');
+    // Swapped in for the extra question, it is the one extra question of the duel still.
+    const extra = reducer({ ...s, mcq: { ...s.mcq!, extra: true } }, { type: 'PLAY_LIVE', side: 'player', card: 'substitution', content, now: 500 });
+    expect(extra.mcq?.extra).toBe(true);
     expect(swapped.mcq!.deadline - swapped.mcq!.startedAt).toBe(MCQ_MS);
   });
 });

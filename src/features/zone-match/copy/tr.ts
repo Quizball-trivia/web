@@ -509,6 +509,8 @@ export const tr: ZoneMatchCopy = {
     skipReady: '{name} hazır. Devam et',
     bothRight: 'İkiniz de bildiniz!',
     closestWins: 'En yakın sayı kazanır',
+    nobodyRight: 'İkiniz de bilemediniz!',
+    oneMore: 'Bir soru daha',
     rivalBanned: '{name} bir yasak koydu',
     rivalBansDone: '{name} yasaklarını bitirdi',
     keyMoment: 'Maçın kilit anı',

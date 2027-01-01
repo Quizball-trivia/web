@@ -37,6 +37,8 @@ export interface KitColors {
   laces?: string;
   /** Boots only: a knit sock-like ankle collar in this colour (modern speed boots). */
   collar?: string;
+  /** Boots only: a big fold-over tongue in this colour, over the laces. */
+  tongue?: string;
 }
 
 /**

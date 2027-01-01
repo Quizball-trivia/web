@@ -620,6 +620,8 @@ export const id: ZoneMatchCopy = {
     skipReady: "{name} sudah siap. Lanjut",
     bothRight: "Keduanya benar!",
     closestWins: "Angka terdekat menang",
+    nobodyRight: "Tidak ada yang benar!",
+    oneMore: "Satu pertanyaan lagi",
     rivalBanned: "{name} mencoret satu kategori",
     rivalBansDone: "{name} selesai mencoret",
     keyMoment: "Momen kunci",

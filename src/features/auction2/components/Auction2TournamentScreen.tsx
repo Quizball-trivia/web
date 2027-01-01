@@ -278,8 +278,8 @@ export function Auction2TournamentScreen({
                   <div className="flex items-center gap-2">
                     <SeatAvatar seat={seat} size={36} selfCustomization={avatarFor(seat)} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-white" style={poppins}>{seat.displayName}</p>
-                      <p className="truncate text-xs text-white/70" style={poppins}>
+                      <p className="truncate pb-[0.25em] -mb-[0.25em] text-sm text-white" style={poppins}>{seat.displayName}</p>
+                      <p className="truncate pb-[0.25em] -mb-[0.25em] text-xs text-white/70" style={poppins}>
                         {seat.formation ?? ''}{tactic ? ` · ${tacticLabel(t, tactic, seat.manager)}` : ''}{seat.manager ? ` · ${seat.manager.name}` : ''}
                       </p>
                     </div>
@@ -766,7 +766,7 @@ function FixtureCard({
   const fullTime = minute >= 90;
   const goals = fixture.goals.filter((goal) => goal.minute <= minute);
   const name = (seatId: string, fallback: string | undefined) => (
-    <span className={`min-w-0 flex-1 truncate ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'} ${big ? 'text-base sm:text-lg' : 'text-sm'}`} style={poppins}>
+    <span className={`min-w-0 flex-1 truncate pb-[0.25em] -mb-[0.25em] ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'} ${big ? 'text-base sm:text-lg' : 'text-sm'}`} style={poppins}>
       {fallback ?? ''}
     </span>
   );
@@ -855,7 +855,7 @@ function LeagueTable({
                 <span role="cell" className="flex min-w-0 items-center gap-2.5">
                   {seat && <SeatFigure small seat={seat} />}
                   <span className="flex min-w-0 flex-col gap-1.5">
-                    <span className={`truncate text-sm ${text}`} style={{ ...poppins, fontWeight: 700 }}>{seat?.displayName ?? ''}</span>
+                    <span className={`truncate pb-[0.25em] -mb-[0.25em] text-sm ${text}`} style={{ ...poppins, fontWeight: 700 }}>{seat?.displayName ?? ''}</span>
                     {form && (
                       <span className="flex h-[18px] w-fit items-center gap-1 rounded-full bg-black/75 px-1.5" role={results.length ? 'img' : undefined} aria-label={results.join(' ') || undefined}>
                         {results.map((result, index) => (

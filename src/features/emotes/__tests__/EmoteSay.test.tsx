@@ -20,6 +20,13 @@ it('opens under the button where there is room, over it near the foot, and insid
   expect(trayPlace(at(100, 380), { width: 320, height: 568 })).toMatchObject({ left: 12, width: 296 });
 });
 
+it('opens over a button that has the question under it, where there is room to use it there', () => {
+  const tall = { width: 390, height: 844 };
+  expect(trayPlace(at(304, 330), tall)).toHaveProperty('top');
+  expect(trayPlace(at(304, 330), tall, true)).toMatchObject({ bottom: 552, maxHeight: 280 });
+  expect(trayPlace(at(182, 330), phone, true)).toMatchObject({ top: 238 });
+});
+
 it('has no place once the button has scrolled away', () => {
   expect(trayPlace(at(-60), phone)).toBeNull();
   expect(trayPlace(at(700), phone)).toBeNull();

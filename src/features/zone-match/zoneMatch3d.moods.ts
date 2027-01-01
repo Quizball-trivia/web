@@ -1,11 +1,11 @@
 /**
- * How a player stands while a question is open: working it out, done (his answer is in) or running out of time. Never
- * whether he is right: nobody knows that yet. Only the arms, a hop and a sway: the legs keep the duel's own stance.
+ * How a player stands while a question is open: working it out, running out of time, done and right (or not
+ * known yet), or done and wrong. Only the arms, a hop and a sway: the legs keep the duel's own stance.
  */
 
 import { ARMS_REST, mixArms, reachArm, type ArmPose } from './zoneMatch.fullBody';
 
-export type PlayerMood = 'think' | 'sure' | 'nervous';
+export type PlayerMood = 'think' | 'sure' | 'nervous' | 'gutted';
 
 /** A hand on his chin, the other arm under its elbow. */
 const THINKING: ArmPose = { L: { upper: 16, fore: 84, hand: 88, shape: 'relaxed' }, R: { upper: 6, fore: 208, hand: 200, shape: 'curl' } };
@@ -13,7 +13,7 @@ const THINKING: ArmPose = { L: { upper: 16, fore: 84, hand: 88, shape: 'relaxed'
 const FOLDED: ArmPose = { L: { upper: -22, fore: 92, hand: 92, shape: 'flat' }, R: { upper: 22, fore: -86, hand: -86, shape: 'flat' } };
 /** A fist up as his answer goes in. */
 const PUMP: ArmPose = { L: { upper: -28, fore: 60, hand: 70, shape: 'fist' }, R: { upper: 78, fore: 176, hand: 178, shape: 'fist' } };
-/** Both hands on his head. */
+/** Both hands on his head: no time left, or it was wrong. */
 const HEAD_IN_HANDS: ArmPose = { L: reachArm('L', 122, 150, 150, 'open'), R: reachArm('R', 374, 150, 210, 'open') };
 
 const EASE_S = 0.28;
@@ -46,7 +46,7 @@ export interface MoodPose {
 
 const poseFor = (mood: PlayerMood | null, t: number): ArmPose => {
   if (mood === 'think') return THINKING;
-  if (mood === 'nervous') return HEAD_IN_HANDS;
+  if (mood === 'nervous' || mood === 'gutted') return HEAD_IN_HANDS;
   if (mood === 'sure') return t < PUMP_S ? PUMP : mixArms(PUMP, FOLDED, smooth((t - PUMP_S) / EASE_S));
   return ARMS_REST;
 };
@@ -67,6 +67,8 @@ export function moodPose(state: MoodState, mood: PlayerMood | null, now: number,
   if (calm) return { arms: state.arms, hop: 0, sway: 0 };
   if (mood === 'sure') return { arms: state.arms, hop: t < 0.4 ? 0.42 * Math.sin((Math.PI * t) / 0.4) : 0, sway: 0 };
   if (mood === 'nervous') return { arms: state.arms, hop: 0.07 * Math.abs(Math.sin(now * 9)), sway: 0.05 * Math.sin(now * 9) };
+  // Shaking his head over it, slower and slower.
+  if (mood === 'gutted') return { arms: state.arms, hop: 0, sway: 0.06 * Math.sin(t * 7) * Math.max(0, 1 - t / 1.6) };
   if (mood === 'think') return { arms: state.arms, hop: 0, sway: 0.035 * Math.sin(now * 1.6) };
   return { arms: state.arms, hop: 0, sway: 0 };
 }

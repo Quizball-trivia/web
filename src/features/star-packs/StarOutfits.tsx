@@ -8,14 +8,14 @@ import { useRealMoneyShop } from "@/features/store/coins/CoinsSection";
 import { SearchItem, useStoreSearchQuery } from "@/features/store/search/StoreSearchProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useAuthStore } from "@/stores/auth.store";
-import { starName, type StarWhy } from "./catalog";
+import { shirtName, starName, type StarWhy } from "./catalog";
 import { useStarGoal } from "./goal";
 import type { StarDeal } from "./offers";
 import { StarBackdrop, StarStanding } from "./StarFigure";
 import { StarPrice } from "./StarPrice";
 import { StarStrip } from "./StarStrip";
 
-const WHY: Record<StarWhy, MessageKey> = { club: "starPacks.yourClub", country: "starPacks.yourCountry", popular: "starPacks.popular" };
+const WHY: Record<Exclude<StarWhy, "homeClub">, MessageKey> = { club: "starPacks.yourClub", country: "starPacks.yourCountry", popular: "starPacks.popular" };
 const GRID = "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
 
 function Card({ deal, open }: { deal: StarDeal; open: (deal: StarDeal) => void }) {
@@ -31,7 +31,7 @@ function Card({ deal, open }: { deal: StarDeal; open: (deal: StarDeal) => void }
       </span>
       <span className="flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-2.5">
         <span className="text-sm font-bold leading-tight">{starName(pack, locale)}</span>
-        <span className="text-xs font-medium text-white/70">{t(WHY[why])}</span>
+        <span className="text-xs font-medium text-white/70">{why === "homeClub" ? shirtName(pack, shirt, locale) : t(WHY[why])}</span>
         {offer.claimed
           ? <span className="flex items-center justify-center gap-1 text-sm font-bold text-brand-green"><Check aria-hidden className="size-4" strokeWidth={3} />{t("store.owned")}</span>
           : <StarPrice price={price} className="text-sm font-bold" />}
@@ -47,8 +47,8 @@ function Saving({ deal, open }: { deal: StarDeal; open: (deal: StarDeal) => void
 }
 
 /**
- * The Store's second tab: whole looks of the stars, for coins. The one being saved for on top, then the player's club's,
- * their country's and the best known.
+ * The Store's second tab: whole looks of the stars, for coins. The one being saved for on top, then in the player's own
+ * order: their club's and country's, other clubs' of their country, the best known.
  */
 export function StarOutfits() {
   const { t } = useLocale();

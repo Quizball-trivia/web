@@ -509,6 +509,8 @@ export const ka: ZoneMatchCopy = {
     skipReady: '{name} მზადაა. გაგრძელება',
     bothRight: 'ორივემ სწორად უპასუხეთ!',
     closestWins: 'ყველაზე ახლო რიცხვი იგებს',
+    nobodyRight: 'ვერცერთმა ვერ გამოიცანით!',
+    oneMore: 'კიდევ ერთი კითხვა',
     rivalBanned: '{name}: ერთი აკრძალვა გააკეთა',
     rivalBansDone: '{name}: აკრძალვები დაასრულა',
     keyMoment: 'მთავარი მომენტი',

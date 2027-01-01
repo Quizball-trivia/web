@@ -258,7 +258,7 @@ export function StoreScreen({ localPreview }: { localPreview?: LocalStorePreview
   const ownsToxic = TOXIC_SHELF_IDS.some((id) => TOXIC_SHELF[id].some((item) => toxic.stateOf(item) !== "sale"));
   // Members only. While it is not known yet the tab is there, so the row doesn't shift and a link to it opens on it.
   const authLoading = useAuthStore((state) => state.status === "loading");
-  const { data: starDeals, isLoading: starsLoading } = useStarDeals(searchEnabled);
+  const { data: starDeals, isLoading: starsLoading } = useStarDeals(searchEnabled, undefined, true);
   const starsShown = starsLoading || (authLoading && process.env.NEXT_PUBLIC_NATIVE_APP !== "1") || Boolean(starDeals?.length);
   const kitIds = kitForSale.map((part) => part.id).join();
   // The tier the jersey and kit cards show (partRarity), for the search ("legendary jersey", "epic boots").

@@ -6,8 +6,8 @@ import { StoreNewTag } from '@/features/store/news/StoreNewTag';
 import { NewDot } from '@/features/unlock/NewDot';
 import { openOwnCollection, useHasNewUnlocks } from '@/features/unlock/newUnlocks';
 import { cn } from '@/lib/utils';
-import { useEventToday } from '@/features/live-event/useEventToday';
-import { MOBILE_NAV_ITEMS, navItemsToday } from './appShell.helpers';
+import { useShowsEventsTab } from '@/features/live-event/useShowsEventsTab';
+import { MOBILE_NAV_ITEMS, visibleNavItems } from './appShell.helpers';
 import { TabSettled, useTabNavigation } from './tabNavigation';
 import type { MessageKey } from '@/lib/i18n/messages';
 
@@ -22,14 +22,14 @@ interface AppShellMobileBottomNavProps {
 export function AppShellMobileBottomNav({ isPathActive, homeHref = '/play', prefetchRoutes = true, socialBadgeCount }: AppShellMobileBottomNavProps) {
   const { t } = useLocale();
   const hasNew = useHasNewUnlocks();
-  const items = navItemsToday(MOBILE_NAV_ITEMS, useEventToday());
+  const items = visibleNavItems(MOBILE_NAV_ITEMS, useShowsEventsTab());
   const tabs = useTabNavigation(prefetchRoutes, items.length);
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border/50 bg-background"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      {/* Five tabs, six on an event day: each as wide as its word needs, or "Leaderboard" is cut on every phone. */}
+      {/* Five tabs, six with Events: each as wide as its word needs, or "Leaderboard" is cut on every phone. */}
       <nav className={cn('grid items-stretch px-1 py-1.5', items.length === 6 ? 'grid-cols-[repeat(6,auto)]' : 'grid-cols-[repeat(5,auto)]')}>
         {items.map((item, index) => {
           const isActive = tabs.tapped ? tabs.tapped === item.path : isPathActive(item.path, undefined);

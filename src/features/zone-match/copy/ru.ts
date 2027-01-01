@@ -509,6 +509,8 @@ export const ru: ZoneMatchCopy = {
     skipReady: '{name} уже готов(а). Дальше',
     bothRight: 'Оба ответили верно!',
     closestWins: 'Побеждает самое близкое число',
+    nobodyRight: 'Никто не угадал!',
+    oneMore: 'Ещё один вопрос',
     rivalBanned: '{name}: запрет сделан',
     rivalBansDone: '{name}: все запреты сделаны',
     keyMoment: 'Ключевой момент',

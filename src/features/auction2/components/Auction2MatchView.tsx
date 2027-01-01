@@ -298,7 +298,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
   const name = (seat: Auction2Seat | null, seatId: string, color: string, align: 'left' | 'right') => (
     <span className={`flex min-w-0 flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       <span className="size-3 shrink-0 rounded-full ring-2 ring-white/80" style={{ backgroundColor: color }} aria-hidden="true" />
-      <span className={`truncate text-sm sideways:text-xs tall:sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
+      <span className={`truncate pb-[0.25em] -mb-[0.25em] text-sm sideways:text-xs tall:sm:text-base ${seatId === selfSeatId ? 'text-brand-yellow' : 'text-white'}`} style={poppins}>
         {seat?.displayName ?? ''}
       </span>
       {sentOff(seatId) > 0 && (
@@ -332,7 +332,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
         {/* (Its place is kept while the big one is up, so the pitch does not move.) */}
         {tactics && !pens && <div className={liningUp ? 'invisible' : ''}><TacticsStrip sides={tactics} /></div>}
         {inForm.length > 0 && !pens && (
-          <p className="mt-0.5 truncate text-center text-xs text-white/70" style={poppins}>🔥 {t('auction2.inForm')}: {inForm.join(', ')}</p>
+          <p className="mt-0.5 truncate pb-[0.25em] -mb-[0.25em] text-center text-xs text-white/70" style={poppins}>🔥 {t('auction2.inForm')}: {inForm.join(', ')}</p>
         )}
       </div>
 
@@ -642,7 +642,7 @@ export function Auction2MatchView({ state, fixture, stageMs, speed = 1, stageSta
                     );
                   })}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-right text-xs text-white/70" style={poppins}>{taking?.playerName ?? ''}</span>
+                <span className="min-w-0 flex-1 truncate pb-[0.25em] -mb-[0.25em] text-right text-xs text-white/70" style={poppins}>{taking?.playerName ?? ''}</span>
               </div>
             );
           })}

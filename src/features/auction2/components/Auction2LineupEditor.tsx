@@ -33,7 +33,7 @@ function Chip({ footballer, slot, lifted = false, picked = false }: { footballer
         )}
         <span className="absolute -left-1.5 -top-1"><VersionMark version={footballer.version} /></span>
       </div>
-      <span className="mt-1 w-full truncate rounded bg-black/55 px-1 text-center text-xs text-white" style={poppins}>{shortName(footballer.name)}</span>
+      <span className="mt-1 w-full truncate pb-[0.25em] -mb-[0.25em] rounded bg-black/55 px-1 text-center text-xs text-white" style={poppins}>{shortName(footballer.name)}</span>
       <span className={`mt-0.5 rounded px-1 text-xs leading-3 text-white ${penalty > 0 ? 'bg-brand-red/90' : 'bg-black/40'}`} style={poppins}>
         {moved ? `${footballer.position} → ${slot.slot}` : slot.slot}
       </span>

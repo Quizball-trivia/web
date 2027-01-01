@@ -596,6 +596,8 @@ export const ar: ZoneMatchCopy = {
     skipReady: "{name} جاهز. تابع",
     bothRight: "إجابتان صحيحتان!",
     closestWins: "أقرب رقم يفوز",
+    nobodyRight: "لم يُجب أحد بشكل صحيح!",
+    oneMore: "سؤال آخر",
     rivalBanned: "{name} حظر فئة",
     rivalBansDone: "{name} أنهى الحظر",
     keyMoment: "اللحظة الحاسمة",

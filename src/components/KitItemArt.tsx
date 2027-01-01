@@ -22,6 +22,9 @@ const DESIGNS: Record<BootDesign, string> = {
   lower: "M0 430 C400 470 900 480 1500 420 L1500 800 L0 800 Z",
 };
 
+/** The big fold-over tongue, under the laces. */
+const TONGUE = "M425 172 C470 60 566 84 628 120 C706 164 770 226 806 288 C776 336 712 352 662 338 C604 292 528 256 425 246 Z";
+
 const lum = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
@@ -59,6 +62,7 @@ export function BootArt({ boots, className = "" }: { boots: KitColors; className
       </defs>
       <path d={d("boot")} fill={upper} />
       {boots.design && <g clipPath={`url(#${id})`}><path d={DESIGNS[boots.design]} transform="translate(0 85)" fill={trim} /></g>}
+      {boots.tongue && <g clipPath={`url(#${id})`}><path d={TONGUE} fill={boots.tongue} /></g>}
       <path d={d("heel")} fill={boots.heel ?? upper} {...outline} strokeWidth={9} />
       {boots.collar && <path d={d("collar")} fill={boots.collar} {...outline} strokeWidth={9} />}
       <path d={d("boot")} fill="none" {...outline} strokeWidth={10} />

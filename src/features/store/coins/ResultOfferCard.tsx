@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
@@ -8,12 +8,14 @@ import { useLocale } from "@/contexts/LocaleContext";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useStoreProducts } from "@/lib/queries/store.queries";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth.store";
 import { STORAGE_KEYS, storage } from "@/utils/storage";
 import { clearToxicInterest, freshInterest, useToxicInterest, type ToxicInterest } from "@/features/store/toxic/interest";
 import { TOXIC } from "@/features/store/toxic/catalog";
 import { ToxicReel } from "@/features/store/toxic/ToxicReel";
 import { useStarGoal } from "@/features/star-packs/goal";
 import { starToShow, useStarDeals } from "@/features/star-packs/offers";
+import { lookedAt, mayOffer, noteOffered } from "@/features/star-packs/pace";
 import { starPackOfLook } from "@/features/star-packs/parts";
 import { StarResultOffer } from "@/features/star-packs/StarStrip";
 import { H, TIER_COLOR, TIER_NAME_KEY } from "./ChestContents";
@@ -27,7 +29,7 @@ import { chestsFrom, formatUsd, useRealMoneyOffers, type ChestView, type RealMon
 type Why = ToxicInterest["why"] | null;
 
 type Turn = "star" | "toxic_cards" | "fan_kit";
-const TURNS: readonly Turn[] = ["star", "toxic_cards", "fan_kit"];
+const TURNS: readonly Turn[] = ["toxic_cards", "fan_kit", "star"];
 
 /** The bundles still for sale to this player. */
 const onOffer = (chests: readonly ChestView[], offers: ReadonlyMap<string, RealMoneyOffer>, tier: Turn): { chest: ChestView; offer: RealMoneyOffer } | null => {
@@ -46,33 +48,77 @@ export function nextTurn(has: (turn: Turn) => boolean, why: Why, last: string | 
   return TURNS.map((_, i) => TURNS[(from + i) % TURNS.length]!).find(has) ?? null;
 }
 
+/** What was shown last: kept for this visit where storage is blocked or full. */
+let lastThisVisit: string | null = null;
+const readLast = (): string | null => lastThisVisit ?? storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null);
+function keepLast(turn: Turn): void {
+  storage.set(STORAGE_KEYS.RESULT_OFFER, turn);
+  lastThisVisit = storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null) === turn ? null : turn;
+}
+
+/** Tells once that at least half of it has been on screen: an offer below the fold was not turned down. */
+function Seen({ onSeen, className, children }: { onSeen: () => void; className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const tell = useEffectEvent(onSeen);
+  useEffect(() => {
+    if (!box.current) return;
+    if (!window.IntersectionObserver) return tell();
+    const observer = new IntersectionObserver((entries) => {
+      // (The first notice comes whatever the share.)
+      if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
+      observer.disconnect();
+      tell();
+    }, { threshold: 0.5 });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={box} className={className}>{children}</div>;
+}
+
 /** Picks what to show and holds why, for as long as the screen is up. */
 export default function Offer({ rivalToxic = false, rivalLook, className }: { rivalToxic?: boolean; rivalLook?: { jersey?: string | null; hair?: string | null } | null; className?: string }) {
-  const { data: products } = useStoreProducts();
-  const { data } = useRealMoneyOffers(true, readStandard());
+  const { data: products, isError: noProducts } = useStoreProducts();
+  const { data, isError: noOffers } = useRealMoneyOffers(true, readStandard());
   useCurrentCatalogue(data?.offers, products?.items);
   const live = freshInterest(useToxicInterest())?.why ?? null;
   // Held for as long as this screen is up; the next match starts without it.
   const [held, setHeld] = useState<Why>(live);
   if (live && live !== held && held !== "locked") setHeld(live);
   useEffect(() => () => clearToxicInterest(), []);
-  const [last] = useState(() => storage.get<string | null>(STORAGE_KEYS.RESULT_OFFER, null));
+  const [last] = useState(readLast);
   const why = held ?? (rivalToxic ? "rival" : null);
   const { data: stars, isPending: starsPending } = useStarDeals();
   const theirs = starPackOfLook(rivalLook);
   const goal = useStarGoal();
-  const own = stars ? starToShow(stars, goal) : null;
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  // Decided once per screen and account, when the stars have answered: what is noted below, or a later answer, doesn't change the card.
+  const [daily, setDaily] = useState<{ owner: string | null; id: string | null } | null>(null);
+  if (!starsPending && daily?.owner !== userId) {
+    const deal = starToShow(stars ?? [], goal, lookedAt(userId));
+    setDaily({ owner: userId, id: deal && mayOffer(userId, deal.pack.id === goal) ? deal.pack.id : null });
+  }
+  const own = (daily?.owner === userId && stars?.find((deal) => deal.pack.id === daily.id && !deal.offer.claimed)) || null;
   // What the player just met comes first: a toxic celebration, or the look their rival wore.
   const offers = new Map(data?.offers.map((offer) => [offer.slug, offer]));
   const chests = products && data ? chestsFrom(products.items, offers) : null;
   // (The Toxic Cards only while this player can still buy them.)
-  const toxicFirst = why !== null && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
-  const rivalStar = toxicFirst ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
+  const noBundles = !chests && (noProducts || noOffers);
+  const toxicFirst = why !== null && !noBundles && (!chests || onOffer(chests, offers, "toxic_cards") !== null);
+  // A star shown because nothing is sold for money stays when the bundles answer after all: whose it was, for which account.
+  const [alone, setAlone] = useState<{ owner: string | null; rival: boolean } | null>(null);
+  const kept = alone?.owner === userId ? alone : null;
+  const rivalStar = toxicFirst && !kept?.rival ? undefined : stars?.find((deal) => deal.pack.id === theirs?.id && !deal.offer.claimed);
   // Decided once everything has answered, so no card is swapped for another.
-  const shown = rivalStar ? "star" : chests && !starsPending ? nextTurn((turn) => (turn === "star" ? own !== null : onOffer(chests, offers, turn) !== null), why, last) : null;
-  useEffect(() => { if (shown) storage.set(STORAGE_KEYS.RESULT_OFFER, shown); }, [shown]);
+  if (noBundles && !starsPending && (rivalStar || own) && !kept) setAlone({ owner: userId, rival: Boolean(rivalStar) });
+  const shown = rivalStar || (kept?.rival === false && own) ? "star" : chests && !starsPending ? nextTurn((next) => (next === "star" ? own !== null : onOffer(chests, offers, next) !== null), why, last) : null;
+  // The rival's look is out of turn: the next match goes on where it was.
+  const turn = rivalStar ? null : shown;
+  useEffect(() => { if (turn) keepLast(turn); }, [turn]);
   const star = rivalStar ?? own;
-  if (shown === "star") return star && <StarResultOffer deal={star} rival={star === rivalStar} className={className} />;
+  if (shown === "star" && star) {
+    if (star === rivalStar) return <StarResultOffer deal={star} rival className={className} />;
+    return <Seen key={userId} className={className} onSeen={() => { if (userId) noteOffered(userId); }}><StarResultOffer deal={star} rival={false} /></Seen>;
+  }
   const pick = shown && chests ? onOffer(chests, offers, shown) : null;
   return pick ? <OfferCard {...pick} why={why} className={className} /> : null;
 }

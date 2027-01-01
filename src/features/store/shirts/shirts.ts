@@ -1,4 +1,4 @@
-import { getClub } from "@/lib/clubs";
+import { fanClubId } from "@/lib/fanOrder";
 import { ALL_AVATAR_PARTS, getAvatarPart, type AvatarPart } from "@/lib/avatars/parts";
 
 /** A shirt, or another look bought the same way. */
@@ -32,6 +32,15 @@ const COUNTRIES: Record<string, readonly string[]> = {
   UY: ["uruguay"], MA: ["morocco"], HR: ["croatia"], JP: ["japan"], NG: ["nigeria"],
 };
 
+/** "besiktas_retro" and "besiktas" are one team's. */
+const team = (id: string) => id.replace(/_(?:retro|current|home|away|third|90s)$/, "");
+const OWNERS = new Map<string, { club?: string; country?: string }>([
+  ...Object.entries(CLUBS).flatMap(([club, ids]) => ids.map((id) => [team(id), { club }] as [string, { club: string }])),
+  ...Object.entries(COUNTRIES).flatMap(([country, ids]) => ids.map((id) => [team(id), { country }] as [string, { country: string }])),
+]);
+/** Whose a jersey of the Store is; undefined for one made for fun. */
+export const ownerOfJersey = (partId: string) => OWNERS.get(team(partId.replace(/^jersey_/, "")));
+
 const POPULAR = ["barcelona", "real", "argentina_retro", "brazil_retro", "milan", "liverpool", "man_united", "mimino"] as const;
 
 export const SHOWN = 6;
@@ -61,7 +70,7 @@ export function shirtsFor({ club, country, products, owned }: {
 }): Shirt[] {
   const price = new Map(products.filter((p) => p.currency === "coins" && p.priceCents > 0).map((p) => [p.slug, p.priceCents]));
   const wanted = [
-    ...(own(CLUBS, getClub(club)?.id) ?? []).map((id) => [id, "club"] as const),
+    ...(own(CLUBS, fanClubId(club)) ?? []).map((id) => [id, "club"] as const),
     ...(own(COUNTRIES, country?.toUpperCase()) ?? []).map((id) => [id, "country"] as const),
     ...POPULAR.map((id) => [id, "popular"] as const),
   ];

@@ -350,7 +350,7 @@ function useShop() {
   const [standard, setStandard] = useState(() => typeof window !== "undefined" && readStandard());
   const offersQuery = useRealMoneyOffers(true, standard);
   const offers = offersQuery.data;
-  const starsQuery = useStarDeals(!nativeStore, standard);
+  const starsQuery = useStarDeals(!nativeStore, standard, true);
   const stars = starsQuery.data;
   useCurrentCatalogue(offers?.offers, products?.items);
   const offerBySlug = useMemo(() => new Map((offers?.offers ?? []).map((o) => [o.slug, o])), [offers]);

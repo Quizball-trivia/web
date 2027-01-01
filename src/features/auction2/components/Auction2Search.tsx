@@ -610,7 +610,7 @@ export function Auction2Search({
           ) : Math.min(visibleJoined, seats)}
           <span>/{seats}</span>
         </p>
-        {!called && <p role="status" aria-live="polite" className="mt-[0.35em] max-w-full truncate px-4 text-white" style={{ ...poppins, fontSize: u(21) }}>{status}</p>}
+        {!called && <p role="status" aria-live="polite" className="mt-[0.35em] max-w-full truncate pb-[0.25em] -mb-[0.25em] px-4 text-white" style={{ ...poppins, fontSize: u(21) }}>{status}</p>}
       </div>
 
       {/* No room to stand in: the lineup as a plain row of names. */}
