@@ -48,6 +48,7 @@ import {
   unusedCategories,
 } from './zoneMatch.machine';
 import { useSideways } from '@/hooks/useSideways';
+import { phoneCardMax } from './emotePlace';
 import { CardClash, useDesktop } from './ZoneMatchCards';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { drawEveryFrame } from './zoneMatch.motion';
@@ -322,7 +323,7 @@ export function ZoneMatchStage({
   const [titleRef, titleHeight] = useBoxHeight<HTMLDivElement>();
   const [resultRef, resultHeight, resultWidth] = useBoxSize<HTMLDivElement>();
   const [verdictRef, verdictHeight] = useBoxHeight<HTMLDivElement>();
-  const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
+  const [areaRef, areaHeight, areaWidth] = useBoxSize<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
   // The camera, from the real card: desktop keeps the players either side of it; phone frames them above it; at the
   // result, between the title and the bottom panel.
@@ -340,8 +341,9 @@ export function ZoneMatchStage({
           : { top: hudHeight, bottom: cardHeight ? cardHeight + 16 : 0, left: 0, right: 0, both: true },
     [skyShot, verdictHeight, showResult, overlayOpen, hudHeight, titleHeight, resultHeight, resultWidth, desktop, sideways, cardWidth, cardHeight],
   );
-  // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band.
-  const cardMax = Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND));
+  // The card's contents shrink to fit: on desktop the space between the HUD and the hand; on a phone that less the band,
+  // and never up to the emote button.
+  const cardMax = Math.max(0, desktop || sideways ? areaHeight - 16 : Math.min(areaHeight - 16 - PHONE_PLAYER_BAND, phoneCardMax(areaWidth, 10)));
 
   const clearStep = state.battleStep === 'cards' || state.battleStep === 'reveal';
   const overlayStyle: CSSProperties & { '--party-dock-height': string } = {

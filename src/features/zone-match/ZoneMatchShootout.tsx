@@ -22,7 +22,7 @@ import { hudSeatAvatars } from './ZoneMatchSeatBadge';
 import { FitHeight, McqPanel, penaltyRound, PHONE_PLAYER_BAND, SIDEWAYS_CARD, SPLIT_GAP, STEP_CARD_BG, stepSecondsLeft, useBoxHeight, useBoxSize, type ZoneMatchSeat } from './ZoneMatchStage';
 import { hasSkipped, SHOOTOUT_BATTLE_MS, skippable, type MatchState } from './zoneMatch.machine';
 import { isSuddenDeath, shootoutGoals } from './zoneMatch.shootout';
-import { shootoutMirrored } from './emotePlace';
+import { phoneCardMax, shootoutMirrored } from './emotePlace';
 import { otherZoneSide, type BattleOutcome, type Possession, type ZoneSide as DuelSide } from './zoneMatch.rules';
 import { fill } from './zoneMatch.copy';
 import { useZoneCopy } from './useZoneCopy';
@@ -110,7 +110,7 @@ export function ZoneMatchShootout({
   const desktop = useDesktop();
   const sideways = useSideways();
   const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
-  const [areaRef, areaHeight] = useBoxHeight<HTMLDivElement>();
+  const [areaRef, areaHeight, areaWidth] = useBoxSize<HTMLDivElement>();
   const [cardRef, cardHeight, cardWidth] = useBoxSize<HTMLDivElement>();
   const insets = useMemo(
     () => ({
@@ -214,7 +214,7 @@ export function ZoneMatchShootout({
             transition={{ duration: 0.25, delay: entersAfter, ease: 'easeOut' }}
             data-zm-step-card
           >
-            <FitHeight max={Math.max(0, areaHeight - 16 - (desktop || sideways ? 0 : PHONE_PLAYER_BAND - ROLE_BAND))}>
+            <FitHeight max={Math.max(0, desktop || sideways ? areaHeight - 16 : Math.min(areaHeight - 16 - (PHONE_PLAYER_BAND - ROLE_BAND), phoneCardMax(areaWidth, 18)))}>
               <div className="px-1 py-2 sm:px-4">
                 <ZoneNow now={now}>
                   {(t) => <McqPanel state={state} mcq={mcq} now={t} revealed={so.step !== 'mcq'} timeLeft={secondsLeft(t)} onAnswer={onAnswer} opponentName={opponent.name} opponentAnswered={opponentAnswered} opponentResult={opponentResult} seats={seats} />}

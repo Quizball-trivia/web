@@ -20,14 +20,17 @@ const WORDS_MS = 6_000;
 const TRAY_W = 320;
 const TRAY_H = 400;
 const GAP = 12;
+/** Over the button the menu is worth opening from this height (it scrolls). */
+const OVER_MIN = 260;
 
-/** Beside the button and inside the screen: under it, or over it where there is more room. Null once the button has scrolled away. */
-export function trayPlace(button: Pick<DOMRect, 'top' | 'bottom' | 'left'>, screen: { width: number; height: number }): CSSProperties | null {
+/** Beside the button and inside the screen: under it, or over it where there is more room (`up`: over it where it can be used there, so it does not hide
+ * what is under the button). Null once the button has scrolled away. */
+export function trayPlace(button: Pick<DOMRect, 'top' | 'bottom' | 'left'>, screen: { width: number; height: number }, up = false): CSSProperties | null {
   if (button.bottom < 0 || button.top > screen.height) return null;
   const width = Math.min(TRAY_W, screen.width - GAP * 2);
   const under = screen.height - button.bottom - GAP * 2;
   const over = button.top - GAP * 2;
-  const down = under >= TRAY_H || under >= over;
+  const down = !(up && over >= OVER_MIN) && (under >= TRAY_H || under >= over);
   return {
     width,
     left: Math.max(GAP, Math.min(button.left, screen.width - width - GAP)),
@@ -43,7 +46,7 @@ const remember = () => { try { window.localStorage.setItem(USED_KEY, '1'); } cat
  * The button a player speaks with: a yellow bubble like the words that come out of it, its tail on his own player.
  * `tail` is where that player is. In a match the words fold away after a few seconds; on a result they stay.
  */
-export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, small = false, hidden = false, quick, onQuick, className }: {
+export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, small = false, hidden = false, up = false, quick, onQuick, className }: {
   owned: readonly MatchEmote[];
   place: EmotePlace;
   /** What a line is said once in: the match, or its whole series. */
@@ -56,6 +59,8 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, sm
   small?: boolean;
   /** Something covers the match: the lines are put away with the button. */
   hidden?: boolean;
+  /** The question is under the button: the menu opens over it where it can. */
+  up?: boolean;
   /** What everybody at this table may send besides (the Auction's faces and calls), on top of the menu. */
   quick?: readonly QuickEmote[];
   onQuick?: (id: string) => boolean | void;
@@ -82,7 +87,7 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, sm
     const position = () => {
       const rect = btn.current?.getBoundingClientRect();
       if (!rect) return;
-      const next = trayPlace(rect, { width: window.innerWidth, height: window.innerHeight });
+      const next = trayPlace(rect, { width: window.innerWidth, height: window.innerHeight }, up);
       if (next) setTrayPos(next); else setOpen(false);
     };
     position();
@@ -96,7 +101,7 @@ export function EmoteSay({ owned, place, matchId, onSend, tail, fold = false, sm
     // Any scroller on the page moves the button.
     window.addEventListener('scroll', position, true);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('focusin', away); document.removeEventListener('keydown', esc); window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true); };
-  }, [open]);
+  }, [open, up]);
   if (hidden && open) setOpen(false);
   const can = owned.length > 0 || Boolean(quick?.length);
   const said = words && fold !== 'now';
