@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sample from '../dev/sampleTournament.json';
 import { buildMatchScript, clockAt, formationSpots, frameAt, KICKOFF_MS, kickoffMsOf, moveNameOf, redShownAt, scoreAt, shootoutClock, shootoutFrameAt, shootoutRows, type SimTeam } from '../matchSim';
+import { closeTo, CONTACT, meeting, movementAt, reachOf, type StrikeMove } from '../strike';
 import type { Auction2Fixture, Auction2GoalStyle, Auction2MatchEvent, Auction2Tactic, Auction2Tournament, PositionGroup } from '../types';
 
 const ORDER: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD'];
@@ -51,6 +52,36 @@ describe('match simulation', () => {
         expect(entry.side === 0 ? frame.ball.x : 100 - frame.ball.x).toBeGreaterThan(98);
       }
     }
+  });
+
+  it('has the man meet the ball in the middle of his movement as the shot begins', () => {
+    let seen = 0;
+    for (const fixture of fixtures) {
+      const script = scriptOf(fixture);
+      const spots = script.teams.map(formationSpots);
+      for (const entry of script.highlights) {
+        const shot = entry.startMs + entry.buildMs;
+        const [before, at, after] = [-200, 0, 200].map((ms) => frameAt(script, spots, shot + ms).strike);
+        if (!before || !at || !after) continue;
+        seen += 1;
+        expect(movementAt(at.k, at.hit)).toBeCloseTo(CONTACT, 1);
+        expect(movementAt(before.k, before.hit)).toBeLessThan(CONTACT);
+        expect(movementAt(after.k, after.hit)).toBeGreaterThan(CONTACT);
+      }
+    }
+    expect(seen).toBeGreaterThan(5);
+    expect([movementAt(0, 0.3), movementAt(1, 0.3)]).toEqual([0, 1]);
+  });
+
+  it('brings man and ball together, half the way each', () => {
+    for (const move of ['foot', 'volley', 'header', 'bicycle', 'freekick', 'chip'] satisfies StrikeMove[]) for (const angle of [0, 2.5]) {
+      const gap = { x: 1.2, y: -0.4 }, reach = reachOf(move, angle, 1.5);
+      const { man, ball } = meeting(move, angle, 1.5, gap, 1, 1);
+      expect(man.x + reach.x).toBeCloseTo(gap.x + ball.x); expect(man.y + reach.y).toBeCloseTo(gap.y + ball.y);
+      expect(Math.hypot(man.x, man.y)).toBeCloseTo(Math.hypot(ball.x, ball.y));
+      expect(meeting(move, angle, 1.5, gap, 0, 0)).toEqual({ man: { x: expect.closeTo(0), y: expect.closeTo(0) }, ball: { x: expect.closeTo(0), y: expect.closeTo(0) } });
+    }
+    expect([closeTo(0), closeTo(CONTACT), closeTo(1)]).toEqual([0, 1, 0]);
   });
 
   it('does not build two chances of a kind the same way', () => {

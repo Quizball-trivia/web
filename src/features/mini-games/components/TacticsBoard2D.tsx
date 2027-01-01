@@ -3,15 +3,17 @@
 /**
  * GUESS THE GOAL — 2D tactics-board renderer. A landscape SVG pitch (attack
  * left→right, like the ranked pitch) in the classic coaching-diagram style:
- * flat green, white markings, ring players (red = attack, navy = defense),
- * black arrows for movement (solid = with ball, dashed = off-ball run) and
+ * flat green, white markings, players from above (red = attack, navy = defense; GoalFigures.tsx),
+ * black arrows for movement with the ball and
  * thin lines for passes. Everything is a pure function of the sampled replay
  * time. Engine coords are x: 0..68 (pitch width), y: 0..105 (toward the
  * attacked goal); here they map to SVG as (y, x) so the goal sits on the right.
  */
 
 import { useMemo } from 'react';
-import { useMiniT } from '../lib/i18n';
+import { useMiniLocale, useMiniT } from '../lib/i18n';
+import { GoalFigures } from './GoalFigures';
+import { GGT_STRIKE_WORDS } from './guessTheGoalUi';
 import {
   sampleTimeline,
   type TacticsGoalDef,
@@ -110,9 +112,15 @@ export function TacticsBoard2D({
   goalFlash: boolean;
 }) {
   const translate = useMiniT();
+  const locale = useMiniLocale();
   const sample = useMemo(() => sampleTimeline(goal, timeline, t), [goal, timeline, t]);
 
+  // How he hit it is said only once the ball is on its way: before, it would be a hint.
+  const shot = timeline.steps.findLast((step) => step.kind === 'shot');
+  const said = shot?.strike && shot.strike !== 'foot' && t > shot.start + 0.25 ? GGT_STRIKE_WORDS[shot.strike][locale] : null;
+
   return (
+    <div className="relative h-full w-full">
     <svg
       viewBox={`${-PAD} ${-PAD} ${BOARD_VIEW_W} ${BOARD_VIEW_H}`}
       className="h-full w-full"
@@ -140,32 +148,14 @@ export function TacticsBoard2D({
       <rect x={L} y={W / 2 - 3.66} width={2.4} height={7.32} fill="rgba(255,255,255,0.25)" stroke="#fff" strokeWidth={0.5} />
 
       {/* Trails under the players */}
-      {sample.trails.map((trail, i) => (
+      {sample.trails.filter((trail) => trail.kind !== 'run').map((trail, i) => (
         <Trail key={i} trail={trail} />
       ))}
 
-      {/* Players */}
-      {goal.players.map((pl) => {
-        const [x, y] = sample.players[pl.id];
-        const ring = pl.team === 'attack' ? '#e23c34' : pl.team === 'keeper' ? '#f2a900' : '#1d3461';
-        return (
-          <g key={pl.id}>
-            <circle cx={sx(y)} cy={sy(x) + 0.5} r={2.1} fill="rgba(0,0,0,0.18)" />
-            <circle cx={sx(y)} cy={sy(x)} r={2.1} fill="#fff" stroke={ring} strokeWidth={0.9} />
-          </g>
-        );
-      })}
-
-      {/* Ball — scales up slightly while lofted */}
-      <circle
-        cx={sx(sample.ball[1])}
-        cy={sy(sample.ball[0])}
-        r={1 + sample.ballH * 0.9}
-        fill="#fff"
-        stroke="#111"
-        strokeWidth={0.35}
-      />
-
+    </svg>
+    <GoalFigures goal={goal} timeline={timeline} t={t} view={{ pad: PAD, width: BOARD_VIEW_W }} />
+    {(goalFlash || said) && (
+    <svg viewBox={`${-PAD} ${-PAD} ${BOARD_VIEW_W} ${BOARD_VIEW_H}`} className="pointer-events-none absolute inset-0 h-full w-full">
       {goalFlash && (
         <g>
           <rect x={L / 2 + 10} y={6} width={32} height={10} rx={2.4} fill="rgba(10,16,12,0.78)" />
@@ -182,6 +172,13 @@ export function TacticsBoard2D({
           </text>
         </g>
       )}
+      {said && (
+        <text x={L / 2 + 26} y={22.4} textAnchor="middle" fontSize={4.2} fontWeight={800} fill="#FFFFFF" stroke="rgba(10,16,12,0.78)" strokeWidth={1.1} paintOrder="stroke" style={{ fontFamily: 'Poppins, sans-serif' }}>
+          {said}
+        </text>
+      )}
     </svg>
+    )}
+    </div>
   );
 }
