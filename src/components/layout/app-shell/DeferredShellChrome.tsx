@@ -3,21 +3,18 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type KeyboardEvent } from "react";
-import { FaDiscord, FaFacebookF, FaInstagram } from "react-icons/fa";
 import { LanguageFlag } from "@/components/i18n/LanguageFlag";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { LOCALES } from "@/lib/i18n/locale-config";
 import { isLocale } from "@/lib/i18n/locale";
 import { isWordGameLandingPath } from "@/lib/word-game-critical-assets";
-import { SOCIAL_LINKS } from "@/lib/social-links";
 import { cn } from "@/lib/utils";
-import { contactChrome, languageChrome, logoutChrome, profileChrome, socialChrome } from "./shellChromeLoader";
+import { contactChrome, languageChrome, logoutChrome, profileChrome } from "./shellChromeLoader";
 import { useShellPopupIntent } from "./useShellPopupIntent";
 
 type LanguageProps = ComponentProps<typeof import("../../i18n/LanguageSwitcher").LanguageSwitcher>;
 type InPlaceProps = ComponentProps<typeof import("../../i18n/LanguageSwitcher").InPlaceLanguageSwitcher>;
-type SocialProps = ComponentProps<typeof import("../../shared/SocialLinks").SocialLinks>;
 type ContactProps = ComponentProps<typeof import("../../shared/ContactModal").ContactModal>;
 type ProfileProps = ComponentProps<typeof import("./AppShellProfileMenu").AppShellProfileMenu>;
 type LogoutProps = ComponentProps<typeof import("./AppShellLogoutDialog").AppShellLogoutDialog>;
@@ -26,7 +23,6 @@ type LogoutProps = ComponentProps<typeof import("./AppShellLogoutDialog").AppShe
 // These relative requests intentionally do not match the narrow webpack rewrite.
 const OriginalLanguage = dynamic(() => import("../../i18n/LanguageSwitcher").then(m => m.LanguageSwitcher));
 const OriginalInPlace = dynamic(() => import("../../i18n/LanguageSwitcher").then(m => m.InPlaceLanguageSwitcher));
-const OriginalSocial = dynamic(() => import("../../shared/SocialLinks").then(m => m.SocialLinks));
 const OriginalContact = dynamic(() => import("../../shared/ContactModal").then(m => m.ContactModal));
 const OriginalProfile = dynamic(() => import("./AppShellProfileMenu").then(m => m.AppShellProfileMenu));
 const OriginalLogout = dynamic(() => import("./AppShellLogoutDialog").then(m => m.AppShellLogoutDialog));
@@ -96,28 +92,6 @@ function DeferredContact(props: ContactProps) {
     })}
     {intent.failed && <LoadError />}
   </>;
-}
-
-export function SocialLinks(props: SocialProps) {
-  const pathname = usePathname() ?? "";
-  return isWordGameLandingPath(pathname) ? <DeferredSocial key={pathname} {...props} /> : <OriginalSocial {...props} />;
-}
-
-function DeferredSocial(props: SocialProps) {
-  const intent = useShellPopupIntent(socialChrome);
-  const s = { xs: { box: "size-7", icon: "size-3.5" }, sm: { box: "size-9", icon: "size-4" }, md: { box: "size-11", icon: "size-5" } }[props.size ?? "md"];
-  const tileClass = cn("flex items-center justify-center rounded-xl text-white", "transition-transform hover:-translate-y-0.5 active:translate-y-0", s.box);
-  if (intent.ready) return <intent.ready.module.SocialLinks {...props} initialFacebookOpen />;
-  return <div className={cn("flex items-center justify-center gap-2.5", props.className)}>
-    <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className={tileClass}
-      style={{ background: "linear-gradient(135deg, #FEDA75 0%, #FA7E1E 25%, #D62976 50%, #962FBF 75%, #4F5BD5 100%)" }}><FaInstagram className={s.icon} /></a>
-    <a href={SOCIAL_LINKS.discord} target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord" className={tileClass}
-      style={{ background: "#5865F2" }}><FaDiscord className={s.icon} /></a>
-    <button type="button" aria-label="Facebook" title="Facebook" aria-haspopup="dialog" aria-expanded={false} aria-busy={intent.pending || undefined}
-      className={tileClass} style={{ background: "#1877F2" }} onFocus={intent.preload} onPointerEnter={intent.preload}
-      onClick={event => intent.activate(event.currentTarget)}><FaFacebookF className={s.icon} /></button>
-    {intent.failed && <LoadError />}
-  </div>;
 }
 
 function useImmediateModule<T>(loader: { peek: () => T | undefined; load: () => Promise<T> }) {

@@ -2479,6 +2479,8 @@
     "error": "Trailer gagal dimuat."
   },
   "feedback": {
+    "joinDiscord": "Gabung Discord",
+    "sendFeedback": "Kirim masukan",
     "contactUs": "Hubungi kami",
     "title": "Hubungi kami",
     "subtitle": "Menemukan bug atau ingin menyampaikan sesuatu? Kami membaca setiap pesan.",

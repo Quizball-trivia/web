@@ -16,9 +16,8 @@ export function retryableModule<T>(importModule: () => Promise<T>) {
   };
 }
 
-// Five literal boundaries: opening Facebook must not fetch contact/auth/profile UI.
+// Four literal boundaries: opening one popup must not fetch the others.
 export const languageChrome = retryableModule(() => import("../../i18n/LanguageSwitcher"));
-export const socialChrome = retryableModule(() => import("../../shared/SocialLinks"));
 export const contactChrome = retryableModule(() => import("../../shared/ContactModal"));
 export const profileChrome = retryableModule(() => import("./AppShellProfileMenu"));
 export const logoutChrome = retryableModule(() => import("./AppShellLogoutDialog"));
