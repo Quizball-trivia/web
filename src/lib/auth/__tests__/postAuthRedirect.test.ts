@@ -76,9 +76,15 @@ describe('post-auth redirect helpers', () => {
       expect(from(`/${game}?utm_source=x&c=tr&dia=2027-01-08`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
       expect(from(`/${game}?dia=2027-01-08&c=//evil.example`)).toBe(`/${game}`);
       expect(from(`/${game}?c=tr`)).toBe(`/${game}`);
+      expect(from(`/${game}?dia=2027-01-08&c=tr&challenge=abc123XY`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
     }
     expect(from("/football-draft?challenge=abc123XY")).toBe("/football-draft?challenge=abc123XY");
     expect(from("/minuto?dia=2027-01-08")).toBe("/minuto");
+    // The public page of a game, in every alphabet, and a room a friend sent: never lost to what else the address says.
+    expect(from("/en/football-horse-race?jugar=1&dia=2027-01-08&c=tr")).toBe("/en/football-horse-race?dia=2027-01-08&c=tr");
+    expect(from(`/ar/${encodeURIComponent("لعبة")}?dia=2027-01-08&c=tr`)).toBe("/ar/لعبة?dia=2027-01-08&c=tr");
+    expect(from("/en/football-horse-race?dia=2027-01-08&c=//evil.example")).toBe("/en/football-horse-race");
+    expect(from("/friend/room/abc123?dia=2027-01-08")).toBe("/friend/room/ABC123");
     // The address is already another page's.
     expect(from("/daily-grid?dia=2027-01-08&c=tr", "/horserace")).toBe("/horserace");
     window.history.replaceState(null, "", "/");

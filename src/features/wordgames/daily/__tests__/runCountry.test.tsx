@@ -72,10 +72,14 @@ describe("Played for Both: a run knows whose day it is", () => {
     await waitFor(() => expect(asked("/start")).toHaveLength(1));
     expect(asked("/start")[0]![2]).toMatchObject({ day: BEFORE, country: "tr" });
     unmount(); call.mockClear();
-    // A day that cannot be opened: the newest one, and not that country's.
+    // A day that cannot be opened: the newest one, not that country's, and only when the player asks for it.
     render(<SharedPlayerDaily locale="en" initialDay="2027-02-01" initialCountry="tr" />);
+    const play = await screen.findByRole("button", { name: "Play" });
+    expect(asked("/start")).toHaveLength(0);
+    fireEvent.click(play);
     await waitFor(() => expect(asked("/start")).toHaveLength(1));
     expect(asked("/start")[0]![2]).toEqual({ day: TODAY, locale: "en", contentVersion: 1 });
+    await waitFor(() => expect(asked("/leaderboard")).toHaveLength(1));
   });
 
   it("Top 10: the list a friend sent, the table of the run's own country, and a link that names it", async () => {
@@ -360,5 +364,80 @@ describe("Played for Both: a run knows whose day it is", () => {
       expect(screen.queryByRole("button", { name: "Past days" })).toBeNull();
       unmount();
     } finally { visibility("visible"); }
+  });
+
+  it.each(GAMES)("%s: the new list cannot be read: the friend's link waits with a way to try again, and no other day comes up", async (_name, Game) => {
+    let broken = true;
+    const answers = (path: string) => {
+      if (path === "/boards") return { days: { [BEFORE]: 1 } };
+      if (path.startsWith("/boards") && broken) throw new DailyGameApiError("down", 503);
+      if (path.startsWith("/current")) return { run: { id: "zorq", version: 3 }, state: round(BEFORE, { open: true, deadline: new Date(Date.now() + 20_000).toISOString() }), country: "world" };
+      return path.startsWith("/start") ? new Promise(() => {}) : undefined;
+    };
+    window.history.replaceState(null, "", link);
+    guest.token = "ticket";
+    try {
+      // As the page opens, then a guest whose clock of yesterday runs.
+      serverOf("tr", answers);
+      useAuthStore.setState({ status: "loading", user: null } as never);
+      const { unmount } = openPage(Game);
+      await waitFor(() => expect(asked("/boards")).toHaveLength(2));
+      await settle();
+      await act(async () => { useAuthStore.setState({ status: "anonymous", user: null } as never); });
+      await settle();
+      expect([asked("/current").length, asked("/start").length, window.location.search]).toEqual([0, 0, `?dia=${TODAY}&c=tr`]);
+      // They sign in, and the list can be read again.
+      await act(async () => { useAuthStore.setState({ status: "authenticated", user: { id: "u1" } } as never); });
+      await settle();
+      expect([asked("/start").length, window.location.search]).toEqual([0, `?dia=${TODAY}&c=tr`]);
+      broken = false;
+      serverOf("tr", (path) => (path.startsWith("/current") ? { run: null } : answers(path)));
+      fireEvent.click(screen.getByRole("button", { name: /try again|retry/i }));
+      await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: TODAY, country: "tr" }));
+      unmount();
+    } finally { guest.token = null; }
+  });
+
+  it.each(GAMES)("%s: a friend's older day that is gone: today's own is not started in its place without being asked for", async (_name, Game) => {
+    serverOf("tr", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1, [TODAY]: 1 } } : path.startsWith("/start") ? new Promise(() => {}) : undefined));
+    window.history.replaceState(null, "", "/game?dia=2027-01-05&c=tr");
+    const { unmount } = openPage(Game);
+    const play = await screen.findByRole("button", { name: "Play" });
+    await settle();
+    expect(asked("/start")).toHaveLength(0);
+    fireEvent.click(play);
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: TODAY }));
+    expect((asked("/start")[0]![2] as { country?: string }).country).toBeUndefined();
+    unmount();
+  });
+
+  it("a day begun before the link came stays begun after a look at another day", async () => {
+    let slow = false;
+    serverOf("world", (path, body) => {
+      if (path.startsWith("/current")) { const day = path.includes(TODAY) ? TODAY : BEFORE; return day === TODAY && slow ? new Promise(() => {}) : { run: { id: day, version: 3 }, state: state(day), country: "world" }; }
+      return path.startsWith("/start") ? { run: { id: body!.day!, version: 3 }, state: state(body!.day!), country: "world" } : undefined;
+    });
+    window.history.replaceState(null, "", link);
+    openPage(SharedPlayerDaily);
+    await waitFor(() => expect(window.location.search).toBe(""));
+    fireEvent.click(await screen.findByRole("button", { name: "Past days" }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(BEFORE) }));
+    await waitFor(() => expect(window.location.search).toBe(`?dia=${BEFORE}`));
+    slow = true;
+    fireEvent.click(await screen.findByRole("button", { name: "Past days" }));
+    fireEvent.click(await screen.findByRole("button", { name: /today/i }));
+    await settle();
+    expect(window.location.search).toBe("");
+  });
+
+  it("while today has no board, a tab that comes back still reads what another tab did with the older one", async () => {
+    serverOf("world", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1 } } : /^.(current|start)/.test(path) ? { run: { id: "zorq", version: 3 }, state: round(BEFORE), country: "world" } : undefined));
+    window.history.replaceState(null, "", "/game");
+    openPage(SharedPlayerDaily);
+    await waitFor(() => expect(asked("/current").length).toBeGreaterThan(0));
+    await settle();
+    expect(asked("/start")).toHaveLength(0);
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    await waitFor(() => expect(asked("/start")).toHaveLength(1));
   });
 });

@@ -30,3 +30,11 @@ it("and the room or the day sign-in would return to, when the visitor was sent t
   rememberPostAuthRedirect("/horserace?dia=2027-01-08&c=tr");
   expect(await copied()).toBe("/horserace?dia=2027-01-08&c=tr");
 });
+
+it("the room on screen, not one remembered from an earlier visit", async () => {
+  rememberPostAuthRedirect("/friend/room/OLD123");
+  window.history.replaceState(null, "", "/friend/room/NEW456");
+  expect(await copied()).toBe("/friend/room/NEW456");
+  window.history.replaceState(null, "", "/horserace?dia=2027-01-08&c=tr");
+  expect(await copied()).toBe("/horserace?dia=2027-01-08&c=tr");
+});

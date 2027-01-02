@@ -217,11 +217,11 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
 
   // A finished grid left open overnight: when the player comes back to the tab on a new day, that day's grid loads.
   useEffect(() => {
-    if (!day || !done || !member || initialDay) return;
+    if (!day || !done || !member || named) return;
     const onVisible = () => { if (document.visibilityState === "visible" && releaseDay() > day) void open(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [day, done, initialDay, member, open]);
+  }, [day, done, member, named, open]);
 
   // The Kick off button is gone once the run has started, however that came about (the press, a lost answer
   // recovered, another tab): keyboard focus moves to the board that replaced it.

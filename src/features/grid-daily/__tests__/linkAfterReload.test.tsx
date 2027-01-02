@@ -63,3 +63,22 @@ it("a player who asks for today's own board, because the linked one is gone, kee
   expect(document.querySelector('[data-daily-action="own-day"]')).toBeNull();
   expect(start.mock.lastCall![2]).toBeUndefined();
 });
+
+it("their own board, asked for in place of a dead link and finished, gives way to the next day's like on any visit", async () => {
+  const demo = demoGridDaily();
+  const start = vi.fn(async (...args: Parameters<typeof demo.start>) => {
+    if (args[2]) throw new DailyGameApiError("not_found", 404);
+    const run = await demo.start(...args);
+    return { ...run, state: { ...run.state, done: true } };
+  });
+  server.api = { ...demo, start };
+  window.history.replaceState(null, "", `/daily-grid?dia=${DEMO_DAY}&c=zz`);
+  render(<QueryClientProvider client={new QueryClient()}><GridDailyPage /></QueryClientProvider>);
+  await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+  fireEvent.click(document.querySelector('[data-daily-action="own-day"]')!);
+  await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+  const before = start.mock.calls.length;
+  vi.setSystemTime(Date.now() + 3 * 86_400_000);
+  await act(async () => { document.dispatchEvent(new Event("visibilitychange")); await vi.advanceTimersByTimeAsync(50); });
+  expect(start.mock.calls.length).toBeGreaterThan(before);
+});
