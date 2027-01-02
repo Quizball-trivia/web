@@ -12,7 +12,7 @@ const route = vi.hoisted(() => ({ pathname: "/en/football-games/auction" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => route.pathname }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (selector: (s: { status: string }) => unknown) => selector({ status: auth.status }) }));
 vi.mock("@/lib/realtime/realtime-principal", () => ({ ensureGuestPrincipal: principal.ensureGuestPrincipal }));
-vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberPostAuthRedirect: redirect.rememberPostAuthRedirect }));
+vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberForSignIn: redirect.rememberPostAuthRedirect }));
 vi.mock("@/lib/posthog", () => ({ trackEvent: vi.fn() }));
 
 const props = { modeId: "auction", locale: "en", guestHref: "/auction?source=practice_bot", memberHref: "/auction" };
