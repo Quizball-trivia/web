@@ -7,7 +7,6 @@ import { sceneGone, sceneLost, scenePainted } from "./graphicsView";
 /** Inside a game's Canvas: tells graphicsView when the scene has drawn and when the browser takes the graphics card away. */
 export function SceneSignal({ quality }: { quality?: string }) {
   const gl = useThree((s) => s.gl);
-  const invalidate = useThree((s) => s.invalidate);
   const said = useRef(false);
   const here = useRef(false);
   useFrame(() => {
@@ -15,7 +14,7 @@ export function SceneSignal({ quality }: { quality?: string }) {
     said.current = true;
     // After this frame is on screen.
     requestAnimationFrame(() => {
-      if (!here.current) return;
+      if (!here.current || !gl.domElement.isConnected) return;
       if (gl.getContext().isContextLost()) said.current = false;
       else scenePainted(gl.domElement, quality);
     });
@@ -25,8 +24,8 @@ export function SceneSignal({ quality }: { quality?: string }) {
     here.current = true;
     // A canvas that has left the page is closed on purpose.
     const lost = () => { if (canvas.isConnected) sceneLost(canvas); };
-    // Back once it has drawn again.
-    const restored = () => { said.current = false; invalidate(); };
+    // Back once the game has drawn it again.
+    const restored = () => { said.current = false; };
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     return () => {
@@ -35,6 +34,6 @@ export function SceneSignal({ quality }: { quality?: string }) {
       canvas.removeEventListener("webglcontextrestored", restored);
       sceneGone(canvas);
     };
-  }, [gl, invalidate]);
+  }, [gl]);
   return null;
 }
