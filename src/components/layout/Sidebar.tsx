@@ -6,6 +6,7 @@ import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AppLogo } from "@/components/AppLogo";
+import { DiscordButton, SocialLinks, feedbackButtonClass } from "@/components/shared/SocialLinks";
 import { LogoSnow, TrophySnow, dropLogoSnow } from "./SidebarWinter";
 import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { isPathActive, visibleNavItems } from "./app-shell/appShell.helpers";
@@ -29,7 +30,7 @@ const NAV_ITEMS = [
 ] as const;
 
 interface SidebarProps {
-  footerChrome: Pick<ShellChromeComponents, "SocialLinks" | "ContactModal">;
+  footerChrome: Pick<ShellChromeComponents, "ContactModal">;
   currentPath: string;
   /** Logo + Play destination: the member Play or the guest's locale hub. */
   homeHref?: string;
@@ -41,7 +42,7 @@ interface SidebarProps {
 
 export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true, socialBadgeCount = 0, className, footerChrome }: SidebarProps) {
   const trophy = useRef<HTMLDivElement>(null);
-  const { SocialLinks, ContactModal } = footerChrome;
+  const { ContactModal } = footerChrome;
   const { t } = useLocale();
   const hasNew = useHasNewUnlocks();
   useRefreshNewUnlocksOnBrowse();
@@ -69,7 +70,7 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
         </div>
       </div>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         {/* The space above is inside the scroll box: outside it, the box cuts the top off the first item's focus outline. */}
         <nav className="flex flex-col gap-1 px-4 py-2">
           {items.map((item, index) => {
@@ -108,28 +109,21 @@ export function Sidebar({ currentPath, homeHref = "/play", prefetchRoutes = true
         </nav>
       </ScrollArea>
 
-      <div className="flex flex-col items-center gap-3 px-6 pb-8 pt-4">
-        {/* Socials + Contact — moved here from the top navbar, sits above the
-            World Cup trophy. Smaller (xs) tiles so the cluster stays compact. */}
-        <div className="flex items-center justify-center gap-2">
-          <SocialLinks size="xs" className="gap-2" />
+      <div className="flex flex-col items-center gap-3 px-6 pb-8 pt-4 [@media(max-height:820px)]:pb-3 [@media(max-height:820px)]:pt-2">
+        <div className="flex w-full flex-col gap-2">
+          <DiscordButton />
           <ContactModal
             trigger={
-              <button
-                type="button"
-                aria-label={t('feedback.contactUs')}
-                title={t('feedback.contactUs')}
-                className={cn(
-                  'flex size-7 items-center justify-center rounded-lg bg-raised text-white',
-                  'transition-transform hover:-translate-y-0.5 active:translate-y-0',
-                )}
-              >
-                <MessageCircle className="size-3.5" />
+              <button type="button" className={feedbackButtonClass}>
+                <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{t('feedback.sendFeedback')}</span>
               </button>
             }
           />
+          <SocialLinks />
         </div>
-        <div ref={trophy} className="relative">
+        {/* On a short window the menu needs the room more than the cup does. */}
+        <div ref={trophy} className="relative [@media(max-height:820px)]:hidden">
           <Image
             src="/assets/brand/ucl-trophy.webp"
             alt="World Cup Trophy"

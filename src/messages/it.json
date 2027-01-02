@@ -2448,6 +2448,8 @@
     "error": "Impossibile caricare il trailer."
   },
   "feedback": {
+    "joinDiscord": "Entra su Discord",
+    "sendFeedback": "Lascia un feedback",
     "contactUs": "Contattaci",
     "title": "Contattaci",
     "subtitle": "Hai trovato un bug o vuoi dirci qualcosa? Leggiamo ogni messaggio.",

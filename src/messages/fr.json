@@ -2485,6 +2485,8 @@
     "error": "Impossible de charger la bande-annonce."
   },
   "feedback": {
+    "joinDiscord": "Rejoins le Discord",
+    "sendFeedback": "Donne ton avis",
     "contactUs": "Nous contacter",
     "title": "Nous contacter",
     "subtitle": "Tu as trouvé un bug ou tu veux nous dire quelque chose ? Nous lisons chaque message.",

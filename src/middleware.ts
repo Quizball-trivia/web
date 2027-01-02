@@ -18,6 +18,7 @@ import { ADS_SITE_PREFIX, adsPrefixIsPublic, isAdsHost, isAdsLiveGame, isAdsSite
 import type { CampaignQuizRoute } from "@/features/campaign-quiz/campaignQuiz.types";
 import { CONFIRMED_QUIZ_HEADER } from "@/features/campaign-quiz/campaignQuiz.confirmed";
 import { CAMPAIGN_HUB_FOLDER, campaignHubPath, campaignQuizPath, campaignSourceSlug, type CampaignQuizLocale } from "@/features/campaign-quiz/campaignQuiz.routes";
+import { SOCIAL_LINKS } from "@/lib/social-links";
 
 // Routes that must redirect to the default-locale variant. Only marketing/legal
 // pages are localized; everything else (app, auth, game) is intentionally
@@ -372,6 +373,15 @@ export async function middleware(req: NextRequest) {
     url.pathname = `/${country === "GE" ? "ka" : DEFAULT_LOCALE}`;
     const res = NextResponse.redirect(url, 307);
     res.headers.set("Content-Security-Policy", csp);
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  }
+
+  // Short address for posts and videos. Temporary: browsers keep a permanent redirect, and the invite may change.
+  if (/^\/discord\/?$/i.test(pathname)) {
+    const res = NextResponse.redirect(SOCIAL_LINKS.discord, 307);
+    res.headers.set("Content-Security-Policy", csp);
+    res.headers.set("X-Robots-Tag", "noindex");
     res.headers.set("Cache-Control", "private, no-store");
     return res;
   }

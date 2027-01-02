@@ -2485,6 +2485,8 @@
     "error": "No se pudo cargar el tráiler."
   },
   "feedback": {
+    "joinDiscord": "Únete a Discord",
+    "sendFeedback": "Danos tu opinión",
     "contactUs": "Contáctanos",
     "title": "Contáctanos",
     "subtitle": "¿Has encontrado un error o quieres decirnos algo? Leemos todos los mensajes.",

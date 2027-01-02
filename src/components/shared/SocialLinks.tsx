@@ -1,99 +1,55 @@
 'use client';
 
-import { FaInstagram, FaFacebookF } from 'react-icons/fa';
-import { Users, ExternalLink } from 'lucide-react';
+import { FaDiscord, FaFacebookF, FaInstagram, FaLinkedinIn, FaTiktok } from 'react-icons/fa';
+import { useLocale } from '@/contexts/LocaleContext';
 import { cn } from '@/lib/utils';
-import { SOCIAL_LINKS, FACEBOOK_LINKS } from '@/lib/social-links';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { SOCIAL_LINKS } from '@/lib/social-links';
 
-interface SocialLinksProps {
-  className?: string;
-  /** Icon button size. Defaults to medium. */
-  size?: 'xs' | 'sm' | 'md';
-  /** A consumed first-click intent from the staging shell. */
-  initialFacebookOpen?: boolean;
+/** Discord first, feedback second: both full buttons. The other profiles are small icons below them. */
+const communityButton =
+  'flex h-10 w-full items-center justify-center gap-2 rounded-xl px-3 font-poppins text-sm font-bold text-white transition-colors';
+export const feedbackButtonClass = cn(communityButton, 'bg-raised hover:bg-line');
+
+const PROFILES = [
+  { name: 'Instagram', href: SOCIAL_LINKS.instagram, Icon: FaInstagram },
+  { name: 'TikTok', href: SOCIAL_LINKS.tiktok, Icon: FaTiktok },
+  { name: 'Facebook', href: SOCIAL_LINKS.facebook, Icon: FaFacebookF },
+  { name: 'LinkedIn', href: SOCIAL_LINKS.linkedin, Icon: FaLinkedinIn },
+] as const;
+
+export function DiscordButton() {
+  const { t } = useLocale();
+  return (
+    <a
+      href={SOCIAL_LINKS.discord}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(communityButton, 'hover:brightness-110')}
+      style={{ background: '#5865F2' }}
+    >
+      <FaDiscord className="size-5 shrink-0" aria-hidden="true" />
+      <span className="truncate">{t('feedback.joinDiscord')}</span>
+    </a>
+  );
 }
 
-const SIZE = {
-  xs: { box: 'size-7', icon: 'size-3.5' },
-  sm: { box: 'size-9', icon: 'size-4' },
-  md: { box: 'size-11', icon: 'size-5' },
-} as const;
-
-// Brand-colored, rounded "cartoonish" tiles — Instagram's gradient + Facebook
-// blue, with a chunky rounded square and a soft drop shadow to match the app's
-// playful UI (instead of flat monochrome glyphs).
-const INSTAGRAM_BG =
-  'linear-gradient(135deg, #FEDA75 0%, #FA7E1E 25%, #D62976 50%, #962FBF 75%, #4F5BD5 100%)';
-const FACEBOOK_BG = '#1877F2';
-
-const tileClass = (box: string) =>
-  cn(
-    'flex items-center justify-center rounded-xl text-white ',
-    'transition-transform hover:-translate-y-0.5 active:translate-y-0',
-    box,
-  );
-
-/** Reusable row of social profile icon-links. Instagram links straight out;
- *  Facebook opens a small picker (page vs community group). */
-export function SocialLinks({ className, size = 'md', initialFacebookOpen }: SocialLinksProps) {
-  const s = SIZE[size];
+/** Small, quiet icons of the other profiles. */
+export function SocialLinks({ className }: { className?: string }) {
   return (
-    <div className={cn('flex items-center justify-center gap-2.5', className)}>
-      <a
-        href={SOCIAL_LINKS.instagram}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram"
-        title="Instagram"
-        className={tileClass(s.box)}
-        style={{ background: INSTAGRAM_BG }}
-      >
-        <FaInstagram className={s.icon} />
-      </a>
-
-      <Popover defaultOpen={initialFacebookOpen}>
-        <PopoverTrigger
-          aria-label="Facebook"
-          title="Facebook"
-          className={tileClass(s.box)}
-          style={{ background: FACEBOOK_BG }}
+    <div className={cn('flex items-center justify-center gap-1', className)}>
+      {PROFILES.map(({ name, href, Icon }) => (
+        <a
+          key={name}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={name}
+          title={name}
+          className="flex size-10 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-raised hover:text-white"
         >
-          <FaFacebookF className={s.icon} />
-        </PopoverTrigger>
-        <PopoverContent align="center" sideOffset={8} className="w-56 p-2">
-          <a
-            href={FACEBOOK_LINKS.page}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-poppins font-semibold text-popover-foreground transition-colors hover:bg-accent"
-          >
-            <span
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-white"
-              style={{ background: FACEBOOK_BG }}
-            >
-              <FaFacebookF className="size-3.5" />
-            </span>
-            <span className="flex-1">Facebook Page</span>
-            <ExternalLink className="size-3.5 text-muted-foreground" />
-          </a>
-          <a
-            href={FACEBOOK_LINKS.community}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-poppins font-semibold text-popover-foreground transition-colors hover:bg-accent"
-          >
-            <span
-              className="flex size-7 shrink-0 items-center justify-center rounded-lg text-white"
-              style={{ background: FACEBOOK_BG }}
-            >
-              <Users className="size-3.5" />
-            </span>
-            <span className="flex-1">Community Group</span>
-            <ExternalLink className="size-3.5 text-muted-foreground" />
-          </a>
-        </PopoverContent>
-      </Popover>
+          <Icon className="size-4" aria-hidden="true" />
+        </a>
+      ))}
     </div>
   );
 }

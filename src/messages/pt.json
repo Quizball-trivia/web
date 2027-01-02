@@ -2485,6 +2485,8 @@
     "error": "Não foi possível carregar o trailer."
   },
   "feedback": {
+    "joinDiscord": "Entre no Discord",
+    "sendFeedback": "Dê sua opinião",
     "contactUs": "Fale conosco",
     "title": "Fale conosco",
     "subtitle": "Encontrou um erro ou quer contar algo? Lemos todas as mensagens.",

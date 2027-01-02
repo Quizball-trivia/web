@@ -50,11 +50,11 @@ export const WORD_LANDING_ROOTS = [
 const boundary = (from, specifier, phase, reason) => [`${from} -> ${specifier}`, { phase, reason }];
 export const WORD_DYNAMIC_BOUNDARIES = Object.fromEntries([
   ...[
-    "../../i18n/LanguageSwitcher", "../../shared/SocialLinks", "../../shared/ContactModal",
+    "../../i18n/LanguageSwitcher", "../../shared/ContactModal",
     "./AppShellProfileMenu", "./AppShellLogoutDialog",
   ].map((specifier) => boundary("src/components/layout/app-shell/DeferredShellChrome.tsx", specifier, "pre-play", "Flag-on non-word fallbacks and restored members use the unchanged originals before Play.")),
   ...[
-    "../../i18n/LanguageSwitcher", "../../shared/SocialLinks",
+    "../../i18n/LanguageSwitcher",
     "../../shared/ContactModal", "./AppShellProfileMenu", "./AppShellLogoutDialog",
   ].map((specifier) => boundary("src/components/layout/app-shell/shellChromeLoader.ts", specifier, "pre-play", "Explicit intent loads an original popup; include its complete styles, not just the first viewport.")),
   boundary("src/features/awards/season2/SeasonRecapHost.tsx", "./SeasonRecapPresenter", "pre-play", "A returning member can open the season recap before playing."),

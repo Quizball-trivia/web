@@ -2485,6 +2485,8 @@
     "error": "Fragman yüklenemedi."
   },
   "feedback": {
+    "joinDiscord": "Discord'a katıl",
+    "sendFeedback": "Görüşünü yaz",
     "contactUs": "Bize ulaş",
     "title": "Bize ulaş",
     "subtitle": "Bir hata mı buldun veya bize söylemek istediğin bir şey mi var? Her mesajı okuyoruz.",
