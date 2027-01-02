@@ -8,6 +8,8 @@ import { PodcastQuizScreen, quizApi, type QuizApi } from '../PodcastQuizScreen';
 
 vi.mock('@/features/live-show/views/HostScreen', () => ({ StudioBackdrop: () => null }));
 vi.mock('@/lib/auth/supabase', () => ({ getSupabaseAccessToken: async () => 'token' }));
+const sounds = vi.hoisted(() => ({ playSfx: vi.fn() }));
+vi.mock('@/lib/sounds/useGameSounds', () => ({ useGameSounds: () => sounds }));
 vi.mock('@/features/orshabatoba/fonts', () => ({ orshabatobaDisplay: { className: '' } }));
 
 const you = (results: boolean[], total: number): NonNullable<PodcastQuizOverview['you']> => ({
@@ -38,10 +40,17 @@ function setup(over: Partial<QuizApi> = {}, signedOut = false, client = new Quer
 }
 const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const tap = async (name: RegExp | string) => { await act(async () => { fireEvent.click(screen.getByRole('button', { name })); }); await pass(10); };
+const player = () => screen.getByTitle<HTMLIFrameElement>(/ორშაბათობა #12/);
+/** The YouTube player reports a state (1 playing, 2 paused, 0 ended), or what is given. */
+const says = (info: unknown, event = typeof info === 'number' ? 'onStateChange' : 'infoDelivery') => act(async () => {
+  window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: player().contentWindow, data: JSON.stringify({ event, info }) }));
+});
+const watch = async () => { await says(1); await says(0); };
 
 describe('podcast quiz', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    sounds.playSfx.mockClear();
     Element.prototype.scrollIntoView = vi.fn();
     Element.prototype.scrollTo = vi.fn() as never;
     window.matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never;
@@ -60,13 +69,17 @@ describe('podcast quiz', () => {
     expect(screen.getByText('შენი პასუხი: ა')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByText(/სწორი ტექსტი/)).toBeNull();
-    const says = (info: unknown) => act(async () => {
-      window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: clip.contentWindow, data: JSON.stringify({ event: 'onStateChange', info }) }));
-    });
     await says(0);
     expect(screen.queryByRole('status')).toBeNull();
     await says(1);
+    // No way past a clip that plays, however long it is.
+    await pass(40_000);
+    expect(screen.queryByRole('button', { name: /პასუხის ნახვა|შემდეგი/ })).toBeNull();
+    expect(document.querySelector('[data-verdict]')).toBeNull();
+    expect(sounds.playSfx).not.toHaveBeenCalled();
     await says(0);
+    expect(document.querySelector('[data-verdict=wrong]')).toBeTruthy();
+    expect(sounds.playSfx).toHaveBeenCalledExactlyOnceWith('wrongAnswer');
     expect(screen.getByTitle(/ორშაბათობა #12/)).toBe(clip);
     expect(screen.getByRole('status').textContent).toContain('სწორი პასუხი: სწორი ტექსტი');
     expect(screen.getByText('25%-მა')).toBeTruthy();
@@ -74,7 +87,7 @@ describe('podcast quiz', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' პასუხი ' } });
     await tap('პასუხი');
     expect(api.answer).toHaveBeenLastCalledWith(1, 'პასუხი');
-    await tap('პასუხის ნახვა');
+    await watch();
     await tap('შედეგის ნახვა');
     expect(screen.getByText('#3 ადგილი ·')).toBeTruthy();
   });
@@ -90,12 +103,9 @@ describe('podcast quiz', () => {
     expect(screen.queryByRole('note')).toBeNull();
     await pass(3_100);
     expect(screen.getByRole('note')).toBeTruthy();
-    const says = (info: unknown) => act(async () => {
-      window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: clip.contentWindow, data: JSON.stringify({ event: 'onStateChange', info }) }));
-    });
     await says(1);
     expect(screen.queryByRole('note')).toBeNull();
-    await tap('პასუხის ნახვა');
+    await watch();
     await tap('შემდეგი კითხვა');
     expect(sent().at(-1)?.func).toBe('pauseVideo');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'პასუხი' } });
@@ -118,7 +128,8 @@ describe('podcast quiz', () => {
     await tap('ა');
     const clip = screen.getByTitle<HTMLIFrameElement>(/ორშაბათობა #12/);
     const post = vi.spyOn(clip.contentWindow!, 'postMessage').mockImplementation(() => {});
-    await tap('პასუხის ნახვა');
+    await pass(8_100);
+    await tap(/პასუხის ნახვა/);
     await tap('შემდეგი კითხვა');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'პასუხი' } });
     await tap('პასუხი');
@@ -130,13 +141,69 @@ describe('podcast quiz', () => {
     expect(loads().map((m) => m.args)).toEqual([[{ videoId: 'bbbbbbbbbbb', startSeconds: 5, endSeconds: 9 }]]);
   });
 
+  it('offers the answer without the clip only when the clip stands still', async () => {
+    setup();
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ა');
+    const skip = () => screen.queryByRole('button', { name: /პასუხის ნახვა/ });
+    await pass(7_000);
+    expect(skip()).toBeNull();
+    await pass(1_100);
+    expect(skip()).toBeTruthy();
+    await says(1);
+    expect(skip()).toBeNull();
+    await says(2);
+    await pass(8_100);
+    await tap(/პასუხის ნახვა/);
+    expect(screen.getByRole('status')).toBeTruthy();
+  });
+
+  it('ends the clip where it ends, also after somebody drags past it, and plays it again on request', async () => {
+    setup();
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ა');
+    const post = vi.spyOn(player().contentWindow!, 'postMessage').mockImplementation(() => {});
+    const sent = () => post.mock.calls.map(([m]) => (JSON.parse(String(m)) as { func?: string }).func);
+    // A time left over from the clip before.
+    await says({ playerState: 1, currentTime: 900 });
+    expect(screen.queryByRole('status')).toBeNull();
+    await says({ currentTime: 63 });
+    await says({ currentTime: 300 });
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(sent().at(-1)).toBe('pauseVideo');
+    await tap('კიდევ ერთხელ');
+    expect(sent().at(-1)).toBe('loadVideoById');
+    expect(document.querySelector('[data-verdict]')).toBeNull();
+    await watch();
+    expect(document.querySelector('[data-verdict]')).toBeTruthy();
+    expect(sounds.playSfx).toHaveBeenCalledOnce();
+  });
+
+  it('stops a player that starts by itself under the next question', async () => {
+    setup();
+    await pass(10);
+    await tap('დაწყება');
+    await tap('ა');
+    await watch();
+    const clip = player().contentWindow!;
+    const post = vi.spyOn(clip, 'postMessage').mockImplementation(() => {});
+    await tap('შემდეგი კითხვა');
+    post.mockClear();
+    await act(async () => {
+      window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: clip, data: JSON.stringify({ event: 'onStateChange', info: 1 }) }));
+    });
+    expect(post.mock.calls.map(([m]) => (JSON.parse(String(m)) as { func?: string }).func)).toEqual(['pauseVideo']);
+  });
+
   it('sends one answer when the time runs out: what is typed, or nothing', async () => {
     const { api } = setup();
     await pass(10);
     await tap('დაწყება');
     await pass(31_000);
     expect(api.answer).toHaveBeenCalledExactlyOnceWith(0, null);
-    await tap('პასუხის ნახვა');
+    await watch();
     await tap('შემდეგი კითხვა');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'ნახევარი' } });
     await pass(31_000);
@@ -184,7 +251,7 @@ describe('podcast quiz', () => {
     up = true;
     await tap('თავიდან გაგზავნა');
     expect(answer).toHaveBeenLastCalledWith(0, 1);
-    await tap('პასუხის ნახვა');
+    await watch();
     expect(screen.getByRole('status').textContent).toContain('სწორია!');
   });
 
@@ -207,7 +274,7 @@ describe('podcast quiz', () => {
     await pass(10);
     await tap('დაწყება');
     await tap('ბ');
-    await tap('პასუხის ნახვა');
+    await watch();
     await pass(6_000);
     await tap('შედეგის ნახვა');
     expect(screen.getByText('შენი შედეგი')).toBeTruthy();
@@ -222,7 +289,7 @@ describe('podcast quiz', () => {
     await act(async () => { client.setQueryData(['podcastQuiz', 'overview', 's', 'u'], { slug: 's', title: 'ქვიზი', total: 2, seconds: 30, players: 1, you: you([true], 2) }); });
     const header = () => screen.getByRole('banner').textContent;
     expect(header()).toContain('0');
-    await tap('პასუხის ნახვა');
+    await watch();
     expect(header()).toContain('1');
   });
 
