@@ -4,9 +4,18 @@ export const dayLink = (day: string, country?: string | null): string => `dia=${
 /**
  * Keeps an older day the player chose in the address, so a reload opens it again. The newest day is the plain address:
  * a page restored the next morning opens the new day, not yesterday's. Whose day a link named (?c=) goes with its day.
+ * `unplayed`: whose day a link named, as long as nobody has begun it. Then the link stays, of the newest day too: a reload
+ * would open the player's own day in its place.
  */
-export function putDayInAddress(day: string, newest: boolean): void {
+export function putDayInAddress(day: string, newest: boolean, unplayed?: string): void {
   const url = new URL(window.location.href);
+  if (unplayed) {
+    if (url.searchParams.get("dia") === day && url.searchParams.get("c") === unplayed) return;
+    url.searchParams.set("dia", day);
+    url.searchParams.set("c", unplayed);
+    window.history.replaceState(window.history.state, "", url);
+    return;
+  }
   if (url.searchParams.get("dia") === (newest ? null : day)) return;
   url.searchParams.delete("c");
   if (newest) url.searchParams.delete("dia");

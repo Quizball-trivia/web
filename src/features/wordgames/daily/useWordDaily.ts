@@ -67,8 +67,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   initialDay?: string | null;
   /** Whose day the link names (?c=): only for `initialDay`, and only until a run of it is begun. */
   initialCountry?: string | null;
-  /** `newest`: the day is the one a visit without a chosen day opens. */
-  onDay?: (day: string, newest: boolean) => void;
+  /** `newest`: the day is the one a visit without a chosen day opens. `unplayed`: whose day the link names, until a run of it is begun. */
+  onDay?: (day: string, newest: boolean, unplayed?: string) => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: { score?: number }) => void;
   /** After a judged answer: the state before and after, the verdict and what was typed. */
   onResult?: (result: Result, next: State, typed: string) => void;
@@ -216,7 +216,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const closeReadPendingRef = useRef(false);
   const [closeReadAttempt, setCloseReadAttempt] = useState(0);
   useEffect(() => {
-    if (!authReady || !day || contentVersion === undefined) return;
+    // Who came by a link to today is told to sign in: an older day of theirs, its clock running or not, comes up only when they choose it.
+    if (!authReady || !day || contentVersion === undefined || linkLocked) return;
     let cancelled = false;
     const read = () => { if (!cancelled) setReadKey(`${owner}:${day}`); };
     if (owner === "guest" && !(api.practice ?? { peekGuestToken }).peekGuestToken()) {
@@ -247,7 +248,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     return () => { cancelled = true; };
     // accept only reads and writes refs (and the clock state): it must not re-run this read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, authReady, closeReadAttempt, contentVersion, day, dayClosed, locale, owner]);
+  }, [api, authReady, closeReadAttempt, contentVersion, day, dayClosed, linkLocked, locale, owner]);
 
   const newestOpenable = openableDays[0] ?? null;
   const spendAutoRef = useRef(auto.spend);
@@ -276,7 +277,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     setView("intro");
   }, [day, finished, newestOpenable, owner, returnedOn]);
   // The address keeps the link until its day is open to them: a reload asks the same again.
-  useEffect(() => { if (day && !linkLocked) handlers.current.onDay?.(day, day === newestOpenable); }, [day, linkLocked, newestOpenable]);
+  const unplayed = (day && !run && linkedCountry(day)[0]) || undefined;
+  useEffect(() => { if (day && !linkLocked) handlers.current.onDay?.(day, day === newestOpenable, unplayed); }, [day, linkLocked, newestOpenable, unplayed]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
   const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet?: { seen: number }) => {
