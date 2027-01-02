@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { getInAppBrowserApp } from "@/lib/auth/in-app-browser";
 import { lowEndDevice } from "@/lib/lowEndDevice";
 import { trackEvent } from "@/lib/posthog";
@@ -17,32 +17,53 @@ const LATE_MS = 15_000;
 /** Gone sooner than this, a player was only passing through. */
 const LOOKED_MS = 3_000;
 
-interface Watch { game: string; since: number; shown: Shown | null; /** Its 3D has been on screen. */ drew: boolean; /** It opened flat because of a game before it in this tab. */ earlier: boolean; quality?: string; late: number }
+interface Watch {
+  game: string;
+  /** One opening of the game: what happened in it is judged by itself. */
+  id: string;
+  since: number;
+  shown: Shown | null;
+  /** Its 3D has been on screen. */
+  drew: boolean;
+  /** Whether 3D was on when it opened; null until the page knows. */
+  began: boolean | null;
+  /** It opened flat because of a game before it in this tab. */
+  earlier: boolean;
+  quality?: string;
+  /** When the player turned to another tab, until they are back. */
+  hiddenAt: number | null;
+  changes: number;
+  late: number;
+}
 let watch: Watch | null = null;
+/** The one before: a match that changes its screen (Kick Off into penalties) goes on as the same opening. */
+let before: { watch: Watch; at: number } | null = null;
+const SAME_MATCH_MS = 2_000;
 /** The scene that has drawn: it may be up before the play screen that asks (Kick Off behind its coin toss). */
 let drawn: { canvas: HTMLCanvasElement; quality?: string } | null = null;
 const opened = new Set<string>();
 /** The Georgia day, which the charts count by. */
 const day = () => Math.floor((Date.now() + 4 * 3_600_000) / 86_400_000);
 /** A scene that keeps breaking and coming back is not reported for ever. */
-const MAX_CHANGES = 30;
-let changes = 0;
+const MAX_CHANGES = 20;
+const newId = () => Math.random().toString(36).slice(2, 10);
 
 function say(w: Watch, shown: Shown, reason: string, quality?: string): void {
-  const before = w.shown;
+  const was = w.shown;
   w.shown = shown;
   window.clearTimeout(w.late);
   if (shown === "3d") w.drew = true;
-  if (before === null) {
-    const key = [day(), w.game, shown, reason, quality].join("|");
+  if (was === null) {
+    const key = [day(), w.game, shown, reason, quality, w.earlier].join("|");
     if (opened.has(key)) return;
     opened.add(key);
-  } else if ((changes += 1) > MAX_CHANGES) return;
+  } else if ((w.changes += 1) > MAX_CHANGES) return;
   const report = {
     game: w.game,
-    phase: before === null ? "start" : "change",
+    view: w.id,
+    phase: was === null ? "start" : "change",
     shown,
-    ...(before !== null && { shown_before: before }),
+    ...(was !== null && { shown_before: was }),
     reason,
     drew: w.drew,
     earlier: w.earlier,
@@ -57,20 +78,33 @@ function say(w: Watch, shown: Shown, reason: string, quality?: string): void {
   else window.setTimeout(() => trackEvent("graphics_view", report), 0);
 }
 
+/** Waits for the first picture; a tab in the background draws nothing and is not waited for. */
+function waitFor(w: Watch): void {
+  w.late = window.setTimeout(() => {
+    if (document.visibilityState === "hidden") waitFor(w);
+    else say(w, "waiting", "slow_load");
+  }, LATE_MS);
+}
+
 /** Called by a game's play screen while it is on. */
 export function useGraphicsView(game: string): void {
   const supports = useSupports3D();
-  const flatAtOpening = useRef(supports === false);
   useEffect(() => {
-    const mine: Watch = { game, since: performance.now(), shown: null, drew: false, earlier: false, late: 0 };
+    const now = performance.now();
+    const last = before && before.watch.game === game && now - before.at < SAME_MATCH_MS ? before.watch : null;
+    const mine: Watch = { game, id: last?.id ?? newId(), since: now, shown: null, drew: last?.drew ?? false, began: null, earlier: false, hiddenAt: null, changes: last?.changes ?? 0, late: 0 };
     watch = mine;
-    const leave = () => { if (mine.shown === null && performance.now() - mine.since > LOOKED_MS) say(mine, "waiting", "left_early"); };
+    const turn = () => { mine.hiddenAt = document.visibilityState === "hidden" ? performance.now() : null; };
+    const leave = () => { if (mine.shown === null && (mine.hiddenAt ?? performance.now()) - mine.since > LOOKED_MS) say(mine, "waiting", "left_early"); };
+    document.addEventListener("visibilitychange", turn);
     // (Before the analytics' own listener, which sends off what is there.)
     window.addEventListener("pagehide", leave, { capture: true });
     return () => {
+      document.removeEventListener("visibilitychange", turn);
       window.removeEventListener("pagehide", leave, { capture: true });
       window.clearTimeout(mine.late);
       leave();
+      before = { watch: mine, at: performance.now() };
       if (watch === mine) watch = null;
     };
   }, [game]);
@@ -78,14 +112,14 @@ export function useGraphicsView(game: string): void {
     const w = watch;
     if (!w || w.game !== game || supports === null) return;
     window.clearTimeout(w.late);
+    w.began ??= supports;
     if (!supports) {
       const reason = graphicsVerdict().reason ?? "unknown";
       // Flat before this game's own 3D had a chance: another one in this tab gave it up.
-      if (flatAtOpening.current) w.earlier = w.shown === null && (reason === "crawl" || reason === "crash");
+      w.earlier = !w.began && !w.drew && (reason === "crawl" || reason === "crash");
       say(w, "2d", reason);
-    }
-    else if (drawn?.canvas.isConnected) scenePainted(drawn.canvas, drawn.quality);
-    else if (w.shown === null) w.late = window.setTimeout(() => say(w, "waiting", "slow_load"), LATE_MS);
+    } else if (drawn?.canvas.isConnected) scenePainted(drawn.canvas, drawn.quality);
+    else if (w.shown === null) waitFor(w);
   }, [game, supports]);
 }
 
@@ -111,6 +145,12 @@ export function sceneLowered(): void {
 export function sceneLost(canvas: HTMLCanvasElement): void {
   if (drawn?.canvas === canvas) drawn = null;
   if (watch) say(watch, "waiting", "context_lost");
+}
+
+/** The scene threw and is being built again. */
+export function sceneBroke(): void {
+  drawn = null;
+  if (watch) say(watch, "waiting", "crash");
 }
 
 /** The flat version has taken over from a scene that broke, in a game that goes on. */

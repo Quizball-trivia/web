@@ -27,7 +27,7 @@ import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/
 import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
 import { createFpsMeter, useFpsReading, useCadenceReady, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
-import { sceneReplaced } from '@/lib/graphics/graphicsView';
+import { sceneBroke, sceneReplaced } from '@/lib/graphics/graphicsView';
 import type { StageCue, StageEvent } from './stageCue';
 import { useStageLab } from './lab/stageLab';
 import type { StageLayout } from './stage.director';
@@ -468,7 +468,11 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const [revived, setRevived] = useState(false);
   const onFailure = useCallback((why: 'crash' | 'context_lost') => {
     if (revived) setFailed(why);
-    else setRevived(true);
+    else {
+      // (A lost graphics card has said so itself.)
+      if (why === 'crash') sceneBroke();
+      setRevived(true);
+    }
   }, [revived]);
   useEffect(() => { if (failed) sceneReplaced(failed); }, [failed]);
   const timed = useCadenceReady();

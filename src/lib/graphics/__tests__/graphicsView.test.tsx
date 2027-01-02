@@ -102,6 +102,43 @@ describe("which version a player saw", () => {
     expect(reports()[0]).toMatchObject({ earlier: false, drew: false });
   });
 
+  it("penalties go on as the same match; the next one is another", async () => {
+    card("Apple GPU");
+    const match = await play("zone_match");
+    act(() => match.scenePainted(canvas()));
+    match.screen.unmount();
+    document.body.innerHTML = "";
+    const penalties = await play("zone_match");
+    act(() => penalties.giveUp3D("crash"));
+    expect(reports().map((p) => [p.shown, p.reason, p.drew, p.earlier])).toEqual([["3d", "ok", true, false], ["2d", "crash", true, false]]);
+    expect(reports()[1].view).toBe(reports()[0].view);
+    penalties.screen.unmount();
+    act(() => { vi.advanceTimersByTime(10_000); });
+    await play("zone_match");
+    expect(reports().at(-1)?.view).not.toBe(reports()[0].view);
+    expect(reports().at(-1)?.earlier).toBe(true);
+  });
+
+  it("a tab in the background is not waited for", async () => {
+    card("Apple GPU");
+    const look = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    const game = await play("auction");
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); vi.advanceTimersByTime(60_000); });
+    expect(sent()).toEqual([]);
+    look.mockReturnValue("visible");
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); game.scenePainted(canvas()); });
+    expect(sent()).toEqual([["auction", "start", "3d", "ok"]]);
+  });
+
+  it("a scene that throws and is built again", async () => {
+    card("Apple GPU");
+    const game = await play("football_grid");
+    act(() => game.scenePainted(canvas(), "high"));
+    act(() => game.sceneBroke());
+    act(() => game.scenePainted(canvas(), "high"));
+    expect(sent().map((each) => each.slice(1))).toEqual([["start", "3d", "ok"], ["change", "waiting", "crash"], ["change", "3d", "drawn"]]);
+  });
+
   it("a graphics card lost before the first picture is one report, not two", async () => {
     card("Apple GPU");
     const game = await play("auction");
