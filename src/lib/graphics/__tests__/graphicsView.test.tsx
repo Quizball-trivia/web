@@ -81,7 +81,8 @@ describe("which version a player saw", () => {
     card("Apple GPU");
     const game = await play("sky_shot");
     const scene = canvas();
-    act(() => vi.advanceTimersByTime(15_000));
+    act(() => { vi.advanceTimersByTime(15_000); });
+    act(() => { vi.advanceTimersByTime(5); });
     act(() => game.scenePainted(scene, "medium"));
     act(() => game.sceneLost(scene));
     act(() => game.scenePainted(scene, "medium"));
@@ -128,7 +129,8 @@ describe("which version a player saw", () => {
     expect(sent()).toEqual([["zone_match", "start", "3d", "ok"]]);
     coinToss.remove();
     await play("football_grid");
-    act(() => vi.advanceTimersByTime(15_000));
+    act(() => { vi.advanceTimersByTime(15_000); });
+    act(() => { vi.advanceTimersByTime(5); });
     expect(sent().at(-1)).toEqual(["football_grid", "start", "waiting", "slow_load"]);
   });
 
