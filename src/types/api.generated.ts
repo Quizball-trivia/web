@@ -12129,6 +12129,9 @@ export interface paths {
                                 nationCode: string;
                                 league: string;
                                 club: string;
+                                /** @description League and club in the reader's language. */
+                                leagueName?: string;
+                                clubName?: string;
                                 stats: {
                                     pac: number;
                                     sho: number;
@@ -12175,6 +12178,9 @@ export interface paths {
                                 nationCode: string;
                                 league: string;
                                 club: string;
+                                /** @description League and club in the reader's language. */
+                                leagueName?: string;
+                                clubName?: string;
                                 stats: {
                                     pac: number;
                                     sho: number;
@@ -21134,6 +21140,9 @@ export interface components {
                 nationCode: string;
                 league: string;
                 club: string;
+                /** @description League and club in the reader's language. */
+                leagueName?: string;
+                clubName?: string;
                 stats: {
                     pac: number;
                     sho: number;
@@ -21180,6 +21189,9 @@ export interface components {
                 nationCode: string;
                 league: string;
                 club: string;
+                /** @description League and club in the reader's language. */
+                leagueName?: string;
+                clubName?: string;
                 stats: {
                     pac: number;
                     sho: number;

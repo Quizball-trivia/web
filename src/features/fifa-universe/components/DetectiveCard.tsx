@@ -39,8 +39,12 @@ export interface DetectiveCardData {
   position: string;
   nation: string;
   nationCode: string;
+  /** As they stand on the card: the badges are found by them. */
   league: string;
   club: string;
+  /** The same in the player's language; without them those above are shown. */
+  leagueName?: string;
+  clubName?: string;
   stats: FifaCardStats;
   /** Shown only once the card is resolved; null = silhouette. */
   faceUrl: string | null;
@@ -136,11 +140,11 @@ export function DetectiveCard({
             </Slot>
             <Slot revealed={is('league')} h={40} locked={chip('league', 'md', t('LEAGUE'))}>
               <LeagueBadge league={card.league} />
-              <SlotLabel>{card.league || '—'}</SlotLabel>
+              <SlotLabel>{card.leagueName || card.league || '—'}</SlotLabel>
             </Slot>
             <Slot revealed={is('club')} h={40} locked={chip('club', 'md', t('CLUB'))}>
               <ClubCrest club={card.club} size={30} />
-              <SlotLabel>{card.club}</SlotLabel>
+              <SlotLabel>{card.clubName || card.club}</SlotLabel>
             </Slot>
           </div>
         </div>
