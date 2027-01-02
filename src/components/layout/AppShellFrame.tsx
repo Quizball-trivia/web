@@ -75,7 +75,8 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
   const guestNavGuard = (event: React.MouseEvent) => {
     if (!isGuest) return;
     const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
-    if (!href) return;
+    // Our Discord and social profiles are other sites: open to everyone.
+    if (!href || !href.startsWith("/")) return;
     const path = href.split(/[?#]/)[0];
     const intent = ["/play/friend", "/social"].includes(path) ? "social" : "signin";
     // A member whose account is still being read: go there. The page's gate waits for the account, and asks if the sign-in is over.
