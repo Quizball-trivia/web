@@ -10,6 +10,7 @@ const guest = vi.hoisted(() => ({ token: null as string | null }));
 vi.mock("@/lib/guest/guestSession", async (real) => ({ ...(await real<object>()), peekGuestToken: () => guest.token }));
 vi.mock("../WordDailyLeaderboardRows", () => ({ WordDailyLeaderboardRows: () => <p>rows</p> }));
 const { putDayInAddress } = await import("../dayAddress");
+const { DailyGameApiError } = await import("@/lib/repositories/dailyGameApi");
 const { SharedPlayerDaily } = await import("@/features/shared-player/SharedPlayerDaily");
 
 const { FootballRaceDaily } = await import("@/features/football-race/FootballRaceDaily");
@@ -253,5 +254,111 @@ describe("Played for Both: a run knows whose day it is", () => {
     await wait(75);
     expect(asked("/leaderboard")).toHaveLength(1);
     unmount();
+  });
+
+  const racers = ["AAA", "BBB", "CCC", "DDD"].map((id) => ({ id, code: id, flag: "xx", name: { en: `Nation ${id}`, es: id } }));
+  /** A round on screen in all three games, before its first answer. */
+  const round = (day: string, more: object = {}) => ({ ...state(day), done: false, ranked: false, rank: undefined, release: "", cutoff: "", source: { en: "", es: "" }, tournament: { id: "", label: { en: "", es: "" } }, racers, nation: null, target: 5, rivalTarget: 3, positions: [0, 2, 2, 2], eras: [], families: [], metrics: [], stats: [], result: null, picks: 0, list: { title: { en: "Invented ten" }, note: null, asOf: null, kind: "player", release: "zorq" }, slots: [], lives: 3, maxLives: 3, misses: [], end: null, disclosed: false, ...more });
+  const SIGN_IN = "Today's game needs an account. As a guest you can play past days.";
+  const settle = (ms = 30) => act(async () => { await new Promise((done) => setTimeout(done, ms)); });
+  /** `over`: what this test's server says of a path before the usual one is asked. */
+  const serverOf = (country: string, over: (path: string, body?: { day?: string; country?: string }) => unknown) => {
+    server(country);
+    const base = call.getMockImplementation()!;
+    call.mockImplementation(async (path: string, method: string, body?: { day?: string }) => over(path, body) ?? (path === "/practice" ? { days: [] } : base(path, method, body)));
+  };
+  const link = `/game?dia=${TODAY}&c=tr`;
+
+  it.each(GAMES)("%s: a list of days some minutes old, without the day a friend just sent, is asked again before another day opens", async (_name, Game) => {
+    const old = (path: string) => (path === "/boards" ? { days: { [BEFORE]: 1 } } : path.startsWith("/start") ? new Promise(() => {}) : undefined);
+    // A member, from the moment it is not known yet who it is.
+    serverOf("tr", old);
+    useAuthStore.setState({ status: "loading", user: null } as never);
+    window.history.replaceState(null, "", link);
+    const member = openPage(Game);
+    await settle();
+    expect(window.location.search).toBe(`?dia=${TODAY}&c=tr`);
+    await act(async () => { useAuthStore.setState({ status: "authenticated", user: { id: "u1" } } as never); });
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: TODAY, country: "tr" }));
+    expect([window.location.search, asked("/boards").length]).toEqual([`?dia=${TODAY}&c=tr`, 2]);
+    member.unmount(); call.mockClear();
+    // A guest with yesterday's clock running.
+    guest.token = "ticket";
+    try {
+      serverOf("world", (path) => old(path) ?? (path.startsWith("/current") ? { run: { id: "zorq", version: 3 }, state: round(BEFORE, { open: true, deadline: new Date(Date.now() + 20_000).toISOString() }), country: "world" } : undefined));
+      useAuthStore.setState({ status: "anonymous", user: null } as never);
+      const visitor = openPage(Game);
+      expect(await screen.findByText(SIGN_IN)).toBeTruthy();
+      await settle();
+      expect([asked("/current").length, window.location.search]).toEqual([0, `?dia=${TODAY}&c=tr`]);
+      visitor.unmount(); call.mockClear();
+    } finally { guest.token = null; }
+    // The day is not in the new list either: they are told that today has no board, and nobody asks a third time.
+    useAuthStore.setState({ status: "authenticated", user: { id: "u1" } } as never);
+    serverOf("tr", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1 } } : path.startsWith("/start") ? new Promise(() => {}) : undefined));
+    const gone = openPage(Game);
+    await waitFor(() => expect(gone.container.querySelector("[data-today-missing]")).not.toBeNull());
+    await settle();
+    expect([asked("/boards").length, asked("/start").length]).toEqual([2, 0]);
+    gone.unmount();
+  });
+
+  it("a session that ends in the middle of a run does not put the friend's link back", async () => {
+    let over = false, moved = false;
+    // They had begun the world's race before the link came.
+    serverOf("world", (path) => {
+      if (path.startsWith("/current")) return { run: { id: "zorq", version: 3 }, state: round(TODAY), country: "world" };
+      if (path.startsWith("/start") && !over) return { run: { id: "zorq", version: 3 }, state: round(TODAY), country: "world" };
+      if (/^.(boards|leaderboard|practice)/.test(path)) return undefined;
+      moved = true;
+      throw new DailyGameApiError("unauthorized", 401);
+    });
+    window.history.replaceState(null, "", link);
+    openPage(FootballRaceDaily);
+    await screen.findByText("Nation AAA");
+    await waitFor(() => expect(window.location.search).toBe(""));
+    await settle();
+    over = true;
+    fireEvent.click(screen.getByText("Nation AAA"));
+    fireEvent.click(screen.getAllByRole("button").at(-1)!);
+    // The move is refused, and the round is taken off the screen.
+    await waitFor(() => expect(moved).toBe(true));
+    await settle();
+    expect(screen.queryByText("Nation BBB")).toBeNull();
+    expect(window.location.search).toBe("");
+  });
+
+  it("a guest who stayed on the link past the end of its day, and played it, signs in to play today", async () => {
+    serverOf("tr", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1, [TODAY]: 1, "2027-01-09": 1 } } : undefined));
+    useAuthStore.setState({ status: "anonymous", user: null } as never);
+    window.history.replaceState(null, "", link);
+    openPage(SharedPlayerDaily);
+    expect(await screen.findByText(SIGN_IN)).toBeTruthy();
+    vi.setSystemTime(new Date("2027-01-09T05:00:00Z"));
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: TODAY, country: "tr" }));
+    const signIn = (await screen.findAllByRole("link")).find((a) => /login|sign/.test(a.getAttribute("href") ?? ""))!;
+    signIn.addEventListener("click", (e) => e.preventDefault());
+    fireEvent.click(signIn);
+    expect(consumePostAuthRedirect()).toBe("/ortak-futbolcu");
+  });
+
+  it.each(GAMES)("%s: a round begun earlier and opened in a background tab comes up by itself when it is looked at", async (_name, Game) => {
+    const held = { run: { id: "zorq", version: 3 }, state: round(TODAY), country: "tr" };
+    serverOf("tr", (path) => (/^.(current|start)/.test(path) ? held : undefined));
+    window.history.replaceState(null, "", "/game");
+    visibility("hidden");
+    try {
+      const { unmount } = openPage(Game);
+      await waitFor(() => expect(asked("/current").length).toBeGreaterThan(0));
+      await settle();
+      expect(asked("/start")).toHaveLength(0);
+      await act(async () => { visibility("visible"); document.dispatchEvent(new Event("visibilitychange")); window.dispatchEvent(new Event("focus")); });
+      await settle(60);
+      expect(asked("/start")).toHaveLength(1);
+      // No start screen in between (it is the one that offers the past days).
+      expect(screen.queryByRole("button", { name: "Past days" })).toBeNull();
+      unmount();
+    } finally { visibility("visible"); }
   });
 });

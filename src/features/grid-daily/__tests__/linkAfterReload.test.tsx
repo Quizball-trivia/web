@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEMO_DAY, demoGridDaily } from "@/features/five-demo/gridDaily.demo";
+import { DailyGameApiError } from "@/lib/repositories/dailyGameApi";
 import { useAuthStore } from "@/stores/auth.store";
 
 const server = vi.hoisted(() => ({ api: {} as Record<string, unknown> }));
@@ -41,4 +42,24 @@ it("the daily grid never touches the address: at every moment a reload opens the
   await open(); same();
   expect(start).toHaveBeenCalledTimes(4);
   expect([replaced, pushed].map((f) => f.mock.calls.length)).toEqual([0, 0]);
+});
+
+it("a player who asks for today's own board, because the linked one is gone, keeps it after a reload", async () => {
+  const demo = demoGridDaily();
+  const start = vi.fn(async (...args: Parameters<typeof demo.start>) => { if (args[2]) throw new DailyGameApiError("not_found", 404); return demo.start(...args); });
+  server.api = { ...demo, start };
+  window.history.replaceState(null, "", `/daily-grid?dia=${DEMO_DAY}&c=zz`);
+  const open = async () => {
+    const page = render(<QueryClientProvider client={new QueryClient()}><GridDailyPage /></QueryClientProvider>);
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    return page;
+  };
+  const page = await open();
+  fireEvent.click(document.querySelector('[data-daily-action="own-day"]')!);
+  await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+  expect(window.location.search).toBe("");
+  page.unmount();
+  await open();
+  expect(document.querySelector('[data-daily-action="own-day"]')).toBeNull();
+  expect(start.mock.lastCall![2]).toBeUndefined();
 });

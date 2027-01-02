@@ -122,6 +122,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
   const state = run?.state ?? null;
+  /** The player and day a run was seen of: a screen that loses it (the session ended) does not make the day unplayed again. */
+  const [begun, setBegun] = useState<string | null>(null);
+  if (run && begun !== `${owner}:${day}`) setBegun(`${owner}:${day}`);
   const [view, setView] = useState<WordDailyView>("intro");
   const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
   /** The player and board whose server copy (or the lack of one) has been read. */
@@ -176,12 +179,16 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   useEffect(() => {
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
-    api.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
+    const fresh = boardsAttempt > 0 || today !== firstTodayRef.current;
+    // A list some minutes old may not hold the day a friend just sent: asked once more, past every cache, before another day opens.
+    const lacksLinked = (d: { days?: Record<string, number> }) => !fresh && !!initialDay && !(initialDay in (d.days ?? {})) && playableDays(calendar, today).includes(initialDay);
+    api.boards(fresh)
+      .then((data) => (lacksLinked(data) ? api.boards(true).catch(() => data) : data))
       .then((data) => { if (!cancelled) { boardsLoadedRef.current = true; boardsStaleRef.current = false; setVersions(data.days ?? {}); setIndexDay(today); } })
       // Only a first load that fails is an error screen; a refresh that fails keeps what was loaded and is tried again.
       .catch(() => { if (!cancelled) { boardsStaleRef.current = boardsLoadedRef.current; setVersions((loaded) => loaded ?? null); } });
     return () => { cancelled = true; };
-  }, [api, boardsAttempt, today]);
+  }, [api, boardsAttempt, calendar, initialDay, today]);
 
   /** Copies taken so far: a background read (`seen`: the count when it was sent) that another copy of the same version overtook may be the older one, and is dropped. */
   const acceptedRef = useRef(0);
@@ -233,6 +240,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
         if (raisedAfterFinish(before, data.state)) setBoardRefresh((n) => n + 1);
         setEntry({ owner, day, run: data });
         if (data.state.done) {
+          // A friend's link to today that was played before: the result gives way to the next day's board like any other.
+          if (day === initialDay) pin();
           setView((v) => (v === "intro" ? "end" : v));
         } else if (data.state.open || resumesOnScreen?.(data.state)) {
           // A clock that is already running (a reload in the middle of a pair) is never kept behind another screen,
@@ -277,7 +286,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     setView("intro");
   }, [day, finished, newestOpenable, owner, returnedOn]);
   // The address keeps the link until its day is open to them: a reload asks the same again.
-  const unplayed = (day && !run && linkedCountry(day)[0]) || undefined;
+  const unplayed = (day && begun !== `${owner}:${day}` && linkedCountry(day)[0]) || undefined;
   useEffect(() => { if (day && !linkLocked) handlers.current.onDay?.(day, day === newestOpenable, unplayed); }, [day, linkLocked, newestOpenable, unplayed]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
@@ -329,6 +338,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
       setNotice("maintenance");
     } else if (code === "content_changed") {
       setEntry(null);
+      // Their run is gone with the old content: the friend's link counts again.
+      setBegun(null);
       setView("intro");
       setNotice("restarted");
       setVersions(undefined);
@@ -418,10 +429,14 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const catchUp = () => {
     if (document.visibilityState === "visible" && finishedRef.current) setReturnedOn(releaseDay());
     if (document.visibilityState === "visible") retryCloseRead();
+    // The board is about to open by itself, which reads the run too: the two must not get in each other's way.
+    if (autoDueRef.current) return;
     if (document.visibilityState !== "visible" || inFlightRef.current || !runRef.current || runRef.current.state.done) return;
     const { owner: o, day: d } = currentRef.current;
     if (d) syncThenResend(o, d);
   };
+  const autoDueRef = useRef(false);
+  useEffect(() => { autoDueRef.current = auto.due && view === "intro" && !notice && !linkLocked; });
   const catchUpRef = useRef(catchUp);
   useEffect(() => { catchUpRef.current = catchUp; });
   useEffect(() => {

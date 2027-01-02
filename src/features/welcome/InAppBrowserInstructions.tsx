@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocale } from '@/contexts/LocaleContext';
 import type { InAppBrowserApp, Platform } from '@/lib/auth/in-app-browser';
-import { normalizePostAuthRedirect, peekPostAuthRedirect } from '@/lib/auth/postAuthRedirect';
+import { normalizePostAuthRedirect, pageWithLinkedDay, peekPostAuthRedirect } from '@/lib/auth/postAuthRedirect';
 
 interface InAppBrowserInstructionsProps {
   platform: Platform;
@@ -18,13 +18,13 @@ export function InAppBrowserInstructions({ platform, app }: InAppBrowserInstruct
   const hasMenuInstructions = platform === 'ios' || platform === 'android';
 
   // Only offer "copy the link" when the current URL carries something worth
-  // reopening — i.e. a friend-lobby invite (/friend/room/CODE). AppAuthGate
-  // redirects logged-out invite visitors to "/" and stores the invite path for
-  // post-auth return, so read that remembered path too.
+  // reopening: a friend-lobby invite (/friend/room/CODE), a friend's day of a
+  // daily game. What sign-in would return to comes first: AppAuthGate sends
+  // logged-out invite visitors to "/play", which is a place to return to itself.
   const inviteLink = useMemo(() => {
     if (typeof window === 'undefined') return null;
 
-    const invitePath = normalizePostAuthRedirect(window.location.pathname) ?? peekPostAuthRedirect();
+    const invitePath = peekPostAuthRedirect() ?? normalizePostAuthRedirect(pageWithLinkedDay(window.location.pathname));
     return invitePath ? `${window.location.origin}${invitePath}` : null;
   }, []);
 

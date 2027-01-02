@@ -50,6 +50,18 @@ export function normalizePostAuthRedirect(pathname: string | null | undefined): 
   return path.length > 1 ? path.replace(/\/$/, "") : path;
 }
 
+/**
+ * Pure but for the address: the page, with the day and the country (or the draft challenge) its address names, as
+ * normalizePostAuthRedirect keeps them. Whoever leaves it to sign in comes back to that very day.
+ */
+export function pageWithLinkedDay(pathname: string): string {
+  if (typeof window === "undefined" || window.location.pathname !== pathname) return pathname;
+  const query = new URLSearchParams(window.location.search);
+  const [challenge, day, country] = ["challenge", "dia", "c"].map((name) => query.get(name));
+  if (challenge) return `${pathname}?challenge=${challenge}`;
+  return day ? `${pathname}?dia=${day}${country ? `&c=${country}` : ""}` : pathname;
+}
+
 export function rememberPostAuthRedirect(pathname: string | null | undefined): void {
   const redirect = normalizePostAuthRedirect(pathname);
   if (!redirect) return;

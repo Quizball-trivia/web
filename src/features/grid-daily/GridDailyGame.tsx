@@ -473,7 +473,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
         ) : load.kind === "gone" ? (
           <>
             <p className="max-w-xs text-sm font-semibold text-white/70">{copy.linkGone}</p>
-            <button type="button" onClick={() => setOwnDay(true)} data-daily-action="own-day" className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.playToday}</button>
+            <button type="button" onClick={() => { window.history.replaceState(window.history.state, "", window.location.pathname); setOwnDay(true); }} data-daily-action="own-day" className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.playToday}</button>
             <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
           </>
         ) : (

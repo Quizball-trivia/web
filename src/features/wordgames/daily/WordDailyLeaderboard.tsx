@@ -64,13 +64,13 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
     return () => window.clearTimeout(t);
   }, [stale, today, nudge]);
   // An older board nobody is on (nothing stored for today) says nothing about today.
-  if (board === null || boardDay === null || (board && board.day < today && board.top.length === 0)) return null;
+  if (board === null || boardDay === null || (board && board.day < today && board.top.length === 0 && board.players === 0)) return null;
   const shownDay = board?.day ?? boardDay;
   const entries = board?.top.slice(0, limit).map((row) => toEntry(row, myId, formatPoints)) ?? [];
   const meOutside = board?.me && !entries.some((entry) => entry.isCurrentUser) ? toEntry(board.me, myId, formatPoints) : null;
   const country = board ? tableCountry(board, asWordLocale(locale)) : "";
   const small = board ? smallTableLine(board, asWordLocale(locale), { count: c.players, empty: c.empty }) : null;
-  const heading = boardHeading(c.title, board?.day, today, locale);
+  const heading = boardHeading(c.title, board?.day ?? day, today, locale);
   return (
     <section aria-label={heading} className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">

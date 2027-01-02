@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { AccountBannedScreen } from "@/features/auth/AccountBannedScreen";
 import { isOnboardingComplete } from "@/lib/auth/onboarding";
-import { consumePostAuthRedirect, normalizePostAuthRedirect, peekPostAuthRedirect, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { consumePostAuthRedirect, normalizePostAuthRedirect, pageWithLinkedDay, peekPostAuthRedirect, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useLocale } from "@/contexts/LocaleContext";
 import { stopLoadedBgm } from "@/lib/sounds/audioControl";
 import { isGuestAllowedPath } from "@/lib/routes/publicHub";
@@ -68,7 +68,7 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
       router.replace("/play");
     } else {
       stopLoadedBgm(0);
-      rememberPostAuthRedirect(pathname);
+      rememberPostAuthRedirect(pathname && pageWithLinkedDay(pathname));
       // The landing is retired — signed-out visitors land on the guest Play
       // page, where the header/nav offer the sign-in dialog.
       router.replace("/play");
@@ -96,7 +96,7 @@ export default function AppAuthGate({ children }: AppAuthGateProps) {
 
     if (!completed && !onOnboardingPage) {
       const tapped = normalizePostAuthRedirect(earlyTap?.path);
-      if (tapped || !peekPostAuthRedirect()) rememberPostAuthRedirect(tapped ?? currentPath);
+      if (tapped || !peekPostAuthRedirect()) rememberPostAuthRedirect(tapped ?? pageWithLinkedDay(currentPath));
       if (isAuthPromptOpen) closeAuthPrompt();
       router.replace("/onboarding");
       return;
