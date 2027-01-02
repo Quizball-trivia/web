@@ -124,4 +124,11 @@ describe('Auction2PackDraft', () => {
     act(() => { vi.advanceTimersByTime(3_000); });
     expect(onDone).toHaveBeenCalledTimes(1);
   });
+
+  it('at a table of more than four lists only the managers drawn to block, and says so', () => {
+    const six = { matchId: 'm', seats: ['a', 'b', 'c', 'd', 'e', 'f'].map((seatId) => ({ seatId, displayName: `Manager ${seatId}` })) } as unknown as Auction2State;
+    render(<Auction2PackDraft state={six} draft={{ ...draftAt(0), order: ['f', 'b', 'c', 'd'], turnSeatId: 'f' }} selfSeatId="a" serverOffsetMs={0} onBan={() => {}} onDone={() => {}} />);
+    expect([...document.querySelectorAll('[data-draft-seat]')].map((el) => el.getAttribute('data-draft-seat'))).toEqual(['b', 'c', 'd', 'f']);
+    expect(screen.getByText('auction2.draftRuleDrawn')).toBeTruthy();
+  });
 });

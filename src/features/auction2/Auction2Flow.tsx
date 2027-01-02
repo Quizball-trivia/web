@@ -120,7 +120,7 @@ export function Auction2Flow({
   );
 
   if (state.phase === 'created' && draft && (draft.turnSeatId !== null || (draftWatched === state.matchId && draftShown !== state.matchId))) {
-    // Ranked: the managers block packs in turns; the one left over is held up for a moment, then the formations.
+    // The managers block packs in turns; the one left over is held up for a moment, then the formations.
     return (
       <>
         <Auction2PackDraft

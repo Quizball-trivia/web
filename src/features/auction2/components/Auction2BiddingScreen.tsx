@@ -106,7 +106,7 @@ function BiddingRoom({
   const hint = deal ? null : coachLot
     ? <FirstHint id="coach" show text={t('auction2.hintCoach')} />
     : lastLine
-      ? <FirstHint id="leftover" show text={t(state.friendly ? 'auction2.hintLeftoverFriendly' : 'auction2.hintLeftoverRanked')} />
+      ? <FirstHint id="leftover" show text={t(!state.friendly ? 'auction2.hintLeftoverRanked' : state.transfers ?? true ? 'auction2.hintLeftoverFriendly' : 'auction2.hintLeftover')} />
       : <FirstHint id="lines" show={firstLot} text={t('auction2.hintLines')} />;
   const [viewSeatId, setViewSeatId] = useState<string | null>(null);
   // The squad hangs on the wall only when the room is wide for its height; otherwise the squads below must stay reachable.

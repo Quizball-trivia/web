@@ -146,13 +146,14 @@ function Rig({ stage, levelRef }: { stage: RefObject<SearchStage>; levelRef: Ref
     levelRef.current += ((isFull ? 1 : HOUSE_LIGHTS_LOW) - levelRef.current) * 0.06;
 
     // Far enough back to keep every manager, paddle included, inside the width, and from the feet to the top of the board inside the height.
-    const halfWidth = lined[lined.length - 1][0] + (tall ? 1.15 : 1.5);
+    // (Two friends on a tall screen: framed as three, or the board hangs cut in half over them.)
+    const halfWidth = Math.max(tall ? 1.35 : 0, lined[lined.length - 1][0]) + (tall ? 1.15 : 1.5);
     const half = Math.tan((FOV * Math.PI) / 360);
     const zoom = s.zoomAt && now >= s.zoomAt ? smooth((now - s.zoomAt) / 1500) : 0;
     const framed = Math.max(tall ? 14.5 : 12.5, halfWidth / (half * aspect) + 1.8);
     // The showdown's close-up: in on the managers and their cards, the board left above the frame.
     // As close as still keeps the whole closed-up line in the width, and boots to cards in the height of a low screen.
-    const edge = Math.max(...spots.map(([x]) => Math.abs(x))) + (tall ? 0.85 : 1.05);
+    const edge = Math.max(tall ? 0.95 : 0, ...spots.map(([x]) => Math.abs(x))) + (tall ? 0.85 : 1.05);
     const close = Math.max(tall ? 0 : 8.6, edge / (half * aspect) + Math.max(...spots.map(([, z]) => z)) + 0.4);
     const far = framed - swoop * 0.5;
     const distance = far - zoom * Math.max(0, far - close);

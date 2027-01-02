@@ -9,6 +9,8 @@ export interface AuctionFriendlyPack {
   cards: number;
   /** The largest table the pack can seat. */
   maxPlayers: number;
+  /** False: it may not come up when a table blocks packs (out of the ranked rotation, or kept for some countries). */
+  inDraft?: boolean;
   /** Bought for real money (else free for everyone). */
   paid: boolean;
   /** USD cents; 0 when it is free or not on sale. */
@@ -37,7 +39,16 @@ export interface AuctionFriendlyOptions {
   budgets: number[];
   /** Bid clocks on offer, in seconds. */
   clocks: number[];
-  defaults: { budget: number; clock: number; managers: boolean; /** Absent from a server that has no silent auction to offer. */ silent?: boolean };
+  /** What a room nobody touched plays. */
+  defaults: {
+    budget: number; clock: number; managers: boolean;
+    /** Absent from a server that has no silent auction to offer. */
+    silent?: boolean;
+    /** The January transfer window. Absent from a server where the host has no say in it. */
+    transfers?: boolean;
+    /** These are the ranked rules: with no pack chosen the table blocks packs in turns (else: the first pack is played). */
+    draft?: boolean;
+  };
   maxPlayers: number;
   bundle: AuctionPackBundle | null;
 }
@@ -57,6 +68,7 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       title: Object.fromEntries(Object.entries(title).filter((pair): pair is [string, string] => typeof pair[1] === 'string')),
       cards: typeof pack.cards === 'number' ? pack.cards : 0,
       maxPlayers: typeof pack.maxPlayers === 'number' ? pack.maxPlayers : 0,
+      ...(pack.inDraft === false ? { inDraft: false } : {}),
       paid: pack.paid === true,
       priceCents: pack.paid === true && typeof pack.priceCents === 'number' ? pack.priceCents : 0,
       productSlug: pack.paid === true && typeof pack.productSlug === 'string' ? pack.productSlug : null,
@@ -80,6 +92,8 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       clock: typeof defaults.clock === 'number' ? defaults.clock : 10,
       managers: defaults.managers !== false,
       ...(typeof defaults.silent === 'boolean' ? { silent: defaults.silent } : {}),
+      ...(typeof defaults.transfers === 'boolean' ? { transfers: defaults.transfers } : {}),
+      ...(defaults.draft === true ? { draft: true } : {}),
     },
     maxPlayers: typeof body.maxPlayers === 'number' ? body.maxPlayers : 0,
     bundle,

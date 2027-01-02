@@ -25,8 +25,9 @@ const LAST_MOMENT_MS = 700;
 const UNANSWERED_MS = 2_500;
 
 /**
- * Ranked: the table settles which pack it plays. Five packs hang in the auction house over the four managers; each in
- * his turn blocks one, and the auction is held on the one left. Everything shown is the server's (`state.packDraft`).
+ * The table settles which pack it plays (ranked, and a friendly table whose host chose none). One pack more than the
+ * managers who block hang in the auction house; each in his turn blocks one, and the auction is held on the one left. At
+ * a friendly table of more than four, four drawn managers block. Everything shown is the server's (`state.packDraft`).
  */
 export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization, serverOffsetMs, refusedAt = null, onBan, onDone }: {
   state: Auction2State;
@@ -157,7 +158,7 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
           <p className="text-xl leading-tight text-brand-yellow @2xl:text-3xl" style={heavy}>{last?.title}</p>
         ) : (
           <>
-            <p className="text-xs leading-snug text-white/70 @2xl:text-sm sideways:hidden" style={poppins}>{t('auction2.draftRule')}</p>
+            <p className="text-xs leading-snug text-white/70 @2xl:text-sm sideways:hidden" style={poppins}>{t(draft.order.length < state.seats.length ? 'auction2.draftRuleDrawn' : 'auction2.draftRule')}</p>
             <div className="flex w-full max-w-md items-center gap-3 rounded-full border-2 border-line bg-surface-page-alt/90 px-3 py-1" role="timer">
               <span className="h-2 flex-1 overflow-hidden rounded-full bg-line/50">
                 <span suppressHydrationWarning className={`block h-full rounded-full transition-[width] duration-200 ease-linear ${mine && leftMs <= 3_000 ? 'bg-tictactoe' : 'bg-brand-yellow'}`} style={{ width: `${(leftMs / Math.max(1, endMs - startMs)) * 100}%` }} />
@@ -240,9 +241,10 @@ export function Auction2PackDraft({ state, draft, selfSeatId, selfCustomization,
         {refused && (
           <p className="absolute inset-x-0 bottom-full mx-auto w-max max-w-[92%] rounded-xl border-2 border-brand-red bg-surface-page-alt/95 px-3 py-1.5 text-center text-sm leading-snug text-white" style={poppins} role="alert">{t('auction2.draftRefused')}</p>
         )}
-        {/* The managers in the order they stand: what each has blocked, who is choosing, and whose turn comes when. */}
+        {/* The managers who block, in the order they stand: what each has blocked, who is choosing, and whose turn comes when. */}
         <ol className="mx-auto flex w-full max-w-3xl gap-1 @2xl:gap-2">
           {state.seats.map((seat, index) => {
+            if (!draft.order.includes(seat.seatId)) return null;
             const his = bans.find((entry) => entry.seatId === seat.seatId);
             const turn = draft.order.indexOf(seat.seatId) + 1;
             const active = seat.seatId === turnSeatId;

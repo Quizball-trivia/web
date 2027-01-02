@@ -24,7 +24,7 @@ const M = 1_000_000;
 export const HOST_BID_MIN_M = 3;
 export const HOST_BID_MAX_M = 200;
 /** The budget the price guide below is written for; a friendly table with another budget scales it. */
-const GUIDE_BUDGET = 300 * M;
+export const GUIDE_BUDGET = 300 * M;
 
 export type HostPreMatchStage = 'lineup' | 'showdown' | 'countdown' | 'done' | null;
 
@@ -107,7 +107,7 @@ const TABLE_BUDGETS = [150 * M, 300 * M, 500 * M];
  * What every manager started with, read off the table: what a seat still has plus what it has spent, taken to
  * the nearest budget a table can have (fines are not in what a seat has paid for players, so the sum runs low).
  */
-export function tableBudget(state: Auction2State): number {
+export function tableBudget(state: Pick<Auction2State, 'seats'>): number {
   const totals = state.seats.map((seat) => seat.budget + Object.values(seat.paid).reduce((sum, paid) => sum + paid, 0));
   if (totals.length === 0) return GUIDE_BUDGET;
   const most = Math.max(...totals);

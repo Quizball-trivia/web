@@ -240,8 +240,11 @@ export function Auction2Search({
   fx: chosenFx = DEFAULT_FX,
   wall,
   showdown,
+  friends = false,
   onLeave,
 }: SearchScreenProps & {
+  /** A friendly table, from its room. */
+  friends?: boolean;
   fx?: SearchFx;
   wall?: WallStyle;
   /** The table is found and being shown: a way out of the match before its first lot (asked twice: it is a forfeit). */
@@ -342,8 +345,8 @@ export function Auction2Search({
   const arrived = fx.walkIn ? arrivals.filter((at) => at && at <= clock).length : Math.min(visibleJoined, seats);
   // His seat stays empty until he walks in, so a table filled at once looks the same as one that filled person by person.
   const slots = seated.map((slot, index) => (fx.walkIn && arrivals[index] - WALK_SECONDS * 1000 > clock ? undefined : slot));
-  /** Found, and everyone is in the room: the board calls the auction. */
-  const called = full && arrived >= seats;
+  /** Found, and everyone is in the room: the board calls the auction. (Friends came together: nobody is searched for.) */
+  const called = friends || (full && arrived >= seats);
 
   const showdownOn = Boolean(showdown) && room;
   // Leaving a found table is a forfeit: the button asks once more before it does it.

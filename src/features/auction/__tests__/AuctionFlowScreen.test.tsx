@@ -124,12 +124,13 @@ vi.mock('sonner', () => ({ toast: toastMock }));
 const rankStakes = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('@/features/online-kit/useRankStakes', () => ({ useRankStakesAnswer: () => rankStakes.current }));
 vi.mock('@/features/auction2/Auction2Flow', () => ({ Auction2Flow: ({ onPlayAgain }: { onPlayAgain?: () => void }) => <div>auction 2 flow<button onClick={onPlayAgain}>play again</button></div> }));
-vi.mock('@/features/auction2/useAuction2Match', () => ({
+vi.mock('@/features/auction2/useAuction2Match', async (importOriginal) => ({
   useAuction2Match: () => ({
     state: auction2State.current, lost: auction2State.lost, selfSeat: null, lastEvent: null, serverOffsetMs: 0, finished: null, error: null,
     bid: vi.fn(), out: vi.fn(), forfeit: vi.fn(), reset: vi.fn(),
   }),
-  useServerNow: () => Date.now(),
+  // The real ticking clock: the introduction has to end by itself.
+  useServerNow: (await importOriginal<typeof import('@/features/auction2/useAuction2Match')>()).useServerNow,
 }));
 
 vi.mock('../realtime/useRealtimeAuctionMatch', () => ({
@@ -441,6 +442,31 @@ describe('AuctionFlowScreen live mode', () => {
     } finally {
       auction2State.current = null;
       rankStakes.current = null;
+      vi.useRealTimers();
+    }
+  });
+
+  it('introduces the managers of a friendly table until its state says they have been, and a bigger one not at all', () => {
+    vi.useFakeTimers();
+    try {
+      const table = (count: number, introEndsAt?: string) => ({
+        matchId: 'friends-1', phase: 'created', friendly: true, introEndsAt,
+        seats: Array.from({ length: count }, (_, index) => ({ seatId: `seat-${index}`, userId: `user-${index + 1}`, displayName: `Friend ${index + 1}`, rp: null })),
+      });
+      realtimeMock.result = { state: null, humanPlayerId: null, status: 'idle' };
+      auction2State.current = table(2, new Date(Date.now() + 7_000).toISOString());
+      const view = render(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.getByTestId('lottie-search')).toBeTruthy();
+      expect(screen.getByText('Friend 2')).toBeTruthy();
+      act(() => { vi.advanceTimersByTime(6_700); });
+      expect(screen.getByTestId('lottie-search')).toBeTruthy();
+      act(() => { vi.advanceTimersByTime(600); });
+      expect(screen.getByText('auction 2 flow')).toBeTruthy();
+      auction2State.current = table(6);
+      view.rerender(<AuctionFlowScreen username="Player" avatarSeed="avatar-1" mode="live" />);
+      expect(screen.getByText('auction 2 flow')).toBeTruthy();
+    } finally {
+      auction2State.current = null;
       vi.useRealTimers();
     }
   });
