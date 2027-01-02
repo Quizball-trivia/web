@@ -110,7 +110,7 @@ describe("which version a player saw", () => {
     document.body.innerHTML = "";
     const penalties = await play("zone_match");
     act(() => penalties.giveUp3D("crash"));
-    expect(reports().map((p) => [p.shown, p.reason, p.drew, p.earlier])).toEqual([["3d", "ok", true, false], ["2d", "crash", true, false]]);
+    expect(reports().map((p) => [p.phase, p.shown, p.shown_before, p.reason, p.drew, p.earlier])).toEqual([["start", "3d", undefined, "ok", true, false], ["change", "2d", "3d", "crash", true, false]]);
     expect(reports()[1].view).toBe(reports()[0].view);
     penalties.screen.unmount();
     act(() => { vi.advanceTimersByTime(10_000); });

@@ -92,7 +92,7 @@ export function useGraphicsView(game: string): void {
   useEffect(() => {
     const now = performance.now();
     const last = before && before.watch.game === game && now - before.at < SAME_MATCH_MS ? before.watch : null;
-    const mine: Watch = { game, id: last?.id ?? newId(), since: now, shown: null, drew: last?.drew ?? false, began: null, earlier: false, hiddenAt: null, changes: last?.changes ?? 0, late: 0 };
+    const mine: Watch = { game, id: last?.id ?? newId(), since: now, shown: last?.shown ?? null, quality: last?.quality, drew: last?.drew ?? false, began: null, earlier: false, hiddenAt: null, changes: last?.changes ?? 0, late: 0 };
     watch = mine;
     const turn = () => { mine.hiddenAt = document.visibilityState === "hidden" ? performance.now() : null; };
     const leave = () => { if (mine.shown === null && (mine.hiddenAt ?? performance.now()) - mine.since > LOOKED_MS) say(mine, "waiting", "left_early"); };
@@ -114,12 +114,13 @@ export function useGraphicsView(game: string): void {
     window.clearTimeout(w.late);
     w.began ??= supports;
     if (!supports) {
+      if (w.shown === "2d") return;
       const reason = graphicsVerdict().reason ?? "unknown";
       // Flat before this game's own 3D had a chance: another one in this tab gave it up.
       w.earlier = !w.began && !w.drew && (reason === "crawl" || reason === "crash");
       say(w, "2d", reason);
     } else if (drawn?.canvas.isConnected) scenePainted(drawn.canvas, drawn.quality);
-    else if (w.shown === null) waitFor(w);
+    else if (w.shown !== "2d") waitFor(w);
   }, [game, supports]);
 }
 
@@ -127,6 +128,7 @@ export function useGraphicsView(game: string): void {
 export function scenePainted(canvas: HTMLCanvasElement, quality?: string): void {
   drawn = { canvas, quality };
   if (!watch) return;
+  window.clearTimeout(watch.late);
   const { shown, quality: was } = watch;
   if (shown === "3d" && was === quality) return;
   watch.quality = quality;
