@@ -62,6 +62,8 @@ const sharedDayIn = (address: string): string => /\?dia=\d{4}-\d{2}-\d{2}(?:&c=[
 export function pageWithLinkedDay(pathname: string): string {
   if (typeof window === "undefined" || window.location.pathname !== pathname) return pathname;
   const query = new URLSearchParams(window.location.search);
+  // The sign-in page itself: its window closed and the header's button pressed leads on to what the page was opened for.
+  if (pathname === "/play" && query.get("signin") === "1") return normalizePostAuthRedirect(query.get("next")) ?? pathname;
   const [challenge, day, country] = ["challenge", "dia", "c"].map((name) => query.get(name));
   if (challenge && pathname === "/football-draft") return `${pathname}?challenge=${challenge}`;
   return day ? `${pathname}?dia=${day}${country ? `&c=${country}` : ""}` : pathname;
