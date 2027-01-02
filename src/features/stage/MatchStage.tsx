@@ -27,6 +27,7 @@ import { StageSetContext, createStageSetLink, type StageSetLayout } from './set/
 import type { AvatarCustomization } from '@/types/game';
 import { cn } from '@/lib/utils';
 import { createFpsMeter, useFpsReading, useCadenceReady, useStageTier, type FpsMeter, type StageTier, type StageTierChoice } from './stageTier';
+import { sceneReplaced } from '@/lib/graphics/graphicsView';
 import type { StageCue, StageEvent } from './stageCue';
 import { useStageLab } from './lab/stageLab';
 import type { StageLayout } from './stage.director';
@@ -469,6 +470,7 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
     if (revived) setFailed(true);
     else setRevived(true);
   }, [revived]);
+  useEffect(() => { if (failed) sceneReplaced('context_lost'); }, [failed]);
   const timed = useCadenceReady();
   // Your home stadium as the real ground it is modelled on (not on the weakest tier); the scene waits for its code.
   const kit = useGroundKit((shownTier === 'high' || shownTier === 'medium') && arena !== 'futsal' && theme?.stadium ? theme.id : null);

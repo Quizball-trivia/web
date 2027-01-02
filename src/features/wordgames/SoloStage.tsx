@@ -13,8 +13,10 @@ import { RoomStage, type RoomStageSpec } from "./RoomStage";
  * A daily played alone, on the same show set as its matches: a room of one. The game turns its run into the view its
  * room uses (one seat, yours), so the centre piece, the shots and the celebrations are the very same code.
  */
-export function SoloStage<V>({ spec, view, run, locale, clock, tier, children }: {
+export function SoloStage<V>({ spec, plays = "daily", view, run, locale, clock, tier, children }: {
   spec: RoomStageSpec<V>; view: V;
+  /** The game for the analytics. */
+  plays?: string;
   /** The run on screen: another day starts the set afresh. */
   run: string;
   locale: string;
@@ -35,7 +37,7 @@ export function SoloStage<V>({ spec, view, run, locale, clock, tier, children }:
   return (
     <MotionConfig reducedMotion="user">
     <div className="fixed inset-0 z-40" data-solo-stage>
-      <RoomStage key={run} solo spec={spec} snapshot={snapshot} view={view} wide={false} locale={locale} nowMs={nowMs} tier={tier}>{children}</RoomStage>
+      <RoomStage key={run} solo plays={plays} spec={spec} snapshot={snapshot} view={view} wide={false} locale={locale} nowMs={nowMs} tier={tier}>{children}</RoomStage>
     </div>
     </MotionConfig>
   );

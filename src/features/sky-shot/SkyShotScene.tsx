@@ -33,6 +33,8 @@ import { cn } from "@/lib/utils";
 import { heightOfScore, metresAt, gearLevelAt, MISS_HOP_Y, TOP_Y } from "./skyShot.logic";
 import { Earth, FlagArt, MoonSurface, moonFlag, SKY_BODY_AT, SuitArt, SUIT_KIT, SUIT_SHIRT_FILTER, type MoonDust } from "./moonLanding";
 import { useAuthStore } from "@/stores/auth.store";
+import { SceneSignal } from "@/lib/graphics/SceneSignal";
+import { sceneReplaced } from "@/lib/graphics/graphicsView";
 
 const BALL_RADIUS = 0.13;
 /** Kicks that climb at least this far (scene units) get a celebration. */
@@ -1048,6 +1050,7 @@ const PlainSky = () => <div className="size-full" style={{ background: "linear-g
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { sceneReplaced("crash"); }
   render() {
     if (this.state.failed) return <PlainSky />;
     return this.props.children;
@@ -1390,6 +1393,7 @@ export function SkyShotScene({ customization, seed, rest = 0, kick, cover = 0.45
         gl={{ antialias: spec.antialias, alpha: false, powerPreference: "high-performance" }}
         onCreated={({ camera }) => camera.lookAt(REST_LOOK_X, LOOK_HOME.y, 0)}
       >
+        <SceneSignal quality={tier} />
         <Suspense fallback={null}>
           <Stage onFigure={onFigure} rest={rest} kick={kick} cover={cover} celebrateFrom={celebrateFrom} intro={intro} ball={ball} stadium={stadium} tricks={tricks} onAltitude={onAltitude} onApex={onApex} onContact={onContact} />
         </Suspense>

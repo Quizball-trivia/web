@@ -74,6 +74,7 @@ import { PickMark, ReadingBar, ReadingClock, SkipButton, StatusChip, StatusRow, 
 import { playSfx } from '@/lib/sounds/gameSounds';
 import { useMatchBallImage } from './zoneMatch.ballSkin';
 import type { FormResult } from './ZoneMatchFutCard';
+import { useGraphicsView } from '@/lib/graphics/graphicsView';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", } as const;
 
@@ -316,6 +317,7 @@ export function ZoneMatchStage({
   const desktop = useDesktop();
   const sideways = useSideways();
   const flat = useWebGL() === false;
+  useGraphicsView('zone_match');
   const pitch = useMemo(() => hudModel(null).pitchProps, [hudModel]);
   const [hudRef, hudHeight] = useBoxHeight<HTMLDivElement>();
   // A notice moves only the result title down: the question card must not jump under a finger.

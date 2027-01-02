@@ -32,6 +32,7 @@ import type { SceneWords } from './dark-arts/kit';
 import { ClothGoal } from './ZoneMatchGoal3D';
 import { useZoneCopy } from './useZoneCopy';
 import { CROWD_TIMING, CrowdDirector, type CrowdInput } from './zoneMatch.crowd';
+import { SceneSignal } from '@/lib/graphics/SceneSignal';
 
 /**
  * Screen px covered by overlays on each edge of the full-screen view: the HUD on top, the question sheet and the hand
@@ -753,6 +754,7 @@ function ZoneMatch3DScene({ input, insets, fx, cutouts, plates, anchors, swapCol
         <color attach="background" args={[sky?.sky ?? '#07111d']} />
         <fog attach="fog" args={sky?.fog ?? ['#07111d', SEASON_3_ENABLED ? 55 : 45, SEASON_3_ENABLED ? 118 : 90]} />
         <PaintSignal />
+        <SceneSignal />
         <Lights director={director} fx={fx} />
         <Suspense fallback={null}>
           <Stadium fx={fx} input={input} clock={clock} director={director} teams={SEASON_3_ENABLED ? teams : null} crowd={crowd} stadium={stadium} score={score} />

@@ -204,7 +204,7 @@ export function NameChainDaily({ locale, onExit, onEvent, initialDay, onDay }: {
     </button>
   );
   return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end} secondary={practice}
-    stage={(screen) => (onStage ? <SoloStage spec={nameChainStage} view={onStage} run={runScope} locale={locale} clock={daily.clock}>{screen}</SoloStage> : screen)} />;
+    stage={(screen) => (onStage ? <SoloStage plays="name_chain_daily" spec={nameChainStage} view={onStage} run={runScope} locale={locale} clock={daily.clock}>{screen}</SoloStage> : screen)} />;
 }
 
 export { NameChainDailyBoard } from "@/features/wordgames/daily/WordDailyPageBoards";

@@ -30,6 +30,7 @@ import { GRID_SCENE_GAP_MS, MOMENT_TIMING, hasMoment, pickMoment, type Moment } 
 import { useSceneKit } from '@/features/zone-match/dark-arts/host/useSceneKit';
 import type { ScenePlace } from '@/features/zone-match/dark-arts/host/SceneDriver';
 import { WALL_W, WALL_Z, onWall, threats, wallBottom, wallLayout, type WallRect } from './gridWall';
+import { useGraphicsView } from '@/lib/graphics/graphicsView';
 
 const GoalWallScene = lazy(() => import('./GoalWallScene'));
 
@@ -116,6 +117,7 @@ const sameBoxes = (a: Boxes | null, b: Boxes) => !!a && a.w === b.w && a.h === b
 
 export function GridWallStage({ state, selfUserId, locale, seats, theme = null, itemsReady = true, header, foot, overlay, board, selectedCell, miss, tense, solo = false, tier = 'auto', reduced = false, onShooting }: GridWallStageProps) {
   const cue = useStageCue();
+  useGraphicsView(solo ? 'grid_daily' : 'football_grid');
   const [mode, setMode] = useState<{ wall: boolean; reduced: boolean }>({ wall: false, reduced });
   const onMode = useCallback((m: string, o: { reduced: boolean }) => setMode((cur) => (cur.wall === (m === 'set') && cur.reduced === o.reduced ? cur : { wall: m === 'set', reduced: o.reduced })), []);
   const shooting = mode.wall && !mode.reduced;

@@ -34,6 +34,7 @@ import { GROUND_FAR, GROUND_HEIGHT, STAGE_FOV, StageDirector, type BallState, ty
 import { SetAnchors } from './set/SetAnchors';
 import type { StageSetLayout, StageSetLink } from './set/stageSet';
 import { layoutBox, mapQuad, quadMatrix3d } from './homography';
+import { SceneSignal } from '@/lib/graphics/SceneSignal';
 
 export interface StageSeatView {
   name: string;
@@ -588,6 +589,7 @@ function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, o
           <fog attach="fog" args={!futsal && kit ? kit.light.fog : [futsal ? '#0d111c' : '#07111d', 70, 190]} />
           <Driver director={director} input={input} onBase={setBase} sides={sides} lite={tier === 'low'} shot={shot} />
           <Lights shadows={spec.shadows} />
+          <SceneSignal quality={tier} />
           {futsal ? <FutsalCourt /> : kit ? <kit.Field ground={kit.ground} /> : <StadiumPitch />}
           <Suspense fallback={null}>
             <Stands tier={tier} teams={teams} base={base} sides={sides} stadium={futsal ? FUTSAL_THEME : stadium} kit={futsal ? null : kit} />
