@@ -24,7 +24,8 @@ function markSlow3D() {
   if (slow3D) return;
   slow3D = true;
   listeners.forEach((l) => l());
-  sceneLowered();
+  // (Not in the frame that found it.)
+  window.setTimeout(sceneLowered, 0);
 }
 
 const subscribe = (l: () => void) => {
