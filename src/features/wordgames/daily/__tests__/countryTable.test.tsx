@@ -1,5 +1,6 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { consumePostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthStore } from "@/stores/auth.store";
 import { smallTableLine, tableCountry } from "../countryTable";
 import { WordDailyLeaderboard } from "../WordDailyLeaderboard";
@@ -69,5 +70,25 @@ describe("a daily's table with a country", () => {
       await wait(90_000);
       expect(newest).toHaveBeenCalledTimes(4);
     } finally { vi.useRealTimers(); }
+  });
+
+  it("whoever signs in from the table under a public page goes to the friend's day the address still names, while it is open", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-08T15:00:00Z"));
+    try {
+      useAuthStore.setState({ status: "anonymous", user: null } as never);
+      const press = async (address: string) => {
+        window.history.replaceState(null, "", address);
+        const { unmount } = render(<WordDailyLeaderboard game={sharedPlayerDailyGame("en")} locale="en" load={async () => ({ day: "2027-01-08", players: 30, top: [row(1)] as never, me: null }) as WordBoard} />);
+        const link = (await screen.findAllByRole("link")).at(-1)!;
+        link.addEventListener("click", (e) => e.preventDefault());
+        fireEvent.click(link);
+        unmount();
+        return consumePostAuthRedirect();
+      };
+      expect(await press("/en/x?dia=2027-01-08&c=tr")).toBe("/ortak-futbolcu?dia=2027-01-08&c=tr");
+      expect(await press("/en/x?dia=2027-01-07&c=tr")).toBe("/ortak-futbolcu");
+      expect(await press("/en/x")).toBe("/ortak-futbolcu");
+    } finally { vi.useRealTimers(); window.history.replaceState(null, "", "/"); }
   });
 });

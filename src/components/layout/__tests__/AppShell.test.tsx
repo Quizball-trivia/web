@@ -317,6 +317,7 @@ afterEach(() => {
 
 // Import after all mocks are registered.
 import { AppShell } from '../AppShell';
+import { peekPostAuthRedirect } from '@/lib/auth/postAuthRedirect';
 import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { useImmersiveStore } from '@/stores/immersive.store';
 
@@ -829,6 +830,21 @@ describe('AppShell — Season 3 header', () => {
       expect(screen.queryByRole('button', { name: 'accountMenu.open' })).toBeNull();
     } finally {
       config.season3 = false;
+    }
+  });
+
+  it("a guest who signs in from the header comes back to the friend's day of that country", async () => {
+    config.season3 = true;
+    try {
+      seedAuth({ status: 'anonymous', user: null });
+      pathnameMock.mockReturnValue('/daily-grid');
+      window.history.replaceState(null, '', '/daily-grid?dia=2027-01-08&c=tr');
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(peekPostAuthRedirect()).toBe('/daily-grid?dia=2027-01-08&c=tr');
+    } finally {
+      config.season3 = false;
+      window.history.replaceState(null, '', '/');
     }
   });
 

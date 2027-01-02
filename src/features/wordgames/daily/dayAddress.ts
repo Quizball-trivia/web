@@ -1,3 +1,5 @@
+import { isClosedDay, releaseDay } from "./wordDaily.logic";
+
 /** The query of a link to a day, and to whose day it is where countries have days of their own. */
 export const dayLink = (day: string, country?: string | null): string => `dia=${encodeURIComponent(day)}${country ? `&c=${encodeURIComponent(country)}` : ""}`;
 
@@ -21,4 +23,11 @@ export function putDayInAddress(day: string, newest: boolean, unplayed?: string)
   if (newest) url.searchParams.delete("dia");
   else url.searchParams.set("dia", day);
   window.history.replaceState(window.history.state, "", url);
+}
+
+/** A game's own page, at the friend's day the address still names while that day is open: for a sign-in beside the game, not in it. */
+export function routeAtLinkedDay(route: string): string {
+  const link = new URLSearchParams(window.location.search);
+  const [day, country] = [link.get("dia"), link.get("c")];
+  return day && country && !isClosedDay(day, releaseDay()) ? `${route}?${dayLink(day, country)}` : route;
 }

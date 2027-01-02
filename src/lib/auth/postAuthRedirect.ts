@@ -29,7 +29,7 @@ const RETURNABLE_PATH = /^\/(play|play\/friend|leaderboard|events|orshabatoba(?:
 
 export function normalizePostAuthRedirect(pathname: string | null | undefined): string | null {
   if (!pathname) return null;
-  const code = extractFriendInviteCodeFromPath(pathname);
+  const code = extractFriendInviteCodeFromPath(pathname.split(/[?#]/)[0]);
   if (code) return buildFriendInvitePath(code);
   let path = pathname.split(/[?#]/)[0];
   if (path.startsWith("/ar/")) {
@@ -38,7 +38,7 @@ export function normalizePostAuthRedirect(pathname: string | null | undefined): 
     } catch {
       return null;
     }
-    if (/^\/ar(?:\/[a-z0-9ء-غف-ي-]+){1,2}\/?$/u.test(path)) return path.replace(/\/$/, "");
+    if (/^\/ar(?:\/[a-z0-9ء-غف-ي-]+){1,2}\/?$/u.test(path)) return path.replace(/\/$/, "") + sharedDayIn(pathname);
   }
   if (!path.startsWith("/") || path.startsWith("//")) return null;
   // Season 3: the store (its items need an account) is where a visitor who opened it lands after signing in.
@@ -47,8 +47,13 @@ export function normalizePostAuthRedirect(pathname: string | null | undefined): 
   // The queries kept: a friend's challenge or a past day of Football Draft, and a shared day of the daily grid, Played for Both, Top 10 or Horserace.
   const kept = /^\/(football-draft\?(challenge=[A-Za-z0-9_-]{6,16}|dia=\d{4}-\d{2}-\d{2})|(daily-grid|ortak-futbolcu|football-tenable|horserace)\?dia=\d{4}-\d{2}-\d{2}(&c=[a-z]{2,8})?)$/.exec(pathname);
   if (kept) return pathname;
+  // The public page of such a game, in whatever language.
+  if (/^\/[a-z]{2}\/./.test(path)) return path.replace(/\/$/, "") + sharedDayIn(pathname);
   return path.length > 1 ? path.replace(/\/$/, "") : path;
 }
+
+/** The day, and whose it is, that a friend's link names; nothing when the query holds anything else. */
+const sharedDayIn = (address: string): string => /\?dia=\d{4}-\d{2}-\d{2}(?:&c=[a-z]{2,8})?$/.exec(address)?.[0] ?? "";
 
 /**
  * Pure but for the address: the page, with the day and the country (or the draft challenge) its address names, as
@@ -58,7 +63,7 @@ export function pageWithLinkedDay(pathname: string): string {
   if (typeof window === "undefined" || window.location.pathname !== pathname) return pathname;
   const query = new URLSearchParams(window.location.search);
   const [challenge, day, country] = ["challenge", "dia", "c"].map((name) => query.get(name));
-  if (challenge) return `${pathname}?challenge=${challenge}`;
+  if (challenge && pathname === "/football-draft") return `${pathname}?challenge=${challenge}`;
   return day ? `${pathname}?dia=${day}${country ? `&c=${country}` : ""}` : pathname;
 }
 

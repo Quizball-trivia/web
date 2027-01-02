@@ -19,12 +19,14 @@ export function InAppBrowserInstructions({ platform, app }: InAppBrowserInstruct
 
   // Only offer "copy the link" when the current URL carries something worth
   // reopening: a friend-lobby invite (/friend/room/CODE), a friend's day of a
-  // daily game. What sign-in would return to comes first: AppAuthGate sends
-  // logged-out invite visitors to "/play", which is a place to return to itself.
+  // daily game. When the page is neither, what sign-in would return to:
+  // AppAuthGate sends logged-out invite visitors to "/play".
   const inviteLink = useMemo(() => {
     if (typeof window === 'undefined') return null;
 
-    const invitePath = peekPostAuthRedirect() ?? normalizePostAuthRedirect(pageWithLinkedDay(window.location.pathname));
+    const here = normalizePostAuthRedirect(pageWithLinkedDay(window.location.pathname));
+    const shared = here !== null && (here.startsWith("/friend/room/") || here.includes("?"));
+    const invitePath = shared ? here : peekPostAuthRedirect() ?? here;
     return invitePath ? `${window.location.origin}${invitePath}` : null;
   }, []);
 
