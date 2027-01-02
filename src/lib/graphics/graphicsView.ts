@@ -6,8 +6,7 @@ import { graphicsVerdict, useSupports3D } from "./support3d";
 
 /**
  * Which version of a game a player really saw, and why: the event `graphics_view`, when a game's play screen opens and
- * again whenever the version changes during it (an opening like one before it only once per page and day). A play screen
- * calls useGraphicsView; its 3D scene holds a SceneSignal, which says when it has drawn. Our own events table only
+ * again whenever the version changes during it. A play screen calls useGraphicsView; its 3D scene holds a SceneSignal, which says when it has drawn. Our own events table only
  * (posthog-capture-policy).
  */
 type Shown = "3d" | "2d" | "waiting";
@@ -30,8 +29,9 @@ interface Watch {
   /** It opened flat because of a game before it in this tab. */
   earlier: boolean;
   quality?: string;
-  /** When the player turned to another tab, until they are back. */
+  /** When the player turned to another tab, until they are back, and how long they have been away in all (ms). */
   hiddenAt: number | null;
+  away: number;
   changes: number;
   late: number;
 }
@@ -39,11 +39,10 @@ let watch: Watch | null = null;
 /** The one before: a match that changes its screen (Kick Off into penalties) goes on as the same opening. */
 let before: { watch: Watch; at: number } | null = null;
 const SAME_MATCH_MS = 2_000;
+/** Best first. */
+const QUALITY = ["high", "medium", "low", "reduced"];
 /** The scene that has drawn: it may be up before the play screen that asks (Kick Off behind its coin toss). */
 let drawn: { canvas: HTMLCanvasElement; quality?: string } | null = null;
-const opened = new Set<string>();
-/** The Georgia day, which the charts count by. */
-const day = () => Math.floor((Date.now() + 4 * 3_600_000) / 86_400_000);
 /** A scene that keeps breaking and coming back is not reported for ever. */
 const MAX_CHANGES = 20;
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -53,11 +52,7 @@ function say(w: Watch, shown: Shown, reason: string, quality?: string): void {
   w.shown = shown;
   window.clearTimeout(w.late);
   if (shown === "3d") w.drew = true;
-  if (was === null) {
-    const key = [day(), w.game, shown, reason, quality, w.earlier].join("|");
-    if (opened.has(key)) return;
-    opened.add(key);
-  } else if ((w.changes += 1) > MAX_CHANGES) return;
+  if (was !== null && (w.changes += 1) > MAX_CHANGES) return;
   const report = {
     game: w.game,
     view: w.id,
@@ -78,12 +73,16 @@ function say(w: Watch, shown: Shown, reason: string, quality?: string): void {
   else window.setTimeout(() => trackEvent("graphics_view", report), 0);
 }
 
-/** Waits for the first picture; a tab in the background draws nothing and is not waited for. */
-function waitFor(w: Watch): void {
+/** How long the player has had the game in front of them (ms): a tab in the background draws nothing. */
+const looked = (w: Watch) => (w.hiddenAt ?? performance.now()) - w.since - w.away;
+
+/** Waits for the first picture. */
+function waitFor(w: Watch, from = looked(w)): void {
+  const left = LATE_MS - (looked(w) - from);
   w.late = window.setTimeout(() => {
-    if (document.visibilityState === "hidden") waitFor(w);
+    if (looked(w) - from < LATE_MS - 50) waitFor(w, from);
     else say(w, "waiting", "slow_load");
-  }, LATE_MS);
+  }, Math.max(1_000, left));
 }
 
 /** Called by a game's play screen while it is on. */
@@ -92,10 +91,14 @@ export function useGraphicsView(game: string): void {
   useEffect(() => {
     const now = performance.now();
     const last = before && before.watch.game === game && now - before.at < SAME_MATCH_MS ? before.watch : null;
-    const mine: Watch = { game, id: last?.id ?? newId(), since: now, shown: last?.shown ?? null, quality: last?.quality, drew: last?.drew ?? false, began: null, earlier: false, hiddenAt: null, changes: last?.changes ?? 0, late: 0 };
+    const mine: Watch = { game, id: last?.id ?? newId(), since: now, shown: last?.shown ?? null, quality: last?.quality, drew: last?.drew ?? false, began: null, earlier: false, hiddenAt: document.visibilityState === "hidden" ? now : null, away: 0, changes: last?.changes ?? 0, late: 0 };
     watch = mine;
-    const turn = () => { mine.hiddenAt = document.visibilityState === "hidden" ? performance.now() : null; };
-    const leave = () => { if (mine.shown === null && (mine.hiddenAt ?? performance.now()) - mine.since > LOOKED_MS) say(mine, "waiting", "left_early"); };
+    const turn = () => {
+      const at = performance.now();
+      if (document.visibilityState === "hidden") mine.hiddenAt ??= at;
+      else if (mine.hiddenAt !== null) { mine.away += at - mine.hiddenAt; mine.hiddenAt = null; }
+    };
+    const leave = () => { if (mine.shown === null && looked(mine) > LOOKED_MS) say(mine, "waiting", "left_early"); };
     document.addEventListener("visibilitychange", turn);
     // (Before the analytics' own listener, which sends off what is there.)
     window.addEventListener("pagehide", leave, { capture: true });
@@ -130,8 +133,9 @@ export function scenePainted(canvas: HTMLCanvasElement, quality?: string): void 
   if (!watch) return;
   window.clearTimeout(watch.late);
   const { shown, quality: was } = watch;
-  if (shown === "3d" && was === quality) return;
   watch.quality = quality;
+  // Another scene of the same game (the darts board, then the stadium round it) is no news; a lower quality is.
+  if (shown === "3d" && !(was && quality && QUALITY.indexOf(quality) > QUALITY.indexOf(was))) return;
   say(watch, "3d", shown === null ? "ok" : shown === "3d" ? "quality_changed" : "drawn", quality);
 }
 
