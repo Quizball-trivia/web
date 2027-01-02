@@ -416,6 +416,14 @@ describe("Played for Both: a run knows whose day it is", () => {
     expect(screen.queryByText("The game you were sent isn't available.")).toBeNull();
   });
 
+  it("a country without a day names nothing: the player's own board comes up as on any visit", async () => {
+    serverOf("tr", (path) => (path.startsWith("/start") ? new Promise(() => {}) : undefined));
+    window.history.replaceState(null, "", "/game?c=tr");
+    openPage(SharedPlayerDaily);
+    await waitFor(() => expect(asked("/start")[0]?.[2]).toEqual({ day: TODAY, locale: "en", contentVersion: 1 }));
+    expect(screen.queryByText("The game you were sent isn't available.")).toBeNull();
+  });
+
   it("a day begun before the link came stays begun after a look at another day", async () => {
     let slow = false;
     serverOf("world", (path, body) => {

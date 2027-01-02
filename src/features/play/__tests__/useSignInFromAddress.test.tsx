@@ -53,3 +53,11 @@ it("leads nowhere a sign-in may not return to, and does nothing without being as
   renderHook(() => useSignInFromAddress()).unmount();
   expect([router.replace.mock.calls.length, useAuthPromptStore.getState().isOpen, peekPostAuthRedirect()]).toEqual([0, false, null]);
 });
+
+it("a game that says where it leads is not led to what an earlier one left behind", () => {
+  as("anonymous");
+  rememberPostAuthRedirect(DAY);
+  window.history.replaceState(null, "", "/play?signin=1&next=%2Fguess-the-goal");
+  renderHook(() => useSignInFromAddress());
+  expect([peekPostAuthRedirect(), window.location.search]).toEqual(["/guess-the-goal", "?signin=1&next=%2Fguess-the-goal"]);
+});
