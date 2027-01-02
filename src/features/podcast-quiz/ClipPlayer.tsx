@@ -25,6 +25,8 @@ const BUFFERING = 3;
 const TAP_HINT_MS = 3_000;
 /** Standing still for this long: the answer may be seen without the clip. */
 const STUCK_MS = 8_000;
+/** Seconds the player's own clock has to run beyond the end: a time left over from the clip before stands still. */
+const BEYOND_S = 1;
 
 const embedUrl = (clip: PodcastQuizClip) => `${PLAYER_ORIGIN}/embed/${clip.youtube}?${new URLSearchParams({
   autoplay: '1', start: String(Math.floor(clip.start)), end: String(Math.ceil(clip.end)), playsinline: '1', rel: '0', iv_load_policy: '3', enablejsapi: '1',
@@ -36,9 +38,9 @@ type Player = {
   has: PodcastQuizClip | null;
   /** It listens: before that, commands are lost. */
   ready: boolean;
-  /** This clip has started; the player's clock has been inside it; it has been played out. */
+  /** This clip has started; where beyond its end it was first seen; it has been played out. */
   playing: boolean;
-  inside: boolean;
+  beyond: number | null;
   over: boolean;
 };
 
@@ -57,7 +59,7 @@ export function ClipPlayer({ clip, episode, verdict, onEnd }: { clip: PodcastQui
   const [replaying, setReplaying] = useState<PodcastQuizClip | null>(null);
 
   const command = useCallback((func: string, ...args: unknown[]) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), PLAYER_ORIGIN), []);
-  const player = useRef<Player>({ want: null, has: null, ready: false, playing: false, inside: false, over: false });
+  const player = useRef<Player>({ want: null, has: null, ready: false, playing: false, beyond: null, over: false });
   const load = useCallback((c: PodcastQuizClip) => command('loadVideoById', { videoId: c.youtube, startSeconds: Math.floor(c.start), endSeconds: Math.ceil(c.end) }), [command]);
   const follow = useCallback(() => {
     const p = player.current;
@@ -93,7 +95,7 @@ export function ClipPlayer({ clip, episode, verdict, onEnd }: { clip: PodcastQui
   useEffect(() => {
     if (!clip) return;
     const p = player.current;
-    Object.assign(p, { playing: false, inside: false, over: false });
+    Object.assign(p, { playing: false, beyond: null, over: false });
     if (clip.youtube) {
       p.want = clip;
       p.has ??= clip;
@@ -137,8 +139,9 @@ export function ClipPlayer({ clip, episode, verdict, onEnd }: { clip: PodcastQui
       // Once somebody drags the bar, YouTube forgets where the clip ends and would play the episode on.
       const at = info?.currentTime;
       if (typeof at !== 'number') return;
-      if (at >= Math.floor(p.want.start) && at <= p.want.end) p.inside = true;
-      else if (p.inside && at > Math.ceil(p.want.end) + 0.5) finish();
+      if (at <= Math.ceil(p.want.end) + 0.5) p.beyond = null;
+      else if (p.beyond === null || at < p.beyond) p.beyond = at;
+      else if (at - p.beyond >= BEYOND_S) finish();
     };
   }, [command, finish, moves]);
 
@@ -167,7 +170,7 @@ export function ClipPlayer({ clip, episode, verdict, onEnd }: { clip: PodcastQui
 
   const replay = () => {
     if (!clip) return;
-    Object.assign(player.current, { playing: false, inside: false, over: false });
+    Object.assign(player.current, { playing: false, beyond: null, over: false });
     setReplaying(clip);
     if (clip.youtube) load(clip);
     else if (file.current) {

@@ -169,8 +169,13 @@ describe('podcast quiz', () => {
     // A time left over from the clip before.
     await says({ playerState: 1, currentTime: 900 });
     expect(screen.queryByRole('status')).toBeNull();
-    await says({ currentTime: 63 });
-    await says({ currentTime: 300 });
+    await says({ playerState: 3, currentTime: 900 });
+    await pass(1_500);
+    await says({ currentTime: 900 });
+    expect(screen.queryByRole('status')).toBeNull();
+    await says({ playerState: 1, currentTime: 300 });
+    expect(screen.queryByRole('status')).toBeNull();
+    await says({ currentTime: 301.2 });
     expect(screen.getByRole('status')).toBeTruthy();
     expect(sent().at(-1)).toBe('pauseVideo');
     await tap('კიდევ ერთხელ');
