@@ -40,7 +40,7 @@ const pairNames = (r: PairResult): string[] => (r.others && r.others.length > 0 
 export { sharedPlayerDailyGame } from "@/features/wordgames/daily/wordDaily.games";
 
 export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
-  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean) => void;
+  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean, unplayed?: string) => void;
 }) {
   const game = useLinkedGame(useMemo(() => sharedPlayerDailyGame(locale), [locale]), initialDay, initialCountry);
   const c = wordSharedCopy(locale);
@@ -159,7 +159,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initial
   const end = state?.done && day ? (
     <DailyEnd report="shared-player" parts={state.results.length} game={game} locale={locale} day={day} country={country} shareText={gd.shareText(puzzleNumber(SHARED_PLAYER_CALENDAR, day), state.score, state.totalPairs)} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} onArchive={() => daily.setView("archive")} onExit={onExit}
-      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(SHARED_PLAYER_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
+      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={country || isLiveDay(SHARED_PLAYER_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       <div className="rounded-3xl bg-raised px-5 pb-5 pt-4 text-center">
         <p className="text-xs font-black text-white/70">{gd.endTitle} · <bdi dir="ltr">#{puzzleNumber(SHARED_PLAYER_CALENDAR, day)}</bdi></p>
         <p className="mt-2 text-6xl font-black leading-none tabular-nums" style={poppins} data-daily-final>{state.score}<span className="text-2xl text-white/70"> / {state.totalPairs}</span></p>

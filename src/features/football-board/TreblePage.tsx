@@ -16,7 +16,7 @@ export function TreblePage() {
   const principal = useRealtimePrincipal();
   const guest = principal.kind === "guest" || principal.kind === "none";
   // Where guests may not play in rooms, both ways ask them to sign in first.
-  const open = (path: string) => router.push(guest && !GUEST_LOBBIES_ENABLED ? "/play?signin=1&signup=1" : path);
+  const open = (path: string) => router.push(guest && !GUEST_LOBBIES_ENABLED ? "/play?signin=1&signup=1&next=%2Fplay" : path);
   return (
     <BoardIntro locale={locale} seats={SEATS} onStart={() => open("/online/football-treble")} onBack={() => router.push("/play")}
       online={{ onFriends: () => open("/friend/room/new?room=football_treble"), guest }} />

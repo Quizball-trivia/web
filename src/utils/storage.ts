@@ -90,10 +90,14 @@ export const storage = {
   },
 
   remove(key: StorageKey): void {
-    localStorage.removeItem(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Storage unavailable: nothing was kept there either
+    }
   },
 
   clear(): void {
-    Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+    Object.values(STORAGE_KEYS).forEach(key => storage.remove(key));
   },
 };

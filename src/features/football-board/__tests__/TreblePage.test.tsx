@@ -41,7 +41,7 @@ describe("Football Treble's page", () => {
     render(<TreblePage />);
     for (const button of [copy.online.play, copy.online.friends]) {
       fireEvent.click(screen.getByText(button));
-      expect(push).toHaveBeenLastCalledWith("/play?signin=1&signup=1");
+      expect(push).toHaveBeenLastCalledWith("/play?signin=1&signup=1&next=%2Fplay");
     }
   });
 });

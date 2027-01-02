@@ -2,8 +2,11 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import {
   getPostAuthEntryRoute,
   normalizePostAuthRedirect,
+  pageWithLinkedDay,
   peekPostAuthRedirect,
   rememberPostAuthRedirect,
+  rememberForSignIn,
+  consumePostAuthRedirect,
 } from '../postAuthRedirect';
 import { extractFriendInviteCode } from '@/lib/friend/inviteCode';
 import { STORAGE_KEYS } from '@/utils/storage';
@@ -67,6 +70,37 @@ describe('post-auth redirect helpers', () => {
     expect(getPostAuthEntryRoute(incompleteUser)).toBe('/onboarding');
     expect(getPostAuthEntryRoute(completeUser)).toBe('/friend/room/ABC123');
     expect(getPostAuthEntryRoute(completeUser)).toBe('/play');
+  });
+  it("whoever leaves a page to sign in comes back to the day and the country its address names, and to nothing else in it", () => {
+    const from = (address: string, path = address.split("?")[0]!) => { window.history.replaceState(null, "", address); return normalizePostAuthRedirect(pageWithLinkedDay(path)); };
+    for (const game of ["daily-grid", "ortak-futbolcu", "football-tenable", "horserace"]) {
+      expect(from(`/${game}?dia=2027-01-08&c=tr`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
+      expect(from(`/${game}?utm_source=x&c=tr&dia=2027-01-08`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
+      expect(from(`/${game}?dia=2027-01-08&c=//evil.example`)).toBe(`/${game}`);
+      expect(from(`/${game}?c=tr`)).toBe(`/${game}`);
+      expect(from(`/${game}?dia=2027-01-08&c=tr&challenge=abc123XY`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
+    }
+    expect(from("/football-draft?challenge=abc123XY")).toBe("/football-draft?challenge=abc123XY");
+    expect(from("/minuto?dia=2027-01-08")).toBe("/minuto");
+    // The public page of a game, in every alphabet, and a room a friend sent: never lost to what else the address says.
+    expect(from("/en/football-horse-race?jugar=1&dia=2027-01-08&c=tr")).toBe("/en/football-horse-race?dia=2027-01-08&c=tr");
+    expect(from(`/ar/${encodeURIComponent("لعبة")}?dia=2027-01-08&c=tr`)).toBe("/ar/لعبة?dia=2027-01-08&c=tr");
+    expect(from("/en/football-horse-race?dia=2027-01-08&c=//evil.example")).toBe("/en/football-horse-race");
+    expect(from("/friend/room/abc123?dia=2027-01-08")).toBe("/friend/room/ABC123");
+    // The sign-in page leads on to what it was opened for, and nowhere else.
+    expect(from(`/play?signin=1&next=${encodeURIComponent("/horserace?dia=2027-01-08&c=tr")}`)).toBe("/horserace?dia=2027-01-08&c=tr");
+    expect(from("/play?signin=1&next=https%3A%2F%2Fevil.example")).toBe("/play");
+    expect(from("/play?next=%2Fhorserace")).toBe("/play");
+    // The address is already another page's.
+    expect(from("/daily-grid?dia=2027-01-08&c=tr", "/horserace")).toBe("/horserace");
+    window.history.replaceState(null, "", "/");
+  });
+  it("a press that leads to sign-in leaves nothing of an earlier one behind, also from a page nobody returns to", () => {
+    rememberPostAuthRedirect("/horserace?dia=2027-01-08&c=tr");
+    rememberForSignIn("/ranked2");
+    expect(peekPostAuthRedirect()).toBeNull();
+    rememberForSignIn("/daily-grid");
+    expect(consumePostAuthRedirect()).toBe("/daily-grid");
   });
   it("keeps a Football Draft challenge or past day, and nothing else in a query", () => {
     expect(normalizePostAuthRedirect("/football-draft?challenge=abc123XY")).toBe("/football-draft?challenge=abc123XY");

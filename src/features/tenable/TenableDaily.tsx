@@ -36,7 +36,7 @@ function PracticeTower({ locale, busy, onOpen, className }: { locale: string; bu
 
 /** Football Tenable's solo daily on the server: the approved screens over the word-game daily kit. */
 export function TenableDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
-  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean) => void;
+  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean, unplayed?: string) => void;
 }) {
   const game = useLinkedGame(useMemo(() => tenableDailyGame(locale), [locale]), initialDay, initialCountry);
   const d = wordDailyCopy(locale);
@@ -91,7 +91,7 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, initialCount
     <TenableEndView locale={locale} game={game} number={number} state={solo} country={country} guestOnPastBoard={daily.guestOnPastBoard}
       leaderboard={<>
         <GameFeedbackSlot className="mt-6" game="tenable" title={tenableCopy(locale).title} locale={locale} send={(answer) => sendTenableFeedback("solo", answer, locale)} />
-        <WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(TENABLE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />
+        <WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={country || isLiveDay(TENABLE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />
       </>}
       practice={practice?.("mt-6")}
       onArchive={() => daily.setView("archive")} onExit={onExit}

@@ -89,6 +89,8 @@ function useElapsed(startedAt: number | null, finishedAt: number | null, clockOf
 
 /** The day's page, on the board it was played on. */
 const linkTo = (day: string, country: string) => `/daily-grid?dia=${day}&c=${country}`;
+/** The player asks for today's own: a reload, or the address opened in another browser, is for that one too. */
+const leaveLink = () => window.history.replaceState(window.history.state, "", window.location.pathname);
 
 export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api = gridDailyApi, tier }: { locale: Locale; initialDay?: string | null; /** Whose board a shared link opens. */ initialCountry?: string | null; onExit: () => void; /** The dev page's board in place of the server. */ api?: typeof gridDailyApi; tier?: StageTierChoice }) {
   const tierLabelOf = useTierLabel();
@@ -217,11 +219,11 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
 
   // A finished grid left open overnight: when the player comes back to the tab on a new day, that day's grid loads.
   useEffect(() => {
-    if (!day || !done || !member || initialDay) return;
+    if (!day || !done || !member || named) return;
     const onVisible = () => { if (document.visibilityState === "visible" && releaseDay() > day) void open(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [day, done, initialDay, member, open]);
+  }, [day, done, member, named, open]);
 
   // The Kick off button is gone once the run has started, however that came about (the press, a lost answer
   // recovered, another tab): keyboard focus moves to the board that replaced it.
@@ -268,7 +270,9 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
     setAnswer("");
     setFeedback(undefined);
     try {
-      const fresh = await api.start(load.day, locale);
+      // The board on screen, should the server not find this run any more; else the one the link names.
+      const board = load.run.country ?? exact?.country;
+      const fresh = await api.start(load.day, locale, ...(board ? [board] : []));
       return apply(fresh, mine) ? fresh : null;
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });
@@ -409,7 +413,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
   const guestNote = member ? null : (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
       <p className="min-w-0 flex-1 text-sm font-semibold text-white">{copy.guestNote}</p>
-      <button type="button" onClick={() => { setForToday(true); rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
+      <button type="button" onClick={() => { setForToday(true); leaveLink(); rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
     </div>
   );
   const kickOffPanel = (
@@ -473,7 +477,7 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
         ) : load.kind === "gone" ? (
           <>
             <p className="max-w-xs text-sm font-semibold text-white/70">{copy.linkGone}</p>
-            <button type="button" onClick={() => setOwnDay(true)} data-daily-action="own-day" className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.playToday}</button>
+            <button type="button" onClick={() => { leaveLink(); setOwnDay(true); }} data-daily-action="own-day" className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.playToday}</button>
             <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
           </>
         ) : (
