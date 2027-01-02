@@ -104,7 +104,7 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, initialCount
       onStart={() => { void daily.play().then((run) => { if (run) daily.setView(run.state.done && resultFor === runKey ? "end" : "play"); }); }}
       onExit={onExit}
       secondary={status !== "started" ? practice?.("") : undefined}
-      stage={(screen) => (onStage ? <SoloStage spec={tenableStage} view={onStage} run={runKey} locale={locale}>{screen}</SoloStage> : screen)}
+      stage={(screen) => (onStage ? <SoloStage plays="tenable_daily" spec={tenableStage} view={onStage} run={runKey} locale={locale}>{screen}</SoloStage> : screen)}
       play={play} end={daily.view === "end" ? end : null} />
   );
 }

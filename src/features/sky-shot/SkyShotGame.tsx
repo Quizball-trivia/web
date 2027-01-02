@@ -39,6 +39,7 @@ import { loadSkyShotStreak, skyShotApi, type SkyShotCheck, type SkyShotPrompt, t
 import { formatAltitude, heightOfScore, metresAt, shareRow, SKY_SHOT_CALENDAR, TIER_EMOJI, TOP_Y } from "./skyShot.logic";
 import type { SkyShotKick } from "./SkyShotScene";
 import { ReportScope } from "@/features/report";
+import { useGraphicsView } from "@/lib/graphics/graphicsView";
 
 // WebGL and the footballer model stay out of the page's first load (and off the server).
 const SkyShotScene = dynamic(() => import("./SkyShotScene").then((m) => m.SkyShotScene), { ssr: false });
@@ -304,6 +305,7 @@ export function SkyShotGame({ locale, onExit, onEvent, initialDay, onDay }: {
   }, []);
   const kickTop = heightOfScore(banked + kickPoints);
   const flat = useSupports3D() === false;
+  useGraphicsView("sky_shot");
   useEffect(() => {
     if (!kickKey) return;
     // A scene that never reports (no WebGL, a texture that failed) must not hold the result back, nor leave the

@@ -15,6 +15,7 @@ import { useSideways } from '@/hooks/useSideways';
 import { useDesktop } from './ZoneMatchCards';
 import { drawEveryFrame } from './zoneMatch.motion';
 import { FLAT_PITCH_SHARE, ZoneMatchFlatPitch } from './ZoneMatchFlatPitch';
+import { useGraphicsView } from '@/lib/graphics/graphicsView';
 import { useWebGL } from './zoneMatch3d.webgl';
 import { ZoneMatch3D } from './ZoneMatch3D';
 import { PointsFlight, useAnswerPoints } from './ZoneMatchPointsFlight';
@@ -125,6 +126,7 @@ export function ZoneMatchShootout({
   const youShoot = shooter === 'player';
   // Devices without 3D take the kicks on the ranked quiz's 2D pitch (beside the question on a desktop, above it on a phone).
   const flat = useWebGL() === false;
+  useGraphicsView('zone_match');
   const kickResult = lastKick ? (lastKick.result === 'missed' ? 'miss' : lastKick.result) : 'pending';
   const flatPitch = useMemo(() => ({
     playerPosition: 50,

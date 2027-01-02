@@ -11,14 +11,23 @@ const KEY = "qb.3d.off";
 /** What the browsers call a graphics card that is not there. */
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render|mesa offscreen/i;
 
+/** Why a device draws the 2D versions. `refused`: the browser knows WebGL 2, but gives none with the graphics card's help. */
+export type FlatReason = "no_webgl2" | "refused" | "software" | "probe_error" | "crawl" | "crash" | "unknown";
+const GAVE_UP: readonly FlatReason[] = ["crawl", "crash"];
+
 let support: boolean | null = null;
+let reason: FlatReason | null = null;
+let cardName = "";
 const listeners = new Set<() => void>();
 
 export const isSoftwareRenderer = (name: string): boolean => SOFTWARE.test(name);
 
 function gaveUpEarlier(): boolean {
   try {
-    return window.sessionStorage.getItem(KEY) !== null;
+    const stored = window.sessionStorage.getItem(KEY);
+    if (stored === null) return false;
+    reason = GAVE_UP.find((each) => each === stored) ?? "unknown";
+    return true;
   } catch {
     return false;
   }
@@ -30,12 +39,19 @@ function probe(): boolean {
     const canvas = document.createElement("canvas");
     // Chrome and Firefox refuse this context when it would run without the graphics card; the name catches the rest.
     const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
+    if (!gl) {
+      reason = typeof WebGL2RenderingContext === "undefined" ? "no_webgl2" : "refused";
+      return false;
+    }
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !isSoftwareRenderer(name);
+    cardName = name;
+    if (!isSoftwareRenderer(name)) return true;
+    reason = "software";
+    return false;
   } catch {
+    reason = "probe_error";
     return false;
   }
 }
@@ -46,15 +62,30 @@ export function supports3D(): boolean {
 }
 
 /** 3D cannot run here (it failed, or crawls): every scene shows its 2D version, for the rest of this tab. */
-export function giveUp3D(): void {
+export function giveUp3D(why: "crawl" | "crash"): void {
   if (support === false) return;
   support = false;
+  reason = why;
   try {
-    window.sessionStorage.setItem(KEY, "1");
+    window.sessionStorage.setItem(KEY, why);
   } catch {
     // storage unavailable (private mode): this page still remembers
   }
   listeners.forEach((tell) => tell());
+}
+
+/** The maker of the graphics card, and nothing finer: enough to see a pattern, too little to know a device by. */
+export function cardFamily(name: string): string {
+  if (!name) return "hidden";
+  if (isSoftwareRenderer(name)) return "software";
+  return /nvidia|geforce|quadro/i.test(name) ? "nvidia" : /radeon|\bamd\b|\bati\b/i.test(name) ? "amd" : /intel/i.test(name) ? "intel"
+    : /apple/i.test(name) ? "apple" : /adreno/i.test(name) ? "adreno" : /mali|immortalis/i.test(name) ? "mali" : /powervr/i.test(name) ? "powervr" : /xclipse/i.test(name) ? "xclipse" : "other";
+}
+
+/** What this page draws and why, for the analytics. */
+export function graphicsVerdict(): { in3D: boolean; reason: FlatReason | null; card: string } {
+  const in3D = supports3D();
+  return { in3D, reason: in3D ? null : reason ?? "unknown", card: cardFamily(cardName) };
 }
 
 const subscribe = (tell: () => void) => {

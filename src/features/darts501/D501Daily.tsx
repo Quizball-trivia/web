@@ -98,7 +98,7 @@ export function D501Daily({ locale, onExit, onEvent, initialDay, onDay }: {
     <WordDailyScreen game={game} locale={locale} daily={shown} status={status} archive={archive} banner={banner}
       onStart={() => { void daily.play().then((run) => { if (run) daily.setView(run.state.done && resultFor === runKey ? "end" : "play"); }); }}
       onExit={onExit}
-      stage={(screen) => (onStage ? <SoloStage spec={d501Stage} view={onStage} run={runKey} locale={locale}>{screen}</SoloStage> : screen)}
+      stage={(screen) => (onStage ? <SoloStage plays="darts501_daily" spec={d501Stage} view={onStage} run={runKey} locale={locale}>{screen}</SoloStage> : screen)}
       play={play} end={daily.view === "end" ? end : null} />
   );
 }
