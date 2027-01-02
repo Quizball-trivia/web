@@ -12,4 +12,13 @@ export const CAREER_WHEEL: BrowserToy = {
   modeId: "careerWheel", locale: "tr", path: "/tr/futbol-oyunlari/futbol-kariyer-carki", name: "Futbol Kariyer Çarkı",
   line: "8 kez çevir, futbol hayatını yaşa.", picture: "/assets/career-wheel/card.webp",
 };
-export const BROWSER_TOYS: readonly BrowserToy[] = [KEEPER_TOY, CAREER_WHEEL];
+export const REFEREE_TOY: BrowserToy = {
+  modeId: "refereeToy", locale: "tr", path: "/tr/futbol-oyunlari/hakem-oyunu", name: "Hakem Oyunu",
+  line: "10 pozisyon, düdük sende. Ofsayt mı, penaltı mı?", picture: "/assets/referee-toy/card.webp",
+};
+/** "Kafa futbolu", not "Kafa Topu": that is the name of somebody else's app. */
+export const HEAD_TOY: BrowserToy = {
+  modeId: "headToy", locale: "tr", path: "/tr/futbol-oyunlari/2-kisilik-kafa-futbolu", name: "2 Kişilik Kafa Futbolu",
+  line: "Aynı ekranda iki kişi, 18 takım. Ya da tek başına kupa.", picture: "/assets/head-toy/card.webp",
+};
+export const BROWSER_TOYS: readonly BrowserToy[] = [HEAD_TOY, KEEPER_TOY, REFEREE_TOY, CAREER_WHEEL];

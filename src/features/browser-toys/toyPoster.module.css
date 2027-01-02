@@ -6,6 +6,7 @@
 .stage { position: fixed; z-index: 200; color: #fff; inset: 0; overflow-y: auto; outline: none; background: #03101f; }
 .stage[data-bar] { --toy-height: calc(100dvh - 48px); }
 .bar { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 640px; height: 48px; margin: 0 auto; padding-inline: 16px 4px; background: #03101f; font-family: Poppins, system-ui, sans-serif; }
+.bar[data-wide] { max-width: none; }
 .bar b { font-size: 1rem; font-weight: 800; }
 .close { position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 66px); inset-inline-end: max(12px, calc(50vw - 228px)); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #03101fd9; color: #fff; }
 .bar .close { position: static; background: none; }
