@@ -73,6 +73,12 @@ export function rememberPostAuthRedirect(pathname: string | null | undefined): v
   storage.set(STORAGE_KEYS.POST_AUTH_REDIRECT, redirect);
 }
 
+/** The same for a press that leads to the sign-in page: a place nobody may return to also clears what an earlier, abandoned sign-in left. */
+export function rememberForSignIn(pathname: string | null | undefined): void {
+  storage.remove(STORAGE_KEYS.POST_AUTH_REDIRECT);
+  rememberPostAuthRedirect(pathname);
+}
+
 export function consumePostAuthRedirect(): string | null {
   const redirect = normalizePostAuthRedirect(storage.get(STORAGE_KEYS.POST_AUTH_REDIRECT, ""));
   storage.remove(STORAGE_KEYS.POST_AUTH_REDIRECT);

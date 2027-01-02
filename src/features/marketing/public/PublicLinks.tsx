@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuthStore } from "@/stores/auth.store";
-import { pageWithLinkedDay, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { pageWithLinkedDay, rememberForSignIn } from "@/lib/auth/postAuthRedirect";
 import {
   trackGameCardClick,
   trackGamesSignupClick,
@@ -45,7 +45,7 @@ export function SignInLink({ href = SIGN_IN_PATH, placement, modeId, returnTo, m
       prefetch={false}
       className={className}
       onClick={() => {
-        rememberPostAuthRedirect(typeof returnTo === "function" ? returnTo() : returnTo ?? (pathname && pageWithLinkedDay(pathname)));
+        rememberForSignIn(typeof returnTo === "function" ? returnTo() : returnTo ?? (pathname && pageWithLinkedDay(pathname)));
         trackGamesSignupClick({ modeId, page: pathname ?? "", placement, destination: href });
       }}
     >
