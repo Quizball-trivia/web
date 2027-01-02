@@ -12,7 +12,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, Play, RotateCcw } from 'lucide-react';
 import { MiniGameShell } from './MiniGameShell';
-import { TacticsBoard2D, BOARD_VIEW_W, BOARD_VIEW_H } from './TacticsBoard2D';
+import { aspectOf } from '../lib/boardView';
+import { useBoardView } from '../lib/useBoardView';
+import { TacticsBoard2D } from './TacticsBoard2D';
 import { TACTICS_GOALS } from '../data/tacticsGoals';
 import { buildTimeline, type TacticsStepKind } from '../lib/tacticsEngine';
 
@@ -105,6 +107,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
 
   const goal = TACTICS_GOALS[order[round]];
   const timeline = useMemo(() => buildTimeline(goal), [goal]);
+  const view = useBoardView(goal, timeline);
   const correct = picked === goal.answerIndex;
   const potential = potentialFor(maxReveal, timeline.mainCount, looped);
 
@@ -233,7 +236,7 @@ export function GuessTheGoal({ backHref }: { backHref?: string } = {}) {
 
       <div
         className="relative w-full overflow-hidden rounded-2xl"
-        style={{ aspectRatio: `${BOARD_VIEW_W} / ${BOARD_VIEW_H}` }}
+        style={{ aspectRatio: aspectOf(view) }}
       >
         <TacticsBoard2D goal={goal} timeline={timeline} t={time} goalFlash={goalFlash} />
         {phase === 'watch' && (

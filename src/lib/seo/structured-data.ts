@@ -263,13 +263,14 @@ export function buildGamesHomeStructuredData({ locale, path, title, description,
 }
 
 /** One public game page: WebPage + VideoGame (schema.org vocabulary, no rich-result promise) + visible breadcrumb. */
-export function buildPublicGameStructuredData({ locale, path, name, description, homeLabel, free }: {
+export function buildPublicGameStructuredData({ locale, path, name, description, homeLabel, free, genre = ["Trivia", "Sports"] }: {
   locale: Locale;
   path: string;
   name: string;
   description: string;
   homeLabel: string;
   free: boolean;
+  genre?: readonly string[];
 }) {
   const url = `${SITE_URL}${path}`;
   const home = `${SITE_URL}/${locale}`;
@@ -295,7 +296,7 @@ export function buildPublicGameStructuredData({ locale, path, name, description,
         description,
         gamePlatform: "Web browser",
         applicationCategory: "Game",
-        genre: ["Trivia", "Sports"],
+        genre,
         inLanguage: LANGUAGE_TAG[locale],
         isAccessibleForFree: free,
         publisher: { "@id": SITE_SCHEMA_IDS.organization },

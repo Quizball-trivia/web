@@ -8,6 +8,7 @@ import { CAMPAIGN_QUIZ_LOCALES, campaignHubPath, campaignQuizPath, isLanguageRej
 import type { CampaignQuizHubPage } from "@/features/campaign-quiz/campaignQuiz.types";
 
 import { SEO_PAGE_LOCALES, dailyCollectionPath, gamePagePath } from "@/lib/seo/game-pages";
+import { BROWSER_TOYS } from "@/lib/seo/browser-toys";
 import { PUBLISHED_PUBLIC_GAMES, publishedLocalesOf } from "@/lib/seo/public-games";
 export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -107,6 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     // The homepage: the Play page served at the bare domain (guest state is server-rendered).
     ...gamePageEntries,
+    ...BROWSER_TOYS.map((toy) => entry(toy.path, "weekly", 0.8)),
     ...localizedEntries,
     ...researchReportEntries,
     ...pressResourceEntries,
