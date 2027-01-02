@@ -120,6 +120,19 @@ describe("the daily grid on the goal wall", () => {
     expect(document.querySelector("[data-daily-action='kickoff']")).not.toBeNull();
   });
 
+  it.each([["the server names the board of the run", "tr", "br"], ["it names none, so the link does", undefined, "tr"]] as const)("a lost answer reads the run again on the board it is played on: %s", async (_case, country, asked) => {
+    useAuthStore.setState({ status: "authenticated", user: { id: "u1" } as never });
+    const demo = demoGridDaily();
+    const held = country && asked;
+    const start = vi.fn(async (...args: [string, string, string?]) => ({ ...(await demo.start(...args)), ...(held && { country: held }) }));
+    const kickOff = vi.fn(async () => { throw new TypeError("network"); });
+    render(<QueryClientProvider client={new QueryClient()}><GridDailyGame locale="en" initialDay={DEMO_DAY} initialCountry="tr" api={{ ...demo, start, kickOff }} onExit={() => {}} /></QueryClientProvider>);
+    await tick(50);
+    fireEvent.click(document.querySelector('[data-daily-action="kickoff"]')!);
+    await tick(50);
+    expect(start.mock.calls).toEqual([[DEMO_DAY, "en", "tr"], [DEMO_DAY, "en", asked]]);
+  });
+
   it("who signs in from a friend's day that is over gets today's own board on the same page", async () => {
     const { calls } = await opened({ initialDay: "2026-12-30", initialCountry: "tr" }, async () => undefined);
     expect(calls.mock.calls).toEqual([["2026-12-30", "en", "tr"]]);

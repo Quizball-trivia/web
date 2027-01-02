@@ -270,7 +270,9 @@ export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api 
     setAnswer("");
     setFeedback(undefined);
     try {
-      const fresh = await api.start(load.day, locale);
+      // The board on screen, should the server not find this run any more; else the one the link names.
+      const board = load.run.country ?? exact?.country;
+      const fresh = await api.start(load.day, locale, ...(board ? [board] : []));
       return apply(fresh, mine) ? fresh : null;
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });

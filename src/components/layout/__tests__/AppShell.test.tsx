@@ -861,6 +861,24 @@ describe('AppShell — Season 3 header', () => {
     }
   });
 
+  it("the header's sign-in opens also where the browser keeps nothing", async () => {
+    config.season3 = true;
+    const blocked = () => { throw new DOMException('blocked', 'SecurityError'); };
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
+    try {
+      useAuthPromptStore.setState({ isOpen: false });
+      seedAuth({ status: 'anonymous', user: null });
+      pathnameMock.mockReturnValue('/play');
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(useAuthPromptStore.getState().isOpen).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+      useAuthPromptStore.setState({ isOpen: false });
+      config.season3 = false;
+    }
+  });
+
   it('drops the log-out question when another account takes over', async () => {
     config.season3 = true;
     try {
