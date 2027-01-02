@@ -50,6 +50,6 @@ describe("GuessTheGoalGuest", () => {
     render(<GuessTheGoalGuest locale="es" onExit={vi.fn()} onMember={vi.fn()} />);
     expect(screen.getByTestId("ggt-screen")).toBeTruthy();
     expect(screenProps.last?.deps.api).toEqual({ guest: true });
-    expect(screenProps.last?.deps.guest?.signInHref).toBeTruthy();
+    expect(screenProps.last?.deps.guest?.signInHref).toBe('/play?signin=1&next=%2Fguess-the-goal');
   });
 });

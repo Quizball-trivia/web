@@ -135,7 +135,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
    * A friend's day that is not there (any more) is not swapped for the player's own without a word: nothing of that one is read or
    * shown, and the address keeps the link, until the player asks for it.
    */
-  const swapped = !linkLocked && !!initialCountry && chosenDay === initialDay && day !== initialDay;
+  const swapped = !linkLocked && !!initialDay && !!initialCountry && chosenDay === initialDay && day !== initialDay;
   const startsItself = auto.due && !swapped && view === "intro" && !notice;
   const [boardRefresh, setBoardRefresh] = useState(0);
   /** The server's clock sampled with each response, against the monotonic clock: countdowns ignore device-clock jumps. */
