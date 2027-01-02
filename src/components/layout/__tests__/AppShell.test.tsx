@@ -1,4 +1,4 @@
-import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
@@ -317,6 +317,7 @@ afterEach(() => {
 
 // Import after all mocks are registered.
 import { AppShell } from '../AppShell';
+import { peekPostAuthRedirect } from '@/lib/auth/postAuthRedirect';
 import { useAuthPromptStore } from '@/stores/authPrompt.store';
 import { useImmersiveStore } from '@/stores/immersive.store';
 
@@ -828,6 +829,52 @@ describe('AppShell — Season 3 header', () => {
       expect((await screen.findAllByRole('button', { name: 'welcome.signInTab' })).length).toBeGreaterThan(0);
       expect(screen.queryByRole('button', { name: 'accountMenu.open' })).toBeNull();
     } finally {
+      config.season3 = false;
+    }
+  });
+
+  it("a guest who signs in from the header comes back to the friend's day of that country", async () => {
+    config.season3 = true;
+    try {
+      seedAuth({ status: 'anonymous', user: null });
+      pathnameMock.mockReturnValue('/daily-grid');
+      window.history.replaceState(null, '', '/daily-grid?dia=2027-01-08&c=tr');
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(peekPostAuthRedirect()).toBe('/daily-grid?dia=2027-01-08&c=tr');
+      // They close the window on the sign-in page and press the header's button instead.
+      cleanup();
+      pathnameMock.mockReturnValue('/play');
+      window.history.replaceState(null, '', `/play?signin=1&next=${encodeURIComponent('/horserace?dia=2027-01-08&c=tr')}`);
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(peekPostAuthRedirect()).toBe('/horserace?dia=2027-01-08&c=tr');
+      // From a page nobody returns to: nothing of that earlier sign-in is left either.
+      cleanup();
+      pathnameMock.mockReturnValue('/ranked2');
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(peekPostAuthRedirect()).toBeNull();
+    } finally {
+      config.season3 = false;
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it("the header's sign-in opens also where the browser keeps nothing", async () => {
+    config.season3 = true;
+    const blocked = () => { throw new DOMException('blocked', 'SecurityError'); };
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
+    try {
+      useAuthPromptStore.setState({ isOpen: false });
+      seedAuth({ status: 'anonymous', user: null });
+      pathnameMock.mockReturnValue('/play');
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(useAuthPromptStore.getState().isOpen).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+      useAuthPromptStore.setState({ isOpen: false });
       config.season3 = false;
     }
   });

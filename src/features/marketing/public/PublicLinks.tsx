@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuthStore } from "@/stores/auth.store";
-import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { pageWithLinkedDay, rememberForSignIn } from "@/lib/auth/postAuthRedirect";
 import {
   trackGameCardClick,
   trackGamesSignupClick,
@@ -30,14 +30,14 @@ export function GameCardLink({ href, modeId, group, surface, destination, classN
  * the visitor returns here after authentication, and records the intent.
  */
 export function SignInLink({ href = SIGN_IN_PATH, placement, modeId, returnTo, memberHref, memberLabel, className, children }: {
-  href?: string; placement: string; modeId?: string; returnTo?: string;
+  href?: string; placement: string; modeId?: string; /** A function is asked when it is pressed: the address may name a friend's day by then. */ returnTo?: string | (() => string);
   /** A member goes straight to the game (they never complete another sign-in that would consume `returnTo`). */
   memberHref?: string; memberLabel?: ReactNode; className?: string; children: ReactNode;
 }) {
   const pathname = usePathname();
   const access = useAccess();
   if (access === "member") {
-    return <Link href={memberHref ?? returnTo ?? "/play"} prefetch={false} className={className}>{memberLabel ?? children}</Link>;
+    return <Link href={memberHref ?? (typeof returnTo === "function" ? returnTo() : returnTo) ?? "/play"} prefetch={false} className={className}>{memberLabel ?? children}</Link>;
   }
   return (
     <Link
@@ -45,7 +45,7 @@ export function SignInLink({ href = SIGN_IN_PATH, placement, modeId, returnTo, m
       prefetch={false}
       className={className}
       onClick={() => {
-        rememberPostAuthRedirect(returnTo ?? pathname);
+        rememberForSignIn(typeof returnTo === "function" ? returnTo() : returnTo ?? (pathname && pageWithLinkedDay(pathname)));
         trackGamesSignupClick({ modeId, page: pathname ?? "", placement, destination: href });
       }}
     >

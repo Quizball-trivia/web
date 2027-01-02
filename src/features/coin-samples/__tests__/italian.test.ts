@@ -5,7 +5,7 @@ import { sampleTriviaQuestions } from "../questionBank";
 
 describe("Italian sneak peeks", () => {
   it("keeps a distinct set of choices and the original correct option for every question", () => {
-    const questions = sampleTriviaQuestions("it");
+    const questions = sampleTriviaQuestions(SAMPLE_QUESTIONS, "it");
     expect(questions.length).toBeGreaterThan(0);
     questions.forEach(({ q, options, answer }, i) => {
       const source = SAMPLE_QUESTIONS[i];

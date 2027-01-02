@@ -59,6 +59,8 @@ interface TrainingMatchProviderProps {
   banCategoriesFallback?: CategorySummary[];
   /** Replace the built-in training questions (offline/demo). Must match the 6-per-half structure. */
   questionsOverride?: GameQuestion[];
+  /** With `questionsOverride`: the six of the penalties. */
+  penaltyQuestionsOverride?: GameQuestion[];
   /** Overrides the results-screen message + CTA (offline/demo). */
   resultsCopy?: TrainingResultsCopy;
 }
@@ -69,6 +71,7 @@ export function TrainingMatchProvider({
   banCategoriesOverride,
   banCategoriesFallback,
   questionsOverride,
+  penaltyQuestionsOverride,
   resultsCopy,
 }: TrainingMatchProviderProps) {
   const tooltips = useTrainingTooltips();
@@ -92,7 +95,7 @@ export function TrainingMatchProvider({
 
   // Use the real category catalog and artwork. The pool is no longer shuffled:
   // the tutorial scripts the displayed positions, not fake category content.
-  const banCategories = useMemo(() => {
+  const freshCategories = useMemo(() => {
     if (banCategoriesOverride) {
       return banCategoriesOverride.slice(0, BAN_CATEGORY_COUNT);
     }
@@ -109,6 +112,10 @@ export function TrainingMatchProvider({
     if (items.length === 0) return [];
     return items.slice(0, BAN_CATEGORY_COUNT);
   }, [banCategoriesOverride, banCategoriesFallback, categoriesData, categoriesError]);
+  // While they load again (another language), or when that fails, the match goes on with the categories and questions it has.
+  const [lastCategories, setLastCategories] = useState(freshCategories);
+  if (freshCategories.length >= BAN_CATEGORY_COUNT && freshCategories !== lastCategories) setLastCategories(freshCategories);
+  const banCategories = freshCategories.length >= BAN_CATEGORY_COUNT || lastCategories.length < BAN_CATEGORY_COUNT ? freshCategories : lastCategories;
 
   // In ranked, both bans leave one category. Preload the two scripted
   // survivors and use their real published MCQs for the corresponding halves.
@@ -138,18 +145,21 @@ export function TrainingMatchProvider({
     locale,
   );
 
-  const categoryQuestionPool = useMemo(() => buildTrainingCategoryQuestionPool({
+  const freshPool = useMemo(() => buildTrainingCategoryQuestionPool({
     firstHalfCategory,
     secondHalfCategory,
     firstHalfQuestions: firstHalfQuery.data?.items ?? [],
     secondHalfQuestions: secondHalfQuery.data?.items ?? [],
   }), [firstHalfCategory, firstHalfQuery.data?.items, secondHalfCategory, secondHalfQuery.data?.items]);
+  const [lastPool, setLastPool] = useState(freshPool);
+  if (freshPool && freshPool !== lastPool) setLastPool(freshPool);
+  const categoryQuestionPool = freshPool ?? lastPool;
   const usingCategoryQuestions = !questionsOverride && categoryQuestionPool !== null;
   const questionsReady = questionsOverride
     ? questionsOverride.length >= QUESTIONS_PER_HALF * 2
     : usingCategoryQuestions;
   const matchQuestions = questionsOverride ?? categoryQuestionPool?.matchQuestions;
-  const penaltyQuestions = categoryQuestionPool?.penaltyQuestions ?? TRAINING_PENALTY_QUESTIONS;
+  const penaltyQuestions = penaltyQuestionsOverride ?? categoryQuestionPool?.penaltyQuestions ?? TRAINING_PENALTY_QUESTIONS;
 
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadingTimedOut, setLoadingTimedOut] = useState(false);

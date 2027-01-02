@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { WordDailyLeaderboardRows } from "./WordDailyLeaderboardRows";
 import { toEntry } from "./wordBoardEntry";
 import { useAuthStore } from "@/stores/auth.store";
-import { wordDailyCopy } from "../copy";
+import { asWordLocale, wordDailyCopy } from "../copy";
+import { smallTableLine, tableCountry } from "./countryTable";
 import { DailySignIn } from "./WordDailySignIn";
 import type { WordDailyGame } from "./wordDaily.games";
 import type { WordBoard, WordBoardRow } from "./wordDaily.api";
@@ -21,15 +22,14 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
   formatPoints?: (row: WordBoardRow) => string;
 }) {
   const c = wordDailyCopy(locale).board;
-  // Follows the Argentine day while the page stays open, unless a specific day is asked for.
+  // Follows the Argentine day while the page stays open.
   const [today, setToday] = useState(() => releaseDay());
   useEffect(() => {
-    if (day) return;
     const check = () => setToday(releaseDay());
     const timer = window.setInterval(check, 60_000);
     window.addEventListener("focus", check);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", check); };
-  }, [day]);
+  }, []);
   // An open calendar may have no board today: the server picks the newest seeded day ("" asks it), keyed by today.
   const open = game.calendar.publishedDays === "open" && !day;
   const boardDay = day ?? (open ? (today >= game.calendar.contentStart ? "" : null) : latestDay(game.calendar, today));
@@ -64,25 +64,29 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
     return () => window.clearTimeout(t);
   }, [stale, today, nudge]);
   // An older board nobody is on (nothing stored for today) says nothing about today.
-  if (board === null || boardDay === null || (!day && board && board.day < today && board.top.length === 0)) return null;
+  if (board === null || boardDay === null || (board && board.day < today && board.top.length === 0 && board.players === 0)) return null;
   const shownDay = board?.day ?? boardDay;
   const entries = board?.top.slice(0, limit).map((row) => toEntry(row, myId, formatPoints)) ?? [];
   const meOutside = board?.me && !entries.some((entry) => entry.isCurrentUser) ? toEntry(board.me, myId, formatPoints) : null;
-  const heading = day ? c.title : boardHeading(c.title, board?.day, today, locale);
+  const country = board ? tableCountry(board, asWordLocale(locale)) : "";
+  const small = board ? smallTableLine(board, asWordLocale(locale), { count: c.players, empty: c.empty }) : null;
+  const heading = boardHeading(c.title, board?.day ?? day, today, locale);
   return (
     <section aria-label={heading} className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">{heading} {shownDay && <span className="text-white/70">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
-        {board && board.players > 0 && <span className="text-xs text-white/70">{c.players(board.players)}</span>}
+        <h2 className="text-lg font-bold">{heading} {shownDay && <span dir="ltr" className="inline-block text-white/70">#{puzzleNumber(game.calendar, shownDay)}</span>}</h2>
+        {board && board.players > 0 && !small && <span className="text-xs text-white/70">{country && `${country} · `}{c.players(board.players)}</span>}
       </div>
       {board === undefined ? (
         <div className="h-64 animate-pulse rounded-2xl bg-line/30" />
+      ) : small ? (
+        <p data-daily-small className="rounded-2xl bg-line/30 px-4 py-4 text-center text-sm font-bold">{small}</p>
       ) : entries.length === 0 ? (
         <p className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">{c.empty}</p>
       ) : (
         <WordDailyLeaderboardRows entries={meOutside ? [...entries, meOutside] : entries} currentUserId={myId} pointsLabel={pointsLabel ?? wordDailyCopy(locale).points} compact />
       )}
-      {pointsHint && entries.length > 0 && <p className="mt-2 text-xs text-white/70">{pointsHint}</p>}
+      {pointsHint && !small && entries.length > 0 && <p className="mt-2 text-xs text-white/70">{pointsHint}</p>}
       {authStatus !== "authenticated" && authStatus !== "loading" && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
           <p className="text-sm font-semibold text-white">{c.join}</p>

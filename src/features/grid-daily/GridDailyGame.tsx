@@ -20,6 +20,7 @@ import type { FootballGridCommandResultPayload, FootballGridState } from "@/lib/
 import { useAuthStore } from "@/stores/auth.store";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
 import { cn } from "@/lib/utils";
+import { smallTableLine, tableCountry } from "@/features/wordgames/daily/countryTable";
 import { gridDailyApi, type GridDailyBoard, type GridDailyRun } from "./gridDaily.api";
 import { fillDaily, GRID_DAILY_COPY } from "./gridDaily.copy";
 import { boardHeading, TodayMissingNote } from "@/features/wordgames/daily/TodayMissingNote";
@@ -39,7 +40,7 @@ const rowTime = (speed: number): string => { const seconds = elapsedFromSpeed(sp
 type Feedback = FootballGridCommandResultPayload["outcome"] | undefined;
 /** The last name a square refused, which the player may report as right ("Think this is right?"). */
 type Refusal = { cellIndex: number; text: string; status: "idle" | "sending" | "sent" | "failed" };
-type Load = { kind: "loading" } | { kind: "unavailable" } | { kind: "signin" } | { kind: "ready"; day: string; run: GridDailyRun; /** The server has begun a day it holds no board for. */ todayMissing: boolean };
+type Load = { kind: "loading" } | { kind: "unavailable" } | { kind: "signin" } | { /** A shared link's day cannot be played any more, or not yet. */ kind: "gone" } | { kind: "ready"; day: string; run: GridDailyRun; /** The server has begun a day it holds no board for. */ todayMissing: boolean };
 
 function boardState(run: GridDailyRun, locale: Locale): FootballGridState | null {
   if (!run.board) return null;
@@ -86,7 +87,12 @@ function useElapsed(startedAt: number | null, finishedAt: number | null, clockOf
   return Math.max(0, (finishedAt ?? now + clockOffsetMs) - startedAt);
 }
 
-export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, tier }: { locale: Locale; initialDay?: string | null; onExit: () => void; /** The dev page's board in place of the server. */ api?: typeof gridDailyApi; tier?: StageTierChoice }) {
+/** The day's page, on the board it was played on. */
+const linkTo = (day: string, country: string) => `/daily-grid?dia=${day}&c=${country}`;
+/** The player asks for today's own: a reload, or the address opened in another browser, is for that one too. */
+const leaveLink = () => window.history.replaceState(window.history.state, "", window.location.pathname);
+
+export function GridDailyGame({ locale, initialDay, initialCountry, onExit, api = gridDailyApi, tier }: { locale: Locale; initialDay?: string | null; /** Whose board a shared link opens. */ initialCountry?: string | null; onExit: () => void; /** The dev page's board in place of the server. */ api?: typeof gridDailyApi; tier?: StageTierChoice }) {
   const tierLabelOf = useTierLabel();
   const copy = GRID_DAILY_COPY[locale];
   const gridCopy = FOOTBALL_GRID_COPY[locale];
@@ -129,6 +135,14 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   /** Changes with every (re)load: an answer to an earlier load, or for another day, is dropped. */
   const generation = useRef(0);
 
+  /** What a shared link names, until the player asks for today's own instead. */
+  const [ownDay, setOwnDay] = useState(false);
+  /** They signed in to play today's: the page stays the same one, and the friend's day it was opened with is no longer asked for. */
+  const [forToday, setForToday] = useState(false);
+  const plain = ownDay || (forToday && member);
+  const named = plain ? null : initialDay;
+  const exact = useMemo(() => (!plain && initialDay && initialCountry ? { day: initialDay, country: initialCountry } : null), [plain, initialDay, initialCountry]);
+
   const open = useCallback(async () => {
     const mine = ++generation.current;
     setLoad({ kind: "loading" });
@@ -143,10 +157,24 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
     setSettling(false);
     setRepeatTried(false);
     refusedKeys.current = new Map();
+    if (exact) {
+      // Exactly the day and the board of the link: no list of days is asked, which can be some minutes old, and no other day is opened.
+      try {
+        const run = await api.start(exact.day, locale, exact.country);
+        if (mine !== generation.current) return;
+        clockOffset.current = run.serverNow - Date.now();
+        setLoad({ kind: "ready", day: exact.day, run, todayMissing: false });
+      } catch (error) {
+        if (mine !== generation.current) return;
+        const refused = error instanceof DailyGameApiError && error.message === "sign_in_for_today";
+        setLoad({ kind: refused ? "signin" : error instanceof DailyGameApiError && error.status === 404 ? "gone" : "unavailable" });
+      }
+      return;
+    }
     try {
       const { days } = await api.boards(locale);
       const candidates = candidateDays(days, member, releaseDay());
-      const wanted = initialDay && days[initialDay] ? [initialDay, ...candidates.filter((day) => day !== initialDay)] : candidates;
+      const wanted = named && days[named] ? [named, ...candidates.filter((day) => day !== named)] : candidates;
       let refused = false;
       for (const day of wanted) {
         try {
@@ -161,6 +189,8 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
           // A guest is refused the day still open on the server's clock: the next candidate is an older day.
           if (!(error instanceof DailyGameApiError && error.message === "sign_in_for_today")) throw error;
           refused = true;
+          // The day a link names: they are told so, and no older one opens in its place.
+          if (day === named) break;
         }
       }
       // Every listed day is still open and this visitor is a guest: what they need is an account, not a retry.
@@ -168,7 +198,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });
     }
-  }, [api, initialDay, locale, member]);
+  }, [api, exact, named, locale, member]);
 
   useEffect(() => {
     if (authStatus === "loading") return;
@@ -178,21 +208,22 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   const run = load.kind === "ready" ? load.run : null;
   const day = load.kind === "ready" ? load.day : null;
   const done = run?.state.done ?? false;
+  const country = run?.country;
 
   useEffect(() => {
     if (!day || !done) return;
     let cancelled = false;
-    api.leaderboard(day, locale).then((data) => { if (!cancelled) setBoard({ day, data }); }, () => { if (!cancelled) setBoard({ day, data: null }); });
+    api.leaderboard(day, locale, country).then((data) => { if (!cancelled) setBoard({ day, data }); }, () => { if (!cancelled) setBoard({ day, data: null }); });
     return () => { cancelled = true; };
-  }, [api, boardAttempt, day, done, locale, myId]);
+  }, [api, boardAttempt, country, day, done, locale, myId]);
 
   // A finished grid left open overnight: when the player comes back to the tab on a new day, that day's grid loads.
   useEffect(() => {
-    if (!day || !done || !member || initialDay) return;
+    if (!day || !done || !member || named) return;
     const onVisible = () => { if (document.visibilityState === "visible" && releaseDay() > day) void open(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [day, done, initialDay, member, open]);
+  }, [day, done, member, named, open]);
 
   // The Kick off button is gone once the run has started, however that came about (the press, a lost answer
   // recovered, another tab): keyboard focus moves to the board that replaced it.
@@ -210,6 +241,9 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   // Rankings fetched for another day are never shown under this one.
   const boardEntry = loadedBoard && loadedBoard.day === day ? loadedBoard : null;
   const board = boardEntry?.data ?? null;
+  // A country's own table: its name stands on it, and with few people it is one line instead of an almost empty list.
+  const ofCountry = board ? tableCountry(board, locale) : "";
+  const small = board && smallTableLine(board, locale, { count: (n) => fillDaily(copy.players, { n }), empty: copy.empty });
   const boardFailed = boardEntry !== null && boardEntry.data === null;
   const elapsed = useElapsed(run?.state.startedAt ?? null, run?.state.finishedAt ?? null, clockOffset.current);
   const state = useMemo(() => {
@@ -236,7 +270,9 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
     setAnswer("");
     setFeedback(undefined);
     try {
-      const fresh = await api.start(load.day, locale);
+      // The board on screen, should the server not find this run any more; else the one the link names.
+      const board = load.run.country ?? exact?.country;
+      const fresh = await api.start(load.day, locale, ...(board ? [board] : []));
       return apply(fresh, mine) ? fresh : null;
     } catch {
       if (mine === generation.current) setLoad({ kind: "unavailable" });
@@ -363,7 +399,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
       score: run.state.score,
       time: formatClock(elapsed),
       grid: shareGrid(run.state.cells),
-      url: `${window.location.origin}/daily-grid`,
+      url: `${window.location.origin}${country ? linkTo(day, country) : "/daily-grid"}`,
     });
     try {
       if (navigator.share) await navigator.share({ text });
@@ -373,10 +409,11 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
 
   // The pieces both looks share: the plain page, and the goal wall with them under it.
   const missingNote = load.kind === "ready" && load.todayMissing ? <TodayMissingNote locale={locale} day={day} className="mt-4" /> : null;
+  // A guest is on a day that is over, a friend's too: signing in is for today's.
   const guestNote = member ? null : (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
       <p className="min-w-0 flex-1 text-sm font-semibold text-white">{copy.guestNote}</p>
-      <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
+      <button type="button" onClick={() => { setForToday(true); leaveLink(); rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-10 shrink-0 rounded-xl bg-brand-yellow px-4 text-xs font-black text-black">{copy.signIn}</button>
     </div>
   );
   const kickOffPanel = (
@@ -392,8 +429,8 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
   const stageHeader = (n: number, under: ReactNode) => (
     <div className="mx-auto w-full max-w-[28rem] px-3 pt-2">
       <div className="relative flex min-h-10 items-center justify-center px-12 text-center">
-        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/70 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
-        <h1 className="font-poppins text-lg font-black leading-tight">{copy.title} <span className="text-white/70">#{n}</span></h1>
+        <button type="button" onClick={onExit} aria-label={copy.back} className="absolute start-0 top-0 grid size-10 place-items-center rounded-full bg-surface-card/90 text-white/70 transition-colors hover:text-white"><X className="size-5" aria-hidden="true" /></button>
+        <h1 className="font-poppins text-lg font-black leading-tight">{copy.title} <span dir="ltr" className="inline-block text-white/70">#{n}</span></h1>
       </div>
       {under}
     </div>
@@ -406,7 +443,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
           <header className="text-center">
             <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
-            <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span className="text-white/50">#{puzzleNumber(day)}</span></h1>
+            <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span dir="ltr" className="inline-block text-white/50">#{puzzleNumber(day)}</span></h1>
             <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/70">{copy.subtitle}</p>
           </header>
           {missingNote}
@@ -434,7 +471,13 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         ) : load.kind === "signin" ? (
           <>
             <p className="max-w-xs text-sm font-semibold text-white/70">{copy.signInToday}</p>
-            <button type="button" onClick={() => { rememberPostAuthRedirect("/daily-grid"); openAuthPrompt(); }} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-black">{copy.signIn}</button>
+            <button type="button" onClick={() => { rememberPostAuthRedirect(exact ? linkTo(exact.day, exact.country) : "/daily-grid"); openAuthPrompt(); }} className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-black">{copy.signIn}</button>
+            <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
+          </>
+        ) : load.kind === "gone" ? (
+          <>
+            <p className="max-w-xs text-sm font-semibold text-white/70">{copy.linkGone}</p>
+            <button type="button" onClick={() => { leaveLink(); setOwnDay(true); }} data-daily-action="own-day" className="h-12 rounded-2xl bg-brand-yellow px-8 text-sm font-black text-play-ink">{copy.playToday}</button>
             <button type="button" onClick={onExit} className="text-sm font-bold text-white/70 underline underline-offset-4">{copy.back}</button>
           </>
         ) : (
@@ -549,7 +592,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
     <section className="mt-6" aria-label={copy.leaderboard} data-daily-leaderboard>
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-black">{boardHeading(copy.leaderboard, day, releaseDay(), locale)}</h2>
-        {board && board.players > 0 && <span className="text-xs text-white/70">{fillDaily(copy.players, { n: board.players })}</span>}
+        {board && board.players > 0 && !small && <span className="text-xs text-white/70">{ofCountry && `${ofCountry} · `}{fillDaily(copy.players, { n: board.players })}</span>}
       </div>
       {boardFailed ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-line/30 px-4 py-6 text-center">
@@ -559,6 +602,8 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         </div>
       ) : !board ? (
         <div className="h-40 animate-pulse rounded-2xl bg-line/30" />
+      ) : small ? (
+        <p data-daily-small className="rounded-2xl bg-line/30 px-4 py-4 text-center text-sm font-bold">{small}</p>
       ) : board.top.length === 0 ? (
         <p className="rounded-2xl bg-line/30 px-4 py-6 text-center text-sm text-white/70">{copy.empty}</p>
       ) : (
@@ -593,7 +638,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
         foot={
           <div className="font-poppins" data-daily-grid={intro ? "intro" : done ? "done" : "play"}>
             {intro ? <><p className="text-center text-sm text-white/70">{copy.subtitle}</p>{missingNote}{guestNote}{kickOffPanel}</>
-              : done ? !settling && <>{missingNote}{result}{reportRow}{rankings}<GridRulesPanel board={state.board} locale={locale} /></>
+              : done ? !settling && <>{missingNote}{result}{guestNote}{reportRow}{rankings}<GridRulesPanel board={state.board} locale={locale} /></>
               : <>{play}<GridRulesPanel board={state.board} locale={locale} /></>}
           </div>
         }
@@ -605,7 +650,7 @@ export function GridDailyGame({ locale, initialDay, onExit, api = gridDailyApi, 
       <div className="mx-auto flex w-full max-w-[26rem] flex-col font-poppins sm:max-w-[28rem]">
         <header className="text-center">
           <p className="text-xs font-black text-white/50">{gridCopy.title}</p>
-          <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span className="text-white/50">#{puzzleNumber(day)}</span></h1>
+          <h1 className="mt-1 text-3xl font-black leading-tight">{copy.title} <span dir="ltr" className="inline-block text-white/50">#{puzzleNumber(day)}</span></h1>
           {!done && <p className="mx-auto mt-1.5 max-w-xs text-sm text-white/70">{copy.subtitle}</p>}
         </header>
         {missingNote}

@@ -21,7 +21,7 @@ import { StatSniperGame } from "@/features/daily/StatSniperGame";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FixedLocaleProvider } from "@/contexts/LocaleContext";
-import { buildDemoDailySession } from "@/features/demos/data/demoDailySessions";
+import { PracticeSet } from "@/features/demos/PracticeSet";
 import type { StatSniperLeaderboard as StatSniperLeaderboardData, StatSniperSession } from "@/lib/domain/dailyChallenge";
 import { SEASON_3_ENABLED } from "@/lib/config";
 import { AproximadoSim, type SimConfig } from "./AproximadoSim";
@@ -246,7 +246,7 @@ function roomScreens(n: number): Scenario<never>[] {
   ];
 }
 
-const soloSession = (locale: string) => buildDemoDailySession("statSniper", locale as never) as StatSniperSession;
+const soloSession = (locale: string) => import("@/features/demos/data/demoDailySessions").then((m) => m.loadDemoDailySession("statSniper", locale as never)) as Promise<StatSniperSession>;
 const APROXIMADO_SOLO: Scenario<never>[] = [
   scenario<null>({
     id: "daily", name: "Today's daily (sliders, current game)", note: "The live Stat Sniper daily, demo session: what solo players get today",
@@ -254,7 +254,7 @@ const APROXIMADO_SOLO: Scenario<never>[] = [
     // practice: no member completion modal (it needs app providers the preview leaves out); the language follows the preview.
     render: (_d, ctx) => (
       <FixedLocaleProvider locale={ctx.locale}>
-        <StatSniperGame key={ctx.locale} session={soloSession(ctx.locale)} demo practice onBack={() => ctx.log("onBack")} onComplete={(score) => ctx.log("onComplete", score)} />
+        <PracticeSet id={ctx.locale} load={() => soloSession(ctx.locale)} onExit={() => ctx.log("onBack")}>{(session) => <StatSniperGame key={ctx.locale} session={session} demo practice onBack={() => ctx.log("onBack")} onComplete={(score) => ctx.log("onComplete", score)} />}</PracticeSet>
       </FixedLocaleProvider>
     ),
   }),
@@ -266,7 +266,7 @@ const APROXIMADO_SOLO: Scenario<never>[] = [
         {/* The board highlights the signed-in player's row, so it reads the player context (which queries). */}
         <QueryClientProvider client={playgroundQueryClient}>
           <PlayerProvider>
-            <StatSniperGame key={ctx.locale} session={soloSession(ctx.locale)} practice leaderboardFetcher={fixtureStatSniperBoard} onBack={() => ctx.log("onBack")} onComplete={(score) => ctx.log("onComplete", score)} />
+            <PracticeSet id={ctx.locale} load={() => soloSession(ctx.locale)} onExit={() => ctx.log("onBack")}>{(session) => <StatSniperGame key={ctx.locale} session={session} practice leaderboardFetcher={fixtureStatSniperBoard} onBack={() => ctx.log("onBack")} onComplete={(score) => ctx.log("onComplete", score)} />}</PracticeSet>
           </PlayerProvider>
         </QueryClientProvider>
       </FixedLocaleProvider>

@@ -16,13 +16,14 @@ vi.mock("@/lib/queries/store.queries", async (importOriginal) => ({ ...(await im
 const report = vi.hoisted(() => vi.fn<(path: string, method: string, body: unknown) => Promise<null>>(async () => null));
 vi.mock("@/lib/repositories/dailyGameApi", () => ({ createDailyGameCall: () => report }));
 const { SquadSpinPractice } = await import("../SquadSpinPractice");
+await import("@/features/coin-samples/data/sampleSquadSpin");
 const { SquadSpinLive } = await import("../SquadSpinLive");
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
 
 describe("Squad Spin relaxed practice", () => {
   it("plays on practice coins with no answer clock and never calls the live API", async () => {
     render(<SquadSpinPractice onExit={vi.fn()} />, { wrapper });
-    expect(screen.getByText("Relaxed practice · no timer")).toBeTruthy();
+    expect(await screen.findByText("Relaxed practice · no timer")).toBeTruthy();
     expect(screen.queryByText("Relaxed practice")).toBeNull(); // no nested practice entry inside practice
     const stakeButton = screen.getByText(/Stake 100/i).closest("button") as HTMLButtonElement;
     await waitFor(() => expect(stakeButton.disabled).toBe(false)); // the resume check has settled

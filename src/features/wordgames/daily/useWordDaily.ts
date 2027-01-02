@@ -59,14 +59,16 @@ export function replacesShown<State extends WordRunStateBase>(current: WordRun<S
  * call at a time. A run is only ever shown for the player and board it belongs to; only a newer version of it replaces
  * what is shown; a lost answer or a stale version is re-synced from the server, never blindly resent.
  */
-export function useWordDaily<State extends WordRunStateBase, Result extends string>({ api, calendar, locale, initialDay, onDay, onEvent, onResult, onAnswerNotSaved, resendStaleAnswers = false, resendLostAnswers = false, resumesOnScreen }: {
+export function useWordDaily<State extends WordRunStateBase, Result extends string>({ api, calendar, locale, initialDay, initialCountry, onDay, onEvent, onResult, onAnswerNotSaved, resendStaleAnswers = false, resendLostAnswers = false, resumesOnScreen }: {
   api: WordDailyApi<State, Result>;
   calendar: WordDailyCalendar;
   locale: string;
   /** A past day from the archive link (?dia=); ignored when it isn't playable. */
   initialDay?: string | null;
-  /** `newest`: the day is the one a visit without a chosen day opens. */
-  onDay?: (day: string, newest: boolean) => void;
+  /** Whose day the link names (?c=): only for `initialDay`, and only until a run of it is begun. */
+  initialCountry?: string | null;
+  /** `newest`: the day is the one a visit without a chosen day opens. `unplayed`: whose day the link names, until a run of it is begun. */
+  onDay?: (day: string, newest: boolean, unplayed?: string) => void;
   onEvent?: (event: "start" | "complete" | "replay", detail?: { score?: number }) => void;
   /** After a judged answer: the state before and after, the verdict and what was typed. */
   onResult?: (result: Result, next: State, typed: string) => void;
@@ -113,17 +115,28 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   /** Today has no stored board: the screens say so, and nobody is invited to sign in "to play today". */
   const todayMissing = isTodayMissing(versions, indexDay, today, calendar.contentStart);
   const guestOnPastBoard = owner === "guest" && !todayMissing && day !== null && isClosedDay(day, today);
+  /** A guest came by a link to the day that is still open: they are told so and asked to sign in, and no older day opens in its place unless they choose one. Also while it is not known yet who it is. */
+  const linkLocked = pastOnly && chosenDay !== null && chosenDay === initialDay && days.includes(chosenDay) && !isClosedDay(chosenDay, today);
   const contentVersion = day && versions ? versions[day] : undefined;
 
   const [entry, setEntry] = useState<{ owner: string; day: string; run: WordRun<State> } | null>(null);
   const run = entry && entry.owner === owner && entry.day === day ? entry.run : null;
   const state = run?.state ?? null;
+  /** The player and day a run was seen of: a screen that loses it (the session ended) does not make the day unplayed again. */
+  const [begun, setBegun] = useState<ReadonlySet<string>>(new Set());
+  if (run && !begun.has(`${owner}:${day}`)) setBegun(new Set([...begun, `${owner}:${day}`]));
   const [view, setView] = useState<WordDailyView>("intro");
   const auto = useAutoStart(day, { linkedDay: initialDay, onFirstScreen: view === "intro" });
   /** The player and board whose server copy (or the lack of one) has been read. */
   const [readKey, setReadKey] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<WordDailyNotice | null>(null);
+  /**
+   * A friend's day that is not there (any more) is not swapped for the player's own without a word: nothing of that one is read or
+   * shown, and the address keeps the link, until the player asks for it.
+   */
+  const swapped = !linkLocked && !!initialDay && !!initialCountry && chosenDay === initialDay && day !== initialDay;
+  const startsItself = auto.due && !swapped && view === "intro" && !notice;
   const [boardRefresh, setBoardRefresh] = useState(0);
   /** The server's clock sampled with each response, against the monotonic clock: countdowns ignore device-clock jumps. */
   const [firstClock] = useState<ServerClock>(() => ({ serverMs: Date.now(), perfMs: performance.now() }));
@@ -142,6 +155,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const lostAnswerRef = useRef<{ owner: string; day: string; runId: string; version: number; resend?: () => void; missed?: (fresh: WordRun<State>) => void } | null>(null);
   const startedRef = useRef(false);
   const currentRef = useRef({ owner, day });
+  const linkedCountry = (d: string): [string?] => (initialCountry && d === initialDay ? [initialCountry] : []);
   const handlers = useRef({ onDay, onEvent, onResult, onAnswerNotSaved });
   useEffect(() => { handlers.current = { onDay, onEvent, onResult, onAnswerNotSaved }; });
   useEffect(() => {
@@ -171,12 +185,17 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   useEffect(() => {
     let cancelled = false;
     // After a correction or a new Argentine day the cached index is stale.
-    api.boards(boardsAttempt > 0 || today !== firstTodayRef.current)
+    const fresh = boardsAttempt > 0 || today !== firstTodayRef.current;
+    // A list some minutes old may not hold the day a friend just sent: asked once more, past every cache, before another day
+    // opens. That one failing is a list that could not be read: the link stays, and the player can try again.
+    const lacksLinked = (d: { days?: Record<string, number> }) => !fresh && !!initialDay && !(initialDay in (d.days ?? {})) && playableDays(calendar, today).includes(initialDay);
+    api.boards(fresh)
+      .then((data) => (lacksLinked(data) ? api.boards(true) : data))
       .then((data) => { if (!cancelled) { boardsLoadedRef.current = true; boardsStaleRef.current = false; setVersions(data.days ?? {}); setIndexDay(today); } })
       // Only a first load that fails is an error screen; a refresh that fails keeps what was loaded and is tried again.
       .catch(() => { if (!cancelled) { boardsStaleRef.current = boardsLoadedRef.current; setVersions((loaded) => loaded ?? null); } });
     return () => { cancelled = true; };
-  }, [api, boardsAttempt, today]);
+  }, [api, boardsAttempt, calendar, initialDay, today]);
 
   /** Copies taken so far: a background read (`seen`: the count when it was sent) that another copy of the same version overtook may be the older one, and is dropped. */
   const acceptedRef = useRef(0);
@@ -211,7 +230,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const closeReadPendingRef = useRef(false);
   const [closeReadAttempt, setCloseReadAttempt] = useState(0);
   useEffect(() => {
-    if (!authReady || !day || contentVersion === undefined) return;
+    // Who came by a link to today is told to sign in: an older day of theirs, its clock running or not, comes up only when they choose it.
+    if (!authReady || !day || contentVersion === undefined || linkLocked || swapped) return;
     let cancelled = false;
     const read = () => { if (!cancelled) setReadKey(`${owner}:${day}`); };
     if (owner === "guest" && !(api.practice ?? { peekGuestToken }).peekGuestToken()) {
@@ -227,6 +247,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
         if (raisedAfterFinish(before, data.state)) setBoardRefresh((n) => n + 1);
         setEntry({ owner, day, run: data });
         if (data.state.done) {
+          // A friend's link to today that was played before: the result gives way to the next day's board like any other.
+          if (day === initialDay) pin();
           setView((v) => (v === "intro" ? "end" : v));
         } else if (data.state.open || resumesOnScreen?.(data.state)) {
           // A clock that is already running (a reload in the middle of a pair) is never kept behind another screen,
@@ -242,7 +264,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     return () => { cancelled = true; };
     // accept only reads and writes refs (and the clock state): it must not re-run this read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, authReady, closeReadAttempt, contentVersion, day, dayClosed, locale, owner]);
+  }, [api, authReady, closeReadAttempt, contentVersion, day, dayClosed, linkLocked, locale, owner, swapped]);
 
   const newestOpenable = openableDays[0] ?? null;
   const spendAutoRef = useRef(auto.spend);
@@ -270,7 +292,9 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     spendAutoRef.current();
     setView("intro");
   }, [day, finished, newestOpenable, owner, returnedOn]);
-  useEffect(() => { if (day) handlers.current.onDay?.(day, day === newestOpenable); }, [day, newestOpenable]);
+  // The address keeps the link until its day is open to them: a reload asks the same again.
+  const unplayed = (day && !begun.has(`${owner}:${day}`) && linkedCountry(day)[0]) || undefined;
+  useEffect(() => { if (day && !linkLocked && !swapped) handlers.current.onDay?.(day, day === newestOpenable, unplayed); }, [day, linkLocked, newestOpenable, swapped, unplayed]);
 
   /** `o`/`d`: the player and board the call was made for (a closure from an older render must not re-label it). */
   const apply = (next: WordRun<State>, o: string, d: string, result?: Result, typed?: string, quiet?: { seen: number }) => {
@@ -321,6 +345,8 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
       setNotice("maintenance");
     } else if (code === "content_changed") {
       setEntry(null);
+      // Their run is gone with the old content: the friend's link counts again.
+      setBegun((seen) => new Set([...seen].filter((key) => key !== `${owner}:${d}`)));
       setView("intro");
       setNotice("restarted");
       setVersions(undefined);
@@ -356,7 +382,7 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const readBack = async (o: string, d: string): Promise<"shown" | "behind" | false> => {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        const current = await api.start(d, contentVersion, locale, RESYNC_TIMEOUT_MS);
+        const current = await api.start(d, contentVersion, locale, RESYNC_TIMEOUT_MS, ...linkedCountry(d));
         if (!stillCurrent(o, d)) return false;
         needsRecoveryRef.current = false;
         apply(current, o, d);
@@ -410,10 +436,14 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   const catchUp = () => {
     if (document.visibilityState === "visible" && finishedRef.current) setReturnedOn(releaseDay());
     if (document.visibilityState === "visible") retryCloseRead();
+    // The board is about to open by itself, which reads the run too: the two must not get in each other's way.
+    if (autoDueRef.current) return;
     if (document.visibilityState !== "visible" || inFlightRef.current || !runRef.current || runRef.current.state.done) return;
     const { owner: o, day: d } = currentRef.current;
     if (d) syncThenResend(o, d);
   };
+  const autoDueRef = useRef(false);
+  useEffect(() => { autoDueRef.current = startsItself && !linkLocked && (!todayMissing || auto.chosen); });
   const catchUpRef = useRef(catchUp);
   useEffect(() => { catchUpRef.current = catchUp; });
   useEffect(() => {
@@ -523,14 +553,14 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
     if (runRef.current?.state.done && stillCurrent(owner, day)) { setView("end"); return null; }
     // Pinned: midnight in Buenos Aires (or a device clock change) must not swap the board under a run in progress.
     pin();
-    const fresh = await act("start", () => api.start(day, contentVersion, locale), undefined, false);
+    const fresh = await act("start", () => api.start(day, contentVersion, locale, undefined, ...linkedCountry(day)), undefined, false);
     if (!fresh || !stillCurrent(owner, day)) return null;
     if (!fresh.state.done && !startedRef.current) { startedRef.current = true; handlers.current.onEvent?.("start"); }
     setView(fresh.state.done ? "end" : "play");
     return fresh;
     // act closes over this render's owner/day/contentVersion and pin over the newest day, all listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, contentVersion, day, locale, newestOpenable, owner]);
+  }, [api, contentVersion, day, initialCountry, initialDay, locale, newestOpenable, owner]);
 
   const openDay = (target: string) => {
     playedAsNewestRef.current = target === newestOpenable ? target : null;
@@ -541,11 +571,11 @@ export function useWordDaily<State extends WordRunStateBase, Result extends stri
   };
 
   return {
-    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, todayMissing,
+    today, day, days: openableDays, versions, authReady, owner, guestLockedOut, guestOnPastBoard, linkLocked, linkGone: swapped && versions != null, todayMissing,
     run, state, view, setView, pending, notice, clock, boardRefresh,
     play, openDay,
     /** `due`: the board starts by itself; `ready`: what the server holds for it is known, so it may start now. */
-    autoStart: { due: auto.due && view === "intro" && !notice, ready: readKey === `${owner}:${day}` && !pending, chosen: auto.chosen, listDay: auto.chosen ? null : indexDay, spend: auto.spend },
+    autoStart: { due: startsItself, ready: readKey === `${owner}:${day}` && !pending, chosen: auto.chosen, listDay: auto.chosen ? null : indexDay, spend: auto.spend },
     /** A server call is in flight (read at once, ahead of the `pending` render): a tap now would be dropped. */
     busy: () => inFlightRef.current,
     next: () => act("next", (r) => api.next(r, locale)),

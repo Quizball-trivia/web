@@ -8,6 +8,7 @@ import { wordDailyCopy } from "@/features/wordgames/copy";
 import { isClosedDay, isLiveDay, puzzleNumber } from "@/features/wordgames/daily/wordDaily.logic";
 import { poppins } from "@/features/wordgames/ui";
 import { useWordDaily } from "@/features/wordgames/daily/useWordDaily";
+import { useLinkedGame, useRunTable } from "@/features/wordgames/daily/useCountryDay";
 import { WordDailyLeaderboard, WordDailyScreen } from "@/features/wordgames/daily/WordDailyShell";
 import type { EngineEventDetail } from "@/lib/analytics/public-games.analytics";
 import { GameFeedbackSlot } from "@/features/feedback/GameFeedback";
@@ -18,8 +19,6 @@ import { SoloStage } from "@/features/wordgames/SoloStage";
 import { tenableStage } from "./tenable.cues";
 import { soloTowerView } from "./tenable.solo";
 import { TENABLE_CALENDAR, TenableEndView, TenablePlayView, tenableDailyGame } from "./TenableSolo";
-
-const loadBoard = (day: string, locale: string) => tenableDailyApi.leaderboard(day, locale);
 
 /** The way into a practice tower: an easier closed list, unranked for everyone (guests included). */
 function PracticeTower({ locale, busy, onOpen, className }: { locale: string; busy: boolean; onOpen: () => void; className?: string }) {
@@ -36,13 +35,15 @@ function PracticeTower({ locale, busy, onOpen, className }: { locale: string; bu
 }
 
 /** Football Tenable's solo daily on the server: the approved screens over the word-game daily kit. */
-export function TenableDaily({ locale, onExit, onEvent, initialDay, onDay }: {
-  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; onDay?: (day: string, newest: boolean) => void;
+export function TenableDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
+  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean, unplayed?: string) => void;
 }) {
-  const game = tenableDailyGame(locale);
+  const game = useLinkedGame(useMemo(() => tenableDailyGame(locale), [locale]), initialDay, initialCountry);
   const d = wordDailyCopy(locale);
-  const daily = useWordDaily<TenableServerRun, never>({ api: tenableDailyApi, calendar: TENABLE_CALENDAR, locale, initialDay, onDay, onEvent, resendStaleAnswers: true });
+  const daily = useWordDaily<TenableServerRun, never>({ api: tenableDailyApi, calendar: TENABLE_CALENDAR, locale, initialDay, initialCountry, onDay, onEvent, resendStaleAnswers: true });
   const { state, day } = daily;
+  const country = daily.run?.country;
+  const loadBoard = useRunTable(tenableDailyApi.leaderboard, country, day);
   const solo = useMemo(() => (state ? toSoloState(state, locale) : null), [state, locale]);
   const onStage = useMemo(() => (solo ? soloTowerView(solo) : null), [solo]);
   // The end sheet stays on the play screen until the player asks for the result (the last answer's moment).
@@ -87,10 +88,10 @@ export function TenableDaily({ locale, onExit, onEvent, initialDay, onDay }: {
   ) : null;
 
   const end = solo && day && state?.done ? (
-    <TenableEndView locale={locale} number={number} state={solo} guestOnPastBoard={daily.guestOnPastBoard}
+    <TenableEndView locale={locale} game={game} number={number} state={solo} country={country} guestOnPastBoard={daily.guestOnPastBoard}
       leaderboard={<>
         <GameFeedbackSlot className="mt-6" game="tenable" title={tenableCopy(locale).title} locale={locale} send={(answer) => sendTenableFeedback("solo", answer, locale)} />
-        <WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={isLiveDay(TENABLE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />
+        <WordDailyLeaderboard game={game} locale={locale} load={loadBoard} day={country || isLiveDay(TENABLE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />
       </>}
       practice={practice?.("mt-6")}
       onArchive={() => daily.setView("archive")} onExit={onExit}

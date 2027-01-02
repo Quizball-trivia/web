@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({ status: "anonymous", trackCard: vi.fn(), track
 vi.mock("next/link", () => ({ default: ({ prefetch, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { prefetch?: boolean }) => <a {...props} data-prefetch={String(prefetch)} /> }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/es/juegos-de-futbol/jugador-en-comun" }));
 vi.mock("@/stores/auth.store", () => ({ useAuthStore: (selector: (s: { status: string }) => unknown) => selector(state) }));
-vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberPostAuthRedirect: state.remember }));
+vi.mock("@/lib/auth/postAuthRedirect", () => ({ rememberForSignIn: state.remember, pageWithLinkedDay: (path: string) => path }));
 vi.mock("@/lib/analytics/public-games.analytics", () => ({ trackGameCardClick: state.trackCard, trackGamesSignupClick: state.trackSignup }));
 
 import { SignInLink } from "../public/PublicLinks";

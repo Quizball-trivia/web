@@ -34,7 +34,8 @@ export function GuessTheGoalGuest({ locale, onExit, onEvent, onMember }: {
       guest: {
         onExit: () => handlers.current.onExit(),
         onEvent: (event) => handlers.current.onEvent?.(event),
-        signInHref: SIGN_IN_PATH,
+        // Said in the address: what an earlier game left to return to is not this one's.
+        signInHref: `${SIGN_IN_PATH}&next=${encodeURIComponent('/guess-the-goal')}`,
       },
     }),
     [locale]
