@@ -24,28 +24,30 @@ describe("which version a player saw", () => {
   beforeEach(() => { vi.resetModules(); vi.useFakeTimers(); trackEvent.mockClear(); window.sessionStorage.clear(); document.body.innerHTML = ""; });
   afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-  it("says 3D only once the scene has drawn, and the same thing once a day", async () => {
-    vi.setSystemTime(new Date(2027, 0, 2, 12));
+  it("says 3D only once the scene has drawn, once for every opening", async () => {
     card("Adreno (TM) 640");
-    const first = await play("auction");
-    expect(sent()).toEqual([]);
-    act(() => first.scenePainted(canvas()));
-    act(() => first.scenePainted(canvas()));
-    expect(reports()[0]).toMatchObject({ card: "adreno", earlier: false, drew: true });
+    for (const openings of [1, 2]) {
+      const game = await play("auction");
+      expect(sent()).toHaveLength(openings - 1);
+      act(() => game.scenePainted(canvas()));
+      act(() => game.scenePainted(canvas()));
+      expect(sent()).toHaveLength(openings);
+      game.screen.unmount();
+      document.body.innerHTML = "";
+      vi.advanceTimersByTime(5_000);
+    }
     expect(trackEvent.mock.calls[0][0]).toBe("graphics_view");
-    first.screen.unmount();
-    document.body.innerHTML = "";
-    vi.advanceTimersByTime(5_000);
-    const again = await play("auction");
-    act(() => again.scenePainted(canvas()));
-    expect(sent()).toEqual([["auction", "start", "3d", "ok"]]);
-    again.screen.unmount();
-    document.body.innerHTML = "";
-    vi.advanceTimersByTime(5_000);
-    vi.setSystemTime(new Date(2027, 0, 3, 12));
-    const tomorrow = await play("auction");
-    act(() => tomorrow.scenePainted(canvas()));
-    expect(sent()).toHaveLength(2);
+    expect(reports()[0]).toMatchObject({ game: "auction", phase: "start", shown: "3d", reason: "ok", card: "adreno", earlier: false, drew: true });
+    expect(reports()[1].view).not.toBe(reports()[0].view);
+  });
+
+  it("the darts board, then the stadium round it: one 3D game", async () => {
+    card("Apple GPU");
+    const game = await play("darts501");
+    act(() => game.scenePainted(canvas()));
+    act(() => game.scenePainted(canvas(), "high"));
+    act(() => game.scenePainted(canvas(), "medium"));
+    expect(reports().map((p) => [p.reason, p.quality])).toEqual([["ok", undefined], ["quality_changed", "medium"]]);
   });
 
   it.each([
@@ -128,8 +130,16 @@ describe("which version a player saw", () => {
     act(() => { document.dispatchEvent(new Event("visibilitychange")); vi.advanceTimersByTime(60_000); });
     expect(sent()).toEqual([]);
     look.mockReturnValue("visible");
+    // Back just before the time would be up: the wait starts with them.
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); vi.advanceTimersByTime(14_000); });
+    expect(sent()).toEqual([]);
     act(() => { document.dispatchEvent(new Event("visibilitychange")); game.scenePainted(canvas()); });
     expect(sent()).toEqual([["auction", "start", "3d", "ok"]]);
+    game.screen.unmount();
+    document.body.innerHTML = "";
+    await play("sky_shot");
+    act(() => { vi.advanceTimersByTime(15_100); });
+    expect(sent().at(-1)).toEqual(["sky_shot", "start", "waiting", "slow_load"]);
   });
 
   it("a scene that throws and is built again", async () => {
