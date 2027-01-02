@@ -5,7 +5,7 @@ import { useState } from "react";
 import { NextGame } from "@/features/browser-toys/NextGame";
 import { ToyPoster } from "@/features/browser-toys/ToyPoster";
 import { KEEPER_TOY } from "@/lib/seo/browser-toys";
-import { quizBonus } from "./bonus";
+import { quizBonus } from "@/features/browser-toys/bonus";
 import { KEEPER_TR } from "./keeperCopy";
 
 /** Fetched only when somebody presses Play. */

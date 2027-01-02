@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Play, X } from "lucide-react";
-import { trackGameComplete, trackGameExit, trackGameReplay, trackGameStart, trackGameView } from "@/lib/analytics/public-games.analytics";
+import { trackGameComplete, trackGameExit, trackGameReplay, trackGameStart, trackGameView, type SessionKind } from "@/lib/analytics/public-games.analytics";
 import { useAuthStore } from "@/stores/auth.store";
 import { ToyEvents, type ToyEvent } from "./toyEvents";
 import s from "./toyPoster.module.css";
@@ -19,22 +19,27 @@ function keepInside(event: KeyboardEvent, stage: HTMLElement | null): void {
   const first = stops[0], last = stops.at(-1), now = document.activeElement;
   if (!first || !last) { event.preventDefault(); return; }
   const inside = now instanceof HTMLElement && top.contains(now) && now !== top;
-  if (event.shiftKey ? !inside || now === first : !inside || now === last) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+  // A heading may have the focus without being a stop itself: what counts is whether a stop is left on its way.
+  const way = (to: HTMLElement) => (inside ? now.compareDocumentPosition(to) : 0);
+  const none = event.shiftKey ? !stops.some((one) => way(one) & Node.DOCUMENT_POSITION_PRECEDING) : !stops.some((one) => way(one) & Node.DOCUMENT_POSITION_FOLLOWING);
+  if (!inside || none) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
 }
 
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
 /** A small game on its public page: a picture with one button. A tap fills the screen with the game; Back or the cross returns to the page. */
-export function ToyPoster({ modeId, locale, art, play, note, close, bar, children }: {
+export function ToyPoster({ modeId, locale, art, play, note, close, bar, wide, children }: {
   modeId: string; locale: string; /** One picture: everything of the game itself is fetched on Play. */ art: string; play: string; note: string; close: string;
   /** A name: the cross gets a bar of its own above the game. Without it, it lies on the game. */
   bar?: string;
+  /** The game fills a wide screen too, so its bar does. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const round = useRef<{ id: string; at: number; over: boolean } | null>(null);
+  const round = useRef<{ id: string; at: number; over: boolean; kind: SessionKind } | null>(null);
   const access = useAuthStore((state) => (state.status === "authenticated" ? "member" : "guest"));
   const pending = useAuthStore((state) => state.status === "loading");
   const accessRef = useRef<"member" | "guest">(access);
@@ -50,11 +55,11 @@ export function ToyPoster({ modeId, locale, art, play, note, close, bar, childre
     if (event.type === "start") {
       const before = round.current;
       if (before?.over) trackGameReplay({ modeId, previousSessionId: before.id });
-      round.current = { id: newId(), at: Date.now(), over: false };
-      trackGameStart({ modeId, access: accessRef.current, sessionId: round.current.id, sessionKind: "full_game" });
+      round.current = { id: newId(), at: Date.now(), over: false, kind: event.kind ?? "full_game" };
+      trackGameStart({ modeId, access: accessRef.current, sessionId: round.current.id, sessionKind: round.current.kind });
     } else if (round.current && !round.current.over) {
       round.current.over = true;
-      trackGameComplete({ modeId, sessionId: round.current.id, sessionKind: "full_game", durationMs: Date.now() - round.current.at, score: event.score });
+      trackGameComplete({ modeId, sessionId: round.current.id, sessionKind: round.current.kind, durationMs: Date.now() - round.current.at, score: event.score });
     }
   }, [modeId]);
 
@@ -89,7 +94,7 @@ export function ToyPoster({ modeId, locale, art, play, note, close, bar, childre
       document.removeEventListener("keydown", key);
       root.style.overflow = scroll;
       const last = round.current;
-      if (last) trackGameExit({ modeId, sessionId: last.id, sessionKind: "full_game", stage: last.over ? "results" : "playing", durationMs: Date.now() - last.at });
+      if (last) trackGameExit({ modeId, sessionId: last.id, sessionKind: last.kind, stage: last.over ? "results" : "playing", durationMs: Date.now() - last.at });
       round.current = null;
       opener?.focus();
     };
@@ -106,7 +111,7 @@ export function ToyPoster({ modeId, locale, art, play, note, close, bar, childre
       {/* On the body: the site's bottom menu must not lie over the game. */}
       {open && createPortal(
         <div ref={stage} tabIndex={-1} className={s.stage} role="dialog" aria-modal="true" aria-label={bar ?? play} data-bar={bar ? "" : undefined}>
-          {bar && <div className={s.bar}><b>{bar}</b>{cross}</div>}
+          {bar && <div className={s.bar} data-wide={wide || undefined}><b>{bar}</b>{cross}</div>}
           <ToyEvents.Provider value={onEvent}>{children}</ToyEvents.Provider>
           {!bar && cross}
         </div>, document.body)}

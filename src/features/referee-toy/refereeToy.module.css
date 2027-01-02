@@ -1,0 +1,43 @@
+/* The whole screen, wide ones too: many play on a big screen at school. */
+.game { display: flex; flex-direction: column; width: 100%; height: var(--toy-height, 100dvh); color: var(--color-white); font-family: Poppins, system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.field { position: relative; isolation: isolate; overflow: hidden; flex: 1; min-height: 0; background: #051a32; touch-action: manipulation; }
+.canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.top { position: absolute; inset: 10px 12px auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top ol { display: flex; flex: 1; gap: 5px; max-width: 420px; }
+.top li { flex: 1; height: 9px; border-radius: 9px; background: #ffffff45; }
+.top [data-state="now"] { background: #fff; }
+.top [data-state="right"] { background: #7dff52; }
+.top [data-state="wrong"] { background: #ff5c60; }
+.mark { padding: 5px 12px; border-radius: 11px; background: #03101fd9; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.mark b { color: #ffe500; font-size: 1.125rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ask { position: absolute; inset-inline: 16px; top: 52px; text-align: center; text-wrap: balance; font-size: clamp(1.75rem, 4.2vw, 3.25rem); font-weight: 900; font-style: italic; line-height: 1.05; paint-order: stroke; -webkit-text-stroke: 8px #03101f; animation: ask 0.3s ease-out; }
+@keyframes ask { from { opacity: 0; transform: translateY(-14px); } }
+.clock { position: absolute; top: 48px; inset-inline-end: 12px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fdeec2; color: #051a32; }
+.clock b { font-size: 1.625rem; font-weight: 900; }
+.clock[data-late] { background: #dc3e41; color: #fff; }
+.video { position: absolute; inset: 0; border: 6px solid #ffe500; pointer-events: none; }
+.video b { position: absolute; bottom: 10px; inset-inline-start: 10px; padding: 3px 14px; border-radius: 9px; background: #ffe500; color: #0c1421; font-size: 1.25rem; font-weight: 900; }
+.verdict { position: absolute; top: 48px; inset-inline: 14px; display: grid; gap: 5px; width: fit-content; max-width: min(620px, calc(100% - 28px)); margin-inline: auto; padding: 12px 20px; border-radius: 16px; background: #dc3e41; text-align: center; }
+.verdict[data-right] { background: #38b60e; color: #03101f; }
+.verdict b { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 900; font-style: italic; line-height: 1.05; }
+.verdict span { text-wrap: balance; font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 600; line-height: 1.25; }
+
+.desk { display: grid; gap: 10px; width: 100%; max-width: 940px; margin: 0 auto; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); }
+.calls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.calls[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.calls button { min-height: 68px; padding: 8px 6px; border-radius: 15px; background: #ffe500; color: #0c1421; font-size: clamp(1.0625rem, 2.2vw, 1.5rem); font-weight: 800; line-height: 1.1; touch-action: manipulation; }
+.calls button:disabled { background: var(--color-raised); color: #ffffffb3; }
+.calls [data-state="right"]:disabled { background: #38b60e; color: #03101f; }
+.calls [data-state="wrong"]:disabled { background: #dc3e41; color: #fff; }
+.calls [data-state="rest"]:disabled { opacity: 0.5; }
+.replay, .go { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; border-radius: 15px; background: #1645ff; font-size: 1.0625rem; font-weight: 700; touch-action: manipulation; }
+.replay svg { width: 22px; height: 22px; }
+.replay small { font-size: 0.875rem; font-weight: 600; }
+.replay:disabled { background: var(--color-raised); color: #ffffffb3; }
+.go { background: var(--color-raised); }
+@media (min-width: 900px) and (min-height: 760px) { .calls button { min-height: 84px; } }
+/* A phone held sideways. */
+@media (max-height: 480px) { .desk { grid-template-columns: 2.4fr 1fr; padding-block: 8px; } .calls button, .replay, .go { min-height: 52px; } .ask, .verdict, .clock { top: 30px; } .ask { font-size: 1.5rem; } .clock { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ask { animation: none; } }
+.failed { display: grid; align-content: center; justify-items: center; gap: 18px; min-height: var(--toy-height, 100dvh); padding: 20px; color: var(--color-white); font-family: Poppins, system-ui, sans-serif; text-align: center; font-size: 1.25rem; font-weight: 700; }
+.failed button { min-height: 56px; padding: 0 32px; border-radius: 15px; background: #ffe500; color: #0c1421; font-weight: 800; }

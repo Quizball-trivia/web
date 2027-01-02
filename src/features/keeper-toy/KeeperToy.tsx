@@ -9,8 +9,8 @@ import type { ShareCopy } from "@/features/browser-toys/useShareCard";
 import { playSfx } from "@/lib/sounds/gameSounds";
 import { caughtAt, dealShots, NOTHING, ROUND_MS, settle, timesAt, type Outcome, type Score, type Shot, type ThingKind } from "./keeperRules";
 import { KeeperScene, loadArt } from "./keeperScene";
-import type { BonusAsk, BonusSource } from "./bonus";
-import { BonusQuestion, type BonusCopy } from "./BonusQuestion";
+import type { BonusAsk, BonusSource } from "@/features/browser-toys/bonus";
+import { BonusQuestion, type BonusCopy } from "@/features/browser-toys/BonusQuestion";
 import { KeeperResult } from "./KeeperResult";
 import s from "./keeperToy.module.css";
 
@@ -50,10 +50,12 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
   const [ask, setAsk] = useState<BonusAsk | null>(null);
   const [asked, setAsked] = useState<BonusAsk | null>(null);
   const bonusRef = useRef(bonus);
+  /** A question that gets here after the end must not replace the result. */
+  const ended = useRef(false);
   useEffect(() => {
     if (!started) return;
     let live = true;
-    bonusRef.current?.load().then((one) => { if (live) setAsk(one); }, () => undefined);
+    bonusRef.current?.load().then((one) => { if (live && !ended.current) setAsk(one); }, () => undefined);
     return () => { live = false; };
   }, [started, round]);
   const copyRef = useRef(copy);
@@ -85,7 +87,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
     };
     const run = (now: number) => {
       // A tab that was away goes on where it was; a slow phone still plays 45 seconds.
-      const passed = now - before, step = passed > 250 ? 16 : Math.max(0, passed);
+      const passed = now - before, step = document.hidden ? 0 : passed > 250 ? 16 : Math.max(0, passed);
       before = now;
       if (keys.current.size) {
         const go = step / 620, t = target.current;
@@ -119,7 +121,7 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
       scene!.draw(now, step, at, shots.filter((shot) => shot.at - 260 <= at && (!settled.has(shot.id) || at - shot.at < 300)).map((shot) => (settled.has(shot.id) ? { ...shot, flight: 1 } : shot)), target.current);
       const seconds = Math.max(0, Math.ceil((ROUND_MS - at) / 1000));
       if (seconds !== shown) { shown = seconds; setLeft(seconds); if (seconds <= 5 && seconds > 0) playSfx("kickoffTick"); }
-      if (at >= ROUND_MS + 500) { playSfx("whistle"); setOver(now_); return; }
+      if (at >= ROUND_MS + 500) { playSfx("whistle"); ended.current = true; setOver(now_); return; }
       frame = requestAnimationFrame(run);
     };
     const resize = () => scene?.resize();
@@ -160,10 +162,10 @@ export function KeeperToy({ copy, next, shots: fixed, bonus }: { copy: KeeperCop
     } else keys.current.delete(event.key);
   };
   const letGo = (event: PointerEvent) => { if (finger.current === event.pointerId) finger.current = null; };
-  const again = () => { begun.current = false; finger.current = null; keys.current.clear(); target.current = { x: 0.5, y: 0.66 }; setStarted(false); setScore(NOTHING); setShouts([]); setLeft(ROUND_MS / 1000); setOver(null); setAsk(null); setRound((n) => n + 1); };
+  const again = () => { begun.current = false; ended.current = false; finger.current = null; keys.current.clear(); target.current = { x: 0.5, y: 0.66 }; setStarted(false); setScore(NOTHING); setShouts([]); setLeft(ROUND_MS / 1000); setOver(null); setAsk(null); setRound((n) => n + 1); };
 
   if (bonusOpen && over && ask && bonus) {
-    return <BonusQuestion ask={ask} source={bonus} copy={copy.bonus} doubled={copy.money(over.money * 2)} calm={calm} onDone={(right) => { setAsked(ask); if (right) setOver({ ...over, money: over.money * 2 }); }} />;
+    return <BonusQuestion ask={ask} source={bonus} copy={copy.bonus} prize={copy.money(over.money * 2)} calm={calm} onAnswer={(right) => tell.current({ type: "over", score: (over.money * (right ? 2 : 1)) / 10 })} onDone={(right) => { setAsked(ask); if (right) setOver({ ...over, money: over.money * 2 }); }} />;
   }
   if (over) return <KeeperResult copy={copy} score={over} calm={calm} onAgain={again} next={next} />;
   const times = timesAt(score.streak);
