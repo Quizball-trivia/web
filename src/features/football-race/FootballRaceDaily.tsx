@@ -97,7 +97,7 @@ function BareResult({ state, locale, number }: { state: RaceDailyState; locale: 
 
 /** Football Horserace's daily race on the shared daily screens (intro, archive, end, ranking). */
 export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, initialCountry, onDay }: {
-  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean) => void;
+  locale: string; onExit?: () => void; onEvent?: (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => void; initialDay?: string | null; initialCountry?: string | null; onDay?: (day: string, newest: boolean, unplayed?: string) => void;
 }) {
   const game = useLinkedGame(useMemo(() => footballRaceDailyGame(locale), [locale]), initialDay, initialCountry);
   const copy = raceCopy(locale);
@@ -148,7 +148,7 @@ export function FootballRaceDaily({ locale, onExit, onEvent, initialDay, initial
   const end = state?.done && day ? (
     <DailyEnd report="football-race" game={game} locale={locale} day={day} country={run?.country} shareText={`${copy.shareTitle(number)}\n${dailyShareLine(state)}`} guestOnPastBoard={daily.guestOnPastBoard}
       ranked={state.ranked} rank={state.rank} lost={state.result !== "won"} onArchive={() => daily.setView("archive")} onExit={onExit}
-      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} pointsLabel={copy.picksLabel} day={isLiveDay(FOOTBALL_RACE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
+      leaderboard={<WordDailyLeaderboard game={game} locale={locale} load={loadBoard} pointsLabel={copy.picksLabel} day={run?.country || isLiveDay(FOOTBALL_RACE_CALENDAR, day, daily.today) ? day : undefined} refreshKey={daily.boardRefresh} placement="end" className="mt-6" />}>
       {view && wording ? <ResultCard state={state} view={{ ...view, phase: "over", reveal: null }} wording={wording} locale={locale} number={number} />
         : <BareResult state={state} locale={locale} number={number} />}
     </DailyEnd>

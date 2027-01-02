@@ -22,15 +22,14 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
   formatPoints?: (row: WordBoardRow) => string;
 }) {
   const c = wordDailyCopy(locale).board;
-  // Follows the Argentine day while the page stays open, unless a specific day is asked for.
+  // Follows the Argentine day while the page stays open.
   const [today, setToday] = useState(() => releaseDay());
   useEffect(() => {
-    if (day) return;
     const check = () => setToday(releaseDay());
     const timer = window.setInterval(check, 60_000);
     window.addEventListener("focus", check);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", check); };
-  }, [day]);
+  }, []);
   // An open calendar may have no board today: the server picks the newest seeded day ("" asks it), keyed by today.
   const open = game.calendar.publishedDays === "open" && !day;
   const boardDay = day ?? (open ? (today >= game.calendar.contentStart ? "" : null) : latestDay(game.calendar, today));
@@ -65,13 +64,13 @@ export function WordDailyLeaderboard({ game, locale, load, day, refreshKey = 0, 
     return () => window.clearTimeout(t);
   }, [stale, today, nudge]);
   // An older board nobody is on (nothing stored for today) says nothing about today.
-  if (board === null || boardDay === null || (!day && board && board.day < today && board.top.length === 0)) return null;
+  if (board === null || boardDay === null || (board && board.day < today && board.top.length === 0)) return null;
   const shownDay = board?.day ?? boardDay;
   const entries = board?.top.slice(0, limit).map((row) => toEntry(row, myId, formatPoints)) ?? [];
   const meOutside = board?.me && !entries.some((entry) => entry.isCurrentUser) ? toEntry(board.me, myId, formatPoints) : null;
   const country = board ? tableCountry(board, asWordLocale(locale)) : "";
   const small = board ? smallTableLine(board, asWordLocale(locale), { count: c.players, empty: c.empty }) : null;
-  const heading = day ? c.title : boardHeading(c.title, board?.day, today, locale);
+  const heading = boardHeading(c.title, board?.day, today, locale);
   return (
     <section aria-label={heading} className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
