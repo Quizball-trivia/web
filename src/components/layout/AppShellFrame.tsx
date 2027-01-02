@@ -22,7 +22,7 @@ import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { useChangeLanguage } from "@/lib/i18n/useChangeLanguage";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { hasSavedSession } from "@/lib/auth/accountScope";
-import { pageWithLinkedDay, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { pageWithLinkedDay, rememberForSignIn } from "@/lib/auth/postAuthRedirect";
 import { useAuthStore } from "@/stores/auth.store";
 import { hubPath, isGuestAllowedPath, isHubPath, publicLocaleOf } from "@/lib/routes/publicHub";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
@@ -87,11 +87,11 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     event.preventDefault();
     event.stopPropagation();
     // Return to what they asked for after sign-in (non-returnable paths fall through to /play).
-    rememberPostAuthRedirect(href);
+    rememberForSignIn(href);
     openAuthPrompt(intent);
   };
   const signIn = () => {
-    rememberPostAuthRedirect(pageWithLinkedDay(vm.currentPath));
+    rememberForSignIn(pageWithLinkedDay(vm.currentPath));
     openAuthPrompt();
   };
   const signInButton = (
