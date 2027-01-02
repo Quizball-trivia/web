@@ -1,4 +1,4 @@
-import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
@@ -842,6 +842,12 @@ describe('AppShell — Season 3 header', () => {
       renderShell();
       fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
       expect(peekPostAuthRedirect()).toBe('/daily-grid?dia=2027-01-08&c=tr');
+      // From a page nobody returns to: nothing of that earlier sign-in is left either.
+      cleanup();
+      pathnameMock.mockReturnValue('/ranked2');
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(peekPostAuthRedirect()).toBeNull();
     } finally {
       config.season3 = false;
       window.history.replaceState(null, '', '/');
