@@ -842,6 +842,13 @@ describe('AppShell — Season 3 header', () => {
       renderShell();
       fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
       expect(peekPostAuthRedirect()).toBe('/daily-grid?dia=2027-01-08&c=tr');
+      // They close the window on the sign-in page and press the header's button instead.
+      cleanup();
+      pathnameMock.mockReturnValue('/play');
+      window.history.replaceState(null, '', `/play?signin=1&next=${encodeURIComponent('/horserace?dia=2027-01-08&c=tr')}`);
+      renderShell();
+      fireEvent.click((await screen.findAllByRole('button', { name: 'welcome.signInTab' }))[0]!);
+      expect(peekPostAuthRedirect()).toBe('/horserace?dia=2027-01-08&c=tr');
       // From a page nobody returns to: nothing of that earlier sign-in is left either.
       cleanup();
       pathnameMock.mockReturnValue('/ranked2');
