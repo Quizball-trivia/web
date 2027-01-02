@@ -15,9 +15,10 @@ async function play(game: string) {
   const screen = render(<Screen plays={game} />);
   return { ...view, ...support, screen };
 }
+const reports = () => { vi.advanceTimersByTime(1); return trackEvent.mock.calls.map(([, p]) => p); };
 /** A scene's canvas on the page. */
 const canvas = () => document.body.appendChild(document.createElement("canvas"));
-const sent = () => trackEvent.mock.calls.map(([, p]) => [p.game, p.phase, p.shown, p.reason]);
+const sent = () => { vi.advanceTimersByTime(1); return reports().map((p) => [p.game, p.phase, p.shown, p.reason]); };
 
 describe("which version a player saw", () => {
   beforeEach(() => { vi.resetModules(); vi.useFakeTimers(); trackEvent.mockClear(); window.sessionStorage.clear(); document.body.innerHTML = ""; });
@@ -30,8 +31,8 @@ describe("which version a player saw", () => {
     expect(sent()).toEqual([]);
     act(() => first.scenePainted(canvas()));
     act(() => first.scenePainted(canvas()));
+    expect(reports()[0]).toMatchObject({ card: "adreno", earlier: false, drew: true });
     expect(trackEvent.mock.calls[0][0]).toBe("graphics_view");
-    expect(trackEvent.mock.calls[0][1]).toMatchObject({ card: "adreno", earlier: false });
     first.screen.unmount();
     document.body.innerHTML = "";
     const again = await play("auction");
@@ -54,7 +55,7 @@ describe("which version a player saw", () => {
     const asked = card(renderer);
     await play("zone_match");
     expect(sent()).toEqual([["zone_match", "start", "2d", reason]]);
-    expect(trackEvent.mock.calls[0][1].card).toBe(family);
+    expect(reports()[0].card).toBe(family);
     // The analytics never open a picture of their own.
     expect(asked).toHaveBeenCalledTimes(1);
   });
@@ -65,12 +66,12 @@ describe("which version a player saw", () => {
     act(() => first.scenePainted(canvas()));
     act(() => first.giveUp3D("crawl"));
     expect(sent().at(-1)).toEqual(["zone_match", "change", "2d", "crawl"]);
-    expect(trackEvent.mock.calls.at(-1)?.[1].earlier).toBe(false);
+    expect(reports().at(-1)?.earlier).toBe(false);
     first.screen.unmount();
     for (const game of ["auction", "sky_shot"]) {
       const next = await play(game);
       expect(sent().at(-1)).toEqual([game, "start", "2d", "crawl"]);
-      expect(trackEvent.mock.calls.at(-1)?.[1].earlier).toBe(true);
+      expect(reports().at(-1)?.earlier).toBe(true);
       next.screen.unmount();
       vi.resetModules();
     }
@@ -87,8 +88,17 @@ describe("which version a player saw", () => {
     act(() => game.sceneLost(scene));
     act(() => game.sceneReplaced("context_lost"));
     expect(sent().map((each) => each.slice(1))).toEqual([
-      ["start", "waiting", "slow_load"], ["change", "3d", "drawn"], ["change", "waiting", "context_lost"], ["change", "2d", "context_lost"],
+      ["start", "waiting", "slow_load"], ["change", "3d", "drawn"], ["change", "waiting", "context_lost"],
+      ["change", "3d", "drawn"], ["change", "waiting", "context_lost"], ["change", "2d", "context_lost"],
     ]);
+  });
+
+  it("its own crash before the first picture is not blamed on an earlier game", async () => {
+    card("Apple GPU");
+    const game = await play("sky_shot");
+    act(() => game.giveUp3D("crash"));
+    expect(sent()).toEqual([["sky_shot", "start", "2d", "crash"]]);
+    expect(reports()[0]).toMatchObject({ earlier: false, drew: false });
   });
 
   it("a graphics card lost before the first picture is one report, not two", async () => {
@@ -106,7 +116,7 @@ describe("which version a player saw", () => {
     act(() => game.scenePainted(canvas(), "low"));
     act(() => game.sceneLowered());
     act(() => game.sceneLowered());
-    expect(trackEvent.mock.calls.map(([, p]) => [p.reason, p.quality])).toEqual([["ok", "medium"], ["quality_changed", "low"], ["quality_changed", "reduced"]]);
+    expect(reports().map((p) => [p.reason, p.quality])).toEqual([["ok", "medium"], ["quality_changed", "low"], ["quality_changed", "reduced"]]);
   });
 
   it("a scene that was up before the play screen counts, one that has left the page does not", async () => {

@@ -346,7 +346,7 @@ const FLAT_SET_BAND = 40;
 
 export function MatchStage({ seats, cue, header, children, tier: choice = 'auto', theme = null, reduced: reducedProp = false, column = 448, band = 128, overlay, controls, clearBody = false, onTier, onReady, meter: meterProp, ground = null, set = null, onMode, scene, shot, kicks, arena }: MatchStageProps) {
   const { tier, onSlow } = useStageTier(choice);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'crash' | 'context_lost' | false>(false);
   useEffect(() => setFailed(false), [choice]);
   const shownTier: StageTier | null = failed ? '2d' : tier;
   const [paintedTier, setPaintedTier] = useState<string | null>(null);
@@ -466,11 +466,11 @@ export function MatchStage({ seats, cue, header, children, tier: choice = 'auto'
   const onPainted = useCallback(() => setPaintedTier(shownTier), [shownTier]);
   // One fresh canvas after a lost context (a GPU reset or a backgrounded tab often gives it back); a second loss is final.
   const [revived, setRevived] = useState(false);
-  const onFailure = useCallback(() => {
-    if (revived) setFailed(true);
+  const onFailure = useCallback((why: 'crash' | 'context_lost') => {
+    if (revived) setFailed(why);
     else setRevived(true);
   }, [revived]);
-  useEffect(() => { if (failed) sceneReplaced('context_lost'); }, [failed]);
+  useEffect(() => { if (failed) sceneReplaced(failed); }, [failed]);
   const timed = useCadenceReady();
   // Your home stadium as the real ground it is modelled on (not on the weakest tier); the scene waits for its code.
   const kit = useGroundKit((shownTier === 'high' || shownTier === 'medium') && arena !== 'futsal' && theme?.stadium ? theme.id : null);
