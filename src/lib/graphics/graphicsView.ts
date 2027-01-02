@@ -90,7 +90,7 @@ export function useGraphicsView(game: string): void {
   const supports = useSupports3D();
   useEffect(() => {
     const now = performance.now();
-    const last = before && before.watch.game === game && now - before.at < SAME_MATCH_MS ? before.watch : null;
+    const last = game === "zone_match" && before?.watch.game === game && now - before.at < SAME_MATCH_MS ? before.watch : null;
     const mine: Watch = { game, id: last?.id ?? newId(), since: now, shown: last?.shown ?? null, quality: last?.quality, drew: last?.drew ?? false, began: null, earlier: false, hiddenAt: document.visibilityState === "hidden" ? now : null, away: 0, changes: last?.changes ?? 0, late: 0 };
     watch = mine;
     const turn = () => {
