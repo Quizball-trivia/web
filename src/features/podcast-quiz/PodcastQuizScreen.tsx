@@ -6,7 +6,7 @@
  * page does not stop it. Georgian only, like the podcast.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock, Loader2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -17,6 +17,7 @@ import {
 } from '@/lib/api/endpoints';
 import { queryKeys } from '@/lib/queries/queryKeys';
 import { orshabatobaDisplay } from '@/features/orshabatoba/fonts';
+import { useGameSounds } from '@/lib/sounds/useGameSounds';
 import { directStudio, type CrowdMood } from '@/features/live-show/studioDirector';
 import type { ShowScreen } from '@/features/live-show/useShowSim';
 import { StudioBackdrop } from '@/features/live-show/views/HostScreen';
@@ -24,6 +25,7 @@ import { ClipPlayer } from './ClipPlayer';
 import { QuizBoard } from './QuizBoard';
 import { QuizQuestion } from './QuizQuestion';
 import { quizTime } from './quizFormat';
+import { VERDICT_TEXT, verdictFor } from './VerdictStamp';
 
 /** The server, or a stand-in for the demo page. */
 export interface QuizApi {
@@ -56,6 +58,7 @@ async function stubborn<T>(call: () => Promise<T>): Promise<T> {
 
 type Play = { q: PodcastQuizQuestion; deadline: number; sent: PodcastQuizAnswer | undefined; result: PodcastQuizResult | null; shown: boolean; before: PodcastQuizOverview['you'] };
 
+const SOUNDS = ['dailyCorrect', 'wrongAnswer'] as const;
 const CARD = 'mx-auto w-full max-w-2xl rounded-2xl bg-surface-page-alt/90 p-4 ring-1 ring-line backdrop-blur-md sm:p-5';
 const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-yellow px-5 font-poppins text-base font-bold text-play-ink transition-colors hover:bg-brand-yellow-deep disabled:opacity-60';
 
@@ -96,6 +99,7 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
   onExit: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { playSfx } = useGameSounds(SOUNDS);
   const overview = useQuery({
     queryKey: queryKeys.podcastQuiz.overview(slug, userId), queryFn: api.overview, staleTime: 0, refetchOnWindowFocus: false,
     retry: (n, e) => n < 2 && !refused(e),
@@ -176,10 +180,13 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
     void queryClient.cancelQueries({ queryKey: key }).then(() => queryClient.setQueryData<PodcastQuizOverview>(key, (o) => (o ? { ...o, you: verdictOf.you } : o)));
     if (verdictOf.you.done) void queryClient.invalidateQueries({ queryKey: queryKeys.podcastQuiz.board(slug, userId) });
   }, [verdictOf, queryClient, slug, userId]);
+  useEffect(() => { if (verdictOf) playSfx(verdictOf.correct ? 'dailyCorrect' : 'wrongAnswer'); }, [verdictOf, playSfx]);
   const showVerdict = useCallback(() => setPlay((p) => (p?.result && !p.shown ? { ...p, shown: true } : p)), []);
 
   const settled = play?.result ? `${play.q.index}:${play.shown}` : null;
-  useEffect(() => { if (settled !== null) verdict.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [settled]);
+  const stamped = !!play?.shown;
+  // At the verdict the answers come back above the video: it takes its new place at once, so the stamp lands on a still one.
+  useLayoutEffect(() => { if (settled !== null) verdict.current?.scrollIntoView({ block: 'nearest', behavior: stamped ? 'instant' : 'smooth' }); }, [settled, stamped]);
 
   // While the clip plays, a reply in the background may already know the verdict: the page does not.
   const score = play ? (play.shown && play.result ? play.result.you : play.before) : you;
@@ -207,24 +214,22 @@ export function PodcastQuizScreen({ slug, api, userId, signedOut, onSignIn, onEx
         </div>
         {/* Always there: the clip's player has to outlive the question (see ClipPlayer). */}
         <div ref={verdict} className={result ? 'mt-4 flex scroll-mb-4 flex-col gap-4' : 'hidden'}>
+          <ClipPlayer clip={result?.solution.clip ?? null} episode={result?.solution.episode ?? null} verdict={shown && result ? verdictFor(result) : null} onEnd={showVerdict} />
           {result && shown && (
             <div role="status" className={cn('flex items-start gap-3 rounded-2xl border-2 px-4 py-3 font-poppins text-white', result.correct ? 'border-brand-green bg-brand-green/25' : 'border-brand-red bg-brand-red/15')}>
               {result.correct ? <Check className="mt-0.5 size-6 shrink-0 text-brand-green" aria-hidden /> : <X className="mt-0.5 size-6 shrink-0 text-brand-red" aria-hidden />}
               <div className="min-w-0 flex-1">
-                <p className="text-base font-bold">{result.correct ? 'სწორია!' : result.timed_out ? 'დრო ამოიწურა' : 'არასწორია'}</p>
+                <p className="text-base font-bold">{VERDICT_TEXT[verdictFor(result)]}</p>
                 <p className="mt-0.5 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{result.correct ? result.solution.text : `სწორი პასუხი: ${result.solution.text}`}</p>
                 {share !== null && <p className="mt-1 text-sm text-white/70">სწორად უპასუხა მოთამაშეების <span className="whitespace-nowrap">{share}%-მა</span></p>}
               </div>
             </div>
           )}
-          <ClipPlayer clip={result?.solution.clip ?? null} episode={result?.solution.episode ?? null} onEnd={showVerdict} />
-          {!result ? null : shown ? (
+          {result && shown && (
             <button type="button" disabled={opening} className={PRIMARY} onClick={() => { if (result.you.done) { setPlay(null); scroll.current?.scrollTo({ top: 0 }); } else void open(q.index + 1); }}>
               {opening && <Loader2 className="size-5 animate-spin" aria-hidden />}
               {result.you.done ? 'შედეგის ნახვა' : 'შემდეგი კითხვა'}
             </button>
-          ) : (
-            <button type="button" className={PRIMARY} onClick={showVerdict}>პასუხის ნახვა</button>
           )}
         </div>
         {errorLine}
