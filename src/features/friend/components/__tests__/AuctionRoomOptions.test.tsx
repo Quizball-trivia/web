@@ -13,8 +13,8 @@ const socket = vi.hoisted(() => {
 });
 vi.mock("@/lib/realtime/socket-client", () => ({ getSocket: () => socket }));
 
-const { AuctionRoomOptions, defaultAuctionFormat, readAuctionRoomOptions, writeAuctionRoomOptions } = await import("../AuctionRoomOptions");
-const { packInPlay } = await import("@/features/auction-packs/packs");
+const { AuctionRoomOptions, defaultAuctionFormat, playsRankedRules, readAuctionRoomOptions, writeAuctionRoomOptions } = await import("../AuctionRoomOptions");
+const { packDraftPossible, packInPlay } = await import("@/features/auction-packs/packs");
 
 /** Invented packs. */
 const CATALOG: AuctionFriendlyOptions = {
@@ -38,23 +38,32 @@ const PAID: AuctionFriendlyOptions = {
   bundle: { productSlug: "auction_pack_all", priceCents: 149, packs: ["small-cup", "legends"] },
 };
 
+/** A server whose rooms play the ranked rules until the host changes them. */
+const RANKED: AuctionFriendlyOptions = { ...CATALOG, defaults: { ...CATALOG.defaults, silent: true, transfers: false, draft: true } };
+
 const withQuery = (ui: React.ReactElement) => <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>;
 
 const option = (name: string) => document.querySelector(`[data-auction-option="${name}"]`) as HTMLButtonElement;
 
 describe("AuctionRoomOptions", () => {
   it("reads the room's options with the server's defaults for anything missing or no longer offered", () => {
-    const none = { silent: false, rounds: null, knockout: null };
+    const none = { silent: false, transfers: false, rounds: null, knockout: null };
     expect(readAuctionRoomOptions(null, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
-    expect(readAuctionRoomOptions({ pack: "legends", budget: 500, clock: 7, managers: false, silent: true, rounds: 1, knockout: "semis" }, CATALOG))
-      .toEqual({ pack: "legends", budget: 500, clock: 7, managers: false, silent: true, rounds: 1, knockout: "semis" });
+    expect(readAuctionRoomOptions({ pack: "legends", budget: 500, clock: 7, managers: false, silent: true, transfers: true, rounds: 1, knockout: "semis" }, CATALOG))
+      .toEqual({ pack: "legends", budget: 500, clock: 7, managers: false, silent: true, transfers: true, rounds: 1, knockout: "semis" });
     expect(readAuctionRoomOptions({ budget: 999, clock: "10", managers: "yes", silent: "on", rounds: 3, knockout: "quarters" }, CATALOG)).toEqual({ pack: null, budget: 300, clock: 10, managers: true, ...none });
+    // A server that plays the ranked rules: silent auctions until the host turns them off.
+    expect(readAuctionRoomOptions(null, RANKED).silent).toBe(true);
+    expect(readAuctionRoomOptions({ silent: false }, RANKED).silent).toBe(false);
   });
 
   it("writes exactly the keys the server accepts, and no pack until one is chosen", () => {
-    expect(writeAuctionRoomOptions({ pack: null, budget: 150, clock: 20, managers: false, silent: false, rounds: null, knockout: null })).toEqual({ budget: 150, clock: 20, managers: false });
-    expect(writeAuctionRoomOptions({ pack: null, budget: 150, clock: 20, managers: false, silent: true, rounds: null, knockout: null })).toEqual({ budget: 150, clock: 20, managers: false, silent: true });
-    expect(Object.keys(writeAuctionRoomOptions({ pack: "legends", budget: 300, clock: 10, managers: true, silent: false, rounds: 2, knockout: "final" }))).toEqual(["pack", "budget", "clock", "managers", "rounds", "knockout"]);
+    const value = { pack: null, budget: 150, clock: 20, managers: false, silent: false, transfers: false, rounds: null, knockout: null };
+    // Each server is sent only the keys it names.
+    expect(writeAuctionRoomOptions(value, CATALOG)).toEqual({ budget: 150, clock: 20, managers: false });
+    expect(writeAuctionRoomOptions(value, { defaults: { ...CATALOG.defaults, silent: false } })).toEqual({ budget: 150, clock: 20, managers: false, silent: false });
+    expect(writeAuctionRoomOptions(value, RANKED)).toEqual({ budget: 150, clock: 20, managers: false, silent: false, transfers: false });
+    expect(Object.keys(writeAuctionRoomOptions({ pack: "legends", budget: 300, clock: 10, managers: true, silent: false, transfers: true, rounds: 2, knockout: "final" }, RANKED))).toEqual(["pack", "budget", "clock", "managers", "silent", "transfers", "rounds", "knockout"]);
   });
 
   it("shows the table's default format until the host chooses, and no semi-finals below four players", () => {
@@ -158,6 +167,74 @@ describe("AuctionRoomOptions", () => {
   });
 });
 
+describe("AuctionRoomOptions where a room starts on the ranked rules", () => {
+  const show = (options: Record<string, unknown> | null, memberCount = 2, more: Partial<React.ComponentProps<typeof AuctionRoomOptions>> = {}) => {
+    const onChange = vi.fn();
+    render(<AuctionRoomOptions options={options} catalog={RANKED} memberCount={memberCount} canEdit onChange={onChange} {...more} />);
+    return onChange;
+  };
+  const rules = () => document.querySelector("[data-auction-rules]")?.getAttribute("data-auction-rules");
+  const pressed = (name: string) => option(name).getAttribute("aria-pressed") === "true";
+
+  it("untouched: says so, the table blocks packs, and no pack is marked as played", () => {
+    show(null);
+    expect(rules()).toBe("ranked");
+    expect(option("reset")).toBeNull();
+    expect(pressed("pack:draft")).toBe(true);
+    expect(document.querySelector('[data-pack-tag="playing"]')).toBeNull();
+    expect([pressed("silent:true"), pressed("transfers:false"), pressed("managers:true")]).toEqual([true, true, true]);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("the host picks a pack, goes back to blocking, and back to the ranked rules in one press", () => {
+    const onChange = show({ pack: "legends", budget: 500, clock: 10, managers: true, silent: false, transfers: true, rounds: 2 });
+    expect(rules()).toBe("own");
+    expect(pressed("pack:legends")).toBe(true);
+    expect(pressed("pack:draft")).toBe(false);
+    fireEvent.click(option("pack:draft"));
+    expect(onChange).toHaveBeenLastCalledWith({ budget: 500, clock: 10, managers: true, silent: false, transfers: true, rounds: 2 });
+    fireEvent.click(option("reset"));
+    expect(onChange).toHaveBeenLastCalledWith({ budget: 300, clock: 10, managers: true, silent: true, transfers: false });
+  });
+
+  it("offers the January window only for a league of two rounds", () => {
+    const onChange = show({ rounds: 1, transfers: true }, 4);
+    expect(option("transfers:true").disabled).toBe(true);
+    expect(pressed("transfers:false")).toBe(true);
+    expect(screen.getByText("friend.auctionTransfersNeedsTwo")).toBeTruthy();
+    fireEvent.click(option("rounds:2"));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ rounds: 2, transfers: true }));
+  });
+
+  it("with too few packs for the room to block, shows the pack that will be played", () => {
+    // Six managers: only two packs seat them, and blocking needs five.
+    show(null, 6);
+    expect(option("pack:draft")).toBeNull();
+    expect(pressed("pack:everyone")).toBe(true);
+  });
+
+  it("a guest at the table sees the same, read-only", () => {
+    const onChange = show({ budget: 150 }, 3, { canEdit: false });
+    expect(rules()).toBe("own");
+    expect(option("reset")).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("knows when blocking is possible and when a room still plays as ranked", () => {
+    const none = new Set<string>();
+    expect(packDraftPossible(CATALOG.packs, none, 1)).toBe(true);
+    expect(packDraftPossible(CATALOG.packs, none, 2)).toBe(true);
+    expect(packDraftPossible(CATALOG.packs, none, 3)).toBe(false);
+    expect(packDraftPossible(PAID.packs, none, 2)).toBe(false);
+    const read = (raw: Record<string, unknown>) => readAuctionRoomOptions(raw, RANKED);
+    // Choosing what ranked plays anyway changes nothing.
+    expect(playsRankedRules(read({ budget: 300, clock: 10, silent: true, rounds: 2, knockout: "final" }), RANKED, 4)).toBe(true);
+    for (const own of [{ budget: 150 }, { clock: 20 }, { managers: false }, { silent: false }, { transfers: true }, { rounds: 1 }, { knockout: "semis" }, { pack: "legends" }]) {
+      expect(playsRankedRules(read(own), RANKED, 4)).toBe(false);
+    }
+  });
+});
+
 describe("parseAuctionFriendlyOptions", () => {
   it("reads the server's answer", () => {
     expect(parseAuctionFriendlyOptions({
@@ -165,6 +242,12 @@ describe("parseAuctionFriendlyOptions", () => {
       packs: [{ slug: "everyone", title: { en: "Everyone" }, cards: 260, maxPlayers: 10 }],
       budgets: [150, 300, 500], clocks: [7, 10, 15, 20], defaults: { budget: 300, clock: 10, managers: true }, maxPlayers: 10,
     })).toEqual({ ...CATALOG, packs: [CATALOG.packs[0]].map((pack) => ({ ...pack, title: { en: "Everyone" } })) });
+  });
+
+  it("reads the ranked defaults, and leaves out what an older server does not say", () => {
+    const defaults = { budget: 300, clock: 10, managers: true, silent: true, transfers: false, draft: true };
+    expect(parseAuctionFriendlyOptions({ enabled: true, defaults }).defaults).toEqual(defaults);
+    expect(parseAuctionFriendlyOptions({ enabled: true, defaults: { budget: 300, clock: 10, managers: true, silent: false } }).defaults).toEqual({ budget: 300, clock: 10, managers: true, silent: false });
   });
 
   it("reads the legacy auction's answer (no defaults at all) and anything malformed as nothing to set", () => {

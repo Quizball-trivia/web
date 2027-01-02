@@ -7,14 +7,16 @@ import type { AuctionFriendlyPack, AuctionPackBundle } from "@/lib/queries/aucti
 import { formatUsd } from "@/features/store/coins/realMoney";
 import { cn } from "@/lib/utils";
 import { PackWrapper, Snowfall } from "./PackWrapper";
-import { bundleSavePercent, bundleSeparateCents, bundleWorthIt, packTitle } from "./packs";
+import { PACK_BLOCKERS, bundleSavePercent, bundleSeparateCents, bundleWorthIt, packTitle } from "./packs";
 import styles from "./packWrapper.module.css";
 
 export interface AuctionPacksPanelProps {
   packs: readonly AuctionFriendlyPack[];
   bundle: AuctionPackBundle | null;
-  /** The pack the room plays as things stand. */
+  /** The pack the room plays as things stand; null while the table settles it by blocking (`draft`). */
   playing: string | null;
+  /** The table can block packs in turns, as in ranked: "on" when that is how this room settles its pack. Absent: it cannot. */
+  draft?: "on" | "off";
   /** The pick stored on the room (may differ from `playing`: a pack the host may not use plays its fallback). */
   chosen?: string | null;
   /** The host may change the pick now (false while everyone is ready); buying stays open. Default: the host. */
@@ -25,7 +27,8 @@ export interface AuctionPacksPanelProps {
   memberCount: number;
   /** The pack this member asked the host for, until the host answers. */
   asked: string | null;
-  onSelect: (slug: string) => void;
+  /** Null: no pack of the host's, the table blocks. */
+  onSelect: (slug: string | null) => void;
   onOpenPack: (slug: string) => void;
   onOpenBundle: () => void;
   onAsk: (slug: string) => void;
@@ -55,6 +58,27 @@ export function BundleBanner({ packs, bundle, unlocked, onOpen }: { packs: reado
           {save > 0 && <span className={cn(styles.stamp, "mt-1.5 rounded-md bg-brand-yellow px-1.5 py-0.5 text-xs font-black text-black")}>{t("auctionPacks.save", { percent: save })}</span>}
         </span>
       </span>
+    </button>
+  );
+}
+
+/** In place of a pack: the managers block packs in turns and play the one left, as in ranked. */
+function DraftTile({ packs, on, disabled, memberCount, onClick }: { packs: readonly AuctionFriendlyPack[]; on: boolean; disabled: boolean; memberCount: number; onClick: () => void }) {
+  const { t } = useLocale();
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} data-auction-option="pack:draft"
+      className={cn(
+        "flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white sm:gap-5 sm:px-5",
+        on ? "border-brand-yellow bg-raised" : "border-line bg-transparent",
+        !on && !disabled && "hover:bg-line/50",
+        disabled && "cursor-default",
+      )}>
+      <MiniFan slugs={packs.slice(0, 5).map((pack) => pack.slug)} size={38} />
+      <span className="min-w-0 flex-1">
+        <b className="block text-base font-black leading-tight text-white sm:text-xl">{t("auctionPacks.draftTitle")}</b>
+        <span className="mt-1 block text-xs font-semibold leading-snug text-white/70 sm:text-sm">{t(memberCount > PACK_BLOCKERS ? "auctionPacks.draftSubDrawn" : "auctionPacks.draftSub")}</span>
+      </span>
+      {on && <Check className="size-6 shrink-0 text-brand-yellow" strokeWidth={3.25} aria-hidden="true" />}
     </button>
   );
 }
@@ -143,7 +167,7 @@ function TagPill({ tag }: { tag: Tag }) {
 }
 
 /** The host picks and buys; everyone else sees what plays and can ask the host for a pack. */
-export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unlocked, isHost, memberCount, asked, onSelect, onOpenPack, onOpenBundle, onAsk }: AuctionPacksPanelProps) {
+export function AuctionPacksPanel({ packs, bundle, playing, draft, chosen, canPick, unlocked, isHost, memberCount, asked, onSelect, onOpenPack, onOpenBundle, onAsk }: AuctionPacksPanelProps) {
   const { t } = useLocale();
   const device = useDeviceStore();
   const picks = isHost && canPick !== false;
@@ -174,6 +198,7 @@ export function AuctionPacksPanel({ packs, bundle, playing, chosen, canPick, unl
         <span className="text-xs font-bold text-white/70">{t("auctionPacks.packCount", { count: packs.length })}</span>
       </div>
       {offeredBundle && (!nativeStore || device.price(offeredBundle.productSlug)) && <BundleBanner packs={packs} bundle={offeredBundle} unlocked={unlocked} onOpen={onOpenBundle} />}
+      {draft && <DraftTile packs={packs} on={draft === "on"} disabled={!picks || draft === "on"} memberCount={memberCount} onClick={() => onSelect(null)} />}
       <div className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-x-3 xl:grid-cols-5">
         {packs.map((pack, index) => {
           const tag = tagOf(pack);

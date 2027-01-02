@@ -37,7 +37,16 @@ export interface AuctionFriendlyOptions {
   budgets: number[];
   /** Bid clocks on offer, in seconds. */
   clocks: number[];
-  defaults: { budget: number; clock: number; managers: boolean; /** Absent from a server that has no silent auction to offer. */ silent?: boolean };
+  /** What a room nobody touched plays. */
+  defaults: {
+    budget: number; clock: number; managers: boolean;
+    /** Absent from a server that has no silent auction to offer. */
+    silent?: boolean;
+    /** The January transfer window. Absent from a server where the host has no say in it. */
+    transfers?: boolean;
+    /** These are the ranked rules: with no pack chosen the table blocks packs in turns (else: the first pack is played). */
+    draft?: boolean;
+  };
   maxPlayers: number;
   bundle: AuctionPackBundle | null;
 }
@@ -80,6 +89,8 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       clock: typeof defaults.clock === 'number' ? defaults.clock : 10,
       managers: defaults.managers !== false,
       ...(typeof defaults.silent === 'boolean' ? { silent: defaults.silent } : {}),
+      ...(typeof defaults.transfers === 'boolean' ? { transfers: defaults.transfers } : {}),
+      ...(defaults.draft === true ? { draft: true } : {}),
     },
     maxPlayers: typeof body.maxPlayers === 'number' ? body.maxPlayers : 0,
     bundle,

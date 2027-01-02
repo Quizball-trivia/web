@@ -1,5 +1,6 @@
 import { EMOTE_TEXT } from '@/features/emotes/emotes';
 import type { MessageKey } from '@/lib/i18n/messages';
+import { GUIDE_BUDGET, tableBudget } from './host/cues';
 import type { Auction2Footballer, Auction2Lot, Auction2ReactionKind, Auction2Seat, Auction2State } from './types';
 
 /**
@@ -88,7 +89,8 @@ function picksOf(state: Pick<Auction2State, 'seats'>): Signing[] {
 
 /**
  * The stamp on a sale. With enough signings on the table it is the market report's own measure (how far his rating
- * stands above the field, less how far his price does); for the first few, the going rate of a rating point.
+ * stands above the field, less how far his price does); for the first few, the going rate of a rating point (at a
+ * table that started with more or less money than a ranked one, in proportion).
  * `assigned` lots and managers get none: nobody chose that price.
  */
 export function saleVerdict(state: Pick<Auction2State, 'seats'>, lot: Pick<Auction2Lot, 'resolution' | 'winningBid' | 'positionGroup'> & { footballer: Pick<Auction2Footballer, 'rating'> }): SaleVerdict | null {
@@ -105,9 +107,10 @@ export function saleVerdict(state: Pick<Auction2State, 'seats'>, lot: Pick<Aucti
     const value = spread(picks.map((pick) => pick.rating))(rating) - spread(picks.map((pick) => pick.price))(price);
     return value >= 0.9 ? 'steal' : value <= -0.9 ? 'overpaid' : 'fair';
   }
-  const expected = 3 * M + Math.max(0, rating - REPLACEMENT_RATING) * POINT_PRICE;
-  if (price <= expected * 0.6 && expected - price >= 6 * M) return 'steal';
-  if (price >= expected * 1.5 && price - expected >= 6 * M) return 'overpaid';
+  const scale = tableBudget(state) / GUIDE_BUDGET;
+  const expected = 3 * M + Math.max(0, rating - REPLACEMENT_RATING) * POINT_PRICE * scale;
+  if (price <= expected * 0.6 && expected - price >= 6 * M * scale) return 'steal';
+  if (price >= expected * 1.5 && price - expected >= 6 * M * scale) return 'overpaid';
   return 'fair';
 }
 

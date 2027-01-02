@@ -39,7 +39,7 @@ import type { AuctionFormationName } from '@/lib/realtime/socket.types';
 import type { AvatarCustomization } from '@/types/game';
 import type { AuctionGameState } from './types';
 import { Auction2Flow } from '@/features/auction2/Auction2Flow';
-import { useAuction2Match } from '@/features/auction2/useAuction2Match';
+import { useAuction2Match, useServerNow } from '@/features/auction2/useAuction2Match';
 import { seatKarma, seatRank } from '@/features/auction2/seatRank';
 import { useMatchKarma } from '@/features/karma/useMatchKarma';
 import { useRankStakesAnswer } from '@/features/online-kit/useRankStakes';
@@ -508,8 +508,11 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
 
   // Auction 2.0: the search room is also the showdown. One screen (the same element below), so whoever is standing there stays.
   const table = auction2.state;
+  // A friendly table came from its room, not from a search: its own state says until when its managers are introduced.
+  const introEndsAtMs = table?.phase === 'created' && table.introEndsAt ? Date.parse(table.introEndsAt) : null;
+  const introNow = useServerNow(auction2.serverOffsetMs, 200, introEndsAtMs !== null);
   const introducing = table !== null && table.phase === 'created' && table.seats.length <= 4
-    && preMatchSchedule?.matchId === table.matchId && preMatchStage !== 'done';
+    && (introEndsAtMs !== null ? introNow < introEndsAtMs : preMatchSchedule?.matchId === table.matchId && preMatchStage !== 'done');
   // As the table was admitted: who is rated, at what Elo, and what each finishing place is worth.
   const stakes = useRankStakesAnswer('auction', table?.matchId, !practiceBot && !table?.friendly && table?.phase === 'created');
   const karma = useMatchKarma('auction', table?.matchId, introducing && !practiceBot && !table?.friendly);
@@ -541,7 +544,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       selfDisplayName={username}
       selfAvatarSeed={avatarSeed}
       selfAvatarCustomization={avatarCustomization}
-      showdown={seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly, stakes } : undefined}
+      showdown={introducing || seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly, stakes } : undefined}
       onCancel={auctionStarted && !state && !table && !attachMatchId && !foundMatchId ? handleCancelSearch : undefined}
       // While the table is being shown: out of the match before its first lot (a forfeit, asked twice by the button).
       onLeave={introducing ? () => { auction2.forfeit(); auction2.reset(); handleExit(); } : undefined}

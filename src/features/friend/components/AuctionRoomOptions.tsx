@@ -6,24 +6,26 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { useAuctionFriendlyOptions, type AuctionFriendlyOptions } from "@/lib/queries/auctionFriendly.queries";
 import { formatMoney } from "@/features/auction/data";
 import { AuctionRoomPacks } from "@/features/auction-packs/AuctionRoomPacks";
-import { packInPlay, packTitle } from "@/features/auction-packs/packs";
+import { packDraftPossible, packInPlay, packTitle } from "@/features/auction-packs/packs";
 import { cn } from "@/lib/utils";
 
 /**
- * A friendly Auction 2.0 room's table: the pack, what every manager starts with, the bid clock, and whether managers
+ * A friendly Auction 2.0 room's table: the pack, what every manager starts with, the bid clock, whether managers
  * are auctioned, and the tournament after it (one round or home and away; semi-finals or straight to the final).
- * Mirrors the backend's auction2FriendlyOptionsSchema (strict: these keys and no others).
+ * Untouched it plays the ranked rules; the host changes what they like. Mirrors the backend's auction2FriendlyOptionsSchema (strict: these keys and no others).
  */
 export interface AuctionRoomOptionsValue {
-  /** Null: the host has not chosen, so the server deals the first pack that seats the room. */
+  /** Null: the host has not chosen, so the table blocks packs in turns (an older server: the first pack that seats the room). */
   pack: string | null;
   /** Millions. */
   budget: number;
   /** Seconds. */
   clock: number;
   managers: boolean;
-  /** Silent auctions in the match (two). Off unless the host wants it. */
+  /** Silent auctions in the match (two), as in ranked. */
   silent: boolean;
+  /** The January transfer window: money left over pays for a signing between the two rounds. Ranked has none. */
+  transfers: boolean;
   /** Null: not chosen, the table's default when the match starts (home and away up to six players). */
   rounds: 1 | 2 | null;
   /** Null: not chosen, the table's default (semi-finals for five or six players). */
@@ -42,19 +44,36 @@ export function readAuctionRoomOptions(raw: Record<string, unknown> | null | und
     budget: catalog.budgets.find((value) => value === raw?.budget) ?? catalog.defaults.budget,
     clock: catalog.clocks.find((value) => value === raw?.clock) ?? catalog.defaults.clock,
     managers: typeof raw?.managers === "boolean" ? raw.managers : catalog.defaults.managers,
-    silent: raw?.silent === true,
+    silent: typeof raw?.silent === "boolean" ? raw.silent : catalog.defaults.silent ?? false,
+    transfers: typeof raw?.transfers === "boolean" ? raw.transfers : catalog.defaults.transfers ?? false,
     rounds: raw?.rounds === 1 || raw?.rounds === 2 ? raw.rounds : null,
     knockout: raw?.knockout === "final" || raw?.knockout === "semis" ? raw.knockout : null,
   };
 }
 
-/** What is sent to the room: always in this key order, so the same choice is the same string on both sides. */
-export function writeAuctionRoomOptions(value: AuctionRoomOptionsValue): Record<string, unknown> {
+/**
+ * What is sent to the room: always in this key order, so the same choice is the same string on both sides. A key the
+ * server does not know would be refused with the whole choice, so those are sent only to a server that names them.
+ */
+export function writeAuctionRoomOptions(value: AuctionRoomOptionsValue, catalog: Pick<AuctionFriendlyOptions, "defaults">): Record<string, unknown> {
   return {
     ...(value.pack ? { pack: value.pack } : {}), budget: value.budget, clock: value.clock, managers: value.managers,
-    ...(value.silent ? { silent: true } : {}),
+    ...(catalog.defaults.silent !== undefined ? { silent: value.silent } : {}),
+    ...(catalog.defaults.transfers !== undefined ? { transfers: value.transfers } : {}),
     ...(value.rounds ? { rounds: value.rounds } : {}), ...(value.knockout ? { knockout: value.knockout } : {}),
   };
+}
+
+/** The January window comes between the two rounds: a league played once has no place for it. */
+const windowPossible = (value: AuctionRoomOptionsValue, memberCount: number) => (value.rounds ?? defaultAuctionFormat(Math.max(2, memberCount)).rounds) === 2;
+
+/** What the host has set apart from the ranked rules is nothing: the room plays them as they are. */
+export function playsRankedRules(value: AuctionRoomOptionsValue, catalog: AuctionFriendlyOptions, memberCount: number): boolean {
+  const { defaults } = catalog;
+  const format = defaultAuctionFormat(Math.max(2, memberCount));
+  return value.pack === null && value.budget === defaults.budget && value.clock === defaults.clock && value.managers === defaults.managers
+    && value.silent === (defaults.silent ?? false) && (value.transfers && windowPossible(value, memberCount)) === (defaults.transfers ?? false)
+    && (value.rounds ?? format.rounds) === format.rounds && (memberCount < 4 || (value.knockout ?? format.knockout) === format.knockout);
 }
 
 const chip = (selected: boolean, canEdit: boolean) => cn(
@@ -67,7 +86,7 @@ const LEGEND = "mb-1.5 text-xs font-bold text-white/70";
 
 /** Read in event handlers and effects only (never while rendering). */
 const wallClock = () => Date.now();
-const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}:${o.silent ? 1 : 0}:${o.rounds ?? ""}:${o.knockout ?? ""}`;
+const keyOf = (o: AuctionRoomOptionsValue) => `${o.pack ?? ""}:${o.budget}:${o.clock}:${o.managers ? 1 : 0}:${o.silent ? 1 : 0}:${o.transfers ? 1 : 0}:${o.rounds ?? ""}:${o.knockout ?? ""}`;
 
 /** The host picks; everyone else sees what was picked. */
 export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options, catalog, unlocked, memberCount, canEdit, isHost = canEdit, onChange }: {
@@ -115,14 +134,17 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
     if (!("pack" in change) && pickedPack?.paid && !new Set(unlocked ?? []).has(pickedPack.slug)) next.pack = null;
     latest.current = next;
     awaiting.current = { key: keyOf(next), since: wallClock() };
-    onChange(writeAuctionRoomOptions(next));
+    onChange(writeAuctionRoomOptions(next, catalog));
   };
 
   const unlockedSet = new Set(unlocked ?? []);
   const chosen = catalog.packs.find((pack) => pack.slug === current.pack) ?? null;
   const played = packInPlay(catalog.packs, current.pack, unlockedSet, memberCount);
+  // No pack of the host's: the table settles it by blocking, where the server does that and enough packs fit.
+  const draft = catalog.defaults.draft === true && packDraftPossible(catalog.packs, unlockedSet, memberCount);
+  const ranked = playsRankedRules(current, catalog, memberCount);
   const chosenLocked = chosen !== null && chosen.paid && !unlockedSet.has(chosen.slug);
-  const chips = <T extends number | boolean>(legend: MessageKey, field: "budget" | "clock" | "managers" | "silent", values: readonly T[], label: (value: T) => string) => (
+  const chips = <T extends number | boolean>(legend: MessageKey, field: "budget" | "clock" | "managers" | "silent", values: readonly T[], label: (value: T) => string, note?: MessageKey) => (
     <fieldset disabled={!canEdit} className="min-w-0">
       <legend className={LEGEND}>{t(legend)}</legend>
       <div className="flex flex-wrap gap-1.5">
@@ -133,10 +155,22 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
           </button>
         ))}
       </div>
+      {note && <p className="mt-1.5 text-xs leading-snug text-white/70">{t(note)}</p>}
     </fieldset>
   );
   return (
     <div className="mt-1 flex w-full flex-col gap-3 text-left">
+      {catalog.defaults.draft && (
+        <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl border-2 border-line px-3 py-1.5" data-auction-rules={ranked ? "ranked" : "own"}>
+          <span className="text-sm font-bold text-white">{t(ranked ? "friend.auctionRulesRanked" : "friend.auctionRulesOwn")}</span>
+          {!ranked && canEdit && (
+            <button type="button" className="min-h-9 shrink-0 text-xs font-bold text-brand-yellow underline underline-offset-4" data-auction-option="reset"
+              onClick={() => set({ pack: null, budget: catalog.defaults.budget, clock: catalog.defaults.clock, managers: catalog.defaults.managers, silent: catalog.defaults.silent ?? false, transfers: catalog.defaults.transfers ?? false, rounds: null, knockout: null })}>
+              {t("friend.auctionRulesReset")}
+            </button>
+          )}
+        </div>
+      )}
       {catalog.enabled && catalog.packs.length === 0 && <EmptyCatalog count={memberCount} />}
       {catalog.packs.length > 0 && (
         <AuctionRoomPacks
@@ -149,6 +183,7 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
           memberCount={memberCount}
           isHost={isHost}
           canPick={canEdit}
+          draft={catalog.defaults.draft === true}
           onSelect={(pack) => set({ pack })}
         />
       )}
@@ -161,33 +196,34 @@ export function AuctionRoomOptions({ lobbyId = null, hostUserId = null, options,
               : t("friend.auctionPackWarning", { pack: packTitle(chosen, locale), players: chosen.maxPlayers, count: memberCount, fallback: packTitle(played, locale) })}
         </p>
       )}
-      {catalog.packs.length > 0 && !chosen && !played && (
+      {catalog.packs.length > 0 && !chosen && !played && !draft && (
         <p role="alert" className="rounded-lg bg-brand-yellow/15 px-2.5 py-1.5 text-xs font-semibold leading-snug text-brand-yellow">
           {t("friend.auctionNoPackWarning", { count: memberCount })}
         </p>
       )}
       {chips("friend.auctionOptionBudget", "budget", catalog.budgets, (value) => formatMoney(value * 1_000_000))}
-      {chips("friend.auctionOptionClock", "clock", catalog.clocks, (value) => t("friend.gridTurnSeconds", { n: value }))}
+      {chips("friend.auctionOptionClock", "clock", catalog.clocks, (value) => t("friend.gridTurnSeconds", { n: value }), catalog.defaults.draft ? "friend.auctionClockNote" : undefined)}
       {chips("friend.auctionOptionManagers", "managers", [true, false] as const, (value) => t(value ? "friend.auctionManagersOn" : "friend.auctionManagersOff"))}
       {/* Only on a server that knows it: an older one would refuse the whole choice. */}
-      {catalog.defaults.silent !== undefined && chips("friend.auctionOptionSilent", "silent", [false, true] as const, (value) => t(value ? "friend.auctionSilentOn" : "friend.auctionSilentOff"))}
-      <FormatChips current={current} memberCount={memberCount} canEdit={canEdit} onPick={set} />
+      {catalog.defaults.silent !== undefined && chips("friend.auctionOptionSilent", "silent", [true, false] as const, (value) => t(value ? "friend.auctionSilentOn" : "friend.auctionSilentOff"))}
+      <FormatChips current={current} memberCount={memberCount} canEdit={canEdit} transfers={catalog.defaults.transfers !== undefined} onPick={set} />
       {!canEdit && <p className="text-xs text-white/70">{t("friend.roomOptionsHostOnly")}</p>}
     </div>
   );
 }
 
 /** The tournament after the auction: what the host chose, else what this many players play by default. */
-function FormatChips({ current, memberCount, canEdit, onPick }: {
-  current: AuctionRoomOptionsValue; memberCount: number; canEdit: boolean; onPick: (change: Partial<AuctionRoomOptionsValue>) => void;
+function FormatChips({ current, memberCount, canEdit, transfers, onPick }: {
+  current: AuctionRoomOptionsValue; memberCount: number; canEdit: boolean; /** The server lets the host choose the January window. */ transfers: boolean; onPick: (change: Partial<AuctionRoomOptionsValue>) => void;
 }) {
   const { t } = useLocale();
   const fallback = defaultAuctionFormat(memberCount);
+  const windowFits = windowPossible(current, memberCount);
   const rounds = current.rounds ?? fallback.rounds;
   // Semi-finals need four players: below that the final is all there is.
   const semisPossible = memberCount >= 4;
   const knockout = semisPossible ? current.knockout ?? fallback.knockout : "final";
-  const group = <T extends string | number>(legend: MessageKey, field: "rounds" | "knockout", values: ReadonlyArray<{ value: T; label: string; disabled?: boolean }>, selected: T) => (
+  const group = <T extends string | number | boolean>(legend: MessageKey, field: "rounds" | "knockout" | "transfers", values: ReadonlyArray<{ value: T; label: string; disabled?: boolean }>, selected: T) => (
     <fieldset disabled={!canEdit} className="min-w-0">
       <legend className={LEGEND}>{t(legend)}</legend>
       <div className="flex flex-wrap gap-1.5">
@@ -207,6 +243,11 @@ function FormatChips({ current, memberCount, canEdit, onPick }: {
         { value: "final", label: t("friend.auctionKnockoutFinal") },
         { value: "semis", label: t("friend.auctionKnockoutSemis"), disabled: !semisPossible },
       ], knockout)}
+      {transfers && group("friend.auctionOptionTransfers", "transfers", [
+        { value: false, label: t("friend.auctionSilentOff") },
+        { value: true, label: t("friend.auctionTransfersOn"), disabled: !windowFits },
+      ], current.transfers && windowFits)}
+      {transfers && <p className="-mt-1.5 text-xs leading-snug text-white/70">{t(windowFits ? "friend.auctionTransfersNote" : "friend.auctionTransfersNeedsTwo")}</p>}
     </>
   );
 }

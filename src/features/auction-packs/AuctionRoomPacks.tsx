@@ -16,7 +16,7 @@ import { AuctionPacksPanel } from "./AuctionPacksPanel";
 import { PackSheet, type SheetTarget } from "./PackSheet";
 import { PackOpening, type OpeningPack } from "./PackOpening";
 import { usePackAskStore } from "./packAsk.store";
-import { bundleWorthIt, packInPlay, packTitle } from "./packs";
+import { bundleWorthIt, packDraftPossible, packInPlay, packTitle } from "./packs";
 import { MY_AUCTION_PACKS_KEY, fetchPackPreview, openedInReturnTab, useAuctionPackCheckout, useMyAuctionPacks, type CheckoutFailure } from "./useAuctionPackCheckout";
 
 const FAILURE_KEY: Record<Exclude<CheckoutFailure, "signIn" | "popupBlocked">, MessageKey> = {
@@ -52,8 +52,17 @@ type RoomPacksProps = {
   isHost: boolean;
   /** The host may change the pick now (not while everyone is ready). */
   canPick?: boolean;
-  onSelect: (slug: string) => void;
+  /** The server lets the table block packs in turns when the host chose none. */
+  draft?: boolean;
+  onSelect: (slug: string | null) => void;
 };
+
+/** What the room plays, and whether that is settled by blocking. */
+function inPlay({ packs, chosen, memberCount, draft }: RoomPacksProps, unlocked: ReadonlySet<string>): { playing: string | null; draft?: "on" | "off" } {
+  const possible = draft === true && packDraftPossible(packs, unlocked, memberCount);
+  if (possible && !chosen) return { playing: null, draft: "on" };
+  return { playing: packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null, ...(possible ? { draft: "off" } : {}) };
+}
 
 /**
  * The Auction room's packs: what plays, what the host may pick, and buying the rest (a single or the bundle), then the
@@ -66,12 +75,13 @@ export function AuctionRoomPacks(props: RoomPacksProps) {
   if (packs.some((pack) => pack.paid)) return <PaidRoomPacks key={JSON.stringify([props.lobbyId, buyerId])} {...props} />;
   const none = new Set<string>();
   return (
-    <AuctionPacksPanel packs={packs} bundle={null} playing={packInPlay(packs, chosen, none, memberCount)?.slug ?? null} unlocked={none}
+    <AuctionPacksPanel packs={packs} bundle={null} {...inPlay(props, none)} unlocked={none}
       chosen={chosen} canPick={canPick} isHost={isHost} memberCount={memberCount} asked={null} onSelect={onSelect} onOpenPack={() => undefined} onOpenBundle={() => undefined} onAsk={() => undefined} />
   );
 }
 
-function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, canPick, onSelect }: RoomPacksProps) {
+function PaidRoomPacks(props: RoomPacksProps) {
+  const { lobbyId, hostUserId = null, packs, bundle, chosen, unlocked: unlockedList, memberCount, isHost, canPick, onSelect } = props;
   const { t, locale } = useLocale();
   const openAuthPrompt = useAuthPromptStore((state) => state.open);
   const unlockedKey = (unlockedList ?? []).join(",");
@@ -138,7 +148,6 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
   const shownTarget: SheetTarget | null = target ?? (isHost && requestedHere ? { kind: "pack", slug: requestedHere } : null);
 
   useMyAuctionPacks(isHost && shownTarget !== null && !checkout.paying);
-  const playing = packInPlay(packs, chosen, unlocked, memberCount)?.slug ?? null;
   const ask = (slug: string) => {
     if (!lobbyId) return;
     void getSocket().timeout(ASK_ACK_MS).emitWithAck("lobby:auction_pack_ask", { lobbyId, pack: slug }).then(
@@ -159,7 +168,7 @@ function PaidRoomPacks({ lobbyId, hostUserId = null, packs, bundle, chosen, unlo
       <AuctionPacksPanel
         packs={packs}
         bundle={bundle}
-        playing={playing}
+        {...inPlay(props, unlocked)}
         chosen={chosen}
         canPick={canPick}
         unlocked={unlocked}

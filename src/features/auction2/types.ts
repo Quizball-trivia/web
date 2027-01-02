@@ -424,6 +424,10 @@ export interface Auction2State {
   packDraft?: Auction2PackDraft;
   /** Started from a friendly room: "play again" opens a new room, not the ranked queue. */
   friendly?: true;
+  /** A friendly table: whether money left over pays for a signing in the January window. Older servers send nothing and always have one. */
+  transfers?: boolean;
+  /** A friendly table of up to four: the managers are introduced until then (server time). */
+  introEndsAt?: string;
   /** `raiseClockMs`: the clock every bid restarts once a lot has a bid (ranked: shorter). Older servers send none. */
   /** `duelClockMs`: the clock once two managers are left in a lot. Sent by servers that know the 2026-12-24 rules (reactions). */
   rules: { minBid: number; bidStep: number; bidClockMs: number; raiseClockMs?: number; duelClockMs?: number };

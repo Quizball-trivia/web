@@ -61,6 +61,14 @@ describe('what a sale was worth', () => {
     expect(saleVerdict(table, sold(84, 40 * M))).toBe('overpaid');
     expect(saleVerdict(table, sold(80, 3 * M))).toBe('fair');
   });
+  it('at a friendly table with more or less money, a rating point costs more or less', () => {
+    const rich = { seats: [seat({ budget: 500 * M })] };
+    const poor = { seats: [seat({ budget: 150 * M })] };
+    expect(saleVerdict(rich, sold(91, 88 * M))).toBe('fair');
+    expect(saleVerdict(rich, sold(91, 40 * M))).toBe('steal');
+    expect(saleVerdict(poor, sold(91, 28 * M))).toBe('fair');
+    expect(saleVerdict(poor, sold(91, 55 * M))).toBe('overpaid');
+  });
   it('stamps later ones the market report\'s way: against everything bought so far', () => {
     const squad = Array.from({ length: 9 }, (_, i) => player(`p${i}`, 80 + i));
     const paid = Object.fromEntries(squad.map((p, i) => [p.id, (10 + i * 5) * M]));
