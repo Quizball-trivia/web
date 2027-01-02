@@ -60,6 +60,16 @@ describe('guest sign-in navigation through the shared app gate', () => {
     view.rerender(<AppAuthGate><div>Onboarding</div></AppAuthGate>);
     expect(state.replace).toHaveBeenLastCalledWith('/friend/room/ABC123');
   });
+  it("a new member sent to onboarding from a friend's link comes back to that day of that country", () => {
+    window.history.replaceState(null, '', '/daily-grid?dia=2027-01-08&c=tr');
+    state.pathname = '/daily-grid'; state.status = 'authenticated'; state.user = { onboarding_complete: false } as User;
+    const view = render(<AppAuthGate><div>Grid</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenCalledWith('/onboarding');
+    act(() => { window.history.replaceState(null, '', '/onboarding'); state.pathname = '/onboarding'; state.user = { onboarding_complete: true } as User; });
+    view.rerender(<AppAuthGate><div>Onboarding</div></AppAuthGate>);
+    expect(state.replace).toHaveBeenLastCalledWith('/daily-grid?dia=2027-01-08&c=tr');
+    window.history.replaceState(null, '', '/');
+  });
   it('stops already-loaded music synchronously before redirecting a signed-out player from a private route', () => {
     state.pathname = '/profile';
     render(<AppAuthGate><div>Profile</div></AppAuthGate>);

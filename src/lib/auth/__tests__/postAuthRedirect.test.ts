@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import {
   getPostAuthEntryRoute,
   normalizePostAuthRedirect,
+  pageWithLinkedDay,
   peekPostAuthRedirect,
   rememberPostAuthRedirect,
 } from '../postAuthRedirect';
@@ -67,6 +68,20 @@ describe('post-auth redirect helpers', () => {
     expect(getPostAuthEntryRoute(incompleteUser)).toBe('/onboarding');
     expect(getPostAuthEntryRoute(completeUser)).toBe('/friend/room/ABC123');
     expect(getPostAuthEntryRoute(completeUser)).toBe('/play');
+  });
+  it("whoever leaves a page to sign in comes back to the day and the country its address names, and to nothing else in it", () => {
+    const from = (address: string, path = address.split("?")[0]!) => { window.history.replaceState(null, "", address); return normalizePostAuthRedirect(pageWithLinkedDay(path)); };
+    for (const game of ["daily-grid", "ortak-futbolcu", "football-tenable", "horserace"]) {
+      expect(from(`/${game}?dia=2027-01-08&c=tr`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
+      expect(from(`/${game}?utm_source=x&c=tr&dia=2027-01-08`)).toBe(`/${game}?dia=2027-01-08&c=tr`);
+      expect(from(`/${game}?dia=2027-01-08&c=//evil.example`)).toBe(`/${game}`);
+      expect(from(`/${game}?c=tr`)).toBe(`/${game}`);
+    }
+    expect(from("/football-draft?challenge=abc123XY")).toBe("/football-draft?challenge=abc123XY");
+    expect(from("/minuto?dia=2027-01-08")).toBe("/minuto");
+    // The address is already another page's.
+    expect(from("/daily-grid?dia=2027-01-08&c=tr", "/horserace")).toBe("/horserace");
+    window.history.replaceState(null, "", "/");
   });
   it("keeps a Football Draft challenge or past day, and nothing else in a query", () => {
     expect(normalizePostAuthRedirect("/football-draft?challenge=abc123XY")).toBe("/football-draft?challenge=abc123XY");

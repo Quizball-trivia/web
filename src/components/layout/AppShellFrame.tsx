@@ -22,7 +22,7 @@ import type { ShellChromeComponents } from "./app-shell/shellChrome.types";
 import { useChangeLanguage } from "@/lib/i18n/useChangeLanguage";
 import { useIsGuest } from "@/lib/auth/useIsGuest";
 import { hasSavedSession } from "@/lib/auth/accountScope";
-import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { pageWithLinkedDay, rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthStore } from "@/stores/auth.store";
 import { hubPath, isGuestAllowedPath, isHubPath, publicLocaleOf } from "@/lib/routes/publicHub";
 import { useAuthPromptStore } from "@/stores/authPrompt.store";
@@ -91,7 +91,7 @@ export function AppShellFrame({ children, chrome }: AppShellProps & { chrome: Sh
     openAuthPrompt(intent);
   };
   const signIn = () => {
-    rememberPostAuthRedirect(vm.currentPath);
+    rememberPostAuthRedirect(pageWithLinkedDay(vm.currentPath));
     openAuthPrompt();
   };
   const signInButton = (

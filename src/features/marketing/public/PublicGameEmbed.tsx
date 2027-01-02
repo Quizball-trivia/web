@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import { OWN_EXIT_ENGINES, PracticeLayer, SELF_EXITING_ENGINES } from "./PracticeLayer";
@@ -43,14 +43,16 @@ const newSessionId = () => (typeof crypto !== "undefined" && "randomUUID" in cry
  * layer portalled to <body> (outside the page's <main>) with its own exit
  * control, and focus moves in and back out. Practice never touches account state.
  */
-/** Marks (or unmarks) the page URL as having its full game open, without a navigation. */
-function setPlayUrl(open: boolean): void {
+/** Marks (or unmarks) the page URL as having its full game open, without a navigation. `keepLink`: the day it names stays. */
+function setPlayUrl(open: boolean, keepLink = false): void {
   const url = new URL(window.location.href);
   if (open) url.searchParams.set("jugar", "1");
   else {
     url.searchParams.delete("jugar");
-    url.searchParams.delete("dia");
-    url.searchParams.delete("c");
+    if (!keepLink) {
+      url.searchParams.delete("dia");
+      url.searchParams.delete("c");
+    }
   }
   window.history.replaceState(window.history.state, "", url);
 }
@@ -80,6 +82,8 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
   /** A shared result link (/r/…) lands here with ?dia= so the full game opens that puzzle. */
   const [sharedDay, setSharedDay] = useState<string | null>(null);
   const [sharedCountry, setSharedCountry] = useState<string | null>(null);
+  /** The day a friend's link names, as long as nobody has begun it or chosen another: closing the game keeps it for the next Play. */
+  const linkOpenRef = useRef(false);
   const sessionRef = useRef<string>("");
   const startedAtRef = useRef(0);
   const completedRef = useRef(false);
@@ -111,6 +115,7 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
     const link = new URLSearchParams(window.location.search);
     setSharedDay(link.get("dia"));
     setSharedCountry(link.get("c"));
+    linkOpenRef.current = link.has("dia");
     setPlaying(true);
     if (sessionKind === "full_game") setPlayUrl(true);
   };
@@ -129,11 +134,15 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
   const exit = () => {
     recordExit();
     setPlaying(false);
-    if (sessionKind === "full_game") setPlayUrl(false);
+    if (sessionKind === "full_game") setPlayUrl(false, linkOpenRef.current);
   };
+  const onDay = useCallback((day: string, newest: boolean, unplayed?: string) => {
+    linkOpenRef.current = Boolean(unplayed);
+    putDayInAddress(day, newest, unplayed);
+  }, []);
   const onEngineEvent = (event: "start" | "complete" | "replay", detail?: EngineEventDetail) => {
     // Daily engines emit "start" after their intro: active time is measured from there, not from the Play click.
-    if (event === "start") { startedAtRef.current = Date.now(); trackGameStart({ modeId, access, sessionId: sessionRef.current, sessionKind }); }
+    if (event === "start") { linkOpenRef.current = false; startedAtRef.current = Date.now(); trackGameStart({ modeId, access, sessionId: sessionRef.current, sessionKind }); }
     if (event === "complete") { completedRef.current = true; } 
     if (event === "complete") trackGameComplete({ modeId, sessionId: sessionRef.current, ...detail, durationMs: Date.now() - startedAtRef.current, sessionKind });
     if (event === "replay") { completedRef.current = false; trackGameReplay({ modeId, previousSessionId: sessionRef.current }); sessionRef.current = newSessionId(); startedAtRef.current = Date.now(); }
@@ -163,29 +172,29 @@ export function PublicGameEmbed({ modeId, demoSlug, locale, pagePath, playPath, 
           ) : demoSlug === "guess-the-goal" ? (
             <GuessTheGoalGuest locale={locale} onExit={exit} onEvent={onEngineEvent} onMember={() => { recordExit(); playInApp(); }} />
           ) : demoSlug === "pistas" ? (
-            <PistasGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <PistasGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "minuto" ? (
-            <MinutoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <MinutoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "ultimo" ? (
-            <UltimoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <UltimoGame locale={locale as Locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "shared-player" ? (
-            <SharedPlayerDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <SharedPlayerDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "tenable" ? (
-            <TenableDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <TenableDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "name-chain" ? (
-            <NameChainDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <NameChainDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "football-horserace" ? (
-            <FootballRaceDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <FootballRaceDaily locale={locale} initialDay={sharedDay} initialCountry={sharedCountry} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "football-codenames" ? (
-            <CodenamesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <CodenamesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "dato-falso-futbolero" ? (
-            <DatoFalsoDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <DatoFalsoDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "conexiones-futboleras" ? (
-            <ConexionesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <ConexionesDaily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "football-darts-501" ? (
-            <D501Daily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <D501Daily locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : demoSlug === "football-draft" ? (
-            <DraftGame locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={putDayInAddress} />
+            <DraftGame locale={locale} initialDay={sharedDay} onExit={exit} onEvent={onEngineEvent} onDay={onDay} />
           ) : dailyType === "statSniper" ? (
             <StatSniperPublicPlay locale={locale as Locale} modeId={modeId} pagePath={pagePath} playPath={playPath} onExit={exit} onEvent={onEngineEvent} onLeaveToRealGame={recordExit} onMember={() => { recordExit(); playInApp(); }} />
           ) : dailyType ? (
