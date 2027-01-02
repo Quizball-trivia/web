@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
-import { CardScroller } from "@/features/play/CardScroller";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { partnerCopy, toPartnerLocale } from "../partnerCopy";
 import { usePartnerSession } from "../PartnerSessionProvider";
@@ -56,7 +55,7 @@ export function PartnerHome() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand-yellow px-5 font-poppins text-sm font-bold text-black transition-colors hover:bg-brand-yellow-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="mt-6 inline-flex h-11 items-center rounded-xl bg-[var(--action)] px-5 font-poppins text-sm font-bold text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           {copy.tryAgain}
         </button>
@@ -78,7 +77,7 @@ export function PartnerHome() {
         </h2>
         {ranked && <PartnerRankedCard tile={ranked} locale={partnerLocale} resetLabel={resetLabel} variant="tile" />}
         {others.map((tile, index) => (
-          <PartnerGameCard key={tile.gameId} tile={tile} locale={partnerLocale} index={index} fill />
+          <PartnerGameCard key={tile.gameId} tile={tile} locale={partnerLocale} index={index} />
         ))}
       </section>
     );
@@ -92,11 +91,11 @@ export function PartnerHome() {
           <h2 id="partner-more-games" className="mb-3 font-poppins text-base font-semibold text-white">
             {copy.moreGames}
           </h2>
-          <CardScroller>
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
             {others.map((tile, index) => (
               <PartnerGameCard key={tile.gameId} tile={tile} locale={partnerLocale} index={index} />
             ))}
-          </CardScroller>
+          </div>
         </section>
       )}
     </div>

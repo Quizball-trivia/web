@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Separate brands, developer pages, tests, and the small moving pictures of each game (drawings, not interface). */
-const SKIP = /__tests__|\.test\.|\/dev\/|\/demos\/|\/playground\/|\/studio\/|features\/(ads-site|five-demo|zone-match-legacy)\/|\/snippets\/|QuizMatchClip|app\/ads-site\/|api\.generated/;
+const SKIP = /__tests__|\.test\.|\/dev\/|\/demos\/|\/playground\/|\/studio\/|features\/(ads-site|five-demo|partner|zone-match-legacy)\/|\/snippets\/|QuizMatchClip|app\/ads-site\/|api\.generated/;
 /** Cards, kits and trophies drawn with HTML: their tiny lettering is part of the picture. */
 const ART = /features\/(fifa-universe|awards|stickers|flair|card-animations|stadium|stadiums|balls|season-road)\/|Fut|FUT|TinyCard|MiniCard|Trophy|Jersey|Shirt|Wrapper|PackArt|Scoreboard3D/;
 /** Text drawn straight over a moving 3D scene needs its outline to be readable. */

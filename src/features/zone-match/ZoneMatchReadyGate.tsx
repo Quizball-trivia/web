@@ -27,6 +27,8 @@ import { retireStadiumHandoff, stadiumHandoff } from './search/stadiumHandoff';
 import type { FutSeat } from './ZoneMatchFutCard';
 import type { ZoneMatchServerView } from './ZoneMatchRoom';
 import { useZoneCopy } from './useZoneCopy';
+import { useRoomHost } from '@/features/wordgames/roomHost';
+import { LeaveMatchModal } from '@/features/room/LeaveMatchModal';
 
 const poppins = { fontFamily: "'Poppins', sans-serif", fontWeight: 700 } as const;
 /** The room's ready gate (s): the ring is full at its start. */
@@ -60,6 +62,9 @@ export function ZoneMatchReadyGate({ snapshot, seconds, error, leaving, onLeave 
   const copy = aproximadoCopy(locale);
   const { c } = useZoneCopy();
   const ready = !!opponentSeat(snapshot)?.ready;
+  // On a partner's page the match already costs a play: asked first.
+  const host = useRoomHost();
+  const [asked, setAsked] = useState(false);
   return (
     <div data-zm-ready-gate data-zm-gate-status={ready ? 'ready' : 'joining'}>
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-4">
@@ -71,7 +76,8 @@ export function ZoneMatchReadyGate({ snapshot, seconds, error, leaving, onLeave 
         {error && <p role="alert" className="rounded-full bg-black/55 px-4 py-1.5 text-center text-xs font-semibold text-brand-red-light backdrop-blur">{error}</p>}
       </div>
       {/* Where Cancel was while searching (an icon on phones, clear of the title). */}
-      <button type="button" onClick={onLeave} disabled={leaving} aria-busy={leaving} aria-label={copy.leaveYes}
+      {host && <LeaveMatchModal open={asked} onStay={() => setAsked(false)} onForfeit={onLeave} />}
+      <button type="button" onClick={host ? () => setAsked(true) : onLeave} disabled={leaving} aria-busy={leaving} aria-label={copy.leaveYes}
         className="fixed left-[max(14px,env(safe-area-inset-left))] top-[max(14px,env(safe-area-inset-top))] inline-flex items-center gap-2 rounded-full bg-line/50 p-2.5 text-sm font-bold text-white/70 backdrop-blur hover:bg-line/80 disabled:opacity-60 sm:left-auto sm:right-6 sm:top-6 sm:px-5"
         style={poppins}>
         {leaving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <X className="size-4" aria-hidden />}
@@ -110,6 +116,7 @@ type Seat = RoomStatePayload['seats'][number];
 /** The versus screen over the stadium, until the draft (the server's clock ends it). */
 function Versus({ snapshot, mine, theirs, loadouts }: { snapshot: RoomStatePayload; mine: Seat; theirs: Seat; loadouts: ZoneMatchServerView['loadouts'] }) {
   const [queued] = useState(() => isZoneQueuedMatch(snapshot.matchId));
+  const host = useRoomHost();
   const gear = useMyLoadout(EMPTY_LOOK);
   const gameName = useFlairCopy().copy.games.zone_match;
   const seatOf = (seat: Seat): ShowdownSeat => ({
@@ -117,7 +124,7 @@ function Versus({ snapshot, mine, theirs, loadouts }: { snapshot: RoomStatePaylo
   });
   return (
     <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-      <MatchShowdown source="room" matchId={snapshot.matchId} rated={queued || snapshot.lobbyId === null} gameName={gameName} onComplete={NOOP}
+      <MatchShowdown source="room" matchId={snapshot.matchId} rated={!host && (queued || snapshot.lobbyId === null)} gameName={gameName} onComplete={NOOP}
         you={{ ...seatOf(mine), ball: gear.ball, tifo: loadouts?.you.tifo ?? gear.tifo }} them={{ ...seatOf(theirs), tifo: loadouts?.them.tifo }} />
     </motion.div>
   );

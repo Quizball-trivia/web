@@ -15,8 +15,11 @@ export function usePartnerRankedResume(enabled: boolean): { matchId: string | nu
     queryFn: () => api.game<PartnerRankedState>("ranked", "state", "GET"),
     enabled: enabled && state.status === "ready",
     refetchOnWindowFocus: "always",
+    // A match can have begun since this list was last on screen.
+    refetchOnMount: "always",
   });
   const play = query.data?.activePlay;
-  if (play?.state === "playing" && play.matchId) return { matchId: play.matchId };
+  const matchId = play?.roomMatchId ?? play?.matchId;
+  if (play?.state === "playing" && matchId) return { matchId };
   return play?.state === "searching" ? { matchId: null } : null;
 }
