@@ -25,6 +25,26 @@ export const longDay = (day: string, locale: string): string =>
 export const isTodayMissing = (versions: Record<string, number> | null | undefined, indexDay: string | null, today: string, contentStart: string): boolean =>
   versions != null && indexDay === today && today >= contentStart && !(today in versions);
 
+const gone = {
+  en: "The game you were sent isn't available.",
+  es: "El juego que te enviaron no está disponible.",
+  ka: "თამაში, რომელიც გამოგიგზავნეს, მიუწვდომელია.",
+  tr: "Sana gönderilen oyun mevcut değil.",
+  ru: "Игра, которую тебе прислали, недоступна.",
+  pt: "O jogo que te enviaram não está disponível.",
+  de: "Das Spiel, das du bekommen hast, ist nicht verfügbar.",
+  fr: "Le jeu qu’on t’a envoyé n’est pas disponible.",
+  el: "Το παιχνίδι που σου έστειλαν δεν είναι διαθέσιμο.",
+  ar: "اللعبة التي أُرسلت إليك غير متاحة.",
+  it: "Il gioco che ti hanno inviato non è disponibile.",
+  id: "Permainan yang dikirim kepadamu tidak tersedia.",
+} as const;
+
+/** The day a friend's link names cannot be played: what the button opens is the player's own. */
+export function LinkGoneNote({ locale }: { locale: string }) {
+  return <p role="status" data-link-gone className="rounded-2xl border border-dashed border-line bg-line/30 px-4 py-3 text-left text-sm font-bold text-white">{gone[asWordLocale(locale)]}</p>;
+}
+
 /** A ranking's heading: "Today's ranking" only when the board shown is today's; an older one carries its date. */
 export const boardHeading = (title: string, shownDay: string | null | undefined, today: string, locale: string): string =>
   shownDay && shownDay < today ? copy[asWordLocale(locale)].board(longDay(shownDay, locale)) : title;

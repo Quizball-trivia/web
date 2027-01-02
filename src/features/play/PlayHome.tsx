@@ -3,9 +3,7 @@
 import type { ReactNode } from "react";
 import { ManualAdSlot } from '@/features/ads/ManualAdSlot';
 import { SponsorCardSlot } from '@/features/ads/sponsors/SponsorCards';
-import { useAuthPromptStore } from "@/stores/authPrompt.store";
-import { useAuthStore } from "@/stores/auth.store";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RANKED_V2_ENABLED, SEASON_3_ENABLED, ZONE_BOT_ENABLED } from "@/lib/config";
@@ -33,6 +31,8 @@ import { MobileVerificationReminderExperiment } from "@/features/play/MobileVeri
 import { RecapPlayCard } from "@/features/awards/season2/RecapPlayCard";
 import { useTrainingCompletion } from "@/features/training/hooks/useTrainingCompletion";
 
+import { useSignInFromAddress } from "@/features/play/useSignInFromAddress";
+
 const StoreNews = dynamic(() => import("@/features/store/news/StoreNews").then((m) => m.StoreNews), { ssr: false });
 
 /** The Play screen body, shared by /play (members) and the locale hubs (guests). */
@@ -41,11 +41,7 @@ export function PlayHome({ intro, beforeFooter }: { intro?: ReactNode; beforeFoo
   const searchParams = useSearchParams();
   const introBelowGames = SEASON_3_ENABLED && !searchParams.get("layout");
   // Public pages send guests here with ?signin=1: open the sign-in dialog at once.
-  const openAuthPrompt = useAuthPromptStore((state) => state.open);
-  const authStatus = useAuthStore((state) => state.status);
-  useEffect(() => {
-    if (searchParams.get("signin") === "1" && authStatus === "anonymous") openAuthPrompt(searchParams.get("signup") === "1" ? "signup" : "signin");
-  }, [searchParams, authStatus, openAuthPrompt]);
+  useSignInFromAddress();
   const { t } = useLocale();
   const startSession = useGameSessionStore((state) => state.startSession);
   const resetRealtime = useRealtimeMatchStore((state) => state.reset);
