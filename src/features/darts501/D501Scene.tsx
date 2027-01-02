@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BOARD, BOARD_NUMBERS, BOUNCE_S, FLIGHT_S, bouncePoint, cameraPush, dartLanding, flightPoint, stagedDarts, stickWobble, type DartFate, type Vec3 } from './d501.stage';
 import type { Dart } from './d501.view';
+import { SceneSignal } from '@/lib/graphics/SceneSignal';
 
 /**
  * The oche in 3D: a lit dartboard on the wall with the leg's darts in it. A new dart is thrown from beside the camera,
@@ -497,6 +498,7 @@ export default function D501Scene({ stage }: { stage: RefObject<D501SceneState> 
     >
       <color attach="background" args={['#071013']} />
       <Rig stage={stage} />
+      <SceneSignal />
     </Canvas>
   );
 }

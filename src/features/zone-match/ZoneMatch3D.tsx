@@ -374,7 +374,7 @@ export function ZoneMatch3DView({
   const webgl = useWebGL();
   const [failed, setFailed] = useState(false);
   // The rest of the match screen lays itself out for the 2D pitch too.
-  const onFailure = useCallback(() => { setFailed(true); giveUp3D(); }, []);
+  const onFailure = useCallback(() => { setFailed(true); giveUp3D('crash'); }, []);
   const inputRef = useRef<DirectorInput>(input);
   const fxRef = useRef<CardFx>(fx);
   const crowdRef = useRef<CrowdInput | null>(crowd);

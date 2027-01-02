@@ -96,7 +96,7 @@ export function NameChainPractice({ locale, brand, onBack }: { locale: string; b
   const onStage = useMemo(() => soloPracticeView(state), [state]);
 
   return (
-    <SoloStage spec={nameChainStage} view={onStage} run="practice" locale={locale}>
+    <SoloStage plays="name_chain_practice" spec={nameChainStage} view={onStage} run="practice" locale={locale}>
     <Frame lang={locale}>
       <div className="flex flex-1 flex-col" data-name-chain-practice>
         <TopBar brand={brand} seconds={null} exitLabel={c.exit} onExit={onBack}

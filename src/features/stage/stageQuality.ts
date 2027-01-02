@@ -28,7 +28,7 @@ export function StageWatchdog({ onSlow }: { onSlow: () => void }) {
     crawl.current = crawlWatch();
   }, [frameloop]);
   useFrame((_, delta) => {
-    if (frameloop === 'always' && crawl.current(delta * 1000)) giveUp3D();
+    if (frameloop === 'always' && crawl.current(delta * 1000)) giveUp3D('crawl');
     const cur = w.current;
     if (cur.fired || frameloop !== 'always') return;
     const ms = delta * 1000;

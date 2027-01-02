@@ -440,7 +440,7 @@ export function CountdownGame({ session, onBack, onComplete, practice = false }:
 
   return (
     <>
-      <SoloStage spec={countdownStage} view={onStage} run={`countdown:${questions[0].id}`} locale={locale}>{game}</SoloStage>
+      <SoloStage plays="countdown_daily" spec={countdownStage} view={onStage} run={`countdown:${questions[0].id}`} locale={locale}>{game}</SoloStage>
 
       <QuitGameDialog
         open={showQuitDialog}

@@ -32,6 +32,7 @@ import { AuctionRoom } from './AuctionRoom';
 import { BotTakeoverTag } from './BotTakeover';
 import { SilentAnnouncement, SilentControls, SilentReveal, useSilentReveal } from './Auction2SilentLot';
 import { useWebGL } from '@/features/zone-match/zoneMatch3d.webgl';
+import { useGraphicsView } from '@/lib/graphics/graphicsView';
 
 interface Auction2BiddingScreenProps {
   state: Auction2State;
@@ -86,6 +87,7 @@ function BiddingRoom({
 }: Auction2BiddingScreenProps) {
   const { t, locale } = useLocale();
   const webgl = useWebGL();
+  useGraphicsView('auction');
   const lot = state.currentLot;
   const notices = useSeatNotices(state, selfSeat?.seatId ?? null);
   // Muted on this device: nobody's reactions are shown (the switch is in the emote tray).

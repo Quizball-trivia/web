@@ -411,7 +411,7 @@ export function MinutoGame({ locale, onExit, onEvent, initialDay, onDay }: {
       </div>
     </div>
   );
-  return onStage ? <SoloStage spec={minutoStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
+  return onStage ? <SoloStage plays="minuto_daily" spec={minutoStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

@@ -29,7 +29,7 @@ describe("which devices get 3D", () => {
     card("Adreno (TM) 640");
     const first = await load();
     expect(first.supports3D()).toBe(true);
-    first.giveUp3D();
+    first.giveUp3D("crash");
     expect(first.supports3D()).toBe(false);
     expect((await load()).supports3D()).toBe(false);
   });

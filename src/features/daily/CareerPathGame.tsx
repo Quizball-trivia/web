@@ -227,7 +227,7 @@ export function CareerPathGame({
 
   return (
     <>
-      <SoloStage spec={careerStage} view={onStage} run="career" locale={locale}>{game}</SoloStage>
+      <SoloStage plays="career_path_daily" spec={careerStage} view={onStage} run="career" locale={locale}>{game}</SoloStage>
 
       <QuitGameDialog
         open={showQuitDialog}
