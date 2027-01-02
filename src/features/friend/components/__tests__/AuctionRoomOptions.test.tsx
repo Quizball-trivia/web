@@ -226,6 +226,8 @@ describe("AuctionRoomOptions where a room starts on the ranked rules", () => {
     expect(packDraftPossible(CATALOG.packs, none, 2)).toBe(true);
     expect(packDraftPossible(CATALOG.packs, none, 3)).toBe(false);
     expect(packDraftPossible(PAID.packs, none, 2)).toBe(false);
+    // A pack that may not come up in the blocking does not count.
+    expect(packDraftPossible(CATALOG.packs.map((pack) => (pack.slug === "legends" ? { ...pack, inDraft: false } : pack)), none, 2)).toBe(false);
     const read = (raw: Record<string, unknown>) => readAuctionRoomOptions(raw, RANKED);
     // Choosing what ranked plays anyway changes nothing.
     expect(playsRankedRules(read({ budget: 300, clock: 10, silent: true, rounds: 2, knockout: "final" }), RANKED, 4)).toBe(true);

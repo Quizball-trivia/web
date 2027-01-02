@@ -9,6 +9,8 @@ export interface AuctionFriendlyPack {
   cards: number;
   /** The largest table the pack can seat. */
   maxPlayers: number;
+  /** False: it may not come up when a table blocks packs (out of the ranked rotation, or kept for some countries). */
+  inDraft?: boolean;
   /** Bought for real money (else free for everyone). */
   paid: boolean;
   /** USD cents; 0 when it is free or not on sale. */
@@ -66,6 +68,7 @@ export function parseAuctionFriendlyOptions(raw: unknown): AuctionFriendlyOption
       title: Object.fromEntries(Object.entries(title).filter((pair): pair is [string, string] => typeof pair[1] === 'string')),
       cards: typeof pack.cards === 'number' ? pack.cards : 0,
       maxPlayers: typeof pack.maxPlayers === 'number' ? pack.maxPlayers : 0,
+      ...(pack.inDraft === false ? { inDraft: false } : {}),
       paid: pack.paid === true,
       priceCents: pack.paid === true && typeof pack.priceCents === 'number' ? pack.priceCents : 0,
       productSlug: pack.paid === true && typeof pack.productSlug === 'string' ? pack.productSlug : null,

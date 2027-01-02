@@ -32,7 +32,7 @@ export const PACK_BLOCKERS = 4;
 /** Whether enough packs seat the room, and may be played by its host, for the table to settle on one by blocking. */
 export function packDraftPossible(packs: readonly AuctionFriendlyPack[], unlocked: ReadonlySet<string>, memberCount: number): boolean {
   const seats = Math.max(2, memberCount);
-  return packs.filter((pack) => (!pack.paid || unlocked.has(pack.slug)) && pack.maxPlayers >= seats).length > Math.min(seats, PACK_BLOCKERS);
+  return packs.filter((pack) => pack.inDraft !== false && (!pack.paid || unlocked.has(pack.slug)) && pack.maxPlayers >= seats).length > Math.min(seats, PACK_BLOCKERS);
 }
 
 /**

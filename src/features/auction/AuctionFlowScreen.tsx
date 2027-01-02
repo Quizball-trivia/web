@@ -544,6 +544,7 @@ function AuctionRealtimeFlowScreen({ username, avatarSeed, avatarCustomization }
       selfDisplayName={username}
       selfAvatarSeed={avatarSeed}
       selfAvatarCustomization={avatarCustomization}
+      friends={Boolean(table?.friendly)}
       showdown={introducing || seatTotal > 3 ? { ranked: !practiceBot && !table?.friendly, stakes } : undefined}
       onCancel={auctionStarted && !state && !table && !attachMatchId && !foundMatchId ? handleCancelSearch : undefined}
       // While the table is being shown: out of the match before its first lot (a forfeit, asked twice by the button).
