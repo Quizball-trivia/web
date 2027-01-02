@@ -19,7 +19,7 @@ import type { WordDailyGame } from "./wordDaily.games";
 export { DailySignIn } from "./WordDailySignIn";
 export { WordDailyLeaderboard } from "./WordDailyLeaderboard";
 export type { WordDailyGame } from "./wordDaily.games";
-import { TodayMissingNote } from "./TodayMissingNote";
+import { LinkGoneNote, TodayMissingNote } from "./TodayMissingNote";
 import type { WordDailyNotice } from "./useWordDaily";
 import { useStartWhenSeen } from "./useAutoStart";
 import { ReportFlag, numbered, type ReportGame } from "@/features/report";
@@ -185,6 +185,8 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
     autoStart: { due: boolean; ready: boolean; chosen: boolean; listDay: string | null; spend: () => void };
     /** A guest at a link to the day that is still open (useWordDaily). */
     linkLocked?: boolean;
+    /** The day a friend's link names is not there: the player's own waits for a tap (useWordDaily). */
+    linkGone?: boolean;
     /** Today has no stored board: every screen but the play one says so (a game with its own `banner` says it itself). */
     todayMissing?: boolean;
   };
@@ -209,8 +211,8 @@ export function WordDailyScreen({ game, locale, daily, status, onStart, onExit, 
 }) {
   const c = wordDailyCopy(locale);
   const { day } = daily;
-  const missingNote = !ownBanner && daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null;
-  const banner = ownBanner ?? missingNote;
+  const missingNote = daily.linkGone ? <LinkGoneNote locale={locale} /> : !ownBanner && daily.todayMissing ? <TodayMissingNote locale={locale} day={day} /> : null;
+  const banner = daily.linkGone ? missingNote : ownBanner ?? missingNote;
   const loaded = daily.versions != null && daily.authReady;
   // A note (today's board is missing, so an older one is up) is read first, unless the player picked that day.
   const startsItself = loaded && !daily.linkLocked && daily.autoStart.due && (!banner || daily.autoStart.chosen);

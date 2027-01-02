@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEMO_DAY, demoGridDaily } from "@/features/five-demo/gridDaily.demo";
 import { DailyGameApiError } from "@/lib/repositories/dailyGameApi";
+import { consumePostAuthRedirect } from "@/lib/auth/postAuthRedirect";
 import { useAuthStore } from "@/stores/auth.store";
 
 const server = vi.hoisted(() => ({ api: {} as Record<string, unknown> }));
@@ -81,4 +82,15 @@ it("their own board, asked for in place of a dead link and finished, gives way t
   vi.setSystemTime(Date.now() + 3 * 86_400_000);
   await act(async () => { document.dispatchEvent(new Event("visibilitychange")); await vi.advanceTimersByTimeAsync(50); });
   expect(start.mock.calls.length).toBeGreaterThan(before);
+});
+
+it("a guest who has seen a friend's day and signs in for today's leaves the friend's day behind, in the address too", async () => {
+  useAuthStore.setState({ status: "anonymous", user: null } as never);
+  server.api = demoGridDaily() as never;
+  window.history.replaceState(null, "", `/daily-grid?dia=${DEMO_DAY}&c=tr`);
+  render(<QueryClientProvider client={new QueryClient()}><GridDailyPage /></QueryClientProvider>);
+  await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+  expect(window.location.search).toBe(`?dia=${DEMO_DAY}&c=tr`);
+  fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  expect([window.location.search, consumePostAuthRedirect()]).toEqual(["", "/daily-grid"]);
 });

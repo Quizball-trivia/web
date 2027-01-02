@@ -301,7 +301,7 @@ describe("Played for Both: a run knows whose day it is", () => {
     useAuthStore.setState({ status: "authenticated", user: { id: "u1" } } as never);
     serverOf("tr", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1 } } : path.startsWith("/start") ? new Promise(() => {}) : undefined));
     const gone = openPage(Game);
-    await waitFor(() => expect(gone.container.querySelector("[data-today-missing]")).not.toBeNull());
+    await waitFor(() => expect(gone.container.querySelector("[data-link-gone]")).not.toBeNull());
     await settle();
     expect([asked("/boards").length, asked("/start").length]).toEqual([2, 0]);
     gone.unmount();
@@ -398,17 +398,22 @@ describe("Played for Both: a run knows whose day it is", () => {
     } finally { guest.token = null; }
   });
 
-  it.each(GAMES)("%s: a friend's older day that is gone: today's own is not started in its place without being asked for", async (_name, Game) => {
-    serverOf("tr", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1, [TODAY]: 1 } } : path.startsWith("/start") ? new Promise(() => {}) : undefined));
+  it.each(GAMES)("%s: a friend's older day that is gone: it says so, and nothing of the player's own comes up, run, clock or start, until they ask for it", async (_name, Game) => {
+    // They have a round of today's own, its clock running.
+    serverOf("world", (path) => (path.startsWith("/boards") ? { days: { [BEFORE]: 1, [TODAY]: 1 } } : /^.(current|start)/.test(path) ? { run: { id: "zorq", version: 3 }, state: round(TODAY, { open: true, deadline: new Date(Date.now() + 20_000).toISOString(), clubs: ["Tarnwick", "Orvel"].map((en) => ({ key: en, name: { en }, crest: "/x.svg" })) }), country: "world" } : undefined));
     window.history.replaceState(null, "", "/game?dia=2027-01-05&c=tr");
-    const { unmount } = openPage(Game);
-    const play = await screen.findByRole("button", { name: "Play" });
-    await settle();
-    expect(asked("/start")).toHaveLength(0);
-    fireEvent.click(play);
+    for (let reload = 0; reload < 2; reload += 1) {
+      const { unmount } = openPage(Game);
+      expect(await screen.findByText("The game you were sent isn't available.")).toBeTruthy();
+      await settle();
+      expect([asked("/current").length, asked("/start").length, window.location.search]).toEqual([0, 0, "?dia=2027-01-05&c=tr"]);
+      if (!reload) unmount();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
     await waitFor(() => expect(asked("/start")[0]?.[2]).toMatchObject({ day: TODAY }));
     expect((asked("/start")[0]![2] as { country?: string }).country).toBeUndefined();
-    unmount();
+    await waitFor(() => expect(window.location.search).toBe(""));
+    expect(screen.queryByText("The game you were sent isn't available.")).toBeNull();
   });
 
   it("a day begun before the link came stays begun after a look at another day", async () => {
