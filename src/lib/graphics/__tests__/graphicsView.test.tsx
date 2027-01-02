@@ -35,11 +35,13 @@ describe("which version a player saw", () => {
     expect(trackEvent.mock.calls[0][0]).toBe("graphics_view");
     first.screen.unmount();
     document.body.innerHTML = "";
+    vi.advanceTimersByTime(5_000);
     const again = await play("auction");
     act(() => again.scenePainted(canvas()));
     expect(sent()).toEqual([["auction", "start", "3d", "ok"]]);
     again.screen.unmount();
     document.body.innerHTML = "";
+    vi.advanceTimersByTime(5_000);
     vi.setSystemTime(new Date(2027, 0, 3, 12));
     const tomorrow = await play("auction");
     act(() => tomorrow.scenePainted(canvas()));
