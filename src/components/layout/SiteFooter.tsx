@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { ChevronDown, MessageCircle } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
-import { SocialLinks } from '@/components/shared/SocialLinks';
+import { DiscordButton, SocialLinks, feedbackButtonClass } from '@/components/shared/SocialLinks';
 import { ContactModal } from '@/components/shared/ContactModal';
 import { PUBLIC_GAMES, cardHref, quizHubHref } from '@/lib/seo/public-game-links';
 import type { Locale } from '@/lib/i18n/locale';
@@ -65,33 +65,32 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
     },
   ];
 
-  const socials = (
-    <div className="flex items-center gap-2">
-      <SocialLinks size="sm" className="gap-2" />
+  const community = (
+    <>
+      <DiscordButton />
       <ContactModal
         trigger={
-          <button
-            type="button"
-            aria-label={t('feedback.contactUs')}
-            title={t('feedback.contactUs')}
-            className="flex size-9 items-center justify-center rounded-xl bg-brand-yellow text-black transition-transform hover:-translate-y-0.5"
-          >
-            <MessageCircle className="size-4" />
+          <button type="button" className={feedbackButtonClass}>
+            <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t('feedback.sendFeedback')}</span>
           </button>
         }
       />
-    </div>
+    </>
   );
 
   return (
     <footer className="mt-10 border-t border-line py-6 font-poppins md:py-7">
       <div className="mx-auto max-w-5xl px-4 md:px-6">
-        {/* Phones: socials first, then each group collapsed under its heading
+        {/* Phones: the community first, then each group collapsed under its heading
             (native <details>, no JS), the way most mobile footers behave. */}
         <div className="md:hidden">
-          <div className="flex items-center justify-between gap-3 pb-4">
-            <p className="text-xs font-bold text-white/50">{t('welcome.followUs')}</p>
-            {socials}
+          <div className="flex flex-col gap-2 pb-4">
+            {community}
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-bold text-white/50">{t('welcome.followUs')}</p>
+              <SocialLinks />
+            </div>
           </div>
           {groups.map((group) => (
             <details key={group.title} className="group border-t border-line">
@@ -120,9 +119,9 @@ export function SiteFooter({ locale: forcedLocale }: { locale?: Locale } = {}) {
               </ul>
             </div>
           ))}
-          <div>
-            <p className="mb-2 text-xs font-bold text-white/50">{t('welcome.followUs')}</p>
-            {socials}
+          <div className="flex w-48 flex-col gap-2">
+            {community}
+            <SocialLinks />
           </div>
         </nav>
 

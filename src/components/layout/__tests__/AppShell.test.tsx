@@ -398,6 +398,12 @@ describe('AppShell — a menu tap before the account has loaded', () => {
     expect(useAuthPromptStore.getState()).toMatchObject({ isOpen: false, earlyTap: null });
   });
 
+  it('lets a visitor open our Discord without signing in', () => {
+    seedAuth({ status: 'anonymous', user: null });
+    expect(tapFriends({}, 'https://discord.gg/EFQQYqg2GY')).toBe(true);
+    expect(useAuthPromptStore.getState().isOpen).toBe(false);
+  });
+
   it('follows the last tab tapped', () => {
     localStorage.setItem(SESSION, SAVED);
     seedAuth({ status: 'loading', user: null });

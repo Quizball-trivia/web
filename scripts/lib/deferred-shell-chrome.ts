@@ -71,7 +71,7 @@ function sharedShellGroups(root: string) {
   const sourceRoot = path.resolve(root, "src").replaceAll("\\", "/") + "/";
   const files = (paths: string[]) => new Set(paths.map(file => sourceRoot + file));
   const core = files(coreFiles);
-  const social = files(["components/shared/SocialLinks.tsx", "components/ui/popover.tsx"]);
+  const social = files(["components/ui/popover.tsx"]);
   const contact = files(["components/shared/ContactModal.tsx", "lib/repositories/feedback.repo.ts"]);
   // Packaging classification only: these already run on both host families.
   // Keep them separate so locale helpers never fetch QuizBall-only gate/game UI.

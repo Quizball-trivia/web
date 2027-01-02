@@ -2477,6 +2477,8 @@
     "error": "The trailer couldn’t load."
   },
   "feedback": {
+    "joinDiscord": "Join our Discord",
+    "sendFeedback": "Send feedback",
     "contactUs": "Contact us",
     "title": "Contact us",
     "subtitle": "Found a bug or have something to tell us? We read every message.",

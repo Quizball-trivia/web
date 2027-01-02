@@ -2477,6 +2477,8 @@
     "error": "Der Trailer konnte nicht geladen werden."
   },
   "feedback": {
+    "joinDiscord": "Komm auf Discord",
+    "sendFeedback": "Feedback senden",
     "contactUs": "Kontakt",
     "title": "Kontakt",
     "subtitle": "Einen Fehler gefunden oder etwas auf dem Herzen? Wir lesen jede Nachricht.",
