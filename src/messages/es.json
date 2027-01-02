@@ -1745,7 +1745,7 @@
     "auctionDescription": "Juega por diversión. Tres mánagers pujan por jugadores; los asientos vacíos se llenan con bots. Sin RP en juego.",
     "auctionHeader": "Subasta futbolera",
     "auctionDescriptionLong": "Puja contra tus amigos para fichar a la mejor plantilla. Tres asientos; los vacíos se llenan con bots. Sin categorías ni RP en juego.",
-    "auction2Description": "Juega por diversión. De 2 a {max} amigos pujan por un once y después una liga y una final lo deciden. Las mismas reglas que en clasificatoria, sin RP en juego.",
+    "auction2Description": "Juega por diversión. De 2 a {max} amigos pujan por un once y después una liga y una final lo deciden. Reglas de clasificatoria salvo que el anfitrión las cambie, sin RP en juego.",
     "auction2DescriptionLong": "Elige un paquete y ficha a tu once para la liga y la final. 2–{max} jugadores, sin RP.",
     "auctionOptionPack": "Paquete de futbolistas",
     "auctionPackMeta": "{cards} cartas · hasta {players} jugadores",

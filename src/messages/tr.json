@@ -1745,7 +1745,7 @@
     "auctionDescription": "Eğlence için oyna. Üç menajer oyuncular için teklif verir, boş koltuklar botlarla doldurulur. RP söz konusu değil.",
     "auctionHeader": "Açık artırma",
     "auctionDescriptionLong": "En iyi kadroyu kurmak için arkadaşlarınla yarış. Üç koltuk — boş kalanlar botlarla doldurulur. Kategoriler geçerli değil ve RP söz konusu değil.",
-    "auction2Description": "Eğlencesine oyna. 2-{max} arkadaş bir ilk on bir için teklif verir, sonra lig ve final kazananı belirler. Kurallar dereceliyle aynı, RP söz konusu değil.",
+    "auction2Description": "Eğlencesine oyna. 2-{max} arkadaş bir ilk on bir için teklif verir, sonra lig ve final kazananı belirler. Oda sahibi değiştirmedikçe dereceli kuralları geçerli, RP söz konusu değil.",
     "auction2DescriptionLong": "Bir paket seç ve lig ile final için ilk 11’ini kur. 2–{max} oyuncu, RP yok.",
     "auctionOptionPack": "Futbolcu paketi",
     "auctionPackMeta": "{cards} kart · en fazla {players} oyuncu",

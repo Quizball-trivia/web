@@ -1745,7 +1745,7 @@
     "auctionDescription": "Jogue por diversão. Três técnicos disputam jogadores; as vagas vazias são preenchidas por bots. Sem RP em jogo.",
     "auctionHeader": "Leilão",
     "auctionDescriptionLong": "Dispute jogadores com seus amigos para montar o melhor time. São três vagas; as que ficarem vazias serão preenchidas por bots. As categorias não se aplicam e não há RP em jogo.",
-    "auction2Description": "Jogue por diversão. De 2 a {max} amigos disputam um time titular e depois uma liga e uma final decidem tudo. As mesmas regras do ranqueado, sem RP em jogo.",
+    "auction2Description": "Jogue por diversão. De 2 a {max} amigos disputam um time titular e depois uma liga e uma final decidem tudo. Regras do ranqueado, a menos que quem criou a sala as mude, sem RP em jogo.",
     "auction2DescriptionLong": "Escolhe um pacote e monta o teu onze para a liga e a final. 2–{max} jogadores, sem RP.",
     "auctionOptionPack": "Pacote de jogadores",
     "auctionPackMeta": "{cards} cartas · até {players} jogadores",

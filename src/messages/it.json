@@ -1708,7 +1708,7 @@
     "auctionDescription": "Gioca per divertimento. Tre manager si contendono i calciatori; i posti vuoti vengono assegnati ai bot. Nessun RP in palio.",
     "auctionHeader": "Asta",
     "auctionDescriptionLong": "Fai offerte con gli amici per ingaggiare i migliori calciatori. Ci sono tre posti: quelli vuoti vengono assegnati ai bot. Le categorie non si applicano e non c'è RP in palio.",
-    "auction2Description": "Gioca per divertimento. Da 2 a {max} amici si contendono una rosa di undici calciatori; poi campionato e finale decidono il vincitore. Stesse regole della classificata, nessun RP in palio.",
+    "auction2Description": "Gioca per divertimento. Da 2 a {max} amici si contendono una rosa di undici calciatori; poi campionato e finale decidono il vincitore. Regole della classificata, a meno che chi ospita non le cambi, nessun RP in palio.",
     "auction2DescriptionLong": "Scegli un pacchetto di calciatori, fai offerte per la tua formazione e sfida gli altri in un campionato e una finale. Da 2 a {max} giocatori · Niente RP.",
     "auctionOptionPack": "Pacchetto di calciatori",
     "auctionPackMeta": "{cards} carte · fino a {players} giocatori",

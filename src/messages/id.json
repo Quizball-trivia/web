@@ -1745,7 +1745,7 @@
     "auctionDescription": "Main untuk bersenang-senang. Tiga manajer menawar pemain, kursi kosong diisi bot. Tidak ada RP yang dipertaruhkan.",
     "auctionHeader": "Lelang Pemain",
     "auctionDescriptionLong": "Bersainglah dengan teman-temanmu menawar pemain untuk membentuk skuad terbaik. Ada tiga kursi; kursi yang kosong akan diisi bot. Kategori tidak berlaku dan tidak ada RP yang dipertaruhkan.",
-    "auction2Description": "Main untuk bersenang-senang. 2 hingga {max} teman menawar untuk membentuk skuad berisi sebelas pemain, lalu liga dan final menentukan pemenang. Aturannya sama seperti ranked, tanpa RP yang dipertaruhkan.",
+    "auction2Description": "Main untuk bersenang-senang. 2 hingga {max} teman menawar untuk membentuk skuad berisi sebelas pemain, lalu liga dan final menentukan pemenang. Aturan ranked kecuali host mengubahnya, tanpa RP yang dipertaruhkan.",
     "auction2DescriptionLong": "Pilih paket pemain, menawar untuk membentuk tim inti, lalu bersaing di liga dan final. 2–{max} pemain · Tanpa RP.",
     "auctionOptionPack": "Paket pemain",
     "auctionPackMeta": "{cards} kartu · hingga {players} pemain",

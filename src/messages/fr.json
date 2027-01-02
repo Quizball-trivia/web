@@ -1745,7 +1745,7 @@
     "auctionDescription": "Joue pour le plaisir. Trois entraîneurs composent leur effectif, et les places libres sont attribuées à des bots. Aucun RP en jeu.",
     "auctionHeader": "Enchères foot",
     "auctionDescriptionLong": "Affronte tes amis aux enchères pour recruter le meilleur effectif. Trois places sont disponibles ; celles qui restent libres sont attribuées à des bots. Les catégories ne s’appliquent pas et aucun RP n’est en jeu.",
-    "auction2Description": "Joue pour le plaisir. De 2 à {max} amis enchérissent pour un onze, puis un championnat et une finale les départagent. Mêmes règles qu’en classé, sans RP en jeu.",
+    "auction2Description": "Joue pour le plaisir. De 2 à {max} amis enchérissent pour un onze, puis un championnat et une finale les départagent. Règles du classé, sauf si l’hôte les change, sans RP en jeu.",
     "auction2DescriptionLong": "Choisis un pack et recrute ton onze pour le championnat et la finale. 2 à {max} joueurs, sans RP.",
     "auctionOptionPack": "Pack de joueurs",
     "auctionPackMeta": "{cards} cartes · jusqu’à {players} joueurs",

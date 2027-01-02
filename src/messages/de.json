@@ -1745,7 +1745,7 @@
     "auctionDescription": "Spiel zum Spaß. Drei Manager bieten auf Spieler, freie Plätze übernehmen Bots. Ohne RP-Wertung.",
     "auctionHeader": "Auktion",
     "auctionDescriptionLong": "Biete mit deinen Freunden, um die beste Mannschaft zusammenzustellen. Drei Plätze – freie Plätze übernehmen Bots. Kategorien spielen keine Rolle. Ohne RP-Wertung.",
-    "auction2Description": "Spiel zum Spaß. 2 bis {max} Freunde bieten um eine Startelf, danach entscheiden Liga und Finale. Gleiche Regeln wie in der Rangliste, ohne RP.",
+    "auction2Description": "Spiel zum Spaß. 2 bis {max} Freunde bieten um eine Startelf, danach entscheiden Liga und Finale. Es gelten die Ranglisten-Regeln, solange der Host nichts ändert, ohne RP.",
     "auction2DescriptionLong": "Wähle ein Paket und ersteigere deine Elf für Liga und Finale. 2–{max} Spieler, ohne RP.",
     "auctionOptionPack": "Spielerpaket",
     "auctionPackMeta": "{cards} Karten · bis zu {players} Spieler",

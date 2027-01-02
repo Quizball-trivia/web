@@ -1745,7 +1745,7 @@
     "auctionDescription": "Play for fun. Three managers bid for players, empty seats are filled with bots. No RP at stake.",
     "auctionHeader": "Auction",
     "auctionDescriptionLong": "Bid against your friends to sign the best squad. Three seats — any left empty are filled with bots. Categories don't apply, and no RP is at stake.",
-    "auction2Description": "Play for fun. 2 to {max} friends bid for an eleven, then a league and a final decide it. The same rules as ranked, with no RP at stake.",
+    "auction2Description": "Play for fun. 2 to {max} friends bid for an eleven, then a league and a final decide it. Ranked rules unless the host changes them, no RP at stake.",
     "auction2DescriptionLong": "Choose a player pack, bid for your XI and compete in a league and final. 2–{max} players · No RP.",
     "auctionOptionPack": "Player pack",
     "auctionPackMeta": "{cards} cards · up to {players} players",
