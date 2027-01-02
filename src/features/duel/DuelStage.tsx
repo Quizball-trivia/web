@@ -36,5 +36,5 @@ export function DuelStage({ snapshot, locale, nowMs, children }: { snapshot: Due
     view: null, result: null,
   }), [snapshot]);
   if (!spec || !view || snapshot.seats.length !== 2) return children;
-  return <RoomStage key={snapshot.matchId} spec={spec as RoomStageSpec<DuelRankedView>} snapshot={room} view={view} wide={snapshot.game === "minuto"} locale={locale} nowMs={nowMs}>{children}</RoomStage>;
+  return <RoomStage key={snapshot.matchId} plays={snapshot.game} spec={spec as RoomStageSpec<DuelRankedView>} snapshot={room} view={view} wide={snapshot.game === "minuto"} locale={locale} nowMs={nowMs}>{children}</RoomStage>;
 }

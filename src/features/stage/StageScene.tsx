@@ -34,6 +34,7 @@ import { GROUND_FAR, GROUND_HEIGHT, STAGE_FOV, StageDirector, type BallState, ty
 import { SetAnchors } from './set/SetAnchors';
 import type { StageSetLayout, StageSetLink } from './set/stageSet';
 import { layoutBox, mapQuad, quadMatrix3d } from './homography';
+import { SceneSignal } from '@/lib/graphics/SceneSignal';
 
 export interface StageSeatView {
   name: string;
@@ -64,7 +65,7 @@ export interface StageSceneProps {
   meter: FpsMeter;
   onSlow: () => void;
   onPainted: () => void;
-  onFailure: () => void;
+  onFailure: (why: 'crash' | 'context_lost') => void;
   /** Each seat's tifo (printed on their paddle). */
   tifos: (string | null)[];
   /** Each seat's ball (the over-the-board flight is its 2D render). */
@@ -88,13 +89,13 @@ export interface StageSceneProps {
   arena?: 'stadium' | 'futsal';
 }
 
-class CanvasFailureBoundary extends Component<{ onFailure: () => void; children: ReactNode }, { failed: boolean }> {
+class CanvasFailureBoundary extends Component<{ onFailure: (why: 'crash') => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch() {
-    this.props.onFailure();
+    this.props.onFailure('crash');
   }
   render() {
     return this.state.failed ? null : this.props.children;
@@ -578,7 +579,7 @@ function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, o
                 // that is a goodbye, not a failure.
                 if (!gl.domElement.isConnected) return;
                 e.preventDefault();
-                onFailure();
+                onFailure('context_lost');
               },
               { once: true },
             )
@@ -588,6 +589,7 @@ function StageScene({ namesOnScores, input, seats, teams, tier, meter, onSlow, o
           <fog attach="fog" args={!futsal && kit ? kit.light.fog : [futsal ? '#0d111c' : '#07111d', 70, 190]} />
           <Driver director={director} input={input} onBase={setBase} sides={sides} lite={tier === 'low'} shot={shot} />
           <Lights shadows={spec.shadows} />
+          <SceneSignal quality={tier} />
           {futsal ? <FutsalCourt /> : kit ? <kit.Field ground={kit.ground} /> : <StadiumPitch />}
           <Suspense fallback={null}>
             <Stands tier={tier} teams={teams} base={base} sides={sides} stadium={futsal ? FUTSAL_THEME : stadium} kit={futsal ? null : kit} />

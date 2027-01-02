@@ -8,7 +8,7 @@ const ALLOWED_EVENTS: ReadonlySet<string> = new Set([
   'campaign_quiz_hub_click', 'campaign_quiz_hub_view', 'campaign_quiz_page_view', 'daily_challenge_completed',
   'daily_challenge_quit', 'daily_challenge_started', 'friend_lobby_invite_accepted', 'friend_lobby_invite_sent',
   'game_complete', 'game_start', 'game_view', 'guest_converted', 'guest_member_play_started', 'guest_play_started',
-  'guest_returning_member_linked', 'item_purchased', 'kickoff_answer_trace', 'match_disconnected', 'match_forfeit', 'match_started',
+  'guest_returning_member_linked', 'item_purchased', 'graphics_view', 'kickoff_answer_trace', 'match_disconnected', 'match_forfeit', 'match_started',
   'matchmaking_human_found',
   'matchmaking_started', 'mobile_verification_failed', 'mode_selected', 'onboarding_completed', 'purchase_cancelled',
   'purchase_modal_opened', 'quiz_complete', 'quiz_start', 'signup_click', 'signup_page_view', 'signup_started',

@@ -182,7 +182,7 @@ export function SharedPlayerDaily({ locale, onExit, onEvent, initialDay, initial
   ) : null;
 
   return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end}
-    stage={(screen) => (onStage ? <SoloStage spec={sharedPlayerStage} view={onStage} run={runScope} locale={locale} clock={daily.clock}>{screen}</SoloStage> : screen)} />;
+    stage={(screen) => (onStage ? <SoloStage plays="shared_player_daily" spec={sharedPlayerStage} view={onStage} run={runScope} locale={locale} clock={daily.clock}>{screen}</SoloStage> : screen)} />;
 }
 
 export { SharedPlayerDailyBoard } from "@/features/wordgames/daily/WordDailyPageBoards";

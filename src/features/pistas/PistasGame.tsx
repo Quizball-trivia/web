@@ -374,7 +374,7 @@ export function PistasGame({ locale, onExit, onEvent, initialDay, onDay }: {
       </div>
     </div>
   );
-  return onStage ? <SoloStage spec={pistasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
+  return onStage ? <SoloStage plays="pistas_daily" spec={pistasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

@@ -44,8 +44,9 @@ const DB_DUPLICATED_EVENTS = new Set([
   'quiz_question_answered',
   'match_results_viewed',
   'wl_banner_viewed',
-  // Not a duplicate: a debugging record only our own table needs.
+  // Not duplicates: records only our own table needs.
   'kickoff_answer_trace',
+  'graphics_view',
 ]);
 
 // Preserve hourly unique-user alerts. Sample subsequent eligible reports so

@@ -70,5 +70,5 @@ export function DatoFalsoDaily({ locale, onExit, onEvent, initialDay, onDay }: {
   ) : null;
 
   return <WordDailyScreen game={game} locale={locale} daily={daily} status={status} onStart={() => void start()} onExit={onExit} play={play} end={end}
-    stage={(screen) => (onStage ? <SoloStage spec={datoFalsoStage} view={onStage} run={`${daily.owner}:${day}`} locale={locale} clock={clock}>{screen}</SoloStage> : screen)} />;
+    stage={(screen) => (onStage ? <SoloStage plays="dato_falso_daily" spec={datoFalsoStage} view={onStage} run={`${daily.owner}:${day}`} locale={locale} clock={clock}>{screen}</SoloStage> : screen)} />;
 }

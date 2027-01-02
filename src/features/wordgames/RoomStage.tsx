@@ -15,6 +15,7 @@ import { useStageCue, type StageCue } from "@/features/stage/stageCue";
 import { useStageLab } from "@/features/stage/lab/stageLab";
 import { ballImage, type BallStyle } from "@/features/zone-match/zoneMatch.ballSkin";
 import type { RoomStatePayload, StageItemsPayload } from "@/lib/realtime/socket.types";
+import { useGraphicsView } from "@/lib/graphics/graphicsView";
 
 /**
  * A live room game on the match stage (features/stage): the stadium behind, the game's own screens in front, and the
@@ -77,8 +78,9 @@ export function soleWinner(standings: ReadonlyArray<{ seat: number; place: numbe
 /** The stage's most seats: a bigger room plays without it. */
 export const ROOM_STAGE_MAX_SEATS = 8;
 
-export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs = Date.now, tier, solo = false, children }: { spec: RoomStageSpec<V>; snapshot: RoomStatePayload; view: V; wide: boolean; locale?: string; /** The server's clock. */ nowMs?: () => number; tier?: StageTierChoice; /** A daily played alone: one seat, the same set (SoloStage). */ solo?: boolean; children: ReactNode }) {
+export function RoomStage<V>({ spec, snapshot, view, wide, locale = "en", nowMs = Date.now, tier, solo = false, plays, children }: { spec: RoomStageSpec<V>; snapshot: RoomStatePayload; view: V; wide: boolean; locale?: string; /** The server's clock. */ nowMs?: () => number; tier?: StageTierChoice; /** A daily played alone: one seat, the same set (SoloStage). */ solo?: boolean; /** The game for the analytics, where the room is made up for the stage and carries another one's name. */ plays?: string; children: ReactNode }) {
   const cue = useStageCue();
+  useGraphicsView(plays ?? snapshot.game);
   const admitted = useMemo(() => snapshot.seats.filter((s) => s.seat !== null), [snapshot.seats]);
   const orderKey = stageOrder(admitted.map((s) => s.seat!), snapshot.me.seat).join(",");
   const order = useMemo(() => (orderKey ? orderKey.split(",").map(Number) : []), [orderKey]);

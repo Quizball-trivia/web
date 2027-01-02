@@ -7,6 +7,7 @@ import { DEFAULT_WALL, PLAIN_WALLS, WALL_ART, wallTextures, type WallStyle } fro
 import { ShirtFrames, TrophyCases } from './roomWallPieces';
 import { WIDE_ROOM, roomSeating, type RoomLayout, type RoomSeating, type RoomShape, type RoomSpot, type WallRect } from '../roomLayout';
 import { saleLamp } from '../saleMoment';
+import { SceneSignal } from '@/lib/graphics/SceneSignal';
 
 /**
  * The auction house in 3D: the room, the lectern and gavel, a lit spot for
@@ -378,6 +379,7 @@ export default function AuctionRoomScene({ stage, count = 4, wall = 'brown' }: {
       {/* Bidding: a plain wall, one colour. */}
       <Room wall={wall} />
       <Rig stage={stage} count={count} />
+      <SceneSignal />
     </Canvas>
   );
 }

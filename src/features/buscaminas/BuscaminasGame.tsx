@@ -433,7 +433,7 @@ export function BuscaminasGame({ locale, onExit, onEvent, initialDay }: {
       </div>
     </div>
   );
-  return onStage ? <SoloStage spec={buscaminasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
+  return onStage ? <SoloStage plays="buscaminas_daily" spec={buscaminasStage} view={onStage} run={`${owner}:${day}`} locale={locale}>{screen}</SoloStage> : screen;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

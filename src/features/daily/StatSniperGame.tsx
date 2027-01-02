@@ -49,7 +49,7 @@ function ClosestDailyStage({ q, index, questions, guess, last, total, timeLeft, 
 }) {
   const deadline = useStageDeadline(last ? null : `${index}`, timeLeft);
   const view = useMemo(() => soloClosestView({ q, index, questions, guess, last, total, deadline }), [q, index, questions, guess, last, total, deadline]);
-  return <SoloStage spec={closestStage} view={view} run="closest" locale={locale}>{children}</SoloStage>;
+  return <SoloStage plays="aproximado_daily" spec={closestStage} view={view} run="closest" locale={locale}>{children}</SoloStage>;
 }
 
 /** Stat Sniper daily: ten numbers, slide to your guess. The completion score is the
