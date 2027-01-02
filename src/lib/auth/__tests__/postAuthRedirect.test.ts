@@ -5,6 +5,8 @@ import {
   pageWithLinkedDay,
   peekPostAuthRedirect,
   rememberPostAuthRedirect,
+  rememberForSignIn,
+  consumePostAuthRedirect,
 } from '../postAuthRedirect';
 import { extractFriendInviteCode } from '@/lib/friend/inviteCode';
 import { STORAGE_KEYS } from '@/utils/storage';
@@ -88,6 +90,13 @@ describe('post-auth redirect helpers', () => {
     // The address is already another page's.
     expect(from("/daily-grid?dia=2027-01-08&c=tr", "/horserace")).toBe("/horserace");
     window.history.replaceState(null, "", "/");
+  });
+  it("a press that leads to sign-in leaves nothing of an earlier one behind, also from a page nobody returns to", () => {
+    rememberPostAuthRedirect("/horserace?dia=2027-01-08&c=tr");
+    rememberForSignIn("/ranked2");
+    expect(peekPostAuthRedirect()).toBeNull();
+    rememberForSignIn("/daily-grid");
+    expect(consumePostAuthRedirect()).toBe("/daily-grid");
   });
   it("keeps a Football Draft challenge or past day, and nothing else in a query", () => {
     expect(normalizePostAuthRedirect("/football-draft?challenge=abc123XY")).toBe("/football-draft?challenge=abc123XY");

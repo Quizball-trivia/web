@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LoaderCircle, Play } from "lucide-react";
-import { rememberPostAuthRedirect } from "@/lib/auth/postAuthRedirect";
+import { rememberForSignIn } from "@/lib/auth/postAuthRedirect";
 import { trackPlayNowClick } from "@/lib/analytics/public-games.analytics";
 import { ensureGuestPrincipal } from "@/lib/realtime/realtime-principal";
 import { SIGN_IN_PATH } from "@/lib/seo/public-game-runtime";
@@ -43,7 +43,7 @@ export function PlayNowLink({ modeId, locale, guestHref, memberHref, guestSessio
       return;
     }
     if (!guestHref) {
-      rememberPostAuthRedirect(pathname);
+      rememberForSignIn(pathname);
       trackPlayNowClick({ modeId, access: "guest", destination: SIGN_IN_PATH });
       router.push(SIGN_IN_PATH);
       return;
@@ -53,7 +53,7 @@ export function PlayNowLink({ modeId, locale, guestHref, memberHref, guestSessio
       const guest = guestSession ? await ensureGuestPrincipal(locale) : true;
       if (!here.current) return;
       if (!guest) {
-        rememberPostAuthRedirect(pathname);
+        rememberForSignIn(pathname);
         trackPlayNowClick({ modeId, access: "guest", destination: SIGN_IN_PATH });
         router.push(SIGN_IN_PATH);
         return;
